@@ -3,13 +3,19 @@
 		"k-ptzmg2ze": {
 			"visibility": true,
 			"collapse": false,
-			"name": "button",
-			"title": "Send Message",
+			"name": "kirki-add-to-cart",
+			"title": "Add to cart",
 			"properties": {
 				"tag": "button",
 				"contents": [],
 				"type": "href",
-				"attributes": { "href": "", "target": "" }
+				"attributes": { "href": "", "target": "" },
+				"settings": {
+					"variant": "default",
+					"state": "in-stock",
+					"success": ["toast", "cart-overlay"],
+					"fail": []
+				}
 			},
 			"styleIds": ["k-xg11iphu"],
 			"className": "",
@@ -57,8 +63,7 @@
 			"type": "class",
 			"name": ["k mto6gmg4"],
 			"variant": {
-				"md": "background-color:rgba(85, 166, 9, 1);color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:22px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:pointer;width:max-content;padding:11px 16.5px 11px 16.5px;margin:0px;border-style:none;",
-				"md_hover": "background-image:none;background-color:rgba(41, 41, 41, 1.00);color:rgba(255, 255, 255, 1.00);margin:0px 0px 0px 0px;"
+				"md": "background-color:rgba(85, 166, 9, 1);color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:22px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:pointer;width:max-content;padding:11px 16.5px 11px 16.5px;margin:0px;border-style:none;"
 			}
 		},
 		"k-dt8xomxm": {

@@ -3,7 +3,7 @@
 	"assets": [
 		{
 			"id": "add-to-cart",
-			"version": "1.2.0",
+			"version": "1.2.2",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Add to carts",
 			"type": "element",

@@ -4,9 +4,10 @@ import { AddToCartIcon16 } from './AddToCartIcon16';
 
 const { kirki } = window;
 
-const AddToCart = ({ elementId, className, elementRef, properties }) => {
+const AddToCart = ({ elementId, className, elementRef, properties, renderChildren }) => {
 	const element = kirki.getCanvasElement(elementId);
 	const { variant = 'default', state = 'in-stock' } = properties.settings || {};
+	const hasChildren = Boolean(element?.children?.length);
 	const { __ } = window.wp.i18n;
 	const label =
 		state === 'out-of-stock'
@@ -22,7 +23,8 @@ const AddToCart = ({ elementId, className, elementRef, properties }) => {
 			ref={elementRef}
 			data-kirki-cart-state={state}
 		>
-			{label}
+			{renderChildren?.()}
+			{!hasChildren && label}
 		</button>
 	);
 };

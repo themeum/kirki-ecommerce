@@ -3,13 +3,19 @@
 		"k-xov5vaeb": {
 			"visibility": true,
 			"collapse": false,
-			"name": "button",
-			"title": "Button",
+			"name": "kirki-add-to-cart",
+			"title": "Add to cart",
 			"properties": {
 				"tag": "button",
 				"contents": ["Button"],
 				"type": "href",
-				"attributes": { "href": "", "target": "" }
+				"attributes": { "href": "", "target": "" },
+				"settings": {
+					"variant": "default",
+					"state": "in-stock",
+					"success": ["toast", "cart-overlay"],
+					"fail": []
+				}
 			},
 			"className": "",
 			"source": "kirki",
@@ -38,9 +44,7 @@
 			"type": "class",
 			"name": "k h2eer01v",
 			"variant": {
-				"md": "cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px;row-gap:10px;column-gap:10px;width:max-content;height:40px;background-color:rgba(119, 61, 213, 0.8);color:#ffffff;font-size:16px;font-family:Inter;border-radius:8px;outline:none;text-decoration:none;flex-shrink:0;min-height:0.0001px;padding:0px 20px 0px 20px;margin:0px;border-style:none;",
-				"md_hover": "background-color:rgba(0, 0, 0, 1);",
-				"md_active": "background-color:rgba(0, 0, 0, 0.6);"
+				"md": "cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px;row-gap:10px;column-gap:10px;width:max-content;height:40px;background-color:rgba(119, 61, 213, 0.8);color:#ffffff;font-size:16px;font-family:Inter;border-radius:8px;outline:none;text-decoration:none;flex-shrink:0;min-height:0.0001px;padding:0px 20px 0px 20px;margin:0px;border-style:none;"
 			}
 		},
 		"k-tpjhumxf": {
