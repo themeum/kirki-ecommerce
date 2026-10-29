@@ -393,17 +393,15 @@
 		"k-atcinst01": {
 			"visibility": true,
 			"collapse": false,
-			"name": "ecommerce-add-to-cart-instance",
+			"name": "instance",
 			"title": "Add to cart",
 			"properties": {
 				"tag": "div",
 				"attributes": {},
-				"ecommerceAsset": {
-					"library": "ecommerce",
-					"sourceId": "kirki-ecommerce",
-					"assetId": "add-to-cart-01",
-					"assetVariantId": "add-to-cart-01-base"
-				}
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "add-to-cart",
+				"assetVariantId": "base"
 			},
 			"styleIds": ["k-atcstyle1"],
 			"className": "",

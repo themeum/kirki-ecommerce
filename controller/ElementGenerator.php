@@ -19,9 +19,6 @@ class ElementGenerator {
 	public function generate( $html ) {
 		$element    = $this->props['element'] ?? array();
 		$properties = $element['properties'] ?? array();
-		if ( ! empty( $properties['ecommerceAsset']['assetId'] ) ) {
-			return $this->render_add_to_cart();
-		}
 		if ( 'instance' === ( $element['name'] ?? '' ) && 'ecommerce' === ( $properties['library'] ?? '' ) && ! empty( $properties['assetId'] ) ) {
 			return $this->render_add_to_cart();
 		}
@@ -34,8 +31,7 @@ class ElementGenerator {
 	}
 
 	private function render_add_to_cart() {
-		$properties = $this->props['element']['properties'] ?? array();
-		$reference  = $properties['ecommerceAsset'] ?? $properties;
+		$reference = $this->props['element']['properties'] ?? array();
 
 		try {
 			$asset = ( new LibraryAssetService() )->template(
