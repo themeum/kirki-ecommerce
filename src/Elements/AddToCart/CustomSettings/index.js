@@ -1,4 +1,5 @@
 import React from 'react';
+import { withSelect } from 'store';
 
 const { kirki } = window;
 const { Button, Flex, Label, Wrapper, Select, Popover, PopoverOptionItem } = kirki.molecules;
@@ -140,4 +141,18 @@ const CustomSettings = () => {
 	);
 };
 
-export default CustomSettings;
+/**
+ *
+ * It renders the CustomSettings component for the selected element in the editor. 
+ * It uses the withSelect higher-order component to access the selected element from the store and passes it as a prop to the SelectedCustomSettings component. 
+ * The SelectedCustomSettings component simply renders the CustomSettings component, which contains the UI for configuring custom settings for the selected element.
+ */
+const SelectedCustomSettings = () => <CustomSettings />;
+
+export default withSelect((select) => {
+	
+	const { getElement, selectedElementId } = select();
+	const elementId = selectedElementId();
+
+	return { selectedElement: getElement(elementId) };
+})(SelectedCustomSettings);
