@@ -393,16 +393,9 @@
 		"k-atcinst01": {
 			"visibility": true,
 			"collapse": false,
-			"name": "instance",
+			"name": "states",
 			"title": "Add to cart",
-			"properties": {
-				"tag": "div",
-				"attributes": {},
-				"library": "ecommerce",
-				"sourceId": "kirki-ecommerce",
-				"assetId": "add-to-cart",
-				"assetVariantId": "base"
-			},
+			"properties": { "tag": "div", "library": "ecommerce", "sourceId": "kirki-ecommerce", "assetId": "add-to-cart" },
 			"styleIds": ["k-atcstyle1"],
 			"className": "",
 			"source": "KirkiEcommerce",
