@@ -466,7 +466,7 @@
 			"properties": {
 				"tag": "div",
 				"type": "feature-card",
-				"state": "stock-out"
+				"state": "out-of-stock"
 			},
 			"styleIds": ["k-zdcpggfa"],
 			"className": "",
