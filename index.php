@@ -7,11 +7,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/controller/ElementGenerator.php';
-require_once __DIR__ . '/controller/ProductCollection.php';
 
 class EcommerceElements {
 	public function __construct() {
-		new ProductCollection();
+		add_filter( 'kirki_collection_sources', array( $this, 'register_collection_sources' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ), 1 );
 		add_filter( 'kirki_element_generator_KirkiEcommerce', array( $this, 'render_element' ), 10, 2 );
 	}
@@ -26,6 +25,13 @@ class EcommerceElements {
 				$kirki_editor_assets['scripts'][] = 'kirki-ecommerce-elements-editor';
 			}, 50 );
 		}
+	}
+
+	public function register_collection_sources( $sources ) {
+		// Loaded here so Kirki's CollectionSource base class is ready.
+		require_once __DIR__ . '/controller/ProductCollection.php';
+		$sources[] = ProductCollection::class;
+		return $sources;
 	}
 
 	public function render_element( $html, $props ) {
