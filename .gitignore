@@ -1,1 +1,2 @@
-assets/js
+assets/js/*
+assets/js/preview.min.js

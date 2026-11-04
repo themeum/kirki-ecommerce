@@ -20,7 +20,8 @@
 			"title": "Button",
 			"properties": {
 				"tag": "button",
-				"type": "add-to-cart"
+				"type": "add-to-cart",
+				"state": "in-stock"
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -51,7 +52,8 @@
 			"title": "Button",
 			"properties": {
 				"tag": "button",
-				"type": "out-of-stock"
+				"type": "out-of-stock",
+				"state": "out-of-stock"
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -82,7 +84,8 @@
 			"title": "Button",
 			"properties": {
 				"tag": "button",
-				"type": "view-cart"
+				"type": "view-cart",
+				"state": "view-cart"
 			},
 			"className": "",
 			"source": "kirki",
