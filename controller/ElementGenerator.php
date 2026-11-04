@@ -34,6 +34,12 @@ class ElementGenerator {
 
 	private function render_add_to_cart() {
 		$reference = $this->props['element']['properties'] ?? array();
+		$parent_id = $this->props['element']['parentId'] ?? '';
+		$parent_state = $this->props['elements'][ $parent_id ]['properties']['state'] ?? '';
+		$options = $this->props['options'] ?? array();
+		if ( is_string( $parent_state ) && '' !== $parent_state ) {
+			$options['state'] = $parent_state;
+		}
 
 		try {
 			$asset = ( new LibraryAssetService() )->template(
@@ -49,6 +55,7 @@ class ElementGenerator {
 						'blocks'                 => $template['blocks'],
 						'style_blocks'           => $template['styles'] ?? array(),
 						'root'                   => $template['root'],
+						'options'                => $options,
 						'get_style'              => true,
 						'should_take_app_script' => false,
 					)
