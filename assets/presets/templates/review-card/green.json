@@ -3,41 +3,36 @@
 		"k-2hd17orf": {
 			"visibility": true,
 			"collapse": false,
-			"name": "div",
-			"title": "Review Card",
-			"properties": { "tag": "div" },
-			"styleIds": ["k-v152ckbt"],
+			"name": "states",
+			"title": "States",
+			"properties": {
+				"tag": "div",
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "product-grid-01"
+			},
 			"className": "",
-			"source": "kirki",
-			"children": ["k-c61hchfw", "k-k3rwntce", "k-atcinst01"],
+			"children": ["k-4u0b3fnc", "k-0c8j8414", "k-b1966a9y"],
 			"id": "k-2hd17orf",
 			"parentId": "body",
-			"stylePanels": {
-				"typography": true,
-				"composition": true,
-				"size": true,
-				"background": true,
-				"stroke": true,
-				"shadow": true,
-				"effects": true,
-				"position": true,
-				"transform": true,
-				"interaction": true,
-				"animation": true
-			},
-			"customTitle": "Review"
+			"styleIds": ["k-v152ckbt"],
+			"customTitle": "Card States"
 		},
-		"k-c61hchfw": {
+		"k-4u0b3fnc": {
 			"visibility": true,
 			"collapse": false,
 			"name": "div",
-			"title": "Top Flex ",
-			"properties": { "tag": "div" },
-			"styleIds": ["k-m0kiooj5"],
+			"title": "Review Card",
+			"properties": {
+				"tag": "div",
+				"type": "review-card",
+				"state": "in-stock"
+			},
+			"styleIds": ["k-8o88rdl8"],
 			"className": "",
 			"source": "kirki",
-			"children": ["k-kr22nlea", "k-frgv8ag1"],
-			"id": "k-c61hchfw",
+			"children": ["k-5hu8uq9m", "k-upo7j7wm", "k-bjkysn1o"],
+			"id": "k-4u0b3fnc",
 			"parentId": "k-2hd17orf",
 			"stylePanels": {
 				"typography": true,
@@ -51,20 +46,51 @@
 				"transform": true,
 				"interaction": true,
 				"animation": true
+			},
+			"customTitle": "Review Card"
+		},
+		"k-5hu8uq9m": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Top Flex ",
+			"properties": {
+				"tag": "div"
+			},
+			"styleIds": ["k-fghc4tyh"],
+			"className": "",
+			"source": "kirki",
+			"children": ["k-qfujtoq4", "k-9hgs7s9y"],
+			"id": "k-5hu8uq9m",
+			"parentId": "k-4u0b3fnc",
+			"stylePanels": {
+				"typography": true,
+				"composition": true,
+				"size": true,
+				"background": true,
+				"stroke": true,
+				"shadow": true,
+				"effects": true,
+				"position": true,
+				"transform": true,
+				"interaction": true,
+				"animation": true
 			}
 		},
-		"k-kr22nlea": {
+		"k-qfujtoq4": {
 			"visibility": true,
 			"collapse": false,
 			"name": "div",
 			"title": "Review Star Container",
-			"properties": { "tag": "div" },
-			"styleIds": ["k-ajws53fl"],
+			"properties": {
+				"tag": "div"
+			},
+			"styleIds": ["k-ossd06hg"],
 			"className": "",
 			"source": "kirki",
-			"children": ["k-p03u6ech", "k-9wjwjd3x", "k-kyd9knh5", "k-evg099n5", "k-fpjxk1w1"],
-			"id": "k-kr22nlea",
-			"parentId": "k-c61hchfw",
+			"children": ["k-9u5x8qak", "k-qw02saxe", "k-uyhmop0g", "k-a2nw08co", "k-pujg7htu"],
+			"id": "k-qfujtoq4",
+			"parentId": "k-5hu8uq9m",
 			"stylePanels": {
 				"typography": true,
 				"composition": true,
@@ -79,7 +105,7 @@
 				"animation": true
 			}
 		},
-		"k-p03u6ech": {
+		"k-9u5x8qak": {
 			"visibility": true,
 			"collapse": false,
 			"name": "svg",
@@ -88,11 +114,11 @@
 				"tag": "svg",
 				"svgOuterHtml": "<svg viewBox=\"0 0 14 14\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"14.000000\"\n    height=\"14.000000\" fill=\"none\" customFrame=\"#000000\">\n    <path id=\"Vector\"\n        d=\"M6.34963 0.453854C6.59025 -0.151285 7.40978 -0.151285 7.6504 0.453856L9.07054 4.0255C9.17204 4.28061 9.40141 4.45492 9.66469 4.477L13.3509 4.78613C13.9755 4.8385 14.2287 5.65379 13.7529 6.08016L10.9444 8.59665C10.7438 8.77643 10.6561 9.05848 10.7174 9.3272L11.5755 13.0899C11.7208 13.7274 11.0578 14.2313 10.5231 13.8897L7.36719 11.8733C7.14177 11.7293 6.85827 11.7293 6.63285 11.8733L3.4769 13.8897C2.94219 14.2313 2.27917 13.7274 2.42455 13.0899L3.2826 9.3272C3.34389 9.05848 3.25628 8.77643 3.05569 8.59665L0.247144 6.08016C-0.228703 5.65379 0.0245476 4.8385 0.649105 4.78613L4.33536 4.477C4.59866 4.45492 4.82802 4.28061 4.92946 4.0255L6.34963 0.453854Z\"\n        fill=\"rgb(0,0,0)\" fill-rule=\"nonzero\" />\n</svg>"
 			},
-			"styleIds": ["k-t9doed0x", "k-sq7z59sh", "k-l244bg5w"],
+			"styleIds": ["k-5sp67yi5", "k-nkltloal", "k-je8m3jua"],
 			"className": "",
 			"source": "kirki",
-			"id": "k-p03u6ech",
-			"parentId": "k-kr22nlea",
+			"id": "k-9u5x8qak",
+			"parentId": "k-qfujtoq4",
 			"stylePanels": {
 				"typography": true,
 				"composition": true,
@@ -107,7 +133,7 @@
 				"animation": true
 			}
 		},
-		"k-9wjwjd3x": {
+		"k-qw02saxe": {
 			"visibility": true,
 			"collapse": false,
 			"name": "svg",
@@ -116,11 +142,11 @@
 				"tag": "svg",
 				"svgOuterHtml": "<svg viewBox=\"0 0 14 14\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"14.000000\"\n    height=\"14.000000\" fill=\"none\" customFrame=\"#000000\">\n    <path id=\"Vector\"\n        d=\"M6.34963 0.453854C6.59025 -0.151285 7.40978 -0.151285 7.6504 0.453856L9.07054 4.0255C9.17204 4.28061 9.40141 4.45492 9.66469 4.477L13.3509 4.78613C13.9755 4.8385 14.2287 5.65379 13.7529 6.08016L10.9444 8.59665C10.7438 8.77643 10.6561 9.05848 10.7174 9.3272L11.5755 13.0899C11.7208 13.7274 11.0578 14.2313 10.5231 13.8897L7.36719 11.8733C7.14177 11.7293 6.85827 11.7293 6.63285 11.8733L3.4769 13.8897C2.94219 14.2313 2.27917 13.7274 2.42455 13.0899L3.2826 9.3272C3.34389 9.05848 3.25628 8.77643 3.05569 8.59665L0.247144 6.08016C-0.228703 5.65379 0.0245476 4.8385 0.649105 4.78613L4.33536 4.477C4.59866 4.45492 4.82802 4.28061 4.92946 4.0255L6.34963 0.453854Z\"\n        fill=\"rgb(0,0,0)\" fill-rule=\"nonzero\" />\n</svg>"
 			},
-			"styleIds": ["k-k9cwumol", "k-947brujl", "k-c4h8t4wj"],
+			"styleIds": ["k-cmkosh9n", "k-jo5j4hvc", "k-ebs8ilmh"],
 			"className": "",
 			"source": "kirki",
-			"id": "k-9wjwjd3x",
-			"parentId": "k-kr22nlea",
+			"id": "k-qw02saxe",
+			"parentId": "k-qfujtoq4",
 			"stylePanels": {
 				"typography": true,
 				"composition": true,
@@ -135,7 +161,7 @@
 				"animation": true
 			}
 		},
-		"k-kyd9knh5": {
+		"k-uyhmop0g": {
 			"visibility": true,
 			"collapse": false,
 			"name": "svg",
@@ -144,11 +170,11 @@
 				"tag": "svg",
 				"svgOuterHtml": "<svg viewBox=\"0 0 14 14\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"14.000000\"\n    height=\"14.000000\" fill=\"none\" customFrame=\"#000000\">\n    <path id=\"Vector\"\n        d=\"M6.34963 0.453854C6.59025 -0.151285 7.40978 -0.151285 7.6504 0.453856L9.07054 4.0255C9.17204 4.28061 9.40141 4.45492 9.66469 4.477L13.3509 4.78613C13.9755 4.8385 14.2287 5.65379 13.7529 6.08016L10.9444 8.59665C10.7438 8.77643 10.6561 9.05848 10.7174 9.3272L11.5755 13.0899C11.7208 13.7274 11.0578 14.2313 10.5231 13.8897L7.36719 11.8733C7.14177 11.7293 6.85827 11.7293 6.63285 11.8733L3.4769 13.8897C2.94219 14.2313 2.27917 13.7274 2.42455 13.0899L3.2826 9.3272C3.34389 9.05848 3.25628 8.77643 3.05569 8.59665L0.247144 6.08016C-0.228703 5.65379 0.0245476 4.8385 0.649105 4.78613L4.33536 4.477C4.59866 4.45492 4.82802 4.28061 4.92946 4.0255L6.34963 0.453854Z\"\n        fill=\"rgb(0,0,0)\" fill-rule=\"nonzero\" />\n</svg>"
 			},
-			"styleIds": ["k-vpj4qe1v", "k-rqf4eca7", "k-fhpx2zj1"],
+			"styleIds": ["k-hurt42e2", "k-fo1grmh8", "k-phbyp6ww"],
 			"className": "",
 			"source": "kirki",
-			"id": "k-kyd9knh5",
-			"parentId": "k-kr22nlea",
+			"id": "k-uyhmop0g",
+			"parentId": "k-qfujtoq4",
 			"stylePanels": {
 				"typography": true,
 				"composition": true,
@@ -163,7 +189,7 @@
 				"animation": true
 			}
 		},
-		"k-evg099n5": {
+		"k-a2nw08co": {
 			"visibility": true,
 			"collapse": false,
 			"name": "svg",
@@ -172,11 +198,11 @@
 				"tag": "svg",
 				"svgOuterHtml": "<svg viewBox=\"0 0 14 14\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"14.000000\"\n    height=\"14.000000\" fill=\"none\" customFrame=\"#000000\">\n    <path id=\"Vector\"\n        d=\"M6.34963 0.453854C6.59025 -0.151285 7.40978 -0.151285 7.6504 0.453856L9.07054 4.0255C9.17204 4.28061 9.40141 4.45492 9.66469 4.477L13.3509 4.78613C13.9755 4.8385 14.2287 5.65379 13.7529 6.08016L10.9444 8.59665C10.7438 8.77643 10.6561 9.05848 10.7174 9.3272L11.5755 13.0899C11.7208 13.7274 11.0578 14.2313 10.5231 13.8897L7.36719 11.8733C7.14177 11.7293 6.85827 11.7293 6.63285 11.8733L3.4769 13.8897C2.94219 14.2313 2.27917 13.7274 2.42455 13.0899L3.2826 9.3272C3.34389 9.05848 3.25628 8.77643 3.05569 8.59665L0.247144 6.08016C-0.228703 5.65379 0.0245476 4.8385 0.649105 4.78613L4.33536 4.477C4.59866 4.45492 4.82802 4.28061 4.92946 4.0255L6.34963 0.453854Z\"\n        fill=\"rgb(0,0,0)\" fill-rule=\"nonzero\" />\n</svg>"
 			},
-			"styleIds": ["k-c7o6uh5g", "k-fqa1cnso", "k-xjc2rt2s"],
+			"styleIds": ["k-ru1g4s1b", "k-h6b8ivrp", "k-cqame7pi"],
 			"className": "",
 			"source": "kirki",
-			"id": "k-evg099n5",
-			"parentId": "k-kr22nlea",
+			"id": "k-a2nw08co",
+			"parentId": "k-qfujtoq4",
 			"stylePanels": {
 				"typography": true,
 				"composition": true,
@@ -191,7 +217,7 @@
 				"animation": true
 			}
 		},
-		"k-fpjxk1w1": {
+		"k-pujg7htu": {
 			"visibility": true,
 			"collapse": false,
 			"name": "svg",
@@ -200,11 +226,11 @@
 				"tag": "svg",
 				"svgOuterHtml": "<svg viewBox=\"0 0 14 14\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"14.000000\"\n    height=\"14.000000\" fill=\"none\" customFrame=\"#000000\">\n    <path id=\"Vector\"\n        d=\"M6.34963 0.453854C6.59025 -0.151285 7.40978 -0.151285 7.6504 0.453856L9.07054 4.0255C9.17204 4.28061 9.40141 4.45492 9.66469 4.477L13.3509 4.78613C13.9755 4.8385 14.2287 5.65379 13.7529 6.08016L10.9444 8.59665C10.7438 8.77643 10.6561 9.05848 10.7174 9.3272L11.5755 13.0899C11.7208 13.7274 11.0578 14.2313 10.5231 13.8897L7.36719 11.8733C7.14177 11.7293 6.85827 11.7293 6.63285 11.8733L3.4769 13.8897C2.94219 14.2313 2.27917 13.7274 2.42455 13.0899L3.2826 9.3272C3.34389 9.05848 3.25628 8.77643 3.05569 8.59665L0.247144 6.08016C-0.228703 5.65379 0.0245476 4.8385 0.649105 4.78613L4.33536 4.477C4.59866 4.45492 4.82802 4.28061 4.92946 4.0255L6.34963 0.453854Z\"\n        fill=\"rgb(0,0,0)\" fill-rule=\"nonzero\" />\n</svg>"
 			},
-			"styleIds": ["k-1uowkurb", "k-mnuaxpc9", "k-hl4vc2f1"],
+			"styleIds": ["k-cqujrp35", "k-i7wjjszz", "k-qyc1a553"],
 			"className": "",
 			"source": "kirki",
-			"id": "k-fpjxk1w1",
-			"parentId": "k-kr22nlea",
+			"id": "k-pujg7htu",
+			"parentId": "k-qfujtoq4",
 			"stylePanels": {
 				"typography": true,
 				"composition": true,
@@ -219,7 +245,7 @@
 				"animation": true
 			}
 		},
-		"k-frgv8ag1": {
+		"k-9hgs7s9y": {
 			"visibility": true,
 			"collapse": false,
 			"name": "paragraph",
@@ -228,11 +254,11 @@
 				"contents": ["They understood our needs quickly and delivered exactly what we expected."],
 				"tag": "p"
 			},
-			"styleIds": ["k-aipc6g9k"],
+			"styleIds": ["k-1plregq5"],
 			"className": "",
 			"source": "kirki",
-			"id": "k-frgv8ag1",
-			"parentId": "k-c61hchfw",
+			"id": "k-9hgs7s9y",
+			"parentId": "k-5hu8uq9m",
 			"stylePanels": {
 				"typography": true,
 				"composition": true,
@@ -247,18 +273,20 @@
 				"animation": true
 			}
 		},
-		"k-k3rwntce": {
+		"k-upo7j7wm": {
 			"visibility": true,
 			"collapse": false,
 			"name": "div",
 			"title": "Author Container",
-			"properties": { "tag": "div" },
-			"styleIds": ["k-ve8jqz3d"],
+			"properties": {
+				"tag": "div"
+			},
+			"styleIds": ["k-q55kdn7p"],
 			"className": "",
 			"source": "kirki",
-			"children": ["k-j2ks0ns7", "k-g5hcbn93"],
-			"id": "k-k3rwntce",
-			"parentId": "k-2hd17orf",
+			"children": ["k-eirxta9a", "k-jl2xopuz"],
+			"id": "k-upo7j7wm",
+			"parentId": "k-4u0b3fnc",
 			"stylePanels": {
 				"typography": true,
 				"composition": true,
@@ -273,18 +301,20 @@
 				"animation": true
 			}
 		},
-		"k-j2ks0ns7": {
+		"k-eirxta9a": {
 			"visibility": true,
 			"collapse": false,
 			"name": "div",
 			"title": "Image Container",
-			"properties": { "tag": "div" },
-			"styleIds": ["k-ssmhlkoe"],
+			"properties": {
+				"tag": "div"
+			},
+			"styleIds": ["k-m4oagsbh"],
 			"className": "",
 			"source": "kirki",
-			"children": ["k-d4pbfety"],
-			"id": "k-j2ks0ns7",
-			"parentId": "k-k3rwntce",
+			"children": ["k-wh76fzla"],
+			"id": "k-eirxta9a",
+			"parentId": "k-upo7j7wm",
 			"stylePanels": {
 				"typography": true,
 				"composition": true,
@@ -299,7 +329,7 @@
 				"animation": true
 			}
 		},
-		"k-d4pbfety": {
+		"k-wh76fzla": {
 			"visibility": true,
 			"collapse": false,
 			"name": "image",
@@ -310,8 +340,14 @@
 				"type": "href",
 				"load": "lazy",
 				"hiDPIStatus": false,
-				"width": { "value": "auto", "unit": "" },
-				"height": { "value": "auto", "unit": "" },
+				"width": {
+					"value": "auto",
+					"unit": ""
+				},
+				"height": {
+					"value": "auto",
+					"unit": ""
+				},
 				"attributes": {
 					"src": "https://d31d7414w5c76z.cloudfront.net/pre-built/pre-built-cards/cards/elements/assets/card1.webp",
 					"alt": "review-card-placeholder-image",
@@ -320,11 +356,11 @@
 				},
 				"wp_attachment_id": 15
 			},
-			"styleIds": ["k-6pgo2jx0", "k-md0ob5h3", "k-kh7jrxrw"],
+			"styleIds": ["k-k8e4wbk1", "k-bs46q1wt", "k-t349790t"],
 			"className": "",
 			"source": "kirki",
-			"id": "k-d4pbfety",
-			"parentId": "k-j2ks0ns7",
+			"id": "k-wh76fzla",
+			"parentId": "k-eirxta9a",
 			"stylePanels": {
 				"typography": true,
 				"composition": true,
@@ -339,18 +375,20 @@
 				"animation": true
 			}
 		},
-		"k-g5hcbn93": {
+		"k-jl2xopuz": {
 			"visibility": true,
 			"collapse": false,
 			"name": "div",
 			"title": "Name Container",
-			"properties": { "tag": "div" },
+			"properties": {
+				"tag": "div"
+			},
 			"styleIds": [],
 			"className": "",
 			"source": "kirki",
-			"children": ["k-t6yfmv09"],
-			"id": "k-g5hcbn93",
-			"parentId": "k-k3rwntce",
+			"children": ["k-g3vs85rd"],
+			"id": "k-jl2xopuz",
+			"parentId": "k-upo7j7wm",
 			"stylePanels": {
 				"typography": true,
 				"composition": true,
@@ -365,17 +403,20 @@
 				"animation": true
 			}
 		},
-		"k-t6yfmv09": {
+		"k-g3vs85rd": {
 			"visibility": true,
 			"collapse": false,
 			"name": "paragraph",
 			"title": "Paragraph",
-			"properties": { "contents": ["Judith Rodriguez"], "tag": "p" },
-			"styleIds": ["k-e6lz7vyp"],
+			"properties": {
+				"contents": ["Judith Rodriguez"],
+				"tag": "p"
+			},
+			"styleIds": ["k-pblk75xz"],
 			"className": "",
 			"source": "kirki",
-			"id": "k-t6yfmv09",
-			"parentId": "k-g5hcbn93",
+			"id": "k-g3vs85rd",
+			"parentId": "k-jl2xopuz",
 			"stylePanels": {
 				"typography": true,
 				"composition": true,
@@ -390,7 +431,7 @@
 				"animation": true
 			}
 		},
-		"k-atcinst01": {
+		"k-bjkysn1o": {
 			"visibility": true,
 			"collapse": false,
 			"name": "instance",
@@ -402,159 +443,717 @@
 				"assetId": "add-to-cart",
 				"assetVariantId": "base"
 			},
-			"styleIds": ["k-atcstyle1"],
+			"styleIds": ["k-9pgj8ora"],
 			"className": "",
 			"children": [],
 			"allowNewChildren": false,
-			"constraints": { "childrens": [{ "element": "*", "condition": "FORBID" }] },
-			"id": "k-atcinst01",
-			"parentId": "k-2hd17orf"
+			"constraints": {
+				"childrens": [
+					{
+						"element": "*",
+						"condition": "FORBID"
+					}
+				]
+			},
+			"id": "k-bjkysn1o",
+			"parentId": "k-4u0b3fnc"
+		},
+		"k-0c8j8414": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Feature Card",
+			"properties": {
+				"tag": "div",
+				"type": "feature-card",
+				"state": "out-of-stock"
+			},
+			"styleIds": ["k-zdcpggfa"],
+			"className": "",
+			"source": "kirki",
+			"children": ["k-3vzuriyh", "k-v5d5tvsk"],
+			"id": "k-0c8j8414",
+			"parentId": "k-2hd17orf",
+			"stylePanels": {
+				"typography": true,
+				"composition": true,
+				"size": true,
+				"background": true,
+				"stroke": true,
+				"shadow": true,
+				"effects": true,
+				"position": true,
+				"transform": true,
+				"interaction": true,
+				"animation": true
+			}
+		},
+		"k-3vzuriyh": {
+			"visibility": true,
+			"collapse": false,
+			"name": "svg",
+			"title": "Shape",
+			"properties": {
+				"tag": "svg",
+				"svgOuterHtml": "<svg viewBox=\"0 0 58 58\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"58.000000\"\n    height=\"58.000000\" fill=\"none\" customFrame=\"#000000\">\n    <defs>\n        <g id=\"pixso_custom_effect_0\">\n            <effect visibility=\"visible\" effectType=\"gaussianBlur\" stdDeviation=\"4\" />\n        </g>\n        <filter id=\"filter_0\" width=\"58.000000\" height=\"58.000000\" x=\"0.000000\" y=\"0.000000\"\n            filterUnits=\"userSpaceOnUse\" customEffect=\"url(#pixso_custom_effect_0)\" color-interpolation-filters=\"sRGB\">\n            <feFlood flood-opacity=\"0\" result=\"BackgroundImageFix\" />\n            <feBlend result=\"shape\" in=\"SourceGraphic\" in2=\"BackgroundImageFix\" mode=\"normal\" />\n            <feGaussianBlur stdDeviation=\"1.33333337\" result=\"effect_layerBlur_1\" />\n        </filter>\n        <linearGradient id=\"paint_linear_0\" x1=\"29\" x2=\"29\" y1=\"54\" y2=\"4\" gradientUnits=\"userSpaceOnUse\">\n            <stop stop-color=\"rgb(102,97,241)\" offset=\"0\" stop-opacity=\"1\" />\n            <stop stop-color=\"rgb(133.167,129.399,237.93)\" offset=\"1\" stop-opacity=\"1\" />\n        </linearGradient>\n    </defs>\n    <g id=\"icon\">\n        <g filter=\"url(#filter_0)\">\n            <rect id=\"Rectangle 4\" width=\"50.000000\" height=\"50.000000\" x=\"4.000000\" y=\"4.000000\" rx=\"25.000000\"\n                fill=\"url(#paint_linear_0)\" />\n        </g>\n        <path id=\"Union\" d=\"M26 22L0 22L13 0L26 22Z\" fill=\"rgb(255,255,255)\" fill-rule=\"nonzero\"\n            transform=\"matrix(-1,0,0,-1,42,43)\" />\n    </g>\n</svg>"
+			},
+			"styleIds": ["k-44cnyljl", "k-bj3qczx8", "k-r22ro5cd"],
+			"className": "",
+			"source": "kirki",
+			"id": "k-3vzuriyh",
+			"parentId": "k-0c8j8414",
+			"stylePanels": {
+				"typography": true,
+				"composition": true,
+				"size": true,
+				"background": true,
+				"stroke": true,
+				"shadow": true,
+				"effects": true,
+				"position": true,
+				"transform": true,
+				"interaction": true,
+				"animation": true
+			}
+		},
+		"k-v5d5tvsk": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Text Container",
+			"properties": {
+				"tag": "div"
+			},
+			"styleIds": ["k-s0xrh5zz"],
+			"className": "",
+			"source": "kirki",
+			"children": ["k-265k51uy", "k-6sdw9ohg"],
+			"id": "k-v5d5tvsk",
+			"parentId": "k-0c8j8414",
+			"stylePanels": {
+				"typography": true,
+				"composition": true,
+				"size": true,
+				"background": true,
+				"stroke": true,
+				"shadow": true,
+				"effects": true,
+				"position": true,
+				"transform": true,
+				"interaction": true,
+				"animation": true
+			}
+		},
+		"k-265k51uy": {
+			"visibility": true,
+			"collapse": false,
+			"name": "heading",
+			"title": "Heading",
+			"properties": {
+				"contents": ["Powerful feature"],
+				"tag": "h3"
+			},
+			"styleIds": ["k-j4pyq9x5"],
+			"className": "",
+			"source": "kirki",
+			"id": "k-265k51uy",
+			"parentId": "k-v5d5tvsk",
+			"stylePanels": {
+				"typography": true,
+				"composition": true,
+				"size": true,
+				"background": true,
+				"stroke": true,
+				"shadow": true,
+				"effects": true,
+				"position": true,
+				"transform": true,
+				"interaction": true,
+				"animation": true
+			}
+		},
+		"k-6sdw9ohg": {
+			"visibility": true,
+			"collapse": false,
+			"name": "paragraph",
+			"title": "Paragraph",
+			"properties": {
+				"contents": ["We cut through the noise to bring you simplicity"],
+				"tag": "p"
+			},
+			"styleIds": ["k-7j3fkkw8"],
+			"className": "",
+			"source": "kirki",
+			"id": "k-6sdw9ohg",
+			"parentId": "k-v5d5tvsk",
+			"stylePanels": {
+				"typography": true,
+				"composition": true,
+				"size": true,
+				"background": true,
+				"stroke": true,
+				"shadow": true,
+				"effects": true,
+				"position": true,
+				"transform": true,
+				"interaction": true,
+				"animation": true
+			}
+		},
+		"k-b1966a9y": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Blog Card",
+			"properties": {
+				"tag": "div",
+				"type": "blog-card",
+				"state": "view-cart"
+			},
+			"styleIds": ["k-npmz07w1"],
+			"className": "",
+			"source": "kirki",
+			"children": ["k-h0w8e8tx", "k-t4avbisc"],
+			"id": "k-b1966a9y",
+			"parentId": "k-2hd17orf",
+			"stylePanels": {
+				"typography": true,
+				"composition": true,
+				"size": true,
+				"background": true,
+				"stroke": true,
+				"shadow": true,
+				"effects": true,
+				"position": true,
+				"transform": true,
+				"interaction": true,
+				"animation": true
+			}
+		},
+		"k-h0w8e8tx": {
+			"visibility": true,
+			"collapse": false,
+			"name": "image",
+			"title": "Image",
+			"properties": {
+				"tag": "img",
+				"noEndTag": true,
+				"type": "href",
+				"load": "lazy",
+				"hiDPIStatus": false,
+				"width": {
+					"value": "auto",
+					"unit": ""
+				},
+				"height": {
+					"value": "auto",
+					"unit": ""
+				},
+				"attributes": {
+					"src": "https://d31d7414w5c76z.cloudfront.net/pre-built/pre-built-cards/cards/elements/assets/card6.webp",
+					"alt": "blog-card-placeholder-image-1",
+					"href": "",
+					"target": ""
+				},
+				"wp_attachment_id": 34
+			},
+			"styleIds": ["k-db1d0kmq"],
+			"className": "",
+			"source": "kirki",
+			"id": "k-h0w8e8tx",
+			"parentId": "k-b1966a9y",
+			"stylePanels": {
+				"typography": true,
+				"composition": true,
+				"size": true,
+				"background": true,
+				"stroke": true,
+				"shadow": true,
+				"effects": true,
+				"position": true,
+				"transform": true,
+				"interaction": true,
+				"animation": true
+			}
+		},
+		"k-t4avbisc": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Flex",
+			"properties": {
+				"tag": "div"
+			},
+			"styleIds": ["k-lrya6249"],
+			"className": "",
+			"source": "kirki",
+			"children": ["k-3sv8nkia", "k-iptu2ku8"],
+			"id": "k-t4avbisc",
+			"parentId": "k-b1966a9y",
+			"stylePanels": {
+				"typography": true,
+				"composition": true,
+				"size": true,
+				"background": true,
+				"stroke": true,
+				"shadow": true,
+				"effects": true,
+				"position": true,
+				"transform": true,
+				"interaction": true,
+				"animation": true
+			}
+		},
+		"k-3sv8nkia": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Date",
+			"properties": {
+				"tag": "div"
+			},
+			"styleIds": ["k-sfwqtyrv"],
+			"className": "",
+			"source": "kirki",
+			"children": ["k-v9opssn9", "k-ybch9hf2"],
+			"id": "k-3sv8nkia",
+			"parentId": "k-t4avbisc",
+			"stylePanels": {
+				"typography": true,
+				"composition": true,
+				"size": true,
+				"background": true,
+				"stroke": true,
+				"shadow": true,
+				"effects": true,
+				"position": true,
+				"transform": true,
+				"interaction": true,
+				"animation": true
+			}
+		},
+		"k-v9opssn9": {
+			"visibility": true,
+			"collapse": false,
+			"name": "paragraph",
+			"title": "Paragraph",
+			"properties": {
+				"contents": ["Business"],
+				"tag": "p"
+			},
+			"styleIds": ["k-x69tsf0l"],
+			"className": "",
+			"source": "kirki",
+			"id": "k-v9opssn9",
+			"parentId": "k-3sv8nkia",
+			"stylePanels": {
+				"typography": true,
+				"composition": true,
+				"size": true,
+				"background": true,
+				"stroke": true,
+				"shadow": true,
+				"effects": true,
+				"position": true,
+				"transform": true,
+				"interaction": true,
+				"animation": true
+			}
+		},
+		"k-ybch9hf2": {
+			"visibility": true,
+			"collapse": false,
+			"name": "paragraph",
+			"title": "Paragraph",
+			"properties": {
+				"contents": ["Feb 12, 2028"],
+				"tag": "p"
+			},
+			"styleIds": ["k-dkc86tgc"],
+			"className": "",
+			"source": "kirki",
+			"id": "k-ybch9hf2",
+			"parentId": "k-3sv8nkia",
+			"stylePanels": {
+				"typography": true,
+				"composition": true,
+				"size": true,
+				"background": true,
+				"stroke": true,
+				"shadow": true,
+				"effects": true,
+				"position": true,
+				"transform": true,
+				"interaction": true,
+				"animation": true
+			}
+		},
+		"k-iptu2ku8": {
+			"visibility": true,
+			"collapse": false,
+			"name": "heading",
+			"title": "Heading",
+			"properties": {
+				"contents": ["Turning Big Ideas into Real-World Achievements"],
+				"tag": "h3"
+			},
+			"styleIds": ["k-e1ep1qdz"],
+			"className": "",
+			"source": "kirki",
+			"id": "k-iptu2ku8",
+			"parentId": "k-t4avbisc",
+			"stylePanels": {
+				"typography": true,
+				"composition": true,
+				"size": true,
+				"background": true,
+				"stroke": true,
+				"shadow": true,
+				"effects": true,
+				"position": true,
+				"transform": true,
+				"interaction": true,
+				"animation": true
+			}
 		}
 	},
 	"styles": {
 		"k-v152ckbt": {
 			"id": "k-v152ckbt",
 			"type": "class",
-			"name": ["k 40aoe25c"],
+			"name": "k cardstates01",
 			"variant": {
-				"md": "display:flex;align-items:flex-start;justify-content:center;flex-direction:column;row-gap:48px;background-color:rgba(242, 255, 215, 1);border-radius:24px;height:auto;max-width:342px;font-weight:400;undefined:[object Object];width:stretch;padding:24px;margin:0px;",
+				"md": "height:max-content;width:max-content;position:relative;flex-shrink:0;min-height:0.0001px;"
+			}
+		},
+		"k-8o88rdl8": {
+			"id": "k-8o88rdl8",
+			"type": "class",
+			"name": ["k mi59wvs7"],
+			"variant": {
+				"md": "display:flex;align-items:flex-start;justify-content:center;flex-direction:column;row-gap:48px;background-color:rgba(242, 255, 215, 1);border-radius:24px;height:auto;max-width:342px;font-weight:400;undefined:[object Object];width:stretch;flex-shrink:1;padding:24px;margin:0px;",
 				"mobile": ""
 			}
 		},
-		"k-m0kiooj5": {
-			"id": "k-m0kiooj5",
+		"k-fghc4tyh": {
+			"id": "k-fghc4tyh",
 			"type": "class",
-			"name": "k m3tona83",
+			"name": "k 6sf01i73",
 			"variant": {
 				"md": "display:flex;align-items:flex-start;row-gap:24px;flex-direction:column;margin:0px 0px 0px 0px;"
 			}
 		},
-		"k-ajws53fl": {
-			"id": "k-ajws53fl",
+		"k-ossd06hg": {
+			"id": "k-ossd06hg",
 			"type": "class",
-			"name": "k 48mg0y62",
-			"variant": { "md": "display:flex;align-items:center;column-gap:4px;margin:0px 0px 0px 0px;" }
+			"name": "k 8cmtsn20",
+			"variant": {
+				"md": "display:flex;align-items:center;column-gap:4px;margin:0px 0px 0px 0px;"
+			}
 		},
-		"k-t9doed0x": {
-			"id": "k-t9doed0x",
+		"k-5sp67yi5": {
+			"id": "k-5sp67yi5",
 			"type": "class",
-			"name": "k s8w1f0fu",
-			"variant": { "md": "min-width:50px;min-height:50px;width:1em;height:1em;margin:0px 0px 0px 0px;" }
+			"name": "k 4ae3o5e1",
+			"variant": {
+				"md": "min-width:50px;min-height:50px;width:1em;height:1em;margin:0px 0px 0px 0px;"
+			}
 		},
-		"k-sq7z59sh": { "id": "k-sq7z59sh", "type": "class", "name": "k j6frmn83", "variant": { "md": "" } },
-		"k-l244bg5w": {
-			"id": "k-l244bg5w",
+		"k-nkltloal": {
+			"id": "k-nkltloal",
 			"type": "class",
-			"name": ["k s8w1f0fu", "k j6frmn83"],
-			"variant": { "md": "width:14px;height:14.00px;min-width:auto;min-height:auto;margin:0px 0px 0px 0px;" },
+			"name": "k 40nwzhp0",
+			"variant": {
+				"md": ""
+			}
+		},
+		"k-je8m3jua": {
+			"id": "k-je8m3jua",
+			"type": "class",
+			"name": ["k 4ae3o5e1", "k 40nwzhp0"],
+			"variant": {
+				"md": "width:14px;height:14.00px;min-width:auto;min-height:auto;margin:0px 0px 0px 0px;"
+			},
 			"isComboClass": true
 		},
-		"k-k9cwumol": {
-			"id": "k-k9cwumol",
+		"k-cmkosh9n": {
+			"id": "k-cmkosh9n",
 			"type": "class",
-			"name": "k m04dh3mb",
-			"variant": { "md": "min-width:50px;min-height:50px;width:1em;height:1em;margin:0px 0px 0px 0px;" }
+			"name": "k qusjnjuw",
+			"variant": {
+				"md": "min-width:50px;min-height:50px;width:1em;height:1em;margin:0px 0px 0px 0px;"
+			}
 		},
-		"k-947brujl": { "id": "k-947brujl", "type": "class", "name": "k 5pcuf2d2", "variant": { "md": "" } },
-		"k-c4h8t4wj": {
-			"id": "k-c4h8t4wj",
+		"k-jo5j4hvc": {
+			"id": "k-jo5j4hvc",
 			"type": "class",
-			"name": ["k m04dh3mb", "k 5pcuf2d2"],
-			"variant": { "md": "width:14px;height:14.00px;min-width:auto;min-height:auto;margin:0px 0px 0px 0px;" },
+			"name": "k c08slp6n",
+			"variant": {
+				"md": ""
+			}
+		},
+		"k-ebs8ilmh": {
+			"id": "k-ebs8ilmh",
+			"type": "class",
+			"name": ["k qusjnjuw", "k c08slp6n"],
+			"variant": {
+				"md": "width:14px;height:14.00px;min-width:auto;min-height:auto;margin:0px 0px 0px 0px;"
+			},
 			"isComboClass": true
 		},
-		"k-vpj4qe1v": {
-			"id": "k-vpj4qe1v",
+		"k-hurt42e2": {
+			"id": "k-hurt42e2",
 			"type": "class",
-			"name": "k g7mi6soj",
-			"variant": { "md": "min-width:50px;min-height:50px;width:1em;height:1em;margin:0px 0px 0px 0px;" }
+			"name": "k hj60lspr",
+			"variant": {
+				"md": "min-width:50px;min-height:50px;width:1em;height:1em;margin:0px 0px 0px 0px;"
+			}
 		},
-		"k-rqf4eca7": { "id": "k-rqf4eca7", "type": "class", "name": "k jk6isp5n", "variant": { "md": "" } },
-		"k-fhpx2zj1": {
-			"id": "k-fhpx2zj1",
+		"k-fo1grmh8": {
+			"id": "k-fo1grmh8",
 			"type": "class",
-			"name": ["k g7mi6soj", "k jk6isp5n"],
-			"variant": { "md": "width:14px;height:14.00px;min-width:auto;min-height:auto;margin:0px 0px 0px 0px;" },
+			"name": "k g3ww4kjy",
+			"variant": {
+				"md": ""
+			}
+		},
+		"k-phbyp6ww": {
+			"id": "k-phbyp6ww",
+			"type": "class",
+			"name": ["k hj60lspr", "k g3ww4kjy"],
+			"variant": {
+				"md": "width:14px;height:14.00px;min-width:auto;min-height:auto;margin:0px 0px 0px 0px;"
+			},
 			"isComboClass": true
 		},
-		"k-c7o6uh5g": {
-			"id": "k-c7o6uh5g",
+		"k-ru1g4s1b": {
+			"id": "k-ru1g4s1b",
 			"type": "class",
-			"name": "k nyyvocuo",
-			"variant": { "md": "min-width:50px;min-height:50px;width:1em;height:1em;margin:0px 0px 0px 0px;" }
+			"name": "k n6dokx50",
+			"variant": {
+				"md": "min-width:50px;min-height:50px;width:1em;height:1em;margin:0px 0px 0px 0px;"
+			}
 		},
-		"k-fqa1cnso": { "id": "k-fqa1cnso", "type": "class", "name": "k nzp1g46u", "variant": { "md": "" } },
-		"k-xjc2rt2s": {
-			"id": "k-xjc2rt2s",
+		"k-h6b8ivrp": {
+			"id": "k-h6b8ivrp",
 			"type": "class",
-			"name": ["k nyyvocuo", "k nzp1g46u"],
-			"variant": { "md": "width:14px;height:14.00px;min-width:auto;min-height:auto;margin:0px 0px 0px 0px;" },
+			"name": "k qdql6x58",
+			"variant": {
+				"md": ""
+			}
+		},
+		"k-cqame7pi": {
+			"id": "k-cqame7pi",
+			"type": "class",
+			"name": ["k n6dokx50", "k qdql6x58"],
+			"variant": {
+				"md": "width:14px;height:14.00px;min-width:auto;min-height:auto;margin:0px 0px 0px 0px;"
+			},
 			"isComboClass": true
 		},
-		"k-1uowkurb": {
-			"id": "k-1uowkurb",
+		"k-cqujrp35": {
+			"id": "k-cqujrp35",
 			"type": "class",
-			"name": "k skjksl5p",
-			"variant": { "md": "min-width:50px;min-height:50px;width:1em;height:1em;margin:0px 0px 0px 0px;" }
+			"name": "k u8ws2dak",
+			"variant": {
+				"md": "min-width:50px;min-height:50px;width:1em;height:1em;margin:0px 0px 0px 0px;"
+			}
 		},
-		"k-mnuaxpc9": { "id": "k-mnuaxpc9", "type": "class", "name": "k ickxb4ib", "variant": { "md": "" } },
-		"k-hl4vc2f1": {
-			"id": "k-hl4vc2f1",
+		"k-i7wjjszz": {
+			"id": "k-i7wjjszz",
 			"type": "class",
-			"name": ["k skjksl5p", "k ickxb4ib"],
-			"variant": { "md": "width:14px;height:14.00px;min-width:auto;min-height:auto;margin:0px 0px 0px 0px;" },
+			"name": "k 75z9e3nb",
+			"variant": {
+				"md": ""
+			}
+		},
+		"k-qyc1a553": {
+			"id": "k-qyc1a553",
+			"type": "class",
+			"name": ["k u8ws2dak", "k 75z9e3nb"],
+			"variant": {
+				"md": "width:14px;height:14.00px;min-width:auto;min-height:auto;margin:0px 0px 0px 0px;"
+			},
 			"isComboClass": true
 		},
-		"k-aipc6g9k": {
-			"id": "k-aipc6g9k",
+		"k-1plregq5": {
+			"id": "k-1plregq5",
 			"type": "class",
-			"name": ["k 9iyjcdes"],
+			"name": ["k 9kclgdwa"],
 			"variant": {
 				"md": "font-size:16px;line-height:1.4em;letter-spacing:-0.02em;font-weight:500;margin:0px 0px 0px 0px;font-family:inter;"
 			}
 		},
-		"k-ve8jqz3d": {
-			"id": "k-ve8jqz3d",
+		"k-q55kdn7p": {
+			"id": "k-q55kdn7p",
 			"type": "class",
-			"name": "k swxw01y8",
+			"name": "k l3cody9e",
 			"variant": {
 				"md": "display:flex;column-gap:8px;align-items:center;width:294px;height:52px;padding:20px 0px 0px 0px;margin:0px 0px 0px 0px;"
 			}
 		},
-		"k-ssmhlkoe": {
-			"id": "k-ssmhlkoe",
+		"k-m4oagsbh": {
+			"id": "k-m4oagsbh",
 			"type": "class",
-			"name": "k g5meem5j",
-			"variant": { "md": "width:32px;height:32px;border-radius:100%;overflow:hidden;margin:0px 0px 0px 0px;" }
+			"name": "k u5amyv8c",
+			"variant": {
+				"md": "width:32px;height:32px;border-radius:100%;overflow:hidden;margin:0px 0px 0px 0px;"
+			}
 		},
-		"k-6pgo2jx0": {
-			"id": "k-6pgo2jx0",
+		"k-k8e4wbk1": {
+			"id": "k-k8e4wbk1",
 			"type": "class",
-			"name": "k 5vhmeop2",
-			"variant": { "md": "max-width: 100%;margin:0px 0px 0px 0px;" }
+			"name": "k lqsdrvng",
+			"variant": {
+				"md": "max-width: 100%;margin:0px 0px 0px 0px;"
+			}
 		},
-		"k-md0ob5h3": { "id": "k-md0ob5h3", "type": "class", "name": "k jz2mfs79", "variant": { "md": "" } },
-		"k-kh7jrxrw": {
-			"id": "k-kh7jrxrw",
+		"k-bs46q1wt": {
+			"id": "k-bs46q1wt",
 			"type": "class",
-			"name": ["k 5vhmeop2", "k jz2mfs79"],
+			"name": "k xo1ubxrm",
+			"variant": {
+				"md": ""
+			}
+		},
+		"k-t349790t": {
+			"id": "k-t349790t",
+			"type": "class",
+			"name": ["k lqsdrvng", "k xo1ubxrm"],
 			"isComboClass": true,
-			"variant": { "md": "width:100%;height:100%;margin:0px 0px 0px 0px;" }
+			"variant": {
+				"md": "width:100%;height:100%;margin:0px 0px 0px 0px;"
+			}
 		},
-		"k-e6lz7vyp": {
-			"id": "k-e6lz7vyp",
+		"k-pblk75xz": {
+			"id": "k-pblk75xz",
 			"type": "class",
-			"name": "k cejwbcmz",
+			"name": "k zg9cl3pg",
 			"variant": {
 				"md": "font-size:16px;line-height:1.4em;letter-spacing:-0.02em;font-weight:500;margin:0px 0px 0px 0px;font-family:inter;"
 			}
 		},
-		"k-atcstyle1": {
-			"id": "k-atcstyle1",
+		"k-9pgj8ora": {
+			"id": "k-9pgj8ora",
 			"type": "class",
-			"name": "k ecommerce-add-to-cart-instance",
+			"name": "k d9pefeq0",
 			"variant": {
 				"md": "width:max-content;height:max-content;align-self:flex-start;"
+			}
+		},
+		"k-zdcpggfa": {
+			"id": "k-zdcpggfa",
+			"type": "class",
+			"name": ["k extig0ew"],
+			"variant": {
+				"md": "max-width:330px;border-radius:24px;display:flex;flex-direction:column;align-items:flex-start;row-gap:30px;background-color:rgba(247, 247, 247, 1.00);height:auto;width:330px;undefined:[object Object];justify-content:center;column-gap:30px;flex-shrink:1;padding:24px;margin:0px;",
+				"mobile": "max-width:336px;"
+			}
+		},
+		"k-44cnyljl": {
+			"id": "k-44cnyljl",
+			"type": "class",
+			"name": "k ln4wfowi",
+			"variant": {
+				"md": "min-width:50px;min-height:50px;width:1em;height:1em;margin:0px 0px 0px 0px;"
+			}
+		},
+		"k-bj3qczx8": {
+			"id": "k-bj3qczx8",
+			"type": "class",
+			"name": "k 1csg8ssb",
+			"variant": {
+				"md": ""
+			}
+		},
+		"k-r22ro5cd": {
+			"id": "k-r22ro5cd",
+			"type": "class",
+			"name": ["k ln4wfowi", "k 1csg8ssb"],
+			"isComboClass": true,
+			"variant": {
+				"md": "width:32px;height:32px;min-width:auto;min-height:auto;margin:0px 0px 0px 0px;"
+			}
+		},
+		"k-s0xrh5zz": {
+			"id": "k-s0xrh5zz",
+			"type": "class",
+			"name": "k drds1egr",
+			"variant": {
+				"md": "display:flex;flex-direction:column;align-items:flex-start;row-gap:16px;margin:0px 0px 0px 0px;"
+			}
+		},
+		"k-j4pyq9x5": {
+			"id": "k-j4pyq9x5",
+			"type": "class",
+			"name": ["k q1z23tlc"],
+			"variant": {
+				"md": "font-size:20px;line-height:1.2em;letter-spacing:-0.01em;margin:0px 0px 0px 0px;font-family:inter;"
+			}
+		},
+		"k-7j3fkkw8": {
+			"id": "k-7j3fkkw8",
+			"type": "class",
+			"name": "k wccx2etu",
+			"variant": {
+				"md": "font-size:16px;color:rgba(112, 112, 112, 1.00);line-height:1.4em;letter-spacing:-0.02em;font-weight:500;margin:0px 0px 0px 0px;font-family:inter;"
+			}
+		},
+		"k-npmz07w1": {
+			"id": "k-npmz07w1",
+			"type": "class",
+			"name": ["k npf20gwt"],
+			"variant": {
+				"md": "display:flex;flex-direction:column;align-items:flex-start;row-gap:30px;width:stretch;justify-content:center;max-width:336px;background-color:rgba(255, 250, 248, 1);border-radius:8px;margin:0px;"
+			}
+		},
+		"k-db1d0kmq": {
+			"id": "k-db1d0kmq",
+			"type": "class",
+			"name": "k xabhnqnv",
+			"variant": {
+				"md": "border-radius:12px;overflow:hidden;width:100%;aspect-ratio:1.22;undefined:[object Object];object-fit:cover;margin:0px 0px 0px 0px;"
+			},
+			"isGlobalStyle": false
+		},
+		"k-lrya6249": {
+			"id": "k-lrya6249",
+			"type": "class",
+			"name": "k 3b1nnjqi",
+			"variant": {
+				"md": "display:flex;flex-direction:column;row-gap:20px;margin:0px 0px 0px 0px;"
+			}
+		},
+		"k-sfwqtyrv": {
+			"id": "k-sfwqtyrv",
+			"type": "class",
+			"name": "k 1f5j966x",
+			"variant": {
+				"md": "display:flex;align-items:center;row-gap:0px;column-gap:12px;margin:0px 0px 0px 0px;"
+			}
+		},
+		"k-x69tsf0l": {
+			"id": "k-x69tsf0l",
+			"type": "class",
+			"name": "k 37m5zblo",
+			"variant": {
+				"md": "font-size:14px;line-height:1.4em;font-weight:500;letter-spacing:-0.02em;color:rgba(153, 153, 153, 1.00);margin:0px 0px 0px 0px;font-family:inter;"
+			}
+		},
+		"k-dkc86tgc": {
+			"id": "k-dkc86tgc",
+			"type": "class",
+			"name": "k o7cf79zq",
+			"variant": {
+				"md": "font-size:14px;line-height:1.4em;letter-spacing:-0.02em;font-weight:500;margin:0px 0px 0px 0px;font-family:inter;"
+			}
+		},
+		"k-e1ep1qdz": {
+			"id": "k-e1ep1qdz",
+			"type": "class",
+			"name": "k wntmecqo",
+			"variant": {
+				"md": "font-size:20px;line-height:1.2em;letter-spacing:-0.01em;margin:0px 0px 0px 0px;font-family:inter;"
 			}
 		}
 	},
