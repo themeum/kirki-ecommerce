@@ -82,7 +82,6 @@ const AddToCartCustomSettings = () => {
 				open={Boolean(popover)}
 				onClose={closePopover}
 				anchorEl={popover?.anchor}
-				hidebackdrop
 				anchorOrigin={{ vertical: 'top', horizontal: 'left' }}
 				transformOrigin={{ vertical: 'top', horizontal: 'right' }}
 				margin={{ right: 24 }}

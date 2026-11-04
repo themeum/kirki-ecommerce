@@ -6,6 +6,7 @@ import VariantItemSettings from './VariantItemSettings';
 import { InstanceIcon } from '../Icons/InstanceIcon';
 import ProductSettings from './ProductSettings';
 import QuickViewSettings from './QuickViewSettings';
+import QuickViewOverlaySettings from './QuickViewOverlaySettings';
 
 const { kirki } = window;
 const { Flex, Label, Wrapper } = kirki.molecules;
@@ -13,21 +14,27 @@ const { __ } = window.wp.i18n;
 const variantType = 'list';
 
 const ELEMENTS = {
-	'kirki-add-to-cart': {
-		name: 'kirki-add-to-cart',
+	'add-to-cart': {
+		name: 'add-to-cart',
 		title: 'Add to cart',
 		svg: <AddToCartIcon16 />,
 		CustomSettings: AddToCartCustomSettings,
 	},
-	'kirki-variant-selector': {
-		name: 'kirki-variant-selector',
+	'variant-group': {
+		name: 'variant-group',
 		title: variantType === 'color' ? 'Color variant selector' : 'Variant selector',
 		svg: <AddToCartIcon16 />,
 		CustomSettings: VariantSelectorSettings,
 	},
-	'kirki-variant-item': {
-		name: 'kirki-variant-item',
-		title: variantType === 'color' ? 'Color variant item' : 'Variant item',
+	'variant-color': {
+		name: 'variant-color',
+		title: 'Color variant item',
+		svg: <InstanceIcon />,
+		CustomSettings: VariantItemSettings,
+	},
+	'variant-global': {
+		name: 'variant-global',
+		title: 'Variant item',
 		svg: <InstanceIcon />,
 		CustomSettings: VariantItemSettings,
 	},
@@ -37,8 +44,8 @@ const ELEMENTS = {
 		svg: <AddToCartIcon16 />,
 		CustomSettings: ProductSettings,
 	},
-	'kirki-quick-view': {
-		name: 'kirki-quick-view',
+	'quick-view': {
+		name: 'quick-view',
 		title: 'Quick View',
 		svg: <AddToCartIcon16 />,
 		CustomSettings: QuickViewSettings,
@@ -47,13 +54,13 @@ const ELEMENTS = {
 
 const CustomSettings = () => (
 	<Wrapper>
-		{Object.entries(ELEMENTS).map(([name, { title, svg, CustomSettings: CustomSettings }]) => (
+		{Object.entries(ELEMENTS).map(([name, { title, name: id, svg, CustomSettings: CustomSettings }]) => (
 			<Wrapper key={name}>
 				<Flex align="center" gap={6} style={{ padding: '8px 0' }}>
 					{svg}
 					<Label name={title} size="large" />
 				</Flex>
-				<CustomSettings />
+				<CustomSettings assetId={id} title={title} />
 			</Wrapper>
 		))}
 	</Wrapper>
