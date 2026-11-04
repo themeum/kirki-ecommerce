@@ -19,10 +19,12 @@ class ElementGenerator {
 	public function generate( $html ) {
 		$element    = $this->props['element'] ?? array();
 		$properties = $element['properties'] ?? array();
-		if ( 'instance' === ( $element['name'] ?? '' ) && 'ecommerce' === ( $properties['library'] ?? '' ) && ! empty( $properties['assetId'] ) ) {
+		if ( in_array( $element['name'] ?? '', array( 'instance', 'states' ), true ) && 'ecommerce' === ( $properties['library'] ?? '' ) && ! empty( $properties['assetId'] ) ) {
 			return $this->render_add_to_cart();
 		}
 		switch ( $element['name'] ?? '' ) {
+			case 'kirki-ecom-action':
+				return call_user_func( $this->props['generate_element'], $element, $this->props['options'] );
 			case 'kirki-add-to-cart':
 				return $this->render_add_to_cart();
 			default:
