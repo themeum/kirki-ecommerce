@@ -76,6 +76,8 @@ const RESPONSE_TYPES = [
 	{ group: 'fail', label: __('Fail', 'kirki'), options: FAIL_RESPONSE_TYPES },
 ];
 
+const RESPONSE_SETTING_KEYS = ['animation', 'dismiss', 'closeOnClickOutside', 'closeButton', 'overlayBackground'];
+
 const AddToCartCustomSettings = () => {
 	const [popover, setPopover] = useState(null);
 	const [editingResponse, setEditingResponse] = useState(null);
@@ -92,6 +94,15 @@ const AddToCartCustomSettings = () => {
 		});
 	};
 	const closePopover = () => setPopover(null);
+	const selectResponse = (group, value) => {
+		const currentSettings = kirki.getCanvasElement(elementId)?.properties?.settings || {};
+		if ((currentSettings[group] || 'none') !== value) {
+			const nextSettings = { ...currentSettings, [group]: value };
+			RESPONSE_SETTING_KEYS.forEach((key) => delete nextSettings[key]);
+			kirki.updateElementProperties(elementId, { settings: nextSettings });
+		}
+		closePopover();
+	};
 
 	return (
 		<>
@@ -154,8 +165,7 @@ const AddToCartCustomSettings = () => {
 										disabled={option.disabled}
 										onClick={() => {
 											if (option.disabled) return;
-											updateSettings({ [group]: option.value });
-											closePopover();
+											selectResponse(group, option.value);
 										}}
 									/>
 								))}
