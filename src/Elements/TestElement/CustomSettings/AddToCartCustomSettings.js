@@ -82,13 +82,12 @@ const AddToCartCustomSettings = () => {
 	const elementId = kirki.getSelectedElementId();
 	const element = kirki.getCanvasElement(elementId);
 	const settings = element?.properties?.settings || {};
-	const responses = settings['add-to-cart'] || {};
-	const updateSettings = (key, changes) => {
-		const currentSettings = element?.properties?.settings || {};
+	const updateSettings = (changes) => {
+		const currentSettings = kirki.getCanvasElement(elementId)?.properties?.settings || {};
 		kirki.updateElementProperties(elementId, {
 			settings: {
 				...currentSettings,
-				[key]: { ...currentSettings[key], ...changes },
+				...changes,
 			},
 		});
 	};
@@ -97,7 +96,7 @@ const AddToCartCustomSettings = () => {
 	return (
 		<>
 			{RESPONSE_TYPES.map(({ group, label, options }) => {
-				const selected = options.find((option) => option.value === responses[group]) || options[0];
+				const selected = options.find((option) => option.value === settings[group]) || options[0];
 				const ResponseSettings = selected.Component;
 				return (
 					<Wrapper key={group}>
@@ -131,9 +130,8 @@ const AddToCartCustomSettings = () => {
 							<ResponseSettings
 								key={`${elementId}-${group}-${selected.value}`}
 								group={group}
-								assetId={selected.value}
-								settings={settings[selected.value] || {}}
-								onChange={(changes) => updateSettings(selected.value, changes)}
+								settings={settings}
+								onChange={updateSettings}
 							/>
 						)}
 						<Popover
@@ -156,7 +154,7 @@ const AddToCartCustomSettings = () => {
 										disabled={option.disabled}
 										onClick={() => {
 											if (option.disabled) return;
-											updateSettings('add-to-cart', { [group]: option.value });
+											updateSettings({ [group]: option.value });
 											closePopover();
 										}}
 									/>
