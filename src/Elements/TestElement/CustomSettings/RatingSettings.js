@@ -1,7 +1,7 @@
 import React from 'react';
 
 const { kirki } = window;
-const { Label, Wrapper, ToggleButton } = kirki.molecules;
+const { Label, Wrapper, ToggleButton, Flex } = kirki.molecules;
 
 const RatingSettings = () => {
 	const elementId = kirki.getSelectedElementId();
@@ -14,18 +14,18 @@ const RatingSettings = () => {
 
 	return (
 		<Wrapper>
-			<Wrapper type="s-i">
+			<Flex align="center" justify="between">
 				<Label name={window.wp.i18n.__('Rating count', 'kirki')} />
 				<ToggleButton
 					name="ratingCount"
 					defaultChecked={ratingCount}
 					onToggleChange={(value) => onChange({ ratingCount: value })}
 				/>
-			</Wrapper>
-			<Wrapper type="s-i">
+			</Flex>
+			<Flex align="center" justify="between">
 				<Label name={window.wp.i18n.__('Stars', 'kirki')} />
 				<ToggleButton name="stars" defaultChecked={stars} onToggleChange={(value) => onChange({ stars: value })} />
-			</Wrapper>
+			</Flex>
 		</Wrapper>
 	);
 };

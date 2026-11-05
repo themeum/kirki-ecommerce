@@ -8,8 +8,14 @@ import ProductSettings from './ProductSettings';
 import QuickViewSettings from './QuickViewSettings';
 import QuickViewOverlaySettings from './QuickViewOverlaySettings';
 import RatingSettings from './RatingSettings';
-import RatingStars from './RatingStars';
-import RatingBreakdown from './RatingBreakdown';
+import RatingStars from './RatingStarsSettings';
+import RatingBreakdown from './RatingBreakdownSettings';
+import ProductViewSettings from './ProductViewSettings';
+import RibbonSettings from './RibbonSettings';
+import CartItemSettings from './CartItemSettings';
+import ReviewItemSettings from './ReviewItemSettings';
+import SubmitReviewSettings from './SubmitReviewSettings';
+import CustomerContactSettings from './CustomerContactSettings';
 
 const { kirki } = window;
 const { Flex, Label, Wrapper } = kirki.molecules;
@@ -60,16 +66,52 @@ const ELEMENTS = {
 		CustomSettings: RatingSettings,
 	},
 	'rating-stars': {
-		name: 'rating',
+		name: 'rating-stars',
 		title: 'Rating stars',
 		svg: <AddToCartIcon16 />,
 		CustomSettings: RatingStars,
 	},
 	'rating-breakdown': {
-		name: 'rating',
+		name: 'rating-breakdown',
 		title: 'Rating breakdown',
 		svg: <AddToCartIcon16 />,
 		CustomSettings: RatingBreakdown,
+	},
+	'product-view': {
+		name: 'product-view',
+		title: 'Product view',
+		svg: <AddToCartIcon16 />,
+		CustomSettings: ProductViewSettings,
+	},
+	'ribbon': {
+		name: 'ribbon',
+		title: 'Product ribbon',
+		svg: <AddToCartIcon16 />,
+		CustomSettings: RibbonSettings,
+	},
+	'cart-item': {
+		name: 'cart-item',
+		title: 'Cart item',
+		svg: <AddToCartIcon16 />,
+		CustomSettings: CartItemSettings,
+	},
+	'review-item': {
+		name: 'review-item',
+		title: 'Review item',
+		svg: <AddToCartIcon16 />,
+		CustomSettings: ReviewItemSettings,
+	},
+	'submit-review': {
+		name: 'submit-review',
+		title: 'Submit review',
+		svg: <AddToCartIcon16 />,
+		CustomSettings: SubmitReviewSettings,
+	},
+	'customer-contact-info': {
+		name: 'customer-contact-info',
+		title: 'Customer contact info',
+		svg: <AddToCartIcon16 />,
+		CustomSettings: CustomerContactSettings,
 	},
 };
 
