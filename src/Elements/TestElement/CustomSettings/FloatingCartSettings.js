@@ -10,7 +10,6 @@ const ANIMATION_OPTIONS = [
 	{ value: 'none', title: __('None', 'kirki') },
 	{ value: 'fade', title: __('Fade', 'kirki') },
 	{ value: 'slide-left', title: __('Slide left (In-out)', 'kirki') },
-	{ value: 'custom', title: __('Custom', 'kirki') },
 ];
 
 const DISMISS_OPTIONS = [
@@ -44,9 +43,6 @@ const FloatingCartSettings = ({ settings = {}, onChange }) => {
 						onChange={(_, value) => onChange({ animation: value })}
 						size="sm"
 					/>
-					{animation === 'custom' && (
-						<Label helpText name={__("Use 'Floating cart' trigger from 'Interactions' to animate", 'kirki')} />
-					)}
 				</Wrapper>
 			</Wrapper>
 			<Wrapper>
