@@ -6,7 +6,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/controller/ElementGenerator.php';
+// PSR-4: Kirki\EcommerceElements\Renderers\Actions\EcomAction => controller/Renderers/Actions/EcomAction.php.
+// Own loader, not Kirki's composer: this module ships outside the Kirki plugin.
+spl_autoload_register(
+	function ( $class ) {
+		$prefix = __NAMESPACE__ . '\\';
+		if ( 0 !== strpos( $class, $prefix ) ) {
+			return;
+		}
+
+		$file = __DIR__ . '/controller/' . str_replace( '\\', '/', substr( $class, strlen( $prefix ) ) ) . '.php';
+		if ( is_file( $file ) ) {
+			require $file;
+		}
+	}
+);
 
 class EcommerceElements {
 	public function __construct() {
@@ -31,10 +45,6 @@ class EcommerceElements {
 	}
 
 	public function register_collection_sources( $sources ) {
-		// Loaded here so Kirki's CollectionSource base class is ready.
-		require_once __DIR__ . '/controller/ProductCollection.php';
-		require_once __DIR__ . '/controller/CategoryCollection.php';
-		require_once __DIR__ . '/controller/BrandCollection.php';
 		$sources[] = ProductCollection::class;
 		$sources[] = CategoryCollection::class;
 		$sources[] = BrandCollection::class;
