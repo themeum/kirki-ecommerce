@@ -15,18 +15,58 @@ const { __ } = window.wp.i18n;
 
 const SUCCESS_RESPONSE_TYPES = [
 	{ value: 'none', title: __('None', 'kirki'), icon: <RemoveIcon /> },
-	{ value: 'floating-cart-overlay', title: __('Floating Cart', 'kirki'), icon: <EcommerceComponentIcon />, Component: FloatingCartSettings },
-	{ value: 'mini-cart-overlay', title: __('Mini Cart Overlay', 'kirki'), icon: <EcommerceComponentIcon />, Component: MiniCartSettings },
-	{ value: 'toast', title: __('Toast (Cart success)', 'kirki'), icon: <EcommerceComponentIcon />, Component: ToastSettings },
-	{ value: 'banner', title: __('Banner (Cart success)', 'kirki'), icon: <EcommerceComponentIcon />, Component: BannerSettings },
-	{ value: 'in-button-response', title: __('In Button Response', 'kirki'), icon: <EcommerceComponentIcon />, Component: InButtonResponseSettings },
+	{
+		value: 'floating-cart-overlay',
+		title: __('Floating Cart', 'kirki'),
+		icon: <EcommerceComponentIcon />,
+		Component: FloatingCartSettings,
+	},
+	{
+		value: 'mini-cart-overlay',
+		title: __('Mini Cart Overlay', 'kirki'),
+		icon: <EcommerceComponentIcon />,
+		Component: MiniCartSettings,
+	},
+	{
+		value: 'toast',
+		title: __('Toast (Cart success)', 'kirki'),
+		icon: <EcommerceComponentIcon />,
+		Component: ToastSettings,
+	},
+	{
+		value: 'banner',
+		title: __('Banner (Cart success)', 'kirki'),
+		icon: <EcommerceComponentIcon />,
+		Component: BannerSettings,
+	},
+	{
+		value: 'in-button-response',
+		title: __('In Button Response', 'kirki'),
+		icon: <EcommerceComponentIcon />,
+		Component: InButtonResponseSettings,
+	},
 ];
 
 const FAIL_RESPONSE_TYPES = [
 	{ value: 'none', title: __('None', 'kirki'), icon: <RemoveIcon /> },
-	{ value: 'toast', title: __('Toast (Cart fail)', 'kirki'), icon: <EcommerceComponentIcon />, Component: ToastSettings },
-	{ value: 'banner', title: __('Banner (Cart fail)', 'kirki'), icon: <EcommerceComponentIcon />, Component: BannerSettings },
-	{ value: 'in-button-response', title: __('In Button Response', 'kirki'), icon: <EcommerceComponentIcon />, Component: InButtonResponseSettings },
+	{
+		value: 'toast',
+		title: __('Toast (Cart fail)', 'kirki'),
+		icon: <EcommerceComponentIcon />,
+		Component: ToastSettings,
+	},
+	{
+		value: 'banner',
+		title: __('Banner (Cart fail)', 'kirki'),
+		icon: <EcommerceComponentIcon />,
+		Component: BannerSettings,
+	},
+	{
+		value: 'in-button-response',
+		title: __('In Button Response', 'kirki'),
+		icon: <EcommerceComponentIcon />,
+		Component: InButtonResponseSettings,
+	},
 ];
 
 const RESPONSE_TYPES = [
