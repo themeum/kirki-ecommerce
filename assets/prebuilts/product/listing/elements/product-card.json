@@ -1,0 +1,194 @@
+{
+	"blocks": {
+		"k-ast8386e": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Team Card",
+			"properties": { "tag": "div" },
+			"styleIds": ["k-kiksw3a0"],
+			"className": "",
+			"source": "kirki",
+			"children": ["k-2tze2rzr", "k-2m636w2q"],
+			"id": "k-ast8386e",
+			"parentId": "body",
+			"stylePanels": {
+				"typography": true,
+				"composition": true,
+				"size": true,
+				"background": true,
+				"stroke": true,
+				"shadow": true,
+				"effects": true,
+				"position": true,
+				"transform": true,
+				"interaction": true,
+				"animation": true
+			},
+			"customTitle": "Product Card"
+		},
+		"k-2tze2rzr": {
+			"visibility": true,
+			"collapse": false,
+			"name": "image",
+			"title": "Image",
+			"properties": {
+				"tag": "img",
+				"noEndTag": true,
+				"type": "href",
+				"load": "lazy",
+				"hiDPIStatus": false,
+				"width": { "value": "auto", "unit": "" },
+				"height": { "value": "auto", "unit": "" },
+				"attributes": {
+					"src": "https://kirki.test/blue-cat-tote/",
+					"alt": "blue-cat-tote",
+					"href": "",
+					"target": "",
+					"name": "blue-cat-tote"
+				},
+				"wp_attachment_id": 1457
+			},
+			"styleIds": ["k-qczi7w10"],
+			"className": "",
+			"source": "kirki",
+			"id": "k-2tze2rzr",
+			"parentId": "k-ast8386e",
+			"stylePanels": {
+				"typography": true,
+				"composition": true,
+				"size": true,
+				"background": true,
+				"stroke": true,
+				"shadow": true,
+				"effects": true,
+				"position": true,
+				"transform": true,
+				"interaction": true,
+				"animation": true
+			},
+			"hide": false
+		},
+		"k-2m636w2q": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Flex",
+			"properties": { "tag": "div" },
+			"styleIds": ["k-4nc2yu0d"],
+			"className": "",
+			"source": "kirki",
+			"children": ["k-hwdndo3a", "k-z094h34g"],
+			"id": "k-2m636w2q",
+			"parentId": "k-ast8386e",
+			"stylePanels": {
+				"typography": true,
+				"composition": true,
+				"size": true,
+				"background": true,
+				"stroke": true,
+				"shadow": true,
+				"effects": true,
+				"position": true,
+				"transform": true,
+				"interaction": true,
+				"animation": true
+			}
+		},
+		"k-hwdndo3a": {
+			"visibility": true,
+			"collapse": false,
+			"name": "heading",
+			"title": "Heading",
+			"properties": { "contents": ["Product 01"], "tag": "h3" },
+			"styleIds": ["k-fj1udjtq"],
+			"className": "",
+			"source": "kirki",
+			"id": "k-hwdndo3a",
+			"parentId": "k-2m636w2q",
+			"stylePanels": {
+				"typography": true,
+				"composition": true,
+				"size": true,
+				"background": true,
+				"stroke": true,
+				"shadow": true,
+				"effects": true,
+				"position": true,
+				"transform": true,
+				"interaction": true,
+				"animation": true
+			}
+		},
+		"k-z094h34g": {
+			"visibility": true,
+			"collapse": false,
+			"name": "paragraph",
+			"title": "Paragraph",
+			"properties": { "contents": ["This is a sample product"], "tag": "p" },
+			"styleIds": ["k-sqloczvb"],
+			"className": "",
+			"source": "kirki",
+			"id": "k-z094h34g",
+			"parentId": "k-2m636w2q",
+			"stylePanels": {
+				"typography": true,
+				"composition": true,
+				"size": true,
+				"background": true,
+				"stroke": true,
+				"shadow": true,
+				"effects": true,
+				"position": true,
+				"transform": true,
+				"interaction": true,
+				"animation": true
+			}
+		}
+	},
+	"styles": {
+		"k-kiksw3a0": {
+			"id": "k-kiksw3a0",
+			"type": "class",
+			"name": "k dqvgua0k",
+			"variant": {
+				"md": "display:flex;flex-direction:column;align-items:flex-start;row-gap:30px;width:stretch;justify-content:center;max-width:336px;margin:0px 0px 0px 0px;"
+			}
+		},
+		"k-qczi7w10": {
+			"id": "k-qczi7w10",
+			"type": "class",
+			"name": "k gybvudsg",
+			"variant": {
+				"md": "border-radius:12px;overflow:hidden;width:100%;aspect-ratio:0.8;undefined:[object Object];object-fit:cover;margin:0px 0px 0px 0px;"
+			},
+			"isGlobalStyle": false
+		},
+		"k-4nc2yu0d": {
+			"id": "k-4nc2yu0d",
+			"type": "class",
+			"name": "k g7gynesw",
+			"variant": {
+				"md": "display:flex;flex-direction:column;align-items:flex-start;row-gap:8px;font-size:20px;line-height:1.2em;letter-spacing:-0.01em;font-weight:700;margin:0px 0px 0px 0px;font-family:inter;"
+			}
+		},
+		"k-fj1udjtq": {
+			"id": "k-fj1udjtq",
+			"type": "class",
+			"name": "k tyrfbyyu",
+			"variant": {
+				"md": "font-size:20px;line-height:1.2em;letter-spacing:-0.02em;margin:0px 0px 0px 0px;font-family:inter;"
+			}
+		},
+		"k-sqloczvb": {
+			"id": "k-sqloczvb",
+			"type": "class",
+			"name": "k yas0xq29",
+			"variant": {
+				"md": "font-size:14px;line-height:1.4em;font-weight:500;letter-spacing:-0.02em;color:rgba(153, 153, 153, 1.00);margin:0px 0px 0px 0px;font-family:inter;"
+			}
+		}
+	},
+	"root": "k-ast8386e",
+	"customFonts": {}
+}

@@ -14,16 +14,22 @@ Do not create a second `EcommerceLibrary/` or `EcommerceElements/` module.
 
 ```text
 Ecommerce/
+  conf.js                           Insert-panel prebuilt asset URL
   index.php                         Element registration and library provider
   assets/
     js/editor.min.js                Built editor bundle
     js/preview.min.js               Frontend preview bundle
+    prebuilts/
+      index.js                      Insert-panel source configuration
+      product/all.json              Product groups and card metadata
+      product/listing/elements/     Insertable JSON and preview thumbnails
     presets/
       index.json                    Provider catalog
       templates/                    Exported Builder templates
   controller/ElementGenerator.php   Preview/frontend element rendering
   src/
     main.js                         Registers Builder elements
+    InsertPanel/                    Registers ecommerce Insert-panel categories and icons
     Elements/
       AddToCart/
       EcomAction/
@@ -32,6 +38,11 @@ Ecommerce/
       index.js                      Preview bundle entry
       scripts/index.js              Add to cart runtime script entry
 ```
+
+`assets/prebuilts/` follows the Insert panel's prebuilt format. The Product
+manifest groups entries under **Listing** and points to an insertable JSON file
+and a thumbnail. These prebuilts are separate from the accepted library assets
+in `assets/presets/`.
 
 The Builder webpack configuration uses `Ecommerce/src/main.js` for
 `Ecommerce/assets/js/editor.min.js` and `Ecommerce/src/preview/index.js` for

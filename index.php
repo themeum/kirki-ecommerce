@@ -21,6 +21,9 @@ class EcommerceElements {
 		$load_for = isset( $_GET['load_for'] ) ? sanitize_text_field( wp_unslash( $_GET['load_for'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( 'kirki' === $action && 'kirki-iframe' !== $load_for ) {
 			wp_enqueue_script( 'kirki-ecommerce-elements-editor', plugin_dir_url( __FILE__ ) . 'assets/js/editor.min.js', array( 'kirki-editor' ), KIRKI_VERSION, true );
+			wp_localize_script( 'kirki-ecommerce-elements-editor', 'wp_kirki_ecommerce', array(
+				'prebuiltsUrl' => plugin_dir_url( __FILE__ ) . 'assets/prebuilts',
+			) );
 			add_action( 'wp_enqueue_scripts', function () {
 				global $kirki_editor_assets;
 				$kirki_editor_assets['scripts'][] = 'kirki-ecommerce-elements-editor';
