@@ -57,15 +57,7 @@ class ProductCollection extends CollectionSource {
 	}
 
 	public function filters() {
-		return array(
-			array( 'id' => 'category', 'title' => __( 'Category', 'kirki' ) ),
-			array( 'id' => 'price', 'title' => __( 'Price', 'kirki' ) ),
-			array( 'id' => 'color', 'title' => __( 'Color', 'kirki' ) ),
-			array( 'id' => 'size', 'title' => __( 'Size', 'kirki' ) ),
-			array( 'id' => 'material', 'title' => __( 'Material', 'kirki' ) ),
-			array( 'id' => 'brand', 'title' => __( 'Brand', 'kirki' ) ),
-			array( 'id' => 'stock', 'title' => __( 'Stock', 'kirki' ) ),
-		);
+		return array( 'kirki_ecommerce_categories', 'kirki_ecommerce_brands' );
 	}
 
 	public function sorts() {
@@ -85,12 +77,14 @@ class ProductCollection extends CollectionSource {
 			function ( $page, $limit ) use ( $service, $query ) {
 				$filters = ProductListFilterDTO::from_array(
 					array(
-						'status'     => 'published',
-						'search'     => $query->search,
-						'page'       => $page,
-						'limit'      => $limit,
-						'sort_by'    => $query->sort_by,
-						'sort_order' => $query->sort_order,
+						'status'       => 'published',
+						'search'       => $query->search,
+						'page'         => $page,
+						'limit'        => $limit,
+						'sort_by'      => $query->sort_by,
+						'sort_order'   => $query->sort_order,
+						'category_ids' => $this->selected_ids( $query, 'kirki_ecommerce_categories' ),
+						'brand_ids'    => $this->selected_ids( $query, 'kirki_ecommerce_brands' ),
 					)
 				);
 
@@ -130,6 +124,21 @@ class ProductCollection extends CollectionSource {
 		}
 
 		return $item;
+	}
+
+	/**
+	 * Ids picked in a linked filter, or null when none so the filter is skipped.
+	 *
+	 * @param CollectionQuery $query
+	 * @param string          $collection_type
+	 * @return int[]|null
+	 */
+	private function selected_ids( CollectionQuery $query, $collection_type ) {
+		if ( empty( $query->selected_filters[ $collection_type ] ) ) {
+			return null;
+		}
+
+		return array_map( 'intval', $query->selected_filters[ $collection_type ] );
 	}
 
 	private function plain_value( $value ) {

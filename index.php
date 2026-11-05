@@ -33,7 +33,11 @@ class EcommerceElements {
 	public function register_collection_sources( $sources ) {
 		// Loaded here so Kirki's CollectionSource base class is ready.
 		require_once __DIR__ . '/controller/ProductCollection.php';
+		require_once __DIR__ . '/controller/CategoryCollection.php';
+		require_once __DIR__ . '/controller/BrandCollection.php';
 		$sources[] = ProductCollection::class;
+		$sources[] = CategoryCollection::class;
+		$sources[] = BrandCollection::class;
 		return $sources;
 	}
 
