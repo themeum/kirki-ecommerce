@@ -3,7 +3,6 @@ import { InstanceIcon } from '../Icons/InstanceIcon';
 
 const { kirki } = window;
 const { Flex, Label, Wrapper, ToggleButton, Select } = kirki.molecules;
-const { __ } = window.wp.i18n;
 
 const QuickViewOverlaySettings = ({ assetId }) => {
 	const elementId = kirki.getSelectedElementId();
@@ -32,7 +31,7 @@ const QuickViewOverlaySettings = ({ assetId }) => {
 					/>
 				</Wrapper>
 				<Flex align="center" justify="between">
-					<Label name={__('Overlay background', 'kirki')} />
+					<Label name={window.wp.i18n.__('Overlay background', 'kirki')} />
 					<ToggleButton
 						name="overlayBackground"
 						defaultChecked={settings[assetId]?.overlayBackground}
@@ -40,7 +39,7 @@ const QuickViewOverlaySettings = ({ assetId }) => {
 					/>
 				</Flex>
 				<Flex align="center" justify="between">
-					<Label name={__('Close button', 'kirki')} />
+					<Label name={window.wp.i18n.__('Close button', 'kirki')} />
 					<ToggleButton
 						name="overlayCloseBtn"
 						defaultChecked={settings[assetId]?.overlayCloseBtn}
@@ -48,7 +47,7 @@ const QuickViewOverlaySettings = ({ assetId }) => {
 					/>
 				</Flex>
 				<Flex align="center" justify="between">
-					<Label name={__('Close when click outside', 'kirki')} />
+					<Label name={window.wp.i18n.__('Close when click outside', 'kirki')} />
 					<ToggleButton
 						name="closeOnOutsideClick"
 						defaultChecked={settings[assetId]?.closeOnOutsideClick}

@@ -21,7 +21,7 @@ const RatingBreakdown = () => {
 	return (
 		<Wrapper>
 			<Wrapper type="l-s">
-				<Label name={__('Type', 'kirki')} />
+				<Label name={window.wp.i18n.__('Type', 'kirki')} />
 				<Button
 					secondary
 					fullWidth

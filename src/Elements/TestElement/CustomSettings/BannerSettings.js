@@ -23,13 +23,13 @@ const BannerSettings = ({ settings = {}, onChange }) => {
 	return (
 		<Wrapper>
 			<Label
-				name={__('Banner', 'kirki')}
+				name={window.wp.i18n.__('Banner', 'kirki')}
 				icon={<InstanceIcon />}
 				size="large"
 				style={{ padding: '8px 0', gap: '6px' }}
 			/>
 			<Wrapper type="l-s">
-				<Label name={__('Animation', 'kirki')} />
+				<Label name={window.wp.i18n.__('Animation', 'kirki')} />
 				<Wrapper>
 					<Select
 						options={ANIMATION_OPTIONS}
@@ -41,7 +41,7 @@ const BannerSettings = ({ settings = {}, onChange }) => {
 			</Wrapper>
 			<Wrapper>
 				<Wrapper type="l-s">
-					<Label name={__('Dismiss', 'kirki')} />
+					<Label name={window.wp.i18n.__('Dismiss', 'kirki')} />
 					<Select
 						options={DISMISS_OPTIONS}
 						value={dismiss}

@@ -2,7 +2,6 @@ import React from 'react';
 
 const { kirki } = window;
 const { Flex, Label, Wrapper, ToggleButton, Tabs, Tab } = kirki.molecules;
-const { __ } = window.wp.i18n;
 
 const STATE_TABS = [
 	{ value: 'default', label: 'Default' },
@@ -32,7 +31,7 @@ const VariantItemSettings = () => {
 				</Tabs>
 			</Wrapper>
 			<Flex align="center" justify="between">
-				<Label name={__('Variant name', 'kirki')} />
+				<Label name={window.wp.i18n.__('Variant name', 'kirki')} />
 				<ToggleButton
 					name="variantName"
 					defaultChecked={settings.variantName}
