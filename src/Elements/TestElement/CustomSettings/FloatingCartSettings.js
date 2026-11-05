@@ -3,7 +3,6 @@ import { InstanceIcon } from '../Icons/InstanceIcon';
 
 const { kirki } = window;
 const { Label, Wrapper, Select, ToggleButton, Flex } = kirki.molecules;
-const { useState } = kirki.hooks;
 const { __ } = window.wp.i18n;
 
 // dummy options for animation and dismiss settings
@@ -19,16 +18,14 @@ const DISMISS_OPTIONS = [
 	{ value: 'automatic', title: __('Automatic', 'kirki') },
 ];
 
-const FloatingCartSettings = () => {
-	const [animation, setAnimation] = useState('none');
-	const [dismiss, setDismiss] = useState('manual');
-	const [closeOnClickOutside, setCloseOnClickOutside] = useState(false);
-	const [closeButton, setCloseButton] = useState(false);
-	const [overlayBackground, setOverlayBackground] = useState(false);
-	const changePreview = (name, value, setter) => {
-		setter(value);
-		console.log('Floating cart settings:', name, value);
-	};
+const FloatingCartSettings = ({ settings = {}, onChange }) => {
+	const {
+		animation = 'none',
+		dismiss = 'manual',
+		closeOnClickOutside = false,
+		closeButton = false,
+		overlayBackground = false,
+	} = settings;
 
 	return (
 		<Wrapper>
@@ -44,7 +41,7 @@ const FloatingCartSettings = () => {
 					<Select
 						options={ANIMATION_OPTIONS}
 						value={animation}
-						onChange={(_, value) => changePreview('animation', value, setAnimation)}
+						onChange={(_, value) => onChange({ animation: value })}
 						size="sm"
 					/>
 					{animation === 'custom' && (
@@ -58,7 +55,7 @@ const FloatingCartSettings = () => {
 					<Select
 						options={DISMISS_OPTIONS}
 						value={dismiss}
-						onChange={(_, value) => changePreview('dismiss', value, setDismiss)}
+						onChange={(_, value) => onChange({ dismiss: value })}
 						size="sm"
 					/>
 				</Wrapper>
@@ -67,7 +64,7 @@ const FloatingCartSettings = () => {
 					<ToggleButton
 						name="closeOnClickOutside"
 						defaultChecked={closeOnClickOutside}
-						onToggleChange={(value) => changePreview('closeOnClickOutside', value, setCloseOnClickOutside)}
+						onToggleChange={(value) => onChange({ closeOnClickOutside: value })}
 					/>
 				</Flex>
 				<Flex align="center" justify="between">
@@ -75,7 +72,7 @@ const FloatingCartSettings = () => {
 					<ToggleButton
 						name="closeButton"
 						defaultChecked={closeButton}
-						onToggleChange={(value) => changePreview('closeButton', value, setCloseButton)}
+						onToggleChange={(value) => onChange({ closeButton: value })}
 					/>
 				</Flex>
 				<Flex align="center" justify="between">
@@ -83,7 +80,7 @@ const FloatingCartSettings = () => {
 					<ToggleButton
 						name="overlayBackground"
 						defaultChecked={overlayBackground}
-						onToggleChange={(value) => changePreview('overlayBackground', value, setOverlayBackground)}
+						onToggleChange={(value) => onChange({ overlayBackground: value })}
 					/>
 				</Flex>
 			</Wrapper>
