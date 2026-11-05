@@ -3,17 +3,20 @@
 namespace Kirki\EcommerceElements;
 
 use Kirki\EcommerceElements\Renderers\Actions\ActionFactory;
+use Kirki\EcommerceElements\Renderers\Traits\RendersLibraryAsset;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Kirki calls this for every element whose source is KirkiEcommerce. The element name picks the
- * factory, the factory picks the renderer by properties.type.
+ * Kirki calls this for every element whose source is KirkiEcommerce. Ecommerce library instances
+ * render their accepted asset; action elements use a factory selected by properties.type.
  * New kind (kirki-ecom-meta, kirki-ecom-item, ...): add a case calling its factory.
  */
 class ElementGenerator {
+	use RendersLibraryAsset;
+
 	private $props;
 
 	public function __construct( $props ) {
@@ -24,7 +27,16 @@ class ElementGenerator {
 	 * @param string|false $html Kirki's HTML so far, kept for elements without a factory.
 	 */
 	public function generate( $html ) {
-		$element = $this->props['element'] ?? array();
+		$element    = $this->props['element'] ?? array();
+		$properties = $element['properties'] ?? array();
+
+		if (
+			'instance' === ( $element['name'] ?? '' )
+			&& 'ecommerce' === ( $properties['library'] ?? '' )
+			&& ! empty( $properties['assetId'] )
+		) {
+			return $this->render_library_asset( $properties, $this->props['options'] ?? array() );
+		}
 
 		switch ( $element['name'] ?? '' ) {
 			case 'kirki-ecom-action':
