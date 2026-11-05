@@ -1,21 +1,10 @@
 import React from 'react';
 import { InstanceIcon } from '../Icons/InstanceIcon';
+import { ANIMATION_OPTIONS, DISMISS_OPTIONS } from './utils';
 
 const { kirki } = window;
 const { Label, Wrapper, Select } = kirki.molecules;
 const { __ } = window.wp.i18n;
-
-// dummy options for animation and dismiss settings
-const ANIMATION_OPTIONS = [
-	{ value: 'none', title: __('None', 'kirki') },
-	{ value: 'fade', title: __('Fade', 'kirki') },
-	{ value: 'slide-left', title: __('Slide left (In-out)', 'kirki') },
-];
-
-const DISMISS_OPTIONS = [
-	{ value: 'manual', title: __('Manual', 'kirki') },
-	{ value: 'automatic', title: __('Automatic', 'kirki') },
-];
 
 const BannerSettings = ({ settings = {}, onChange }) => {
 	const { animation = 'none', dismiss = 'manual' } = settings;
