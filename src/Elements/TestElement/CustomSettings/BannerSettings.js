@@ -2,7 +2,7 @@ import React from 'react';
 import { InstanceIcon } from '../Icons/InstanceIcon';
 
 const { kirki } = window;
-const { Label, Wrapper, Select, ToggleButton, Flex } = kirki.molecules;
+const { Label, Wrapper, Select } = kirki.molecules;
 const { __ } = window.wp.i18n;
 
 // dummy options for animation and dismiss settings

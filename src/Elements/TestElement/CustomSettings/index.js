@@ -7,6 +7,9 @@ import { InstanceIcon } from '../Icons/InstanceIcon';
 import ProductSettings from './ProductSettings';
 import QuickViewSettings from './QuickViewSettings';
 import QuickViewOverlaySettings from './QuickViewOverlaySettings';
+import RatingSettings from './RatingSettings';
+import RatingStars from './RatingStars';
+import RatingBreakdown from './RatingBreakdown';
 
 const { kirki } = window;
 const { Flex, Label, Wrapper } = kirki.molecules;
@@ -49,6 +52,24 @@ const ELEMENTS = {
 		title: 'Quick View',
 		svg: <AddToCartIcon16 />,
 		CustomSettings: QuickViewSettings,
+	},
+	'rating': {
+		name: 'rating',
+		title: 'Rating',
+		svg: <AddToCartIcon16 />,
+		CustomSettings: RatingSettings,
+	},
+	'rating-stars': {
+		name: 'rating',
+		title: 'Rating stars',
+		svg: <AddToCartIcon16 />,
+		CustomSettings: RatingStars,
+	},
+	'rating-breakdown': {
+		name: 'rating',
+		title: 'Rating breakdown',
+		svg: <AddToCartIcon16 />,
+		CustomSettings: RatingBreakdown,
 	},
 };
 
