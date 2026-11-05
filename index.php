@@ -6,12 +6,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/controller/ElementGenerator.php';
-require_once __DIR__ . '/controller/ProductCollection.php';
+// PSR-4: Kirki\EcommerceElements\Renderers\Actions\EcomAction => controller/Renderers/Actions/EcomAction.php.
+// Own loader, not Kirki's composer: this module ships outside the Kirki plugin.
+spl_autoload_register(
+	function ( $class ) {
+		$prefix = __NAMESPACE__ . '\\';
+		if ( 0 !== strpos( $class, $prefix ) ) {
+			return;
+		}
+
+		$file = __DIR__ . '/controller/' . str_replace( '\\', '/', substr( $class, strlen( $prefix ) ) ) . '.php';
+		if ( is_file( $file ) ) {
+			require $file;
+		}
+	}
+);
 
 class EcommerceElements {
 	public function __construct() {
-		new ProductCollection();
+		add_filter( 'kirki_collection_sources', array( $this, 'register_collection_sources' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ), 1 );
 		add_filter( 'kirki_element_generator_KirkiEcommerce', array( $this, 'render_element' ), 10, 2 );
 	}
@@ -32,6 +45,13 @@ class EcommerceElements {
 		if ( 'kirki' !== $action ) {
 			wp_enqueue_script( 'kirki-ecommerce-elements-preview', plugin_dir_url( __FILE__ ) . 'assets/js/preview.min.js', array( 'kirki' ), KIRKI_VERSION, true );
 		}
+	}
+
+	public function register_collection_sources( $sources ) {
+		$sources[] = ProductCollection::class;
+		$sources[] = CategoryCollection::class;
+		$sources[] = BrandCollection::class;
+		return $sources;
 	}
 
 	public function render_element( $html, $props ) {

@@ -2,13 +2,17 @@
 /** Frontend rendering for ecommerce elements. */
 namespace Kirki\EcommerceElements;
 
-use Kirki\App\LibraryAssets\LibraryAssetService;
-use Kirki\HelperFunctions;
+use Kirki\EcommerceElements\Renderers\Actions\ActionFactory;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Kirki calls this for every element whose source is KirkiEcommerce. The element name picks the
+ * factory, the factory picks the renderer by properties.type.
+ * New kind (kirki-ecom-meta, kirki-ecom-item, ...): add a case calling its factory.
+ */
 class ElementGenerator {
 	private $props;
 
@@ -16,69 +20,17 @@ class ElementGenerator {
 		$this->props = $props;
 	}
 
+	/**
+	 * @param string|false $html Kirki's HTML so far, kept for elements without a factory.
+	 */
 	public function generate( $html ) {
-		$element    = $this->props['element'] ?? array();
-		$properties = $element['properties'] ?? array();
-		if ( in_array( $element['name'] ?? '', array( 'instance', 'states' ), true ) && 'ecommerce' === ( $properties['library'] ?? '' ) && ! empty( $properties['assetId'] ) ) {
-			return $this->render_add_to_cart();
-		}
+		$element = $this->props['element'] ?? array();
+
 		switch ( $element['name'] ?? '' ) {
 			case 'kirki-ecom-action':
-				return call_user_func( $this->props['generate_element'], $element, $this->props['options'] );
-			case 'kirki-add-to-cart':
-				return $this->render_add_to_cart();
+				return ActionFactory::make( $element )->render( $this->props );
 			default:
 				return $html;
 		}
-	}
-
-	private function render_add_to_cart() {
-		$reference = $this->props['element']['properties'] ?? array();
-		$parent_id = $this->props['element']['parentId'] ?? '';
-		$parent_state = $this->props['elements'][ $parent_id ]['properties']['state'] ?? '';
-		$options = $this->props['options'] ?? array();
-		if ( is_string( $parent_state ) && '' !== $parent_state ) {
-			$options['state'] = $parent_state;
-		}
-
-		try {
-			$asset = ( new LibraryAssetService() )->template(
-				(string) ( $reference['library'] ?? 'ecommerce' ),
-				(string) ( $reference['sourceId'] ?? '' ),
-				(string) ( $reference['assetId'] ?? '' )
-			);
-			$template = $this->selected_template( $asset, $reference['assetVariantId'] ?? '' );
-
-			if ( ! empty( $template['blocks'] ) && ! empty( $template['root'] ) ) {
-				return HelperFunctions::get_html_using_preview_script(
-					array(
-						'blocks'                 => $template['blocks'],
-						'style_blocks'           => $template['styles'] ?? array(),
-						'root'                   => $template['root'],
-						'options'                => $options,
-						'get_style'              => true,
-						'should_take_app_script' => false,
-					)
-				);
-			}
-		} catch ( \Throwable $error ) {
-			// Do not invent a visual fallback when the accepted asset is unavailable.
-		}
-
-		return '';
-	}
-
-	private function selected_template( array $asset, string $variant_id ) {
-		if ( '' === $variant_id || $variant_id === ( $asset['asset_variant_id'] ?? '' ) ) {
-			return $asset['template'] ?? array();
-		}
-
-		foreach ( $asset['template']['variants'] ?? array() as $variant ) {
-			if ( $variant_id === ( $variant['id'] ?? '' ) ) {
-				return $variant['template'] ?? array();
-			}
-		}
-
-		return $asset['template'] ?? array();
 	}
 }
