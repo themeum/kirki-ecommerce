@@ -4,8 +4,9 @@
 feature:
 
 - registered ecommerce elements for the Builder Insert panel;
+- product, category, and brand collection sources for the Builder;
 - the development ecommerce library provider and its preset templates;
-- PHP rendering for ecommerce elements on the preview/frontend.
+- PHP renderers and frontend scripts for ecommerce elements.
 
 Do not create a second `EcommerceLibrary/` or `EcommerceElements/` module.
 `Ecommerce/index.php` is the only PHP entry point for this feature.
@@ -26,7 +27,15 @@ Ecommerce/
     presets/
       index.json                    Provider catalog
       templates/                    Exported Builder templates
-  controller/ElementGenerator.php   Preview/frontend element rendering
+  controller/
+    ElementGenerator.php            Dispatches ecommerce elements to their renderers
+    ProductCollection.php           Product collection source
+    CategoryCollection.php          Category collection and filter source
+    BrandCollection.php             Brand collection and filter source
+    Renderers/
+      Actions/                      ActionFactory, FilterAction, AddToCartAction
+        Base/EcomAction.php         Base action renderer
+      Traits/RendersLibraryAsset.php  Accepted library asset rendering
   src/
     main.js                         Registers Builder elements
     InsertPanel/                    Registers ecommerce Insert-panel categories and icons
@@ -36,7 +45,9 @@ Ecommerce/
       TestElement/
     preview/
       index.js                      Preview bundle entry
-      scripts/index.js              Add to cart runtime script entry
+      scripts/index.js              Loads ecommerce frontend scripts
+      scripts/filter/filter.js        Product collection filtering
+      scripts/addToCart/addToCart.js  Add to cart runtime placeholder
 ```
 
 `assets/prebuilts/` follows the Insert panel's prebuilt format. The Product
@@ -46,20 +57,31 @@ in `assets/presets/`.
 
 The Builder webpack configuration uses `Ecommerce/src/main.js` for
 `Ecommerce/assets/js/editor.min.js` and `Ecommerce/src/preview/index.js` for
-`Ecommerce/assets/js/preview.min.js`. The latter entry currently only logs a
-message; it does not yet import `preview/scripts/index.js`. That scripts file
-imports `IFRAME_ID` from `builder/conf` and loads the Add to cart script, which
-is currently empty. `dev-scripts/gulpfile.js` removes `Ecommerce/src/` from
-release packages and excludes `Ecommerce/` from the Pro-only package.
+`Ecommerce/assets/js/preview.min.js`. The preview entry loads the filter script;
+the Add to cart runtime file is currently empty. `dev-scripts/gulpfile.js`
+removes `Ecommerce/src/` from release packages and excludes `Ecommerce/` from
+the Pro-only package.
 
 ## PHP entry point and provider
 
+`index.php` registers a module-local PSR-4 autoloader. Classes under
+`Kirki\EcommerceElements\` resolve to `controller/` (for example,
+`Kirki\EcommerceElements\Renderers\Actions\ActionFactory` resolves to
+`controller/Renderers/Actions/ActionFactory.php`). This module can ship outside
+Kirki, so new controller classes use `use` statements and the module autoloader
+rather than adding `require_once` calls.
+
 `index.php` constructs two classes:
 
-- `EcommerceElements` registers the `KirkiEcommerce` renderer, enqueues the
-  editor bundle in the Builder, and enqueues the preview bundle on public pages.
+- `EcommerceElements` registers the `KirkiEcommerce` renderer and the product,
+  category, and brand collection sources. It enqueues the editor bundle in the
+  Builder and the preview bundle on public pages.
 - `Provider` registers the `kirki-ecommerce` source for library `ecommerce`
   and exposes `GET /wp-json/kirki/ecommerce/v1/builder-assets`.
+
+The collection sources are available when `KIRKI_ECOMMERCE_VERSION` and their
+required ecommerce classes are loaded. Products support category and brand
+filters, while categories and brands supply the filter options.
 
 The provider reads `assets/presets/index.json`. Every manifest variant points
 to a template path relative to `assets/presets/`. Invalid, missing, or unsafe
@@ -100,9 +122,11 @@ Their text is stored in ordinary `text` children.
 ### Ecommerce action
 
 `src/Elements/EcomAction/index.js` registers `kirki-ecom-action` with source
-`KirkiEcommerce`. It renders its children inside a button and uses Hello world
-when it has no children. Its custom settings currently display a Hello world
-placeholder.
+`KirkiEcommerce`. The editor component renders the element's configured tag
+(normally a button; `filter` uses a label), renders its children, and uses
+Hello world when it has no children. Action types can supply editor defaults in
+their own files, such as `src/Elements/EcomAction/filter.js`. Its custom
+settings currently display a Hello world placeholder.
 
 ### Test element
 
@@ -111,14 +135,28 @@ placeholder.
 
 ### Preview and frontend rendering
 
-`controller/ElementGenerator.php` is registered under
-`kirki_element_generator_KirkiEcommerce`. For referenced ecommerce `instance`
-and `states` elements, it loads the accepted library template and renders the
-selected variant. It passes a parent element's `properties.state` into the
-render options. The core `states_element()` renderer selects the matching
-child state, falling back to the first child.
+`controller/ElementGenerator.php` handles elements with source
+`KirkiEcommerce` through the `kirki_element_generator_KirkiEcommerce` filter.
+It dispatches `kirki-ecom-action` to `Renderers\Actions\ActionFactory` and
+leaves other element names with Kirki's existing HTML. The factory selects a
+renderer from `properties.type`; unlisted types use the base `EcomAction`.
 
-The flat instance reference is:
+The base renderer preserves Kirki's markup and adds
+`kirki-ecom-action="<type>"` for frontend scripts. `FilterAction` sets the
+checkbox name, value, and checked state for a filter collection item. The
+frontend filter script reads the checked options, updates the URL, and reloads
+the linked product collection. `AddToCartAction` renders a plain button unless
+its properties reference an accepted library asset. With an asset reference,
+it uses `Renderers\Traits\RendersLibraryAsset` to render the selected variant
+and passes the parent's `state` to that template.
+
+For a new action type, add a class extending `Renderers\Actions\Base\EcomAction`
+and list it in `ActionFactory::ACTIONS`. For a new element kind such as
+`kirki-ecom-meta` or `kirki-ecom-item`, add its factory and renderer classes
+and a case in `ElementGenerator::generate()`.
+
+Core Kirki handles `instance` and `states` elements. An ecommerce Instance
+stores a flat reference such as:
 
 ```js
 {
