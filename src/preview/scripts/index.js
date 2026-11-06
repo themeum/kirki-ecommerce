@@ -1,7 +1,6 @@
-import { IFRAME_ID } from '../../../../builder/conf';
 
-// All Global Variable List for Preview Page
-window.IFRAME_ID = IFRAME_ID;
+// window.IFRAME_ID and window.kirkiPreview come from Kirki's kirki.min.js (loaded first).
 window.kirkiPreviewScripts = window.kirkiPreviewScripts || [];
 
 require('./addToCart/addToCart');
+require('./filter/filter');
