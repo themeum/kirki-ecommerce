@@ -86,6 +86,23 @@
 				}
 			],
 			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-floating-cart" }
+		},
+		{
+			"id": "mini-cart-overlay",
+			"version": "1.1.0",
+			"category": { "id": "cart", "title": "Cart", "order": 40 },
+			"title": "Mini cart",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/mini-cart/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-mini-cart" }
 		}
 	]
 }
