@@ -149,7 +149,7 @@ const AddToCartCustomSettings = () => {
 							open={popover?.group === group}
 							onClose={closePopover}
 							anchorEl={popover?.anchor}
-							hidebackdrop
+							hidebackdrop={false}
 							anchorOrigin={{ vertical: 'top', horizontal: 'left' }}
 							transformOrigin={{ vertical: 'top', horizontal: 'right' }}
 							margin={{ right: -180, top: 28 }}
