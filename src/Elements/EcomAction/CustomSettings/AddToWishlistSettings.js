@@ -10,17 +10,17 @@ const { useState } = kirki.hooks;
 const { __ } = window.wp.i18n;
 
 const SUCCESS_WISHLIST = [
-	{ value: 'kirki-ecom-wishlist-none', title: 'None', icon: <RemoveIcon /> },
-	{ value: 'kirki-ecom-wishlist-success-toast', title: 'Toast (Wishlist success)', icon: <EcomComponentIcon /> },
-	{ value: 'kirki-ecom-wishlist-success-banner', title: 'Banner (Wishlist success)', icon: <EcomComponentIcon /> },
-	{ value: 'kirki-ecom-mini-wishlist', title: 'Mini wishlist', icon: <EcomComponentIcon /> },
+	{ value: 'wishlist-none', title: 'None', icon: <RemoveIcon /> },
+	{ value: 'wishlist-success-toast', title: 'Toast (Wishlist success)', icon: <EcomComponentIcon /> },
+	{ value: 'wishlist-success-banner', title: 'Banner (Wishlist success)', icon: <EcomComponentIcon /> },
+	{ value: 'mini-wishlist', title: 'Mini wishlist', icon: <EcomComponentIcon /> },
 ];
 
 const FAIL_WISHLIST = [
-	{ value: 'kirki-ecom-wishlist-none', title: 'None', icon: <RemoveIcon /> },
-	{ value: 'kirki-ecom-wishlist-fail-toast', title: 'Toast (Wishlist fail)', icon: <EcomComponentIcon /> },
-	{ value: 'kirki-ecom-wishlist-fail-banner', title: 'Banner (Wishlist fail)', icon: <EcomComponentIcon /> },
-	{ value: 'kirki-ecom-login-overlay', title: 'Login prompt overlay', icon: <EcomComponentIcon /> },
+	{ value: 'wishlist-none', title: 'None', icon: <RemoveIcon /> },
+	{ value: 'wishlist-fail-toast', title: 'Toast (Wishlist fail)', icon: <EcomComponentIcon /> },
+	{ value: 'wishlist-fail-banner', title: 'Banner (Wishlist fail)', icon: <EcomComponentIcon /> },
+	{ value: 'login-overlay', title: 'Login prompt overlay', icon: <EcomComponentIcon /> },
 ];
 
 const RESPONSE_TYPES = {
@@ -57,7 +57,7 @@ const AddToWishlistSettings = ({ assetId }) => {
 							onClick={(event) => setPopover({ key: 'success', anchor: event.currentTarget })}
 						/>
 						<Button
-							disabled={settings?.success === 'kirki-ecom-wishlist-none'}
+							disabled={settings?.success === 'wishlist-none'}
 							icon={<EditOptionIcon />}
 							onClick={() => setBannerSettingsOpen(true)}
 						/>
@@ -75,7 +75,7 @@ const AddToWishlistSettings = ({ assetId }) => {
 							onClick={(event) => setPopover({ key: 'fail', anchor: event.currentTarget })}
 						/>
 						<Button
-							disabled={settings?.fail === 'kirki-ecom-wishlist-none'}
+							disabled={settings?.fail === 'wishlist-none'}
 							icon={<EditOptionIcon />}
 							onClick={() => setBannerSettingsOpen(true)}
 						/>

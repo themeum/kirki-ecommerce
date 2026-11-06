@@ -6,7 +6,6 @@ import BannerSettings from './BannerSettings';
 import InButtonResponseSettings from './InButtonResponseSettings';
 import { EditOptionIcon } from '../../../EcommerceIcons/EditOptionIcon';
 import { EcomComponentIcon } from '../../../EcommerceIcons/EcomComponentIcon';
-// import { EcomComponentIcon } from '../Icons/EcomComponentIcon';
 
 const { kirki } = window;
 const { Button, Flex, Label, Wrapper, Popover, PopoverOptionItem } = kirki.molecules;

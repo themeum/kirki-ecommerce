@@ -11,10 +11,10 @@ const { useState, useRef } = kirki.hooks;
 const { __ } = window.wp.i18n;
 
 const OVERLAY_TYPES = [
-	{ value: 'kirki-ecom-quick-view-side-panel', title: 'Floating side panel', icon: <EcomComponentIcon /> },
-	{ value: 'kirki-ecom-quick-view-popup', title: 'Popup', icon: <EcomComponentIcon /> },
-	{ value: 'kirki-ecom-quick-view-bottom-drawer', title: 'Bottom drawer', icon: <EcomComponentIcon /> },
-	{ value: 'kirki-ecom-quick-view-card-overlay', title: 'Overlay in card', icon: <EcomComponentIcon /> },
+	{ value: 'quick-view-side-panel', title: 'Floating side panel', icon: <EcomComponentIcon /> },
+	{ value: 'quick-view-popup', title: 'Popup', icon: <EcomComponentIcon /> },
+	{ value: 'quick-view-bottom-drawer', title: 'Bottom drawer', icon: <EcomComponentIcon /> },
+	{ value: 'quick-view-card-overlay', title: 'Overlay in card', icon: <EcomComponentIcon /> },
 ];
 
 const QuickViewSettings = ({ assetId }) => {

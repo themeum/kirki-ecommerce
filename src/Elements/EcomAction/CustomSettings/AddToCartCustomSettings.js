@@ -16,31 +16,31 @@ const { __ } = window.wp.i18n;
 const SUCCESS_RESPONSE_TYPES = [
 	{ value: 'none', title: __('None', 'kirki'), icon: <RemoveIcon /> },
 	{
-		value: 'kirki-ecom-floating-cart',
+		value: 'floating-cart',
 		title: __('Floating Cart', 'kirki'),
 		icon: <EcomComponentIcon />,
 		Component: FloatingCartSettings,
 	},
 	{
-		value: 'kirki-ecom-mini-cart-overlay',
+		value: 'mini-cart-overlay',
 		title: __('Mini Cart Overlay', 'kirki'),
 		icon: <EcomComponentIcon />,
 		Component: MiniCartSettings,
 	},
 	{
-		value: 'kirki-ecom-cart-success-toast',
+		value: 'cart-success-toast',
 		title: __('Toast (Cart success)', 'kirki'),
 		icon: <EcomComponentIcon />,
 		Component: ToastSettings,
 	},
 	{
-		value: 'kirki-ecom-cart-success-banner',
+		value: 'cart-success-banner',
 		title: __('Banner (Cart success)', 'kirki'),
 		icon: <EcomComponentIcon />,
 		Component: BannerSettings,
 	},
 	{
-		value: 'kirki-ecom-cart-success-button-response',
+		value: 'cart-success-button-response',
 		title: __('In Button Response', 'kirki'),
 		icon: <EcomComponentIcon />,
 		Component: InButtonResponseSettings,
@@ -51,19 +51,19 @@ const SUCCESS_RESPONSE_TYPES = [
 const FAIL_RESPONSE_TYPES = [
 	{ value: 'none', title: __('None', 'kirki'), icon: <RemoveIcon /> },
 	{
-		value: 'kirki-ecom-cart-fail-toast',
+		value: 'cart-fail-toast',
 		title: __('Toast (Cart fail)', 'kirki'),
 		icon: <EcomComponentIcon />,
 		Component: ToastSettings,
 	},
 	{
-		value: 'kirki-ecom-cart-fail-banner',
+		value: 'cart-fail-banner',
 		title: __('Banner (Cart fail)', 'kirki'),
 		icon: <EcomComponentIcon />,
 		Component: BannerSettings,
 	},
 	{
-		value: 'kirki-ecom-cart-fail-button-response',
+		value: 'cart-fail-button-response',
 		title: __('In Button Response', 'kirki'),
 		icon: <EcomComponentIcon />,
 		Component: InButtonResponseSettings,

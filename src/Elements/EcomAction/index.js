@@ -14,8 +14,6 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 	const properties = element?.properties || {};
 	const Tag = properties.tag || ACTION_TYPES[properties.type]?.properties.tag || 'button';
 
-	console.log({ element });
-
 	return (
 		<Tag
 			{...kirki.getAllAttributes(element)}
@@ -35,7 +33,7 @@ export default {
 	category: 'ecommerce',
 	source: 'KirkiEcommerce',
 	children: [],
-	properties: { tag: 'button', type: 'product-view' },
+	properties: { tag: 'button', type: 'add-to-wishlist' },
 	styleVariant: { md: 'width:max-content;height:max-content;' },
 	rightPanel: {
 		position: true,
