@@ -1,21 +1,10 @@
 import React from 'react';
 import { InstanceIcon } from '../Icons/InstanceIcon';
+import { ANIMATION_OPTIONS, DISMISS_OPTIONS } from './utils';
 
 const { kirki } = window;
 const { Label, Wrapper, Select, ToggleButton, Flex } = kirki.molecules;
 const { __ } = window.wp.i18n;
-
-// dummy options for animation and dismiss settings
-const ANIMATION_OPTIONS = [
-	{ value: 'none', title: __('None', 'kirki') },
-	{ value: 'fade', title: __('Fade', 'kirki') },
-	{ value: 'slide-left', title: __('Slide left (In-out)', 'kirki') },
-];
-
-const DISMISS_OPTIONS = [
-	{ value: 'manual', title: __('Manual', 'kirki') },
-	{ value: 'automatic', title: __('Automatic', 'kirki') },
-];
 
 const MiniCartSettings = ({ settings = {}, onChange }) => {
 	const { animation = 'none', dismiss = 'manual', closeOnClickOutside = false } = settings;
@@ -23,13 +12,13 @@ const MiniCartSettings = ({ settings = {}, onChange }) => {
 	return (
 		<Wrapper>
 			<Label
-				name={__('Mini cart', 'kirki')}
+				name={window.wp.i18n.__('Mini cart', 'kirki')}
 				icon={<InstanceIcon />}
 				size="large"
 				style={{ padding: '8px 0', gap: '6px' }}
 			/>
 			<Wrapper type="l-s">
-				<Label name={__('Animation', 'kirki')} />
+				<Label name={window.wp.i18n.__('Animation', 'kirki')} />
 				<Wrapper>
 					<Select
 						options={ANIMATION_OPTIONS}
@@ -41,7 +30,7 @@ const MiniCartSettings = ({ settings = {}, onChange }) => {
 			</Wrapper>
 			<Wrapper>
 				<Wrapper type="l-s">
-					<Label name={__('Dismiss', 'kirki')} />
+					<Label name={window.wp.i18n.__('Dismiss', 'kirki')} />
 					<Select
 						options={DISMISS_OPTIONS}
 						value={dismiss}
@@ -50,7 +39,7 @@ const MiniCartSettings = ({ settings = {}, onChange }) => {
 					/>
 				</Wrapper>
 				<Flex align="center" justify="between">
-					<Label name={__('Close when click outside', 'kirki')} />
+					<Label name={window.wp.i18n.__('Close when click outside', 'kirki')} />
 					<ToggleButton
 						name="closeOnClickOutside"
 						defaultChecked={closeOnClickOutside}
