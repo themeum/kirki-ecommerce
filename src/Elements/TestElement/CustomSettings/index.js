@@ -7,6 +7,8 @@ import { InstanceIcon } from '../Icons/InstanceIcon';
 import ProductSettings from './ProductSettings';
 import QuickViewSettings from './QuickViewSettings';
 import QuickViewOverlaySettings from './QuickViewOverlaySettings';
+import AddToWishlistSettings from './AddToWishlistSettings';
+import ViewCartSettings from './ViewCartSettings';
 import RatingSettings from './RatingSettings';
 import RatingStars from './RatingStarsSettings';
 import RatingBreakdown from './RatingBreakdownSettings';
@@ -59,7 +61,25 @@ const ELEMENTS = {
 		svg: <AddToCartIcon16 />,
 		CustomSettings: QuickViewSettings,
 	},
-	'rating': {
+	'kirki-ecom-quick-view-popup': {
+		name: 'kirki-ecom-quick-view-popup',
+		title: 'Quick view panel',
+		svg: <InstanceIcon />,
+		CustomSettings: QuickViewOverlaySettings,
+	},
+	'add-to-wishlist': {
+		name: 'add-to-wishlist',
+		title: 'Add to wishlist',
+		svg: <AddToCartIcon16 />,
+		CustomSettings: AddToWishlistSettings,
+	},
+	'view-cart': {
+		name: 'view-cart',
+		title: 'View cart',
+		svg: <AddToCartIcon16 />,
+		CustomSettings: ViewCartSettings,
+	},
+	rating: {
 		name: 'rating',
 		title: 'Rating',
 		svg: <AddToCartIcon16 />,
@@ -83,7 +103,7 @@ const ELEMENTS = {
 		svg: <AddToCartIcon16 />,
 		CustomSettings: ProductViewSettings,
 	},
-	'ribbon': {
+	ribbon: {
 		name: 'ribbon',
 		title: 'Product ribbon',
 		svg: <AddToCartIcon16 />,
