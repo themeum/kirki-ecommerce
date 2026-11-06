@@ -1,0 +1,536 @@
+{
+	"blocks": {
+		"k-1q2jo1t0": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Team Card",
+			"properties": { "tag": "div" },
+			"styleIds": ["k-apwsuycc"],
+			"className": "",
+			"source": "kirki",
+			"children": ["k-iwvj8jol", "k-brylmid7"],
+			"id": "k-1q2jo1t0",
+			"parentId": "body",
+			"stylePanels": {
+				"typography": true,
+				"composition": true,
+				"size": true,
+				"background": true,
+				"stroke": true,
+				"shadow": true,
+				"effects": true,
+				"position": true,
+				"transform": true,
+				"interaction": true,
+				"animation": true
+			},
+			"customTitle": "Product Card"
+		},
+		"k-iwvj8jol": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Frame",
+			"properties": { "tag": "div" },
+			"className": "",
+			"source": "kirki",
+			"children": ["k-jo7abusu", "k-9dyxz59z", "k-j73er2xy"],
+			"id": "k-iwvj8jol",
+			"parentId": "k-1q2jo1t0",
+			"styleIds": ["k-djzz5vjl"],
+			"customTitle": "Image"
+		},
+		"k-jo7abusu": {
+			"visibility": true,
+			"collapse": false,
+			"name": "image",
+			"title": "Image",
+			"properties": {
+				"tag": "img",
+				"noEndTag": true,
+				"type": "href",
+				"load": "lazy",
+				"hiDPIStatus": false,
+				"width": { "value": "auto", "unit": "" },
+				"height": { "value": "auto", "unit": "" },
+				"attributes": {
+					"src": "https://kirki.test/blue-cat-tote/",
+					"alt": "blue-cat-tote",
+					"href": "",
+					"target": "",
+					"name": "blue-cat-tote"
+				},
+				"wp_attachment_id": 1457
+			},
+			"styleIds": ["k-zmd3meqz"],
+			"className": "",
+			"source": "kirki",
+			"id": "k-jo7abusu",
+			"parentId": "k-iwvj8jol",
+			"stylePanels": {
+				"typography": true,
+				"composition": true,
+				"size": true,
+				"background": true,
+				"stroke": true,
+				"shadow": true,
+				"effects": true,
+				"position": true,
+				"transform": true,
+				"interaction": true,
+				"animation": true
+			},
+			"hide": false
+		},
+		"k-9dyxz59z": {
+			"visibility": true,
+			"collapse": false,
+			"name": "button",
+			"title": "Button",
+			"properties": {
+				"tag": "button",
+				"contents": ["Button"],
+				"type": "href",
+				"attributes": { "href": "", "target": "" }
+			},
+			"className": "",
+			"source": "kirki",
+			"children": ["k-e9pbarka"],
+			"id": "k-9dyxz59z",
+			"parentId": "k-iwvj8jol",
+			"styleIds": ["k-sqx95bpk"],
+			"template_mounted": true
+		},
+		"k-e9pbarka": {
+			"visibility": true,
+			"collapse": false,
+			"name": "custom-code",
+			"title": "Code",
+			"properties": {
+				"tag": "div",
+				"content": "<svg width=\"17\" height=\"15\" viewBox=\"0 0 17 15\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<path d=\"M0.75 4.88715C0.750015 4.05255 1.00321 3.23758 1.47616 2.54988C1.9491 1.86218 2.61953 1.33411 3.39891 1.03542C4.17829 0.73672 5.02995 0.681448 5.8414 0.876899C6.65285 1.07235 7.38593 1.50933 7.9438 2.13013C7.9831 2.17214 8.0306 2.20563 8.08337 2.22853C8.13614 2.25143 8.19305 2.26324 8.25058 2.26324C8.3081 2.26324 8.36501 2.25143 8.41778 2.22853C8.47055 2.20563 8.51806 2.17214 8.55735 2.13013C9.11347 1.5053 9.84671 1.06464 10.6595 0.866817C11.4723 0.668991 12.326 0.723375 13.1071 1.02273C13.8882 1.32209 14.5596 1.85221 15.0319 2.54256C15.5043 3.2329 15.7551 4.05072 15.7512 4.88715C15.7512 6.60467 14.6261 7.88718 13.501 9.01219L9.38166 12.997C9.2419 13.1575 9.06959 13.2864 8.87616 13.3752C8.68273 13.464 8.47262 13.5106 8.25979 13.512C8.04696 13.5133 7.83628 13.4694 7.64174 13.383C7.44721 13.2967 7.27327 13.17 7.13149 13.0112L3.00017 9.01219C1.87509 7.88718 0.75 6.61217 0.75 4.88715Z\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke=\"currentColor\"/>\n</svg>\n",
+				"data-type": "code"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-e9pbarka",
+			"parentId": "k-9dyxz59z",
+			"styleIds": ["k-e87lfb9n"]
+		},
+		"k-j73er2xy": {
+			"visibility": true,
+			"collapse": false,
+			"name": "button",
+			"title": "Button",
+			"properties": {
+				"tag": "button",
+				"contents": ["Button"],
+				"type": "href",
+				"attributes": { "href": "", "target": "" }
+			},
+			"className": "",
+			"source": "kirki",
+			"children": ["k-3p1a32y6"],
+			"id": "k-j73er2xy",
+			"parentId": "k-iwvj8jol",
+			"styleIds": ["k-hc8p04a3"],
+			"template_mounted": true
+		},
+		"k-3p1a32y6": {
+			"visibility": true,
+			"collapse": false,
+			"name": "custom-code",
+			"title": "Code",
+			"properties": {
+				"tag": "div",
+				"content": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n<path d=\"M1.5 9C1.5 9 3.75 3.75 9 3.75C14.25 3.75 16.5 9 16.5 9C16.5 9 14.25 14.25 9 14.25C3.75 14.25 1.5 9 1.5 9ZM11.25 9C11.25 10.2426 10.2426 11.25 9 11.25C7.75736 11.25 6.75 10.2426 6.75 9C6.75 7.75736 7.75736 6.75 9 6.75C10.2426 6.75 11.25 7.75736 11.25 9Z\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\"/>\n</svg>\n",
+				"data-type": "code"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-3p1a32y6",
+			"parentId": "k-j73er2xy",
+			"styleIds": ["k-wy07tbd5"]
+		},
+		"k-brylmid7": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Frame",
+			"properties": { "tag": "div" },
+			"className": "",
+			"source": "kirki",
+			"children": ["k-wjyqifa0", "k-o5qbja0b"],
+			"id": "k-brylmid7",
+			"parentId": "k-1q2jo1t0",
+			"styleIds": ["k-pe3vqb0c"],
+			"customTitle": "Product Details"
+		},
+		"k-wjyqifa0": {
+			"visibility": true,
+			"collapse": false,
+			"name": "paragraph",
+			"title": "Paragraph",
+			"properties": { "contents": ["FOOTWEAR"], "tag": "p" },
+			"styleIds": ["k-99zvhhx5"],
+			"className": "",
+			"source": "kirki",
+			"id": "k-wjyqifa0",
+			"parentId": "k-brylmid7",
+			"stylePanels": {
+				"typography": true,
+				"composition": true,
+				"size": true,
+				"background": true,
+				"stroke": true,
+				"shadow": true,
+				"effects": true,
+				"position": true,
+				"transform": true,
+				"interaction": true,
+				"animation": true
+			}
+		},
+		"k-o5qbja0b": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Flex",
+			"properties": { "tag": "div" },
+			"styleIds": ["k-1n6muzng"],
+			"className": "",
+			"source": "kirki",
+			"children": ["k-9t8w2v23", "k-8mya4pp3", "k-abrfwa4d"],
+			"id": "k-o5qbja0b",
+			"parentId": "k-brylmid7",
+			"stylePanels": {
+				"typography": true,
+				"composition": true,
+				"size": true,
+				"background": true,
+				"stroke": true,
+				"shadow": true,
+				"effects": true,
+				"position": true,
+				"transform": true,
+				"interaction": true,
+				"animation": true
+			}
+		},
+		"k-9t8w2v23": {
+			"visibility": true,
+			"collapse": false,
+			"name": "heading",
+			"title": "Heading",
+			"properties": { "contents": ["Product 01"], "tag": "h3" },
+			"styleIds": ["k-d8ain8px"],
+			"className": "",
+			"source": "kirki",
+			"id": "k-9t8w2v23",
+			"parentId": "k-o5qbja0b",
+			"stylePanels": {
+				"typography": true,
+				"composition": true,
+				"size": true,
+				"background": true,
+				"stroke": true,
+				"shadow": true,
+				"effects": true,
+				"position": true,
+				"transform": true,
+				"interaction": true,
+				"animation": true
+			}
+		},
+		"k-8mya4pp3": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Frame",
+			"properties": { "tag": "div" },
+			"className": "",
+			"source": "kirki",
+			"children": ["k-ogxsjrse", "k-xqdkwscl"],
+			"id": "k-8mya4pp3",
+			"parentId": "k-o5qbja0b",
+			"styleIds": ["k-jvogerr0"],
+			"customTitle": "Price"
+		},
+		"k-ogxsjrse": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": { "contents": ["$125.00"], "tag": "span" },
+			"className": "k-q211fg3q",
+			"source": "kirki",
+			"id": "k-ogxsjrse",
+			"parentId": "k-8mya4pp3",
+			"styleIds": ["k-t0taxkcx"]
+		},
+		"k-xqdkwscl": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": { "contents": ["$125.00"], "tag": "span" },
+			"className": "k-q211fg3q",
+			"source": "kirki",
+			"id": "k-xqdkwscl",
+			"parentId": "k-8mya4pp3",
+			"styleIds": ["k-r4wg0sb6"]
+		},
+		"k-abrfwa4d": {
+			"visibility": true,
+			"collapse": false,
+			"name": "button",
+			"title": "Button",
+			"properties": {
+				"tag": "button",
+				"contents": ["Button"],
+				"type": "href",
+				"attributes": { "href": "", "target": "" }
+			},
+			"className": "",
+			"source": "kirki",
+			"children": ["k-hwwpguo0", "k-o1s5daa0"],
+			"id": "k-abrfwa4d",
+			"parentId": "k-o5qbja0b",
+			"styleIds": ["k-8yvsmzch"],
+			"template_mounted": true
+		},
+		"k-hwwpguo0": {
+			"visibility": true,
+			"collapse": false,
+			"name": "svg",
+			"title": "Vector",
+			"properties": {
+				"tag": "svg",
+				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 18 18\">\n<path d=\"M1.53711 1.53906H3.03711L5.03211 10.8541C5.10529 11.1952 5.29511 11.5002 5.56889 11.7165C5.84267 11.9327 6.18329 12.0468 6.53211 12.0391H13.8671C14.2085 12.0385 14.5395 11.9215 14.8054 11.7074C15.0713 11.4933 15.2562 11.195 15.3296 10.8616L16.5671 5.28906H3.83961M6.74961 15.7516C6.74961 16.1658 6.41382 16.5016 5.99961 16.5016C5.5854 16.5016 5.24961 16.1658 5.24961 15.7516C5.24961 15.3373 5.5854 15.0016 5.99961 15.0016C6.41382 15.0016 6.74961 15.3373 6.74961 15.7516ZM14.9996 15.7516C14.9996 16.1658 14.6638 16.5016 14.2496 16.5016C13.8354 16.5016 13.4996 16.1658 13.4996 15.7516C13.4996 15.3373 13.8354 15.0016 14.2496 15.0016C14.6638 15.0016 14.9996 15.3373 14.9996 15.7516Z\"/>\n</svg>",
+				"name": "Vector",
+				"attributes": {
+					"stroke-width": "1.4",
+					"stroke-linecap": "round",
+					"stroke-linejoin": "round",
+					"fill": "none",
+					"stroke": "white",
+					"stroke-dasharray": "0"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-hwwpguo0",
+			"parentId": "k-abrfwa4d",
+			"styleIds": ["k-rwipo3b0"]
+		},
+		"k-o1s5daa0": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": { "contents": ["Add to Cart"], "tag": "span" },
+			"className": "",
+			"source": "kirki",
+			"id": "k-o1s5daa0",
+			"parentId": "k-abrfwa4d",
+			"styleIds": ["k-puwdmccc"]
+		}
+	},
+	"styles": {
+		"k-apwsuycc": {
+			"id": "k-apwsuycc",
+			"type": "class",
+			"name": "k 83ruyv3v",
+			"variant": {
+				"md": "display:flex;flex-direction:column;align-items:flex-start;row-gap:10px;width:stretch;justify-content:center;max-width:336px;column-gap:10px;margin:0px;"
+			}
+		},
+		"k-djzz5vjl": {
+			"id": "k-djzz5vjl",
+			"type": "class",
+			"name": "k 349qswv2",
+			"variant": {
+				"md": "height:max-content;width:stretch;display:flex;flex-direction:column;row-gap:10px;column-gap:10px;flex-shrink:0;min-height:0.0001px;position:relative;"
+			},
+			"isGlobalStyle": false
+		},
+		"k-zmd3meqz": {
+			"id": "k-zmd3meqz",
+			"type": "class",
+			"name": "k juv9uw53",
+			"variant": {
+				"md": "border-radius:12px;overflow:hidden;width:100%;aspect-ratio:0.8;undefined:[object Object];object-fit:cover;flex-shrink:1;margin:0px;"
+			},
+			"isGlobalStyle": false
+		},
+		"k-sqx95bpk": {
+			"id": "k-sqx95bpk",
+			"type": "class",
+			"name": "k 7at7txif",
+			"variant": {
+				"md": "cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px;row-gap:10px;column-gap:10px;width:39.99993822988489px;height:39.99993822988489px;background-color:rgba(255, 255, 255, 0.8);color:rgba(99, 99, 99, 1.00);font-size:16px;font-family:Inter;border-radius:100px;outline:none;text-decoration:none;flex-shrink:0;min-height:0.0001px;position:absolute;padding:9px;margin:0px;border-style:none;inset:10px auto auto 10px;",
+				"md_hover": "background-color:rgba(0, 0, 0, 1);",
+				"md_active": "background-color:rgba(0, 0, 0, 0.6);"
+			},
+			"isGlobalStyle": false
+		},
+		"k-e87lfb9n": {
+			"id": "k-e87lfb9n",
+			"type": "class",
+			"name": "k zakmd6aa",
+			"variant": { "md": "flex-shrink:1;display:flex;flex-direction:column;" }
+		},
+		"k-hc8p04a3": {
+			"id": "k-hc8p04a3",
+			"type": "class",
+			"name": "k qa2fwlme",
+			"variant": {
+				"md": "cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px;row-gap:10px;column-gap:10px;width:40px;height:40px;background-color:rgba(255, 255, 255, 0.8);color:rgba(99, 99, 99, 1.00);font-size:16px;font-family:Inter;border-radius:100px;outline:none;text-decoration:none;flex-shrink:0;min-height:0.0001px;position:absolute;padding:9px;margin:0px;border-style:none;inset:auto auto 10px 10px;",
+				"md_hover": "background-color:rgba(0, 0, 0, 1);",
+				"md_active": "background-color:rgba(0, 0, 0, 0.6);"
+			}
+		},
+		"k-wy07tbd5": {
+			"id": "k-wy07tbd5",
+			"type": "class",
+			"name": "k lw984r6v",
+			"variant": { "md": "flex-shrink:1;display:flex;flex-direction:column;" }
+		},
+		"k-pe3vqb0c": {
+			"id": "k-pe3vqb0c",
+			"type": "class",
+			"name": "k o223rknc",
+			"variant": {
+				"md": "height:max-content;width:stretch;display:flex;flex-direction:column;row-gap:10px;column-gap:10px;flex-shrink:0;min-height:0.0001px;"
+			},
+			"isGlobalStyle": false
+		},
+		"k-99zvhhx5": {
+			"id": "k-99zvhhx5",
+			"type": "class",
+			"name": "k ylnna3j6",
+			"variant": {
+				"md": "font-size:14px;line-height:1.4em;font-weight:500;letter-spacing:-0.02em;color:rgba(153, 153, 153, 1.00);font-family:inter;flex-shrink:1;margin:0px;"
+			}
+		},
+		"k-1n6muzng": {
+			"id": "k-1n6muzng",
+			"type": "class",
+			"name": "k uhnx3ipt",
+			"variant": {
+				"md": "display:flex;flex-direction:column;align-items:flex-start;row-gap:8px;font-size:20px;line-height:1.2em;letter-spacing:-0.01em;font-weight:700;font-family:inter;column-gap:8px;flex-shrink:1;margin:0px;"
+			}
+		},
+		"k-d8ain8px": {
+			"id": "k-d8ain8px",
+			"type": "class",
+			"name": "k 6ymei2jj",
+			"variant": {
+				"md": "font-size:20px;line-height:1.2em;letter-spacing:-0.02em;margin:0px 0px 0px 0px;font-family:inter;"
+			}
+		},
+		"k-jvogerr0": {
+			"id": "k-jvogerr0",
+			"type": "class",
+			"name": "k latfe2zv",
+			"variant": {
+				"md": "height:max-content;width:stretch;display:flex;flex-direction:row;row-gap:8px;column-gap:8px;flex-shrink:0;min-height:0.0001px;"
+			},
+			"isGlobalStyle": false
+		},
+		"k-t0taxkcx": {
+			"id": "k-t0taxkcx",
+			"type": "class",
+			"name": "k hcvsj1r4",
+			"variant": {
+				"md": "font-family:Inter;font-size:16px;font-weight:600;line-height:150%;width:max-content;height:max-content;flex-shrink:0;min-height:0.0001px;min-width:0.0001px;padding:0px;margin:0px;"
+			}
+		},
+		"k-r4wg0sb6": {
+			"id": "k-r4wg0sb6",
+			"type": "class",
+			"name": "k niy53b83",
+			"variant": {
+				"md": "font-family:Inter;font-size:16px;font-weight:400;line-height:150%;width:max-content;height:max-content;flex-shrink:0;min-height:0.0001px;min-width:0.0001px;text-decoration:line-through;color:rgba(99, 99, 99, 1.00);padding:0px;margin:0px;"
+			}
+		},
+		"k-8yvsmzch": {
+			"id": "k-8yvsmzch",
+			"type": "class",
+			"name": "k kbrh4l29",
+			"variant": {
+				"md": "cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px;row-gap:10px;column-gap:10px;width:stretch;height:32px;background-color:rgba(22, 123, 255, 1);color:rgba(255, 255, 255, 1.00);font-size:16px;font-family:Inter;border-radius:20px;outline:none;text-decoration:none;flex-shrink:0;min-height:0.0001px;padding:0px 20px 0px 20px;margin:0px;border-style:none;",
+				"md_hover": "background-color:rgba(0, 0, 0, 1);",
+				"md_active": "background-color:rgba(0, 0, 0, 0.6);"
+			}
+		},
+		"k-rwipo3b0": {
+			"id": "k-rwipo3b0",
+			"type": "class",
+			"name": "k mp95a5sl",
+			"variant": { "md": "min-width:0.0001px;min-height:8px;width:18px;height:18px;overflow:visible;flex-shrink:0;" }
+		},
+		"k-puwdmccc": {
+			"id": "k-puwdmccc",
+			"type": "class",
+			"name": "k flc6k14b",
+			"variant": {
+				"md": "font-family:Inter;font-size:16px;font-weight:400;line-height:150%;width:max-content;height:max-content;flex-shrink:0;min-width:0.0001px;padding:0px;margin:0px;"
+			}
+		}
+	},
+	"root": "k-1q2jo1t0",
+	"customFonts": {
+		"Inter": {
+			"fontUrl": "https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap",
+			"family": "Inter",
+			"variants": [
+				"100",
+				"200",
+				"300",
+				"regular",
+				"500",
+				"600",
+				"700",
+				"800",
+				"900",
+				"100italic",
+				"200italic",
+				"300italic",
+				"italic",
+				"500italic",
+				"600italic",
+				"700italic",
+				"800italic",
+				"900italic"
+			],
+			"subsets": ["cyrillic", "cyrillic-ext", "greek", "greek-ext", "latin", "latin-ext", "vietnamese"],
+			"version": "v20",
+			"lastModified": "2025-09-10",
+			"files": {
+				"100": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyeMZhrib2Bg-4.ttf",
+				"200": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyfMZhrib2Bg-4.ttf",
+				"300": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuOKfMZhrib2Bg-4.ttf",
+				"500": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZhrib2Bg-4.ttf",
+				"600": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZhrib2Bg-4.ttf",
+				"700": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZhrib2Bg-4.ttf",
+				"800": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZhrib2Bg-4.ttf",
+				"900": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuBWYMZhrib2Bg-4.ttf",
+				"regular": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZhrib2Bg-4.ttf",
+				"100italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTc2dphjZ-Ek-7MeA.ttf",
+				"200italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTcWdthjZ-Ek-7MeA.ttf",
+				"300italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTch9thjZ-Ek-7MeA.ttf",
+				"italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTc2dthjZ-Ek-7MeA.ttf",
+				"500italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTc69thjZ-Ek-7MeA.ttf",
+				"600italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTcB9xhjZ-Ek-7MeA.ttf",
+				"700italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTcPtxhjZ-Ek-7MeA.ttf",
+				"800italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTcWdxhjZ-Ek-7MeA.ttf",
+				"900italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTccNxhjZ-Ek-7MeA.ttf"
+			},
+			"category": "sans-serif",
+			"kind": "webfonts#webfont",
+			"menu": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZlhjQ.ttf"
+		}
+	}
+}

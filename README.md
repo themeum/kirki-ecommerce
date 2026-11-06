@@ -14,29 +14,50 @@ Do not create a second `EcommerceLibrary/` or `EcommerceElements/` module.
 
 ```text
 Ecommerce/
+  conf.js                           Insert-panel prebuilt asset URL
   index.php                         Element registration and library provider
   assets/
     js/editor.min.js                Built editor bundle
+    js/preview.min.js               Frontend preview bundle
+    prebuilts/
+      index.js                      Insert-panel source configuration
+      product/all.json              Product groups and card metadata
+      product/listing/elements/     Insertable JSON and preview thumbnails
     presets/
       index.json                    Provider catalog
       templates/                    Exported Builder templates
   controller/ElementGenerator.php   Preview/frontend element rendering
   src/
     main.js                         Registers Builder elements
+    InsertPanel/                    Registers ecommerce Insert-panel categories and icons
     Elements/
       AddToCart/
+      EcomAction/
       TestElement/
+    preview/
+      index.js                      Preview bundle entry
+      scripts/index.js              Add to cart runtime script entry
 ```
 
-The Builder webpack configuration uses `Ecommerce/src/main.js` as the editor
-entry and writes the result to `Ecommerce/assets/js/editor.min.js`.
+`assets/prebuilts/` follows the Insert panel's prebuilt format. The Product
+manifest groups entries under **Listing** and points to an insertable JSON file
+and a thumbnail. These prebuilts are separate from the accepted library assets
+in `assets/presets/`.
+
+The Builder webpack configuration uses `Ecommerce/src/main.js` for
+`Ecommerce/assets/js/editor.min.js` and `Ecommerce/src/preview/index.js` for
+`Ecommerce/assets/js/preview.min.js`. The latter entry currently only logs a
+message; it does not yet import `preview/scripts/index.js`. That scripts file
+imports `IFRAME_ID` from `builder/conf` and loads the Add to cart script, which
+is currently empty. `dev-scripts/gulpfile.js` removes `Ecommerce/src/` from
+release packages and excludes `Ecommerce/` from the Pro-only package.
 
 ## PHP entry point and provider
 
 `index.php` constructs two classes:
 
-- `EcommerceElements` registers the `KirkiEcommerce` renderer and enqueues the
-  editor bundle in the Builder iframe.
+- `EcommerceElements` registers the `KirkiEcommerce` renderer, enqueues the
+  editor bundle in the Builder, and enqueues the preview bundle on public pages.
 - `Provider` registers the `kirki-ecommerce` source for library `ecommerce`
   and exposes `GET /wp-json/kirki/ecommerce/v1/builder-assets`.
 
@@ -71,10 +92,17 @@ Its settings are stored on the selected element in
 props. It finds the current selection through the Kirki API and updates that
 element with `kirki.updateElementProperties()`.
 
-The Add to cart library templates use `kirki-add-to-cart` as their root block
-name. That makes Library Edit load the same custom element definition, while
-the template's children remain ordinary editable text or icon blocks. Do not
-turn that template root into an `instance`.
+The Add to cart **Small** preset still uses `kirki-add-to-cart` as its root.
+The **Default** preset now has a `states` root. Its three fixed children are
+`kirki-ecom-action` buttons for `in-stock`, `out-of-stock`, and `view-cart`.
+Their text is stored in ordinary `text` children.
+
+### Ecommerce action
+
+`src/Elements/EcomAction/index.js` registers `kirki-ecom-action` with source
+`KirkiEcommerce`. It renders its children inside a button and uses Hello world
+when it has no children. Its custom settings currently display a Hello world
+placeholder.
 
 ### Test element
 
@@ -84,8 +112,11 @@ turn that template root into an `instance`.
 ### Preview and frontend rendering
 
 `controller/ElementGenerator.php` is registered under
-`kirki_element_generator_KirkiEcommerce`. It resolves an ecommerce library
-instance from its flat properties and renders the accepted library template.
+`kirki_element_generator_KirkiEcommerce`. For referenced ecommerce `instance`
+and `states` elements, it loads the accepted library template and renders the
+selected variant. It passes a parent element's `properties.state` into the
+render options. The core `states_element()` renderer selects the matching
+child state, falling back to the first child.
 
 The flat instance reference is:
 
@@ -98,8 +129,12 @@ The flat instance reference is:
 }
 ```
 
-There is no `ecommerceAsset` wrapper or persisted HTML/presentation snapshot.
-The accepted template is always the source of the rendered result.
+There is no `ecommerceAsset` wrapper or persisted HTML/presentation snapshot
+on an Instance. The accepted template is the source of its rendered result.
+The Builder's States element renders all children in the matching Library Edit
+context and one selected child elsewhere. The Review card **Green** preset
+uses a States root with an Add to cart Instance inside its `in-stock` child;
+the parent's state selects the nested Add to cart preview state.
 
 ## Adding or changing a preset
 
@@ -108,7 +143,8 @@ The accepted template is always the source of the rendered result.
 3. Give the asset a higher `version` when it should be detected as a provider
    update.
 4. Keep the existing `id` and variant `id` for an update to an existing asset.
-5. Rebuild the editor bundle only if files in `Ecommerce/src/` changed.
+5. Rebuild the editor or preview bundle when its corresponding entry or
+   imported files in `Ecommerce/src/` change.
 
 The catalog and templates are provider data. Builder UI state, catalog metadata
 cache, component edit, and generic instance controls belong under

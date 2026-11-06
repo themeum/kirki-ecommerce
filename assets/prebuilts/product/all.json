@@ -1,0 +1,26 @@
+[
+	{
+		"id": "listing",
+		"label": "element-group",
+		"title": "Listing",
+		"elements": [
+			{
+				"id": "product-card",
+				"label": "element",
+				"title": "Product Card",
+				"elementUrl": "/listing/elements/product-card.json",
+				"previewImage": "/listing/elements/product-card.webp",
+				"keywords": ["product", "card", "listing"]
+			},
+			{
+				"id": "product-list",
+				"label": "element",
+				"title": "Product List",
+				"elementUrl": "/listing/elements/blog-card-1.json",
+				"previewImage": "/listing/elements/blog-card-1.webp",
+				"keywords": ["product", "list", "listing"]
+			}
+		],
+		"keywords": ["product", "listing"]
+	}
+]

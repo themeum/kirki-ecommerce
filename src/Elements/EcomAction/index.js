@@ -1,15 +1,28 @@
 import React from 'react';
 import CustomSettings from './CustomSettings';
+import filterAction from './filter';
 
 const { kirki } = window;
 
+// Action types with their own defaults, one file each (properties.type -> definition).
+const ACTION_TYPES = {
+	[filterAction.type]: filterAction,
+};
+
 const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 	const element = kirki.getCanvasElement(elementId);
+	const properties = element?.properties || {};
+	const Tag = properties.tag || ACTION_TYPES[properties.type]?.properties.tag || 'button';
 
 	return (
-		<button {...kirki.getAllAttributes(element)} type="button" className={className} ref={elementRef}>
+		<Tag
+			{...kirki.getAllAttributes(element)}
+			type={Tag === 'button' ? 'button' : undefined}
+			className={className}
+			ref={elementRef}
+		>
 			{element?.children?.length ? renderChildren?.() : 'Hello world'}
-		</button>
+		</Tag>
 	);
 };
 
