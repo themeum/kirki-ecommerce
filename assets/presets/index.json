@@ -46,6 +46,29 @@
 				}
 			],
 			"metadata": { "provider": "kirki-ecommerce", "layout": "card" }
+		},
+		{
+			"id": "add-to-wishlist",
+			"version": "1.0.0",
+			"category": { "id": "wishlist", "title": "Wishlist", "order": 50 },
+			"title": "Add to wishlist",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/add-to-wishlist/base.json",
+					"isDefault": true
+				},
+				{
+					"title": "Icon",
+					"id": "icon",
+					"template": "templates/add-to-wishlist/icon.json",
+					"isDefault": false
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-add-to-wishlist" }
 		}
 	]
 }
