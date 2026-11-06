@@ -69,6 +69,23 @@
 				}
 			],
 			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-add-to-wishlist" }
+		},
+		{
+			"id": "floating-cart",
+			"version": "1.0.0",
+			"category": { "id": "cart", "title": "Cart", "order": 40 },
+			"title": "Floating cart",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/floating-cart/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-floating-cart" }
 		}
 	]
 }
