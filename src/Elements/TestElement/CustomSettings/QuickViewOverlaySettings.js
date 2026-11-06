@@ -9,22 +9,21 @@ const QuickViewOverlaySettings = ({ assetId }) => {
 	const elementId = kirki.getSelectedElementId();
 	const element = kirki.getCanvasElement(elementId);
 	const settings = element?.properties?.settings || {};
-	const update = (changes) =>
-		kirki.updateElementProperties(elementId, {
-			settings: { ...settings, [assetId]: { ...(settings[assetId] || {}), ...changes } },
-		});
+	const update = (changes) => kirki.updateElementProperties(elementId, { settings: { ...settings, ...changes } });
 
 	return (
 		<Wrapper>
-			<Flex align="center" gap={6} style={{ padding: '8px 0' }}>
-				<InstanceIcon />
-				<Label name="Quick view panel" size="large" />
-			</Flex>
+			{/* {!assetId && (
+				<Flex align="center" gap={6} style={{ padding: '8px 0' }}>
+					<InstanceIcon />
+					<Label name="Quick view panel" size="large" />
+				</Flex>
+			)} */}
 			<Wrapper>
 				<Wrapper type="l-s">
 					<Label name={window.wp.i18n.__('Animation', 'kirki')} />
 					<Select
-						value={settings[assetId]?.overlayAnimation || 'slide-in-out'}
+						value={settings?.overlayAnimation || 'slide-in-out'}
 						options={[{ value: 'slide-in-out', title: 'Slide in-out' }]}
 						onChange={(e, value) => {
 							update({ overlayAnimation: value });
@@ -35,7 +34,7 @@ const QuickViewOverlaySettings = ({ assetId }) => {
 					<Label name={__('Overlay background', 'kirki')} />
 					<ToggleButton
 						name="overlayBackground"
-						defaultChecked={settings[assetId]?.overlayBackground}
+						defaultChecked={settings?.overlayBackground}
 						onToggleChange={(value) => update({ overlayBackground: value })}
 					/>
 				</Flex>
@@ -43,7 +42,7 @@ const QuickViewOverlaySettings = ({ assetId }) => {
 					<Label name={__('Close button', 'kirki')} />
 					<ToggleButton
 						name="overlayCloseBtn"
-						defaultChecked={settings[assetId]?.overlayCloseBtn}
+						defaultChecked={settings?.overlayCloseBtn}
 						onToggleChange={(value) => update({ overlayCloseBtn: value })}
 					/>
 				</Flex>
@@ -51,7 +50,7 @@ const QuickViewOverlaySettings = ({ assetId }) => {
 					<Label name={__('Close when click outside', 'kirki')} />
 					<ToggleButton
 						name="closeOnOutsideClick"
-						defaultChecked={settings[assetId]?.closeOnOutsideClick}
+						defaultChecked={settings?.closeOnOutsideClick}
 						onToggleChange={(value) => update({ closeOnOutsideClick: value })}
 					/>
 				</Flex>

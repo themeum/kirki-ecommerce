@@ -2,8 +2,6 @@ import React from 'react';
 
 const { kirki } = window;
 const { Flex, Label, Wrapper, ToggleButton } = kirki.molecules;
-const { CloseIcon } = kirki.icons;
-const { useState } = kirki.hooks;
 const { __ } = window.wp.i18n;
 
 const VariantSelectorSettings = () => {

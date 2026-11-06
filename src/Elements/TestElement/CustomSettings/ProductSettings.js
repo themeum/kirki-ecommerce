@@ -2,23 +2,26 @@ import React from 'react';
 import { InstanceIcon } from '../Icons/InstanceIcon';
 
 const { kirki } = window;
-const { Button, Label, Wrapper, DynamicContentSearchPopup } = kirki.molecules;
-const { ChevronDownIcon8, ContentManagerIcon } = kirki.icons;
+const { Button, Label, Wrapper, Popover, PopoverOptionItem } = kirki.molecules;
+const { ChevronDownIcon8 } = kirki.icons;
 const { __ } = window.wp.i18n;
 const { useRef, useState } = kirki.hooks;
 
+const PRODUCT_OPTIONS = [{ value: 'product', title: 'Product', icon: <InstanceIcon /> }];
+
 const ProductSettings = () => {
+	const [popover, setPopover] = useState(false);
 	const elementId = kirki.getSelectedElementId();
 	const element = kirki.getCanvasElement(elementId);
 	const settings = element?.properties?.settings || {};
 	const update = (changes) => kirki.updateElementProperties(elementId, { settings: { ...settings, ...changes } });
 	const anchorEl = useRef(null);
-	const [showSearchDynamicOption, setShowSearchDynamicOption] = useState(false);
+	const closePopover = () => setPopover(false);
 
 	return (
 		<Wrapper>
 			<Wrapper type="l-s">
-				<Label name={window.wp.i18n.__('State', 'kirki')} />
+				<Label name={window.wp.i18n.__('Content', 'kirki')} />
 				<Button
 					ref={anchorEl}
 					cmsConnected
@@ -26,19 +29,33 @@ const ProductSettings = () => {
 					leftIcon={<InstanceIcon />}
 					rightIcon={<ChevronDownIcon8 />}
 					text="Product"
-					onClick={() => setShowSearchDynamicOption((prev) => !prev)}
+					onClick={() => setPopover((prev) => !prev)}
 				/>
 			</Wrapper>
-			{/* {showSearchDynamicOption && (
-				<DynamicContentSearchPopup
-					option={[]}
-					anchorEl={anchorEl}
-					open={showSearchDynamicOption}
-					closeHandler={() => setShowSearchDynamicOption((prev) => !prev)}
-					anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-					transformOrigin={{ vertical: 'top', horizontal: 'center' }}
-				/>
-			)} */}
+			<Popover
+				open={popover}
+				onClose={closePopover}
+				anchorEl={anchorEl.current}
+				anchorOrigin={{ vertical: 'center', horizontal: 'center' }}
+				transformOrigin={{ vertical: 'center', horizontal: 'center' }}
+				size="md"
+			>
+				{PRODUCT_OPTIONS.map((option) => {
+					return (
+						<PopoverOptionItem
+							key={option.value}
+							title={option.title}
+							disableCheckIcon
+							leftIcon={option.icon}
+							isActive={settings?.product === option.value}
+							onClick={() => {
+								update({ product: option.value });
+								closePopover();
+							}}
+						/>
+					);
+				})}
+			</Popover>
 		</Wrapper>
 	);
 };

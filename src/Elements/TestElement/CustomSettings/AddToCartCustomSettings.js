@@ -155,21 +155,19 @@ const AddToCartCustomSettings = () => {
 							margin={{ right: -180, top: 28 }}
 							size="md"
 						>
-							<div style={{ padding: '6px' }}>
-								{options.map((option) => (
-									<PopoverOptionItem
-										key={option.value}
-										title={option.title}
-										leftIcon={option.icon}
-										disableCheckIcon
-										disabled={option.disabled}
-										onClick={() => {
-											if (option.disabled) return;
-											selectResponse(group, option.value);
-										}}
-									/>
-								))}
-							</div>
+							{options.map((option) => (
+								<PopoverOptionItem
+									key={option.value}
+									title={option.title}
+									leftIcon={option.icon}
+									disableCheckIcon
+									disabled={option.disabled}
+									onClick={() => {
+										if (option.disabled) return;
+										selectResponse(group, option.value);
+									}}
+								/>
+							))}
 						</Popover>
 					</Wrapper>
 				);

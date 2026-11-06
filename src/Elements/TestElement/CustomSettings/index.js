@@ -7,6 +7,8 @@ import { InstanceIcon } from '../Icons/InstanceIcon';
 import ProductSettings from './ProductSettings';
 import QuickViewSettings from './QuickViewSettings';
 import QuickViewOverlaySettings from './QuickViewOverlaySettings';
+import AddToWishlistSettings from './AddToWishlistSettings';
+import ViewCartSettings from './ViewCartSettings';
 
 const { kirki } = window;
 const { Flex, Label, Wrapper } = kirki.molecules;
@@ -49,6 +51,24 @@ const ELEMENTS = {
 		title: 'Quick View',
 		svg: <AddToCartIcon16 />,
 		CustomSettings: QuickViewSettings,
+	},
+	'kirki-ecom-quick-view-popup': {
+		name: 'kirki-ecom-quick-view-popup',
+		title: 'Quick view panel',
+		svg: <InstanceIcon />,
+		CustomSettings: QuickViewOverlaySettings,
+	},
+	'add-to-wishlist': {
+		name: 'add-to-wishlist',
+		title: 'Add to wishlist',
+		svg: <AddToCartIcon16 />,
+		CustomSettings: AddToWishlistSettings,
+	},
+	'view-cart': {
+		name: 'view-cart',
+		title: 'View cart',
+		svg: <AddToCartIcon16 />,
+		CustomSettings: ViewCartSettings,
 	},
 };
 
