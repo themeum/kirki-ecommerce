@@ -1,11 +1,12 @@
 import React from 'react';
-import { EcommerceComponentIcon } from '../Icons/EcommerceComponentIcon';
-import { EditIcon } from '../Icons/EditIcon';
 import ToastSettings from './ToastSettings';
 import FloatingCartSettings from './FloatingCartSettings';
 import MiniCartSettings from './MiniCartSettings';
 import BannerSettings from './BannerSettings';
 import InButtonResponseSettings from './InButtonResponseSettings';
+import { EditOptionIcon } from '../../../EcommerceIcons/EditOptionIcon';
+import { EcomComponentIcon } from '../../../EcommerceIcons/EcomComponentIcon';
+// import { EcomComponentIcon } from '../Icons/EcomComponentIcon';
 
 const { kirki } = window;
 const { Button, Flex, Label, Wrapper, Popover, PopoverOptionItem } = kirki.molecules;
@@ -18,31 +19,31 @@ const SUCCESS_RESPONSE_TYPES = [
 	{
 		value: 'kirki-ecom-floating-cart',
 		title: __('Floating Cart', 'kirki'),
-		icon: <EcommerceComponentIcon />,
+		icon: <EcomComponentIcon />,
 		Component: FloatingCartSettings,
 	},
 	{
 		value: 'kirki-ecom-mini-cart-overlay',
 		title: __('Mini Cart Overlay', 'kirki'),
-		icon: <EcommerceComponentIcon />,
+		icon: <EcomComponentIcon />,
 		Component: MiniCartSettings,
 	},
 	{
 		value: 'kirki-ecom-cart-success-toast',
 		title: __('Toast (Cart success)', 'kirki'),
-		icon: <EcommerceComponentIcon />,
+		icon: <EcomComponentIcon />,
 		Component: ToastSettings,
 	},
 	{
 		value: 'kirki-ecom-cart-success-banner',
 		title: __('Banner (Cart success)', 'kirki'),
-		icon: <EcommerceComponentIcon />,
+		icon: <EcomComponentIcon />,
 		Component: BannerSettings,
 	},
 	{
 		value: 'kirki-ecom-cart-success-button-response',
 		title: __('In Button Response', 'kirki'),
-		icon: <EcommerceComponentIcon />,
+		icon: <EcomComponentIcon />,
 		Component: InButtonResponseSettings,
 		disabled: true,
 	},
@@ -53,19 +54,19 @@ const FAIL_RESPONSE_TYPES = [
 	{
 		value: 'kirki-ecom-cart-fail-toast',
 		title: __('Toast (Cart fail)', 'kirki'),
-		icon: <EcommerceComponentIcon />,
+		icon: <EcomComponentIcon />,
 		Component: ToastSettings,
 	},
 	{
 		value: 'kirki-ecom-cart-fail-banner',
 		title: __('Banner (Cart fail)', 'kirki'),
-		icon: <EcommerceComponentIcon />,
+		icon: <EcomComponentIcon />,
 		Component: BannerSettings,
 	},
 	{
 		value: 'kirki-ecom-cart-fail-button-response',
 		title: __('In Button Response', 'kirki'),
-		icon: <EcommerceComponentIcon />,
+		icon: <EcomComponentIcon />,
 		Component: InButtonResponseSettings,
 		disabled: true,
 	},
@@ -127,7 +128,7 @@ const AddToCartCustomSettings = () => {
 									onClick={(event) => setPopover({ group, anchor: event.currentTarget })}
 								/>
 								<Button
-									icon={<EditIcon />}
+									icon={<EditOptionIcon />}
 									title={__('Edit response', 'kirki')}
 									disabled={!ResponseSettings || selected.disabled}
 									onClick={() => {

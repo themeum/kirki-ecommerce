@@ -71,7 +71,7 @@ const ViewCartSettings = ({ assetId }) => {
 					})}
 				</Popover>
 			</Wrapper>
-			{openViewCartShowComp && <FloatingCartSettings />}
+			{openViewCartShowComp && <FloatingCartSettings settings={settings} onChange={update} />}
 		</>
 	);
 };
