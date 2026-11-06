@@ -1,0 +1,305 @@
+{
+	"blocks": {
+		"k-2x7m8r4q": {
+			"visibility": true,
+			"collapse": false,
+			"name": "states",
+			"title": "States",
+			"properties": {
+				"tag": "div",
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "add-to-wishlist"
+			},
+			"className": "",
+			"children": ["k-dglerjlw", "k-dc126xij", "k-z983v5qu"],
+			"id": "k-2x7m8r4q",
+			"parentId": "body",
+			"styleIds": ["k-7pv64aqs"],
+			"customTitle": "Wishlist Actions"
+		},
+		"k-dglerjlw": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-action",
+			"title": "Button",
+			"properties": {
+				"tag": "button",
+				"type": "add-to-wishlist",
+				"state": "add-to-wishlist"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"children": ["k-37tx94s5", "k-zijysbuw"],
+			"id": "k-dglerjlw",
+			"parentId": "k-2x7m8r4q",
+			"styleIds": ["k-e1f62t5d"],
+			"template_mounted": true,
+			"customTitle": "Add to wishlist",
+			"hide": false
+		},
+		"k-37tx94s5": {
+			"visibility": true,
+			"collapse": false,
+			"name": "svg",
+			"title": "Vector",
+			"properties": {
+				"tag": "svg",
+				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\">\n<path d=\"M12.6673 9.33333C13.6607 8.36 14.6673 7.19333 14.6673 5.66667C14.6673 4.69421 14.281 3.76158 13.5934 3.07394C12.9057 2.38631 11.9731 2 11.0007 2C9.82732 2 9.00065 2.33333 8.00065 3.33333C7.00065 2.33333 6.17398 2 5.00065 2C4.02819 2 3.09556 2.38631 2.40793 3.07394C1.72029 3.76158 1.33398 4.69421 1.33398 5.66667C1.33398 7.2 2.33398 8.36667 3.33398 9.33333L8.00065 14L12.6673 9.33333Z\" stroke-opacity=\"0.72\"/>\n</svg>",
+				"name": "Vector",
+				"attributes": {
+					"stroke-width": "1.3",
+					"stroke-linecap": "round",
+					"stroke-linejoin": "round",
+					"fill": "none",
+					"stroke": "black",
+					"stroke-dasharray": "0"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-37tx94s5",
+			"parentId": "k-dglerjlw",
+			"styleIds": ["k-g06ifhxr"]
+		},
+		"k-zijysbuw": {
+			"styleIds": ["k-0j9dtu80"],
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Button Text",
+			"properties": {
+				"contents": ["Add to wishlist"],
+				"tag": "span"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-zijysbuw",
+			"parentId": "k-dglerjlw"
+		},
+		"k-dc126xij": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-action",
+			"title": "Button",
+			"properties": {
+				"tag": "button",
+				"type": "remove-from-wishlist",
+				"state": "remove-from-wishlist"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"children": ["k-qap928gk", "k-f79h3aik"],
+			"id": "k-dc126xij",
+			"parentId": "k-2x7m8r4q",
+			"styleIds": ["k-b8ktq12j"],
+			"template_mounted": true,
+			"customTitle": "Wishlisted",
+			"hide": false
+		},
+		"k-qap928gk": {
+			"visibility": true,
+			"collapse": false,
+			"name": "svg",
+			"title": "Vector",
+			"properties": {
+				"tag": "svg",
+				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\">\n<path d=\"M12.6673 9.33333C13.6607 8.36 14.6673 7.19333 14.6673 5.66667C14.6673 4.69421 14.281 3.76158 13.5934 3.07394C12.9057 2.38631 11.9731 2 11.0007 2C9.82732 2 9.00065 2.33333 8.00065 3.33333C7.00065 2.33333 6.17398 2 5.00065 2C4.02819 2 3.09556 2.38631 2.40793 3.07394C1.72029 3.76158 1.33398 4.69421 1.33398 5.66667C1.33398 7.2 2.33398 8.36667 3.33398 9.33333L8.00065 14L12.6673 9.33333Z\" stroke-opacity=\"0.72\"/>\n</svg>",
+				"name": "Vector",
+				"attributes": {
+					"stroke-width": "1.3",
+					"stroke-linecap": "round",
+					"stroke-linejoin": "round",
+					"fill": "none",
+					"stroke": "black",
+					"stroke-dasharray": "0"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-qap928gk",
+			"parentId": "k-dc126xij",
+			"styleIds": ["k-9zfubli7"]
+		},
+		"k-f79h3aik": {
+			"styleIds": ["k-t29fxbks"],
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Button Text",
+			"properties": {
+				"contents": ["Wishlisted"],
+				"tag": "span"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-f79h3aik",
+			"parentId": "k-dc126xij"
+		},
+		"k-z983v5qu": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-action",
+			"title": "Button",
+			"properties": {
+				"tag": "button",
+				"type": "loading",
+				"state": "loading"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"children": ["k-leg04098"],
+			"id": "k-z983v5qu",
+			"parentId": "k-2x7m8r4q",
+			"styleIds": ["k-wy74usvg"],
+			"template_mounted": true,
+			"customTitle": "Wishlist loading",
+			"hide": false
+		},
+		"k-leg04098": {
+			"styleIds": ["k-ia3m4h19"],
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Button Text",
+			"properties": {
+				"contents": ["Loading..."],
+				"tag": "span"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-leg04098",
+			"parentId": "k-z983v5qu"
+		}
+	},
+	"styles": {
+		"k-7pv64aqs": {
+			"id": "k-7pv64aqs",
+			"type": "class",
+			"name": "k wishlist-states",
+			"variant": {
+				"md": "height:max-content;width:max-content;position:relative;"
+			}
+		},
+		"k-e1f62t5d": {
+			"id": "k-e1f62t5d",
+			"type": "class",
+			"name": ["k 0zcbsptv"],
+			"variant": {
+				"md": "background-color:rgba(255, 255, 255, 1);color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:9px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:pointer;width:max-content;padding:11px 16.5px 11px 16.5px;margin:0px;border:1px solid rgba(228, 228, 228, 1);",
+				"md_hover": "background-image:none;background-color:rgba(41, 41, 41, 1.00);color:rgba(255, 255, 255, 1.00);margin:0px 0px 0px 0px;"
+			}
+		},
+		"k-g06ifhxr": {
+			"id": "k-g06ifhxr",
+			"type": "class",
+			"name": "k t1u1df3e",
+			"variant": {
+				"md": "min-width:0.0001px;min-height:0.0001px;width:16px;height:16px;overflow:visible;flex-shrink:0;fill:#ffffff;"
+			}
+		},
+		"k-0j9dtu80": {
+			"id": "k-0j9dtu80",
+			"type": "class",
+			"name": "k rkwnv4s5",
+			"variant": {
+				"md": "color:rgba(0, 0, 0, 1);padding:0px;margin:0px;"
+			}
+		},
+		"k-b8ktq12j": {
+			"id": "k-b8ktq12j",
+			"type": "class",
+			"name": ["k wmtq6kn9"],
+			"variant": {
+				"md": "background-color:rgba(255, 255, 255, 1);color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:9px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:pointer;width:max-content;flex-shrink:1;padding:11px 16.5px 11px 16.5px;margin:0px;border:1px solid rgba(228, 228, 228, 1);",
+				"md_hover": "background-color:rgba(41, 41, 41, 1.00);color:rgba(255, 255, 255, 1.00);margin:0px;"
+			}
+		},
+		"k-9zfubli7": {
+			"id": "k-9zfubli7",
+			"type": "class",
+			"name": "k j5pr4omz",
+			"variant": {
+				"md": "min-width:0.0001px;min-height:0.0001px;width:16px;height:16px;overflow:visible;flex-shrink:0;fill:rgba(221, 167, 167, 1.00);"
+			}
+		},
+		"k-t29fxbks": {
+			"id": "k-t29fxbks",
+			"type": "class",
+			"name": "k aapj5ahh",
+			"variant": {
+				"md": "color:rgba(0, 0, 0, 1);padding:0px;margin:0px;"
+			}
+		},
+		"k-wy74usvg": {
+			"id": "k-wy74usvg",
+			"type": "class",
+			"name": ["k 3fvku6d1"],
+			"variant": {
+				"md": "background-color:rgba(255, 255, 255, 1);color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:9px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:pointer;width:max-content;flex-shrink:1;padding:11px 16.5px 11px 16.5px;margin:0px;border:1px solid rgba(228, 228, 228, 1);",
+				"md_hover": "background-color:rgba(41, 41, 41, 1.00);color:rgba(255, 255, 255, 1.00);margin:0px;"
+			}
+		},
+		"k-ia3m4h19": {
+			"id": "k-ia3m4h19",
+			"type": "class",
+			"name": "k bawmfh26",
+			"variant": {
+				"md": "color:rgba(0, 0, 0, 1);padding:0px;margin:0px;"
+			}
+		}
+	},
+	"root": "k-2x7m8r4q",
+	"customFonts": {
+		"Inter": {
+			"fontUrl": "https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap",
+			"family": "Inter",
+			"variants": [
+				"100",
+				"200",
+				"300",
+				"regular",
+				"500",
+				"600",
+				"700",
+				"800",
+				"900",
+				"100italic",
+				"200italic",
+				"300italic",
+				"italic",
+				"500italic",
+				"600italic",
+				"700italic",
+				"800italic",
+				"900italic"
+			],
+			"subsets": ["cyrillic", "cyrillic-ext", "greek", "greek-ext", "latin", "latin-ext", "vietnamese"],
+			"version": "v20",
+			"lastModified": "2025-09-10",
+			"files": {
+				"100": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyeMZhrib2Bg-4.ttf",
+				"200": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyfMZhrib2Bg-4.ttf",
+				"300": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuOKfMZhrib2Bg-4.ttf",
+				"500": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZhrib2Bg-4.ttf",
+				"600": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZhrib2Bg-4.ttf",
+				"700": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZhrib2Bg-4.ttf",
+				"800": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZhrib2Bg-4.ttf",
+				"900": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuBWYMZhrib2Bg-4.ttf",
+				"regular": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZhrib2Bg-4.ttf",
+				"100italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTc2dphjZ-Ek-7MeA.ttf",
+				"200italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTcWdthjZ-Ek-7MeA.ttf",
+				"300italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTch9thjZ-Ek-7MeA.ttf",
+				"italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTc2dthjZ-Ek-7MeA.ttf",
+				"500italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTc69thjZ-Ek-7MeA.ttf",
+				"600italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTcB9xhjZ-Ek-7MeA.ttf",
+				"700italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTcPtxhjZ-Ek-7MeA.ttf",
+				"800italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTcWdxhjZ-Ek-7MeA.ttf",
+				"900italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTccNxhjZ-Ek-7MeA.ttf"
+			},
+			"category": "sans-serif",
+			"kind": "webfonts#webfont",
+			"menu": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZlhjQ.ttf"
+		}
+	}
+}

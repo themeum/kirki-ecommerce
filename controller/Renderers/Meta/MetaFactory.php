@@ -1,0 +1,25 @@
+<?php
+/** Picks the renderer of a kirki-ecom-meta element by its type. */
+namespace Kirki\EcommerceElements\Renderers\Meta;
+
+use Kirki\EcommerceElements\Renderers\Meta\Base\EcomMeta;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+class MetaFactory {
+	private const META = array(
+		'category-title' => CategoryTitleMeta::class,
+		'product-title'  => ProductTitleMeta::class,
+		'regular-price'  => RegularPriceMeta::class,
+		'sale-price'     => SalePriceMeta::class,
+	);
+
+	public static function make( array $element ): EcomMeta {
+		$type  = (string) ( $element['properties']['type'] ?? '' );
+		$class = self::META[ $type ] ?? EcomMeta::class;
+
+		return new $class( $element );
+	}
+}
