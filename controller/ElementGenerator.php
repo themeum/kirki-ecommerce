@@ -5,6 +5,7 @@ namespace Kirki\EcommerceElements;
 use Kirki\EcommerceElements\Renderers\Actions\ActionFactory;
 use Kirki\EcommerceElements\Renderers\Item\ItemFactory;
 use Kirki\EcommerceElements\Renderers\Meta\MetaFactory;
+use Kirki\EcommerceElements\Renderers\Wrapper\WrapperFactory;
 use Kirki\EcommerceElements\Renderers\Traits\RendersLibraryAsset;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -47,6 +48,8 @@ class ElementGenerator {
 				return ItemFactory::make( $element )->render( $this->props );
 			case 'kirki-ecom-meta':
 				return MetaFactory::make( $element )->render( $this->props );
+			case 'kirki-ecom-wrapper':
+				return WrapperFactory::make( $element )->render( $this->props );
 			default:
 				return $html;
 		}

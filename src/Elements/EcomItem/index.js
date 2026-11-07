@@ -1,5 +1,4 @@
 import React from 'react';
-import ElementPlaceholder from 'ElementLibrary/ElementPlaceholder';
 
 const { kirki } = window;
 
@@ -10,7 +9,6 @@ const EcomItem = ({ elementId, className, elementRef, renderChildren }) => {
 	return (
 		<Tag {...kirki.getAllAttributes(element)} className={className} ref={elementRef}>
 			{renderChildren?.()}
-			{!element?.children?.length && <ElementPlaceholder elementId={elementId} />}
 		</Tag>
 	);
 };

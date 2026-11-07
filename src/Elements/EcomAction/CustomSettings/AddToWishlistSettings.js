@@ -1,7 +1,5 @@
 import React from 'react';
-import BannerSettings from './BannerSettings';
 import { EcomComponentIcon } from '../../../EcommerceIcons/EcomComponentIcon';
-import { EditOptionIcon } from '../../../EcommerceIcons/EditOptionIcon';
 
 const { kirki } = window;
 const { Button, Flex, Label, Wrapper, Popover, PopoverOptionItem } = kirki.molecules;
@@ -30,7 +28,6 @@ const RESPONSE_TYPES = {
 
 const AddToWishlistSettings = ({ assetId }) => {
 	const [popover, setPopover] = useState(null);
-	const [bannerSettingsOpen, setBannerSettingsOpen] = useState(false);
 	const elementId = kirki.getSelectedElementId();
 	const element = kirki.getCanvasElement(elementId);
 	const settings = element?.properties?.settings || {};
@@ -56,11 +53,6 @@ const AddToWishlistSettings = ({ assetId }) => {
 							style={{ flex: 1 }}
 							onClick={(event) => setPopover({ key: 'success', anchor: event.currentTarget })}
 						/>
-						<Button
-							disabled={settings?.success === 'wishlist-none'}
-							icon={<EditOptionIcon />}
-							onClick={() => setBannerSettingsOpen(true)}
-						/>
 					</Flex>
 				</Wrapper>
 				<Wrapper type="l-s">
@@ -73,11 +65,6 @@ const AddToWishlistSettings = ({ assetId }) => {
 							text={FAIL_WISHLIST.find((option) => option.value === settings?.fail)?.title || 'Toast (Wishlist fail)'}
 							style={{ flex: 1 }}
 							onClick={(event) => setPopover({ key: 'fail', anchor: event.currentTarget })}
-						/>
-						<Button
-							disabled={settings?.fail === 'wishlist-none'}
-							icon={<EditOptionIcon />}
-							onClick={() => setBannerSettingsOpen(true)}
 						/>
 					</Flex>
 				</Wrapper>
@@ -106,7 +93,6 @@ const AddToWishlistSettings = ({ assetId }) => {
 					})}
 				</Popover>
 			</Wrapper>
-			{bannerSettingsOpen && <BannerSettings />}
 		</>
 	);
 };

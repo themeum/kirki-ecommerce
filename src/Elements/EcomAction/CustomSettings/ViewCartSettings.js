@@ -1,6 +1,4 @@
 import React from 'react';
-import FloatingCartSettings from './FloatingCartSettings';
-import { EditOptionIcon } from '../../../EcommerceIcons/EditOptionIcon';
 import { EcomComponentIcon } from '../../../EcommerceIcons/EcomComponentIcon';
 
 const { kirki } = window;
@@ -18,7 +16,6 @@ const VIEW_CART_SHOW_OPTIONS = [
 
 const ViewCartSettings = ({ assetId }) => {
 	const [popover, setPopover] = useState(false);
-	const [openViewCartShowComp, setOpenViewCartShowComp] = useState(false);
 	const elementId = kirki.getSelectedElementId();
 	const element = kirki.getCanvasElement(elementId);
 	const settings = element?.properties?.settings || {};
@@ -44,7 +41,6 @@ const ViewCartSettings = ({ assetId }) => {
 							setPopover(true);
 						}}
 					/>
-					<Button icon={<EditOptionIcon />} onClick={() => setOpenViewCartShowComp(true)} />
 				</Flex>
 				<Popover
 					open={Boolean(popover)}
@@ -71,7 +67,6 @@ const ViewCartSettings = ({ assetId }) => {
 					})}
 				</Popover>
 			</Wrapper>
-			{openViewCartShowComp && <FloatingCartSettings settings={settings} onChange={update} />}
 		</>
 	);
 };
