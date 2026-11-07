@@ -10,7 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class ItemFactory {
 	private const ITEMS = array(
-		'product' => ProductItem::class,
+		'product'       => ProductItem::class,
+		'variant-color' => VariantColorItem::class,
 	);
 
 	public static function make( array $element ): EcomItem {
