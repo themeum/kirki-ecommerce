@@ -126,6 +126,29 @@
 				}
 			],
 			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-wrapper" }
+		},
+		{
+			"id": "cart-fail-toast",
+			"version": "1.0.0",
+			"category": { "id": "cart", "title": "Cart", "order": 40 },
+			"title": "Cart fail toast",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/toast-cart-fail/base.json",
+					"isDefault": true
+				},
+				{
+					"title": "Small",
+					"id": "small",
+					"template": "templates/toast-cart-fail/small.json",
+					"isDefault": false
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-wrapper" }
 		}
 	]
 }
