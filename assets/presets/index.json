@@ -149,6 +149,29 @@
 				}
 			],
 			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-wrapper" }
+		},
+		{
+			"id": "quick-view",
+			"version": "1.0.0",
+			"category": { "id": "product-list", "title": "Product list", "order": 10 },
+			"title": "Quick view",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/quick-view/base.json",
+					"isDefault": true
+				},
+				{
+					"title": "Icon",
+					"id": "icon",
+					"template": "templates/quick-view/icon.json",
+					"isDefault": false
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-action" }
 		}
 	]
 }
