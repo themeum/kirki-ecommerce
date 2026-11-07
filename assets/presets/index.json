@@ -103,6 +103,29 @@
 				}
 			],
 			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-mini-cart" }
+		},
+		{
+			"id": "cart-success-toast",
+			"version": "1.0.0",
+			"category": { "id": "cart", "title": "Cart", "order": 40 },
+			"title": "Cart success toast",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/toast-cart-success/base.json",
+					"isDefault": true
+				},
+				{
+					"title": "Small",
+					"id": "small",
+					"template": "templates/toast-cart-success/small.json",
+					"isDefault": false
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-wrapper" }
 		}
 	]
 }
