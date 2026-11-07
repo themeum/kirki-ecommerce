@@ -1,5 +1,7 @@
 import React from 'react';
+import { openEcommerceLibraryAssetEdit } from '../../../utils/libraryAssetEdit';
 import { EcomComponentIcon } from '../../../EcommerceIcons/EcomComponentIcon';
+import { EditOptionIcon } from '../../TestElement/Icons/EditOptionIcon';
 
 const { kirki } = window;
 const { Button, Flex, Label, Wrapper, Popover, PopoverOptionItem } = kirki.molecules;
@@ -75,6 +77,13 @@ const AddToCartCustomSettings = () => {
 		}
 		closePopover();
 	};
+	const editResponse = async (assetId) => {
+		try {
+			await openEcommerceLibraryAssetEdit(assetId);
+		} catch (error) {
+			kirki.showToastMessage('error', error.message || __('Unable to open the library asset.', 'kirki'));
+		}
+	};
 
 	return (
 		<>
@@ -97,6 +106,14 @@ const AddToCartCustomSettings = () => {
 									style={{ flex: 1 }}
 									onClick={(event) => setPopover({ group, anchor: event.currentTarget })}
 								/>
+								{selected.value !== 'none' && (
+									<Button
+										icon={<EditOptionIcon />}
+										title={__('Edit response component', 'kirki')}
+										disabled={selected.disabled}
+										onClick={() => editResponse(selected.value)}
+									/>
+								)}
 							</Flex>
 						</Wrapper>
 						<Popover
