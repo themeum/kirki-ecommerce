@@ -12,6 +12,7 @@ class ItemFactory {
 	private const ITEMS = array(
 		'product'       => ProductItem::class,
 		'variant-color' => VariantColorItem::class,
+		'variant-list'  => VariantListItem::class,
 	);
 
 	public static function make( array $element ): EcomItem {

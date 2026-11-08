@@ -43,8 +43,8 @@ const ELEMENTS = {
 		svg: <InstanceIcon />,
 		CustomSettings: VariantItemSettings,
 	},
-	'variant-global': {
-		name: 'variant-global',
+	'variant-list': {
+		name: 'variant-list',
 		title: 'Variant item',
 		svg: <InstanceIcon />,
 		CustomSettings: VariantItemSettings,

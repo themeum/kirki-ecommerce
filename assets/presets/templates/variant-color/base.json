@@ -12,10 +12,14 @@
 				"assetId": "variant-color"
 			},
 			"className": "",
-			"children": ["k-vcb00002"],
+			"children": [
+				"k-vcb00002"
+			],
 			"id": "k-vcb00001",
 			"parentId": "body",
-			"styleIds": ["k-vsb00001"],
+			"styleIds": [
+				"k-vsb00001"
+			],
 			"customTitle": "Color variant selector states"
 		},
 		"k-vcb00002": {
@@ -33,10 +37,15 @@
 				}
 			},
 			"className": "",
-			"children": ["k-vcb00003", "k-vcb00006"],
+			"children": [
+				"k-vcb00003",
+				"k-vcb00006"
+			],
 			"id": "k-vcb00002",
 			"parentId": "k-vcb00001",
-			"styleIds": ["k-vsb00002"],
+			"styleIds": [
+				"k-vsb00002"
+			],
 			"source": "KirkiEcommerce",
 			"customTitle": "Color variant selector"
 		},
@@ -49,10 +58,15 @@
 				"tag": "div"
 			},
 			"className": "",
-			"children": ["k-vcb00004", "k-vcb00005"],
+			"children": [
+				"k-vcb00004",
+				"k-vcb00005"
+			],
 			"id": "k-vcb00003",
 			"parentId": "k-vcb00002",
-			"styleIds": ["k-vsb00003"],
+			"styleIds": [
+				"k-vsb00003"
+			],
 			"source": "kirki",
 			"customTitle": "Current color"
 		},
@@ -63,13 +77,16 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["Color:"]
+				"contents": [
+					"Color:"
+				]
 			},
 			"className": "",
-			"children": [],
 			"id": "k-vcb00004",
 			"parentId": "k-vcb00003",
-			"styleIds": ["k-vsb00004"],
+			"styleIds": [
+				"k-vsb00004"
+			],
 			"source": "kirki"
 		},
 		"k-vcb00005": {
@@ -79,13 +96,16 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["Blue"]
+				"contents": [
+					"Blue"
+				]
 			},
 			"className": "",
-			"children": [],
 			"id": "k-vcb00005",
 			"parentId": "k-vcb00003",
-			"styleIds": ["k-vsb00005"],
+			"styleIds": [
+				"k-vsb00005"
+			],
 			"source": "kirki"
 		},
 		"k-vcb00006": {
@@ -109,7 +129,9 @@
 			],
 			"id": "k-vcb00006",
 			"parentId": "k-vcb00002",
-			"styleIds": ["k-vsb00006"],
+			"styleIds": [
+				"k-vsb00006"
+			],
 			"source": "kirki",
 			"customTitle": "Color swatches"
 		},
@@ -134,7 +156,9 @@
 			"children": [],
 			"id": "k-vcb00007",
 			"parentId": "k-vcb00006",
-			"styleIds": ["k-vsb00007"],
+			"styleIds": [
+				"k-vsb00007"
+			],
 			"source": "KirkiEcommerce",
 			"customTitle": "Ivory"
 		},
@@ -159,7 +183,9 @@
 			"children": [],
 			"id": "k-vcb00008",
 			"parentId": "k-vcb00006",
-			"styleIds": ["k-vsb00008"],
+			"styleIds": [
+				"k-vsb00008"
+			],
 			"source": "KirkiEcommerce",
 			"customTitle": "White"
 		},
@@ -184,7 +210,9 @@
 			"children": [],
 			"id": "k-vcb00009",
 			"parentId": "k-vcb00006",
-			"styleIds": ["k-vsb00009"],
+			"styleIds": [
+				"k-vsb00009"
+			],
 			"source": "KirkiEcommerce",
 			"customTitle": "Sky blue"
 		},
@@ -209,7 +237,9 @@
 			"children": [],
 			"id": "k-vcb00010",
 			"parentId": "k-vcb00006",
-			"styleIds": ["k-vsb00010"],
+			"styleIds": [
+				"k-vsb00010"
+			],
 			"source": "KirkiEcommerce",
 			"customTitle": "Blue"
 		},
@@ -234,7 +264,9 @@
 			"children": [],
 			"id": "k-vcb00011",
 			"parentId": "k-vcb00006",
-			"styleIds": ["k-vsb00011"],
+			"styleIds": [
+				"k-vsb00011"
+			],
 			"source": "KirkiEcommerce",
 			"customTitle": "Beige"
 		},
@@ -259,7 +291,9 @@
 			"children": [],
 			"id": "k-vcb00012",
 			"parentId": "k-vcb00006",
-			"styleIds": ["k-vsb00012"],
+			"styleIds": [
+				"k-vsb00012"
+			],
 			"source": "KirkiEcommerce",
 			"customTitle": "Brown"
 		},
@@ -284,7 +318,9 @@
 			"children": [],
 			"id": "k-vcb00013",
 			"parentId": "k-vcb00006",
-			"styleIds": ["k-vsb00013"],
+			"styleIds": [
+				"k-vsb00013"
+			],
 			"source": "KirkiEcommerce",
 			"customTitle": "Charcoal"
 		},
@@ -309,7 +345,9 @@
 			"children": [],
 			"id": "k-vcb00014",
 			"parentId": "k-vcb00006",
-			"styleIds": ["k-vsb00014"],
+			"styleIds": [
+				"k-vsb00014"
+			],
 			"source": "KirkiEcommerce",
 			"customTitle": "Blush"
 		}
