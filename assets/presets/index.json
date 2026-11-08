@@ -71,6 +71,108 @@
 			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-add-to-wishlist" }
 		},
 		{
+			"id": "wishlist-success-banner",
+			"version": "1.0.0",
+			"category": { "id": "wishlist", "title": "Wishlist", "order": 50 },
+			"title": "Wishlist success banner",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/wishlist-success-banner/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-wrapper" }
+		},
+		{
+			"id": "wishlist-fail-banner",
+			"version": "1.0.0",
+			"category": { "id": "wishlist", "title": "Wishlist", "order": 50 },
+			"title": "Wishlist fail banner",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/wishlist-fail-banner/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-wrapper" }
+		},
+		{
+			"id": "wishlist-success-toast",
+			"version": "1.0.0",
+			"category": { "id": "wishlist", "title": "Wishlist", "order": 50 },
+			"title": "Wishlist success toast",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/wishlist-success-toast/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-wrapper" }
+		},
+		{
+			"id": "wishlist-fail-toast",
+			"version": "1.0.0",
+			"category": { "id": "wishlist", "title": "Wishlist", "order": 50 },
+			"title": "Wishlist fail toast",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/wishlist-fail-toast/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-wrapper" }
+		},
+		{
+			"id": "mini-wishlist",
+			"version": "1.0.0",
+			"category": { "id": "wishlist", "title": "Wishlist", "order": 50 },
+			"title": "Mini wishlist",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/wishlist-mini/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-wrapper" }
+		},
+		{
+			"id": "login-prompt-overlay",
+			"version": "1.0.0",
+			"category": { "id": "wishlist", "title": "Wishlist", "order": 50 },
+			"title": "Login prompt overlay",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/login-prompt-overlay/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-wrapper" }
+		},
+		{
 			"id": "floating-cart",
 			"version": "1.5.0",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },

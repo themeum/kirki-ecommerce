@@ -22,6 +22,12 @@ class WrapperFactory {
 		'quick-view-popup'         => QuickViewPopupWrapper::class,
 		'quick-view-bottom-drawer' => QuickViewBottomDrawerWrapper::class,
 		'quick-view-card-overlay'  => QuickViewCardOverlayWrapper::class,
+		'wishlist-success-banner' => WishlistSuccessBannerWrapper::class,
+		'wishlist-fail-banner'    => WishlistFailBannerWrapper::class,
+		'wishlist-success-toast'  => WishlistSuccessToastWrapper::class,
+		'wishlist-fail-toast'     => WishlistFailToastWrapper::class,
+		'mini-wishlist'           => MiniWishlistWrapper::class,
+		'login-prompt-overlay'    => LoginPromptOverlayWrapper::class,
 	);
 
 	public static function make( array $element ): EcomWrapper {
