@@ -26,22 +26,22 @@
 		},
 		{
 			"id": "product-grid-01",
-			"version": "1.12.7",
+			"version": "1.12.8",
 			"category": { "id": "product-list", "title": "Product list", "order": 10 },
-			"title": "Review card",
+			"title": "Product card",
 			"type": "section",
 			"visibility": true,
 			"variants": [
 				{
-					"title": "Review card base",
+					"title": "Default",
 					"id": "product-grid-01-base",
-					"template": "templates/review-card/base.json",
+					"template": "templates/product-card/base.json",
 					"isDefault": true
 				},
 				{
-					"title": "Review card green",
+					"title": "Secondary",
 					"id": "product-grid-01-green",
-					"template": "templates/review-card/green.json",
+					"template": "templates/product-card/secondary.json",
 					"isDefault": false
 				}
 			],
