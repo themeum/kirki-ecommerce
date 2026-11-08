@@ -18,10 +18,14 @@ class WrapperFactory {
 		'cart-success-response' => CartSuccessResponseWrapper::class,
 		'cart-fail-toast'       => CartFailToastWrapper::class,
 		'cart-fail-banner'      => CartFailBannerWrapper::class,
+		'quick-view-side-panel'    => QuickViewSidePanelWrapper::class,
+		'quick-view-popup'         => QuickViewPopupWrapper::class,
+		'quick-view-bottom-drawer' => QuickViewBottomDrawerWrapper::class,
+		'quick-view-card-overlay'  => QuickViewCardOverlayWrapper::class,
 	);
 
 	public static function make( array $element ): EcomWrapper {
-		$asset_id = (string) ( $element['properties']['assetId'] ?? '' );
+		$asset_id = (string) ( $element['properties']['assetId'] ?? $element['properties']['type'] ?? '' );
 		$class    = self::WRAPPERS[ $asset_id ] ?? EcomWrapper::class;
 
 		return new $class( $element );

@@ -208,6 +208,74 @@
 			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-action" }
 		},
 		{
+			"id": "quick-view-side-panel",
+			"version": "1.0.0",
+			"category": { "id": "product-list", "title": "Product list", "order": 10 },
+			"title": "Quick view side panel",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/quick-view-side-panel/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-wrapper" }
+		},
+		{
+			"id": "quick-view-popup",
+			"version": "1.0.0",
+			"category": { "id": "product-list", "title": "Product list", "order": 10 },
+			"title": "Quick view popup",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/quick-view-popup/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-wrapper" }
+		},
+		{
+			"id": "quick-view-bottom-drawer",
+			"version": "1.0.0",
+			"category": { "id": "product-list", "title": "Product list", "order": 10 },
+			"title": "Quick view bottom drawer",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/quick-view-bottom-drawer/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-wrapper" }
+		},
+		{
+			"id": "quick-view-card-overlay",
+			"version": "1.0.0",
+			"category": { "id": "product-list", "title": "Product list", "order": 10 },
+			"title": "Quick view card overlay",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/quick-view-card-overlay/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-wrapper" }
+		},
+		{
 			"id": "variant-color",
 			"version": "1.0.1",
 			"category": { "id": "product-list", "title": "Product list", "order": 10 },

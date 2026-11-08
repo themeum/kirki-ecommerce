@@ -1,0 +1,15 @@
+<?php
+/** Quick-view popup wrapper renderer. */
+namespace Kirki\EcommerceElements\Renderers\Wrapper;
+
+use Kirki\EcommerceElements\Renderers\Wrapper\Base\EcomWrapper;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+class QuickViewPopupWrapper extends EcomWrapper {
+	protected function asset_id(): string {
+		return 'quick-view-popup';
+	}
+}
