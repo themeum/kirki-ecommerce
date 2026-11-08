@@ -151,6 +151,40 @@
 			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-wrapper" }
 		},
 		{
+			"id": "cart-success-banner",
+			"version": "1.0.0",
+			"category": { "id": "cart", "title": "Cart", "order": 40 },
+			"title": "Cart success banner",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/banner-cart-success/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-wrapper" }
+		},
+		{
+			"id": "cart-fail-banner",
+			"version": "1.0.0",
+			"category": { "id": "cart", "title": "Cart", "order": 40 },
+			"title": "Cart fail banner",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/banner-cart-fail/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-wrapper" }
+		},
+		{
 			"id": "quick-view",
 			"version": "1.0.0",
 			"category": { "id": "product-list", "title": "Product list", "order": 10 },
