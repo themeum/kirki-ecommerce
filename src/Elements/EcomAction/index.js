@@ -33,7 +33,7 @@ export default {
 	category: 'ecommerce',
 	source: 'KirkiEcommerce',
 	children: [],
-	properties: { tag: 'button', type: 'add-to-wishlist' },
+	properties: { tag: 'button', type: 'product-view-toggle' },
 	styleVariant: { md: 'width:max-content;height:max-content;' },
 	rightPanel: {
 		position: true,

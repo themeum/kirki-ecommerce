@@ -1,5 +1,4 @@
 import React from 'react';
-import { InstanceIcon } from '../Icons/InstanceIcon';
 
 const { kirki } = window;
 const { Flex, Label, Wrapper, ToggleButton, Select } = kirki.molecules;
@@ -12,12 +11,6 @@ const QuickViewOverlaySettings = ({ assetId }) => {
 
 	return (
 		<Wrapper>
-			{/* {!assetId && (
-				<Flex align="center" gap={6} style={{ padding: '8px 0' }}>
-					<InstanceIcon />
-					<Label name="Quick view panel" size="large" />
-				</Flex>
-			)} */}
 			<Wrapper>
 				<Wrapper type="l-s">
 					<Label name={window.wp.i18n.__('Animation', 'kirki')} />

@@ -55,27 +55,25 @@ const ProductViewSettings = () => {
 				onClose={closePopover}
 				anchorEl={anchorEl}
 				hidebackdrop={false}
-				anchorOrigin={{ vertical: 'top', horizontal: 'left' }}
-				transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-				margin={{ right: -180, top: 28 }}
+				anchorOrigin={{ vertical: 'center', horizontal: 'center' }}
+				transformOrigin={{ vertical: 'center', horizontal: 'center' }}
+				margin={{ top: 32 }}
 				size="md"
 			>
-				<div style={{ padding: '6px' }}>
-					{CONTENT_OPTIONS.map((option) => (
-						<PopoverOptionItem
-							key={option.value}
-							title={option.title}
-							isActive={selected.value === option.value}
-							onClick={() => handleContentClick(option.value)}
-						/>
-					))}
-				</div>
+				{CONTENT_OPTIONS.map((option) => (
+					<PopoverOptionItem
+						key={option.value}
+						title={option.title}
+						isActive={selected.value === option.value}
+						onClick={() => handleContentClick(option.value)}
+					/>
+				))}
 			</Popover>
 			<Wrapper type="l-s">
 				<Label name={window.wp.i18n.__('Toggle', 'kirki')} />
 				<Select
 					options={TOGGLE_OPTIONS}
-					value={settings.toggle ?? 'grid-list'}
+					value={settings.toggle ?? '1-grid-list'}
 					onChange={handleToggleChange}
 					size="sm"
 				/>

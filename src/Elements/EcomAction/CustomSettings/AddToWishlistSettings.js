@@ -1,5 +1,7 @@
 import React from 'react';
 import { EcomComponentIcon } from '../../../EcommerceIcons/EcomComponentIcon';
+import { openEcommerceLibraryAssetEdit } from '../../../utils/libraryAssetEdit';
+import { EditOptionIcon } from '../../../EcommerceIcons/EditOptionIcon';
 
 const { kirki } = window;
 const { Button, Flex, Label, Wrapper, Popover, PopoverOptionItem } = kirki.molecules;
@@ -18,7 +20,7 @@ const FAIL_WISHLIST = [
 	{ value: 'wishlist-none', title: 'None', icon: <RemoveIcon /> },
 	{ value: 'wishlist-fail-toast', title: 'Toast (Wishlist fail)', icon: <EcomComponentIcon /> },
 	{ value: 'wishlist-fail-banner', title: 'Banner (Wishlist fail)', icon: <EcomComponentIcon /> },
-	{ value: 'login-overlay', title: 'Login prompt overlay', icon: <EcomComponentIcon /> },
+	{ value: 'login-prompt-overlay', title: 'Login prompt overlay', icon: <EcomComponentIcon /> },
 ];
 
 const RESPONSE_TYPES = {
@@ -33,6 +35,14 @@ const AddToWishlistSettings = ({ assetId }) => {
 	const settings = element?.properties?.settings || {};
 	const update = (changes) => kirki.updateElementProperties(elementId, { settings: { ...settings, ...changes } });
 	const closePopover = () => setPopover(null);
+
+	const editResponse = async (assetId) => {
+		try {
+			await openEcommerceLibraryAssetEdit(assetId);
+		} catch (error) {
+			kirki.showToastMessage('error', error.message || __('Unable to open the library asset.', 'kirki'));
+		}
+	};
 
 	return (
 		<>
@@ -53,6 +63,11 @@ const AddToWishlistSettings = ({ assetId }) => {
 							style={{ flex: 1 }}
 							onClick={(event) => setPopover({ key: 'success', anchor: event.currentTarget })}
 						/>
+						<Button
+							disabled={settings?.success === 'wishlist-none'}
+							icon={<EditOptionIcon />}
+							onClick={() => editResponse(settings?.success)}
+						/>
 					</Flex>
 				</Wrapper>
 				<Wrapper type="l-s">
@@ -65,6 +80,11 @@ const AddToWishlistSettings = ({ assetId }) => {
 							text={FAIL_WISHLIST.find((option) => option.value === settings?.fail)?.title || 'Toast (Wishlist fail)'}
 							style={{ flex: 1 }}
 							onClick={(event) => setPopover({ key: 'fail', anchor: event.currentTarget })}
+						/>
+						<Button
+							disabled={settings?.fail === 'wishlist-none'}
+							icon={<EditOptionIcon />}
+							onClick={() => editResponse(settings?.fail)}
 						/>
 					</Flex>
 				</Wrapper>

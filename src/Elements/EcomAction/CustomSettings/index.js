@@ -26,11 +26,11 @@ const ACTION_SETTINGS = {
 	'quantity-add': { Component: QuantityAddSettings },
 	'quantity-subtract': { Component: QuantitySubtractSettings },
 	'quantity-input': { Component: QuantityInputSettings },
-	'filter': { Component: FilterSettings },
+	filter: { Component: FilterSettings },
 	'quick-view': { Component: QuickViewSettings },
-	'checkout': { Component: CheckoutSettings },
-	'product-view': { Component: ProductViewSettings },
+	checkout: { Component: CheckoutSettings },
 	'submit-review': { Component: SubmitReviewSettings },
+	'product-view-toggle': { Component: ProductViewSettings },
 };
 
 const CustomSettings = () => {
