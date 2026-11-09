@@ -474,7 +474,7 @@
 			"visibility": true,
 			"collapse": false,
 			"name": "div",
-			"title": "Quantity and stock",
+			"title": "Quantity selector",
 			"properties": {
 				"tag": "div"
 			},
@@ -483,8 +483,8 @@
 			"id": "k-pdb918012d8",
 			"parentId": "k-pdb26773866",
 			"styleIds": ["k-pds3a8a9a56"],
-			"customTitle": "Quantity and stock",
-			"children": ["k-pdb24bf9c54", "k-pdb9196f9fb"]
+			"customTitle": "Quantity selector",
+			"children": ["k-pdb24bf9c54"]
 		},
 		"k-pdb24bf9c54": {
 			"visibility": true,
@@ -506,56 +506,6 @@
 			"parentId": "k-pdb918012d8",
 			"styleIds": ["k-pds5c1ebf2e"],
 			"customTitle": "Quantity stepper"
-		},
-		"k-pdb9196f9fb": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Quantity information",
-			"properties": {
-				"tag": "div",
-				"type": "quantity-info"
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-pdb9196f9fb",
-			"parentId": "k-pdb918012d8",
-			"styleIds": ["k-pds787725d9"],
-			"customTitle": "Quantity information",
-			"children": ["k-pdb775d9c98", "k-pdba7977594"]
-		},
-		"k-pdb775d9c98": {
-			"visibility": true,
-			"collapse": false,
-			"name": "svg",
-			"title": "Vector",
-			"properties": {
-				"tag": "svg",
-				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"25\" height=\"25\" viewBox=\"0 0 28 28\" fill=\"none\"><circle cx=\"14\" cy=\"14\" r=\"11.5\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"M14 12.5V19\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"14\" cy=\"9\" r=\"1.2\" fill=\"currentColor\"/></svg>",
-				"name": "Information",
-				"attributes": {}
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-pdb775d9c98",
-			"parentId": "k-pdb9196f9fb",
-			"styleIds": ["k-pdsa6c8e5bd"],
-			"customTitle": "Information"
-		},
-		"k-pdba7977594": {
-			"visibility": true,
-			"collapse": false,
-			"name": "text",
-			"title": "Availability",
-			"properties": {
-				"tag": "span",
-				"contents": ["Only 8 pcs available"]
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-pdba7977594",
-			"parentId": "k-pdb9196f9fb",
-			"styleIds": ["k-pds8314cade"]
 		},
 		"k-pdb3989f4fa": {
 			"visibility": true,
@@ -1014,30 +964,6 @@
 			"name": "k pds5c1ebf2e",
 			"variant": {
 				"md": "display:block;width:max-content;height:max-content;"
-			}
-		},
-		"k-pds787725d9": {
-			"id": "k-pds787725d9",
-			"type": "class",
-			"name": "k pds787725d9",
-			"variant": {
-				"md": "display:flex;align-items:center;gap:12px;width:max-content;height:max-content;color:#874400;"
-			}
-		},
-		"k-pdsa6c8e5bd": {
-			"id": "k-pdsa6c8e5bd",
-			"type": "class",
-			"name": "k pdsa6c8e5bd",
-			"variant": {
-				"md": "width:25px;height:25px;flex-shrink:0;"
-			}
-		},
-		"k-pds8314cade": {
-			"id": "k-pds8314cade",
-			"type": "class",
-			"name": "k pds8314cade",
-			"variant": {
-				"md": "font-size:22px;line-height:1.3;color:#874400;"
 			}
 		},
 		"k-pds34f9d714": {
