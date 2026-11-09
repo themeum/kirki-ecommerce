@@ -12,7 +12,6 @@ import RatingSettings from './RatingSettings';
 import RatingAverageSettings from './RatingAverageSettings';
 import RatingCountSettings from './RatingCountSettings';
 import DescriptionSettings from './DescriptionSettings';
-import VariantsSettings from './VariantsSettings';
 import QuantityInfoSettings from './QuantityInfoSettings';
 
 const { kirki } = window;
@@ -28,11 +27,10 @@ const META_SETTINGS = {
 	'cart-total': { Component: CartTotalSettings },
 	'shipping-price': { Component: ShippingPriceSettings },
 	'tax-price': { Component: TaxPriceSettings },
-	rating: { Component: RatingSettings },
+	'rating': { Component: RatingSettings },
 	'rating-average': { Component: RatingAverageSettings },
 	'rating-count': { Component: RatingCountSettings },
-	description: { Component: DescriptionSettings },
-	variants: { Component: VariantsSettings },
+	'description': { Component: DescriptionSettings },
 	'quantity-info': { Component: QuantityInfoSettings },
 };
 

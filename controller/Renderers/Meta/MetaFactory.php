@@ -23,7 +23,6 @@ class MetaFactory {
 		'rating-average'  => RatingAverageMeta::class,
 		'rating-count'    => RatingCountMeta::class,
 		'description'     => DescriptionMeta::class,
-		'variants'        => VariantsMeta::class,
 		'quantity-info'   => QuantityInfoMeta::class,
 	);
 
