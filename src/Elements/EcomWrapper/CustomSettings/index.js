@@ -1,30 +1,44 @@
 import React from 'react';
 import FloatingCartSettings from './FloatingCartSettings';
 import MiniCartSettings from './MiniCartSettings';
-import ToastSettings from './ToastSettings';
-import BannerSettings from './BannerSettings';
+import BannerToastSettings from './BannerToastSettings';
 import InButtonResponseSettings from './InButtonResponseSettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
+const { __ } = window.wp.i18n;
 
 const WRAPPER_SETTINGS = {
-	'floating-cart': FloatingCartSettings,
-	'mini-cart-overlay': MiniCartSettings,
-	'cart-success-toast': ToastSettings,
-	'cart-success-banner': BannerSettings,
-	'cart-success-response': InButtonResponseSettings,
-	'cart-fail-toast': ToastSettings,
-	'cart-fail-banner': BannerSettings,
+	'floating-cart': { Component: FloatingCartSettings },
+	'mini-cart-overlay': { Component: MiniCartSettings },
+	'cart-success-toast': {
+		Component: BannerToastSettings,
+		title: __('Toast (Cart success)', 'kirki'),
+	},
+	'cart-success-banner': {
+		Component: BannerToastSettings,
+		title: __('Banner (Cart success)', 'kirki'),
+	},
+	'cart-success-response': { Component: InButtonResponseSettings },
+	'cart-fail-toast': {
+		Component: BannerToastSettings,
+		title: __('Toast (Cart failed)', 'kirki'),
+	},
+	'cart-fail-banner': {
+		Component: BannerToastSettings,
+		title: __('Banner (Cart failed)', 'kirki'),
+	},
 };
 
 const CustomSettings = () => {
 	const elementId = kirki.getSelectedElementId();
 	const element = kirki.getCanvasElement(elementId);
 	const type = element?.properties?.type;
-	const Settings = WRAPPER_SETTINGS[type];
+	const config = WRAPPER_SETTINGS[type];
 
-	if (!Settings) return null;
+	if (!config) return null;
+
+	const { Component: Settings, title } = config;
 
 	const settings = element?.properties?.settings || {};
 	const onChange = (changes) => {
@@ -34,7 +48,7 @@ const CustomSettings = () => {
 
 	return (
 		<Wrapper>
-			<Settings key={`${elementId}-${type}`} settings={settings} onChange={onChange} />
+			<Settings key={`${elementId}-${type}`} title={title} settings={settings} onChange={onChange} />
 		</Wrapper>
 	);
 };
