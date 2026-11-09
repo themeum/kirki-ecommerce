@@ -24,6 +24,7 @@ class MetaFactory {
 		'rating-count'    => RatingCountMeta::class,
 		'description'     => DescriptionMeta::class,
 		'quantity-info'   => QuantityInfoMeta::class,
+		'brand-title'     => BrandTitleMeta::class,
 	);
 
 	public static function make( array $element ): EcomMeta {

@@ -15,9 +15,10 @@ const {
  * - A filter is a collection (e.g. categories) whose config in window.kirkiCollections has
  *   `collectionFilter.collectionId`: the product collection it filters. Nested levels
  *   (subcategories) are collections inside it and belong to the same filter.
- * - Every filter option is a kirki-ecom-action element of type "filter" (a label), rendered by
- *   Ecommerce/controller/ElementGenerator.php with kirki-ecom-action="filter" and a checkbox
- *   named "<collection type>" with value "<item id>".
+ * - Every filter option is a kirki-ecom-item label holding a kirki-ecom-meta title and the
+ *   checkbox: a kirki-ecom-action of type "filter", rendered by
+ *   Ecommerce/controller/Renderers/Actions/FilterAction.php as
+ *   <input kirki-ecom-action="filter" type="checkbox" name="<collection type>" value="<item id>">.
  *
  * When an option changes, the checked values of every filter linked to the same product
  * collection are grouped by name, written to the URL (?filter[ecommerce_categories]=1,2)
@@ -80,7 +81,7 @@ const getCheckedFilters = (collectionId) => {
 	const filters = {};
 
 	getFilterElements(collectionId).forEach((filterElement) => {
-		filterElement.querySelectorAll(`${ACTION_SELECTOR} input[type="checkbox"]:checked`).forEach((checkbox) => {
+		filterElement.querySelectorAll(`input${ACTION_SELECTOR}:checked`).forEach((checkbox) => {
 			if (!checkbox.name || !checkbox.value) return;
 
 			filters[checkbox.name] = filters[checkbox.name] || [];
