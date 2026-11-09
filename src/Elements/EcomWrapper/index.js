@@ -22,7 +22,7 @@ export default {
 	source: 'KirkiEcommerce',
 	children: [],
 	constraints: { childrens: [{ element: '*', condition: 'ALLOW' }] },
-	properties: { tag: 'div', assetId: 'floating-cart' },
+	properties: { tag: 'div', assetId: 'rating-breakdown', type: 'rating-breakdown' },
 	styleVariant: { md: 'display:flex;width:stretch;height:max-content;' },
 	rightPanel: {
 		position: true,

@@ -4,6 +4,8 @@ import MiniCartSettings from './MiniCartSettings';
 import BannerToastSettings from './BannerToastSettings';
 import InButtonResponseSettings from './InButtonResponseSettings';
 import QuickViewOverlaySettings from './QuickViewOverlaySettings';
+import RatingSettings from './RatingSettings';
+import RatingBreakdown from './RatingBreakdownSettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
@@ -33,6 +35,8 @@ const WRAPPER_SETTINGS = {
 	'quick-view-popup': { Component: QuickViewOverlaySettings },
 	'quick-view-bottom-drawer': { Component: QuickViewOverlaySettings },
 	'quick-view-card-overlay': { Component: QuickViewOverlaySettings },
+	'rating': { Component: RatingSettings },
+	'rating-breakdown': { Component: RatingBreakdown },
 };
 
 const CustomSettings = () => {
