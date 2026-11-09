@@ -4,6 +4,7 @@ import MiniCartSettings from './MiniCartSettings';
 import ToastSettings from './ToastSettings';
 import BannerSettings from './BannerSettings';
 import InButtonResponseSettings from './InButtonResponseSettings';
+import QuickViewOverlaySettings from './QuickViewOverlaySettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
@@ -16,6 +17,10 @@ const WRAPPER_SETTINGS = {
 	'cart-success-response': InButtonResponseSettings,
 	'cart-fail-toast': ToastSettings,
 	'cart-fail-banner': BannerSettings,
+	'quick-view-side-panel': QuickViewOverlaySettings,
+	'quick-view-popup': QuickViewOverlaySettings,
+	'quick-view-bottom-drawer': QuickViewOverlaySettings,
+	'quick-view-card-overlay': QuickViewOverlaySettings,
 };
 
 const CustomSettings = () => {
