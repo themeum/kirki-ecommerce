@@ -1,16 +1,16 @@
 import React from 'react';
-// import { EditOptionIcon } from '../Icons/EditOptionIcon';
-// import { EcomComponentIcon } from '../Icons/EcomComponentIcon';
-import QuickViewOverlaySettings from './QuickViewOverlaySettings';
 import { EcomComponentIcon } from '../../../EcommerceIcons/EcomComponentIcon';
 import { EditOptionIcon } from '../../../EcommerceIcons/EditOptionIcon';
+import { openEcommerceLibraryAssetEdit } from '../../../utils/libraryAssetEdit';
 
 const { kirki } = window;
 const { Button, Flex, Label, Wrapper, Popover, PopoverOptionItem } = kirki.molecules;
 const { useState, useRef } = kirki.hooks;
+const { RemoveIcon } = kirki.icons;
 const { __ } = window.wp.i18n;
 
 const OVERLAY_TYPES = [
+	{ value: 'none', title: 'None', icon: <RemoveIcon /> },
 	{ value: 'quick-view-side-panel', title: 'Floating side panel', icon: <EcomComponentIcon /> },
 	{ value: 'quick-view-popup', title: 'Popup', icon: <EcomComponentIcon /> },
 	{ value: 'quick-view-bottom-drawer', title: 'Bottom drawer', icon: <EcomComponentIcon /> },
@@ -19,15 +19,23 @@ const OVERLAY_TYPES = [
 
 const QuickViewSettings = ({ assetId }) => {
 	const [popover, setPopover] = useState(false);
-	const [overlaySettingsOpen, setOverlaySettingsOpen] = useState(false);
 	const elementId = kirki.getSelectedElementId();
 	const element = kirki.getCanvasElement(elementId);
 	const settings = element?.properties?.settings || {};
+	const anchorRef = useRef(null);
+	const overlayTitle = OVERLAY_TYPES.find((option) => option.value === settings?.overlay)?.title || 'None';
+	const overlayIcon = OVERLAY_TYPES.find((option) => option.value === settings?.overlay)?.icon || <RemoveIcon />;
+
 	const update = (changes) => kirki.updateElementProperties(elementId, { settings: { ...settings, ...changes } });
 	const closePopover = () => setPopover(null);
-	const anchorRef = useRef(null);
-	const overlayTitle = OVERLAY_TYPES.find((option) => option.value === settings?.overlay)?.title;
-	const overlayIcon = OVERLAY_TYPES.find((option) => option.value === settings?.overlay)?.icon;
+
+	const editResponse = async (assetId) => {
+		try {
+			await openEcommerceLibraryAssetEdit(assetId);
+		} catch (error) {
+			kirki.showToastMessage('error', error.message || __('Unable to open the library asset.', 'kirki'));
+		}
+	};
 
 	return (
 		<>
@@ -45,11 +53,14 @@ const QuickViewSettings = ({ assetId }) => {
 							setPopover(true);
 						}}
 					/>
-					<Button
-						icon={<EditOptionIcon />}
-						title={__('Edit overlay settings', 'kirki')}
-						onClick={() => setOverlaySettingsOpen(true)}
-					/>
+					{
+						<Button
+							icon={<EditOptionIcon />}
+							title={__('Edit response component', 'kirki')}
+							disabled={!settings.overlay}
+							onClick={() => editResponse(settings.overlay)}
+						/>
+					}
 				</Flex>
 				<Popover
 					open={Boolean(popover)}
@@ -76,7 +87,6 @@ const QuickViewSettings = ({ assetId }) => {
 					})}
 				</Popover>
 			</Wrapper>
-			{overlaySettingsOpen && <QuickViewOverlaySettings />}
 		</>
 	);
 };

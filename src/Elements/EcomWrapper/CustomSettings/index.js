@@ -3,6 +3,7 @@ import FloatingCartSettings from './FloatingCartSettings';
 import MiniCartSettings from './MiniCartSettings';
 import BannerToastSettings from './BannerToastSettings';
 import InButtonResponseSettings from './InButtonResponseSettings';
+import QuickViewOverlaySettings from './QuickViewOverlaySettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
@@ -28,6 +29,10 @@ const WRAPPER_SETTINGS = {
 		Component: BannerToastSettings,
 		title: __('Banner (Cart failed)', 'kirki'),
 	},
+	'quick-view-side-panel': { Component: QuickViewOverlaySettings },
+	'quick-view-popup': { Component: QuickViewOverlaySettings },
+	'quick-view-bottom-drawer': { Component: QuickViewOverlaySettings },
+	'quick-view-card-overlay': { Component: QuickViewOverlaySettings },
 };
 
 const CustomSettings = () => {
