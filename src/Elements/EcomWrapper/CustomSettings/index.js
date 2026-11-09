@@ -37,6 +37,10 @@ const WRAPPER_SETTINGS = {
 	'quick-view-card-overlay': { Component: QuickViewOverlaySettings },
 	'rating': { Component: RatingSettings },
 	'rating-breakdown': { Component: RatingBreakdown },
+	'wishlist-success-toast': { Component: BannerToastSettings },
+	'wishlist-success-banner': { Component: BannerToastSettings },
+	'wishlist-fail-toast': { Component: BannerToastSettings },
+	'wishlist-fail-banner': { Component: BannerToastSettings },
 };
 
 const CustomSettings = () => {

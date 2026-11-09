@@ -10,12 +10,6 @@ const BannerToastSettings = ({ title, settings = {}, onChange }) => {
 
 	return (
 		<Wrapper>
-			<Label
-				name={title}
-				icon={<InstanceIcon />}
-				size="large"
-				style={{ padding: '8px 0', gap: '6px' }}
-			/>
 			<Wrapper type="l-s">
 				<Label name={window.wp.i18n.__('Animation', 'kirki')} />
 				<Wrapper>

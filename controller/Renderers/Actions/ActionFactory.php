@@ -25,6 +25,7 @@ class ActionFactory {
 		'filter'               => FilterAction::class,
 		'quick-view'           => QuickViewAction::class,
 		'checkout'             => CheckoutAction::class,
+		'product-view-toggle'	 => ProductViewToggleAction::class,
 	);
 
 	public static function make( array $element ): EcomAction {
