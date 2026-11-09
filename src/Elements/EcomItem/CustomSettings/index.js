@@ -1,10 +1,12 @@
 import React from 'react';
 import VariantItemSettings from './VariantItemSettings';
+import VariantSettings from './VariantSettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
 
 const ITEM_SETTINGS = {
+	'variant': { Component: VariantSettings },
 	'variant-color': { Component: VariantItemSettings },
 	'variant-list': { Component: VariantItemSettings },
 };

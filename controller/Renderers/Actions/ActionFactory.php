@@ -14,10 +14,17 @@ class ActionFactory {
 	 * Types not listed render with EcomAction.
 	 */
 	private const ACTIONS = array(
-		'filter'          => FilterAction::class,
-		'add-to-cart'     => AddToCartAction::class,
-		'add-to-wishlist' => AddToWishlistAction::class,
-		'quick-view'      => QuickViewAction::class,
+		'add-to-cart'          => AddToCartAction::class,
+		'remove-from-cart'     => RemoveFromCartAction::class,
+		'view-cart'            => ViewCartAction::class,
+		'add-to-wishlist'      => AddToWishlistAction::class,
+		'remove-from-wishlist' => RemoveFromWishlistAction::class,
+		'quantity-add'         => QuantityAddAction::class,
+		'quantity-subtract'    => QuantitySubtractAction::class,
+		'quantity-input'       => QuantityInputAction::class,
+		'filter'               => FilterAction::class,
+		'quick-view'           => QuickViewAction::class,
+		'checkout'             => CheckoutAction::class,
 	);
 
 	public static function make( array $element ): EcomAction {

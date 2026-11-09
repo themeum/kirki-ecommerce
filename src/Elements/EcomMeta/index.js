@@ -1,4 +1,5 @@
 import React from 'react';
+import CustomSettings from './CustomSettings';
 
 const { kirki } = window;
 
@@ -35,4 +36,5 @@ export default {
 	},
 	controls: { margin: true, padding: true, height: true, width: true },
 	Component: EcomMeta,
+	CustomSettings,
 };

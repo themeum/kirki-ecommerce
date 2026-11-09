@@ -11,6 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class ItemsFactory {
 	private const ITEMS = array(
 		'variant-group' => EcomItems::class,
+		'variants'      => VariantsItems::class,
 	);
 
 	public static function make( array $element ): EcomItems {
