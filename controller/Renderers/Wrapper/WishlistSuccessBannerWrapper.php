@@ -1,0 +1,15 @@
+<?php
+/** Wishlist success banner wrapper renderer. */
+namespace Kirki\EcommerceElements\Renderers\Wrapper;
+
+use Kirki\EcommerceElements\Renderers\Wrapper\Base\EcomWrapper;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+class WishlistSuccessBannerWrapper extends EcomWrapper {
+	protected function asset_id(): string {
+		return 'wishlist-success-banner';
+	}
+}

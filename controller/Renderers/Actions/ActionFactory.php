@@ -14,8 +14,10 @@ class ActionFactory {
 	 * Types not listed render with EcomAction.
 	 */
 	private const ACTIONS = array(
-		'filter'      => FilterAction::class,
-		'add-to-cart' => AddToCartAction::class,
+		'filter'          => FilterAction::class,
+		'add-to-cart'     => AddToCartAction::class,
+		'add-to-wishlist' => AddToWishlistAction::class,
+		'quick-view'      => QuickViewAction::class,
 	);
 
 	public static function make( array $element ): EcomAction {

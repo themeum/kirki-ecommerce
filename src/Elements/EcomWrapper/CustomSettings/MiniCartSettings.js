@@ -1,0 +1,55 @@
+import React from 'react';
+
+import { ANIMATION_OPTIONS, DISMISS_OPTIONS } from './utils';
+import { InstanceIcon } from '../../../EcommerceIcons/InstanceIcon';
+
+const { kirki } = window;
+const { Label, Wrapper, Select, ToggleButton, Flex } = kirki.molecules;
+const { __ } = window.wp.i18n;
+
+const MiniCartSettings = ({ settings = {}, onChange }) => {
+	const { animation = 'none', dismiss = 'manual', closeOnClickOutside = false } = settings;
+
+	return (
+		<Wrapper>
+			<Label
+				name={window.wp.i18n.__('Mini cart', 'kirki')}
+				icon={<InstanceIcon />}
+				size="large"
+				style={{ padding: '8px 0', gap: '6px' }}
+			/>
+			<Wrapper type="l-s">
+				<Label name={window.wp.i18n.__('Animation', 'kirki')} />
+				<Wrapper>
+					<Select
+						options={ANIMATION_OPTIONS}
+						value={animation}
+						onChange={(_, value) => onChange({ animation: value })}
+						size="sm"
+					/>
+				</Wrapper>
+			</Wrapper>
+			<Wrapper>
+				<Wrapper type="l-s">
+					<Label name={window.wp.i18n.__('Dismiss', 'kirki')} />
+					<Select
+						options={DISMISS_OPTIONS}
+						value={dismiss}
+						onChange={(_, value) => onChange({ dismiss: value })}
+						size="sm"
+					/>
+				</Wrapper>
+				<Flex align="center" justify="between">
+					<Label name={window.wp.i18n.__('Close when click outside', 'kirki')} />
+					<ToggleButton
+						name="closeOnClickOutside"
+						defaultChecked={closeOnClickOutside}
+						onToggleChange={(value) => onChange({ closeOnClickOutside: value })}
+					/>
+				</Flex>
+			</Wrapper>
+		</Wrapper>
+	);
+};
+
+export default MiniCartSettings;

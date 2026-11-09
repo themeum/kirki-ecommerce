@@ -1,0 +1,318 @@
+{
+	"blocks": {
+		"k-qco00001": {
+			"visibility": true,
+			"collapse": false,
+			"name": "states",
+			"title": "States",
+			"properties": {
+				"tag": "div",
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "quick-view-card-overlay"
+			},
+			"className": "",
+			"children": ["k-qco00002"],
+			"id": "k-qco00001",
+			"parentId": "body",
+			"styleIds": ["k-qcs00001"],
+			"customTitle": "Card overlay states"
+		},
+		"k-qco00002": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-wrapper",
+			"title": "Frame",
+			"properties": {
+				"tag": "div",
+				"type": "quick-view-card-overlay",
+				"state": "default"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"children": ["k-qco00003", "k-qco00005"],
+			"id": "k-qco00002",
+			"parentId": "k-qco00001",
+			"styleIds": ["k-qcs00002"],
+			"customTitle": "Card overlay"
+		},
+		"k-qco00003": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Frame",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"children": ["k-qco00004"],
+			"id": "k-qco00003",
+			"parentId": "k-qco00002",
+			"styleIds": ["k-qcs00003"],
+			"customTitle": "Product image"
+		},
+		"k-qco00004": {
+			"visibility": true,
+			"collapse": false,
+			"name": "image",
+			"title": "Image",
+			"properties": {
+				"tag": "img",
+				"noEndTag": true,
+				"type": "href",
+				"load": "lazy",
+				"hiDPIStatus": false,
+				"width": {
+					"value": "auto",
+					"unit": ""
+				},
+				"height": {
+					"value": "auto",
+					"unit": ""
+				},
+				"attributes": {
+					"src": "https://d31d7414w5c76z.cloudfront.net/images/image.webp",
+					"alt": "Product placeholder image",
+					"href": "",
+					"target": ""
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-qco00004",
+			"parentId": "k-qco00003",
+			"styleIds": ["k-qcs00004"]
+		},
+		"k-qco00005": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Frame",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"children": ["k-qco00006", "k-qco00011"],
+			"id": "k-qco00005",
+			"parentId": "k-qco00002",
+			"styleIds": ["k-qcs00005"],
+			"customTitle": "Overlay details"
+		},
+		"k-qco00006": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Frame",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"children": ["k-qco00007", "k-qco00008", "k-qco00009", "k-qco00010"],
+			"id": "k-qco00006",
+			"parentId": "k-qco00005",
+			"styleIds": ["k-qcs00006"],
+			"customTitle": "Product details"
+		},
+		"k-qco00007": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Category",
+			"properties": {
+				"tag": "span",
+				"type": "category-title",
+				"contents": ["APPAREL"]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-qco00007",
+			"parentId": "k-qco00006",
+			"styleIds": ["k-qcs00007"]
+		},
+		"k-qco00008": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Product title",
+			"properties": {
+				"tag": "span",
+				"type": "product-title",
+				"contents": ["Everyday Cotton Tote"]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-qco00008",
+			"parentId": "k-qco00006",
+			"styleIds": ["k-qcs00008"]
+		},
+		"k-qco00009": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Price",
+			"properties": {
+				"tag": "span",
+				"type": "sale-price",
+				"contents": ["$38.00"]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-qco00009",
+			"parentId": "k-qco00006",
+			"styleIds": ["k-qcs00009"]
+		},
+		"k-qco00010": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": ["A simple everyday favorite, made for wherever the day takes you."]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-qco00010",
+			"parentId": "k-qco00006",
+			"styleIds": ["k-qcs00010"]
+		},
+		"k-qco00011": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-action",
+			"title": "Ecommerce action",
+			"properties": {
+				"tag": "button",
+				"type": "add-to-cart",
+				"attributes": {
+					"type": "button"
+				}
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"children": ["k-qco00012"],
+			"id": "k-qco00011",
+			"parentId": "k-qco00005",
+			"styleIds": ["k-qcs00011"],
+			"customTitle": "Add to cart"
+		},
+		"k-qco00012": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": ["Add to cart"]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-qco00012",
+			"parentId": "k-qco00011",
+			"styleIds": ["k-qcs00012"]
+		}
+	},
+	"styles": {
+		"k-qcs00001": {
+			"id": "k-qcs00001",
+			"type": "class",
+			"name": "k qcs00001",
+			"variant": {
+				"md": "display:flex;width:max-content;max-width:100%;height:max-content;"
+			}
+		},
+		"k-qcs00002": {
+			"id": "k-qcs00002",
+			"type": "class",
+			"name": "k qcs00002",
+			"variant": {
+				"md": "display:flex;flex-direction:column;width:320px;max-width:100%;height:max-content;box-sizing:border-box;background-color:#FFFFFF;border:1px solid #E8E8E8;border-radius:16px;overflow:hidden;box-shadow:0px 10px 26px rgba(0,0,0,0.13);"
+			}
+		},
+		"k-qcs00003": {
+			"id": "k-qcs00003",
+			"type": "class",
+			"name": "k qcs00003",
+			"variant": {
+				"md": "display:flex;flex-direction:column;align-items:flex-end;width:100%;height:max-content;"
+			}
+		},
+		"k-qcs00004": {
+			"id": "k-qcs00004",
+			"type": "class",
+			"name": "k qcs00004",
+			"variant": {
+				"md": "display:block;width:100%;height:225px;object-fit:cover;"
+			}
+		},
+		"k-qcs00005": {
+			"id": "k-qcs00005",
+			"type": "class",
+			"name": "k qcs00005",
+			"variant": {
+				"md": "display:flex;flex-direction:column;row-gap:12px;width:100%;height:max-content;box-sizing:border-box;padding:16px 18px;background-color:#FFFFFF;"
+			}
+		},
+		"k-qcs00006": {
+			"id": "k-qcs00006",
+			"type": "class",
+			"name": "k qcs00006",
+			"variant": {
+				"md": "display:flex;flex-direction:column;row-gap:5px;width:100%;height:max-content;"
+			}
+		},
+		"k-qcs00007": {
+			"id": "k-qcs00007",
+			"type": "class",
+			"name": "k qcs00007",
+			"variant": {
+				"md": "font-family:Inter,Arial,sans-serif;font-size:11px;font-weight:600;line-height:16px;letter-spacing:0.08em;color:#878787;"
+			}
+		},
+		"k-qcs00008": {
+			"id": "k-qcs00008",
+			"type": "class",
+			"name": "k qcs00008",
+			"variant": {
+				"md": "font-family:Inter,Arial,sans-serif;font-size:22px;font-weight:650;line-height:28px;color:#202020;"
+			}
+		},
+		"k-qcs00009": {
+			"id": "k-qcs00009",
+			"type": "class",
+			"name": "k qcs00009",
+			"variant": {
+				"md": "font-family:Inter,Arial,sans-serif;font-size:18px;font-weight:600;line-height:24px;color:#252525;"
+			}
+		},
+		"k-qcs00010": {
+			"id": "k-qcs00010",
+			"type": "class",
+			"name": "k qcs00010",
+			"variant": {
+				"md": "font-family:Inter,Arial,sans-serif;font-size:14px;font-weight:400;line-height:21px;color:#666666;"
+			}
+		},
+		"k-qcs00011": {
+			"id": "k-qcs00011",
+			"type": "class",
+			"name": "k qcs00011",
+			"variant": {
+				"md": "display:flex;align-items:center;justify-content:center;width:100%;min-height:42px;padding:0px 20px;box-sizing:border-box;border:0px;border-radius:9px;background-color:#1B70E8;color:#FFFFFF;cursor:pointer;"
+			}
+		},
+		"k-qcs00012": {
+			"id": "k-qcs00012",
+			"type": "class",
+			"name": "k qcs00012",
+			"variant": {
+				"md": "font-family:Inter,Arial,sans-serif;font-size:14px;font-weight:600;line-height:20px;white-space:nowrap;color:inherit;"
+			}
+		}
+	},
+	"root": "k-qco00001",
+	"customFonts": {}
+}

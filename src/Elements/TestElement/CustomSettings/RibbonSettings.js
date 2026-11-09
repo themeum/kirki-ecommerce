@@ -42,7 +42,7 @@ const RibbonSettings = () => {
 				open={Boolean(anchorEl)}
 				onClose={closePopover}
 				anchorEl={anchorEl}
-				hidebackdrop
+				hidebackdrop={false}
 				anchorOrigin={{ vertical: 'top', horizontal: 'left' }}
 				transformOrigin={{ vertical: 'top', horizontal: 'right' }}
 				margin={{ right: -180, top: 28 }}
