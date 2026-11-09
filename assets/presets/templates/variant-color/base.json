@@ -25,16 +25,11 @@
 		"k-vcb00002": {
 			"visibility": true,
 			"collapse": false,
-			"name": "kirki-ecom-items",
+			"name": "div",
 			"title": "Color variant selector",
 			"properties": {
 				"tag": "div",
-				"type": "variant-group",
-				"state": "default",
-				"settings": {
-					"currentVariantLabel": true,
-					"hideUnavailable": false
-				}
+				"state": "default"
 			},
 			"className": "",
 			"children": [
@@ -46,7 +41,7 @@
 			"styleIds": [
 				"k-vsb00002"
 			],
-			"source": "KirkiEcommerce",
+			"source": "kirki",
 			"customTitle": "Color variant selector"
 		},
 		"k-vcb00003": {
@@ -111,10 +106,15 @@
 		"k-vcb00006": {
 			"visibility": true,
 			"collapse": false,
-			"name": "div",
-			"title": "Frame",
+			"name": "kirki-ecom-items",
+			"title": "Color swatches",
 			"properties": {
-				"tag": "div"
+				"tag": "div",
+				"type": "variant-group",
+				"settings": {
+					"currentVariantLabel": true,
+					"hideUnavailable": false
+				}
 			},
 			"className": "",
 			"children": [
@@ -132,7 +132,7 @@
 			"styleIds": [
 				"k-vsb00006"
 			],
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"customTitle": "Color swatches"
 		},
 		"k-vcb00007": {
