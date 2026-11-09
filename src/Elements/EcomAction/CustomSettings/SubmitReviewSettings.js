@@ -64,22 +64,19 @@ const SubmitReviewSettings = () => {
 				onClose={closePopover}
 				anchorEl={anchorEl}
 				hidebackdrop={false}
-				anchorOrigin={{ vertical: 'top', horizontal: 'left' }}
-				transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-				margin={{ right: -180, top: 28 }}
+				anchorOrigin={{ vertical: 'center', horizontal: 'center' }}
+				transformOrigin={{ vertical: 'center', horizontal: 'center' }}
 				size="md"
 			>
-				<div style={{ padding: '6px' }}>
-					{SHOW_OPTIONS.map((option) => (
-						<PopoverOptionItem
-							key={option.value}
-							title={option.title}
-							leftIcon={option.icon}
-							isActive={selected.value === option.value}
-							onClick={() => handleShowClick(option.value)}
-						/>
-					))}
-				</div>
+				{SHOW_OPTIONS.map((option) => (
+					<PopoverOptionItem
+						key={option.value}
+						title={option.title}
+						leftIcon={option.icon}
+						isActive={selected.value === option.value}
+						onClick={() => handleShowClick(option.value)}
+					/>
+				))}
 			</Popover>
 		</Wrapper>
 	);

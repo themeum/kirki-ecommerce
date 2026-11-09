@@ -6,6 +6,7 @@ import InButtonResponseSettings from './InButtonResponseSettings';
 import QuickViewOverlaySettings from './QuickViewOverlaySettings';
 import RatingSettings from './RatingSettings';
 import RatingBreakdown from './RatingBreakdownSettings';
+import CustomerContactSettings from './CustomerContactSettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
@@ -41,6 +42,7 @@ const WRAPPER_SETTINGS = {
 	'wishlist-success-banner': { Component: BannerToastSettings },
 	'wishlist-fail-toast': { Component: BannerToastSettings },
 	'wishlist-fail-banner': { Component: BannerToastSettings },
+	'customer-contact-info': { Component: CustomerContactSettings },
 };
 
 const CustomSettings = () => {
