@@ -1,4 +1,5 @@
 import React from 'react';
+import { openEcommerceLibraryAssetEdit } from '../../../utils/libraryAssetEdit';
 import { EditOptionIcon } from '../../../EcommerceIcons/EditOptionIcon';
 import { InstanceIcon } from '../../../EcommerceIcons/InstanceIcon';
 
@@ -25,9 +26,13 @@ const SubmitReviewSettings = () => {
 		kirki.updateElementProperties(elementId, { settings: { ...currentSettings, show: value } });
 		closePopover();
 	};
-	const handleEditClick = () => {
-		closePopover();
-		console.log('Edit submit review settings:', selected.value);
+
+	const editResponse = async (assetId) => {
+		try {
+			await openEcommerceLibraryAssetEdit(assetId);
+		} catch (error) {
+			kirki.showToastMessage('error', error.message || __('Unable to open the library asset.', 'kirki'));
+		}
 	};
 
 	return (
@@ -50,7 +55,7 @@ const SubmitReviewSettings = () => {
 						icon={<EditOptionIcon />}
 						title={__('Edit review form', 'kirki')}
 						disabled={selected.value === 'none'}
-						onClick={handleEditClick}
+						onClick={() => editResponse(selected.value)}
 					/>
 				</Wrapper>
 			</Wrapper>
