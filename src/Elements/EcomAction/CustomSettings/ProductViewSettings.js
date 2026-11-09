@@ -8,7 +8,11 @@ const { __ } = window.wp.i18n;
 
 const CONTENT_OPTIONS = [{ value: 'all-products', title: __('All products', 'kirki') }];
 
-const TOGGLE_OPTIONS = [{ value: 'grid-list', title: __('Grid & list', 'kirki') }];
+const TOGGLE_OPTIONS = [
+	{ value: '1-grid-list', title: __('1 Grid + list', 'kirki') },
+	{ value: '2-grids-list', title: __('2 Grids + list', 'kirki') },
+	{ value: '3-grids-list', title: __('3 Grids + list', 'kirki') },
+];
 const HIDE_OPTIONS = [
 	{ value: 'none', title: __('None', 'kirki') },
 	{ value: 'from-mobile', title: __('From mobile', 'kirki') },
