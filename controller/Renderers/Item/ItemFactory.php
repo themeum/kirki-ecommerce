@@ -11,6 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class ItemFactory {
 	private const ITEMS = array(
 		'product'       => ProductItem::class,
+		'variant'       => VariantItem::class,
 		'variant-color' => VariantColorItem::class,
 		'variant-list'  => VariantListItem::class,
 	);
