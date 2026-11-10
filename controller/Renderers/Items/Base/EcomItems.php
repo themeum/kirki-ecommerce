@@ -30,4 +30,20 @@ class EcomItems {
 
 		return $tags->get_updated_html();
 	}
+
+	/**
+	 * Replaces everything between the element's opening and closing tag.
+	 * Kirki renders children from its own data by element id, so they cannot be left out
+	 * of generate_element(); renderers that build their own content swap it in afterwards.
+	 */
+	protected function replace_inner_html( string $html, string $inner ): string {
+		$open  = strpos( $html, '>' );
+		$close = strrpos( $html, '</' );
+
+		if ( false === $open || false === $close || $close < $open ) {
+			return $html . $inner;
+		}
+
+		return substr( $html, 0, $open + 1 ) . $inner . substr( $html, $close );
+	}
 }

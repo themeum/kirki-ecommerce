@@ -4,6 +4,7 @@ import MiniCartSettings from './MiniCartSettings';
 import ToastSettings from './ToastSettings';
 import BannerSettings from './BannerSettings';
 import InButtonResponseSettings from './InButtonResponseSettings';
+import FilterSettings, { FILTER_ITEM_ASSETS } from './FilterSettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
@@ -22,6 +23,15 @@ const CustomSettings = () => {
 	const elementId = kirki.getSelectedElementId();
 	const element = kirki.getCanvasElement(elementId);
 	const type = element?.properties?.type;
+	// Filters and sorts keep their settings in collectionFilter, not settings.
+	if (FILTER_ITEM_ASSETS[type] || type === 'filter-price') {
+		return (
+			<Wrapper>
+				<FilterSettings key={elementId} />
+			</Wrapper>
+		);
+	}
+
 	const Settings = WRAPPER_SETTINGS[type];
 
 	if (!Settings) return null;

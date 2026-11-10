@@ -57,16 +57,80 @@ class ProductCollection extends CollectionSource {
 		);
 	}
 
+	/**
+	 * One entry per filter wrapper. Attributes become a color swatch filter (type 'color')
+	 * or a checkbox list; the id is the attribute slug, e.g. ?filter[material]=7,8.
+	 */
 	public function filters() {
-		return array( 'kirki_ecommerce_categories', 'kirki_ecommerce_brands' );
+		$filters = array(
+			$this->filter_option( 'category', __( 'Category', 'kirki' ), 'filter-category' ),
+			$this->filter_option( 'brand', __( 'Brand', 'kirki' ), 'filter-brand' ),
+			$this->filter_option( 'price', __( 'Price', 'kirki' ), 'filter-price' ),
+		);
+
+		foreach ( $this->attributes() as $attribute ) {
+			$type      = 'color' === $attribute['type'] ? 'filter-color' : 'filter-list';
+			$filters[] = $this->filter_option( $attribute['slug'], $attribute['name'], $type );
+		}
+
+		$filters[] = $this->filter_option( 'stock', __( 'Stock', 'kirki' ), 'filter-list' );
+
+		return $filters;
 	}
 
 	public function sorts() {
+		return array( $this->filter_option( 'sort', __( 'Sort', 'kirki' ), 'sort' ) );
+	}
+
+	/**
+	 * Sort values of the sort wrapper (?filter[sort]=low_to_high) => product list sorting.
+	 */
+	public const SORTS = array(
+		'newest'      => array( 'created_at', 'desc' ),
+		'oldest'      => array( 'created_at', 'asc' ),
+		'low_to_high' => array( 'low_to_high', 'asc' ),
+		'high_to_low' => array( 'high_to_low', 'desc' ),
+		'title'       => array( 'title', 'asc' ),
+	);
+
+	/**
+	 * Product attributes, cached per request: filters() runs for every collection option list.
+	 *
+	 * @return array[] [['id' => 1, 'name' => 'Color', 'slug' => 'color', 'type' => 'color'], ...]
+	 */
+	public static function attributes() {
+		static $attributes = null;
+
+		if ( null === $attributes ) {
+			$attributes = array();
+
+			if ( class_exists( Attribute::class ) ) {
+				foreach ( Attribute::order_by( 'id' )->get()->to_array() as $attribute ) {
+					$attributes[] = array(
+						'id'   => (int) $attribute['id'],
+						'name' => wp_strip_all_tags( (string) $attribute['name'] ),
+						'slug' => sanitize_key( (string) $attribute['slug'] ),
+						'type' => (string) $attribute['type'],
+					);
+				}
+			}
+		}
+
+		return $attributes;
+	}
+
+	/**
+	 * @param string $id    Filter key, also its URL key.
+	 * @param string $title
+	 * @param string $type  Wrapper type; its insert preset is assets/prebuilts/filters/<type>.json.
+	 * @return array
+	 */
+	private function filter_option( $id, $title, $type ) {
 		return array(
-			array( 'id' => 'date', 'title' => __( 'Date', 'kirki' ) ),
-			array( 'id' => 'price', 'title' => __( 'Price', 'kirki' ) ),
-			array( 'id' => 'title', 'title' => __( 'Title', 'kirki' ) ),
-			array( 'id' => 'rating', 'title' => __( 'Rating', 'kirki' ) ),
+			'id'     => $id,
+			'title'  => $title,
+			'type'   => $type,
+			'preset' => plugin_dir_url( __DIR__ ) . 'assets/prebuilts/filters/' . $type . '.json',
 		);
 	}
 
@@ -77,15 +141,16 @@ class ProductCollection extends CollectionSource {
 			$query,
 			function ( $page, $limit ) use ( $service, $query ) {
 				$filters = ProductListFilterDTO::from_array(
-					array(
-						'status'       => 'published',
-						'search'       => $query->search,
-						'page'         => $page,
-						'limit'        => $limit,
-						'sort_by'      => $query->sort_by,
-						'sort_order'   => $query->sort_order,
-						'category_ids' => $this->selected_ids( $query, 'kirki_ecommerce_categories' ),
-						'brand_ids'    => $this->selected_ids( $query, 'kirki_ecommerce_brands' ),
+					array_merge(
+						array(
+							'status'     => 'published',
+							'search'     => $query->search,
+							'page'       => $page,
+							'limit'      => $limit,
+							'sort_by'    => $query->sort_by,
+							'sort_order' => $query->sort_order,
+						),
+						$this->selected_filters( $query )
 					)
 				);
 
@@ -173,18 +238,57 @@ class ProductCollection extends CollectionSource {
 	}
 
 	/**
-	 * Ids picked in a linked filter, or null when none so the filter is skipped.
+	 * Values picked in the filter and sort wrappers => product list filters.
 	 *
 	 * @param CollectionQuery $query
-	 * @param string          $collection_type
-	 * @return int[]|null
+	 * @return array e.g. ['category_ids' => [3], 'min_price' => 10.0, 'sort_by' => 'title']
 	 */
-	private function selected_ids( CollectionQuery $query, $collection_type ) {
-		if ( empty( $query->selected_filters[ $collection_type ] ) ) {
-			return null;
+	private function selected_filters( CollectionQuery $query ) {
+		$selected = $query->selected_filters;
+		$filters  = array();
+
+		if ( ! empty( $selected['category'] ) ) {
+			$filters['category_ids'] = array_map( 'intval', $selected['category'] );
 		}
 
-		return array_map( 'intval', $query->selected_filters[ $collection_type ] );
+		if ( ! empty( $selected['brand'] ) ) {
+			$filters['brand_ids'] = array_map( 'intval', $selected['brand'] );
+		}
+
+		// ponytail: values of different attributes are OR-ed (any picked value matches).
+		$attribute_value_ids = array();
+		foreach ( self::attributes() as $attribute ) {
+			if ( ! empty( $selected[ $attribute['slug'] ] ) ) {
+				$attribute_value_ids = array_merge( $attribute_value_ids, array_map( 'intval', $selected[ $attribute['slug'] ] ) );
+			}
+		}
+		if ( $attribute_value_ids ) {
+			$filters['attribute_value_ids'] = $attribute_value_ids;
+		}
+
+		// Both stock options picked is the same as none.
+		if ( ! empty( $selected['stock'] ) && 1 === count( $selected['stock'] ) ) {
+			$filters['availability_status'] = (string) $selected['stock'][0];
+		}
+
+		// ?filter[price]=10-50
+		if ( ! empty( $selected['price'] ) ) {
+			$range = array_map( 'floatval', explode( '-', (string) $selected['price'][0] ) );
+			if ( ! empty( $range[0] ) ) {
+				$filters['min_price'] = $range[0];
+			}
+			if ( ! empty( $range[1] ) ) {
+				$filters['max_price'] = $range[1];
+			}
+		}
+
+		$sort = (string) ( $selected['sort'][0] ?? '' );
+		if ( isset( self::SORTS[ $sort ] ) ) {
+			$filters['sort_by']    = self::SORTS[ $sort ][0];
+			$filters['sort_order'] = self::SORTS[ $sort ][1];
+		}
+
+		return $filters;
 	}
 
 	private function plain_value( $value ) {
