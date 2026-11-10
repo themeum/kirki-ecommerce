@@ -1,7 +1,6 @@
 import React from 'react';
 
 import { ANIMATION_OPTIONS, DISMISS_OPTIONS } from './utils';
-import { InstanceIcon } from '../../../EcommerceIcons/InstanceIcon';
 
 const { kirki } = window;
 const { Label, Wrapper, Select, ToggleButton, Flex } = kirki.molecules;
@@ -12,12 +11,6 @@ const MiniCartSettings = ({ settings = {}, onChange }) => {
 
 	return (
 		<Wrapper>
-			<Label
-				name={window.wp.i18n.__('Mini cart', 'kirki')}
-				icon={<InstanceIcon />}
-				size="large"
-				style={{ padding: '8px 0', gap: '6px' }}
-			/>
 			<Wrapper type="l-s">
 				<Label name={window.wp.i18n.__('Animation', 'kirki')} />
 				<Wrapper>

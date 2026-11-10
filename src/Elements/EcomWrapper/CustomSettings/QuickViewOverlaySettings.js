@@ -7,6 +7,12 @@ const QuickViewOverlaySettings = ({ assetId }) => {
 	const elementId = kirki.getSelectedElementId();
 	const element = kirki.getCanvasElement(elementId);
 	const settings = element?.properties?.settings || {};
+	const {
+		overlayAnimation = 'slide-in-out',
+		closeOnOutsideClick = false,
+		overlayCloseBtn = false,
+		overlayBackground = false,
+	} = settings;
 	const update = (changes) => kirki.updateElementProperties(elementId, { settings: { ...settings, ...changes } });
 
 	return (
@@ -15,7 +21,7 @@ const QuickViewOverlaySettings = ({ assetId }) => {
 				<Wrapper type="l-s">
 					<Label name={window.wp.i18n.__('Animation', 'kirki')} />
 					<Select
-						value={settings?.overlayAnimation || 'slide-in-out'}
+						value={overlayAnimation}
 						options={[{ value: 'slide-in-out', title: 'Slide in-out' }]}
 						onChange={(e, value) => {
 							update({ overlayAnimation: value });
@@ -26,7 +32,7 @@ const QuickViewOverlaySettings = ({ assetId }) => {
 					<Label name={window.wp.i18n.__('Overlay background', 'kirki')} />
 					<ToggleButton
 						name="overlayBackground"
-						defaultChecked={settings?.overlayBackground}
+						defaultChecked={overlayBackground}
 						onToggleChange={(value) => update({ overlayBackground: value })}
 					/>
 				</Flex>
@@ -34,7 +40,7 @@ const QuickViewOverlaySettings = ({ assetId }) => {
 					<Label name={window.wp.i18n.__('Close button', 'kirki')} />
 					<ToggleButton
 						name="overlayCloseBtn"
-						defaultChecked={settings?.overlayCloseBtn}
+						defaultChecked={overlayCloseBtn}
 						onToggleChange={(value) => update({ overlayCloseBtn: value })}
 					/>
 				</Flex>
@@ -42,7 +48,7 @@ const QuickViewOverlaySettings = ({ assetId }) => {
 					<Label name={window.wp.i18n.__('Close when click outside', 'kirki')} />
 					<ToggleButton
 						name="closeOnOutsideClick"
-						defaultChecked={settings?.closeOnOutsideClick}
+						defaultChecked={closeOnOutsideClick}
 						onToggleChange={(value) => update({ closeOnOutsideClick: value })}
 					/>
 				</Flex>
