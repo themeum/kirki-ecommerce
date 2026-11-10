@@ -68,6 +68,7 @@ class VariantSelectorTemplate {
 			}
 			if ( isset( $blocks[ $label_ids[1] ]['properties']['contents'] ) ) {
 				$blocks[ $label_ids[1] ]['properties']['contents'] = array( (string) ( $selected['value'] ?? '' ) );
+				$blocks[ $label_ids[1] ]['properties']['attributes']['data-variant-current-value'] = '';
 			}
 			break;
 		}

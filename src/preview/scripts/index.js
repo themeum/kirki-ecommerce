@@ -4,3 +4,4 @@ window.kirkiPreviewScripts = window.kirkiPreviewScripts || [];
 
 require('./addToCart/addToCart');
 require('./filter/filter');
+require('./variants/variants');
