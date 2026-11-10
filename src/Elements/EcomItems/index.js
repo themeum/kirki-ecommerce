@@ -1,11 +1,74 @@
 import React from 'react';
 import CustomSettings from './CustomSettings';
+import { FILTER_ITEM_ASSETS, FILTER_SETTINGS_EVENT } from '../EcomWrapper/CustomSettings/FilterSettings';
+import { renderFilterOptions } from '../../utils/filterApi';
 
 const { kirki } = window;
+const { useState, useEffect } = kirki.hooks;
+
+/**
+ * The option list of a filter or sort: shows the options rendered on the server
+ * (GET /filters/render), like the frontend. The instance child is the item asset;
+ * edit it with Edit Component. Settings come from the wrapper's collectionFilter.
+ */
+const FilterOptions = ({ element, className, elementRef, renderChildren }) => {
+	const Tag = element.properties?.tag || 'div';
+	const wrapper = kirki.getCanvasElement(element.parentId);
+	const settings = wrapper?.properties?.collectionFilter || {};
+	const instance = (element.children || []).map((id) => kirki.getCanvasElement(id)).find((child) => child?.name === 'instance');
+	const [html, setHtml] = useState(null);
+	const [, setVersion] = useState(0);
+
+	useEffect(() => {
+		const refresh = (event) => {
+			if (event.detail?.wrapperId === element.parentId) setVersion((version) => version + 1);
+		};
+		window.addEventListener(FILTER_SETTINGS_EVENT, refresh);
+		return () => window.removeEventListener(FILTER_SETTINGS_EVENT, refresh);
+	}, [element.parentId]);
+
+	const request = {
+		type: element.properties.type,
+		key: settings.key,
+		assetId: instance?.properties?.assetId,
+		assetVariantId: instance?.properties?.assetVariantId,
+		settings,
+		withStyle: true,
+	};
+
+	useEffect(() => {
+		let active = true;
+		if (!request.assetId) return undefined;
+
+		renderFilterOptions(request)
+			.then((result) => active && setHtml(result.html))
+			.catch(() => active && setHtml(null));
+
+		return () => {
+			active = false;
+		};
+	}, [JSON.stringify(request)]);
+
+	return (
+		<Tag {...kirki.getAllAttributes(element)} className={className} ref={elementRef}>
+			{html === null ? (
+				renderChildren?.()
+			) : (
+				<div style={{ display: 'contents', pointerEvents: 'none' }} dangerouslySetInnerHTML={{ __html: html }} />
+			)}
+		</Tag>
+	);
+};
 
 const EcomItems = ({ elementId, className, elementRef, renderChildren }) => {
 	const element = kirki.getCanvasElement(elementId);
 	const Tag = element?.properties?.tag || 'div';
+
+	if (FILTER_ITEM_ASSETS[element?.properties?.type]) {
+		return (
+			<FilterOptions element={element} className={className} elementRef={elementRef} renderChildren={renderChildren} />
+		);
+	}
 
 	return (
 		<Tag {...kirki.getAllAttributes(element)} className={className} ref={elementRef}>

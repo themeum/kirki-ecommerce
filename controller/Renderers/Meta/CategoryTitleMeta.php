@@ -10,13 +10,39 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class CategoryTitleMeta extends EcomMeta {
 	protected function value( array $options ): ?string {
-		$category = $options['kirki_ecommerce_category'] ?? array();
-		if ( is_array( $category ) && isset( $category['title'] ) ) {
-			return (string) $category['title'];
+		// 1. Category item from the current render context (filter item, collection item, or term).
+		$category = static::resolve_item( $options, 'kirki_ecommerce_category', 'ecom_filter_option' );
+		$name     = static::get_name_from( $category );
+		if ( null !== $name ) {
+			return $name;
 		}
 
+		// 2. Product's category (when inside a product card / item).
 		$product = $this->product( $options );
+		if ( ! empty( $product['category_title'] ) ) {
+			return (string) $product['category_title'];
+		}
+		$first_cat = ! empty( $product['categories'] ) ? reset( $product['categories'] ) : null;
+		$name      = static::get_name_from( $first_cat );
+		if ( null !== $name ) {
+			return $name;
+		}
 
-		return isset( $product['category_title'] ) ? (string) $product['category_title'] : null;
+		// 3. Fallback: query WP post taxonomy when a WP_Post is in context.
+		$post = $options['post'] ?? null;
+		if ( ! $post instanceof \WP_Post ) {
+			return null;
+		}
+
+		foreach ( array( 'kirki_ecommerce_category', 'product_cat' ) as $taxonomy ) {
+			$terms = get_the_terms( $post->ID, $taxonomy );
+			if ( ! empty( $terms ) && ! is_wp_error( $terms ) ) {
+				return reset( $terms )->name ?? null;
+			}
+		}
+
+		$cats = get_the_category( $post->ID );
+
+		return ! empty( $cats ) ? ( reset( $cats )->name ?? null ) : null;
 	}
 }

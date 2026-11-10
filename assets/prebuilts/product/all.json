@@ -13,14 +13,14 @@
 				"keywords": ["product", "card", "listing"]
 			},
 			{
-				"id": "product-list",
+				"id": "product-details",
 				"label": "element",
-				"title": "Product List",
-				"elementUrl": "/listing/elements/blog-card-1.json",
-				"previewImage": "/listing/elements/blog-card-1.webp",
-				"keywords": ["product", "list", "listing"]
+				"title": "Product Details",
+				"elementUrl": "/listing/elements/product-details.json",
+				"previewImage": "/listing/elements/product-details.webp",
+				"keywords": ["product", "details"]
 			}
 		],
-		"keywords": ["product", "listing"]
+		"keywords": ["product", "details"]
 	}
 ]

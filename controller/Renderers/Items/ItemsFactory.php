@@ -9,12 +9,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 class ItemsFactory {
+	public const ELEMENT_NAME = 'kirki-ecom-items';
+
 	private const ITEMS = array(
-		'variant-group' => EcomItems::class,
-		'variants'      => VariantsItems::class,
+		'variant-group'   => EcomItems::class,
+		'variants'        => VariantsItems::class,
+		'carts'           => EcomItems::class,
+		'products'        => EcomItems::class,
+		'review-images'   => EcomItems::class,
+		'filter-category' => FilterCategoryItems::class,
+		'filter-brand'    => FilterBrandItems::class,
+		'filter-color'    => FilterColorItems::class,
+		'filter-list'     => FilterListItems::class,
+		'filter-children' => FilterChildrenItems::class,
+		'sort'            => SortItems::class,
 	);
 
 	public static function make( array $element ): EcomItems {
+		if ( ( $element['name'] ?? '' ) !== self::ELEMENT_NAME ) {
+			return new EcomItems( $element );
+		}
+
 		$type  = (string) ( $element['properties']['type'] ?? '' );
 		$class = self::ITEMS[ $type ] ?? EcomItems::class;
 

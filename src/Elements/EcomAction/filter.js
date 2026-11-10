@@ -1,13 +1,14 @@
 /**
- * Filter action: one option of a filter collection (e.g. one category).
+ * Filter action: the checkbox of one filter collection option (e.g. one category).
  *
- * Kirki's "Filter & sort" control drops it inside every item of the filter collection, wrapping the
- * checkbox input and the item title. On the frontend Ecommerce/controller/ElementGenerator.php
- * (render_action) names the checkbox after the collection type and the item id, and
- * Ecommerce/src/preview/scripts/filter/filter.js applies the checked options to the product collection.
+ * Kirki's "Filter & sort" control builds every item of the filter collection as a kirki-ecom-item
+ * label holding this checkbox and a kirki-ecom-meta title. On the frontend
+ * Ecommerce/controller/Renderers/Actions/FilterAction.php names the checkbox after the collection
+ * type and the item id, and Ecommerce/src/preview/scripts/filter/filter.js applies the checked
+ * options to the product collection.
  *
  * @typedef {object} FilterActionProperties
- * @property {'label'} tag Wraps the checkbox, so clicking the title toggles it.
+ * @property {'input'} tag The checkbox itself.
  * @property {'filter'} type Rendered as kirki-ecom-action="filter".
  */
 
@@ -23,7 +24,7 @@ const filterAction = {
 	type: 'filter',
 	title: window.wp.i18n.__('Filter', 'kirki'),
 	properties: {
-		tag: 'label',
+		tag: 'input',
 		type: 'filter',
 	},
 };

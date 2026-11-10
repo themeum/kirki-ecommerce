@@ -9,6 +9,7 @@ import RatingSettings from './RatingSettings';
 import RatingBreakdown from './RatingBreakdownSettings';
 import CustomerContactSettings from './CustomerContactSettings';
 import RatingStars from './RatingStarsSettings';
+import FilterSettings, { FILTER_ITEM_ASSETS } from './FilterSettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
@@ -41,6 +42,17 @@ const CustomSettings = () => {
 	const elementId = kirki.getSelectedElementId();
 	const element = kirki.getCanvasElement(elementId);
 	const type = element?.properties?.type;
+
+	// Filters and sorts keep their settings in collectionFilter, not settings.
+	if (FILTER_ITEM_ASSETS[type] || type === 'filter-price') {
+		return (
+			<Wrapper>
+				<FilterSettings key={elementId} />
+			</Wrapper>
+		);
+	}
+
+	// const Settings = WRAPPER_SETTINGS[type];
 	const config = WRAPPER_SETTINGS[type];
 
 	if (!config) return null;
