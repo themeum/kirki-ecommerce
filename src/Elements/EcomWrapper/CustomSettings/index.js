@@ -1,4 +1,5 @@
 import React from 'react';
+import SubmitReviewFormSettings from './SubmitReviewFormSettings';
 import FloatingCartSettings from './FloatingCartSettings';
 import MiniCartSettings from './MiniCartSettings';
 import BannerToastSettings from './BannerToastSettings';
@@ -33,6 +34,7 @@ const WRAPPER_SETTINGS = {
 	'wishlist-fail-toast': { Component: BannerToastSettings },
 	'wishlist-fail-banner': { Component: BannerToastSettings },
 	'customer-contact-info': { Component: CustomerContactSettings },
+	'submit-review-form': { Component: SubmitReviewFormSettings },
 };
 
 const CustomSettings = () => {
