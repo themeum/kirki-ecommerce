@@ -3,7 +3,7 @@
 namespace Kirki\EcommerceElements\Renderers\Item;
 
 use Kirki\EcommerceElements\Renderers\Item\Base\EcomItem;
-use Kirki\EcommerceElements\VariantSelectorTemplate;
+use Kirki\EcommerceElements\TemplatePopulators\VariantSelectorTemplate;
 use WP_HTML_Tag_Processor;
 
 if ( ! defined( 'ABSPATH' ) ) {

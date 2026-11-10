@@ -1,12 +1,21 @@
 <?php
 /** Populates a selector asset with the current product attribute's values. */
-namespace Kirki\EcommerceElements;
+namespace Kirki\EcommerceElements\TemplatePopulators;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 class VariantSelectorTemplate {
+	/** Populate only the color and list selector assets. */
+	public static function populate_if_supported( array $template, string $asset_id, $attribute ): array {
+		if ( ! in_array( $asset_id, array( 'variant-color', 'variant-list' ), true ) || ! is_array( $attribute ) ) {
+			return $template;
+		}
+
+		return self::populate( $template, $attribute );
+	}
+
 	/** Choose the product attribute represented by a color or list selector. */
 	public static function attribute_for_selector( array $attributes, string $asset_id, int $index ): array {
 		$type      = 'variant-color' === $asset_id ? 'color' : 'list';

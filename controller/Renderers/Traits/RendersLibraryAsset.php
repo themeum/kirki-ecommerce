@@ -4,7 +4,8 @@ namespace Kirki\EcommerceElements\Renderers\Traits;
 
 use Kirki\App\LibraryAssets\LibraryAssetService;
 use Kirki\HelperFunctions;
-use Kirki\EcommerceElements\VariantSelectorTemplate;
+use Kirki\EcommerceElements\Renderers\States\AddToCartStateRenderer;
+use Kirki\EcommerceElements\TemplatePopulators\VariantSelectorTemplate;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -28,20 +29,20 @@ trait RendersLibraryAsset {
 				(string) ( $reference['assetId'] ?? '' )
 			);
 			$template = $this->selected_template( $asset, (string) ( $reference['assetVariantId'] ?? '' ) );
-			if ( in_array( $reference['assetId'] ?? '', array( 'variant-color', 'variant-list' ), true ) ) {
-				$attribute = $options['kirki_ecommerce_attribute'] ?? array();
-				if ( is_array( $attribute ) ) {
-					$template = VariantSelectorTemplate::populate( $template, $attribute );
-				}
-			}
+			$template = VariantSelectorTemplate::populate_if_supported(
+				$template,
+				(string) ( $reference['assetId'] ?? '' ),
+				$options['kirki_ecommerce_attribute'] ?? null
+			);
 
 			if ( ! empty( $template['blocks'] ) && ! empty( $template['root'] ) ) {
-				if (
-					'add-to-cart' === ( $reference['assetId'] ?? '' )
-					&& 'states' === ( $template['blocks'][ $template['root'] ]['name'] ?? '' )
-					&& ! empty( $options['kirki_ecommerce_product'] )
-				) {
-					return $this->render_add_to_cart_states( $template, $options );
+				if ( AddToCartStateRenderer::supports( $reference, $template, $options ) ) {
+					return ( new AddToCartStateRenderer() )->render(
+						$options,
+						function ( array $state_options ) use ( $template ): string {
+							return $this->render_template( $template, $state_options );
+						}
+					);
 				}
 
 				return $this->render_template( $template, $options );
@@ -51,25 +52,6 @@ trait RendersLibraryAsset {
 		}
 
 		return '';
-	}
-
-	private function render_add_to_cart_states( array $template, array $options ): string {
-		$product    = $options['kirki_ecommerce_product'];
-		$status     = $product['selected_variant_status'] ?? $product['availability_status'] ?? '';
-		$active     = in_array( $status, array( 'in_stock', 'low_stock' ), true ) ? 'in-stock' : 'out-of-stock';
-		$variants   = esc_attr( wp_json_encode( $product['variants'] ?? array() ) );
-		$variant_id = (int) ( $product['selected_variant_id'] ?? 0 );
-		$html       = '<div data-ecom-add-to-cart data-product-variants="' . $variants . '" data-selected-variant-id="' . $variant_id . '">';
-
-		foreach ( array( 'in-stock', 'out-of-stock' ) as $state ) {
-			$options['assetState'] = $state;
-			$hidden = $state === $active ? '' : ' style="display:none"';
-			$html  .= '<div data-ecom-stock-state="' . esc_attr( $state ) . '"' . $hidden . '>';
-			$html  .= $this->render_template( $template, $options );
-			$html  .= '</div>';
-		}
-
-		return $html . '</div>';
 	}
 
 	private function render_template( array $template, array $options ): string {
