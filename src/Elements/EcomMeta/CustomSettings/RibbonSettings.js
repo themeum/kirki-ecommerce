@@ -45,21 +45,18 @@ const RibbonSettings = () => {
 				onClose={closePopover}
 				anchorEl={anchorEl}
 				hidebackdrop={false}
-				anchorOrigin={{ vertical: 'top', horizontal: 'left' }}
-				transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-				margin={{ right: -180, top: 28 }}
+				anchorOrigin={{ vertical: 'center', horizontal: 'center' }}
+				transformOrigin={{ vertical: 'center', horizontal: 'center' }}
 				size="md"
 			>
-				<div style={{ padding: '6px' }}>
-					{CONTENT_OPTIONS.map((option) => (
-						<PopoverOptionItem
-							key={option.value}
-							title={option.title}
-							isActive={selected?.value === option.value}
-							onClick={() => handleContentClick(option.value)}
-						/>
-					))}
-				</div>
+				{CONTENT_OPTIONS.map((option) => (
+					<PopoverOptionItem
+						key={option.value}
+						title={option.title}
+						isActive={selected?.value === option.value}
+						onClick={() => handleContentClick(option.value)}
+					/>
+				))}
 			</Popover>
 		</Wrapper>
 	);
