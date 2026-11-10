@@ -9,18 +9,33 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 class ActionFactory {
+	public const ELEMENT_NAME = 'kirki-ecom-action';
+
 	/**
 	 * properties.type => renderer. New type: add a class extending EcomAction and list it here.
 	 * Types not listed render with EcomAction.
 	 */
 	private const ACTIONS = array(
-		'filter'          => FilterAction::class,
-		'add-to-cart'     => AddToCartAction::class,
-		'add-to-wishlist' => AddToWishlistAction::class,
-		'quick-view'      => QuickViewAction::class,
+		'add-to-cart'          => AddToCartAction::class,
+		'remove-from-cart'     => EcomAction::class,
+		'view-cart'            => EcomAction::class,
+		'add-to-wishlist'      => AddToWishlistAction::class,
+		'remove-from-wishlist' => EcomAction::class,
+		'quantity-add'         => EcomAction::class,
+		'quantity-subtract'    => EcomAction::class,
+		'quantity-input'       => EcomAction::class,
+		'filter'               => FilterAction::class,
+		'price-range'          => PriceRangeAction::class,
+		'sort'                 => FilterAction::class,
+		'quick-view'           => QuickViewAction::class,
+		'checkout'             => EcomAction::class,
 	);
 
 	public static function make( array $element ): EcomAction {
+		if ( ( $element['name'] ?? '' ) !== self::ELEMENT_NAME ) {
+			return new EcomAction( $element );
+		}
+
 		$type  = (string) ( $element['properties']['type'] ?? '' );
 		$class = self::ACTIONS[ $type ] ?? EcomAction::class;
 

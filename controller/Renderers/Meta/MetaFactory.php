@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 class MetaFactory {
+	public const ELEMENT_NAME = 'kirki-ecom-meta';
+
 	private const META = array(
 		'category-title'  => CategoryTitleMeta::class,
 		'product-title'   => ProductTitleMeta::class,
@@ -24,10 +26,19 @@ class MetaFactory {
 		'rating-count'    => RatingCountMeta::class,
 		'description'     => DescriptionMeta::class,
 		'quantity-info'   => QuantityInfoMeta::class,
+		'ribbon'          => EcomMeta::class,
 		'brand-title'     => BrandTitleMeta::class,
+		'filter-title'    => FilterTitleMeta::class,
+		'filter-count'    => FilterCountMeta::class,
+		'price-min'       => PriceRangeMeta::class,
+		'price-max'       => PriceRangeMeta::class,
 	);
 
 	public static function make( array $element ): EcomMeta {
+		if ( ( $element['name'] ?? '' ) !== self::ELEMENT_NAME ) {
+			return new EcomMeta( $element );
+		}
+
 		$type  = (string) ( $element['properties']['type'] ?? '' );
 		$class = self::META[ $type ] ?? EcomMeta::class;
 

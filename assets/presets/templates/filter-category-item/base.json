@@ -1,0 +1,698 @@
+{
+	"root": "k-fci00001",
+	"blocks": {
+		"k-fci00001": {
+			"visibility": true,
+			"collapse": false,
+			"name": "states",
+			"title": "States",
+			"properties": {
+				"tag": "div",
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "filter-category-item"
+			},
+			"className": "",
+			"source": "kirki",
+			"children": [
+				"k-fci00002",
+				"k-fci00010",
+				"k-fci00018"
+			],
+			"id": "k-fci00001",
+			"parentId": "body",
+			"styleIds": [
+				"k-fcis0001"
+			],
+			"customTitle": "Filter category item states"
+		},
+		"k-fci00002": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-item",
+			"title": "Default",
+			"properties": {
+				"tag": "div",
+				"type": "filter-category",
+				"state": "default"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"children": [
+				"k-fci00003",
+				"k-fci00009"
+			],
+			"id": "k-fci00002",
+			"parentId": "k-fci00001",
+			"styleIds": [
+				"k-fcis0002"
+			]
+		},
+		"k-fci00003": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Row",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"children": [
+				"k-fci00004",
+				"k-fci00008"
+			],
+			"id": "k-fci00003",
+			"parentId": "k-fci00002",
+			"styleIds": [
+				"k-fcis0003"
+			]
+		},
+		"k-fci00004": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Label",
+			"properties": {
+				"tag": "label"
+			},
+			"className": "",
+			"source": "kirki",
+			"children": [
+				"k-fci00005",
+				"k-fci00006",
+				"k-fci00007"
+			],
+			"id": "k-fci00004",
+			"parentId": "k-fci00003",
+			"styleIds": [
+				"k-fcis0004"
+			]
+		},
+		"k-fci00005": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-action",
+			"title": "Input",
+			"properties": {
+				"tag": "input",
+				"noEndTag": true,
+				"type": "filter",
+				"attributes": {
+					"type": "checkbox"
+				}
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"children": [],
+			"id": "k-fci00005",
+			"parentId": "k-fci00004",
+			"styleIds": [
+				"k-fcis0005"
+			]
+		},
+		"k-fci00006": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Title",
+			"properties": {
+				"tag": "span",
+				"type": "category-title",
+				"contents": [
+					"Footwear"
+				]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-fci00006",
+			"parentId": "k-fci00004",
+			"styleIds": []
+		},
+		"k-fci00007": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Count",
+			"properties": {
+				"tag": "span",
+				"type": "filter-count",
+				"contents": [
+					"12"
+				]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-fci00007",
+			"parentId": "k-fci00004",
+			"styleIds": [
+				"k-fcis0007"
+			]
+		},
+		"k-fci00008": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Toggle",
+			"properties": {
+				"tag": "span",
+				"contents": [
+					"\u25be"
+				],
+				"attributes": {
+					"data-filter-toggle": "true"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-fci00008",
+			"parentId": "k-fci00003",
+			"styleIds": [
+				"k-fcis0008"
+			]
+		},
+		"k-fci00009": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-items",
+			"title": "Sub options",
+			"properties": {
+				"tag": "div",
+				"type": "filter-children"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"children": [],
+			"id": "k-fci00009",
+			"parentId": "k-fci00002",
+			"styleIds": [
+				"k-fcis0009"
+			]
+		},
+		"k-fci00010": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-item",
+			"title": "Checked",
+			"properties": {
+				"tag": "div",
+				"type": "filter-category",
+				"state": "checked"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"children": [
+				"k-fci00011",
+				"k-fci00017"
+			],
+			"id": "k-fci00010",
+			"parentId": "k-fci00001",
+			"styleIds": [
+				"k-fcis0010"
+			]
+		},
+		"k-fci00011": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Row",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"children": [
+				"k-fci00012",
+				"k-fci00016"
+			],
+			"id": "k-fci00011",
+			"parentId": "k-fci00010",
+			"styleIds": [
+				"k-fcis0011"
+			]
+		},
+		"k-fci00012": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Label",
+			"properties": {
+				"tag": "label"
+			},
+			"className": "",
+			"source": "kirki",
+			"children": [
+				"k-fci00013",
+				"k-fci00014",
+				"k-fci00015"
+			],
+			"id": "k-fci00012",
+			"parentId": "k-fci00011",
+			"styleIds": [
+				"k-fcis0012"
+			]
+		},
+		"k-fci00013": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-action",
+			"title": "Input",
+			"properties": {
+				"tag": "input",
+				"noEndTag": true,
+				"type": "filter",
+				"attributes": {
+					"type": "checkbox"
+				}
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"children": [],
+			"id": "k-fci00013",
+			"parentId": "k-fci00012",
+			"styleIds": [
+				"k-fcis0013"
+			]
+		},
+		"k-fci00014": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Title",
+			"properties": {
+				"tag": "span",
+				"type": "category-title",
+				"contents": [
+					"Footwear"
+				]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-fci00014",
+			"parentId": "k-fci00012",
+			"styleIds": []
+		},
+		"k-fci00015": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Count",
+			"properties": {
+				"tag": "span",
+				"type": "filter-count",
+				"contents": [
+					"12"
+				]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-fci00015",
+			"parentId": "k-fci00012",
+			"styleIds": [
+				"k-fcis0015"
+			]
+		},
+		"k-fci00016": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Toggle",
+			"properties": {
+				"tag": "span",
+				"contents": [
+					"\u25be"
+				],
+				"attributes": {
+					"data-filter-toggle": "true"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-fci00016",
+			"parentId": "k-fci00011",
+			"styleIds": [
+				"k-fcis0016"
+			]
+		},
+		"k-fci00017": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-items",
+			"title": "Sub options",
+			"properties": {
+				"tag": "div",
+				"type": "filter-children"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"children": [],
+			"id": "k-fci00017",
+			"parentId": "k-fci00010",
+			"styleIds": [
+				"k-fcis0017"
+			]
+		},
+		"k-fci00018": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-item",
+			"title": "Disabled",
+			"properties": {
+				"tag": "div",
+				"type": "filter-category",
+				"state": "disabled"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"children": [
+				"k-fci00019",
+				"k-fci00025"
+			],
+			"id": "k-fci00018",
+			"parentId": "k-fci00001",
+			"styleIds": [
+				"k-fcis0018"
+			]
+		},
+		"k-fci00019": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Row",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"children": [
+				"k-fci00020",
+				"k-fci00024"
+			],
+			"id": "k-fci00019",
+			"parentId": "k-fci00018",
+			"styleIds": [
+				"k-fcis0019"
+			]
+		},
+		"k-fci00020": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Label",
+			"properties": {
+				"tag": "label"
+			},
+			"className": "",
+			"source": "kirki",
+			"children": [
+				"k-fci00021",
+				"k-fci00022",
+				"k-fci00023"
+			],
+			"id": "k-fci00020",
+			"parentId": "k-fci00019",
+			"styleIds": [
+				"k-fcis0020"
+			]
+		},
+		"k-fci00021": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-action",
+			"title": "Input",
+			"properties": {
+				"tag": "input",
+				"noEndTag": true,
+				"type": "filter",
+				"attributes": {
+					"type": "checkbox"
+				}
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"children": [],
+			"id": "k-fci00021",
+			"parentId": "k-fci00020",
+			"styleIds": [
+				"k-fcis0021"
+			]
+		},
+		"k-fci00022": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Title",
+			"properties": {
+				"tag": "span",
+				"type": "category-title",
+				"contents": [
+					"Footwear"
+				]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-fci00022",
+			"parentId": "k-fci00020",
+			"styleIds": []
+		},
+		"k-fci00023": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Count",
+			"properties": {
+				"tag": "span",
+				"type": "filter-count",
+				"contents": [
+					"12"
+				]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-fci00023",
+			"parentId": "k-fci00020",
+			"styleIds": [
+				"k-fcis0023"
+			]
+		},
+		"k-fci00024": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Toggle",
+			"properties": {
+				"tag": "span",
+				"contents": [
+					"\u25be"
+				],
+				"attributes": {
+					"data-filter-toggle": "true"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-fci00024",
+			"parentId": "k-fci00019",
+			"styleIds": [
+				"k-fcis0024"
+			]
+		},
+		"k-fci00025": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-items",
+			"title": "Sub options",
+			"properties": {
+				"tag": "div",
+				"type": "filter-children"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"children": [],
+			"id": "k-fci00025",
+			"parentId": "k-fci00018",
+			"styleIds": [
+				"k-fcis0025"
+			]
+		}
+	},
+	"styles": {
+		"k-fcis0001": {
+			"id": "k-fcis0001",
+			"type": "class",
+			"name": "k fcis0001",
+			"variant": {
+				"md": "display:flex;width:100%;height:max-content;"
+			}
+		},
+		"k-fcis0002": {
+			"id": "k-fcis0002",
+			"type": "class",
+			"name": "k fcis0002",
+			"variant": {
+				"md": "display:flex;flex-direction:column;row-gap:8px;width:100%;"
+			}
+		},
+		"k-fcis0003": {
+			"id": "k-fcis0003",
+			"type": "class",
+			"name": "k fcis0003",
+			"variant": {
+				"md": "display:flex;align-items:center;justify-content:space-between;column-gap:8px;width:100%;"
+			}
+		},
+		"k-fcis0004": {
+			"id": "k-fcis0004",
+			"type": "class",
+			"name": "k fcis0004",
+			"variant": {
+				"md": "display:flex;align-items:center;column-gap:8px;cursor:pointer;font-family:Inter,Arial,sans-serif;font-size:14px;line-height:20px;color:#1f2937;"
+			}
+		},
+		"k-fcis0005": {
+			"id": "k-fcis0005",
+			"type": "class",
+			"name": "k fcis0005",
+			"variant": {
+				"md": "width:16px;height:16px;margin:0;accent-color:#2563eb;"
+			}
+		},
+		"k-fcis0007": {
+			"id": "k-fcis0007",
+			"type": "class",
+			"name": "k fcis0007",
+			"variant": {
+				"md": "color:#9ca3af;"
+			}
+		},
+		"k-fcis0008": {
+			"id": "k-fcis0008",
+			"type": "class",
+			"name": "k fcis0008",
+			"variant": {
+				"md": "display:flex;cursor:pointer;color:#6b7280;user-select:none;"
+			}
+		},
+		"k-fcis0009": {
+			"id": "k-fcis0009",
+			"type": "class",
+			"name": "k fcis0009",
+			"variant": {
+				"md": "display:flex;flex-direction:column;row-gap:8px;padding-left:24px;width:100%;"
+			}
+		},
+		"k-fcis0010": {
+			"id": "k-fcis0010",
+			"type": "class",
+			"name": "k fcis0010",
+			"variant": {
+				"md": "display:flex;flex-direction:column;row-gap:8px;width:100%;"
+			}
+		},
+		"k-fcis0011": {
+			"id": "k-fcis0011",
+			"type": "class",
+			"name": "k fcis0011",
+			"variant": {
+				"md": "display:flex;align-items:center;justify-content:space-between;column-gap:8px;width:100%;"
+			}
+		},
+		"k-fcis0012": {
+			"id": "k-fcis0012",
+			"type": "class",
+			"name": "k fcis0012",
+			"variant": {
+				"md": "display:flex;align-items:center;column-gap:8px;cursor:pointer;font-family:Inter,Arial,sans-serif;font-size:14px;line-height:20px;color:#1f2937;font-weight:600;"
+			}
+		},
+		"k-fcis0013": {
+			"id": "k-fcis0013",
+			"type": "class",
+			"name": "k fcis0013",
+			"variant": {
+				"md": "width:16px;height:16px;margin:0;accent-color:#2563eb;"
+			}
+		},
+		"k-fcis0015": {
+			"id": "k-fcis0015",
+			"type": "class",
+			"name": "k fcis0015",
+			"variant": {
+				"md": "color:#9ca3af;"
+			}
+		},
+		"k-fcis0016": {
+			"id": "k-fcis0016",
+			"type": "class",
+			"name": "k fcis0016",
+			"variant": {
+				"md": "display:flex;cursor:pointer;color:#6b7280;user-select:none;"
+			}
+		},
+		"k-fcis0017": {
+			"id": "k-fcis0017",
+			"type": "class",
+			"name": "k fcis0017",
+			"variant": {
+				"md": "display:flex;flex-direction:column;row-gap:8px;padding-left:24px;width:100%;"
+			}
+		},
+		"k-fcis0018": {
+			"id": "k-fcis0018",
+			"type": "class",
+			"name": "k fcis0018",
+			"variant": {
+				"md": "display:flex;flex-direction:column;row-gap:8px;width:100%;"
+			}
+		},
+		"k-fcis0019": {
+			"id": "k-fcis0019",
+			"type": "class",
+			"name": "k fcis0019",
+			"variant": {
+				"md": "display:flex;align-items:center;justify-content:space-between;column-gap:8px;width:100%;"
+			}
+		},
+		"k-fcis0020": {
+			"id": "k-fcis0020",
+			"type": "class",
+			"name": "k fcis0020",
+			"variant": {
+				"md": "display:flex;align-items:center;column-gap:8px;cursor:pointer;font-family:Inter,Arial,sans-serif;font-size:14px;line-height:20px;color:#1f2937;opacity:0.5;cursor:not-allowed;"
+			}
+		},
+		"k-fcis0021": {
+			"id": "k-fcis0021",
+			"type": "class",
+			"name": "k fcis0021",
+			"variant": {
+				"md": "width:16px;height:16px;margin:0;accent-color:#2563eb;"
+			}
+		},
+		"k-fcis0023": {
+			"id": "k-fcis0023",
+			"type": "class",
+			"name": "k fcis0023",
+			"variant": {
+				"md": "color:#9ca3af;"
+			}
+		},
+		"k-fcis0024": {
+			"id": "k-fcis0024",
+			"type": "class",
+			"name": "k fcis0024",
+			"variant": {
+				"md": "display:flex;cursor:pointer;color:#6b7280;user-select:none;"
+			}
+		},
+		"k-fcis0025": {
+			"id": "k-fcis0025",
+			"type": "class",
+			"name": "k fcis0025",
+			"variant": {
+				"md": "display:flex;flex-direction:column;row-gap:8px;padding-left:24px;width:100%;"
+			}
+		}
+	},
+	"customFonts": {}
+}

@@ -422,6 +422,91 @@
 				}
 			],
 			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-items" }
+		},
+		{
+			"id": "filter-category-item",
+			"version": "1.0.0",
+			"category": { "id": "filter", "title": "Filter", "order": 60 },
+			"title": "Category filter item",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/filter-category-item/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-item" }
+		},
+		{
+			"id": "filter-brand-item",
+			"version": "1.0.0",
+			"category": { "id": "filter", "title": "Filter", "order": 60 },
+			"title": "Brand filter item",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/filter-brand-item/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-item" }
+		},
+		{
+			"id": "filter-color-item",
+			"version": "1.0.0",
+			"category": { "id": "filter", "title": "Filter", "order": 60 },
+			"title": "Color filter item",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/filter-color-item/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-item" }
+		},
+		{
+			"id": "filter-list-item",
+			"version": "1.0.0",
+			"category": { "id": "filter", "title": "Filter", "order": 60 },
+			"title": "List filter item",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/filter-list-item/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-item" }
+		},
+		{
+			"id": "sort-item",
+			"version": "1.0.0",
+			"category": { "id": "filter", "title": "Filter", "order": 60 },
+			"title": "Sort item",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/sort-item/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-item" }
 		}
 	]
 }
