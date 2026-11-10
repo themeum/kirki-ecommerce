@@ -396,7 +396,7 @@
 		},
 		{
 			"id": "variant-color",
-			"version": "1.0.2",
+			"version": "1.0.4",
 			"category": { "id": "product-list", "title": "Product list", "order": 10 },
 			"title": "Color variant selector",
 			"type": "element",
@@ -419,7 +419,7 @@
 		},
 		{
 			"id": "variant-list",
-			"version": "1.0.2",
+			"version": "1.0.4",
 			"category": { "id": "product-list", "title": "Product list", "order": 10 },
 			"title": "List variant selector",
 			"type": "element",
