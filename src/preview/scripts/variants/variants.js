@@ -25,4 +25,5 @@ document.addEventListener('click', (event) => {
 	const currentValue = variant.querySelector(VALUE_SELECTOR);
 	const name = option.getAttribute('aria-label') || option.textContent.trim();
 	if (currentValue) currentValue.textContent = name;
+	variant.dispatchEvent(new CustomEvent('kirki:ecom-variant-change', { bubbles: true }));
 });

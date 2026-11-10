@@ -36,22 +36,53 @@ trait RendersLibraryAsset {
 			}
 
 			if ( ! empty( $template['blocks'] ) && ! empty( $template['root'] ) ) {
-				return HelperFunctions::get_html_using_preview_script(
-					array(
-						'blocks'                 => $template['blocks'],
-						'style_blocks'           => $template['styles'] ?? array(),
-						'root'                   => $template['root'],
-						'options'                => $options,
-						'get_style'              => true,
-						'should_take_app_script' => false,
-					)
-				);
+				if (
+					'add-to-cart' === ( $reference['assetId'] ?? '' )
+					&& 'states' === ( $template['blocks'][ $template['root'] ]['name'] ?? '' )
+					&& ! empty( $options['kirki_ecommerce_product'] )
+				) {
+					return $this->render_add_to_cart_states( $template, $options );
+				}
+
+				return $this->render_template( $template, $options );
 			}
 		} catch ( \Throwable $error ) {
 			// Do not invent a visual fallback when the accepted asset is unavailable.
 		}
 
 		return '';
+	}
+
+	private function render_add_to_cart_states( array $template, array $options ): string {
+		$product    = $options['kirki_ecommerce_product'];
+		$status     = $product['selected_variant_status'] ?? $product['availability_status'] ?? '';
+		$active     = in_array( $status, array( 'in_stock', 'low_stock' ), true ) ? 'in-stock' : 'out-of-stock';
+		$variants   = esc_attr( wp_json_encode( $product['variants'] ?? array() ) );
+		$variant_id = (int) ( $product['selected_variant_id'] ?? 0 );
+		$html       = '<div data-ecom-add-to-cart data-product-variants="' . $variants . '" data-selected-variant-id="' . $variant_id . '">';
+
+		foreach ( array( 'in-stock', 'out-of-stock' ) as $state ) {
+			$options['assetState'] = $state;
+			$hidden = $state === $active ? '' : ' style="display:none"';
+			$html  .= '<div data-ecom-stock-state="' . esc_attr( $state ) . '"' . $hidden . '>';
+			$html  .= $this->render_template( $template, $options );
+			$html  .= '</div>';
+		}
+
+		return $html . '</div>';
+	}
+
+	private function render_template( array $template, array $options ): string {
+		return HelperFunctions::get_html_using_preview_script(
+			array(
+				'blocks'                 => $template['blocks'],
+				'style_blocks'           => $template['styles'] ?? array(),
+				'root'                   => $template['root'],
+				'options'                => $options,
+				'get_style'              => true,
+				'should_take_app_script' => false,
+			)
+		);
 	}
 
 	private function selected_template( array $asset, string $variant_id ) {

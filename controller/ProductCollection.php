@@ -198,6 +198,22 @@ class ProductCollection extends CollectionSource {
 
 		$item['description'] = $model ? wp_strip_all_tags( (string) $model->description ) : '';
 		$item['attributes']  = $model ? $this->selector_attributes( $product['attributes'] ?? array(), $product['variants'] ?? array(), $model ) : array();
+		$item['variants']    = array();
+		foreach ( $product['variants'] ?? array() as $variant ) {
+			$item['variants'][] = array(
+				'id'                  => (int) ( $variant['id'] ?? 0 ),
+				'attribute_values'    => array_map( 'intval', $variant['attribute_values'] ?? array() ),
+				'availability_status' => (string) ( $variant['availability_status'] ?? '' ),
+			);
+			if ( ! empty( $variant['is_default'] ) ) {
+				$item['selected_variant_id']     = (int) ( $variant['id'] ?? 0 );
+				$item['selected_variant_status'] = (string) ( $variant['availability_status'] ?? '' );
+			}
+		}
+		if ( ! isset( $item['selected_variant_status'] ) ) {
+			$item['selected_variant_id']     = $item['variants'][0]['id'] ?? 0;
+			$item['selected_variant_status'] = $item['variants'][0]['availability_status'] ?? $item['availability_status'];
+		}
 
 		return $item;
 	}
