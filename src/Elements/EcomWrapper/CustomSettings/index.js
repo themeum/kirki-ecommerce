@@ -7,6 +7,7 @@ import QuickViewOverlaySettings from './QuickViewOverlaySettings';
 import RatingSettings from './RatingSettings';
 import RatingBreakdown from './RatingBreakdownSettings';
 import CustomerContactSettings from './CustomerContactSettings';
+import RatingStars from './RatingStarsSettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
@@ -15,29 +16,18 @@ const { __ } = window.wp.i18n;
 const WRAPPER_SETTINGS = {
 	'floating-cart': { Component: FloatingCartSettings },
 	'mini-cart-overlay': { Component: MiniCartSettings },
-	'cart-success-toast': {
-		Component: BannerToastSettings,
-		title: __('Toast (Cart success)', 'kirki'),
-	},
-	'cart-success-banner': {
-		Component: BannerToastSettings,
-		title: __('Banner (Cart success)', 'kirki'),
-	},
+	'cart-success-toast': { Component: BannerToastSettings },
+	'cart-success-banner': { Component: BannerToastSettings },
 	'cart-success-response': { Component: InButtonResponseSettings },
-	'cart-fail-toast': {
-		Component: BannerToastSettings,
-		title: __('Toast (Cart failed)', 'kirki'),
-	},
-	'cart-fail-banner': {
-		Component: BannerToastSettings,
-		title: __('Banner (Cart failed)', 'kirki'),
-	},
+	'cart-fail-toast': { Component: BannerToastSettings },
+	'cart-fail-banner': { Component: BannerToastSettings },
 	'quick-view-side-panel': { Component: QuickViewOverlaySettings },
 	'quick-view-popup': { Component: QuickViewOverlaySettings },
 	'quick-view-bottom-drawer': { Component: QuickViewOverlaySettings },
 	'quick-view-card-overlay': { Component: QuickViewOverlaySettings },
 	'rating': { Component: RatingSettings },
 	'rating-breakdown': { Component: RatingBreakdown },
+	'rating-stars': { Component: RatingStars },
 	'wishlist-success-toast': { Component: BannerToastSettings },
 	'wishlist-success-banner': { Component: BannerToastSettings },
 	'wishlist-fail-toast': { Component: BannerToastSettings },
@@ -53,7 +43,7 @@ const CustomSettings = () => {
 
 	if (!config) return null;
 
-	const { Component: Settings, title } = config;
+	const { Component: Settings } = config;
 
 	const settings = element?.properties?.settings || {};
 	const onChange = (changes) => {
@@ -63,7 +53,7 @@ const CustomSettings = () => {
 
 	return (
 		<Wrapper>
-			<Settings key={`${elementId}-${type}`} title={title} settings={settings} onChange={onChange} />
+			<Settings key={`${elementId}-${type}`} settings={settings} onChange={onChange} />
 		</Wrapper>
 	);
 };
