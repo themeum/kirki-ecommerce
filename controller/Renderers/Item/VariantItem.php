@@ -12,6 +12,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class VariantItem extends EcomItem {
 	public function render( array $props ): string {
+		if ( ! empty( $props['options']['kirki_ecommerce_attribute'] ) ) {
+			return parent::render( $props );
+		}
+
 		$product    = $props['options']['kirki_ecommerce_product'] ?? array();
 		$attributes = is_array( $product ) ? ( $product['attributes'] ?? array() ) : array();
 		$parent     = $props['elements'][ $this->element['parentId'] ?? '' ] ?? array();
