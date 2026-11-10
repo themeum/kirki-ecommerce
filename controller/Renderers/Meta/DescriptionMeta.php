@@ -8,4 +8,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class DescriptionMeta extends EcomMeta {}
+class DescriptionMeta extends EcomMeta {
+	protected function value( array $options ): ?string {
+		$product = $this->product( $options );
+
+		return isset( $product['description'] ) ? (string) $product['description'] : null;
+	}
+}

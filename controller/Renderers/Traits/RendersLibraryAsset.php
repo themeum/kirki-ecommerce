@@ -4,6 +4,7 @@ namespace Kirki\EcommerceElements\Renderers\Traits;
 
 use Kirki\App\LibraryAssets\LibraryAssetService;
 use Kirki\HelperFunctions;
+use Kirki\EcommerceElements\VariantSelectorTemplate;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -27,6 +28,12 @@ trait RendersLibraryAsset {
 				(string) ( $reference['assetId'] ?? '' )
 			);
 			$template = $this->selected_template( $asset, (string) ( $reference['assetVariantId'] ?? '' ) );
+			if ( in_array( $reference['assetId'] ?? '', array( 'variant-color', 'variant-list' ), true ) ) {
+				$attribute = $options['kirki_ecommerce_attribute'] ?? array();
+				if ( is_array( $attribute ) ) {
+					$template = VariantSelectorTemplate::populate( $template, $attribute );
+				}
+			}
 
 			if ( ! empty( $template['blocks'] ) && ! empty( $template['root'] ) ) {
 				return HelperFunctions::get_html_using_preview_script(
