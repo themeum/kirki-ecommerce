@@ -15,6 +15,13 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 	const properties = element?.properties || {};
 	const Tag = properties.tag || ACTION_TYPES[properties.type]?.properties.tag || 'button';
 
+	if (Tag === 'input') {
+		// e.g. the filter checkbox. A void tag, so no children.
+		return (
+			<input {...kirki.getAllAttributes(element)} type="checkbox" className={className} readOnly ref={elementRef} />
+		);
+	}
+
 	return (
 		<Tag
 			{...kirki.getAllAttributes(element)}
