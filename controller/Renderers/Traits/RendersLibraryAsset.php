@@ -5,6 +5,7 @@ namespace Kirki\EcommerceElements\Renderers\Traits;
 use Kirki\App\LibraryAssets\LibraryAssetService;
 use Kirki\HelperFunctions;
 use Kirki\EcommerceElements\Renderers\States\AddToCartStateRenderer;
+use Kirki\EcommerceElements\Renderers\States\QuantityStepperStateRenderer;
 use Kirki\EcommerceElements\TemplatePopulators\VariantSelectorTemplate;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -38,6 +39,14 @@ trait RendersLibraryAsset {
 			if ( ! empty( $template['blocks'] ) && ! empty( $template['root'] ) ) {
 				if ( AddToCartStateRenderer::supports( $reference, $template, $options ) ) {
 					return ( new AddToCartStateRenderer() )->render(
+						$options,
+						function ( array $state_options ) use ( $template ): string {
+							return $this->render_template( $template, $state_options );
+						}
+					);
+				}
+				if ( QuantityStepperStateRenderer::supports( $reference, $template, $options ) ) {
+					return ( new QuantityStepperStateRenderer() )->render(
 						$options,
 						function ( array $state_options ) use ( $template ): string {
 							return $this->render_template( $template, $state_options );

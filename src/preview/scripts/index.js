@@ -3,5 +3,6 @@
 window.kirkiPreviewScripts = window.kirkiPreviewScripts || [];
 
 require('./addToCart/addToCart');
+require('./quantityStepper/quantityStepper');
 require('./filter/filter');
 require('./variants/variants');

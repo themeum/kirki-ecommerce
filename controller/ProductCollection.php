@@ -204,6 +204,8 @@ class ProductCollection extends CollectionSource {
 				'id'                  => (int) ( $variant['id'] ?? 0 ),
 				'attribute_values'    => array_map( 'intval', $variant['attribute_values'] ?? array() ),
 				'availability_status' => (string) ( $variant['availability_status'] ?? '' ),
+				'track_inventory'     => (bool) ( $variant['track_inventory'] ?? false ),
+				'available_quantity'  => (int) ( $variant['available_quantity'] ?? 0 ),
 			);
 			if ( ! empty( $variant['is_default'] ) ) {
 				$item['selected_variant_id']     = (int) ( $variant['id'] ?? 0 );

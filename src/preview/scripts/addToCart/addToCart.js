@@ -1,7 +1,5 @@
 /** Show the accepted Add to cart asset state for the selected product variation. */
 const GROUP_SELECTOR = '[kirki-ecom-items="variants"]';
-const VARIANT_SELECTOR = '[kirki-ecom-item="variant"][data-attribute-id]';
-const SELECTED_SELECTOR = '[data-variant-value-id][data-variant-state="active"]';
 const CART_SELECTOR = '[data-ecom-add-to-cart]';
 
 document.addEventListener('kirki:ecom-variant-change', (event) => {
@@ -24,10 +22,8 @@ document.addEventListener('kirki:ecom-variant-change', (event) => {
 		return;
 	}
 
-	const selectedIds = Array.from(group.querySelectorAll(VARIANT_SELECTOR), (selector) =>
-		Number(selector.querySelector(SELECTED_SELECTOR)?.dataset.variantValueId),
-	);
-	if (selectedIds.some((id) => !id)) return;
+	const selectedIds = event.detail?.selectedIds || [];
+	if (!selectedIds.length || selectedIds.some((id) => !id)) return;
 
 	const variant = variants.find(
 		(item) =>

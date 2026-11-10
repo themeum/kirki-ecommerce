@@ -25,5 +25,9 @@ document.addEventListener('click', (event) => {
 	const currentValue = variant.querySelector(VALUE_SELECTOR);
 	const name = option.getAttribute('aria-label') || option.textContent.trim();
 	if (currentValue) currentValue.textContent = name;
-	variant.dispatchEvent(new CustomEvent('kirki:ecom-variant-change', { bubbles: true }));
+	const group = variant.closest('[kirki-ecom-items="variants"]');
+	const selectedIds = Array.from(group?.querySelectorAll(`${VARIANT_SELECTOR}[data-attribute-id]`) || [], (selector) =>
+		Number(selector.querySelector(`${OPTION_SELECTOR}[data-variant-state="active"]`)?.dataset.variantValueId),
+	);
+	variant.dispatchEvent(new CustomEvent('kirki:ecom-variant-change', { bubbles: true, detail: { selectedIds } }));
 });
