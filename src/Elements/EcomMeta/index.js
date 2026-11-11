@@ -3,15 +3,20 @@ import CustomSettings from './CustomSettings';
 
 const { kirki } = window;
 
-const EcomMeta = ({ elementId, className, elementRef, renderChildren }) => {
+const EcomMeta = (props) => {
+	const { elementId, className, elementRef, renderChildren } = props;
 	const element = kirki.getCanvasElement(elementId);
 	const properties = element?.properties || {};
 	const Tag = properties.tag || 'span';
 	const contents = Array.isArray(properties.contents) ? properties.contents : [properties.contents];
+	// With properties.dynamicContent (e.g. a filter item's title) the canvas shows the
+	// collection item's value; contents stay the fallback, e.g. "No data found".
+	const [, , dynamicValue] = kirki.hooks.useDynamicContent(elementId, kirki.getDynamicContentInfo(props));
+	const text = dynamicValue || contents.filter((part) => typeof part === 'string').join('');
 
 	return (
 		<Tag {...kirki.getAllAttributes(element)} className={className} ref={elementRef}>
-			{element?.children?.length ? renderChildren?.() : contents.filter((part) => typeof part === 'string').join('')}
+			{element?.children?.length ? renderChildren?.() : text}
 		</Tag>
 	);
 };

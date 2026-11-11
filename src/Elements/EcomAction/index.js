@@ -1,6 +1,7 @@
 import React from 'react';
 import CustomSettings from './CustomSettings';
 import filterAction from './filter';
+import { EcomElementIcon } from '../TestElement/Icons/EcomElementIcon';
 
 const { kirki } = window;
 
@@ -14,6 +15,13 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 	const properties = element?.properties || {};
 	const Tag = properties.tag || ACTION_TYPES[properties.type]?.properties.tag || 'button';
 
+	if (Tag === 'input') {
+		// e.g. the filter checkbox. A void tag, so no children.
+		return (
+			<input {...kirki.getAllAttributes(element)} type="checkbox" className={className} readOnly ref={elementRef} />
+		);
+	}
+
 	return (
 		<Tag
 			{...kirki.getAllAttributes(element)}
@@ -26,14 +34,56 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 	);
 };
 
+const getTitle = (element) => {
+	const { properties } = element;
+	const { type } = properties;
+	let elementName = type;
+	switch (type) {
+		case 'add-to-cart':
+			elementName = 'Add to cart';
+			break;
+
+		case 'view-cart':
+			elementName = 'View cart';
+			break;
+
+		case 'product-view-toggle':
+			elementName = 'Product view toggle';
+			break;
+
+		case 'add-to-wishlist':
+			elementName = 'Add to wishlist';
+			break;
+
+		default:
+			break;
+	}
+
+	return elementName;
+};
+
+const getIcon = (element) => {
+	const { properties } = element;
+	const { type } = properties;
+	let elementIcon = <EcomElementIcon />;
+	switch (type) {
+		default:
+			break;
+	}
+
+	return elementIcon;
+};
+
 export default {
 	name: 'kirki-ecom-action',
 	title: 'Ecommerce action',
+	getIcon: getIcon,
+	getTitle: getTitle,
 	description: 'Ecommerce action element for render library assets from ecommerce library',
 	category: 'ecommerce',
 	source: 'KirkiEcommerce',
 	children: [],
-	properties: { tag: 'button', type: 'product-view-toggle' },
+	properties: { tag: 'button', type: 'add-to-cart' },
 	styleVariant: { md: 'width:max-content;height:max-content;' },
 	rightPanel: {
 		position: true,

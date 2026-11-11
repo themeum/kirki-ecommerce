@@ -1,5 +1,5 @@
 <?php
-/** Filter option of a filter collection (e.g. one category). */
+/** The input of a filter or sort option (checkbox, radio, color swatch). */
 namespace Kirki\EcommerceElements\Renderers\Actions;
 
 use Kirki\EcommerceElements\Renderers\Actions\Base\EcomAction;
@@ -10,21 +10,46 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Sits in a filter collection item and wraps a checkbox. The checkbox gets
- * name="<collection type>" value="<item id>", checked when the URL selects the item:
- * ?filter[ecommerce_categories]=1,2 (URL keys drop the 'kirki_' prefix).
- * Ecommerce/src/preview/scripts/filter/filter.js applies the checked ones to the product collection.
+ * Inside a filter item asset (rendered by FilterItems) the input gets
+ * name="<filter key>" value="<option id>", checked when the option is picked
+ * (?filter[category]=1,2). Sort options are radios; color options get the swatch color as
+ * the CSS variable --kirki-filter-color. Ecommerce/src/preview/scripts/filter/filter.js
+ * applies the picked ones to the product collection.
+ *
+ * Older filters built as collections have no ecom_filter_option; they keep the collection
+ * type as the name.
  */
 class FilterAction extends EcomAction {
 	protected function decorate( WP_HTML_Tag_Processor $tags, array $options ) {
-		$collection_type = $options['relation_type'] ?? '';
-		$item_type       = $options['itemType'] ?? '';
-		$item_id         = (string) ( $options[ $item_type ]['id'] ?? '' );
+		$filter = $options['ecom_filter'] ?? array();
+		$option = $options['ecom_filter_option'] ?? null;
 
-		if ( '' === $collection_type || '' === $item_id ) {
+		// Kirki renders a plain <input>; its type comes from here.
+		$tags->set_attribute( 'type', 'sort' === ( $filter['type'] ?? '' ) ? 'radio' : 'checkbox' );
+
+		// New-style filter items: each item carries an explicit ecom_filter_option.
+		if ( is_array( $option ) || is_object( $option ) ) {
+			$opt_id    = self::get_id_from( $option );
+			$opt_color = is_array( $option ) ? ( $option['color'] ?? '' ) : ( $option->color ?? '' );
+
+			$tags->set_attribute( 'name', (string) ( $filter['key'] ?? '' ) );
+			$tags->set_attribute( 'value', $opt_id );
+			$tags->set_attribute( 'checked', in_array( $opt_id, $filter['selected'] ?? array(), true ) );
+			$tags->set_attribute( 'disabled', 'disabled' === ( $options['assetState'] ?? '' ) );
+
+			if ( ! empty( $opt_color ) ) {
+				$tags->set_attribute( 'style', trim( $tags->get_attribute( 'style' ) . ';--kirki-filter-color:' . $opt_color, ';' ) );
+			}
 			return;
 		}
-		if ( ! $tags->next_tag( array( 'tag_name' => 'input' ) ) ) {
+
+		// Legacy collection-based filters: resolve the item from the collection context.
+		$collection_type = $options['relation_type'] ?? '';
+		$item_type       = $options['itemType'] ?? '';
+		$item            = ! empty( $item_type ) ? ( $options[ $item_type ] ?? null ) : ( $options['post'] ?? $options['term'] ?? null );
+		$item_id         = self::get_id_from( $item );
+
+		if ( '' === $collection_type || '' === $item_id ) {
 			return;
 		}
 
@@ -35,5 +60,26 @@ class FilterAction extends EcomAction {
 		$tags->set_attribute( 'name', $collection_type );
 		$tags->set_attribute( 'value', $item_id );
 		$tags->set_attribute( 'checked', in_array( $item_id, $selected, true ) );
+	}
+
+	/**
+	 * Extracts a numeric/string ID from an item that may be an array, object, or scalar.
+	 * Checks ID → term_id → id, in that order. Returns '' when nothing is found.
+	 *
+	 * @param mixed $item
+	 * @return string
+	 */
+	private static function get_id_from( $item ): string {
+		if ( is_array( $item ) ) {
+			return (string) ( $item['ID'] ?? $item['term_id'] ?? $item['id'] ?? '' );
+		}
+		if ( is_object( $item ) ) {
+			return (string) ( $item->ID ?? $item->term_id ?? $item->id ?? '' );
+		}
+		if ( is_numeric( $item ) ) {
+			return (string) $item;
+		}
+
+		return '';
 	}
 }
