@@ -2,6 +2,7 @@
 const OPTION_SELECTOR = 'button[data-variant-value-id]';
 const VARIANT_SELECTOR = '[kirki-ecom-item="variant"]';
 const VALUE_SELECTOR = '[data-variant-current-value]';
+const PRODUCT_SELECTOR = '[data-ecom-product-context]';
 
 document.addEventListener('click', (event) => {
 	const option = event.target?.closest?.(OPTION_SELECTOR);
@@ -29,5 +30,25 @@ document.addEventListener('click', (event) => {
 	const selectedIds = Array.from(group?.querySelectorAll(`${VARIANT_SELECTOR}[data-attribute-id]`) || [], (selector) =>
 		Number(selector.querySelector(`${OPTION_SELECTOR}[data-variant-state="active"]`)?.dataset.variantValueId),
 	);
-	variant.dispatchEvent(new CustomEvent('kirki:ecom-variant-change', { bubbles: true, detail: { selectedIds } }));
+	const product = variant.closest(PRODUCT_SELECTOR);
+	if (!product || !selectedIds.length) return;
+
+	let variants;
+	try {
+		variants = JSON.parse(product.dataset.productVariants);
+	} catch (error) {
+		return;
+	}
+	if (!Array.isArray(variants)) return;
+
+	let selectedVariant = null;
+	if (!selectedIds.some((id) => !id)) {
+		selectedVariant = variants.find(
+			(item) =>
+				item.attribute_values.length === selectedIds.length &&
+				selectedIds.every((id) => item.attribute_values.includes(id)),
+		);
+	}
+	product.dataset.selectedVariantId = selectedVariant?.id || '';
+	variant.dispatchEvent(new CustomEvent('kirki:ecom-variant-change', { bubbles: true, detail: { variant: selectedVariant } }));
 });

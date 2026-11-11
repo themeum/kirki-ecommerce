@@ -4,9 +4,7 @@ namespace Kirki\EcommerceElements\Renderers\Traits;
 
 use Kirki\App\LibraryAssets\LibraryAssetService;
 use Kirki\HelperFunctions;
-use Kirki\EcommerceElements\Renderers\States\AddToCartStateRenderer;
-use Kirki\EcommerceElements\Renderers\States\QuantityStepperStateRenderer;
-use Kirki\EcommerceElements\TemplatePopulators\VariantSelectorTemplate;
+use Kirki\EcommerceElements\TemplatePopulators\TemplatePopulator;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -30,31 +28,16 @@ trait RendersLibraryAsset {
 				(string) ( $reference['assetId'] ?? '' )
 			);
 			$template = $this->selected_template( $asset, (string) ( $reference['assetVariantId'] ?? '' ) );
-			$template = VariantSelectorTemplate::populate_if_supported(
-				$template,
-				(string) ( $reference['assetId'] ?? '' ),
-				$options['kirki_ecommerce_attribute'] ?? null
-			);
 
 			if ( ! empty( $template['blocks'] ) && ! empty( $template['root'] ) ) {
-				if ( AddToCartStateRenderer::supports( $reference, $template, $options ) ) {
-					return ( new AddToCartStateRenderer() )->render(
-						$options,
-						function ( array $state_options ) use ( $template ): string {
-							return $this->render_template( $template, $state_options );
-						}
-					);
-				}
-				if ( QuantityStepperStateRenderer::supports( $reference, $template, $options ) ) {
-					return ( new QuantityStepperStateRenderer() )->render(
-						$options,
-						function ( array $state_options ) use ( $template ): string {
-							return $this->render_template( $template, $state_options );
-						}
-					);
-				}
-
-				return $this->render_template( $template, $options );
+				return ( new TemplatePopulator() )->render(
+					$reference,
+					$template,
+					$options,
+					function ( array $prepared_template, array $render_options ): string {
+						return $this->render_template( $prepared_template, $render_options );
+					}
+				);
 			}
 		} catch ( \Throwable $error ) {
 			// Do not invent a visual fallback when the accepted asset is unavailable.

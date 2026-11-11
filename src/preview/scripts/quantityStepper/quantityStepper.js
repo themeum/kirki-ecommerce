@@ -1,11 +1,11 @@
 /** Keep a product's quantity within the selected variant's available stock. */
 const STEPPER_SELECTOR = '[data-ecom-quantity-stepper]';
-const GROUP_SELECTOR = '[kirki-ecom-items="variants"]';
+const PRODUCT_SELECTOR = '[data-ecom-product-context]';
 const BUTTON_SELECTOR = '[kirki-ecom-action="quantity-add"], [kirki-ecom-action="quantity-subtract"]';
 
-const productVariants = (stepper) => {
+const productVariants = (product) => {
 	try {
-		const variants = JSON.parse(stepper.dataset.productVariants);
+		const variants = JSON.parse(product.dataset.productVariants);
 		return Array.isArray(variants) ? variants : [];
 	} catch (error) {
 		return [];
@@ -40,8 +40,10 @@ document.addEventListener('click', (event) => {
 	const button = event.target?.closest?.(BUTTON_SELECTOR);
 	const stepper = button?.closest(STEPPER_SELECTOR);
 	if (!stepper) return;
+	const product = stepper.closest(PRODUCT_SELECTOR);
+	if (!product) return;
 
-	const variant = productVariants(stepper).find((item) => item.id === Number(stepper.dataset.selectedVariantId));
+	const variant = productVariants(product).find((item) => item.id === Number(product.dataset.selectedVariantId));
 	if (!variant) return;
 
 	const quantity = Number(stepper.dataset.quantity) || 1;
@@ -58,24 +60,12 @@ document.addEventListener('click', (event) => {
 });
 
 document.addEventListener('kirki:ecom-variant-change', (event) => {
-	const group = event.target.closest(GROUP_SELECTOR);
-	if (!group) return;
-
-	let container = group.parentElement;
-	while (container && !container.querySelector(STEPPER_SELECTOR)) {
-		container = container.parentElement;
-	}
-	const stepper = container?.querySelector(STEPPER_SELECTOR);
-	if (!stepper) return;
-
-	const selectedIds = event.detail?.selectedIds || [];
-	if (!selectedIds.length || selectedIds.some((id) => !id)) return;
-
-	const variant = productVariants(stepper).find(
-		(item) =>
-			item.attribute_values.length === selectedIds.length &&
-			selectedIds.every((id) => item.attribute_values.includes(id)),
-	);
-	stepper.dataset.selectedVariantId = variant?.id || '';
-	showQuantity(stepper, variant ? Number(stepper.dataset.quantity) || 1 : 1, variant);
+	const product = event.target.closest(PRODUCT_SELECTOR);
+	if (!product) return;
+	const variant = event.detail?.variant;
+	product.querySelectorAll(STEPPER_SELECTOR).forEach((stepper) => {
+		if (stepper.closest(PRODUCT_SELECTOR) !== product) return;
+		stepper.dataset.selectedVariantId = variant?.id || '';
+		showQuantity(stepper, variant ? Number(stepper.dataset.quantity) || 1 : 1, variant);
+	});
 });

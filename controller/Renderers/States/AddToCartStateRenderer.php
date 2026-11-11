@@ -21,9 +21,8 @@ class AddToCartStateRenderer {
 		$product    = $options['kirki_ecommerce_product'];
 		$status     = $product['selected_variant_status'] ?? $product['availability_status'] ?? '';
 		$active     = in_array( $status, array( 'in_stock', 'low_stock' ), true ) ? 'in-stock' : 'out-of-stock';
-		$variants   = esc_attr( wp_json_encode( $product['variants'] ?? array() ) );
 		$variant_id = (int) ( $product['selected_variant_id'] ?? 0 );
-		$html       = '<div data-ecom-add-to-cart data-product-variants="' . $variants . '" data-selected-variant-id="' . $variant_id . '">';
+		$html       = '<div data-ecom-add-to-cart data-selected-variant-id="' . $variant_id . '">';
 
 		foreach ( array( 'in-stock', 'out-of-stock' ) as $state ) {
 			$options['assetState'] = $state;

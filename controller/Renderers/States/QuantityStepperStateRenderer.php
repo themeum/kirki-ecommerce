@@ -19,9 +19,8 @@ class QuantityStepperStateRenderer {
 	 */
 	public function render( array $options, callable $render_state ): string {
 		$product    = $options['kirki_ecommerce_product'];
-		$variants   = esc_attr( wp_json_encode( $product['variants'] ?? array() ) );
 		$variant_id = (int) ( $product['selected_variant_id'] ?? 0 );
-		$html       = '<div data-ecom-quantity-stepper data-product-variants="' . $variants . '" data-selected-variant-id="' . $variant_id . '" data-quantity="1">';
+		$html       = '<div data-ecom-quantity-stepper data-selected-variant-id="' . $variant_id . '" data-quantity="1">';
 
 		foreach ( array( 'default', 'information' ) as $state ) {
 			$options['assetState'] = $state;
