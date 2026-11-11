@@ -6,7 +6,9 @@ use Kirki\App\ExternalCollections\CollectionQuery;
 use Kirki\App\ExternalCollections\CollectionResult;
 use Kirki\App\ExternalCollections\CollectionSource;
 use Kirki\Ecommerce\App\DTO\Product\ProductListFilterDTO;
-use Kirki\Ecommerce\App\Models\Attribute;
+use Kirki\Ecommerce\App\DTO\Attribute\AttributeListFilterDTO;
+use Kirki\Ecommerce\App\Resources\AttributeResource;
+use Kirki\Ecommerce\App\Services\AttributeService;
 use Kirki\Ecommerce\App\Resources\Product\ProductListResource;
 use Kirki\Ecommerce\App\Services\ProductService;
 
@@ -94,9 +96,11 @@ class ProductCollection extends CollectionSource {
 	);
 
 	/**
-	 * Product attributes, cached per request: filters() runs for every collection option list.
+	 * Product attributes with their values (AttributeService + AttributeResource), cached per
+	 * request: filters() runs for every collection option list.
 	 *
-	 * @return array[] [['id' => 1, 'name' => 'Color', 'slug' => 'color', 'type' => 'color'], ...]
+	 * @return array[] [['id' => 1, 'name' => 'Color', 'slug' => 'color', 'type' => 'color',
+	 *                   'values' => [['id' => 5, 'value' => 'Red', 'color' => '#FF0000', 'media' => ...]]], ...]
 	 */
 	public static function attributes() {
 		static $attributes = null;
@@ -104,13 +108,26 @@ class ProductCollection extends CollectionSource {
 		if ( null === $attributes ) {
 			$attributes = array();
 
-			if ( class_exists( Attribute::class ) ) {
-				foreach ( Attribute::order_by( 'id' )->get()->to_array() as $attribute ) {
+			if ( class_exists( AttributeService::class ) ) {
+				$rows = AttributeResource::collection(
+					( new AttributeService() )->all(
+						AttributeListFilterDTO::from_array(
+							array(
+								'sort_by'    => 'id',
+								'sort_order' => 'asc',
+							)
+						)
+					)
+				);
+
+				// Resources serialize recursively (values are resources too).
+				foreach ( (array) json_decode( wp_json_encode( $rows ), true ) as $attribute ) {
 					$attributes[] = array(
-						'id'   => (int) $attribute['id'],
-						'name' => wp_strip_all_tags( (string) $attribute['name'] ),
-						'slug' => sanitize_key( (string) $attribute['slug'] ),
-						'type' => (string) $attribute['type'],
+						'id'     => (int) $attribute['id'],
+						'name'   => wp_strip_all_tags( (string) $attribute['name'] ),
+						'slug'   => sanitize_key( (string) $attribute['slug'] ),
+						'type'   => (string) $attribute['type'],
+						'values' => (array) ( $attribute['values'] ?? array() ),
 					);
 				}
 			}

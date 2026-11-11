@@ -24,8 +24,8 @@ class PriceRangeMeta extends EcomMeta {
 	}
 
 	protected function value( array $options ): ?string {
-		$price = $options['ecom_filter']['price'] ?? null;
-		if ( ! is_array( $price ) ) {
+		$price = $options['ecom_filter_option'] ?? null;
+		if ( ! is_array( $price ) || ! isset( $price['value'] ) ) {
 			return null;
 		}
 

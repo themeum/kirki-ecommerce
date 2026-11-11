@@ -26,6 +26,8 @@ class ActionFactory {
 		'quantity-input'       => EcomAction::class,
 		'filter'               => FilterAction::class,
 		'price-range'          => PriceRangeAction::class,
+		'price-min'            => PriceHandleAction::class,
+		'price-max'            => PriceHandleAction::class,
 		'sort'                 => FilterAction::class,
 		'quick-view'           => QuickViewAction::class,
 		'checkout'             => EcomAction::class,

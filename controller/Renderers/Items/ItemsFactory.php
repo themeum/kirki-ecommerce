@@ -21,6 +21,7 @@ class ItemsFactory {
 		'filter-brand'    => FilterBrandItems::class,
 		'filter-color'    => FilterColorItems::class,
 		'filter-list'     => FilterListItems::class,
+		'filter-price'    => FilterPriceItems::class,
 		'filter-children' => FilterChildrenItems::class,
 		'sort'            => SortItems::class,
 	);
