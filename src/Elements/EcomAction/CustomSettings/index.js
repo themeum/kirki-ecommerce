@@ -5,18 +5,32 @@ import QuickViewSettings from './QuickViewSettings';
 import ProductViewSettings from './ProductViewSettings';
 import SubmitReviewSettings from './SubmitReviewSettings';
 import AddToWishlistSettings from './AddToWishlistSettings';
+import RemoveFromCartSettings from './RemoveFromCartSettings';
+import RemoveFromWishlistSettings from './RemoveFromWishlistSettings';
+import QuantityAddSettings from './QuantityAddSettings';
+import QuantitySubtractSettings from './QuantitySubtractSettings';
+import QuantityInputSettings from './QuantityInputSettings';
+import FilterSettings from './FilterSettings';
+import CheckoutSettings from './CheckoutSettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
 const { __ } = window.wp.i18n;
 
 const ACTION_SETTINGS = {
-	'view-cart': { Component: ViewCartSettings },
 	'add-to-cart': { Component: AddToCartCustomSettings },
-	'quick-view': { Component: QuickViewSettings },
-	'product-view': { Component: ProductViewSettings },
-	'submit-review': { Component: SubmitReviewSettings },
+	'remove-from-cart': { Component: RemoveFromCartSettings },
+	'view-cart': { Component: ViewCartSettings },
 	'add-to-wishlist': { Component: AddToWishlistSettings },
+	'remove-from-wishlist': { Component: RemoveFromWishlistSettings },
+	'quantity-add': { Component: QuantityAddSettings },
+	'quantity-subtract': { Component: QuantitySubtractSettings },
+	'quantity-input': { Component: QuantityInputSettings },
+	filter: { Component: FilterSettings },
+	'quick-view': { Component: QuickViewSettings },
+	checkout: { Component: CheckoutSettings },
+	'submit-review': { Component: SubmitReviewSettings },
+	'product-view-toggle': { Component: ProductViewSettings },
 };
 
 const CustomSettings = () => {

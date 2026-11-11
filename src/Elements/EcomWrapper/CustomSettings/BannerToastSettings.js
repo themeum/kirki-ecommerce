@@ -1,22 +1,14 @@
 import React from 'react';
 import { ANIMATION_OPTIONS, DISMISS_OPTIONS } from './utils';
-import { InstanceIcon } from '../../../EcommerceIcons/InstanceIcon';
 
 const { kirki } = window;
 const { Label, Wrapper, Select } = kirki.molecules;
-const { __ } = window.wp.i18n;
 
-const BannerSettings = ({ settings = {}, onChange }) => {
+const BannerToastSettings = ({ settings = {}, onChange }) => {
 	const { animation = 'none', dismiss = 'manual' } = settings;
 
 	return (
 		<Wrapper>
-			<Label
-				name={window.wp.i18n.__('Banner', 'kirki')}
-				icon={<InstanceIcon />}
-				size="large"
-				style={{ padding: '8px 0', gap: '6px' }}
-			/>
 			<Wrapper type="l-s">
 				<Label name={window.wp.i18n.__('Animation', 'kirki')} />
 				<Wrapper>
@@ -43,4 +35,4 @@ const BannerSettings = ({ settings = {}, onChange }) => {
 	);
 };
 
-export default BannerSettings;
+export default BannerToastSettings;

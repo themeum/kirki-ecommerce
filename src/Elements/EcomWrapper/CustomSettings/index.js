@@ -1,22 +1,41 @@
 import React from 'react';
+import SubmitReviewFormSettings from './SubmitReviewFormSettings';
 import FloatingCartSettings from './FloatingCartSettings';
 import MiniCartSettings from './MiniCartSettings';
-import ToastSettings from './ToastSettings';
-import BannerSettings from './BannerSettings';
+import BannerToastSettings from './BannerToastSettings';
 import InButtonResponseSettings from './InButtonResponseSettings';
+import QuickViewOverlaySettings from './QuickViewOverlaySettings';
+import RatingSettings from './RatingSettings';
+import RatingBreakdown from './RatingBreakdownSettings';
+import CustomerContactSettings from './CustomerContactSettings';
+import RatingStars from './RatingStarsSettings';
 import FilterSettings, { FILTER_ITEM_ASSETS } from './FilterSettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
+const { __ } = window.wp.i18n;
 
 const WRAPPER_SETTINGS = {
-	'floating-cart': FloatingCartSettings,
-	'mini-cart-overlay': MiniCartSettings,
-	'cart-success-toast': ToastSettings,
-	'cart-success-banner': BannerSettings,
-	'cart-success-response': InButtonResponseSettings,
-	'cart-fail-toast': ToastSettings,
-	'cart-fail-banner': BannerSettings,
+	'floating-cart': { Component: FloatingCartSettings },
+	'mini-cart-overlay': { Component: MiniCartSettings },
+	'cart-success-toast': { Component: BannerToastSettings },
+	'cart-success-banner': { Component: BannerToastSettings },
+	'cart-success-response': { Component: InButtonResponseSettings },
+	'cart-fail-toast': { Component: BannerToastSettings },
+	'cart-fail-banner': { Component: BannerToastSettings },
+	'quick-view-side-panel': { Component: QuickViewOverlaySettings },
+	'quick-view-popup': { Component: QuickViewOverlaySettings },
+	'quick-view-bottom-drawer': { Component: QuickViewOverlaySettings },
+	'quick-view-card-overlay': { Component: QuickViewOverlaySettings },
+	'rating': { Component: RatingSettings },
+	'rating-breakdown': { Component: RatingBreakdown },
+	'rating-stars': { Component: RatingStars },
+	'wishlist-success-toast': { Component: BannerToastSettings },
+	'wishlist-success-banner': { Component: BannerToastSettings },
+	'wishlist-fail-toast': { Component: BannerToastSettings },
+	'wishlist-fail-banner': { Component: BannerToastSettings },
+	'customer-contact-info': { Component: CustomerContactSettings },
+	'submit-review-form': { Component: SubmitReviewFormSettings },
 };
 
 const CustomSettings = () => {
@@ -32,9 +51,11 @@ const CustomSettings = () => {
 		);
 	}
 
-	const Settings = WRAPPER_SETTINGS[type];
+	const config = WRAPPER_SETTINGS[type];
 
-	if (!Settings) return null;
+	if (!config) return null;
+
+	const { Component: Settings } = config;
 
 	const settings = element?.properties?.settings || {};
 	const onChange = (changes) => {

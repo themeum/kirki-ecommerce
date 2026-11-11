@@ -1,17 +1,15 @@
 import React from 'react';
+import { openEcommerceLibraryAssetEdit } from '../../../utils/libraryAssetEdit';
 import { EditOptionIcon } from '../../../EcommerceIcons/EditOptionIcon';
 import { InstanceIcon } from '../../../EcommerceIcons/InstanceIcon';
 
 const { kirki } = window;
 const { Wrapper, Label, Button, Popover, PopoverOptionItem } = kirki.molecules;
-const { RemoveIcon, ChevronDownIcon8 } = kirki.icons;
+const { ChevronDownIcon8 } = kirki.icons;
 const { useState } = kirki.hooks;
 const { __ } = window.wp.i18n;
 
-const SHOW_OPTIONS = [
-	{ value: 'none', title: __('None', 'kirki'), icon: <RemoveIcon /> },
-	{ value: 'review-form', title: __('Review form', 'kirki'), icon: <InstanceIcon /> },
-];
+const SHOW_OPTIONS = [{ value: 'submit-review-form', title: __('Review form', 'kirki'), icon: <InstanceIcon /> }];
 
 const SubmitReviewSettings = () => {
 	const [anchorEl, setAnchorEl] = useState(null);
@@ -25,9 +23,13 @@ const SubmitReviewSettings = () => {
 		kirki.updateElementProperties(elementId, { settings: { ...currentSettings, show: value } });
 		closePopover();
 	};
-	const handleEditClick = () => {
-		closePopover();
-		console.log('Edit submit review settings:', selected.value);
+
+	const editResponse = async (assetId) => {
+		try {
+			await openEcommerceLibraryAssetEdit(assetId);
+		} catch (error) {
+			kirki.showToastMessage('error', error.message || __('Unable to open the library asset.', 'kirki'));
+		}
 	};
 
 	return (
@@ -50,7 +52,7 @@ const SubmitReviewSettings = () => {
 						icon={<EditOptionIcon />}
 						title={__('Edit review form', 'kirki')}
 						disabled={selected.value === 'none'}
-						onClick={handleEditClick}
+						onClick={() => editResponse(selected.value)}
 					/>
 				</Wrapper>
 			</Wrapper>
@@ -59,22 +61,19 @@ const SubmitReviewSettings = () => {
 				onClose={closePopover}
 				anchorEl={anchorEl}
 				hidebackdrop={false}
-				anchorOrigin={{ vertical: 'top', horizontal: 'left' }}
-				transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-				margin={{ right: -180, top: 28 }}
+				anchorOrigin={{ vertical: 'center', horizontal: 'center' }}
+				transformOrigin={{ vertical: 'center', horizontal: 'center' }}
 				size="md"
 			>
-				<div style={{ padding: '6px' }}>
-					{SHOW_OPTIONS.map((option) => (
-						<PopoverOptionItem
-							key={option.value}
-							title={option.title}
-							leftIcon={option.icon}
-							isActive={selected.value === option.value}
-							onClick={() => handleShowClick(option.value)}
-						/>
-					))}
-				</div>
+				{SHOW_OPTIONS.map((option) => (
+					<PopoverOptionItem
+						key={option.value}
+						title={option.title}
+						leftIcon={option.icon}
+						isActive={selected.value === option.value}
+						onClick={() => handleShowClick(option.value)}
+					/>
+				))}
 			</Popover>
 		</Wrapper>
 	);

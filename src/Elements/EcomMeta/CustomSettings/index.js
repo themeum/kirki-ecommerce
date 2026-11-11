@@ -13,6 +13,7 @@ import RatingAverageSettings from './RatingAverageSettings';
 import RatingCountSettings from './RatingCountSettings';
 import DescriptionSettings from './DescriptionSettings';
 import QuantityInfoSettings from './QuantityInfoSettings';
+import RibbonSettings from './RibbonSettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
@@ -32,6 +33,7 @@ const META_SETTINGS = {
 	'rating-count': { Component: RatingCountSettings },
 	'description': { Component: DescriptionSettings },
 	'quantity-info': { Component: QuantityInfoSettings },
+	'ribbon': { Component: RibbonSettings },
 };
 
 const CustomSettings = () => {

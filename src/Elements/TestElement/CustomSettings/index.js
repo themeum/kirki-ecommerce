@@ -18,6 +18,7 @@ import CartItemSettings from './CartItemSettings';
 import ReviewItemSettings from './ReviewItemSettings';
 import SubmitReviewSettings from './SubmitReviewSettings';
 import CustomerContactSettings from './CustomerContactSettings';
+import GallerySettings from './GallerySettings';
 
 const { kirki } = window;
 const { Flex, Label, Wrapper } = kirki.molecules;
@@ -132,6 +133,12 @@ const ELEMENTS = {
 		title: 'Customer contact info',
 		svg: <AddToCartIcon16 />,
 		CustomSettings: CustomerContactSettings,
+	},
+	gallery: {
+		name: 'gallery',
+		title: 'Gallery',
+		svg: <AddToCartIcon16 />,
+		CustomSettings: GallerySettings,
 	},
 };
 

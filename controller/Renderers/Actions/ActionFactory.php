@@ -30,6 +30,7 @@ class ActionFactory {
 		'price-max'            => PriceHandleAction::class,
 		'sort'                 => FilterAction::class,
 		'quick-view'           => QuickViewAction::class,
+		'product-view-toggle'	 => ProductViewToggleAction::class,
 		'checkout'             => EcomAction::class,
 	);
 
