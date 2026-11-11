@@ -29,7 +29,7 @@ Ecommerce/
       Items/                        ItemsFactory; variant group
       Meta/                         MetaFactory; product metadata
       Wrapper/                      WrapperFactory; cart, wishlist, quick-view assets
-      ProductDetails/               Add to cart and Quantity stepper state renderers
+      ProductDetails/               Product state renderers and state markup helper
       Traits/RendersLibraryAsset.php
   src/
     main.js                         Registers Builder elements

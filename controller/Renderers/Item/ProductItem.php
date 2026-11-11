@@ -16,7 +16,6 @@ class ProductItem extends EcomItem {
 
 		if ( $id > 0 ) {
 			$tags->set_attribute( 'data-product-id', (string) $id );
-			$tags->set_attribute( 'data-ecom-product-context', '' );
 			$tags->set_attribute( 'data-product-variants', wp_json_encode( $product['variants'] ?? array() ) );
 			$tags->set_attribute( 'data-selected-variant-id', (string) (int) ( $product['selected_variant_id'] ?? 0 ) );
 		}

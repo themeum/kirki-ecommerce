@@ -2,7 +2,7 @@
 const OPTION_SELECTOR = 'button[data-variant-value-id]';
 const VARIANT_SELECTOR = '[kirki-ecom-item="variant"]';
 const VALUE_SELECTOR = '[data-variant-current-value]';
-const PRODUCT_SELECTOR = '[data-ecom-product-context]';
+const PRODUCT_SELECTOR = '[kirki-ecom-item="product"]';
 
 document.addEventListener('click', (event) => {
 	const option = event.target?.closest?.(OPTION_SELECTOR);

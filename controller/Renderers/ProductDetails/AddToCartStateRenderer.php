@@ -22,16 +22,21 @@ class AddToCartStateRenderer {
 		$status     = $product['selected_variant_status'] ?? $product['availability_status'] ?? '';
 		$active     = in_array( $status, array( 'in_stock', 'low_stock' ), true ) ? 'in-stock' : 'out-of-stock';
 		$variant_id = (int) ( $product['selected_variant_id'] ?? 0 );
-		$html       = '<div data-ecom-add-to-cart data-selected-variant-id="' . $variant_id . '">';
+		$html       = '';
 
 		foreach ( array( 'in-stock', 'out-of-stock' ) as $state ) {
 			$options['assetState'] = $state;
-			$hidden = $state === $active ? '' : ' style="display:none"';
-			$html  .= '<div data-ecom-stock-state="' . esc_attr( $state ) . '"' . $hidden . '>';
-			$html  .= $render_state( $options );
-			$html  .= '</div>';
+			$attributes = array(
+				'data-ecom-state'           => 'add-to-cart',
+				'data-ecom-state-value'     => $state,
+				'data-selected-variant-id' => (string) $variant_id,
+			);
+			if ( $state !== $active ) {
+				$attributes['data-element_hide'] = 'true';
+			}
+			$html .= StateMarkup::add_attributes( $render_state( $options ), $attributes );
 		}
 
-		return $html . '</div>';
+		return $html;
 	}
 }
