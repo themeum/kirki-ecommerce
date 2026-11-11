@@ -1,13 +1,13 @@
 <?php
 /** Renders both states of an accepted Quantity stepper asset. */
-namespace Kirki\EcommerceElements\Renderers\States;
+namespace Kirki\EcommerceElements\Renderers\ProductDetails;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 class QuantityStepperStateRenderer {
-	public static function supports( array $reference, array $template, array $options ): bool {
+	public static function can_render( array $reference, array $template, array $options ): bool {
 		return 'quantity-stepper' === ( $reference['assetId'] ?? '' )
 			&& 'states' === ( $template['blocks'][ $template['root'] ]['name'] ?? '' )
 			&& ! empty( $options['kirki_ecommerce_product'] );

@@ -50,5 +50,7 @@ document.addEventListener('click', (event) => {
 		);
 	}
 	product.dataset.selectedVariantId = selectedVariant?.id || '';
-	variant.dispatchEvent(new CustomEvent('kirki:ecom-variant-change', { bubbles: true, detail: { variant: selectedVariant } }));
+	variant.dispatchEvent(
+		new CustomEvent('kirki:ecom-variant-change', { bubbles: true, detail: { variant: selectedVariant } }),
+	);
 });

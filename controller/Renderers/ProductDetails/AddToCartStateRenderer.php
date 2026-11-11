@@ -1,13 +1,13 @@
 <?php
 /** Renders the stock states of an accepted Add to cart asset. */
-namespace Kirki\EcommerceElements\Renderers\States;
+namespace Kirki\EcommerceElements\Renderers\ProductDetails;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 class AddToCartStateRenderer {
-	public static function supports( array $reference, array $template, array $options ): bool {
+	public static function can_render( array $reference, array $template, array $options ): bool {
 		return 'add-to-cart' === ( $reference['assetId'] ?? '' )
 			&& 'states' === ( $template['blocks'][ $template['root'] ]['name'] ?? '' )
 			&& ! empty( $options['kirki_ecommerce_product'] );

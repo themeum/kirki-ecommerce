@@ -30,14 +30,18 @@ trait RendersLibraryAsset {
 			$template = $this->selected_template( $asset, (string) ( $reference['assetVariantId'] ?? '' ) );
 
 			if ( ! empty( $template['blocks'] ) && ! empty( $template['root'] ) ) {
-				return ( new TemplatePopulator() )->render(
-					$reference,
-					$template,
-					$options,
-					function ( array $prepared_template, array $render_options ): string {
-						return $this->render_template( $prepared_template, $render_options );
-					}
-				);
+				if ( TemplatePopulator::handles_product_asset( $reference, $options ) ) {
+					return ( new TemplatePopulator() )->render(
+						$reference,
+						$template,
+						$options,
+						function ( array $prepared_template, array $render_options ): string {
+							return $this->render_template( $prepared_template, $render_options );
+						}
+					);
+				}
+
+				return $this->render_template( $template, $options );
 			}
 		} catch ( \Throwable $error ) {
 			// Do not invent a visual fallback when the accepted asset is unavailable.

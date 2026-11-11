@@ -2,8 +2,8 @@
 /** Populates accepted assets used inside a product collection item. */
 namespace Kirki\EcommerceElements\TemplatePopulators;
 
-use Kirki\EcommerceElements\Renderers\States\AddToCartStateRenderer;
-use Kirki\EcommerceElements\Renderers\States\QuantityStepperStateRenderer;
+use Kirki\EcommerceElements\Renderers\ProductDetails\AddToCartStateRenderer;
+use Kirki\EcommerceElements\Renderers\ProductDetails\QuantityStepperStateRenderer;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -18,7 +18,7 @@ class ProductDetailsTemplatePopulator {
 			$options['kirki_ecommerce_attribute'] ?? null
 		);
 
-		if ( AddToCartStateRenderer::supports( $reference, $template, $options ) ) {
+		if ( AddToCartStateRenderer::can_render( $reference, $template, $options ) ) {
 			return ( new AddToCartStateRenderer() )->render(
 				$options,
 				function ( array $state_options ) use ( $template, $render_template ): string {
@@ -27,7 +27,7 @@ class ProductDetailsTemplatePopulator {
 			);
 		}
 
-		if ( QuantityStepperStateRenderer::supports( $reference, $template, $options ) ) {
+		if ( QuantityStepperStateRenderer::can_render( $reference, $template, $options ) ) {
 			return ( new QuantityStepperStateRenderer() )->render(
 				$options,
 				function ( array $state_options ) use ( $template, $render_template ): string {

@@ -7,12 +7,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 class TemplatePopulator {
-	/** Render an asset after applying the current collection item's data. */
-	public function render( array $reference, array $template, array $options, callable $render_template ): string {
-		if ( ! empty( $options['kirki_ecommerce_product'] ) || ! empty( $options['kirki_ecommerce_attribute'] ) ) {
-			return ( new ProductDetailsTemplatePopulator() )->render( $reference, $template, $options, $render_template );
+	/** Whether this asset needs product-specific template handling. */
+	public static function handles_product_asset( array $reference, array $options ): bool {
+		$asset_id = (string) ( $reference['assetId'] ?? '' );
+		if ( in_array( $asset_id, array( 'variant-color', 'variant-list' ), true ) ) {
+			return is_array( $options['kirki_ecommerce_attribute'] ?? null );
 		}
 
-		return $render_template( $template, $options );
+		return in_array( $asset_id, array( 'add-to-cart', 'quantity-stepper' ), true )
+			&& ! empty( $options['kirki_ecommerce_product'] );
+	}
+
+	/** Render an asset after applying the current collection item's data. */
+	public function render( array $reference, array $template, array $options, callable $render_template ): string {
+		return ( new ProductDetailsTemplatePopulator() )->render( $reference, $template, $options, $render_template );
 	}
 }
