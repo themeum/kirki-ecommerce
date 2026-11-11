@@ -1,6 +1,6 @@
 import React from 'react';
 import CustomSettings from './CustomSettings';
-import { EcomElementIcon } from '../TestElement/Icons/EcomElementIcon';
+import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 
 const { kirki } = window;
 
@@ -47,7 +47,7 @@ const getTitle = (element) => {
 const getIcon = (element) => {
 	const { properties } = element;
 	const { type } = properties;
-	let elementIcon = <EcomElementIcon />;
+	let elementIcon = <EcomComponentIcon />;
 	switch (type) {
 		default:
 			break;

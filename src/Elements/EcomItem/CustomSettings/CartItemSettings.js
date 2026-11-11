@@ -1,5 +1,5 @@
 import React from 'react';
-import { InstanceIcon } from '../../../EcommerceIcons/InstanceIcon';
+import { EcommerceIcon } from '../../../EcommerceIcons/EcommerceIcon';
 
 const { kirki } = window;
 const { Button, Label, Wrapper, Popover, PopoverOptionItem, ToggleButton, Flex } = kirki.molecules;
@@ -35,7 +35,7 @@ const CartItemSettings = () => {
 					cmsConnected
 					fullWidth
 					styleItemBtn
-					leftIcon={<InstanceIcon />}
+					leftIcon={<EcommerceIcon />}
 					rightIcon={<ChevronDownIcon8 />}
 					text={selected.title}
 					active={Boolean(anchorEl)}
