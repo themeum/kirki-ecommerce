@@ -2,7 +2,7 @@ import React from 'react';
 import CustomSettings from './CustomSettings';
 import { EcomElementIcon } from '../../EcommerceIcons/EcomElementIcon';
 import { removeHyphenAndCapitalize } from '../utils';
-import { InstanceIcon } from '../../EcommerceIcons/InstanceIcon';
+import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 
 const { kirki } = window;
 
@@ -56,7 +56,7 @@ const getIcon = (element) => {
 	switch (type) {
 		case 'variant-color':
 		case 'variant-list':
-			elementIcon = <InstanceIcon />;
+			elementIcon = <EcommerceIcon />;
 			break;
 
 		default:

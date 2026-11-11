@@ -1,5 +1,5 @@
 import React from 'react';
-import { InstanceIcon } from '../../../EcommerceIcons/InstanceIcon';
+import { EcommerceIcon } from '../../../EcommerceIcons/EcommerceIcon';
 
 const { kirki } = window;
 const { Button, Label, Wrapper, Popover, PopoverOptionItem } = kirki.molecules;
@@ -7,7 +7,7 @@ const { ChevronDownIcon8 } = kirki.icons;
 const { __ } = window.wp.i18n;
 const { useRef, useState } = kirki.hooks;
 
-const PRODUCT_OPTIONS = [{ value: 'product', title: 'Product', icon: <InstanceIcon /> }];
+const PRODUCT_OPTIONS = [{ value: 'product', title: 'Product', icon: <EcommerceIcon /> }];
 
 const ProductSettings = () => {
 	const [popover, setPopover] = useState(false);
@@ -26,7 +26,7 @@ const ProductSettings = () => {
 					ref={anchorEl}
 					cmsConnected
 					fullWidth
-					leftIcon={<InstanceIcon />}
+					leftIcon={<EcommerceIcon />}
 					rightIcon={<ChevronDownIcon8 />}
 					text="Product"
 					onClick={() => setPopover((prev) => !prev)}
