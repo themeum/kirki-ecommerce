@@ -48,7 +48,7 @@ The Builder bundles `src/main.js` to `assets/js/editor.min.js` and `src/preview/
 
 ## Insert panel and collections
 
-`src/InsertPanel/index.js` calls `window.kirki.addEcommerceCategory()`. The eCommerce section has **Product**, **Search, filter & sorting**, and **Cart & Checkout**. Product reads `assets/prebuilts/product/all.json`; its Listing group currently includes Product Card and Product List. The other two subcategories are local placeholders. `index.php` exposes the prebuilt base URL to the editor as `window.wp_kirki_ecommerce.prebuiltsUrl`.
+`src/InsertPanel/index.js` calls `window.kirki.addEcommerceCategory()`. The eCommerce section has **Product**, **Search, filter & sorting**, and **Cart & Checkout**. Product reads `assets/prebuilts/product/all.json`; its Listing group currently includes Product Card and Product List. The other two subcategories are local placeholders. `index.php` exposes the prebuilt base URL to the editor as `window.wp_kirki_ecommerce.ecommerceAssetBaseUrl/prebuilts`.
 
 These Insert-panel prebuilts are separate from the accepted library assets in `assets/presets/`. Product, category, and brand collection sources are registered through `kirki_collection_sources`. Product collections support category and brand filters; the filter script updates the linked collection and URL when a checkbox changes.
 
