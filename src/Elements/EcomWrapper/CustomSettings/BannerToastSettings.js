@@ -1,11 +1,10 @@
 import React from 'react';
 import { ANIMATION_OPTIONS, DISMISS_OPTIONS } from './utils';
-import { InstanceIcon } from '../../../EcommerceIcons/InstanceIcon';
 
 const { kirki } = window;
 const { Label, Wrapper, Select } = kirki.molecules;
 
-const BannerToastSettings = ({ title, settings = {}, onChange }) => {
+const BannerToastSettings = ({ settings = {}, onChange }) => {
 	const { animation = 'none', dismiss = 'manual' } = settings;
 
 	return (

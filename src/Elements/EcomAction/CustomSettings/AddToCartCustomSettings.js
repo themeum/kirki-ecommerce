@@ -121,9 +121,8 @@ const AddToCartCustomSettings = () => {
 							onClose={closePopover}
 							anchorEl={popover?.anchor}
 							hidebackdrop={false}
-							anchorOrigin={{ vertical: 'top', horizontal: 'left' }}
-							transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-							margin={{ right: -180, top: 28 }}
+							anchorOrigin={{ vertical: 'center', horizontal: 'center' }}
+							transformOrigin={{ vertical: 'center', horizontal: 'center' }}
 							size="md"
 						>
 							{options.map((option) => (
