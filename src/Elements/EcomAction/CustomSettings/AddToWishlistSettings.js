@@ -28,11 +28,13 @@ const RESPONSE_TYPES = {
 	fail: { options: FAIL_WISHLIST },
 };
 
-const AddToWishlistSettings = ({ assetId }) => {
+const AddToWishlistSettings = () => {
 	const [popover, setPopover] = useState(null);
 	const elementId = kirki.getSelectedElementId();
 	const element = kirki.getCanvasElement(elementId);
 	const settings = element?.properties?.settings || {};
+	const successResponse = SUCCESS_WISHLIST.find((option) => option.value === settings.success) || SUCCESS_WISHLIST[1];
+	const failResponse = FAIL_WISHLIST.find((option) => option.value === settings.fail) || FAIL_WISHLIST[1];
 	const update = (changes) => kirki.updateElementProperties(elementId, { settings: { ...settings, ...changes } });
 	const closePopover = () => setPopover(null);
 
@@ -53,20 +55,15 @@ const AddToWishlistSettings = ({ assetId }) => {
 						<Button
 							cmsConnected
 							fullWidth
-							leftIcon={
-								SUCCESS_WISHLIST.find((option) => option.value === settings?.success)?.icon || <EcomComponentIcon />
-							}
-							text={
-								SUCCESS_WISHLIST.find((option) => option.value === settings?.success)?.title ||
-								'Toast (Wishlist success)'
-							}
+							leftIcon={successResponse.icon}
+							text={successResponse.title}
 							style={{ flex: 1 }}
 							onClick={(event) => setPopover({ key: 'success', anchor: event.currentTarget })}
 						/>
 						<Button
-							disabled={settings?.success === 'wishlist-none'}
+							disabled={successResponse.value === 'wishlist-none'}
 							icon={<EditOptionIcon />}
-							onClick={() => editResponse(settings?.success)}
+							onClick={() => editResponse(successResponse.value)}
 						/>
 					</Flex>
 				</Wrapper>
@@ -76,15 +73,15 @@ const AddToWishlistSettings = ({ assetId }) => {
 						<Button
 							cmsConnected
 							fullWidth
-							leftIcon={FAIL_WISHLIST.find((option) => option.value === settings?.fail)?.icon || <EcomComponentIcon />}
-							text={FAIL_WISHLIST.find((option) => option.value === settings?.fail)?.title || 'Toast (Wishlist fail)'}
+							leftIcon={failResponse.icon}
+							text={failResponse.title}
 							style={{ flex: 1 }}
 							onClick={(event) => setPopover({ key: 'fail', anchor: event.currentTarget })}
 						/>
 						<Button
-							disabled={settings?.fail === 'wishlist-none'}
+							disabled={failResponse.value === 'wishlist-none'}
 							icon={<EditOptionIcon />}
-							onClick={() => editResponse(settings?.fail)}
+							onClick={() => editResponse(failResponse.value)}
 						/>
 					</Flex>
 				</Wrapper>
@@ -103,7 +100,7 @@ const AddToWishlistSettings = ({ assetId }) => {
 								title={option.title}
 								disableCheckIcon
 								leftIcon={option.icon}
-								isActive={settings?.[popover?.key] === option.value}
+								isActive={(popover?.key === 'success' ? successResponse : failResponse).value === option.value}
 								onClick={() => {
 									update({ [popover.key]: option.value });
 									closePopover();
