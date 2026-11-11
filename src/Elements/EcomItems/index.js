@@ -2,6 +2,8 @@ import React from 'react';
 import CustomSettings from './CustomSettings';
 import { FILTER_ITEM_ASSETS, FILTER_SETTINGS_EVENT } from '../EcomWrapper/CustomSettings/FilterSettings';
 import { renderFilterOptions } from '../../utils/filterApi';
+import { removeHyphenAndCapitalize } from '../utils';
+import { EcomElementIcon } from '../../EcommerceIcons/EcomElementIcon';
 
 const { kirki } = window;
 const { useState, useEffect } = kirki.hooks;
@@ -15,7 +17,9 @@ const FilterOptions = ({ element, className, elementRef, renderChildren }) => {
 	const Tag = element.properties?.tag || 'div';
 	const wrapper = kirki.getCanvasElement(element.parentId);
 	const settings = wrapper?.properties?.collectionFilter || {};
-	const instance = (element.children || []).map((id) => kirki.getCanvasElement(id)).find((child) => child?.name === 'instance');
+	const instance = (element.children || [])
+		.map((id) => kirki.getCanvasElement(id))
+		.find((child) => child?.name === 'instance');
 	const [html, setHtml] = useState(null);
 	const [, setVersion] = useState(0);
 
@@ -77,9 +81,35 @@ const EcomItems = ({ elementId, className, elementRef, renderChildren }) => {
 	);
 };
 
+const getTitle = (element) => {
+	const { properties } = element;
+	const { type } = properties;
+	let elementName = removeHyphenAndCapitalize(type);
+	switch (type) {
+		default:
+			break;
+	}
+
+	return elementName;
+};
+
+const getIcon = (element) => {
+	const { properties } = element;
+	const { type } = properties;
+	let elementIcon = <EcomElementIcon />;
+	switch (type) {
+		default:
+			break;
+	}
+
+	return elementIcon;
+};
+
 export default {
 	name: 'kirki-ecom-items',
 	title: 'Ecommerce items',
+	getTitle: getTitle,
+	getIcon: getIcon,
 	description: 'Ecommerce item group',
 	category: 'ecommerce',
 	source: 'KirkiEcommerce',
