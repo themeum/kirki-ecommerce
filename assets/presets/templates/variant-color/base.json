@@ -12,35 +12,31 @@
 				"assetId": "variant-color"
 			},
 			"className": "",
-			"children": [
-				"k-vcb00002"
-			],
+			"children": ["k-vcb00002"],
 			"id": "k-vcb00001",
 			"parentId": "body",
-			"styleIds": [
-				"k-vsb00001"
-			],
+			"styleIds": ["k-vsb00001"],
 			"customTitle": "Color variant selector states"
 		},
 		"k-vcb00002": {
 			"visibility": true,
 			"collapse": false,
-			"name": "div",
+			"name": "kirki-ecom-item",
 			"title": "Color variant selector",
 			"properties": {
 				"tag": "div",
-				"state": "default"
+				"state": "default",
+				"type": "variant",
+				"settings": {
+					"currentVariantLabel": true,
+					"hideUnavailable": false
+				}
 			},
 			"className": "",
-			"children": [
-				"k-vcb00003",
-				"k-vcb00006"
-			],
+			"children": ["k-vcb00003", "k-vcb00006"],
 			"id": "k-vcb00002",
 			"parentId": "k-vcb00001",
-			"styleIds": [
-				"k-vsb00002"
-			],
+			"styleIds": ["k-vsb00002"],
 			"source": "kirki",
 			"customTitle": "Color variant selector"
 		},
@@ -53,15 +49,10 @@
 				"tag": "div"
 			},
 			"className": "",
-			"children": [
-				"k-vcb00004",
-				"k-vcb00005"
-			],
+			"children": ["k-vcb00004", "k-vcb00005"],
 			"id": "k-vcb00003",
 			"parentId": "k-vcb00002",
-			"styleIds": [
-				"k-vsb00003"
-			],
+			"styleIds": ["k-vsb00003"],
 			"source": "kirki",
 			"customTitle": "Current color"
 		},
@@ -72,16 +63,12 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": [
-					"Color:"
-				]
+				"contents": ["Color:"]
 			},
 			"className": "",
 			"id": "k-vcb00004",
 			"parentId": "k-vcb00003",
-			"styleIds": [
-				"k-vsb00004"
-			],
+			"styleIds": ["k-vsb00004"],
 			"source": "kirki"
 		},
 		"k-vcb00005": {
@@ -91,16 +78,12 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": [
-					"Blue"
-				]
+				"contents": ["Blue"]
 			},
 			"className": "",
 			"id": "k-vcb00005",
 			"parentId": "k-vcb00003",
-			"styleIds": [
-				"k-vsb00005"
-			],
+			"styleIds": ["k-vsb00005"],
 			"source": "kirki"
 		},
 		"k-vcb00006": {
@@ -110,21 +93,13 @@
 			"title": "Color swatches",
 			"properties": {
 				"tag": "div",
-				"type": "variant-group",
-				"settings": {
-					"currentVariantLabel": true,
-					"hideUnavailable": false
-				}
+				"type": "variant-group"
 			},
 			"className": "",
-			"children": [
-				"k-vcb00010"
-			],
+			"children": ["k-vcb00010"],
 			"id": "k-vcb00006",
 			"parentId": "k-vcb00002",
-			"styleIds": [
-				"k-vsb00006"
-			],
+			"styleIds": ["k-vsb00006"],
 			"source": "KirkiEcommerce",
 			"customTitle": "Color swatches"
 		},
@@ -149,9 +124,7 @@
 			"children": [],
 			"id": "k-vcb00010",
 			"parentId": "k-vcb00006",
-			"styleIds": [
-				"k-vsb00010"
-			],
+			"styleIds": ["k-vsb00010"],
 			"source": "KirkiEcommerce",
 			"customTitle": "Blue"
 		}
