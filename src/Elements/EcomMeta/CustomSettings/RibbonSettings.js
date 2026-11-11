@@ -1,5 +1,5 @@
 import React from 'react';
-import { InstanceIcon } from '../../../EcommerceIcons/InstanceIcon';
+import { EcommerceIcon } from '../../../EcommerceIcons/EcommerceIcon';
 
 const { kirki } = window;
 const { Label, Wrapper, Button, Popover, PopoverOptionItem } = kirki.molecules;
@@ -33,7 +33,7 @@ const RibbonSettings = () => {
 					cmsConnected
 					fullWidth
 					styleItemBtn
-					leftIcon={<InstanceIcon />}
+					leftIcon={<EcommerceIcon />}
 					rightIcon={<ChevronDownIcon8 />}
 					text={selected?.title || __('Select content', 'kirki')}
 					active={Boolean(anchorEl)}

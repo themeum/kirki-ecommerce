@@ -2,8 +2,8 @@ import React from 'react';
 import CustomSettings from './CustomSettings';
 import filterAction from './filter';
 import { removeHyphenAndCapitalize } from '../utils';
-import { EcomElementIcon } from '../../EcommerceIcons/EcomElementIcon';
-import { InstanceIcon } from '../../EcommerceIcons/InstanceIcon';
+import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
+import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 
 const { kirki } = window;
 
@@ -71,10 +71,10 @@ const getTitle = (element) => {
 const getIcon = (element) => {
 	const { properties } = element;
 	const { type } = properties;
-	let elementIcon = <EcomElementIcon />;
+	let elementIcon = <EcomComponentIcon />;
 	switch (type) {
 		case 'product-view-toggle':
-			elementIcon = <InstanceIcon />;
+			elementIcon = <EcommerceIcon />;
 			break;
 
 		default:
