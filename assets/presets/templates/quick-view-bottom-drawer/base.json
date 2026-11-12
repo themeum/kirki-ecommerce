@@ -74,7 +74,7 @@
 			"title": "Button",
 			"properties": {
 				"tag": "button",
-				"attributes": {
+				"attributes": { "data-ecom-close": "true", 
 					"type": "button",
 					"aria-label": "Close quick view"
 				}
@@ -123,31 +123,19 @@
 		"k-qbd00008": {
 			"visibility": true,
 			"collapse": false,
-			"name": "image",
+			"name": "kirki-ecom-meta",
 			"title": "Image",
 			"properties": {
 				"tag": "img",
-				"noEndTag": true,
-				"type": "href",
-				"load": "lazy",
-				"hiDPIStatus": false,
-				"width": {
-					"value": "auto",
-					"unit": ""
-				},
-				"height": {
-					"value": "auto",
-					"unit": ""
-				},
+				"type": "product-image",
 				"attributes": {
 					"src": "https://d31d7414w5c76z.cloudfront.net/images/image.webp",
 					"alt": "Product placeholder image",
-					"href": "",
-					"target": ""
+					"loading": "lazy"
 				}
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"id": "k-qbd00008",
 			"parentId": "k-qbd00007",
 			"styleIds": ["k-qds00008"]
@@ -178,7 +166,7 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": ["k-qbd00011", "k-qbd00012", "k-qbd00013", "k-qbd00014"],
+			"children": ["k-qbd00011", "k-qbd00012", "k-qbgx003", "k-qbd00014"],
 			"id": "k-qbd00010",
 			"parentId": "k-qbd00009",
 			"styleIds": ["k-qds00010"],
@@ -229,20 +217,21 @@
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-qbd00013",
-			"parentId": "k-qbd00010",
+			"parentId": "k-qbgx003",
 			"styleIds": ["k-qds00013"]
 		},
 		"k-qbd00014": {
 			"visibility": true,
 			"collapse": false,
-			"name": "text",
+			"name": "kirki-ecom-meta",
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["A simple everyday favorite, made for wherever the day takes you."]
+				"contents": ["A simple everyday favorite, made for wherever the day takes you."],
+				"type": "description"
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"id": "k-qbd00014",
 			"parentId": "k-qbd00010",
 			"styleIds": ["k-qds00014"]
@@ -281,6 +270,38 @@
 			"id": "k-qbd00016",
 			"parentId": "k-qbd00015",
 			"styleIds": ["k-qds00016"]
+		},
+		"k-qbgx003": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Frame",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"children": ["k-qbgx004", "k-qbd00013"],
+			"id": "k-qbgx003",
+			"parentId": "k-qbd00010",
+			"styleIds": ["k-qbgs001"],
+			"customTitle": "Prices"
+		},
+		"k-qbgx004": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Regular price",
+			"properties": {
+				"tag": "span",
+				"type": "regular-price",
+				"contents": ["$48.00"]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-qbgx004",
+			"parentId": "k-qbgx003",
+			"styleIds": ["k-qbgs002"]
 		}
 	},
 	"styles": {
@@ -410,6 +431,22 @@
 			"name": "k qds00016",
 			"variant": {
 				"md": "font-family:Inter,Arial,sans-serif;font-size:14px;font-weight:600;line-height:20px;white-space:nowrap;color:inherit;"
+			}
+		},
+		"k-qbgs001": {
+			"id": "k-qbgs001",
+			"type": "class",
+			"name": "k qbgs001",
+			"variant": {
+				"md": "display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;"
+			}
+		},
+		"k-qbgs002": {
+			"id": "k-qbgs002",
+			"type": "class",
+			"name": "k qbgs002",
+			"variant": {
+				"md": "font-family:Inter,Arial,sans-serif;font-size:18px;font-weight:600;line-height:24px;color:#252525;"
 			}
 		}
 	},

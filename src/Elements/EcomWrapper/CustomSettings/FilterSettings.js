@@ -11,9 +11,9 @@ const { __ } = window.wp.i18n;
  * Rendered on the server by Renderers/Wrapper/FilterWrapper.php.
  *
  * - By: switches between filters of the product collection (CollectionSource::filters()).
- *   Filters with options can switch among each other: the wrapper type, its items type and
- *   the item asset of the instance change together. The price filter has no options and keeps its key.
- * - Overflow, Limit: how many options show and how more load.
+ *   Every filter has the same structure (wrapper > items > item asset instance), so the
+ *   wrapper type, its items type and the instance's item asset change together.
+ * - Overflow, Limit: how many options show and how more load (not for price, which has one).
  * - Accordion: shows the toggle of options with sub options (categories only).
  */
 
@@ -23,6 +23,7 @@ export const FILTER_ITEM_ASSETS = {
 	'filter-brand': 'filter-brand-item',
 	'filter-color': 'filter-color-item',
 	'filter-list': 'filter-list-item',
+	'filter-price': 'filter-price-item',
 	sort: 'sort-item',
 };
 
@@ -127,10 +128,10 @@ const FilterSettings = () => {
 		setVersion((version) => version + 1);
 	};
 
-	const hasOptions = Boolean(FILTER_ITEM_ASSETS[type]);
-	// Only filters with the same structure can be switched in place.
+	// Price renders a single option, sort a fixed list: neither pages.
+	const isPaged = type !== 'sort' && type !== 'filter-price';
 	const byOptions = filters
-		.filter((option) => (hasOptions ? FILTER_ITEM_ASSETS[option.type] : option.type === type))
+		.filter((option) => FILTER_ITEM_ASSETS[option.type])
 		.map((option) => ({ title: option.title, value: option.id }));
 
 	return (
@@ -153,7 +154,7 @@ const FilterSettings = () => {
 				</Wrapper>
 			)}
 
-			{hasOptions && type !== 'sort' && (
+			{isPaged && (
 				<>
 					<Wrapper type="l-s">
 						<Label name={__('Overflow', 'kirki')} />

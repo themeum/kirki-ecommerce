@@ -8,4 +8,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class CartTotalMeta extends EcomMeta {}
+/** Reads kirki_ecommerce_cart (a CartResource array). */
+class CartTotalMeta extends EcomMeta {
+	protected function value( array $options ): ?string {
+		$price = $options['kirki_ecommerce_cart']['pricing']['display_total_money_object']['display'] ?? null;
+
+		return null !== $price ? (string) $price : null;
+	}
+}

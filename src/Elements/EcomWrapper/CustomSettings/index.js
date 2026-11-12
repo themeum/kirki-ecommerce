@@ -43,7 +43,7 @@ const CustomSettings = () => {
 	const element = kirki.getCanvasElement(elementId);
 	const type = element?.properties?.type;
 	// Filters and sorts keep their settings in collectionFilter, not settings.
-	if (FILTER_ITEM_ASSETS[type] || type === 'filter-price') {
+	if (FILTER_ITEM_ASSETS[type]) {
 		return (
 			<Wrapper>
 				<FilterSettings key={elementId} />

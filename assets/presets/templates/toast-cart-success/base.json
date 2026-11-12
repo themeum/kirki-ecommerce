@@ -92,36 +92,22 @@
 		"k-tcb00005": {
 			"visibility": true,
 			"collapse": false,
-			"name": "image",
+			"name": "kirki-ecom-meta",
 			"title": "Image",
 			"properties": {
 				"tag": "img",
-				"noEndTag": true,
-				"type": "href",
-				"load": "lazy",
-				"hiDPIStatus": false,
-				"width": {
-					"value": "auto",
-					"unit": ""
-				},
-				"height": {
-					"value": "auto",
-					"unit": ""
-				},
+				"type": "product-image",
 				"attributes": {
 					"src": "https://d31d7414w5c76z.cloudfront.net/images/image.webp",
 					"alt": "Product placeholder image",
-					"href": "",
-					"target": ""
+					"loading": "lazy"
 				}
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"id": "k-tcb00005",
 			"parentId": "k-tcb00004",
-			"styleIds": [
-				"k-tsb00005"
-			]
+			"styleIds": ["k-tsb00005"]
 		},
 		"k-tcb00006": {
 			"visibility": true,
@@ -268,21 +254,17 @@
 		"k-tcb00013": {
 			"visibility": true,
 			"collapse": false,
-			"name": "text",
-			"title": "Text",
+			"name": "div",
+			"title": "Frame",
 			"properties": {
-				"tag": "span",
-				"contents": [
-					"Slate | 39 | Suede · Qty 1"
-				]
+				"tag": "span"
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-tcb00013",
 			"parentId": "k-tcb00006",
-			"styleIds": [
-				"k-tsb00013"
-			]
+			"styleIds": ["k-tsb00013"],
+			"children": ["k-tcgx001", "k-tcgx002", "k-tcgx003"]
 		},
 		"k-tcb00014": {
 			"visibility": true,
@@ -292,7 +274,7 @@
 			"properties": {
 				"tag": "button",
 				"type": "href",
-				"attributes": {
+				"attributes": { "data-ecom-close": "true", 
 					"href": "",
 					"target": ""
 				}
@@ -356,19 +338,16 @@
 			"name": "kirki-ecom-action",
 			"title": "Ecommerce action",
 			"properties": {
-				"tag": "button",
-				"type": "view-cart"
+				"tag": "a",
+				"type": "view-cart",
+				"attributes": {}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": [
-				"k-tcb00018"
-			],
+			"children": ["k-tcb00018"],
 			"id": "k-tcb00017",
 			"parentId": "k-tcb00016",
-			"styleIds": [
-				"k-tsb00017"
-			],
+			"styleIds": ["k-tsb00017"],
 			"template_mounted": true,
 			"customTitle": "View cart"
 		},
@@ -397,19 +376,16 @@
 			"name": "kirki-ecom-action",
 			"title": "Ecommerce action",
 			"properties": {
-				"tag": "button",
-				"type": "checkout"
+				"tag": "a",
+				"type": "checkout",
+				"attributes": {}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": [
-				"k-tcb00020"
-			],
+			"children": ["k-tcb00020"],
 			"id": "k-tcb00019",
 			"parentId": "k-tcb00016",
-			"styleIds": [
-				"k-tsb00019"
-			],
+			"styleIds": ["k-tsb00019"],
 			"template_mounted": true,
 			"customTitle": "Checkout"
 		},
@@ -449,6 +425,53 @@
 				"k-tsb00021"
 			],
 			"customTitle": "Dismiss progress"
+		},
+		"k-tcgx001": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Meta",
+			"properties": {
+				"tag": "span",
+				"type": "cart-item-variant",
+				"contents": ["Slate | 39 | Suede"]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-tcgx001",
+			"parentId": "k-tcb00013",
+			"styleIds": []
+		},
+		"k-tcgx002": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": [" · Qty "]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-tcgx002",
+			"parentId": "k-tcb00013",
+			"styleIds": []
+		},
+		"k-tcgx003": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Meta",
+			"properties": {
+				"tag": "span",
+				"type": "cart-item-quantity",
+				"contents": ["1"]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-tcgx003",
+			"parentId": "k-tcb00013",
+			"styleIds": []
 		}
 	},
 	"styles": {

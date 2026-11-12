@@ -157,7 +157,7 @@
 			"title": "Button",
 			"properties": {
 				"tag": "button",
-				"attributes": {
+				"attributes": { "data-ecom-close": "true", 
 					"type": "button",
 					"aria-label": "Close"
 				}

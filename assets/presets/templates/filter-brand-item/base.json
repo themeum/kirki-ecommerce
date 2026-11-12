@@ -33,7 +33,7 @@
 			"title": "Default",
 			"properties": {
 				"tag": "div",
-				"type": "filter-brand",
+				"type": "brand",
 				"state": "default"
 			},
 			"className": "",
@@ -154,7 +154,7 @@
 			"title": "Checked",
 			"properties": {
 				"tag": "div",
-				"type": "filter-brand",
+				"type": "brand",
 				"state": "checked"
 			},
 			"className": "",
@@ -275,7 +275,7 @@
 			"title": "Disabled",
 			"properties": {
 				"tag": "div",
-				"type": "filter-brand",
+				"type": "brand",
 				"state": "disabled"
 			},
 			"className": "",

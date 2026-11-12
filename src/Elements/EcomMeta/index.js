@@ -16,6 +16,11 @@ const EcomMeta = (props) => {
 	const [, , dynamicValue] = kirki.hooks.useDynamicContent(elementId, kirki.getDynamicContentInfo(props));
 	const text = dynamicValue || contents.filter((part) => typeof part === 'string').join('');
 
+	if (Tag === 'img') {
+		// e.g. product-image. A void tag, so no children; src and alt come from its attributes.
+		return <img {...kirki.getAllAttributes(element)} className={className} ref={elementRef} />;
+	}
+
 	return (
 		<Tag {...kirki.getAllAttributes(element)} className={className} ref={elementRef}>
 			{element?.children?.length ? renderChildren?.() : text}

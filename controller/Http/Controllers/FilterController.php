@@ -26,7 +26,12 @@ class FilterController {
 	 */
 	public function render( WP_REST_Request $request ) {
 		$type  = sanitize_key( (string) $request->get_param( 'type' ) );
-		$items = ItemsFactory::make( array( 'properties' => array( 'type' => $type ) ) );
+		$items = ItemsFactory::make(
+			array(
+				'name'       => ItemsFactory::ELEMENT_NAME,
+				'properties' => array( 'type' => $type ),
+			)
+		);
 
 		if ( ! $items instanceof FilterItems || '' === (string) $request->get_param( 'assetId' ) ) {
 			return new WP_Error( 'kirki_ecommerce_invalid_filter', __( 'Unknown filter.', 'kirki' ), array( 'status' => 400 ) );

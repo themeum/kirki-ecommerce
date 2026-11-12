@@ -237,7 +237,7 @@
 			"properties": {
 				"tag": "button",
 				"type": "href",
-				"attributes": {
+				"attributes": { "data-ecom-close": "true", 
 					"href": "",
 					"target": ""
 				}

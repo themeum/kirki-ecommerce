@@ -2,6 +2,7 @@
 /** Frontend rendering for ecommerce elements. */
 namespace Kirki\EcommerceElements;
 
+use Kirki\EcommerceElements\GlobalAssets\ShopperData;
 use Kirki\EcommerceElements\Renderers\Actions\ActionFactory;
 use Kirki\EcommerceElements\Renderers\Item\ItemFactory;
 use Kirki\EcommerceElements\Renderers\Items\ItemsFactory;
@@ -39,7 +40,7 @@ class ElementGenerator {
 			&& 'ecommerce' === ( $properties['library'] ?? '' )
 			&& ! empty( $properties['assetId'] )
 		) {
-			return $this->render_library_asset( $properties, $this->props['options'] ?? array() );
+			return $this->render_library_asset( $properties, $this->instance_options( $properties ) );
 		}
 
 		switch ( $element['name'] ?? '' ) {
@@ -56,5 +57,24 @@ class ElementGenerator {
 			default:
 				return $html;
 		}
+	}
+
+	/**
+	 * Render options for an instance. An add-to-wishlist instance shows its remove-from-wishlist
+	 * state when the product is already in the visitor's wishlist.
+	 */
+	private function instance_options( array $properties ): array {
+		$options = $this->props['options'] ?? array();
+
+		if ( 'add-to-wishlist' !== $properties['assetId'] || ! empty( $options['assetState'] ) ) {
+			return $options;
+		}
+
+		$variant_id = (int) ( $options['kirki_ecommerce_product']['default_variant_id'] ?? 0 );
+		if ( $variant_id && in_array( $variant_id, ShopperData::wishlisted_variant_ids(), true ) ) {
+			$options['assetState'] = 'remove-from-wishlist';
+		}
+
+		return $options;
 	}
 }

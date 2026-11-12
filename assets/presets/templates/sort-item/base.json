@@ -33,7 +33,7 @@
 			"title": "Default",
 			"properties": {
 				"tag": "div",
-				"type": "sort",
+				"type": "sort-option",
 				"state": "default"
 			},
 			"className": "",
@@ -133,7 +133,7 @@
 			"title": "Active",
 			"properties": {
 				"tag": "div",
-				"type": "sort",
+				"type": "sort-option",
 				"state": "active"
 			},
 			"className": "",
@@ -233,7 +233,7 @@
 			"title": "Disabled",
 			"properties": {
 				"tag": "div",
-				"type": "sort",
+				"type": "sort-option",
 				"state": "disabled"
 			},
 			"className": "",

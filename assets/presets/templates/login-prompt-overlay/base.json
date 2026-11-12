@@ -59,7 +59,7 @@
 			"title": "Button",
 			"properties": {
 				"tag": "button",
-				"attributes": {
+				"attributes": { "data-ecom-close": "true", 
 					"type": "button",
 					"aria-label": "Close"
 				}
@@ -171,16 +171,15 @@
 		"k-lpo00011": {
 			"visibility": true,
 			"collapse": false,
-			"name": "button",
+			"name": "kirki-ecom-action",
 			"title": "Button",
 			"properties": {
-				"tag": "button",
-				"attributes": {
-					"type": "button"
-				}
+				"tag": "a",
+				"attributes": {},
+				"type": "login"
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"children": ["k-lpo00012"],
 			"id": "k-lpo00011",
 			"parentId": "k-lpo00010",
@@ -209,7 +208,7 @@
 			"title": "Button",
 			"properties": {
 				"tag": "button",
-				"attributes": {
+				"attributes": { "data-ecom-close": "true", 
 					"type": "button"
 				}
 			},

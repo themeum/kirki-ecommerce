@@ -1,5 +1,5 @@
 <?php
-/** The input of a filter or sort option (checkbox, radio, color swatch). */
+/** The input of a filter or sort option (checkbox or radio). */
 namespace Kirki\EcommerceElements\Renderers\Actions;
 
 use Kirki\EcommerceElements\Renderers\Actions\Base\EcomAction;
@@ -12,8 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Inside a filter item asset (rendered by FilterItems) the input gets
  * name="<filter key>" value="<option id>", checked when the option is picked
- * (?filter[category]=1,2). Sort options are radios; color options get the swatch color as
- * the CSS variable --kirki-filter-color. Ecommerce/src/preview/scripts/filter/filter.js
+ * (?filter[category]=1,2). Sort options are radios. Color swatches are painted by
+ * Item\ColorItem, not here. Ecommerce/src/preview/scripts/filter/filter.js
  * applies the picked ones to the product collection.
  *
  * Older filters built as collections have no ecom_filter_option; they keep the collection
@@ -29,17 +29,12 @@ class FilterAction extends EcomAction {
 
 		// New-style filter items: each item carries an explicit ecom_filter_option.
 		if ( is_array( $option ) || is_object( $option ) ) {
-			$opt_id    = self::get_id_from( $option );
-			$opt_color = is_array( $option ) ? ( $option['color'] ?? '' ) : ( $option->color ?? '' );
+			$opt_id = self::get_id_from( $option );
 
 			$tags->set_attribute( 'name', (string) ( $filter['key'] ?? '' ) );
 			$tags->set_attribute( 'value', $opt_id );
 			$tags->set_attribute( 'checked', in_array( $opt_id, $filter['selected'] ?? array(), true ) );
 			$tags->set_attribute( 'disabled', 'disabled' === ( $options['assetState'] ?? '' ) );
-
-			if ( ! empty( $opt_color ) ) {
-				$tags->set_attribute( 'style', trim( $tags->get_attribute( 'style' ) . ';--kirki-filter-color:' . $opt_color, ';' ) );
-			}
 			return;
 		}
 
