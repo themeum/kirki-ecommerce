@@ -3,7 +3,7 @@ import CustomSettings from './CustomSettings';
 import { FILTER_ITEM_ASSETS, FILTER_SETTINGS_EVENT } from '../EcomWrapper/CustomSettings/FilterSettings';
 import { renderFilterOptions } from '../../utils/filterApi';
 import { removeHyphenAndCapitalize } from '../utils';
-import { EcomElementIcon } from '../../EcommerceIcons/EcomElementIcon';
+import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 
 const { kirki } = window;
 const { useState, useEffect } = kirki.hooks;
@@ -96,7 +96,7 @@ const getTitle = (element) => {
 const getIcon = (element) => {
 	const { properties } = element;
 	const { type } = properties;
-	let elementIcon = <EcomElementIcon />;
+	let elementIcon = <EcomComponentIcon />;
 	switch (type) {
 		default:
 			break;

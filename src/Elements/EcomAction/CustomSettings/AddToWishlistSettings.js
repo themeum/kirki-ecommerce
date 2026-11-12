@@ -1,7 +1,7 @@
 import React from 'react';
-import { EcomComponentIcon } from '../../../EcommerceIcons/EcomComponentIcon';
 import { openEcommerceLibraryAssetEdit } from '../../../utils/libraryAssetEdit';
 import { EditOptionIcon } from '../../../EcommerceIcons/EditOptionIcon';
+import { InstanceIcon } from '../../../EcommerceIcons/InstanceIcon';
 
 const { kirki } = window;
 const { Button, Flex, Label, Wrapper, Popover, PopoverOptionItem } = kirki.molecules;
@@ -11,16 +11,16 @@ const { __ } = window.wp.i18n;
 
 const SUCCESS_WISHLIST = [
 	{ value: 'wishlist-none', title: 'None', icon: <RemoveIcon /> },
-	{ value: 'wishlist-success-toast', title: 'Toast (Wishlist success)', icon: <EcomComponentIcon /> },
-	{ value: 'wishlist-success-banner', title: 'Banner (Wishlist success)', icon: <EcomComponentIcon /> },
-	{ value: 'mini-wishlist', title: 'Mini wishlist', icon: <EcomComponentIcon /> },
+	{ value: 'wishlist-success-toast', title: 'Toast (Wishlist success)', icon: <InstanceIcon /> },
+	{ value: 'wishlist-success-banner', title: 'Banner (Wishlist success)', icon: <InstanceIcon /> },
+	{ value: 'mini-wishlist', title: 'Mini wishlist', icon: <InstanceIcon /> },
 ];
 
 const FAIL_WISHLIST = [
 	{ value: 'wishlist-none', title: 'None', icon: <RemoveIcon /> },
-	{ value: 'wishlist-fail-toast', title: 'Toast (Wishlist fail)', icon: <EcomComponentIcon /> },
-	{ value: 'wishlist-fail-banner', title: 'Banner (Wishlist fail)', icon: <EcomComponentIcon /> },
-	{ value: 'login-prompt-overlay', title: 'Login prompt overlay', icon: <EcomComponentIcon /> },
+	{ value: 'wishlist-fail-toast', title: 'Toast (Wishlist fail)', icon: <InstanceIcon /> },
+	{ value: 'wishlist-fail-banner', title: 'Banner (Wishlist fail)', icon: <InstanceIcon /> },
+	{ value: 'login-prompt-overlay', title: 'Login prompt overlay', icon: <InstanceIcon /> },
 ];
 
 const RESPONSE_TYPES = {

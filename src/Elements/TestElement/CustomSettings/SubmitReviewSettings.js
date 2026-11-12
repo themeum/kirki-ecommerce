@@ -1,6 +1,6 @@
 import React from 'react';
-import { EditIcon } from '../Icons/EditIcon';
 import { EcommerceIcon } from '../../../EcommerceIcons/EcommerceIcon';
+import { EditOptionIcon } from '../../../EcommerceIcons/EditOptionIcon';
 
 const { kirki } = window;
 const { Wrapper, Label, Button, Popover, PopoverOptionItem } = kirki.molecules;
@@ -47,7 +47,7 @@ const SubmitReviewSettings = () => {
 						onClick={handlePopoverOpen}
 					/>
 					<Button
-						icon={<EditIcon />}
+						icon={<EditOptionIcon />}
 						title={__('Edit review form', 'kirki')}
 						disabled={selected.value === 'none'}
 						onClick={handleEditClick}

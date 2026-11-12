@@ -1,7 +1,7 @@
 import React from 'react';
 import { openEcommerceLibraryAssetEdit } from '../../../utils/libraryAssetEdit';
-import { EcomComponentIcon } from '../../../EcommerceIcons/EcomComponentIcon';
 import { EditOptionIcon } from '../../../EcommerceIcons/EditOptionIcon';
+import { InstanceIcon } from '../../../EcommerceIcons/InstanceIcon';
 
 const { kirki } = window;
 const { Button, Flex, Label, Wrapper, Popover, PopoverOptionItem } = kirki.molecules;
@@ -12,7 +12,7 @@ const VIEW_CART_SHOW_OPTIONS = [
 	{
 		value: 'floating-cart',
 		title: __('Floating Cart', 'kirki'),
-		icon: <EcomComponentIcon />,
+		icon: <InstanceIcon />,
 	},
 ];
 
@@ -45,7 +45,7 @@ const ViewCartSettings = ({ assetId }) => {
 						cmsConnected
 						ref={anchorRef}
 						fullWidth
-						leftIcon={showIcon || <EcomComponentIcon />}
+						leftIcon={showIcon || <InstanceIcon />}
 						text={showTitle || 'Floating Cart'}
 						style={{ flex: 1 }}
 						onClick={() => {
