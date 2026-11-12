@@ -31,7 +31,6 @@ window.kirki.addNewCustomPageType({
 					hasTemplate: true,
 					templates: [
 						{
-							type: 'kirki_ecommerce_product_index',
 							id: 'page1',
 							label: 'page',
 							title: 'Grid & Sidebar',
@@ -41,7 +40,6 @@ window.kirki.addNewCustomPageType({
 							keywords: ['page'],
 						},
 						{
-							type: 'kirki_ecommerce_product_index',
 							id: 'page2',
 							label: 'page',
 							title: 'Grid',
@@ -51,7 +49,6 @@ window.kirki.addNewCustomPageType({
 							keywords: ['page'],
 						},
 						{
-							type: 'kirki_ecommerce_product_index',
 							id: 'page3',
 							label: 'page',
 							title: 'List',
@@ -69,7 +66,6 @@ window.kirki.addNewCustomPageType({
 					hasTemplate: true,
 					templates: [
 						{
-							type: 'kirki_ecommerce_product_details',
 							id: 'page1',
 							label: 'page',
 							title: 'Standard',
@@ -79,7 +75,6 @@ window.kirki.addNewCustomPageType({
 							keywords: ['page'],
 						},
 						{
-							type: 'kirki_ecommerce_product_details',
 							id: 'page2',
 							label: 'page',
 							title: 'Compact',
@@ -89,7 +84,6 @@ window.kirki.addNewCustomPageType({
 							keywords: ['page'],
 						},
 						{
-							type: 'kirki_ecommerce_product_details',
 							id: 'page3',
 							label: 'page',
 							title: 'Minimal',
@@ -109,7 +103,6 @@ window.kirki.addNewCustomPageType({
 			hasTemplate: true,
 			templates: [
 				{
-					type: 'kirki_ecommerce_cart',
 					id: 'page1',
 					label: 'page',
 					title: 'Standard',
@@ -119,7 +112,6 @@ window.kirki.addNewCustomPageType({
 					keywords: ['page'],
 				},
 				{
-					type: 'kirki_ecommerce_cart',
 					id: 'page2',
 					label: 'page',
 					title: 'Compact',
@@ -129,7 +121,6 @@ window.kirki.addNewCustomPageType({
 					keywords: ['page'],
 				},
 				{
-					type: 'kirki_ecommerce_cart',
 					id: 'page3',
 					label: 'page',
 					title: 'Minimal',
