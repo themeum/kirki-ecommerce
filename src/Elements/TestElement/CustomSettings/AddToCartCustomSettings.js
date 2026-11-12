@@ -5,7 +5,7 @@ import MiniCartSettings from './MiniCartSettings';
 import BannerSettings from './BannerSettings';
 import InButtonResponseSettings from './InButtonResponseSettings';
 import { EditOptionIcon } from '../../../EcommerceIcons/EditOptionIcon';
-import { EcomComponentIcon } from '../../../EcommerceIcons/EcomComponentIcon';
+import { InstanceIcon } from '../../../EcommerceIcons/InstanceIcon';
 
 const { kirki } = window;
 const { Button, Flex, Label, Wrapper, Popover, PopoverOptionItem } = kirki.molecules;
@@ -18,31 +18,31 @@ const SUCCESS_RESPONSE_TYPES = [
 	{
 		value: 'kirki-ecom-floating-cart',
 		title: __('Floating Cart', 'kirki'),
-		icon: <EcomComponentIcon />,
+		icon: <InstanceIcon />,
 		Component: FloatingCartSettings,
 	},
 	{
 		value: 'kirki-ecom-mini-cart-overlay',
 		title: __('Mini Cart Overlay', 'kirki'),
-		icon: <EcomComponentIcon />,
+		icon: <InstanceIcon />,
 		Component: MiniCartSettings,
 	},
 	{
 		value: 'kirki-ecom-cart-success-toast',
 		title: __('Toast (Cart success)', 'kirki'),
-		icon: <EcomComponentIcon />,
+		icon: <InstanceIcon />,
 		Component: ToastSettings,
 	},
 	{
 		value: 'kirki-ecom-cart-success-banner',
 		title: __('Banner (Cart success)', 'kirki'),
-		icon: <EcomComponentIcon />,
+		icon: <InstanceIcon />,
 		Component: BannerSettings,
 	},
 	{
 		value: 'kirki-ecom-cart-success-button-response',
 		title: __('In Button Response', 'kirki'),
-		icon: <EcomComponentIcon />,
+		icon: <InstanceIcon />,
 		Component: InButtonResponseSettings,
 		disabled: true,
 	},
@@ -53,19 +53,19 @@ const FAIL_RESPONSE_TYPES = [
 	{
 		value: 'kirki-ecom-cart-fail-toast',
 		title: __('Toast (Cart fail)', 'kirki'),
-		icon: <EcomComponentIcon />,
+		icon: <InstanceIcon />,
 		Component: ToastSettings,
 	},
 	{
 		value: 'kirki-ecom-cart-fail-banner',
 		title: __('Banner (Cart fail)', 'kirki'),
-		icon: <EcomComponentIcon />,
+		icon: <InstanceIcon />,
 		Component: BannerSettings,
 	},
 	{
 		value: 'kirki-ecom-cart-fail-button-response',
 		title: __('In Button Response', 'kirki'),
-		icon: <EcomComponentIcon />,
+		icon: <InstanceIcon />,
 		Component: InButtonResponseSettings,
 		disabled: true,
 	},

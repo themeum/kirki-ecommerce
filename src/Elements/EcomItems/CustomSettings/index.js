@@ -1,13 +1,15 @@
 import React from 'react';
 import VariantGroupSettings from './VariantGroupSettings';
 import VariantsSettings from './VariantsSettings';
+import GallerySettings from './GallerySettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
 
 const ITEMS_SETTINGS = {
 	'variant-group': VariantGroupSettings,
-	'variants': VariantsSettings,
+	variants: VariantsSettings,
+	gallery: GallerySettings,
 };
 
 const CustomSettings = () => {

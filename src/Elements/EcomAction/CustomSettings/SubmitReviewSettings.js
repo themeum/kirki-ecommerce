@@ -1,7 +1,7 @@
 import React from 'react';
 import { openEcommerceLibraryAssetEdit } from '../../../utils/libraryAssetEdit';
 import { EditOptionIcon } from '../../../EcommerceIcons/EditOptionIcon';
-import { EcommerceIcon } from '../../../EcommerceIcons/EcommerceIcon';
+import { InstanceIcon } from '../../../EcommerceIcons/InstanceIcon';
 
 const { kirki } = window;
 const { Wrapper, Label, Button, Popover, PopoverOptionItem } = kirki.molecules;
@@ -9,7 +9,7 @@ const { ChevronDownIcon8 } = kirki.icons;
 const { useState } = kirki.hooks;
 const { __ } = window.wp.i18n;
 
-const SHOW_OPTIONS = [{ value: 'submit-review-form', title: __('Review form', 'kirki'), icon: <EcommerceIcon /> }];
+const SHOW_OPTIONS = [{ value: 'submit-review-form', title: __('Review form', 'kirki'), icon: <InstanceIcon /> }];
 
 const SubmitReviewSettings = () => {
 	const [anchorEl, setAnchorEl] = useState(null);

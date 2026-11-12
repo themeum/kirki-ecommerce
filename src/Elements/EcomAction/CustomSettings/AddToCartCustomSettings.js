@@ -1,7 +1,7 @@
 import React from 'react';
 import { openEcommerceLibraryAssetEdit } from '../../../utils/libraryAssetEdit';
-import { EcomComponentIcon } from '../../../EcommerceIcons/EcomComponentIcon';
-import { EditOptionIcon } from '../../TestElement/Icons/EditOptionIcon';
+import { InstanceIcon } from '../../../EcommerceIcons/InstanceIcon';
+import { EditOptionIcon } from '../../../EcommerceIcons/EditOptionIcon';
 
 const { kirki } = window;
 const { Button, Flex, Label, Wrapper, Popover, PopoverOptionItem } = kirki.molecules;
@@ -14,27 +14,27 @@ const SUCCESS_RESPONSE_TYPES = [
 	{
 		value: 'floating-cart',
 		title: __('Floating Cart', 'kirki'),
-		icon: <EcomComponentIcon />,
+		icon: <InstanceIcon />,
 	},
 	{
 		value: 'mini-cart-overlay',
 		title: __('Mini Cart Overlay', 'kirki'),
-		icon: <EcomComponentIcon />,
+		icon: <InstanceIcon />,
 	},
 	{
 		value: 'cart-success-toast',
 		title: __('Toast (Cart success)', 'kirki'),
-		icon: <EcomComponentIcon />,
+		icon: <InstanceIcon />,
 	},
 	{
 		value: 'cart-success-banner',
 		title: __('Banner (Cart success)', 'kirki'),
-		icon: <EcomComponentIcon />,
+		icon: <InstanceIcon />,
 	},
 	{
 		value: 'cart-success-response',
 		title: __('In Button Response', 'kirki'),
-		icon: <EcomComponentIcon />,
+		icon: <InstanceIcon />,
 		disabled: true,
 	},
 ];
@@ -44,17 +44,17 @@ const FAIL_RESPONSE_TYPES = [
 	{
 		value: 'cart-fail-toast',
 		title: __('Toast (Cart fail)', 'kirki'),
-		icon: <EcomComponentIcon />,
+		icon: <InstanceIcon />,
 	},
 	{
 		value: 'cart-fail-banner',
 		title: __('Banner (Cart fail)', 'kirki'),
-		icon: <EcomComponentIcon />,
+		icon: <InstanceIcon />,
 	},
 	{
 		value: 'cart-fail-response',
 		title: __('In Button Response', 'kirki'),
-		icon: <EcomComponentIcon />,
+		icon: <InstanceIcon />,
 		disabled: true,
 	},
 ];
