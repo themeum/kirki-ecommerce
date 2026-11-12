@@ -7,6 +7,8 @@ use Kirki\Ecommerce\App\Resources\Variant\VariantResource;
 use Kirki\Ecommerce\App\Services\ProductService;
 use Kirki\EcommerceElements\Renderers\Items\Base\FilterItems;
 
+use function Kirki\Ecommerce\Framework\app;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -53,7 +55,7 @@ class FilterPriceItems extends FilterItems {
 			$bounds = array( 0, 0 );
 
 			if ( class_exists( ProductService::class ) ) {
-				$products = ( new ProductService() )->all( ProductListFilterDTO::from_array( array( 'status' => 'published' ) ) );
+				$products = app( ProductService::class )->all( ProductListFilterDTO::from_array( array( 'status' => 'published' ) ) );
 
 				$prices = array();
 				foreach ( $products as $product ) {

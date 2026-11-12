@@ -12,6 +12,8 @@ use Kirki\Ecommerce\App\Services\AttributeService;
 use Kirki\Ecommerce\App\Resources\Product\ProductListResource;
 use Kirki\Ecommerce\App\Services\ProductService;
 
+use function Kirki\Ecommerce\Framework\app;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -110,7 +112,7 @@ class ProductCollection extends CollectionSource {
 
 			if ( class_exists( AttributeService::class ) ) {
 				$rows = AttributeResource::collection(
-					( new AttributeService() )->all(
+					app( AttributeService::class )->all(
 						AttributeListFilterDTO::from_array(
 							array(
 								'sort_by'    => 'id',
@@ -152,7 +154,7 @@ class ProductCollection extends CollectionSource {
 	}
 
 	public function items( CollectionQuery $query ) {
-		$service = new ProductService();
+		$service = app( ProductService::class );
 
 		return $this->items_with_offset(
 			$query,
@@ -191,7 +193,7 @@ class ProductCollection extends CollectionSource {
 	}
 
 	public function find_item( $id ) {
-		$product = ( new ProductService() )->find( (int) $id );
+		$product = app( ProductService::class )->find( (int) $id );
 		if ( 'published' !== $product->status ) {
 			return null;
 		}

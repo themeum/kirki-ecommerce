@@ -10,6 +10,8 @@ use Kirki\Ecommerce\App\Services\ProductService;
 use Kirki\Ecommerce\App\Services\WishlistService;
 use Kirki\EcommerceElements\ProductCollection;
 
+use function Kirki\Ecommerce\Framework\app;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -33,7 +35,7 @@ class ShopperData {
 
 		$token = isset( $_COOKIE[ Cart::COOKIE_TOKEN ] ) ? sanitize_text_field( wp_unslash( $_COOKIE[ Cart::COOKIE_TOKEN ] ) ) : $header_token;
 		$user  = get_current_user_id();
-		$cart  = ( new CartService() )->get_cart( $user ? $user : null, '' !== $token ? $token : null );
+		$cart  = app( CartService::class )->get_cart( $user ? $user : null, '' !== $token ? $token : null );
 
 		if ( ! $cart ) {
 			return array( 'items' => array() );
@@ -54,7 +56,7 @@ class ShopperData {
 			return null;
 		}
 
-		$rows = WishlistResource::collection( ( new WishlistService() )->get_for_user( $user ) );
+		$rows = WishlistResource::collection( app( WishlistService::class )->get_for_user( $user ) );
 		$rows = (array) json_decode( wp_json_encode( $rows ), true );
 
 		$products = array();
