@@ -33,7 +33,7 @@
 			"title": "Default",
 			"properties": {
 				"tag": "label",
-				"type": "filter-color",
+				"type": "color",
 				"state": "default"
 			},
 			"className": "",
@@ -76,7 +76,7 @@
 			"title": "Checked",
 			"properties": {
 				"tag": "label",
-				"type": "filter-color",
+				"type": "color",
 				"state": "checked"
 			},
 			"className": "",
@@ -119,7 +119,7 @@
 			"title": "Disabled",
 			"properties": {
 				"tag": "label",
-				"type": "filter-color",
+				"type": "color",
 				"state": "disabled"
 			},
 			"className": "",

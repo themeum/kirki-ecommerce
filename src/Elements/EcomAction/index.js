@@ -16,9 +16,16 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 	const Tag = properties.tag || ACTION_TYPES[properties.type]?.properties.tag || 'button';
 
 	if (Tag === 'input') {
-		// e.g. the filter checkbox. A void tag, so no children.
+		// The filter checkbox, or a price slider input (price-min / price-max). A void tag, so no children.
+		const isPriceInput = properties.type === 'price-min' || properties.type === 'price-max';
 		return (
-			<input {...kirki.getAllAttributes(element)} type="checkbox" className={className} readOnly ref={elementRef} />
+			<input
+				{...kirki.getAllAttributes(element)}
+				type={isPriceInput ? 'range' : 'checkbox'}
+				className={className}
+				readOnly
+				ref={elementRef}
+			/>
 		);
 	}
 

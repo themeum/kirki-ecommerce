@@ -16,11 +16,13 @@ class ItemsFactory {
 		'variants'        => VariantsItems::class,
 		'carts'           => EcomItems::class,
 		'products'        => EcomItems::class,
+		'wishlist'        => WishlistItems::class,
 		'review-images'   => EcomItems::class,
 		'filter-category' => FilterCategoryItems::class,
 		'filter-brand'    => FilterBrandItems::class,
 		'filter-color'    => FilterColorItems::class,
 		'filter-list'     => FilterListItems::class,
+		'filter-price'    => FilterPriceItems::class,
 		'filter-children' => FilterChildrenItems::class,
 		'sort'            => SortItems::class,
 	);
