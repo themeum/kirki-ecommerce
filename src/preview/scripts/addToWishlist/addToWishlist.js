@@ -1,0 +1,70 @@
+/** Wishlist actions open their configured success or failure asset through the shared global asset flow. */
+import { openGlobalAsset } from '../globalAssets/globalAssets';
+
+const BUTTON_SELECTOR = '[kirki-ecom-action="add-to-wishlist"], [kirki-ecom-action="remove-from-wishlist"]';
+
+/** Adds or removes a variant in the current shopper's wishlist. */
+const updateWishlist = async (variantId, removing) => {
+	const { restUrl, nonce } = window.wp_kirki_ecommerce || {};
+	const headers = { 'Content-Type': 'application/json' };
+	if (nonce) {
+		headers['X-WP-Nonce'] = nonce;
+	}
+
+	const endpoint = removing ? `account/wishlist/${variantId}` : 'account/wishlist';
+	const options = {
+		method: removing ? 'DELETE' : 'POST',
+		credentials: 'same-origin',
+		headers,
+	};
+	if (!removing) {
+		options.body = JSON.stringify({ variant_id: variantId });
+	}
+
+	const response = await fetch(`${restUrl}${endpoint}`, options);
+	if (!response.ok) {
+		throw new Error(`Wishlist update failed: ${response.status}`);
+	}
+};
+
+const handleClick = async (event) => {
+	const target = event.target;
+	const button = target instanceof Element ? target.closest(BUTTON_SELECTOR) : null;
+	if (!button || button.getAttribute('aria-busy') === 'true') {
+		return;
+	}
+
+	event.preventDefault();
+	const { productId, variantId, ecomSuccess, ecomFail } = button.dataset;
+	const removing = button.getAttribute('kirki-ecom-action') === 'remove-from-wishlist';
+	let updated = false;
+
+	button.setAttribute('aria-busy', 'true');
+	try {
+		if (!variantId) {
+			throw new Error('Wishlist update: the button has no variant.');
+		}
+		await updateWishlist(Number(variantId), removing);
+		updated = true;
+	} catch (error) {
+		console.error(error);
+	} finally {
+		button.removeAttribute('aria-busy');
+	}
+
+	if (updated) {
+		button.dispatchEvent(
+			new CustomEvent('kirki:ecom-wishlist-update', {
+				bubbles: true,
+				detail: { productId, variantId, wishlisted: !removing },
+			}),
+		);
+	}
+
+	const assetId = updated ? ecomSuccess : ecomFail;
+	if (assetId) {
+		openGlobalAsset(assetId, { productId, variantId, trigger: button });
+	}
+};
+
+document.addEventListener('click', handleClick);
