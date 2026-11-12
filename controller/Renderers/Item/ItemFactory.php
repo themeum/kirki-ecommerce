@@ -23,6 +23,7 @@ class ItemFactory {
 	 */
 	private const ITEMS = array(
 		'product'         => ProductItem::class,
+		'cart'            => CartItem::class,
 		'variant'         => VariantItem::class,
 		'variant-color'   => VariantColorItem::class,
 		'variant-list'    => VariantListItem::class,

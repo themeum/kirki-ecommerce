@@ -149,19 +149,16 @@
 			"name": "kirki-ecom-action",
 			"title": "Ecommerce action",
 			"properties": {
-				"tag": "button",
-				"type": "view-cart"
+				"tag": "a",
+				"type": "view-cart",
+				"attributes": {}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": [
-				"k-tcs00009"
-			],
+			"children": ["k-tcs00009"],
 			"id": "k-tcs00008",
 			"parentId": "k-tcs00002",
-			"styleIds": [
-				"k-tss00008"
-			],
+			"styleIds": ["k-tss00008"],
 			"template_mounted": true,
 			"customTitle": "View cart"
 		},

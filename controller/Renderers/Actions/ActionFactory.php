@@ -18,9 +18,9 @@ class ActionFactory {
 	private const ACTIONS = array(
 		'add-to-cart'          => AddToCartAction::class,
 		'remove-from-cart'     => EcomAction::class,
-		'view-cart'            => EcomAction::class,
+		'view-cart'            => ViewCartAction::class,
 		'add-to-wishlist'      => AddToWishlistAction::class,
-		'remove-from-wishlist' => EcomAction::class,
+		'remove-from-wishlist' => AddToWishlistAction::class,
 		'quantity-add'         => EcomAction::class,
 		'quantity-subtract'    => EcomAction::class,
 		'quantity-input'       => EcomAction::class,
@@ -31,7 +31,10 @@ class ActionFactory {
 		'sort'                 => FilterAction::class,
 		'quick-view'           => QuickViewAction::class,
 		'product-view-toggle'	 => ProductViewToggleAction::class,
-		'checkout'             => EcomAction::class,
+		'checkout'             => LinkAction::class,
+		'continue-shopping'    => LinkAction::class,
+		'view-wishlist'        => LinkAction::class,
+		'login'                => LinkAction::class,
 	);
 
 	public static function make( array $element ): EcomAction {

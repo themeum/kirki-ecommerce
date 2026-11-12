@@ -27,6 +27,11 @@ class EcommerceElements {
 		add_filter( 'kirki_collection_sources', array( $this, 'register_collection_sources' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ), 1 );
 		add_filter( 'kirki_element_generator_KirkiEcommerce', array( $this, 'render_element' ), 10, 2 );
+
+		// Not in the editor: the canvas shows global assets where they are designed.
+		if ( ! isset( $_GET['action'] ) || 'kirki' !== $_GET['action'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			GlobalAssets\GlobalAssetRenderer::hook();
+		}
 	}
 
 	public function enqueue_assets() {
@@ -46,7 +51,10 @@ class EcommerceElements {
 		if ( 'kirki' !== $action ) {
 			wp_enqueue_script( 'kirki-ecommerce-elements-preview', plugin_dir_url( __FILE__ ) . 'assets/js/preview.min.js', array( 'kirki' ), KIRKI_VERSION, true );
 			wp_localize_script( 'kirki-ecommerce-elements-preview', 'wp_kirki_ecommerce', array(
-				'restUrl' => rest_url( 'kirki/ecommerce/v1/' ),
+				'restUrl'    => rest_url( 'kirki/ecommerce/v1/' ),
+				'nonce'      => wp_create_nonce( 'wp_rest' ),
+				'isLoggedIn' => is_user_logged_in(),
+				'loginUrl'   => wp_login_url( home_url( add_query_arg( array() ) ) ),
 			) );
 		}
 	}

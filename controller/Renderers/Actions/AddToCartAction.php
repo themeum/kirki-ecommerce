@@ -3,7 +3,9 @@
 namespace Kirki\EcommerceElements\Renderers\Actions;
 
 use Kirki\EcommerceElements\Renderers\Actions\Base\EcomAction;
+use Kirki\EcommerceElements\Renderers\Traits\OpensGlobalAssets;
 use Kirki\EcommerceElements\Renderers\Traits\RendersLibraryAsset;
+use WP_HTML_Tag_Processor;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -12,9 +14,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Pointing to a library asset (properties: library, sourceId, assetId, assetVariantId), it renders
  * that asset's accepted template, with the parent's `state` (in-stock, out-of-stock, ...) passed on.
- * Otherwise it is a plain add-to-cart button (EcomAction).
+ * Otherwise it is the add-to-cart button itself (EcomAction). Its settings (AddToCartCustomSettings)
+ * name the global assets to open: settings.success and settings.fail, e.g. 'floating-cart'.
+ * The button carries them as data-ecom-success / data-ecom-fail, plus the product and the variant
+ * to add (OpensGlobalAssets). addToCart.js does the rest.
  */
 class AddToCartAction extends EcomAction {
+	use OpensGlobalAssets;
 	use RendersLibraryAsset;
 
 	public function render( array $props ): string {
@@ -33,5 +39,10 @@ class AddToCartAction extends EcomAction {
 		}
 
 		return $this->render_library_asset( $reference, $options );
+	}
+
+	protected function decorate( WP_HTML_Tag_Processor $tags, array $options ) {
+		$this->add_global_assets( $tags, array( 'success', 'fail' ) );
+		$this->add_product_attributes( $tags, $options );
 	}
 }

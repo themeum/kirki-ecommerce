@@ -3,6 +3,7 @@
 
 use Kirki\EcommerceElements\Http\Route;
 use Kirki\EcommerceElements\Http\Controllers\FilterController;
+use Kirki\EcommerceElements\Http\Controllers\GlobalAssetController;
 use Kirki\EcommerceElements\Http\Controllers\LibraryAssetController;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -13,3 +14,4 @@ Route::set_namespace( 'kirki/ecommerce/v1' );
 
 Route::get( '/builder-assets', array( LibraryAssetController::class, 'catalog' ) );
 Route::get( '/filters/render', array( FilterController::class, 'render' ) );
+Route::get( '/global-assets/(?P<asset>[a-z0-9-]+)', array( GlobalAssetController::class, 'show' ) );

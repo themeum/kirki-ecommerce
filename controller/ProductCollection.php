@@ -171,9 +171,21 @@ class ProductCollection extends CollectionSource {
 					)
 				);
 
-				$products = ProductListResource::paginated( $service->paginated( $filters ) );
+				$paginator = $service->paginated( $filters );
+				$products  = ProductListResource::paginated( $paginator );
 
-				return array( array_map( array( $this, 'product_item' ), $products['results'] ), $products['total'] );
+				// The variant add to cart adds, until the product's variant picker chooses another.
+				$variant_ids = array();
+				foreach ( $paginator->items() as $product ) {
+					$variant_ids[ (int) $product->id ] = (int) ( $product->variants->first()->id ?? 0 );
+				}
+
+				$items = array();
+				foreach ( $products['results'] as $product ) {
+					$items[] = $this->product_item( $product ) + array( 'default_variant_id' => $variant_ids[ (int) $product['id'] ] ?? 0 );
+				}
+
+				return array( $items, $products['total'] );
 			}
 		);
 	}
@@ -184,7 +196,11 @@ class ProductCollection extends CollectionSource {
 			return null;
 		}
 
-		return $this->product_item( ProductListResource::make( $product ) );
+		return $this->product_item( ProductListResource::make( $product ) ) + array(
+			'default_variant_id' => (int) ( $product->variants->first()->id ?? 0 ),
+			'category_title'     => (string) ( $product->categories->first()->name ?? '' ),
+			'short_description'  => (string) ( $product->short_description ?? '' ),
+		);
 	}
 
 	/**

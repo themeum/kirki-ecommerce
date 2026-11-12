@@ -121,11 +121,9 @@
 			"name": "kirki-ecom-action",
 			"title": "Ecommerce action",
 			"properties": {
-				"tag": "button",
+				"tag": "a",
 				"type": "view-cart",
-				"attributes": {
-					"type": "button"
-				}
+				"attributes": {}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -157,7 +155,7 @@
 			"title": "Button",
 			"properties": {
 				"tag": "button",
-				"attributes": {
+				"attributes": { "data-ecom-close": "true", 
 					"type": "button",
 					"aria-label": "Dismiss"
 				}

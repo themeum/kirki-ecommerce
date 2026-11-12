@@ -118,16 +118,15 @@
 		"k-wsb00008": {
 			"visibility": true,
 			"collapse": false,
-			"name": "button",
+			"name": "kirki-ecom-action",
 			"title": "Button",
 			"properties": {
-				"tag": "button",
-				"attributes": {
-					"type": "button"
-				}
+				"tag": "a",
+				"attributes": {},
+				"type": "view-wishlist"
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"children": ["k-wsb00009"],
 			"id": "k-wsb00008",
 			"parentId": "k-wsb00002",
@@ -156,7 +155,7 @@
 			"title": "Button",
 			"properties": {
 				"tag": "button",
-				"attributes": {
+				"attributes": { "data-ecom-close": "true", 
 					"type": "button",
 					"aria-label": "Close"
 				}

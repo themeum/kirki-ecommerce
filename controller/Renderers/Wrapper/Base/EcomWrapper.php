@@ -26,6 +26,12 @@ class EcomWrapper {
 
 		$tags->set_attribute( 'kirki-ecom-wrapper', $this->asset_id() );
 
+		// The wrapper's custom settings (dismiss, animation, ...) for its preview script.
+		$settings = $this->element['properties']['settings'] ?? array();
+		if ( $settings ) {
+			$tags->set_attribute( 'data-ecom-settings', wp_json_encode( $settings ) );
+		}
+
 		return $tags->get_updated_html();
 	}
 
