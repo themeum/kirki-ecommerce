@@ -1,8 +1,10 @@
 /** Show the accepted Add to cart asset state for the selected product variation. */
+import { PRODUCT_DETAILS_EVENTS } from '../../customEvents';
+
 const PRODUCT_SELECTOR = '[kirki-ecom-item="product"]';
 const STATE_SELECTOR = '[data-ecom-state="add-to-cart"]';
 
-document.addEventListener('kirki:ecom-variant-change', (event) => {
+document.addEventListener(PRODUCT_DETAILS_EVENTS.VARIANT_CHANGE, (event) => {
 	const product = event.target.closest(PRODUCT_SELECTOR);
 	if (!product) return;
 	const variant = event.detail?.variant;

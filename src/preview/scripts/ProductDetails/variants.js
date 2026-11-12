@@ -1,4 +1,6 @@
 /** Update the selected option and displayed value within one product variation. */
+import { PRODUCT_DETAILS_EVENTS } from '../../customEvents';
+
 const OPTION_SELECTOR = 'button[data-variant-value-id]';
 const VARIANT_SELECTOR = '[kirki-ecom-item="variant"]';
 const VALUE_SELECTOR = '[data-variant-current-value]';
@@ -51,6 +53,6 @@ document.addEventListener('click', (event) => {
 	}
 	product.dataset.selectedVariantId = selectedVariant?.id || '';
 	variant.dispatchEvent(
-		new CustomEvent('kirki:ecom-variant-change', { bubbles: true, detail: { variant: selectedVariant } }),
+		new CustomEvent(PRODUCT_DETAILS_EVENTS.VARIANT_CHANGE, { bubbles: true, detail: { variant: selectedVariant } }),
 	);
 });

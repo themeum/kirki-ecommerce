@@ -1,4 +1,6 @@
 /** Keep a product's quantity within the selected variant's available stock. */
+import { PRODUCT_DETAILS_EVENTS } from '../../customEvents';
+
 const STEPPER_SELECTOR = '[data-ecom-state="quantity-stepper"]';
 const PRODUCT_SELECTOR = '[kirki-ecom-item="product"]';
 const BUTTON_SELECTOR = '[kirki-ecom-action="quantity-add"], [kirki-ecom-action="quantity-subtract"]';
@@ -69,7 +71,7 @@ document.addEventListener('click', (event) => {
 	showQuantity(states, quantity - 1, variant);
 });
 
-document.addEventListener('kirki:ecom-variant-change', (event) => {
+document.addEventListener(PRODUCT_DETAILS_EVENTS.VARIANT_CHANGE, (event) => {
 	const product = event.target.closest(PRODUCT_SELECTOR);
 	if (!product) return;
 	const variant = event.detail?.variant;
