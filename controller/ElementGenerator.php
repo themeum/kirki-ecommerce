@@ -39,7 +39,21 @@ class ElementGenerator {
 			&& 'ecommerce' === ( $properties['library'] ?? '' )
 			&& ! empty( $properties['assetId'] )
 		) {
-			return $this->render_library_asset( $properties, $this->props['options'] ?? array() );
+			$options    = $this->props['options'] ?? array();
+			$asset_html = $this->render_library_asset( $properties, $options );
+			if ( '' === $asset_html ) {
+				return '';
+			}
+
+			// Preserve the instance element around the asset so its layout styles and
+			// attributes apply on the frontend, as they do in the editor canvas.
+			$wrapper = (string) call_user_func( $this->props['generate_element'], $element, $options );
+			$closing_tag = strrpos( $wrapper, '</' );
+			if ( false === $closing_tag ) {
+				return $wrapper . $asset_html;
+			}
+
+			return substr( $wrapper, 0, $closing_tag ) . $asset_html . substr( $wrapper, $closing_tag );
 		}
 
 		switch ( $element['name'] ?? '' ) {
