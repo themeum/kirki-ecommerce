@@ -3,16 +3,18 @@ import VariantItemSettings from './VariantItemSettings';
 import VariantSettings from './VariantSettings';
 import CartItemSettings from './CartItemSettings';
 import ReviewItemSettings from './ReviewItemSettings';
+import ProductSettings from './ProductSettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
 
 const ITEM_SETTINGS = {
-	'variant': { Component: VariantSettings },
+	product: { Component: ProductSettings },
+	variant: { Component: VariantSettings },
 	'variant-color': { Component: VariantItemSettings },
 	'variant-list': { Component: VariantItemSettings },
-	'cart': { Component: CartItemSettings },
-	'review': { Component: ReviewItemSettings },
+	cart: { Component: CartItemSettings },
+	review: { Component: ReviewItemSettings },
 };
 
 const CustomSettings = () => {

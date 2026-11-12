@@ -12,34 +12,31 @@
 				"assetId": "variant-list"
 			},
 			"className": "",
-			"children": [
-				"k-vls00002"
-			],
+			"children": ["k-vls00002"],
 			"id": "k-vls00001",
 			"parentId": "body",
-			"styleIds": [
-				"k-vas00001"
-			],
+			"styleIds": ["k-vas00001"],
 			"customTitle": "List variant selector states"
 		},
 		"k-vls00002": {
 			"visibility": true,
 			"collapse": false,
-			"name": "div",
+			"name": "kirki-ecom-item",
 			"title": "List variant selector",
 			"properties": {
 				"tag": "div",
-				"state": "default"
+				"state": "default",
+				"type": "variant",
+				"settings": {
+					"currentVariantLabel": true,
+					"hideUnavailable": false
+				}
 			},
 			"className": "",
-			"children": [
-				"k-vls00003"
-			],
+			"children": ["k-vls00003"],
 			"id": "k-vls00002",
 			"parentId": "k-vls00001",
-			"styleIds": [
-				"k-vas00002"
-			],
+			"styleIds": ["k-vas00002"],
 			"source": "kirki",
 			"customTitle": "Size variant selector"
 		},
@@ -50,21 +47,13 @@
 			"title": "Size options",
 			"properties": {
 				"tag": "div",
-				"type": "variant-group",
-				"settings": {
-					"currentVariantLabel": false,
-					"hideUnavailable": false
-				}
+				"type": "variant-group"
 			},
 			"className": "",
-			"children": [
-				"k-vls00010"
-			],
+			"children": ["k-vls00010"],
 			"id": "k-vls00003",
 			"parentId": "k-vls00002",
-			"styleIds": [
-				"k-vas00003"
-			],
+			"styleIds": ["k-vas00003"],
 			"source": "KirkiEcommerce",
 			"customTitle": "Size options"
 		},
@@ -86,14 +75,10 @@
 				}
 			},
 			"className": "",
-			"children": [
-				"k-vls00011"
-			],
+			"children": ["k-vls00011"],
 			"id": "k-vls00010",
 			"parentId": "k-vls00003",
-			"styleIds": [
-				"k-vas00010"
-			],
+			"styleIds": ["k-vas00010"],
 			"source": "KirkiEcommerce",
 			"customTitle": "L"
 		},
@@ -104,16 +89,12 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": [
-					"L"
-				]
+				"contents": ["L"]
 			},
 			"className": "",
 			"id": "k-vls00011",
 			"parentId": "k-vls00010",
-			"styleIds": [
-				"k-vas00011"
-			],
+			"styleIds": ["k-vas00011"],
 			"source": "kirki"
 		}
 	},

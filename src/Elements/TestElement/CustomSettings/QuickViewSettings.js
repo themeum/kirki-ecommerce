@@ -1,7 +1,7 @@
 import React from 'react';
 import { EditOptionIcon } from '../Icons/EditOptionIcon';
 import QuickViewOverlaySettings from './QuickViewOverlaySettings';
-import { EcomComponentIcon } from '../Icons/EcomComponentIcon';
+import { InstanceIcon } from '../../../EcommerceIcons/InstanceIcon';
 
 const { kirki } = window;
 const { Button, Flex, Label, Wrapper, Popover, PopoverOptionItem } = kirki.molecules;
@@ -9,10 +9,10 @@ const { useState, useRef } = kirki.hooks;
 const { __ } = window.wp.i18n;
 
 const OVERLAY_TYPES = [
-	{ value: 'kirki-ecom-quick-view-side-panel', title: 'Floating side panel', icon: <EcomComponentIcon /> },
-	{ value: 'kirki-ecom-quick-view-popup', title: 'Popup', icon: <EcomComponentIcon /> },
-	{ value: 'kirki-ecom-quick-view-bottom-drawer', title: 'Bottom drawer', icon: <EcomComponentIcon /> },
-	{ value: 'kirki-ecom-quick-view-card-overlay', title: 'Overlay in card', icon: <EcomComponentIcon /> },
+	{ value: 'kirki-ecom-quick-view-side-panel', title: 'Floating side panel', icon: <InstanceIcon /> },
+	{ value: 'kirki-ecom-quick-view-popup', title: 'Popup', icon: <InstanceIcon /> },
+	{ value: 'kirki-ecom-quick-view-bottom-drawer', title: 'Bottom drawer', icon: <InstanceIcon /> },
+	{ value: 'kirki-ecom-quick-view-card-overlay', title: 'Overlay in card', icon: <InstanceIcon /> },
 ];
 
 const QuickViewSettings = ({ assetId }) => {

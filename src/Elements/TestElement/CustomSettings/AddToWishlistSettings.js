@@ -1,7 +1,7 @@
 import React from 'react';
 import { EditOptionIcon } from '../Icons/EditOptionIcon';
-import { EcomComponentIcon } from '../Icons/EcomComponentIcon';
 import BannerSettings from './BannerSettings';
+import { InstanceIcon } from '../../../EcommerceIcons/InstanceIcon';
 
 const { kirki } = window;
 const { Button, Flex, Label, Wrapper, Popover, PopoverOptionItem } = kirki.molecules;
@@ -11,16 +11,16 @@ const { __ } = window.wp.i18n;
 
 const SUCCESS_WISHLIST = [
 	{ value: 'kirki-ecom-wishlist-none', title: 'None', icon: <RemoveIcon /> },
-	{ value: 'kirki-ecom-wishlist-success-toast', title: 'Toast (Wishlist success)', icon: <EcomComponentIcon /> },
-	{ value: 'kirki-ecom-wishlist-success-banner', title: 'Banner (Wishlist success)', icon: <EcomComponentIcon /> },
-	{ value: 'kirki-ecom-mini-wishlist', title: 'Mini wishlist', icon: <EcomComponentIcon /> },
+	{ value: 'kirki-ecom-wishlist-success-toast', title: 'Toast (Wishlist success)', icon: <InstanceIcon /> },
+	{ value: 'kirki-ecom-wishlist-success-banner', title: 'Banner (Wishlist success)', icon: <InstanceIcon /> },
+	{ value: 'kirki-ecom-mini-wishlist', title: 'Mini wishlist', icon: <InstanceIcon /> },
 ];
 
 const FAIL_WISHLIST = [
 	{ value: 'kirki-ecom-wishlist-none', title: 'None', icon: <RemoveIcon /> },
-	{ value: 'kirki-ecom-wishlist-fail-toast', title: 'Toast (Wishlist fail)', icon: <EcomComponentIcon /> },
-	{ value: 'kirki-ecom-wishlist-fail-banner', title: 'Banner (Wishlist fail)', icon: <EcomComponentIcon /> },
-	{ value: 'kirki-ecom-login-overlay', title: 'Login prompt overlay', icon: <EcomComponentIcon /> },
+	{ value: 'kirki-ecom-wishlist-fail-toast', title: 'Toast (Wishlist fail)', icon: <InstanceIcon /> },
+	{ value: 'kirki-ecom-wishlist-fail-banner', title: 'Banner (Wishlist fail)', icon: <InstanceIcon /> },
+	{ value: 'kirki-ecom-login-overlay', title: 'Login prompt overlay', icon: <InstanceIcon /> },
 ];
 
 const RESPONSE_TYPES = {
@@ -46,9 +46,7 @@ const AddToWishlistSettings = ({ assetId }) => {
 						<Button
 							cmsConnected
 							fullWidth
-							leftIcon={
-								SUCCESS_WISHLIST.find((option) => option.value === settings?.success)?.icon || <EcomComponentIcon />
-							}
+							leftIcon={SUCCESS_WISHLIST.find((option) => option.value === settings?.success)?.icon || <InstanceIcon />}
 							text={
 								SUCCESS_WISHLIST.find((option) => option.value === settings?.success)?.title ||
 								'Toast (Wishlist success)'
@@ -69,7 +67,7 @@ const AddToWishlistSettings = ({ assetId }) => {
 						<Button
 							cmsConnected
 							fullWidth
-							leftIcon={FAIL_WISHLIST.find((option) => option.value === settings?.fail)?.icon || <EcomComponentIcon />}
+							leftIcon={FAIL_WISHLIST.find((option) => option.value === settings?.fail)?.icon || <InstanceIcon />}
 							text={FAIL_WISHLIST.find((option) => option.value === settings?.fail)?.title || 'Toast (Wishlist fail)'}
 							style={{ flex: 1 }}
 							onClick={(event) => setPopover({ key: 'fail', anchor: event.currentTarget })}

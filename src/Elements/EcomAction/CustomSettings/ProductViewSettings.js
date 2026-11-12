@@ -1,5 +1,5 @@
 import React from 'react';
-import { InstanceIcon } from '../../../EcommerceIcons/InstanceIcon';
+import { EcommerceIcon } from '../../../EcommerceIcons/EcommerceIcon';
 
 const { kirki } = window;
 const { Button, Label, Wrapper, Select, Popover, PopoverOptionItem } = kirki.molecules;
@@ -45,7 +45,7 @@ const ProductViewSettings = () => {
 				cmsConnected
 				fullWidth
 				styleItemBtn
-				leftIcon={<InstanceIcon />}
+				leftIcon={<EcommerceIcon />}
 				text={selected.title}
 				active={Boolean(anchorEl)}
 				onClick={handlePopoverOpen}
