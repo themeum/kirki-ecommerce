@@ -3,6 +3,7 @@
  * data-ecom-settings, e.g. {"dismiss":"after-3-seconds","closeOnClickOutside":true}.
  */
 const SETTINGS_SELECTOR = '[data-ecom-settings]';
+console.log('settings.js loaded');
 
 /** Seconds per "dismiss" setting value. Values not listed here never close by themselves. */
 const DISMISS_SECONDS = {

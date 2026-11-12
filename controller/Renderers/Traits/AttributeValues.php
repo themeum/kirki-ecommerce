@@ -6,6 +6,8 @@ use Kirki\Ecommerce\App\DTO\Product\ProductListFilterDTO;
 use Kirki\Ecommerce\App\Services\ProductService;
 use Kirki\EcommerceElements\ProductCollection;
 
+use function Kirki\Ecommerce\Framework\app;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -49,7 +51,7 @@ trait AttributeValues {
 	 * Published products that have the attribute value.
 	 */
 	private function product_count( int $attribute_value_id ): int {
-		$page = ( new ProductService() )->paginated(
+		$page = app( ProductService::class )->paginated(
 			ProductListFilterDTO::from_array(
 				array(
 					'status'              => 'published',
