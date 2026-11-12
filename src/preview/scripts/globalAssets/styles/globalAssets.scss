@@ -1,0 +1,99 @@
+// Base styles of the global asset containers (<div kirki-ecom-global-asset="..."> before </body>).
+// The look of each asset comes from its own styles in the asset JSON; only the states that
+// globalAssetStyles.js sets on the container live here. Override them with the same selectors.
+
+$asset: '[kirki-ecom-global-asset]';
+
+// A closed asset stays hidden even when its own styles set a display value.
+#{$asset}[hidden] {
+	display: none !important;
+}
+
+// data-loading: the live content is being fetched.
+#{$asset}[data-loading] {
+	cursor: progress;
+	opacity: 0.6;
+	transition: opacity 0.2s ease;
+}
+
+// data-overlay: the container covers the page behind the asset. A click on it counts as a click
+// outside the asset (events/handleClick.js). Change the colour with --kirki-ecom-overlay-background.
+#{$asset}[data-overlay] {
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	background: var(--kirki-ecom-overlay-background, rgba(0, 0, 0, 0.5));
+}
+
+// data-close-button="false": the wrapper's close button setting is off.
+#{$asset}[data-close-button='false'] [data-ecom-close] {
+	display: none !important;
+}
+
+// data-animation: the asset's content animates in when it opens.
+#{$asset}[data-open] > * {
+	animation-duration: 0.3s;
+	animation-timing-function: ease;
+}
+
+#{$asset}[data-open][data-animation='slide-left-in-out'] > * {
+	animation-name: kirki-ecom-slide-from-left;
+}
+
+#{$asset}[data-open][data-animation='slide-right-in-out'] > *,
+#{$asset}[data-open][data-animation='slide-in-out'] > * {
+	animation-name: kirki-ecom-slide-from-right;
+}
+
+#{$asset}[data-open][data-animation='slide-up'] > * {
+	animation-name: kirki-ecom-slide-up;
+}
+
+#{$asset}[data-open][data-animation='slide-down'] > * {
+	animation-name: kirki-ecom-slide-down;
+}
+
+#{$asset}[data-open][data-animation='fade'] > * {
+	animation-name: kirki-ecom-fade;
+}
+
+#{$asset}[data-open][data-animation='zoom-in'] > * {
+	animation-name: kirki-ecom-zoom-in;
+}
+
+@keyframes kirki-ecom-slide-from-left {
+	from {
+		transform: translateX(-100%);
+	}
+}
+
+@keyframes kirki-ecom-slide-from-right {
+	from {
+		transform: translateX(100%);
+	}
+}
+
+@keyframes kirki-ecom-slide-up {
+	from {
+		transform: translateY(100%);
+	}
+}
+
+@keyframes kirki-ecom-slide-down {
+	from {
+		transform: translateY(-100%);
+	}
+}
+
+@keyframes kirki-ecom-fade {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes kirki-ecom-zoom-in {
+	from {
+		opacity: 0;
+		transform: scale(0.9);
+	}
+}

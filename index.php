@@ -50,6 +50,10 @@ class EcommerceElements {
 		}
 		if ( 'kirki' !== $action ) {
 			wp_enqueue_script( 'kirki-ecommerce-elements-preview', plugin_dir_url( __FILE__ ) . 'assets/js/preview.min.js', array( 'kirki' ), KIRKI_VERSION, true );
+			// Frontend CSS of the preview scripts (src/preview/styles/main.scss), present after a build.
+			if ( file_exists( __DIR__ . '/assets/css/preview.min.css' ) ) {
+				wp_enqueue_style( 'kirki-ecommerce-elements-preview', plugin_dir_url( __FILE__ ) . 'assets/css/preview.min.css', array(), KIRKI_VERSION );
+			}
 			wp_localize_script( 'kirki-ecommerce-elements-preview', 'wp_kirki_ecommerce', array(
 				'restUrl'    => rest_url( 'kirki/ecommerce/v1/' ),
 				'nonce'      => wp_create_nonce( 'wp_rest' ),
