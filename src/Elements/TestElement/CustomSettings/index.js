@@ -3,7 +3,6 @@ import { AddToCartIcon16 } from '../../AddToCart/AddToCartIcon16';
 import AddToCartCustomSettings from './AddToCartCustomSettings';
 import VariantSelectorSettings from './VariantSelectorSettings';
 import VariantItemSettings from './VariantItemSettings';
-import { InstanceIcon } from '../Icons/InstanceIcon';
 import ProductSettings from './ProductSettings';
 import QuickViewSettings from './QuickViewSettings';
 import QuickViewOverlaySettings from './QuickViewOverlaySettings';
@@ -19,6 +18,7 @@ import ReviewItemSettings from './ReviewItemSettings';
 import SubmitReviewSettings from './SubmitReviewSettings';
 import CustomerContactSettings from './CustomerContactSettings';
 import GallerySettings from './GallerySettings';
+import { EcommerceIcon } from '../../../EcommerceIcons/EcommerceIcon';
 
 const { kirki } = window;
 const { Flex, Label, Wrapper } = kirki.molecules;
@@ -41,13 +41,13 @@ const ELEMENTS = {
 	'variant-color': {
 		name: 'variant-color',
 		title: 'Color variant item',
-		svg: <InstanceIcon />,
+		svg: <EcommerceIcon />,
 		CustomSettings: VariantItemSettings,
 	},
 	'variant-list': {
 		name: 'variant-list',
 		title: 'Variant item',
-		svg: <InstanceIcon />,
+		svg: <EcommerceIcon />,
 		CustomSettings: VariantItemSettings,
 	},
 	'kirki-product': {
@@ -65,7 +65,7 @@ const ELEMENTS = {
 	'kirki-ecom-quick-view-popup': {
 		name: 'kirki-ecom-quick-view-popup',
 		title: 'Quick view panel',
-		svg: <InstanceIcon />,
+		svg: <EcommerceIcon />,
 		CustomSettings: QuickViewOverlaySettings,
 	},
 	'add-to-wishlist': {
