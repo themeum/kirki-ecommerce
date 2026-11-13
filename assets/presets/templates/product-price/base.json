@@ -106,18 +106,51 @@
 		"k-ppb5f2d718": {
 			"visibility": true,
 			"collapse": false,
-			"name": "text",
+			"name": "div",
 			"title": "Savings badge",
 			"properties": {
-				"tag": "span",
-				"contents": ["SAVE 16%"]
+				"tag": "div"
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-ppb5f2d718",
 			"parentId": "k-ppb4d72c9e",
 			"styleIds": ["k-pps9d40e6b"],
-			"customTitle": "Savings badge"
+			"customTitle": "Savings badge",
+			"children": ["k-ppb0a74d8e", "k-ppb2c95f61"]
+		},
+		"k-ppb0a74d8e": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Savings label",
+			"properties": {
+				"tag": "span",
+				"contents": ["SAVE"]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-ppb0a74d8e",
+			"parentId": "k-ppb5f2d718",
+			"styleIds": [],
+			"customTitle": "Savings label"
+		},
+		"k-ppb2c95f61": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Discount percentage",
+			"properties": {
+				"tag": "span",
+				"type": "discount-percentage",
+				"contents": ["16%"]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-ppb2c95f61",
+			"parentId": "k-ppb5f2d718",
+			"styleIds": [],
+			"customTitle": "Discount percentage"
 		}
 	},
 	"styles": {
@@ -161,7 +194,7 @@
 			"type": "class",
 			"name": "k pps9d40e6b",
 			"variant": {
-				"md": "display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:6px;background-color:#24a43b;color:#fff;font-size:14px;font-weight:500;line-height:1.2;",
+				"md": "display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:8px 12px;border-radius:6px;background-color:#24a43b;color:#fff;font-size:14px;font-weight:500;line-height:1.2;",
 				"mobile": "font-size:12px;"
 			}
 		}

@@ -3,6 +3,7 @@ import CategoryTitleSettings from './CategoryTitleSettings';
 import ProductTitleSettings from './ProductTitleSettings';
 import RegularPriceSettings from './RegularPriceSettings';
 import SalePriceSettings from './SalePriceSettings';
+import DiscountPercentageSettings from './DiscountPercentageSettings';
 import CartItemPriceSettings from './CartItemPriceSettings';
 import CartSubtotalSettings from './CartSubtotalSettings';
 import CartTotalSettings from './CartTotalSettings';
@@ -24,6 +25,7 @@ const META_SETTINGS = {
 	'gallery-main-product-image': null,
 	'regular-price': { Component: RegularPriceSettings },
 	'sale-price': { Component: SalePriceSettings },
+	'discount-percentage': { Component: DiscountPercentageSettings },
 	'cart-item-price': { Component: CartItemPriceSettings },
 	'cart-subtotal': { Component: CartSubtotalSettings },
 	'cart-total': { Component: CartTotalSettings },

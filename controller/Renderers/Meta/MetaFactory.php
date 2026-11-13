@@ -20,6 +20,7 @@ class MetaFactory {
 		'variant-selected-value' => VariantValueMeta::class,
 		'regular-price'   => RegularPriceMeta::class,
 		'sale-price'      => SalePriceMeta::class,
+		'discount-percentage' => DiscountPercentageMeta::class,
 		'cart-item-price' => CartItemPriceMeta::class,
 		'cart-subtotal'   => CartSubtotalMeta::class,
 		'cart-total'      => CartTotalMeta::class,
