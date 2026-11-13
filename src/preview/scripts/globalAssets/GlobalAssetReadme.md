@@ -84,12 +84,13 @@ call the ecommerce plugin's own APIs (cart, wishlist).
 Named `kirki:ecom-<thing>-<change>` (like `kirki:ecom-variant-change`), dispatched from the element involved,
 bubbling:
 
-| Event | From | Detail |
-|---|---|---|
-| `kirki:ecom-cart-update` | add-to-cart button | `{ productId, variantId }` |
-| `kirki:ecom-wishlist-update` | wishlist button | `{ productId, variantId, wishlisted }` |
-| `kirki:ecom-global-asset-open` | asset container | `{ assetId }` |
-| `kirki:ecom-global-asset-close` | asset container | `{ assetId }` |
+| Event                           | From               | Detail                                 |
+| ------------------------------- | ------------------ | -------------------------------------- |
+| `kirki:ecom-cart-update`        | add-to-cart button | `{ productId, variantId }`             |
+| `kirki:ecom-wishlist-update`    | wishlist button    | `{ productId, variantId, wishlisted }` |
+| `kirki:ecom-quick-view-open`    | quick-view button  | `{ productId, variantId }`             |
+| `kirki:ecom-global-asset-open`  | asset container    | `{ assetId }`                          |
+| `kirki:ecom-global-asset-close` | asset container    | `{ assetId }`                          |
 
 Use events for "something happened" (many scripts may react). Use `openGlobalAsset()` for "open this"
 (one clear response).

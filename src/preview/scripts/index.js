@@ -8,4 +8,5 @@ require('./addToWishlist/addToWishlist');
 require('./ProductDetails/addToCart');
 require('./ProductDetails/quantityStepper');
 require('./ProductDetails/variants');
+require('./quickView/quickView');
 require('./filter/filter');
