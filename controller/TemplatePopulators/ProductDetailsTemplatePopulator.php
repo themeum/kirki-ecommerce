@@ -10,16 +10,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 class ProductDetailsTemplatePopulator {
-	/** Populate selectors and render each supported product asset state. */
+	/**
+	 * Populate product-specific assets, then render their supported states.
+	 *
+	 * @param array    $reference       Library asset identifiers, including assetId.
+	 * @param array    $template        Accepted asset template.
+	 * @param array    $options         Product and attribute render context.
+	 * @param callable $render_template Renders the prepared template with its options.
+	 * @return string Rendered asset markup.
+	 */
 	public function render( array $reference, array $template, array $options, callable $render_template ): string {
 		$template = VariantSelectorTemplate::populate_if_supported(
 			$template,
 			(string) ( $reference['assetId'] ?? '' ),
 			$options['kirki_ecommerce_attribute'] ?? null
 		);
-		if ( 'product-gallery' === ( $reference['assetId'] ?? '' ) ) {
-			$template = ProductGalleryTemplate::populate( $template, $options['kirki_ecommerce_product'] ?? array() );
-		}
+		$template = ProductGalleryTemplate::populate_if_supported(
+			$template,
+			(string) ( $reference['assetId'] ?? '' ),
+			$options['kirki_ecommerce_product'] ?? null
+		);
 
 		if ( AddToCartStateRenderer::can_render( $reference, $template, $options ) ) {
 			return ( new AddToCartStateRenderer() )->render(

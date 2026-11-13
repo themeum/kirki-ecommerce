@@ -49,7 +49,7 @@
 		},
 		{
 			"id": "product-gallery",
-			"version": "1.4.2",
+			"version": "1.4.3",
 			"category": { "id": "product-list", "title": "Product list", "order": 10 },
 			"title": "Product gallery",
 			"type": "element",

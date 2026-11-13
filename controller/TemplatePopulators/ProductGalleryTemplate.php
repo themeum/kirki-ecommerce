@@ -5,7 +5,30 @@ namespace Kirki\EcommerceElements\TemplatePopulators;
 defined( 'ABSPATH' ) || exit;
 
 class ProductGalleryTemplate {
-	/** Replace placeholder thumbnails and the main image with product media. */
+	/**
+	 * Populate only the product gallery asset when product data is available.
+	 *
+	 * @param array $template Accepted asset template.
+	 * @param string $asset_id Library asset ID.
+	 * @param mixed $product Current product, if available.
+	 * @return array Prepared template, or the original for other assets.
+	 */
+	public static function populate_if_supported( array $template, string $asset_id, $product ): array {
+		if ( 'product-gallery' !== $asset_id || ! is_array( $product ) ) {
+			return $template;
+		}
+
+		return self::populate( $template, $product );
+	}
+
+	/**
+	 * Replace the preset thumbnail with one block per product or variant image.
+	 * The first thumbnail supplies the styles for any additional blocks.
+	 *
+	 * @param array $template Gallery template with a thumbnail and main image.
+	 * @param array $product Current product and its media and variants.
+	 * @return array Gallery template populated with the product's images.
+	 */
 	public static function populate( array $template, array $product ): array {
 		$images = array();
 		foreach ( $product['media'] ?? array() as $image ) {

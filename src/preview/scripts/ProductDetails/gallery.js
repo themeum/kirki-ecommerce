@@ -1,4 +1,4 @@
-/** Keep a product gallery in sync with its thumbnails and selected variant. */
+/** Keep the main image, thumbnail selection, and selected variant in sync. */
 import { PRODUCT_DETAILS_EVENTS } from '../../customEvents';
 
 const PRODUCT_SELECTOR = '[kirki-ecom-item="product"]';
@@ -8,6 +8,7 @@ const ACTION_SELECTOR = '[kirki-ecom-action="previous-image"], [kirki-ecom-actio
 
 const thumbnailsFor = (gallery) => Array.from(gallery.querySelectorAll(THUMBNAIL_SELECTOR));
 
+/** Show an image and update the selected thumbnail; wrap arrow navigation at either end. */
 const showImage = (gallery, index) => {
 	const thumbnails = thumbnailsFor(gallery);
 	const mainImage = gallery.querySelector('[data-ecom-main-image]');
@@ -28,6 +29,8 @@ const showImage = (gallery, index) => {
 	});
 };
 
+// This click handler is used for both thumbnail selection and arrow navigation. 
+// It uses event delegation to avoid adding a click handler to every thumbnail and arrow button.
 document.addEventListener('click', (event) => {
 	const thumbnail = event.target?.closest?.(THUMBNAIL_SELECTOR);
 	if (thumbnail) {
@@ -43,6 +46,8 @@ document.addEventListener('click', (event) => {
 	showImage(gallery, (Number(gallery.dataset.ecomActiveImage) || 0) + direction);
 });
 
+// This keydown handler allows users to select a thumbnail using the keyboard. 
+// It also uses event delegation to avoid adding a keydown handler to every thumbnail.
 document.addEventListener('keydown', (event) => {
 	if (event.key !== 'Enter' && event.key !== ' ') return;
 	const thumbnail = event.target?.closest?.(THUMBNAIL_SELECTOR);
@@ -52,6 +57,8 @@ document.addEventListener('keydown', (event) => {
 	showImage(gallery, thumbnailsFor(gallery).indexOf(thumbnail));
 });
 
+// Switch to the selected variant's image within this product's gallery.
+// and update the selected thumbnail. If the variant has no image, show the first image.
 document.addEventListener(PRODUCT_DETAILS_EVENTS.VARIANT_CHANGE, (event) => {
 	const product = event.target.closest(PRODUCT_SELECTOR);
 	if (!product) return;
@@ -68,6 +75,8 @@ document.addEventListener(PRODUCT_DETAILS_EVENTS.VARIANT_CHANGE, (event) => {
 	});
 });
 
+// On page load, show the first image in each gallery or the image indicated 
+// by the data-ecom-active-image attribute.
 document.addEventListener('DOMContentLoaded', () => {
 	document.querySelectorAll(GALLERY_SELECTOR).forEach((gallery) => {
 		showImage(gallery, Number(gallery.dataset.ecomActiveImage) || 0);
