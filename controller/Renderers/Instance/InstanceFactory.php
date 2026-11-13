@@ -14,6 +14,7 @@ class InstanceFactory {
 	/** Asset IDs => renderer. Other assets render with EcomInstance. */
 	private const INSTANCES = array(
 		'add-to-cart'      => AddToCartInstance::class,
+		'product-price'    => ProductPriceInstance::class,
 		'quantity-stepper' => QuantityStepperInstance::class,
 	);
 

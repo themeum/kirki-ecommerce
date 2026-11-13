@@ -1,0 +1,171 @@
+{
+	"blocks": {
+		"k-ppb6a8d4c1": {
+			"visibility": true,
+			"collapse": false,
+			"name": "states",
+			"title": "States",
+			"properties": {
+				"tag": "div",
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "product-price"
+			},
+			"className": "",
+			"id": "k-ppb6a8d4c1",
+			"parentId": "body",
+			"styleIds": ["k-pps2c7e91a"],
+			"customTitle": "Product price states",
+			"children": ["k-ppb8f13e6a", "k-ppb4d72c9e"]
+		},
+		"k-ppb8f13e6a": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Regular price",
+			"properties": {
+				"tag": "div",
+				"state": "regular"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-ppb8f13e6a",
+			"parentId": "k-ppb6a8d4c1",
+			"styleIds": ["k-pps8b56d30"],
+			"customTitle": "Regular price only",
+			"children": ["k-ppb1a94f5c"]
+		},
+		"k-ppb1a94f5c": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Regular price",
+			"properties": {
+				"tag": "span",
+				"type": "regular-price",
+				"contents": ["$68.00"]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-ppb1a94f5c",
+			"parentId": "k-ppb8f13e6a",
+			"styleIds": ["k-pps7a03c8f"],
+			"customTitle": "Regular price"
+		},
+		"k-ppb4d72c9e": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Sale price",
+			"properties": {
+				"tag": "div",
+				"state": "sale"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-ppb4d72c9e",
+			"parentId": "k-ppb6a8d4c1",
+			"styleIds": ["k-pps8b56d30"],
+			"customTitle": "Sale price and savings",
+			"children": ["k-ppb3e85a12", "k-ppb9c64f0d", "k-ppb5f2d718"]
+		},
+		"k-ppb3e85a12": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Sale price",
+			"properties": {
+				"tag": "span",
+				"type": "sale-price",
+				"contents": ["$68.00"]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-ppb3e85a12",
+			"parentId": "k-ppb4d72c9e",
+			"styleIds": ["k-pps7a03c8f"],
+			"customTitle": "Sale price"
+		},
+		"k-ppb9c64f0d": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Regular price",
+			"properties": {
+				"tag": "span",
+				"type": "regular-price",
+				"contents": ["$80.00"]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-ppb9c64f0d",
+			"parentId": "k-ppb4d72c9e",
+			"styleIds": ["k-pps1f63b4e"],
+			"customTitle": "Regular price"
+		},
+		"k-ppb5f2d718": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Savings badge",
+			"properties": {
+				"tag": "span",
+				"contents": ["SAVE 16%"]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-ppb5f2d718",
+			"parentId": "k-ppb4d72c9e",
+			"styleIds": ["k-pps9d40e6b"],
+			"customTitle": "Savings badge"
+		}
+	},
+	"styles": {
+		"k-pps2c7e91a": {
+			"id": "k-pps2c7e91a",
+			"type": "class",
+			"name": "k pps2c7e91a",
+			"variant": {
+				"md": "display:flex;flex-direction:column;width:max-content;height:max-content;"
+			}
+		},
+		"k-pps8b56d30": {
+			"id": "k-pps8b56d30",
+			"type": "class",
+			"name": "k pps8b56d30",
+			"variant": {
+				"md": "display:flex;align-items:center;flex-wrap:wrap;gap:16px;width:max-content;height:max-content;",
+				"mobile": "gap:10px;"
+			}
+		},
+		"k-pps7a03c8f": {
+			"id": "k-pps7a03c8f",
+			"type": "class",
+			"name": "k pps7a03c8f",
+			"variant": {
+				"md": "font-size:36px;font-weight:700;line-height:1.1;letter-spacing:-0.025em;color:#050505;",
+				"mobile": "font-size:30px;"
+			}
+		},
+		"k-pps1f63b4e": {
+			"id": "k-pps1f63b4e",
+			"type": "class",
+			"name": "k pps1f63b4e",
+			"variant": {
+				"md": "font-size:24px;font-weight:400;line-height:1.2;color:#777777;text-decoration:line-through;",
+				"mobile": "font-size:20px;"
+			}
+		},
+		"k-pps9d40e6b": {
+			"id": "k-pps9d40e6b",
+			"type": "class",
+			"name": "k pps9d40e6b",
+			"variant": {
+				"md": "display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:6px;background-color:#24a43b;color:#fff;font-size:14px;font-weight:500;line-height:1.2;",
+				"mobile": "font-size:12px;"
+			}
+		}
+	},
+	"root": "k-ppb6a8d4c1",
+	"customFonts": {}
+}
