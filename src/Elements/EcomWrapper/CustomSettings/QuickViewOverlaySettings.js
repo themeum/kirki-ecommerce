@@ -4,7 +4,7 @@ import { ANIMATION_OPTIONS } from './utils';
 const { kirki } = window;
 const { Flex, Label, Wrapper, ToggleButton, Select } = kirki.molecules;
 
-const QuickViewOverlaySettings = ({ assetId }) => {
+const QuickViewOverlaySettings = () => {
 	const elementId = kirki.getSelectedElementId();
 	const element = kirki.getCanvasElement(elementId);
 	const settings = element?.properties?.settings || {};
