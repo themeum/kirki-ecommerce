@@ -32,6 +32,7 @@ class EcommerceElements {
 		if ( ! isset( $_GET['action'] ) || 'kirki' !== $_GET['action'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			GlobalAssets\GlobalAssetRenderer::hook();
 		}
+		add_filter( 'kirki_utility_page_type_constant', array( $this, 'add_utility_page_type_constant' ) );
 	}
 
 	public function enqueue_assets() {
@@ -40,7 +41,7 @@ class EcommerceElements {
 		if ( 'kirki' === $action && 'kirki-iframe' !== $load_for ) {
 			wp_enqueue_script( 'kirki-ecommerce-elements-editor', plugin_dir_url( __FILE__ ) . 'assets/js/editor.min.js', array( 'kirki-editor' ), KIRKI_VERSION, true );
 			wp_localize_script( 'kirki-ecommerce-elements-editor', 'wp_kirki_ecommerce', array(
-				'prebuiltsUrl' => plugin_dir_url( __FILE__ ) . 'assets/prebuilts',
+				'ecommerceAssetBaseUrl' => plugin_dir_url( __FILE__ ) . 'assets',
 				'restUrl'      => rest_url( 'kirki/ecommerce/v1/' ),
 			) );
 			add_action( 'wp_enqueue_scripts', function () {
@@ -61,6 +62,13 @@ class EcommerceElements {
 				'loginUrl'   => wp_login_url( home_url( add_query_arg( array() ) ) ),
 			) );
 		}
+	}
+	
+	public function add_utility_page_type_constant( $constants ) {
+		$constants['KIRKI_ECOM_PRODUCT_INDEX'] = 'kirki_ecommerce_product_index';
+		$constants['KIRKI_ECOM_PRODUCT_DETAILS'] = 'kirki_ecommerce_product_details';
+		$constants['KIRKI_ECOM_CART'] = 'kirki_ecommerce_cart';
+		return $constants;
 	}
 
 	public function register_collection_sources( $sources ) {
