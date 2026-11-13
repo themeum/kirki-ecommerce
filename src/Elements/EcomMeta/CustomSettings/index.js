@@ -21,6 +21,7 @@ const { Wrapper } = kirki.molecules;
 const META_SETTINGS = {
 	'category-title': { Component: CategoryTitleSettings },
 	'product-title': { Component: ProductTitleSettings },
+	'gallery-main-product-image': null,
 	'regular-price': { Component: RegularPriceSettings },
 	'sale-price': { Component: SalePriceSettings },
 	'cart-item-price': { Component: CartItemPriceSettings },

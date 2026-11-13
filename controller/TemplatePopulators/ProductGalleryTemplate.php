@@ -36,7 +36,7 @@ class ProductGalleryTemplate {
 			if ( 'kirki-ecom-items' === ( $block['name'] ?? '' ) && 'product-images' === $type ) {
 				$strip_id = $id;
 			}
-			if ( 'Main product image' === ( $block['customTitle'] ?? '' ) ) {
+			if ( 'kirki-ecom-meta' === ( $block['name'] ?? '' ) && 'gallery-main-product-image' === $type ) {
 				foreach ( $block['children'] ?? array() as $child_id ) {
 					if ( 'image' === ( $blocks[ $child_id ]['name'] ?? '' ) ) {
 						$main_image_id = $child_id;

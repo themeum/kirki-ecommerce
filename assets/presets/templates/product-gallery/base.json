@@ -278,16 +278,17 @@
 		"k-pgbe0e3b0ac98": {
 			"visibility": true,
 			"collapse": false,
-			"name": "div",
+			"name": "kirki-ecom-meta",
 			"title": "Main image",
 			"properties": {
-				"tag": "div"
+				"tag": "div",
+				"type": "gallery-main-product-image"
 			},
 			"className": "",
 			"id": "k-pgbe0e3b0ac98",
 			"parentId": "k-pgbae8b4b1a46",
 			"styleIds": ["k-pgscf191bb5cb"],
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"customTitle": "Main product image",
 			"children": ["k-pgb8e8ec84c95", "k-pgb768d179e44", "k-pgb69e3082336"]
 		},
