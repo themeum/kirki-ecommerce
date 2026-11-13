@@ -6,8 +6,7 @@ use Kirki\App\ExternalCollections\CollectionQuery;
 use Kirki\App\ExternalCollections\CollectionResult;
 use Kirki\App\ExternalCollections\CollectionSource;
 use Kirki\Ecommerce\App\DTO\Product\ProductListFilterDTO;
-use Kirki\Ecommerce\App\Models\Attribute;
-use Kirki\Ecommerce\App\Resources\Product\ProductListResource;
+use Kirki\Ecommerce\App\Resources\Product\ProductListWithVariantsResource;
 use Kirki\Ecommerce\App\Services\ProductService;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -35,13 +34,14 @@ class ProductCollection extends CollectionSource {
 		return defined( 'KIRKI_ECOMMERCE_VERSION' )
 			&& class_exists( ProductService::class )
 			&& class_exists( ProductListFilterDTO::class )
-			&& class_exists( ProductListResource::class );
+			&& class_exists( ProductListWithVariantsResource::class );
 	}
 
 	public function fields() {
 		return array(
 			array( 'id' => 'image', 'title' => __( 'Image', 'kirki' ), 'type' => 'image' ),
 			array( 'id' => 'title', 'title' => __( 'Title', 'kirki' ), 'type' => 'text' ),
+			array( 'id' => 'description', 'title' => __( 'Description', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'slug', 'title' => __( 'Slug', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'sku', 'title' => __( 'SKU', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'display_price', 'title' => __( 'Price', 'kirki' ), 'type' => 'text' ),
@@ -154,9 +154,15 @@ class ProductCollection extends CollectionSource {
 					)
 				);
 
-				$products = ProductListResource::paginated( $service->paginated( $filters ) );
+				$paginator = $service->paginate_with_variants( $filters );
+				$products  = ProductListWithVariantsResource::paginated( $paginator );
+				$models    = $paginator->items()->all();
+				$items     = array();
+				foreach ( $products['results'] as $index => $product ) {
+					$items[] = $this->product_item( $product, $models[ $index ] ?? null );
+				}
 
-				return array( array_map( array( $this, 'product_item' ), $products['results'] ), $products['total'] );
+				return array( $items, $products['total'] );
 			}
 		);
 	}
@@ -167,16 +173,17 @@ class ProductCollection extends CollectionSource {
 			return null;
 		}
 
-		return $this->product_item( ProductListResource::make( $product ) );
+		return $this->product_item( ProductListWithVariantsResource::make( $product ), $product );
 	}
 
 	/**
-	 * Flatten a ProductListResource row into plain field values.
+	 * Flatten a ProductListWithVariantsResource row into plain field values.
 	 *
-	 * @param array $product
+	 * @param array  $product
+	 * @param object $model Product model with its attributes loaded.
 	 * @return array
 	 */
-	public function product_item( $product ) {
+	public function product_item( $product, $model = null ) {
 		$item = array( 'id' => (int) $product['id'] );
 
 		foreach ( array( 'title', 'slug', 'image', 'sku', 'inventory', 'availability_status', 'availability_label', 'status', 'created_at', 'updated_at' ) as $field ) {
@@ -189,7 +196,63 @@ class ProductCollection extends CollectionSource {
 			$item[ $field ] = $money ? $this->plain_value( $money->display ?? '' ) : '';
 		}
 
+		$item['description'] = $model ? wp_strip_all_tags( (string) $model->description ) : '';
+		$item['attributes']  = $model ? $this->selector_attributes( $product['attributes'] ?? array(), $product['variants'] ?? array(), $model ) : array();
+		$item['variants']    = array();
+		foreach ( $product['variants'] ?? array() as $variant ) {
+			$item['variants'][] = array(
+				'id'                  => (int) ( $variant['id'] ?? 0 ),
+				'attribute_values'    => array_map( 'intval', $variant['attribute_values'] ?? array() ),
+				'availability_status' => (string) ( $variant['availability_status'] ?? '' ),
+				'track_inventory'     => (bool) ( $variant['track_inventory'] ?? false ),
+				'available_quantity'  => (int) ( $variant['available_quantity'] ?? 0 ),
+			);
+			if ( ! empty( $variant['is_default'] ) ) {
+				$item['selected_variant_id']     = (int) ( $variant['id'] ?? 0 );
+				$item['selected_variant_status'] = (string) ( $variant['availability_status'] ?? '' );
+			}
+		}
+		if ( ! isset( $item['selected_variant_status'] ) ) {
+			$item['selected_variant_id']     = $item['variants'][0]['id'] ?? 0;
+			$item['selected_variant_status'] = $item['variants'][0]['availability_status'] ?? $item['availability_status'];
+		}
+
 		return $item;
+	}
+
+	private function selector_attributes( $attributes, $variants, $product ) {
+		// Ecommerce owns the attribute/value grouping; selectors only add display state.
+		$default_variant = null;
+		foreach ( $variants as $variant ) {
+			if ( ! empty( $variant['is_default'] ) ) {
+				$default_variant = $variant;
+				break;
+			}
+		}
+		$default_variant = $default_variant ?? ( $variants[0] ?? null );
+		$selected_ids    = array_fill_keys( $default_variant['attribute_values'] ?? array(), true );
+
+		$types = array();
+		foreach ( $product->attributes->all() as $attribute ) {
+			$types[ (int) $attribute->id ] = (string) $attribute->type;
+		}
+
+		foreach ( $attributes as &$attribute ) {
+			$attribute_id                  = (int) $attribute['id'];
+			$attribute['name']              = wp_strip_all_tags( (string) $attribute['name'] );
+			$attribute['type']              = $types[ $attribute_id ] ?? '';
+			$attribute['selected_value_id'] = null;
+			foreach ( $attribute['values'] as &$value ) {
+				$value['value'] = wp_strip_all_tags( (string) $value['value'] );
+				if ( isset( $selected_ids[ $value['id'] ] ) ) {
+					$attribute['selected_value_id'] = (int) $value['id'];
+				}
+			}
+			unset( $value );
+		}
+		unset( $attribute );
+
+		return $attributes;
 	}
 
 	/**

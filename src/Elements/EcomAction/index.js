@@ -1,7 +1,9 @@
 import React from 'react';
 import CustomSettings from './CustomSettings';
 import filterAction from './filter';
-import { EcomElementIcon } from '../TestElement/Icons/EcomElementIcon';
+import { removeHyphenAndCapitalize } from '../utils';
+import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
+import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 
 const { kirki } = window;
 
@@ -37,22 +39,26 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 const getTitle = (element) => {
 	const { properties } = element;
 	const { type } = properties;
-	let elementName = type;
+	let elementName = removeHyphenAndCapitalize(type);
 	switch (type) {
-		case 'add-to-cart':
-			elementName = 'Add to cart';
-			break;
-
-		case 'view-cart':
-			elementName = 'View cart';
-			break;
-
 		case 'product-view-toggle':
-			elementName = 'Product view toggle';
+			elementName = 'Products view toggle';
 			break;
 
-		case 'add-to-wishlist':
-			elementName = 'Add to wishlist';
+		case 'submit-review':
+			elementName = 'Submit a review';
+			break;
+
+		case 'quantity-add':
+			elementName = 'Increase quantity';
+			break;
+
+		case 'quantity-subtract':
+			elementName = 'Decrease quantity';
+			break;
+
+		case 'quantity-input':
+			elementName = 'Quantity input';
 			break;
 
 		default:
@@ -65,8 +71,12 @@ const getTitle = (element) => {
 const getIcon = (element) => {
 	const { properties } = element;
 	const { type } = properties;
-	let elementIcon = <EcomElementIcon />;
+	let elementIcon = <EcomComponentIcon />;
 	switch (type) {
+		case 'product-view-toggle':
+			elementIcon = <EcommerceIcon />;
+			break;
+
 		default:
 			break;
 	}

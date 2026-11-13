@@ -27,7 +27,7 @@ const WRAPPER_SETTINGS = {
 	'quick-view-popup': { Component: QuickViewOverlaySettings },
 	'quick-view-bottom-drawer': { Component: QuickViewOverlaySettings },
 	'quick-view-card-overlay': { Component: QuickViewOverlaySettings },
-	'rating': { Component: RatingSettings },
+	rating: { Component: RatingSettings },
 	'rating-breakdown': { Component: RatingBreakdown },
 	'rating-stars': { Component: RatingStars },
 	'wishlist-success-toast': { Component: BannerToastSettings },

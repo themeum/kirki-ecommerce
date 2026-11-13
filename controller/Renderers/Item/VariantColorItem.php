@@ -11,10 +11,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class VariantColorItem extends EcomItem {
 	protected function decorate( WP_HTML_Tag_Processor $tags, array $options ) {
-		$state = (string) ( $this->element['properties']['settings']['state'] ?? '' );
+		$settings = $this->element['properties']['settings'] ?? array();
+		$state    = (string) ( $settings['state'] ?? '' );
 
 		if ( in_array( $state, array( 'default', 'active', 'disabled' ), true ) ) {
 			$tags->set_attribute( 'data-variant-state', $state );
+		}
+		if ( ! empty( $settings['valueId'] ) ) {
+			$tags->set_attribute( 'data-variant-value-id', (string) (int) $settings['valueId'] );
+		}
+		$color = sanitize_hex_color( (string) ( $settings['color'] ?? '' ) );
+		if ( $color ) {
+			$style = 'background-color:' . $color . ';border-color:' . $color . ';';
+			if ( 'active' !== $state ) {
+				$style .= 'box-shadow:none;';
+			}
+			$tags->set_attribute( 'style', $style );
 		}
 	}
 }

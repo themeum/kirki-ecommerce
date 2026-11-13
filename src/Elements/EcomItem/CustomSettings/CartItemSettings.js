@@ -1,5 +1,5 @@
 import React from 'react';
-import { InstanceIcon } from '../../../EcommerceIcons/InstanceIcon';
+import { EcommerceIcon } from '../../../EcommerceIcons/EcommerceIcon';
 
 const { kirki } = window;
 const { Button, Label, Wrapper, Popover, PopoverOptionItem, ToggleButton, Flex } = kirki.molecules;
@@ -14,7 +14,7 @@ const CartItemSettings = () => {
 	const elementId = kirki.getSelectedElementId();
 	const settings = kirki.getCanvasElement(elementId)?.properties?.settings || {};
 	const { removeButton = false } = settings;
-	const selected = CONTENT_OPTIONS.find((option) => option.value === settings.content) || CONTENT_OPTIONS[0];
+	const selected = CONTENT_OPTIONS.find((option) => option.value === settings?.content) || CONTENT_OPTIONS[0];
 	const onChange = (changes) => {
 		const currentSettings = kirki.getCanvasElement(elementId)?.properties?.settings || {};
 		kirki.updateElementProperties(elementId, { settings: { ...currentSettings, ...changes } });
@@ -35,9 +35,9 @@ const CartItemSettings = () => {
 					cmsConnected
 					fullWidth
 					styleItemBtn
-					leftIcon={<InstanceIcon />}
+					leftIcon={<EcommerceIcon />}
 					rightIcon={<ChevronDownIcon8 />}
-					text={selected.title}
+					text={selected?.title}
 					active={Boolean(anchorEl)}
 					onClick={handlePopoverOpen}
 				/>
@@ -59,7 +59,7 @@ const CartItemSettings = () => {
 					<PopoverOptionItem
 						key={option.value}
 						title={option.title}
-						isActive={selected.value === option.value}
+						isActive={selected?.value === option.value}
 						onClick={() => handleContentClick(option.value)}
 					/>
 				))}

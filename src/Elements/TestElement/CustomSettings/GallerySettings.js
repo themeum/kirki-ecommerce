@@ -1,7 +1,7 @@
 import React from 'react';
-import { EcomComponentIcon } from '../Icons/EcomComponentIcon';
 import GalleryNavigationSettings from './GalleryNavigationSettings';
 import { GALLERY_NAV_TYPES } from './utils';
+import { EcommerceIcon } from '../../../EcommerceIcons/EcommerceIcon';
 const { kirki } = window;
 const { Wrapper, Label, Button, Popover, PopoverOptionItem, Tabs, Tab, Flex, ToggleButton, Select } = kirki.molecules;
 const { Dots14Icon, Arrow14Icon, ChevronDownIcon8, CloseIcon } = kirki.icons;
@@ -63,7 +63,7 @@ const GallerySettings = () => {
 		<Wrapper>
 			<Button
 				cmsConnected
-				leftIcon={<EcomComponentIcon />}
+				leftIcon={<EcommerceIcon />}
 				rightIcon={<ChevronDownIcon8 />}
 				text={CONTENT_OPTIONS.find((option) => option.value === content)?.title}
 				active={isContentOpen}
@@ -184,7 +184,7 @@ const GallerySettings = () => {
 							key={option.value}
 							title={option.title}
 							disableCheckIcon
-							leftIcon={<EcomComponentIcon />}
+							leftIcon={<EcommerceIcon />}
 							isActive={content === option.value}
 							onClick={() => {
 								update({ content: option.value });

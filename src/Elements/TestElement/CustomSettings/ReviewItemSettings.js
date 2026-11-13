@@ -1,5 +1,5 @@
 import React from 'react';
-import { InstanceIcon } from '../Icons/InstanceIcon';
+import { EcommerceIcon } from '../../../EcommerceIcons/EcommerceIcon';
 
 const { kirki } = window;
 const { Button, Label, Wrapper, Popover, PopoverOptionItem, ToggleButton, Flex } = kirki.molecules;
@@ -35,7 +35,7 @@ const ReviewItemSettings = () => {
 					cmsConnected
 					fullWidth
 					styleItemBtn
-					leftIcon={<InstanceIcon />}
+					leftIcon={<EcommerceIcon />}
 					rightIcon={<ChevronDownIcon8 />}
 					text={selected.title}
 					active={Boolean(anchorEl)}
@@ -44,11 +44,7 @@ const ReviewItemSettings = () => {
 			</Wrapper>
 			<Flex align="center" justify="between">
 				<Label name={window.wp.i18n.__('Verified badge', 'kirki')} />
-				<ToggleButton
-					name="verifiedBadge"
-					defaultChecked={verifiedBadge}
-					onToggleChange={handleToggleChange}
-				/>
+				<ToggleButton name="verifiedBadge" defaultChecked={verifiedBadge} onToggleChange={handleToggleChange} />
 			</Flex>
 			<Popover
 				open={Boolean(anchorEl)}

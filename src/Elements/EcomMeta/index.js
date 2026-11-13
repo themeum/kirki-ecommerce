@@ -1,5 +1,7 @@
 import React from 'react';
 import CustomSettings from './CustomSettings';
+import { removeHyphenAndCapitalize } from '../utils';
+import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 
 const { kirki } = window;
 
@@ -21,9 +23,39 @@ const EcomMeta = (props) => {
 	);
 };
 
+const getTitle = (element) => {
+	const { properties } = element;
+	const { type } = properties;
+	let elementName = removeHyphenAndCapitalize(type);
+	switch (type) {
+		case 'quantity-info':
+			elementName = 'Quantity information';
+			break;
+
+		default:
+			break;
+	}
+
+	return elementName;
+};
+
+const getIcon = (element) => {
+	const { properties } = element;
+	const { type } = properties;
+	let elementIcon = <EcomComponentIcon />;
+	switch (type) {
+		default:
+			break;
+	}
+
+	return elementIcon;
+};
+
 export default {
 	name: 'kirki-ecom-meta',
 	title: 'Ecommerce meta',
+	getTitle: getTitle,
+	getIcon: getIcon,
 	description: 'Ecommerce product metadata',
 	category: 'ecommerce',
 	source: 'KirkiEcommerce',

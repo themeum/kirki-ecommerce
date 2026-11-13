@@ -1,6 +1,6 @@
 import React from 'react';
-import { InstanceIcon } from '../Icons/InstanceIcon';
-import { EditIcon } from '../Icons/EditIcon';
+import { EcommerceIcon } from '../../../EcommerceIcons/EcommerceIcon';
+import { EditOptionIcon } from '../../../EcommerceIcons/EditOptionIcon';
 
 const { kirki } = window;
 const { Wrapper, Label, Button, Popover, PopoverOptionItem } = kirki.molecules;
@@ -10,7 +10,7 @@ const { __ } = window.wp.i18n;
 
 const SHOW_OPTIONS = [
 	{ value: 'none', title: __('None', 'kirki'), icon: <RemoveIcon /> },
-	{ value: 'review-form', title: __('Review form', 'kirki'), icon: <InstanceIcon /> },
+	{ value: 'review-form', title: __('Review form', 'kirki'), icon: <EcommerceIcon /> },
 ];
 
 const SubmitReviewSettings = () => {
@@ -47,7 +47,7 @@ const SubmitReviewSettings = () => {
 						onClick={handlePopoverOpen}
 					/>
 					<Button
-						icon={<EditIcon />}
+						icon={<EditOptionIcon />}
 						title={__('Edit review form', 'kirki')}
 						disabled={selected.value === 'none'}
 						onClick={handleEditClick}

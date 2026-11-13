@@ -28,12 +28,12 @@ const META_SETTINGS = {
 	'cart-total': { Component: CartTotalSettings },
 	'shipping-price': { Component: ShippingPriceSettings },
 	'tax-price': { Component: TaxPriceSettings },
-	'rating': { Component: RatingSettings },
+	rating: { Component: RatingSettings },
 	'rating-average': { Component: RatingAverageSettings },
 	'rating-count': { Component: RatingCountSettings },
-	'description': { Component: DescriptionSettings },
+	description: { Component: DescriptionSettings },
 	'quantity-info': { Component: QuantityInfoSettings },
-	'ribbon': { Component: RibbonSettings },
+	ribbon: { Component: RibbonSettings },
 };
 
 const CustomSettings = () => {

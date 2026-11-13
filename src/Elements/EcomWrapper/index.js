@@ -1,6 +1,8 @@
 import React from 'react';
 import CustomSettings from './CustomSettings';
-import { EcomElementIcon } from '../TestElement/Icons/EcomElementIcon';
+import { removeHyphenAndCapitalize } from '../utils';
+import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
+import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 
 const { kirki } = window;
 
@@ -18,13 +20,9 @@ const EcomWrapper = ({ elementId, className, elementRef, renderChildren }) => {
 const getTitle = (element) => {
 	const { properties } = element;
 	const { type } = properties;
-	let elementName = type;
+	let elementName = removeHyphenAndCapitalize(type);
 
 	switch (type) {
-		case 'floating-cart':
-			elementName = 'Floating cart';
-			break;
-
 		case 'mini-cart-overlay':
 			elementName = 'Mini cart';
 			break;
@@ -37,6 +35,57 @@ const getTitle = (element) => {
 			elementName = 'Banner (Cart success)';
 			break;
 
+		case 'cart-fail-toast':
+			elementName = 'Banner (Cart failed)';
+			break;
+
+		case 'cart-fail-banner':
+			elementName = 'Banner (Cart failed)';
+			break;
+
+		case 'quick-view-side-panel':
+		case 'quick-view-popup':
+		case 'quick-view-bottom-drawer':
+		case 'quick-view-card-overlay':
+			elementName = 'Quick view panel';
+			break;
+
+		case 'wishlist-success-banner':
+			elementName = 'Banner (Wishlist success)';
+			break;
+
+		case 'wishlist-success-toast':
+			elementName = 'Toast (Wishlist success)';
+			break;
+
+		case 'mini-wishlist':
+			elementName = 'Mini Wishlist';
+			break;
+
+		case 'wishlist-fail-toast':
+			elementName = 'Toast (Wishlist failed)';
+			break;
+
+		case 'wishlist-fail-banner':
+			elementName = 'Banner (Wishlist failed)';
+			break;
+
+		case 'login-prompt-overlay':
+			elementName = 'Login prompt';
+			break;
+
+		case 'review-form-popup':
+			elementName = 'Review form';
+			break;
+
+		case 'customer-contact-info':
+			elementName = 'Customer contact';
+			break;
+
+		case 'quantity-stepper':
+			elementName = 'Quantity stepper';
+			break;
+
 		default:
 			break;
 	}
@@ -47,8 +96,12 @@ const getTitle = (element) => {
 const getIcon = (element) => {
 	const { properties } = element;
 	const { type } = properties;
-	let elementIcon = <EcomElementIcon />;
+	let elementIcon = <EcomComponentIcon />;
 	switch (type) {
+		case 'customer-contact-info':
+			elementIcon = <EcommerceIcon />;
+			break;
+
 		default:
 			break;
 	}

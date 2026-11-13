@@ -24,19 +24,24 @@ const VariantItemSettings = () => {
 			<Wrapper type="l-s">
 				<Label name={__('State', 'kirki')} />
 				<Tabs
-					value={Math.max(0, STATES.findIndex((state) => state.value === settings.state))}
+					value={Math.max(
+						0,
+						STATES.findIndex((state) => state.value === settings?.state),
+					)}
 					onChange={(_event, index) => update({ state: STATES[index].value })}
 					scrollable={false}
 					isSecondary
 				>
-					{STATES.map((state) => <Tab key={state.value} label={state.label} />)}
+					{STATES.map((state) => (
+						<Tab key={state.value} label={state.label} />
+					))}
 				</Tabs>
 			</Wrapper>
 			<Flex align="center" justify="between">
 				<Label name={__('Variant name', 'kirki')} />
 				<ToggleButton
 					name="variantName"
-					defaultChecked={settings.variantName}
+					defaultChecked={settings?.variantName}
 					onToggleChange={(value) => update({ variantName: value })}
 				/>
 			</Flex>
