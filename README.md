@@ -22,12 +22,14 @@ Ecommerce/
   controller/
     ElementGenerator.php            Dispatches ecommerce source elements
     {Product,Category,Brand}Collection.php
+    TemplatePopulators/             Fill accepted templates with collection data
     Renderers/
       Actions/                      ActionFactory and action renderers
       Item/                         ItemFactory; product and variant items
       Items/                        ItemsFactory; variant group
       Meta/                         MetaFactory; product metadata
       Wrapper/                      WrapperFactory; cart, wishlist, quick-view assets
+      ProductDetails/               Product state renderers and state markup helper
       Traits/RendersLibraryAsset.php
   src/
     main.js                         Registers Builder elements
@@ -44,11 +46,11 @@ Ecommerce/
     preview/                        Frontend bundle and scripts
 ```
 
-The Builder bundles `src/main.js` to `assets/js/editor.min.js` and `src/preview/index.js` to `assets/js/preview.min.js`. The frontend bundle currently implements collection filtering; `src/preview/scripts/addToCart/addToCart.js` is empty. The editor bundle is loaded on the Builder page, while the preview bundle is loaded on public pages.
+The Builder bundles `src/main.js` to `assets/js/editor.min.js` and `src/preview/index.js` to `assets/js/preview.min.js`. The frontend bundle handles collection filtering and product variation preview state. The editor bundle is loaded on the Builder page, while the preview bundle is loaded on public pages.
 
 ## Insert panel and collections
 
-`src/InsertPanel/index.js` calls `window.kirki.addEcommerceCategory()`. The eCommerce section has **Product**, **Search, filter & sorting**, and **Cart & Checkout**. Product reads `assets/prebuilts/product/all.json`; its Listing group currently includes Product Card and Product List. The other two subcategories are local placeholders. `index.php` exposes the prebuilt base URL to the editor as `window.wp_kirki_ecommerce.prebuiltsUrl`.
+`src/InsertPanel/index.js` calls `window.kirki.addEcommerceCategory()`. The eCommerce section has **Product**, **Search, filter & sorting**, and **Cart & Checkout**. Product reads `assets/prebuilts/product/all.json`; its Listing group currently includes Product Card and Product List. The other two subcategories are local placeholders. `index.php` exposes the prebuilt base URL to the editor as `window.wp_kirki_ecommerce.ecommerceAssetBaseUrl/prebuilts`.
 
 These Insert-panel prebuilts are separate from the accepted library assets in `assets/presets/`. Product, category, and brand collection sources are registered through `kirki_collection_sources`. Product collections support category and brand filters; the filter script updates the linked collection and URL when a checkbox changes.
 

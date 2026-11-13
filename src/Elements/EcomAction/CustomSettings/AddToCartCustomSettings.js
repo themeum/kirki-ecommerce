@@ -31,12 +31,12 @@ const SUCCESS_RESPONSE_TYPES = [
 		title: __('Banner (Cart success)', 'kirki'),
 		icon: <InstanceIcon />,
 	},
-	{
-		value: 'cart-success-response',
-		title: __('In Button Response', 'kirki'),
-		icon: <InstanceIcon />,
-		disabled: true,
-	},
+	// {
+	// 	value: 'cart-success-response',
+	// 	title: __('In Button Response', 'kirki'),
+	// 	icon: <InstanceIcon />,
+	// 	disabled: true,
+	// },
 ];
 
 const FAIL_RESPONSE_TYPES = [
@@ -51,12 +51,12 @@ const FAIL_RESPONSE_TYPES = [
 		title: __('Banner (Cart fail)', 'kirki'),
 		icon: <InstanceIcon />,
 	},
-	{
-		value: 'cart-fail-response',
-		title: __('In Button Response', 'kirki'),
-		icon: <InstanceIcon />,
-		disabled: true,
-	},
+	// {
+	// 	value: 'cart-fail-response',
+	// 	title: __('In Button Response', 'kirki'),
+	// 	icon: <InstanceIcon />,
+	// 	disabled: true,
+	// },
 ];
 
 const RESPONSE_TYPES = [

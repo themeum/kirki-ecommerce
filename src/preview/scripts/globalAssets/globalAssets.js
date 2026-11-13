@@ -12,7 +12,7 @@
  * A click on anything with data-ecom-close inside the asset closes it, and so does Escape.
  *
  * Events, dispatched from the container and bubbling (same naming as kirki:ecom-variant-change):
- * kirki:ecom-global-asset-open and kirki:ecom-global-asset-close, detail { assetId }.
+ * GLOBAL_ASSET_EVENTS.OPEN / CLOSE (src/preview/customEvents.js), detail { assetId }.
  *
  * The helpers live next to this file:
  * - loadGlobalAsset.js  fetches the live HTML and puts it in the container
@@ -25,6 +25,7 @@
  *                       globalAssets.scss styles them (imported in src/preview/styles/main.scss,
  *                       built to assets/css/preview.min.css)
  */
+import { GLOBAL_ASSET_EVENTS } from '../../customEvents';
 import { loadGlobalAsset } from './loadGlobalAsset';
 import { getDismissSeconds } from './settings';
 import { openAssets, startDismissTimer, stopDismissTimer } from './openAssets';
@@ -63,7 +64,7 @@ export const openGlobalAsset = async (assetId, context = {}) => {
 
 	applySettingsStyles(container);
 	showAsset(container);
-	container.dispatchEvent(new CustomEvent('kirki:ecom-global-asset-open', { bubbles: true, detail: { assetId } }));
+	container.dispatchEvent(new CustomEvent(GLOBAL_ASSET_EVENTS.OPEN, { bubbles: true, detail: { assetId } }));
 
 	setLoading(container, true);
 	await loadGlobalAsset(container, assetId, context);
@@ -92,5 +93,5 @@ export const closeGlobalAsset = (assetId) => {
 		openAsset.trigger.focus();
 	}
 
-	container.dispatchEvent(new CustomEvent('kirki:ecom-global-asset-close', { bubbles: true, detail: { assetId } }));
+	container.dispatchEvent(new CustomEvent(GLOBAL_ASSET_EVENTS.CLOSE, { bubbles: true, detail: { assetId } }));
 };

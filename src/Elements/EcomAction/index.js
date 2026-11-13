@@ -100,7 +100,7 @@ export default {
 	category: 'ecommerce',
 	source: 'KirkiEcommerce',
 	children: [],
-	properties: { tag: 'button', type: 'add-to-cart' },
+	properties: { tag: 'button', type: 'add-to-wishlist' },
 	styleVariant: { md: 'width:max-content;height:max-content;' },
 	rightPanel: {
 		position: true,

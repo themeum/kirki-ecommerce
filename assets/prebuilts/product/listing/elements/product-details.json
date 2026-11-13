@@ -3,13 +3,14 @@
 		"k-pdbe85dfa59": {
 			"visibility": true,
 			"collapse": false,
-			"name": "div",
+			"name": "kirki-ecom-item",
 			"title": "Product details",
 			"properties": {
-				"tag": "div"
+				"tag": "div",
+				"type": "product"
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"id": "k-pdbe85dfa59",
 			"parentId": "body",
 			"styleIds": ["k-pdsbd55958e"],

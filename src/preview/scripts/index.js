@@ -6,4 +6,7 @@ require('./addToCart/addToCart');
 require('./viewCart/viewCart');
 require('./addToWishlist/addToWishlist');
 require('./quickView/quickView');
+require('./ProductDetails/addToCart');
+require('./ProductDetails/quantityStepper');
+require('./ProductDetails/variants');
 require('./filter/filter');

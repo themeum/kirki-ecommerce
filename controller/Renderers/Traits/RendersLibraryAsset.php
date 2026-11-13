@@ -4,6 +4,7 @@ namespace Kirki\EcommerceElements\Renderers\Traits;
 
 use Kirki\App\LibraryAssets\LibraryAssetService;
 use Kirki\HelperFunctions;
+use Kirki\EcommerceElements\TemplatePopulators\TemplatePopulator;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -29,22 +30,37 @@ trait RendersLibraryAsset {
 			$template = $this->selected_template( $asset, (string) ( $reference['assetVariantId'] ?? '' ) );
 
 			if ( ! empty( $template['blocks'] ) && ! empty( $template['root'] ) ) {
-				return HelperFunctions::get_html_using_preview_script(
-					array(
-						'blocks'                 => $template['blocks'],
-						'style_blocks'           => $template['styles'] ?? array(),
-						'root'                   => $template['root'],
-						'options'                => $options,
-						'get_style'              => true,
-						'should_take_app_script' => false,
-					)
-				);
+				if ( TemplatePopulator::handles_product_asset( $reference, $options ) ) {
+					return ( new TemplatePopulator() )->render(
+						$reference,
+						$template,
+						$options,
+						function ( array $prepared_template, array $render_options ): string {
+							return $this->render_template( $prepared_template, $render_options );
+						}
+					);
+				}
+
+				return $this->render_template( $template, $options );
 			}
 		} catch ( \Throwable $error ) {
 			// Do not invent a visual fallback when the accepted asset is unavailable.
 		}
 
 		return '';
+	}
+
+	private function render_template( array $template, array $options ): string {
+		return HelperFunctions::get_html_using_preview_script(
+			array(
+				'blocks'                 => $template['blocks'],
+				'style_blocks'           => $template['styles'] ?? array(),
+				'root'                   => $template['root'],
+				'options'                => $options,
+				'get_style'              => true,
+				'should_take_app_script' => false,
+			)
+		);
 	}
 
 	private function selected_template( array $asset, string $variant_id ) {

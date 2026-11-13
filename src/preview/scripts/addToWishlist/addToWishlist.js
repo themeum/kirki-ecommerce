@@ -3,22 +3,26 @@ import { openGlobalAsset } from '../globalAssets/globalAssets';
 
 const BUTTON_SELECTOR = '[kirki-ecom-action="add-to-wishlist"], [kirki-ecom-action="remove-from-wishlist"]';
 
-/** Adds or removes a variant in the current shopper's wishlist. */
-const updateWishlist = async (variantId, removing) => {
+/** Adds or removes a product in the current shopper's wishlist, optionally selecting a variant. */
+const updateWishlist = async (productId, variantId, removing) => {
 	const { restUrl, nonce } = window.wp_kirki_ecommerce || {};
 	const headers = { 'Content-Type': 'application/json' };
 	if (nonce) {
 		headers['X-WP-Nonce'] = nonce;
 	}
 
-	const endpoint = removing ? `account/wishlist/${variantId}` : 'account/wishlist';
+	const endpoint = removing ? `account/wishlist/${productId}` : 'account/wishlist';
 	const options = {
 		method: removing ? 'DELETE' : 'POST',
 		credentials: 'same-origin',
 		headers,
 	};
 	if (!removing) {
-		options.body = JSON.stringify({ variant_id: variantId });
+		const body = { product_id: productId };
+		if (variantId) {
+			body.variant_id = variantId;
+		}
+		options.body = JSON.stringify(body);
 	}
 
 	const response = await fetch(`${restUrl}${endpoint}`, options);
@@ -41,10 +45,15 @@ const handleClick = async (event) => {
 
 	button.setAttribute('aria-busy', 'true');
 	try {
-		if (!variantId) {
-			throw new Error('Wishlist update: the button has no variant.');
+		const product = Number(productId);
+		const variant = variantId ? Number(variantId) : undefined;
+		if (!Number.isInteger(product) || product <= 0) {
+			throw new Error('Wishlist update: the button has no valid product ID.');
 		}
-		await updateWishlist(Number(variantId), removing);
+		if (!removing && variantId && (!Number.isInteger(variant) || variant <= 0)) {
+			throw new Error('Wishlist update: the button has no valid variant ID.');
+		}
+		await updateWishlist(product, variant, removing);
 		updated = true;
 	} catch (error) {
 		console.error(error);

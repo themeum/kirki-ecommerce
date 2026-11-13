@@ -3,7 +3,7 @@
 namespace Kirki\EcommerceElements\Renderers\Items;
 
 use Kirki\Ecommerce\App\DTO\Product\ProductListFilterDTO;
-use Kirki\Ecommerce\App\Resources\Variant\VariantResource;
+use Kirki\Ecommerce\App\Facades\Money;
 use Kirki\Ecommerce\App\Services\ProductService;
 use Kirki\EcommerceElements\Renderers\Items\Base\FilterItems;
 
@@ -41,7 +41,8 @@ class FilterPriceItems extends FilterItems {
 
 	/**
 	 * Lowest and highest variant price of published products (ProductService loads the
-	 * products with their variants, VariantResource formats the prices), and the picked range. Cached per request.
+	 * products with their variants, Money converts the stored minor-unit prices), and the picked range. Cached per request.
+	 * VariantResource is not used: it needs each variant's product loaded and only adds work here.
 	 * VariantService::all() is not used: its list query raises a strtolower(null) deprecation.
 	 * ponytail: loads every published product; add a min/max query to the plugin for big stores.
 	 *
@@ -59,9 +60,8 @@ class FilterPriceItems extends FilterItems {
 
 				$prices = array();
 				foreach ( $products as $product ) {
-					$variants = json_decode( wp_json_encode( VariantResource::collection( $product->variants ) ), true );
-					foreach ( (array) $variants as $variant ) {
-						$prices[] = (float) $variant['base_price'];
+					foreach ( $product->variants->all() as $variant ) {
+						$prices[] = (float) Money::prepare_amount_from_minor( $variant->base_price );
 					}
 				}
 
