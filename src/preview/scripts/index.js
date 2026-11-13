@@ -5,4 +5,5 @@ require('./globalAssets/events/handleEvents');
 require('./addToCart/addToCart');
 require('./viewCart/viewCart');
 require('./addToWishlist/addToWishlist');
+require('./quickView/quickView');
 require('./filter/filter');
