@@ -21,7 +21,11 @@
 			"properties": {
 				"tag": "button",
 				"type": "add-to-cart",
-				"state": "in-stock"
+				"state": "in-stock",
+				"settings": {
+					"success": "cart-success-toast",
+					"fail": "cart-fail-toast"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
