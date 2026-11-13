@@ -14,7 +14,10 @@ class MetaFactory {
 	private const META = array(
 		'category-title'  => CategoryTitleMeta::class,
 		'product-title'   => ProductTitleMeta::class,
-		'gallery-main-product-image' => EcomMeta::class,
+		'gallery-main-product-image' => GalleryMainImageMeta::class,
+		'variant-name'    => VariantNameMeta::class,
+		'variant-value'   => VariantValueMeta::class,
+		'variant-selected-value' => VariantValueMeta::class,
 		'regular-price'   => RegularPriceMeta::class,
 		'sale-price'      => SalePriceMeta::class,
 		'cart-item-price' => CartItemPriceMeta::class,

@@ -3,11 +3,11 @@
 namespace Kirki\EcommerceElements;
 
 use Kirki\EcommerceElements\Renderers\Actions\ActionFactory;
+use Kirki\EcommerceElements\Renderers\Instance\InstanceFactory;
 use Kirki\EcommerceElements\Renderers\Item\ItemFactory;
 use Kirki\EcommerceElements\Renderers\Items\ItemsFactory;
 use Kirki\EcommerceElements\Renderers\Meta\MetaFactory;
 use Kirki\EcommerceElements\Renderers\Wrapper\WrapperFactory;
-use Kirki\EcommerceElements\Renderers\Traits\RendersLibraryAsset;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -15,12 +15,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Kirki calls this for every element whose source is KirkiEcommerce. Ecommerce library instances
- * render their accepted asset; action elements use a factory selected by properties.type.
- * New kind (kirki-ecom-meta, kirki-ecom-item, ...): add a case calling its factory.
+ * render their accepted asset (InstanceFactory, by assetId); the other kinds use a factory
+ * selected by properties.type. New kind (kirki-ecom-meta, kirki-ecom-item, ...): add a case
+ * calling its factory.
  */
 class ElementGenerator {
-	use RendersLibraryAsset;
-
 	private $props;
 
 	public function __construct( $props ) {
@@ -31,29 +30,16 @@ class ElementGenerator {
 	 * @param string|false $html Kirki's HTML so far, kept for elements without a factory.
 	 */
 	public function generate( $html ) {
-		$element    = $this->props['element'] ?? array();
-		$properties = $element['properties'] ?? array();
+		$element = $this->props['element'] ?? array();
 
-		if (
-			'instance' === ( $element['name'] ?? '' )
-			&& 'ecommerce' === ( $properties['library'] ?? '' )
-			&& ! empty( $properties['assetId'] )
-		) {
-			$options    = $this->props['options'] ?? array();
-			$asset_html = $this->render_library_asset( $properties, $options );
-			if ( '' === $asset_html ) {
-				return '';
-			}
-
-			// Preserve the instance element around the asset so its layout styles and
-			// attributes apply on the frontend, as they do in the editor canvas.
-			$wrapper = (string) call_user_func( $this->props['generate_element'], $element, $options );
-			$closing_tag = strrpos( $wrapper, '</' );
-			if ( false === $closing_tag ) {
-				return $wrapper . $asset_html;
-			}
-
-			return substr( $wrapper, 0, $closing_tag ) . $asset_html . substr( $wrapper, $closing_tag );
+		// InstanceFactory only registers assets whose template must render more than once. Kirki's
+		// `states` element renders just the child matching assetState, so no element inside the
+		// template can output its other states. Add to cart (in-stock / out-of-stock) and Quantity
+		// stepper (default / information) need every state on the page for the preview scripts to
+		// switch between, so their instance renders the template once per state. An asset gets an
+		// entry there only when it needs that, e.g. a gallery with loading or zoom states.
+		if ( InstanceFactory::handles( $element ) ) {
+			return InstanceFactory::make( $element )->render( $this->props );
 		}
 
 		switch ( $element['name'] ?? '' ) {

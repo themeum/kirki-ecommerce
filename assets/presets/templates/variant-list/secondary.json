@@ -37,7 +37,7 @@
 			"id": "k-vls00002",
 			"parentId": "k-vls00001",
 			"styleIds": ["k-vas00002"],
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"customTitle": "Size variant selector"
 		},
 		"k-vls00003": {
@@ -85,17 +85,17 @@
 		"k-vls00011": {
 			"visibility": true,
 			"collapse": false,
-			"name": "text",
-			"title": "Text",
+			"name": "kirki-ecom-meta",
+			"title": "Variant value",
 			"properties": {
-				"tag": "span",
+				"tag": "span", "type": "variant-value",
 				"contents": ["L"]
 			},
 			"className": "",
 			"id": "k-vls00011",
 			"parentId": "k-vls00010",
 			"styleIds": ["k-vas00011"],
-			"source": "kirki"
+			"source": "KirkiEcommerce", "customTitle": "Variant value"
 		}
 	},
 	"styles": {

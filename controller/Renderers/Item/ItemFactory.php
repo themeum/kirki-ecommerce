@@ -13,7 +13,7 @@ class ItemFactory {
 
 	private const ITEMS = array(
 		'product'         => ProductItem::class,
-		'product-image'   => EcomItem::class,
+		'product-image'   => ProductImageItem::class,
 		'variant'         => VariantItem::class,
 		'variant-color'   => VariantColorItem::class,
 		'variant-list'    => VariantListItem::class,
@@ -32,15 +32,16 @@ class ItemFactory {
 		}
 
 		$properties = $element['properties'] ?? array();
+		$type       = (string) ( $properties['type'] ?? '' );
 
 		// Elements with 'state' are internal state variants inside an asset template
 		// (e.g. state: "default", "checked", "disabled"). They render as standard
 		// EcomItem children so they don't trigger recursive template asset rendering.
-		if ( ! empty( $properties['state'] ) ) {
+		// A variant state reads the product attribute itself (VariantItem).
+		if ( ! empty( $properties['state'] ) && 'variant' !== $type ) {
 			return new EcomItem( $element );
 		}
 
-		$type  = (string) ( $properties['type'] ?? '' );
 		$class = self::ITEMS[ $type ] ?? EcomItem::class;
 
 		return new $class( $element );

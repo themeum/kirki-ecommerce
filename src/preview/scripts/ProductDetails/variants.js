@@ -3,7 +3,7 @@ import { PRODUCT_DETAILS_EVENTS } from '../../customEvents';
 
 const OPTION_SELECTOR = 'button[data-variant-value-id]';
 const VARIANT_SELECTOR = '[data-attribute-id]';
-const VALUE_SELECTOR = '[data-variant-current-value]';
+const VALUE_SELECTOR = '[kirki-ecom-meta="variant-selected-value"]';
 const PRODUCT_SELECTOR = '[kirki-ecom-item="product"]';
 
 document.addEventListener('click', (event) => {
