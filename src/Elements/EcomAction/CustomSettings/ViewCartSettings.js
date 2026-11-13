@@ -16,7 +16,7 @@ const VIEW_CART_SHOW_OPTIONS = [
 	},
 ];
 
-const ViewCartSettings = ({ assetId }) => {
+const ViewCartSettings = () => {
 	const [popover, setPopover] = useState(false);
 	const elementId = kirki.getSelectedElementId();
 	const element = kirki.getCanvasElement(elementId);

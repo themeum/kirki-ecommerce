@@ -17,7 +17,7 @@ const OVERLAY_TYPES = [
 	{ value: 'quick-view-card-overlay', title: 'Overlay in card', icon: <InstanceIcon /> },
 ];
 
-const QuickViewSettings = ({ assetId }) => {
+const QuickViewSettings = () => {
 	const [popover, setPopover] = useState(false);
 	const elementId = kirki.getSelectedElementId();
 	const element = kirki.getCanvasElement(elementId);

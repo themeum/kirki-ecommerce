@@ -1,14 +1,15 @@
 import React from 'react';
+import { ANIMATION_OPTIONS } from './utils';
 
 const { kirki } = window;
 const { Flex, Label, Wrapper, ToggleButton, Select } = kirki.molecules;
 
-const QuickViewOverlaySettings = ({ assetId }) => {
+const QuickViewOverlaySettings = () => {
 	const elementId = kirki.getSelectedElementId();
 	const element = kirki.getCanvasElement(elementId);
 	const settings = element?.properties?.settings || {};
 	const {
-		overlayAnimation = 'slide-in-out',
+		overlayAnimation = 'none',
 		closeOnOutsideClick = false,
 		overlayCloseBtn = false,
 		overlayBackground = false,
@@ -22,7 +23,7 @@ const QuickViewOverlaySettings = ({ assetId }) => {
 					<Label name={window.wp.i18n.__('Animation', 'kirki')} />
 					<Select
 						value={overlayAnimation}
-						options={[{ value: 'slide-in-out', title: 'Slide in-out' }]}
+						options={ANIMATION_OPTIONS}
 						onChange={(e, value) => {
 							update({ overlayAnimation: value });
 						}}
