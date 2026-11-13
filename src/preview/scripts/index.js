@@ -5,4 +5,5 @@ window.kirkiPreviewScripts = window.kirkiPreviewScripts || [];
 require('./ProductDetails/addToCart');
 require('./ProductDetails/quantityStepper');
 require('./ProductDetails/variants');
+require('./ProductDetails/gallery');
 require('./filter/filter');

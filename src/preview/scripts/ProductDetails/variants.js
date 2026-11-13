@@ -2,7 +2,7 @@
 import { PRODUCT_DETAILS_EVENTS } from '../../customEvents';
 
 const OPTION_SELECTOR = 'button[data-variant-value-id]';
-const VARIANT_SELECTOR = '[kirki-ecom-item="variant"]';
+const VARIANT_SELECTOR = '[data-attribute-id]';
 const VALUE_SELECTOR = '[data-variant-current-value]';
 const PRODUCT_SELECTOR = '[kirki-ecom-item="product"]';
 
@@ -29,7 +29,10 @@ document.addEventListener('click', (event) => {
 	const name = option.getAttribute('aria-label') || option.textContent.trim();
 	if (currentValue) currentValue.textContent = name;
 	const group = variant.closest('[kirki-ecom-items="variants"]');
-	const selectedIds = Array.from(group?.querySelectorAll(`${VARIANT_SELECTOR}[data-attribute-id]`) || [], (selector) =>
+	const selectors = Array.from(group?.querySelectorAll(VARIANT_SELECTOR) || []).filter(
+		(selector) => selector.querySelector(OPTION_SELECTOR)?.closest(VARIANT_SELECTOR) === selector,
+	);
+	const selectedIds = selectors.map((selector) =>
 		Number(selector.querySelector(`${OPTION_SELECTOR}[data-variant-state="active"]`)?.dataset.variantValueId),
 	);
 	const product = variant.closest(PRODUCT_SELECTOR);

@@ -17,6 +17,9 @@ class ProductDetailsTemplatePopulator {
 			(string) ( $reference['assetId'] ?? '' ),
 			$options['kirki_ecommerce_attribute'] ?? null
 		);
+		if ( 'product-gallery' === ( $reference['assetId'] ?? '' ) ) {
+			$template = ProductGalleryTemplate::populate( $template, $options['kirki_ecommerce_product'] ?? array() );
+		}
 
 		if ( AddToCartStateRenderer::can_render( $reference, $template, $options ) ) {
 			return ( new AddToCartStateRenderer() )->render(

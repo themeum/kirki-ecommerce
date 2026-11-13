@@ -67,6 +67,8 @@ class VariantSelectorTemplate {
 		$selected = $selected ?? $values[0];
 
 		$state = $blocks[ $blocks[ $group ]['parentId'] ] ?? array();
+		$state_id = $blocks[ $group ]['parentId'];
+		$blocks[ $state_id ]['properties']['attributes']['data-attribute-id'] = (string) (int) ( $attribute['id'] ?? 0 );
 		foreach ( $state['children'] ?? array() as $child_id ) {
 			if ( $child_id === $group || empty( $blocks[ $child_id ]['children'] ) ) {
 				continue;
@@ -93,6 +95,9 @@ class VariantSelectorTemplate {
 			$new_item['properties']['settings']['state'] = (int) ( $value['id'] ?? 0 ) === (int) ( $selected['id'] ?? 0 ) ? 'active' : 'default';
 			$new_item['properties']['settings']['valueId'] = (int) ( $value['id'] ?? 0 );
 			$new_item['properties']['settings']['color'] = sanitize_hex_color( (string) ( $value['color'] ?? '' ) ) ?: '';
+			$new_item['properties']['attributes']['data-variant-state'] = $new_item['properties']['settings']['state'];
+			$new_item['properties']['attributes']['data-variant-value-id'] = (string) (int) ( $value['id'] ?? 0 );
+			$new_item['properties']['attributes']['aria-pressed'] = 'active' === $new_item['properties']['settings']['state'] ? 'true' : 'false';
 
 			if ( $text ) {
 				$new_text_id = 0 === $index ? $text_id : wp_unique_id( 'k-ecom-' );

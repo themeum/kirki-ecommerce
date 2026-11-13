@@ -14,7 +14,7 @@ class TemplatePopulator {
 			return is_array( $options['kirki_ecommerce_attribute'] ?? null );
 		}
 
-		return in_array( $asset_id, array( 'add-to-cart', 'quantity-stepper' ), true )
+		return in_array( $asset_id, array( 'add-to-cart', 'quantity-stepper', 'product-gallery' ), true )
 			&& ! empty( $options['kirki_ecommerce_product'] );
 	}
 
