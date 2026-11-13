@@ -60,6 +60,7 @@
 				"tag": "button",
 				"type": "quantity-subtract",
 				"attributes": {
+					"type": "button",
 					"aria-label": "Decrease quantity"
 				}
 			},
@@ -110,7 +111,8 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["1"]
+				"contents": ["1"],
+				"attributes": { "data-ecom-quantity-value": "" }
 			},
 			"className": "",
 			"source": "kirki",
@@ -127,6 +129,7 @@
 				"tag": "button",
 				"type": "quantity-add",
 				"attributes": {
+					"type": "button",
 					"aria-label": "Increase quantity"
 				}
 			},
@@ -195,6 +198,7 @@
 				"tag": "button",
 				"type": "quantity-subtract",
 				"attributes": {
+					"type": "button",
 					"aria-label": "Decrease quantity"
 				}
 			},
@@ -245,7 +249,8 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["1"]
+				"contents": ["1"],
+				"attributes": { "data-ecom-quantity-value": "" }
 			},
 			"className": "",
 			"source": "kirki",
@@ -262,6 +267,7 @@
 				"tag": "button",
 				"type": "quantity-add",
 				"attributes": {
+					"type": "button",
 					"aria-label": "Increase quantity"
 				}
 			},
@@ -329,7 +335,8 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["Only 8 pcs available"]
+				"contents": ["Only 8 pcs available"],
+				"attributes": { "data-ecom-stock-count": "" }
 			},
 			"className": "",
 			"source": "kirki",

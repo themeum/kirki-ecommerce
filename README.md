@@ -22,12 +22,14 @@ Ecommerce/
   controller/
     ElementGenerator.php            Dispatches ecommerce source elements
     {Product,Category,Brand}Collection.php
+    TemplatePopulators/             Fill accepted templates with collection data
     Renderers/
       Actions/                      ActionFactory and action renderers
       Item/                         ItemFactory; product and variant items
       Items/                        ItemsFactory; variant group
       Meta/                         MetaFactory; product metadata
       Wrapper/                      WrapperFactory; cart, wishlist, quick-view assets
+      ProductDetails/               Product state renderers and state markup helper
       Traits/RendersLibraryAsset.php
   src/
     main.js                         Registers Builder elements
@@ -44,7 +46,7 @@ Ecommerce/
     preview/                        Frontend bundle and scripts
 ```
 
-The Builder bundles `src/main.js` to `assets/js/editor.min.js` and `src/preview/index.js` to `assets/js/preview.min.js`. The frontend bundle currently implements collection filtering; `src/preview/scripts/addToCart/addToCart.js` is empty. The editor bundle is loaded on the Builder page, while the preview bundle is loaded on public pages.
+The Builder bundles `src/main.js` to `assets/js/editor.min.js` and `src/preview/index.js` to `assets/js/preview.min.js`. The frontend bundle handles collection filtering and product variation preview state. The editor bundle is loaded on the Builder page, while the preview bundle is loaded on public pages.
 
 ## Insert panel and collections
 
