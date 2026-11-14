@@ -197,6 +197,15 @@ class ProductCollection extends CollectionSource {
 		}
 
 		$item['description'] = $model ? wp_strip_all_tags( (string) $model->description ) : '';
+		$item['media']       = array();
+		if ( $model && $model->media ) {
+			foreach ( $model->media->all() as $media ) {
+				$image = $this->product_image( (int) ( $media->ID ?? $media->id ?? 0 ) );
+				if ( $image ) {
+					$item['media'][] = $image;
+				}
+			}
+		}
 		$item['attributes']  = $model ? $this->selector_attributes( $product['attributes'] ?? array(), $product['variants'] ?? array(), $model ) : array();
 		$item['variants']    = array();
 		foreach ( $product['variants'] ?? array() as $variant ) {
@@ -206,6 +215,7 @@ class ProductCollection extends CollectionSource {
 				'availability_status' => (string) ( $variant['availability_status'] ?? '' ),
 				'track_inventory'     => (bool) ( $variant['track_inventory'] ?? false ),
 				'available_quantity'  => (int) ( $variant['available_quantity'] ?? 0 ),
+				'media'               => $this->product_image( (int) ( $variant['media']['id'] ?? 0 ) ),
 			);
 			if ( ! empty( $variant['is_default'] ) ) {
 				$item['selected_variant_id']     = (int) ( $variant['id'] ?? 0 );
@@ -218,6 +228,25 @@ class ProductCollection extends CollectionSource {
 		}
 
 		return $item;
+	}
+
+	/** Resolve one product or variant attachment for the gallery. */
+	private function product_image( int $id ): ?array {
+		if ( $id <= 0 ) {
+			return null;
+		}
+
+		$url = wp_get_attachment_image_url( $id, 'large' );
+		if ( ! $url ) {
+			return null;
+		}
+
+		return array(
+			'id'    => $id,
+			'url'   => $url,
+			'thumb' => wp_get_attachment_image_url( $id, 'medium' ) ?: $url,
+			'alt'   => (string) get_post_meta( $id, '_wp_attachment_image_alt', true ),
+		);
 	}
 
 	private function selector_attributes( $attributes, $variants, $product ) {

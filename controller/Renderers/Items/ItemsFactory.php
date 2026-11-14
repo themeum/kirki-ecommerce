@@ -16,6 +16,7 @@ class ItemsFactory {
 		'variants'        => VariantsItems::class,
 		'carts'           => EcomItems::class,
 		'products'        => EcomItems::class,
+		'product-images'  => EcomItems::class,
 		'review-images'   => EcomItems::class,
 		'filter-category' => FilterCategoryItems::class,
 		'filter-brand'    => FilterBrandItems::class,
@@ -23,6 +24,7 @@ class ItemsFactory {
 		'filter-list'     => FilterListItems::class,
 		'filter-children' => FilterChildrenItems::class,
 		'sort'            => SortItems::class,
+		'gallery'         => GalleryItems::class,
 	);
 
 	public static function make( array $element ): EcomItems {

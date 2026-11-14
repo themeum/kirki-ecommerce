@@ -37,7 +37,7 @@
 			"id": "k-vcs00002",
 			"parentId": "k-vcs00001",
 			"styleIds": ["k-vss00002"],
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"customTitle": "Color variant selector"
 		},
 		"k-vcs00003": {

@@ -37,7 +37,7 @@
 			"id": "k-vcb00002",
 			"parentId": "k-vcb00001",
 			"styleIds": ["k-vsb00002"],
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"customTitle": "Color variant selector"
 		},
 		"k-vcb00003": {
@@ -59,32 +59,32 @@
 		"k-vcb00004": {
 			"visibility": true,
 			"collapse": false,
-			"name": "text",
-			"title": "Text",
+			"name": "kirki-ecom-meta",
+			"title": "Variant name",
 			"properties": {
-				"tag": "span",
+				"tag": "span", "type": "variant-name",
 				"contents": ["Color:"]
 			},
 			"className": "",
 			"id": "k-vcb00004",
 			"parentId": "k-vcb00003",
 			"styleIds": ["k-vsb00004"],
-			"source": "kirki"
+			"source": "KirkiEcommerce", "customTitle": "Variant name"
 		},
 		"k-vcb00005": {
 			"visibility": true,
 			"collapse": false,
-			"name": "text",
-			"title": "Text",
+			"name": "kirki-ecom-meta",
+			"title": "Selected variant value",
 			"properties": {
-				"tag": "span",
+				"tag": "span", "type": "variant-selected-value",
 				"contents": ["Blue"]
 			},
 			"className": "",
 			"id": "k-vcb00005",
 			"parentId": "k-vcb00003",
 			"styleIds": ["k-vsb00005"],
-			"source": "kirki"
+			"source": "KirkiEcommerce", "customTitle": "Selected variant value"
 		},
 		"k-vcb00006": {
 			"visibility": true,

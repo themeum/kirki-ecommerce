@@ -22,14 +22,13 @@ Ecommerce/
   controller/
     ElementGenerator.php            Dispatches ecommerce source elements
     {Product,Category,Brand}Collection.php
-    TemplatePopulators/             Fill accepted templates with collection data
     Renderers/
       Actions/                      ActionFactory and action renderers
-      Item/                         ItemFactory; product and variant items
-      Items/                        ItemsFactory; variant group
-      Meta/                         MetaFactory; product metadata
+      Instance/                     InstanceFactory; ecommerce library instances by assetId
+      Item/                         ItemFactory; product, product image, and variant items
+      Items/                        ItemsFactory; variant group, gallery
+      Meta/                         MetaFactory; product, gallery, and variant metadata
       Wrapper/                      WrapperFactory; cart, wishlist, quick-view assets
-      ProductDetails/               Product state renderers and state markup helper
       Traits/RendersLibraryAsset.php
   src/
     main.js                         Registers Builder elements
@@ -60,11 +59,11 @@ These Insert-panel prebuilts are separate from the accepted library assets in `a
 
 The catalog is organized as follows. Names in parentheses describe template files; stable variant IDs can differ. Each asset has a `base.json` template unless another file is shown.
 
-| Category     | Asset IDs and variants                                                                                                                                                                                                                  |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Product list | `product-grid-01` (base, secondary), `quick-view` (base, icon), `quick-view-side-panel`, `quick-view-popup`, `quick-view-bottom-drawer`, `quick-view-card-overlay`, `variant-color` (base, secondary), `variant-list` (base, secondary) |
-| Cart         | `add-to-cart` (base, small), `floating-cart`, `mini-cart-overlay`, `cart-success-toast` (base, small), `cart-fail-toast` (base, small), `cart-success-banner`, `cart-fail-banner`                                                       |
-| Wishlist     | `add-to-wishlist` (base, icon), `wishlist-success-banner`, `wishlist-fail-banner`, `wishlist-success-toast`, `wishlist-fail-toast`, `mini-wishlist`, `login-prompt-overlay`                                                             |
+| Category     | Asset IDs and variants                                                                                                                                                                                                                                                                          |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Product list | `product-grid-01` (base, secondary), `product-gallery`, `product-price`, `quantity-stepper`, `quick-view` (base, icon), `quick-view-side-panel`, `quick-view-popup`, `quick-view-bottom-drawer`, `quick-view-card-overlay`, `variant-color` (base, secondary), `variant-list` (base, secondary) |
+| Cart         | `add-to-cart` (base, small), `floating-cart`, `mini-cart-overlay`, `cart-success-toast` (base, small), `cart-fail-toast` (base, small), `cart-success-banner`, `cart-fail-banner`                                                                                                               |
+| Wishlist     | `add-to-wishlist` (base, icon), `wishlist-success-banner`, `wishlist-fail-banner`, `wishlist-success-toast`, `wishlist-fail-toast`, `mini-wishlist`, `login-prompt-overlay`                                                                                                                     |
 
 The catalog stores the exact template path for each variant. Some folder names differ from their asset IDs: `product-grid-01` uses `templates/product-card/`, `mini-cart-overlay` uses `templates/mini-cart/`, and `mini-wishlist` uses `templates/wishlist-mini/`. Cart banners and toasts use `banner-cart-*` and `toast-cart-*` folders. The visible Product card title and `secondary.json` filename replaced the old Review card/Green names; the existing `product-grid-01` asset ID and `product-grid-01-green` variant ID remain stable for provider updates. Its secondary template retains its older three-state structure and nested Add to cart instance.
 
@@ -95,17 +94,28 @@ Use these values exactly as registered. An unrecognized type may fall back to a 
 
 Use ordinary Kirki nodes for editable layout and static text. Use ecommerce nodes where their behavior applies. Keep block/style IDs and parent/child references valid, and do not put `libraryNodeId` in source JSON. Leaf text nodes that use `properties.contents` must omit `children: []`, or the PHP preview renderer skips their text. A few older templates, including `add-to-cart/small.json` and `mini-cart/base.json`, retain their existing exported structures.
 
+## Rendering rules
+
+All ecommerce frontend rendering goes through `controller/ElementGenerator.php` and the ecommerce elements. When you add or change rendering:
+
+- Make the data-bound parts of a template ecommerce elements: `kirki-ecom-item`, `kirki-ecom-items`, `kirki-ecom-meta`, `kirki-ecom-action`, or `kirki-ecom-wrapper`, with `source: "KirkiEcommerce"`. Use ordinary Kirki nodes only for layout and static text.
+- Fill in data inside the element's renderer, from the render options. If no element type fits, add one: a renderer class extending the kind's `Base\*` class, listed in its factory.
+- Before reading a product field or deriving a value in another renderer, check whether an existing renderer already exposes it. Reuse its public data helper so both renderers follow the same source and fallback rules. `GalleryItems` calls `ProductImageItem::images()` and `selected_index()`; `ProductPriceInstance` calls `SalePriceMeta::sale_price()`, and `DiscountPercentageMeta` calls both `RegularPriceMeta::regular_price()` and `SalePriceMeta::sale_price()`. Keep calculations in the renderer that owns the derived value; do not add fields to `ProductCollection` just for that calculation.
+- To repeat an element per entry (images, variant values, cart lines), let the first item of that type loop with the entry in the options and drop the sample siblings (`EcomItem::is_first_of_type()`).
+- Do not rewrite template blocks before rendering, and do not special-case asset IDs in `RendersLibraryAsset`. Users edit templates in Library Edit, so code that depends on their block layout breaks.
+- Add an entry to `Renderers/Instance/InstanceFactory.php` only when an asset's template must render more than once, as Add to cart, Quantity stepper, and Product price do for their states.
+
 ## Builder elements and PHP renderers
 
 `src/main.js` calls `window.kirki.RegisterElement()` for AddToCart, TestElement, EcomAction, EcomItem, EcomItems, EcomMeta, and EcomWrapper. Ecommerce nodes use source `KirkiEcommerce`. `controller/ElementGenerator.php` handles that source and dispatches each element kind to its PHP factory.
 
-| Element name         | Role                        | PHP selection                                                                                                                                         |
-| -------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `kirki-ecom-action`  | Buttons and filter controls | `Actions/ActionFactory.php` by `properties.type`: `filter`, `add-to-cart`, `add-to-wishlist`, `quick-view`; other types use the base action renderer. |
-| `kirki-ecom-item`    | One product or variant item | `Item/ItemFactory.php` by `properties.type`: `product`, `variant-color`, `variant-list`.                                                              |
-| `kirki-ecom-items`   | A group of items            | `Items/ItemsFactory.php`: `variant-group` holds color or list variant items.                                                                          |
-| `kirki-ecom-meta`    | Product/category/price text | `Meta/MetaFactory.php`: `category-title`, `product-title`, `regular-price`, `sale-price`.                                                             |
-| `kirki-ecom-wrapper` | Response or overlay asset   | `Wrapper/WrapperFactory.php` selects by `properties.assetId`, falling back to `properties.type`. It includes cart, wishlist, and quick-view wrappers. |
+| Element name         | Role                        | PHP selection                                                                                                                                                                                             |
+| -------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kirki-ecom-action`  | Buttons and filter controls | `Actions/ActionFactory.php` by `properties.type`: `filter`, `add-to-cart`, `add-to-wishlist`, `quick-view`; other types use the base action renderer.                                                     |
+| `kirki-ecom-item`    | One product or variant item | `Item/ItemFactory.php` by `properties.type`: `product`, `product-image`, `variant`, `variant-color`, `variant-list`.                                                                                      |
+| `kirki-ecom-items`   | A group of items            | `Items/ItemsFactory.php`: `gallery`, `variants`, and `variant-group`, which holds color or list variant items.                                                                                            |
+| `kirki-ecom-meta`    | Product/category/price text | `Meta/MetaFactory.php`: `category-title`, `product-title`, `regular-price`, `sale-price`, `discount-percentage`, `gallery-main-product-image`, `variant-name`, `variant-selected-value`, `variant-value`. |
+| `kirki-ecom-wrapper` | Response or overlay asset   | `Wrapper/WrapperFactory.php` selects by `properties.assetId`, falling back to `properties.type`. It includes cart, wishlist, and quick-view wrappers.                                                     |
 
 The base renderers preserve Kirki's generated markup and add the corresponding `kirki-ecom-*` attribute. `ProductItem` can add a product ID from render context. Variant item renderers expose `default`, `active`, or `disabled` as `data-variant-state`. The custom settings for actions, items, item groups, and wrappers dispatch from the selected element's `properties.type`. The wrapper settings currently cover the cart response types; additional registered wrappers can render without a custom settings panel.
 
@@ -124,7 +134,7 @@ An ecommerce `instance` stores a flat library reference:
 }
 ```
 
-The reference selects an accepted template; it does not store a copy of the template markup. `ElementGenerator` renders ecommerce instances through `Renderers/Traits/RendersLibraryAsset.php`. The editor helper `src/utils/libraryAssetEdit.js` calls `window.kirki.editEcommerceLibraryAsset()` to open a selected ecommerce asset in nested Library Edit. Core Kirki owns the generic instance control and Library UI under `builder/src/ElementLibrary/` and `builder/src/Components/Library/`.
+The reference selects an accepted template; it does not store a copy of the template markup. `ElementGenerator` renders ecommerce instances through `Renderers/Instance/InstanceFactory.php`, which picks a renderer by `assetId` and renders the accepted template with `Renderers/Traits/RendersLibraryAsset.php`. The ecommerce elements inside the template fill in the product data themselves. For example, the gallery's first `product-image` item repeats once per product image, and the first variant option repeats once per attribute value. Add to cart, Quantity stepper, and Product price have instance renderers because each outputs multiple states. `ProductPriceInstance` renders `regular` and `sale`, showing the state selected by `SalePriceMeta::sale_price()`. In the Product price template, `SAVE` is ordinary Kirki text and `discount-percentage` is an ecommerce meta calculated from the regular and sale price meta values. The editor helper `src/utils/libraryAssetEdit.js` calls `window.kirki.editEcommerceLibraryAsset()` to open a selected ecommerce asset in nested Library Edit. Core Kirki owns the generic instance control and Library UI under `builder/src/ElementLibrary/` and `builder/src/Components/Library/`.
 
 ## Updating a preset
 

@@ -24,6 +24,8 @@ class ActionFactory {
 		'quantity-add'         => EcomAction::class,
 		'quantity-subtract'    => EcomAction::class,
 		'quantity-input'       => EcomAction::class,
+		'previous-image'       => EcomAction::class,
+		'next-image'           => EcomAction::class,
 		'filter'               => FilterAction::class,
 		'price-range'          => PriceRangeAction::class,
 		'sort'                 => FilterAction::class,
