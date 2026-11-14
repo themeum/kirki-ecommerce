@@ -15,6 +15,7 @@ class InstanceFactory {
 	private const INSTANCES = array(
 		'add-to-cart'      => AddToCartInstance::class,
 		'product-price'    => ProductPriceInstance::class,
+		'product-ribon'    => ProductRibbonInstance::class,
 		'quantity-stepper' => QuantityStepperInstance::class,
 	);
 

@@ -31,7 +31,7 @@ class MetaFactory {
 		'rating-count'    => RatingCountMeta::class,
 		'description'     => DescriptionMeta::class,
 		'quantity-info'   => QuantityInfoMeta::class,
-		'ribbon'          => EcomMeta::class,
+		'ribbon'          => RibbonMeta::class,
 		'brand-title'     => BrandTitleMeta::class,
 		'filter-title'    => FilterTitleMeta::class,
 		'filter-count'    => FilterCountMeta::class,
