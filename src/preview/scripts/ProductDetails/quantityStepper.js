@@ -19,6 +19,17 @@ const statesFor = (product, instanceId) =>
 		(state) => state.closest(PRODUCT_SELECTOR) === product && state.dataset.ecomInstanceId === instanceId,
 	);
 
+const updateButtonCursors = (state, quantity, variant) => {
+	const stock = Math.max(0, Number(variant?.available_quantity) || 0);
+	const cannotIncrease =
+		!variant || variant.availability_status === 'out_of_stock' || (variant.track_inventory && quantity >= stock);
+	const cannotDecrease = !variant || quantity <= 1;
+	state.querySelectorAll(BUTTON_SELECTOR).forEach((button) => {
+		const isIncrease = button.getAttribute('kirki-ecom-action') === 'quantity-add';
+		button.style.cursor = (isIncrease ? cannotIncrease : cannotDecrease) ? 'not-allowed' : '';
+	});
+};
+
 const showQuantity = (states, requested, variant) => {
 	const stock = Math.max(0, Number(variant?.available_quantity) || 0);
 	const tracked = Boolean(variant?.track_inventory);
@@ -28,6 +39,7 @@ const showQuantity = (states, requested, variant) => {
 
 	states.forEach((state) => {
 		state.dataset.quantity = String(next);
+		updateButtonCursors(state, next, variant);
 		state.querySelectorAll('[data-ecom-quantity-value]').forEach((element) => {
 			element.textContent = String(next);
 		});
@@ -69,6 +81,15 @@ document.addEventListener('click', (event) => {
 	}
 
 	showQuantity(states, quantity - 1, variant);
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+	document.querySelectorAll(STEPPER_SELECTOR).forEach((state) => {
+		const product = state.closest(PRODUCT_SELECTOR);
+		if (!product) return;
+		const variant = productVariants(product).find((item) => item.id === Number(product.dataset.selectedVariantId));
+		updateButtonCursors(state, Number(state.dataset.quantity) || 1, variant);
+	});
 });
 
 document.addEventListener(PRODUCT_DETAILS_EVENTS.VARIANT_CHANGE, (event) => {
