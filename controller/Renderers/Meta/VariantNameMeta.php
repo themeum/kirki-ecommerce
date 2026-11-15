@@ -9,6 +9,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 class VariantNameMeta extends EcomMeta {
+	public function render( array $props ): string {
+		$options = $props['options'] ?? array();
+		$current_label = $options['kirki_ecommerce_variant_settings']['currentVariantLabel'] ?? true;
+		if ( ! $current_label ) {
+			return '';
+		}
+
+		return parent::render( $props );
+	}
+
 	protected function value( array $options ): ?string {
 		$name = $options['kirki_ecommerce_attribute']['name'] ?? null;
 
