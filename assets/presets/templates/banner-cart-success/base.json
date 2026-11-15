@@ -28,8 +28,8 @@
 				"type": "cart-success-banner",
 				"state": "default",
 				"settings": {
-					"success": "cart-success-toast",
-					"fail": "cart-fail-toast"
+					"animation": "slide-left-in-out",
+					"dismiss": "after-3-seconds"
 				}
 			},
 			"className": "",
@@ -127,7 +127,10 @@
 			"properties": {
 				"tag": "a",
 				"type": "view-cart",
-				"attributes": {}
+				"attributes": {},
+				"settings": {
+					"show": "floating-cart"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",

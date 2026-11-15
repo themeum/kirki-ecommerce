@@ -26,7 +26,12 @@
 			"properties": {
 				"tag": "div",
 				"type": "mini-cart-overlay",
-				"state": "default"
+				"state": "default",
+				"settings": {
+					"animation": "slide-left-in-out",
+					"dismiss": "after-3-seconds",
+					"closeOnClickOutside": true
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -44,7 +49,12 @@
 			"properties": {
 				"tag": "div",
 				"type": "mini-cart-overlay",
-				"state": "added"
+				"state": "added",
+				"settings": {
+					"animation": "slide-left-in-out",
+					"dismiss": "after-3-seconds",
+					"closeOnClickOutside": false
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -62,7 +72,12 @@
 			"properties": {
 				"tag": "div",
 				"type": "mini-cart-overlay",
-				"state": "empty"
+				"state": "empty",
+				"settings": {
+					"animation": "slide-left-in-out",
+					"dismiss": "after-3-seconds",
+					"closeOnClickOutside": false
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -142,7 +157,8 @@
 			"properties": {
 				"tag": "button",
 				"type": "href",
-				"attributes": { "data-ecom-close": "true", 
+				"attributes": {
+					"data-ecom-close": "true",
 					"href": "",
 					"target": ""
 				}
@@ -196,7 +212,11 @@
 			"title": "Cart item",
 			"properties": {
 				"tag": "div",
-				"type": "cart"
+				"type": "cart",
+				"settings": {
+					"content": "product",
+					"removeButton": false
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -482,7 +502,11 @@
 			"title": "Cart item",
 			"properties": {
 				"tag": "div",
-				"type": "cart"
+				"type": "cart",
+				"settings": {
+					"content": "product",
+					"removeButton": false
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -848,7 +872,10 @@
 			"properties": {
 				"tag": "a",
 				"type": "view-cart",
-				"attributes": {}
+				"attributes": {},
+				"settings": {
+					"show": "floating-cart"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -978,7 +1005,8 @@
 			"properties": {
 				"tag": "button",
 				"type": "href",
-				"attributes": { "data-ecom-close": "true", 
+				"attributes": {
+					"data-ecom-close": "true",
 					"href": "",
 					"target": ""
 				}
@@ -1080,7 +1108,11 @@
 			"title": "Cart item",
 			"properties": {
 				"tag": "div",
-				"type": "cart"
+				"type": "cart",
+				"settings": {
+					"content": "product",
+					"removeButton": false
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -1366,7 +1398,11 @@
 			"title": "Cart item",
 			"properties": {
 				"tag": "div",
-				"type": "cart"
+				"type": "cart",
+				"settings": {
+					"content": "product",
+					"removeButton": false
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -1732,7 +1768,10 @@
 			"properties": {
 				"tag": "a",
 				"type": "view-cart",
-				"attributes": {}
+				"attributes": {},
+				"settings": {
+					"show": "floating-cart"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -1862,7 +1901,8 @@
 			"properties": {
 				"tag": "button",
 				"type": "href",
-				"attributes": { "data-ecom-close": "true", 
+				"attributes": {
+					"data-ecom-close": "true",
 					"href": "",
 					"target": ""
 				}

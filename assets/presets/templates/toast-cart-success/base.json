@@ -12,14 +12,10 @@
 				"assetId": "cart-success-toast"
 			},
 			"className": "",
-			"children": [
-				"k-tcb00002"
-			],
+			"children": ["k-tcb00002"],
 			"id": "k-tcb00001",
 			"parentId": "body",
-			"styleIds": [
-				"k-tsb00001"
-			],
+			"styleIds": ["k-tsb00001"],
 			"customTitle": "Cart success toast states"
 		},
 		"k-tcb00002": {
@@ -30,20 +26,18 @@
 			"properties": {
 				"tag": "div",
 				"type": "cart-success-toast",
-				"state": "default"
+				"state": "default",
+				"settings": {
+					"animation": "slide-left-in-out",
+					"dismiss": "after-3-seconds"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": [
-				"k-tcb00003",
-				"k-tcb00016",
-				"k-tcb00021"
-			],
+			"children": ["k-tcb00003", "k-tcb00016", "k-tcb00021"],
 			"id": "k-tcb00002",
 			"parentId": "k-tcb00001",
-			"styleIds": [
-				"k-tsb00002"
-			],
+			"styleIds": ["k-tsb00002"],
 			"customTitle": "Cart success toast default"
 		},
 		"k-tcb00003": {
@@ -56,15 +50,10 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": [
-				"k-tcb00004",
-				"k-tcb00014"
-			],
+			"children": ["k-tcb00004", "k-tcb00014"],
 			"id": "k-tcb00003",
 			"parentId": "k-tcb00002",
-			"styleIds": [
-				"k-tsb00003"
-			],
+			"styleIds": ["k-tsb00003"],
 			"customTitle": "Product added"
 		},
 		"k-tcb00004": {
@@ -74,19 +63,17 @@
 			"title": "Ecommerce item",
 			"properties": {
 				"tag": "div",
-				"type": "product"
+				"type": "product",
+				"settings": {
+					"product": "product"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": [
-				"k-tcb00005",
-				"k-tcb00006"
-			],
+			"children": ["k-tcb00005", "k-tcb00006"],
 			"id": "k-tcb00004",
 			"parentId": "k-tcb00003",
-			"styleIds": [
-				"k-tsb00004"
-			],
+			"styleIds": ["k-tsb00004"],
 			"customTitle": "Added product"
 		},
 		"k-tcb00005": {
@@ -119,16 +106,10 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": [
-				"k-tcb00007",
-				"k-tcb00012",
-				"k-tcb00013"
-			],
+			"children": ["k-tcb00007", "k-tcb00012", "k-tcb00013"],
 			"id": "k-tcb00006",
 			"parentId": "k-tcb00004",
-			"styleIds": [
-				"k-tsb00006"
-			],
+			"styleIds": ["k-tsb00006"],
 			"customTitle": "Product details"
 		},
 		"k-tcb00007": {
@@ -141,15 +122,10 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": [
-				"k-tcb00008",
-				"k-tcb00011"
-			],
+			"children": ["k-tcb00008", "k-tcb00011"],
 			"id": "k-tcb00007",
 			"parentId": "k-tcb00006",
-			"styleIds": [
-				"k-tsb00007"
-			],
+			"styleIds": ["k-tsb00007"],
 			"customTitle": "Success message"
 		},
 		"k-tcb00008": {
@@ -162,14 +138,10 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": [
-				"k-tcb00009"
-			],
+			"children": ["k-tcb00009"],
 			"id": "k-tcb00008",
 			"parentId": "k-tcb00007",
-			"styleIds": [
-				"k-tsb00008"
-			],
+			"styleIds": ["k-tsb00008"],
 			"customTitle": "Success icon"
 		},
 		"k-tcb00009": {
@@ -182,14 +154,10 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": [
-				"k-tcb00010"
-			],
+			"children": ["k-tcb00010"],
 			"id": "k-tcb00009",
 			"parentId": "k-tcb00008",
-			"styleIds": [
-				"k-tsb00009"
-			],
+			"styleIds": ["k-tsb00009"],
 			"customTitle": "Green check background"
 		},
 		"k-tcb00010": {
@@ -207,9 +175,7 @@
 			"source": "kirki",
 			"id": "k-tcb00010",
 			"parentId": "k-tcb00009",
-			"styleIds": [
-				"k-tsb00010"
-			]
+			"styleIds": ["k-tsb00010"]
 		},
 		"k-tcb00011": {
 			"visibility": true,
@@ -218,17 +184,13 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": [
-					"Added to cart"
-				]
+				"contents": ["Added to cart"]
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-tcb00011",
 			"parentId": "k-tcb00007",
-			"styleIds": [
-				"k-tsb00011"
-			]
+			"styleIds": ["k-tsb00011"]
 		},
 		"k-tcb00012": {
 			"visibility": true,
@@ -238,17 +200,13 @@
 			"properties": {
 				"tag": "span",
 				"type": "product-title",
-				"contents": [
-					"Suede Slide Sandals"
-				]
+				"contents": ["Suede Slide Sandals"]
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-tcb00012",
 			"parentId": "k-tcb00006",
-			"styleIds": [
-				"k-tsb00012"
-			],
+			"styleIds": ["k-tsb00012"],
 			"customTitle": "Product Title"
 		},
 		"k-tcb00013": {
@@ -274,21 +232,18 @@
 			"properties": {
 				"tag": "button",
 				"type": "href",
-				"attributes": { "data-ecom-close": "true", 
+				"attributes": {
+					"data-ecom-close": "true",
 					"href": "",
 					"target": ""
 				}
 			},
 			"className": "",
 			"source": "kirki",
-			"children": [
-				"k-tcb00015"
-			],
+			"children": ["k-tcb00015"],
 			"id": "k-tcb00014",
 			"parentId": "k-tcb00003",
-			"styleIds": [
-				"k-tsb00014"
-			],
+			"styleIds": ["k-tsb00014"],
 			"template_mounted": true,
 			"customTitle": "Close toast"
 		},
@@ -307,9 +262,7 @@
 			"source": "kirki",
 			"id": "k-tcb00015",
 			"parentId": "k-tcb00014",
-			"styleIds": [
-				"k-tsb00015"
-			]
+			"styleIds": ["k-tsb00015"]
 		},
 		"k-tcb00016": {
 			"visibility": true,
@@ -321,15 +274,10 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": [
-				"k-tcb00017",
-				"k-tcb00019"
-			],
+			"children": ["k-tcb00017", "k-tcb00019"],
 			"id": "k-tcb00016",
 			"parentId": "k-tcb00002",
-			"styleIds": [
-				"k-tsb00016"
-			],
+			"styleIds": ["k-tsb00016"],
 			"customTitle": "Cart actions"
 		},
 		"k-tcb00017": {
@@ -340,7 +288,10 @@
 			"properties": {
 				"tag": "a",
 				"type": "view-cart",
-				"attributes": {}
+				"attributes": {},
+				"settings": {
+					"show": "floating-cart"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -358,17 +309,13 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": [
-					"View cart"
-				]
+				"contents": ["View cart"]
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-tcb00018",
 			"parentId": "k-tcb00017",
-			"styleIds": [
-				"k-tsb00018"
-			]
+			"styleIds": ["k-tsb00018"]
 		},
 		"k-tcb00019": {
 			"visibility": true,
@@ -396,17 +343,13 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": [
-					"Checkout"
-				]
+				"contents": ["Checkout"]
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-tcb00020",
 			"parentId": "k-tcb00019",
-			"styleIds": [
-				"k-tsb00020"
-			]
+			"styleIds": ["k-tsb00020"]
 		},
 		"k-tcb00021": {
 			"visibility": true,
@@ -421,9 +364,7 @@
 			"children": [],
 			"id": "k-tcb00021",
 			"parentId": "k-tcb00002",
-			"styleIds": [
-				"k-tsb00021"
-			],
+			"styleIds": ["k-tsb00021"],
 			"customTitle": "Dismiss progress"
 		},
 		"k-tcgx001": {
@@ -649,35 +590,8 @@
 		"Inter": {
 			"fontUrl": "https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap",
 			"family": "Inter",
-			"variants": [
-				"100",
-				"200",
-				"300",
-				"regular",
-				"500",
-				"600",
-				"700",
-				"800",
-				"900",
-				"100italic",
-				"200italic",
-				"300italic",
-				"italic",
-				"500italic",
-				"600italic",
-				"700italic",
-				"800italic",
-				"900italic"
-			],
-			"subsets": [
-				"cyrillic",
-				"cyrillic-ext",
-				"greek",
-				"greek-ext",
-				"latin",
-				"latin-ext",
-				"vietnamese"
-			],
+			"variants": ["100", "200", "300", "regular", "500", "600", "700", "800", "900", "100italic", "200italic", "300italic", "italic", "500italic", "600italic", "700italic", "800italic", "900italic"],
+			"subsets": ["cyrillic", "cyrillic-ext", "greek", "greek-ext", "latin", "latin-ext", "vietnamese"],
 			"version": "v20",
 			"lastModified": "2025-09-10",
 			"files": {

@@ -28,8 +28,8 @@
 				"type": "cart-fail-banner",
 				"state": "default",
 				"settings": {
-					"success": "cart-success-toast",
-					"fail": "cart-fail-toast"
+					"animation": "slide-left-in-out",
+					"dismiss": "after-3-seconds"
 				}
 			},
 			"className": "",
@@ -129,6 +129,10 @@
 				"type": "add-to-cart",
 				"attributes": {
 					"type": "button"
+				},
+				"settings": {
+					"success": "floating-cart",
+					"fail": "cart-fail-toast"
 				}
 			},
 			"className": "",

@@ -26,7 +26,11 @@
 			"properties": {
 				"tag": "div",
 				"type": "cart-fail-toast",
-				"state": "default"
+				"state": "default",
+				"settings": {
+					"animation": "slide-left-in-out",
+					"dismiss": "after-3-seconds"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -59,7 +63,10 @@
 			"title": "Ecommerce item",
 			"properties": {
 				"tag": "div",
-				"type": "product"
+				"type": "product",
+				"settings": {
+					"product": "product"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -237,7 +244,8 @@
 			"properties": {
 				"tag": "button",
 				"type": "href",
-				"attributes": { "data-ecom-close": "true", 
+				"attributes": {
+					"data-ecom-close": "true",
 					"href": "",
 					"target": ""
 				}
@@ -291,7 +299,10 @@
 			"title": "Ecommerce action",
 			"properties": {
 				"tag": "button",
-				"type": "view-cart"
+				"type": "view-cart",
+				"settings": {
+					"show": "floating-cart"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",

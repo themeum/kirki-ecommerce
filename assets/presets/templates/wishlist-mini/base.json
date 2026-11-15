@@ -106,7 +106,8 @@
 			"title": "Button",
 			"properties": {
 				"tag": "button",
-				"attributes": { "data-ecom-close": "true", 
+				"attributes": {
+					"data-ecom-close": "true",
 					"type": "button",
 					"aria-label": "Close"
 				}
@@ -160,7 +161,10 @@
 			"title": "Product item",
 			"properties": {
 				"tag": "div",
-				"type": "product"
+				"type": "product",
+				"settings": {
+					"product": "product"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -245,7 +249,10 @@
 			"title": "Product item",
 			"properties": {
 				"tag": "div",
-				"type": "product"
+				"type": "product",
+				"settings": {
+					"product": "product"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",

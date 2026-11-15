@@ -23,7 +23,7 @@
 				"type": "add-to-cart",
 				"state": "in-stock",
 				"settings": {
-					"success": "cart-success-toast",
+					"success": "floating-cart",
 					"fail": "cart-fail-toast"
 				}
 			},
@@ -89,7 +89,10 @@
 			"properties": {
 				"tag": "button",
 				"type": "view-cart",
-				"state": "view-cart"
+				"state": "view-cart",
+				"settings": {
+					"show": "floating-cart"
+				}
 			},
 			"className": "",
 			"source": "kirki",
