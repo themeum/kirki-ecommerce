@@ -41,6 +41,7 @@ class VariantValueItem extends EcomItem {
 		}
 
 		$html = '';
+		// Render each value of the attribute, skipping unavailable ones if the user has chosen to hide them.
 		foreach ( $attribute['values'] as $value ) {
 			$unavailable = $this->is_unavailable( $value, $options );
 			if ( $unavailable && ! empty( $options['kirki_ecommerce_variant_settings']['hideUnavailable'] ) ) {

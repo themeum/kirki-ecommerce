@@ -2,12 +2,15 @@
 
 `Ecommerce/` is the ecommerce module. It registers Builder elements and Insert-panel content, supplies product/category/brand collections, provides editable ecommerce library assets, and renders those elements on the frontend. `index.php` is its PHP entry point; the module uses its own `Kirki\EcommerceElements\` autoloader because it can ship outside Kirki.
 
+For a code-level walkthrough of every ecommerce node and library Instance in the Product Details prebuilt, including canvas rendering, PHP data filling, and browser interactions, see [`docs/product-details.md`](docs/product-details.md).
+
 ## Directory map
 
 ```text
 Ecommerce/
   index.php                         Element hooks, collections, assets, library provider
   conf.js                           Insert-panel prebuilt URL from localized PHP data
+  docs/product-details.md           Product Details prebuilt code walkthrough
   assets/
     prebuilts/
       index.js                      Product Insert-panel source configuration
