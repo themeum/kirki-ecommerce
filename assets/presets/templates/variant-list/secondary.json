@@ -216,7 +216,7 @@
 			"type": "class",
 			"name": "k vas00013",
 			"variant": {
-				"md": "display:flex;align-items:center;justify-content:center;flex-shrink:0;width:44px;height:44px;box-sizing:border-box;padding:0px;margin:0px;border:1px solid #dedede;border-radius:12px;background-color:#ffffff;color:#111111;opacity:0.4;cursor:not-allowed;background-image:linear-gradient(135deg,transparent 47%,#D1D5DB 48%,#D1D5DB 52%,transparent 53%);font-family:Inter,Arial,sans-serif;font-size:14px;"
+				"md": "display:flex;align-items:center;justify-content:center;flex-shrink:0;width:44px;height:44px;box-sizing:border-box;padding:0px;margin:0px;border:1px solid #dedede;border-radius:12px;background-color:#ffffff;color:#111111;opacity:0.4;cursor:pointer;background-image:linear-gradient(135deg,transparent 47%,#D1D5DB 48%,#D1D5DB 52%,transparent 53%);font-family:Inter,Arial,sans-serif;font-size:14px;"
 			}
 		}
 	},
