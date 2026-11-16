@@ -6,6 +6,7 @@ use Kirki\App\ExternalCollections\CollectionQuery;
 use Kirki\App\ExternalCollections\CollectionResult;
 use Kirki\App\ExternalCollections\CollectionSource;
 use Kirki\Ecommerce\App\DTO\Product\ProductListFilterDTO;
+use Kirki\Ecommerce\App\Models\Product;
 use Kirki\Ecommerce\App\Resources\Product\ProductListWithVariantsResource;
 use Kirki\Ecommerce\App\Services\ProductService;
 
@@ -170,6 +171,28 @@ class ProductCollection extends CollectionSource {
 	public function find_item( $id ) {
 		$product = ( new ProductService() )->find( (int) $id );
 		if ( 'published' !== $product->status ) {
+			return null;
+		}
+
+		return $this->product_item( ProductListWithVariantsResource::make( $product ), $product );
+	}
+
+	/**
+	 * Same as find_item() but looked up by slug (product details page URL).
+	 *
+	 * @param string $slug
+	 * @return array|null
+	 */
+	public function find_item_by_slug( $slug ) {
+		if ( ! class_exists( Product::class ) ) {
+			return null;
+		}
+
+		$product = Product::with(
+			array( 'brand', 'categories', 'tags', 'collections', 'attributes', 'attribute_values', 'variants.attribute_values', 'media' )
+		)->where( 'slug', (string) $slug )->first();
+
+		if ( ! $product || 'published' !== $product->status ) {
 			return null;
 		}
 
