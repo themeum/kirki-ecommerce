@@ -101,3 +101,4 @@ require __DIR__ . '/routes/api.php';
 
 new EcommerceElements();
 new Provider();
+new TemplateInclude();
