@@ -1,91 +1,45 @@
 <?php
-/** Min/max price slider of the price filter. */
+/** Track of the price filter slider. */
 namespace Kirki\EcommerceElements\Renderers\Actions;
 
-use Kirki\Ecommerce\App\Managers\MoneyManager;
 use Kirki\EcommerceElements\Renderers\Actions\Base\EcomAction;
+use Kirki\EcommerceElements\Renderers\Items\FilterPriceItems;
+use WP_HTML_Tag_Processor;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Renders two overlapping range inputs inside the element: data-price-handle="min" and "max".
- * The element itself is the track, styled in the Builder. filter.js writes the picked range
- * to ?filter[price]=10-50 and updates the price-min / price-max metas.
+ * The slider of the price item asset (kirki-ecom-action type price-range). Everything inside it
+ * is part of the asset and styled there: the fill, the two handles and the two range inputs
+ * (PriceHandleAction, types price-min and price-max).
+ *
+ * This class only sets --kirki-price-from and --kirki-price-to (0..1) on the track, the picked
+ * range as a share of the full range. The asset styles position the fill and the handles with
+ * them. filter.js updates both variables while the slider moves.
  */
 class PriceRangeAction extends EcomAction {
-	/** Outputs the slider's base CSS once per page. */
-	private static $style_printed = false;
+	protected function decorate( WP_HTML_Tag_Processor $tags, array $options ) {
+		$range = self::range( $options );
+		$span  = max( 1, $range['max'] - $range['min'] );
 
-	public function render( array $props ): string {
-		$html  = parent::render( $props );
-		$range = $props['options']['ecom_filter']['price'] ?? self::range( array() );
-		$close = strrpos( $html, '</' );
-
-		$inputs = '';
-		foreach ( array( 'min', 'max' ) as $index => $handle ) {
-			$inputs .= sprintf(
-				'<input type="range" data-price-handle="%1$s" min="%2$s" max="%3$s" step="1" value="%4$s" aria-label="%5$s">',
-				esc_attr( $handle ),
-				esc_attr( $range['min'] ),
-				esc_attr( $range['max'] ),
-				esc_attr( $range['value'][ $index ] ),
-				esc_attr( 'min' === $handle ? __( 'Minimum price', 'kirki' ) : __( 'Maximum price', 'kirki' ) )
-			);
-		}
-
-		if ( ! self::$style_printed ) {
-			self::$style_printed = true;
-			$inputs             .= '<style>[kirki-ecom-action="price-range"]{position:relative}'
-				. '[kirki-ecom-action="price-range"] input{position:absolute;left:0;top:50%;width:100%;margin:0;transform:translateY(-50%);background:none;pointer-events:none;-webkit-appearance:none;appearance:none}'
-				. '[kirki-ecom-action="price-range"] input::-webkit-slider-thumb{pointer-events:auto}'
-				. '[kirki-ecom-action="price-range"] input::-moz-range-thumb{pointer-events:auto}</style>';
-		}
-
-		return false === $close ? $html . $inputs : substr( $html, 0, $close ) . $inputs . substr( $html, $close );
+		$fill = sprintf(
+			'--kirki-price-from:%s;--kirki-price-to:%s;',
+			round( ( $range['value'][0] - $range['min'] ) / $span, 4 ),
+			round( ( $range['value'][1] - $range['min'] ) / $span, 4 )
+		);
+		$tags->set_attribute( 'style', $fill . $tags->get_attribute( 'style' ) );
 	}
 
 	/**
-	 * Lowest and highest variant price of published products, and the picked range.
+	 * The price option of the item being rendered, or the store range outside a price filter.
 	 *
-	 * @param string[] $selected e.g. ['10-50'] from ?filter[price]=10-50.
-	 * @return array ['min' => 0, 'max' => 180, 'value' => [45, 180]]
+	 * @return array ['min' => 32, 'max' => 89, 'value' => [40, 60]]
 	 */
-	public static function range( array $selected ): array {
-		global $wpdb;
+	public static function range( array $options ): array {
+		$option = $options['ecom_filter_option'] ?? array();
 
-		$min = 0;
-		$max = 0;
-
-		if ( class_exists( MoneyManager::class ) ) {
-			$row = $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-				"SELECT MIN(v.base_price) AS min_price, MAX(v.base_price) AS max_price
-				FROM {$wpdb->prefix}kirki_ecommerce_variants v
-				INNER JOIN {$wpdb->prefix}kirki_ecommerce_products p ON p.id = v.product_id
-				WHERE p.status = 'published'",
-				ARRAY_A
-			);
-
-			if ( $row && null !== $row['max_price'] ) {
-				$min = (int) floor( MoneyManager::from_minor( (int) $row['min_price'] )->getAmount()->toFloat() );
-				$max = (int) ceil( MoneyManager::from_minor( (int) $row['max_price'] )->getAmount()->toFloat() );
-			}
-		}
-
-		$value = array( $min, $max );
-		if ( ! empty( $selected[0] ) ) {
-			$picked = array_map( 'intval', explode( '-', (string) $selected[0] ) );
-			$value  = array(
-				max( $min, min( $max, $picked[0] ?? $min ) ),
-				max( $min, min( $max, $picked[1] ?? $max ) ),
-			);
-		}
-
-		return array(
-			'min'   => $min,
-			'max'   => $max,
-			'value' => $value,
-		);
+		return isset( $option['min'], $option['max'], $option['value'] ) ? $option : FilterPriceItems::range( array() );
 	}
 }

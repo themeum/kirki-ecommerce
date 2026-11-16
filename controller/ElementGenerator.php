@@ -37,7 +37,9 @@ class ElementGenerator {
 		// template can output its other states. Add to cart (in-stock / out-of-stock) and Quantity
 		// stepper (default / information) need every state on the page for the preview scripts to
 		// switch between, so their instance renders the template once per state. An asset gets an
-		// entry there only when it needs that, e.g. a gallery with loading or zoom states.
+		// entry there only when it needs that, e.g. a gallery with loading or zoom states, or when
+		// its state comes from the visitor's data: Add to wishlist (already wishlisted) and Cart
+		// wrapper (added / empty, with a hidden loading copy).
 		if ( InstanceFactory::handles( $element ) ) {
 			return InstanceFactory::make( $element )->render( $this->props );
 		}

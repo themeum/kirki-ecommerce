@@ -14,6 +14,7 @@ class WrapperFactory {
 	/** Asset IDs (or, without one, properties.type) => renderer. */
 	private const WRAPPERS = array(
 		'floating-cart'            => FloatingCartWrapper::class,
+		'cart-wrapper'             => CartWrapper::class,
 		'mini-cart-overlay'        => MiniCartOverlayWrapper::class,
 		'cart-success-toast'       => CartSuccessToastWrapper::class,
 		'cart-success-banner'      => CartSuccessBannerWrapper::class,

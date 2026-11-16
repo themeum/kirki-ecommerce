@@ -31,6 +31,11 @@ const EcomMeta = (props) => {
 		return null;
 	}
 
+	if (Tag === 'img') {
+		// e.g. product-image. A void tag, so no children; src and alt come from its attributes.
+		return <img {...kirki.getAllAttributes(element)} className={className} ref={elementRef} />;
+	}
+
 	return (
 		<Tag {...kirki.getAllAttributes(element)} className={className} ref={elementRef}>
 			{element?.children?.length ? renderChildren?.() : text}

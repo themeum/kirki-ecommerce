@@ -2,7 +2,6 @@
 /** Filter and sort wrappers: one per filter (category, brand, price, color, list) or sort. */
 namespace Kirki\EcommerceElements\Renderers\Wrapper;
 
-use Kirki\EcommerceElements\Renderers\Actions\PriceRangeAction;
 use Kirki\EcommerceElements\Renderers\Items\Base\FilterItems;
 use Kirki\EcommerceElements\Renderers\Wrapper\Base\EcomWrapper;
 use WP_HTML_Tag_Processor;
@@ -34,10 +33,6 @@ class FilterWrapper extends EcomWrapper {
 				)
 			)
 		);
-
-		if ( 'filter-price' === $type ) {
-			$filter['price'] = PriceRangeAction::range( $filter['selected'] );
-		}
 
 		$options = array_merge( $props['options'] ?? array(), array( 'ecom_filter' => $filter ) );
 		$html    = (string) call_user_func( $props['generate_element'], $this->element, $options );

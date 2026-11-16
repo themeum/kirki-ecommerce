@@ -1,5 +1,5 @@
 <?php
-/** Product description renderer. */
+/** Product short description. */
 namespace Kirki\EcommerceElements\Renderers\Meta;
 
 use Kirki\EcommerceElements\Renderers\Meta\Base\EcomMeta;

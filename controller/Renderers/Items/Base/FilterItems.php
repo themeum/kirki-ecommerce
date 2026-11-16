@@ -44,6 +44,14 @@ abstract class FilterItems extends EcomItems {
 	abstract protected function options( array $filter ): array;
 
 	/**
+	 * Whether the option shows its checked (active) state. Price overrides it: its one option
+	 * is checked while a range is picked.
+	 */
+	protected function is_selected( array $option, array $filter ): bool {
+		return in_array( (string) $option['id'], $filter['selected'], true );
+	}
+
+	/**
 	 * Render option key the option is also passed under, for metas that read their own key.
 	 */
 	protected function item_type(): string {
@@ -108,7 +116,7 @@ abstract class FilterItems extends EcomItems {
 	 */
 	private function render_option( array $reference, array $filter, array $option, bool $with_style ): string {
 		$children = $option['children'] ?? array();
-		$selected = in_array( (string) $option['id'], $filter['selected'], true );
+		$selected = $this->is_selected( $option, $filter );
 		$disabled = isset( $option['count'] ) && 0 === (int) $option['count'] && empty( $children );
 		$picked   = 'sort' === $filter['type'] ? 'active' : 'checked';
 

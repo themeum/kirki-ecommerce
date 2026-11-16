@@ -122,17 +122,17 @@
 		"k-mc000004": {
 			"visibility": true,
 			"collapse": false,
-			"name": "text",
-			"title": "Text",
+			"name": "div",
+			"title": "Frame",
 			"properties": {
-				"tag": "span",
-				"contents": ["(3)"]
+				"tag": "span"
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-mc000004",
 			"parentId": "k-mc000002",
-			"styleIds": ["k-ms000004"]
+			"styleIds": ["k-ms000004"],
+			"children": ["k-mcgx001", "k-mcgx002", "k-mcgx003"]
 		},
 		"k-mc000005": {
 			"visibility": true,
@@ -142,7 +142,7 @@
 			"properties": {
 				"tag": "button",
 				"type": "href",
-				"attributes": {
+				"attributes": { "data-ecom-close": "true", 
 					"href": "",
 					"target": ""
 				}
@@ -186,7 +186,7 @@
 			"id": "k-mc000007",
 			"parentId": "k-o9e8975z",
 			"styleIds": ["k-ms000007"],
-			"children": ["k-mc000008", "k-mc000025", "k-mc000042"],
+			"children": ["k-mc000008", "k-mc000025"],
 			"customTitle": "Cart items"
 		},
 		"k-mc000008": {
@@ -209,31 +209,19 @@
 		"k-mc000009": {
 			"visibility": true,
 			"collapse": false,
-			"name": "image",
+			"name": "kirki-ecom-meta",
 			"title": "Image",
 			"properties": {
 				"tag": "img",
-				"noEndTag": true,
-				"type": "href",
-				"load": "lazy",
-				"hiDPIStatus": false,
-				"width": {
-					"value": "auto",
-					"unit": ""
-				},
-				"height": {
-					"value": "auto",
-					"unit": ""
-				},
+				"type": "product-image",
 				"attributes": {
 					"src": "https://d31d7414w5c76z.cloudfront.net/images/image.webp",
 					"alt": "Product placeholder image",
-					"href": "",
-					"target": ""
+					"loading": "lazy"
 				}
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"id": "k-mc000009",
 			"parentId": "k-mc000008",
 			"styleIds": ["k-ms000009"]
@@ -289,14 +277,15 @@
 		"k-mc000013": {
 			"visibility": true,
 			"collapse": false,
-			"name": "text",
+			"name": "kirki-ecom-meta",
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["Hand-Dyed Sweatshirt"]
+				"contents": ["Hand-Dyed Sweatshirt"],
+				"type": "product-title"
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"id": "k-mc000013",
 			"parentId": "k-mc000012",
 			"styleIds": ["k-ms000013"]
@@ -320,14 +309,15 @@
 		"k-mc000015": {
 			"visibility": true,
 			"collapse": false,
-			"name": "text",
+			"name": "kirki-ecom-meta",
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["Blue  |  L  |  Cotton"]
+				"contents": ["Blue  |  L  |  Cotton"],
+				"type": "cart-item-variant"
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"id": "k-mc000015",
 			"parentId": "k-mc000011",
 			"styleIds": ["k-ms000015"]
@@ -402,14 +392,15 @@
 		"k-mc000020": {
 			"visibility": true,
 			"collapse": false,
-			"name": "text",
+			"name": "kirki-ecom-meta",
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["1"]
+				"contents": ["1"],
+				"type": "cart-item-quantity"
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"id": "k-mc000020",
 			"parentId": "k-mc000017",
 			"styleIds": ["k-ms000020"]
@@ -504,31 +495,19 @@
 		"k-mc000026": {
 			"visibility": true,
 			"collapse": false,
-			"name": "image",
+			"name": "kirki-ecom-meta",
 			"title": "Image",
 			"properties": {
 				"tag": "img",
-				"noEndTag": true,
-				"type": "href",
-				"load": "lazy",
-				"hiDPIStatus": false,
-				"width": {
-					"value": "auto",
-					"unit": ""
-				},
-				"height": {
-					"value": "auto",
-					"unit": ""
-				},
+				"type": "product-image",
 				"attributes": {
 					"src": "https://d31d7414w5c76z.cloudfront.net/images/image.webp",
 					"alt": "Product placeholder image",
-					"href": "",
-					"target": ""
+					"loading": "lazy"
 				}
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"id": "k-mc000026",
 			"parentId": "k-mc000025",
 			"styleIds": ["k-ms000026"]
@@ -584,14 +563,15 @@
 		"k-mc000030": {
 			"visibility": true,
 			"collapse": false,
-			"name": "text",
+			"name": "kirki-ecom-meta",
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["Suede Slide Sandals"]
+				"contents": ["Suede Slide Sandals"],
+				"type": "product-title"
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"id": "k-mc000030",
 			"parentId": "k-mc000029",
 			"styleIds": ["k-ms000030"]
@@ -615,14 +595,15 @@
 		"k-mc000032": {
 			"visibility": true,
 			"collapse": false,
-			"name": "text",
+			"name": "kirki-ecom-meta",
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["Slate  |  39  |  Suede"]
+				"contents": ["Slate  |  39  |  Suede"],
+				"type": "cart-item-variant"
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"id": "k-mc000032",
 			"parentId": "k-mc000028",
 			"styleIds": ["k-ms000032"]
@@ -697,14 +678,15 @@
 		"k-mc000037": {
 			"visibility": true,
 			"collapse": false,
-			"name": "text",
+			"name": "kirki-ecom-meta",
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["1"]
+				"contents": ["1"],
+				"type": "cart-item-quantity"
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"id": "k-mc000037",
 			"parentId": "k-mc000034",
 			"styleIds": ["k-ms000037"]
@@ -778,21 +760,6 @@
 			"id": "k-mc000041",
 			"parentId": "k-mc000040",
 			"styleIds": ["k-ms000041"]
-		},
-		"k-mc000042": {
-			"visibility": true,
-			"collapse": false,
-			"name": "text",
-			"title": "Text",
-			"properties": {
-				"tag": "span",
-				"contents": ["+ 1 more item"]
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-mc000042",
-			"parentId": "k-mc000007",
-			"styleIds": ["k-ms000042"]
 		},
 		"k-mc000043": {
 			"visibility": true,
@@ -879,8 +846,9 @@
 			"name": "kirki-ecom-action",
 			"title": "View cart",
 			"properties": {
-				"tag": "button",
-				"type": "view-cart"
+				"tag": "a",
+				"type": "view-cart",
+				"attributes": {}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -912,8 +880,9 @@
 			"name": "kirki-ecom-action",
 			"title": "Checkout",
 			"properties": {
-				"tag": "button",
-				"type": "checkout"
+				"tag": "a",
+				"type": "checkout",
+				"attributes": {}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -989,17 +958,17 @@
 		"k-mc000055": {
 			"visibility": true,
 			"collapse": false,
-			"name": "text",
-			"title": "Text",
+			"name": "div",
+			"title": "Frame",
 			"properties": {
-				"tag": "span",
-				"contents": ["(3)"]
+				"tag": "span"
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-mc000055",
 			"parentId": "k-mc000053",
-			"styleIds": ["k-ms000055"]
+			"styleIds": ["k-ms000055"],
+			"children": ["k-mcgx004", "k-mcgx005", "k-mcgx006"]
 		},
 		"k-mc000056": {
 			"visibility": true,
@@ -1009,7 +978,7 @@
 			"properties": {
 				"tag": "button",
 				"type": "href",
-				"attributes": {
+				"attributes": { "data-ecom-close": "true", 
 					"href": "",
 					"target": ""
 				}
@@ -1101,7 +1070,7 @@
 			"id": "k-mc000061",
 			"parentId": "k-eb0kg0i3",
 			"styleIds": ["k-ms000061"],
-			"children": ["k-mc000062", "k-mc000079", "k-mc000096"],
+			"children": ["k-mc000062", "k-mc000079"],
 			"customTitle": "Cart items"
 		},
 		"k-mc000062": {
@@ -1124,31 +1093,19 @@
 		"k-mc000063": {
 			"visibility": true,
 			"collapse": false,
-			"name": "image",
+			"name": "kirki-ecom-meta",
 			"title": "Image",
 			"properties": {
 				"tag": "img",
-				"noEndTag": true,
-				"type": "href",
-				"load": "lazy",
-				"hiDPIStatus": false,
-				"width": {
-					"value": "auto",
-					"unit": ""
-				},
-				"height": {
-					"value": "auto",
-					"unit": ""
-				},
+				"type": "product-image",
 				"attributes": {
 					"src": "https://d31d7414w5c76z.cloudfront.net/images/image.webp",
 					"alt": "Product placeholder image",
-					"href": "",
-					"target": ""
+					"loading": "lazy"
 				}
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"id": "k-mc000063",
 			"parentId": "k-mc000062",
 			"styleIds": ["k-ms000063"]
@@ -1204,14 +1161,15 @@
 		"k-mc000067": {
 			"visibility": true,
 			"collapse": false,
-			"name": "text",
+			"name": "kirki-ecom-meta",
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["Hand-Dyed Sweatshirt"]
+				"contents": ["Hand-Dyed Sweatshirt"],
+				"type": "product-title"
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"id": "k-mc000067",
 			"parentId": "k-mc000066",
 			"styleIds": ["k-ms000067"]
@@ -1235,14 +1193,15 @@
 		"k-mc000069": {
 			"visibility": true,
 			"collapse": false,
-			"name": "text",
+			"name": "kirki-ecom-meta",
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["Blue  |  L  |  Cotton"]
+				"contents": ["Blue  |  L  |  Cotton"],
+				"type": "cart-item-variant"
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"id": "k-mc000069",
 			"parentId": "k-mc000065",
 			"styleIds": ["k-ms000069"]
@@ -1317,14 +1276,15 @@
 		"k-mc000074": {
 			"visibility": true,
 			"collapse": false,
-			"name": "text",
+			"name": "kirki-ecom-meta",
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["1"]
+				"contents": ["1"],
+				"type": "cart-item-quantity"
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"id": "k-mc000074",
 			"parentId": "k-mc000071",
 			"styleIds": ["k-ms000074"]
@@ -1419,31 +1379,19 @@
 		"k-mc000080": {
 			"visibility": true,
 			"collapse": false,
-			"name": "image",
+			"name": "kirki-ecom-meta",
 			"title": "Image",
 			"properties": {
 				"tag": "img",
-				"noEndTag": true,
-				"type": "href",
-				"load": "lazy",
-				"hiDPIStatus": false,
-				"width": {
-					"value": "auto",
-					"unit": ""
-				},
-				"height": {
-					"value": "auto",
-					"unit": ""
-				},
+				"type": "product-image",
 				"attributes": {
 					"src": "https://d31d7414w5c76z.cloudfront.net/images/image.webp",
 					"alt": "Product placeholder image",
-					"href": "",
-					"target": ""
+					"loading": "lazy"
 				}
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"id": "k-mc000080",
 			"parentId": "k-mc000079",
 			"styleIds": ["k-ms000080"]
@@ -1499,14 +1447,15 @@
 		"k-mc000084": {
 			"visibility": true,
 			"collapse": false,
-			"name": "text",
+			"name": "kirki-ecom-meta",
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["Suede Slide Sandals"]
+				"contents": ["Suede Slide Sandals"],
+				"type": "product-title"
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"id": "k-mc000084",
 			"parentId": "k-mc000083",
 			"styleIds": ["k-ms000084"]
@@ -1530,14 +1479,15 @@
 		"k-mc000086": {
 			"visibility": true,
 			"collapse": false,
-			"name": "text",
+			"name": "kirki-ecom-meta",
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["Slate  |  39  |  Suede"]
+				"contents": ["Slate  |  39  |  Suede"],
+				"type": "cart-item-variant"
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"id": "k-mc000086",
 			"parentId": "k-mc000082",
 			"styleIds": ["k-ms000086"]
@@ -1612,14 +1562,15 @@
 		"k-mc000091": {
 			"visibility": true,
 			"collapse": false,
-			"name": "text",
+			"name": "kirki-ecom-meta",
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["1"]
+				"contents": ["1"],
+				"type": "cart-item-quantity"
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"id": "k-mc000091",
 			"parentId": "k-mc000088",
 			"styleIds": ["k-ms000091"]
@@ -1693,21 +1644,6 @@
 			"id": "k-mc000095",
 			"parentId": "k-mc000094",
 			"styleIds": ["k-ms000095"]
-		},
-		"k-mc000096": {
-			"visibility": true,
-			"collapse": false,
-			"name": "text",
-			"title": "Text",
-			"properties": {
-				"tag": "span",
-				"contents": ["+ 1 more item"]
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-mc000096",
-			"parentId": "k-mc000061",
-			"styleIds": ["k-ms000096"]
 		},
 		"k-mc000097": {
 			"visibility": true,
@@ -1794,8 +1730,9 @@
 			"name": "kirki-ecom-action",
 			"title": "View cart",
 			"properties": {
-				"tag": "button",
-				"type": "view-cart"
+				"tag": "a",
+				"type": "view-cart",
+				"attributes": {}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -1827,8 +1764,9 @@
 			"name": "kirki-ecom-action",
 			"title": "Checkout",
 			"properties": {
-				"tag": "button",
-				"type": "checkout"
+				"tag": "a",
+				"type": "checkout",
+				"attributes": {}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -1904,17 +1842,17 @@
 		"k-mc000109": {
 			"visibility": true,
 			"collapse": false,
-			"name": "text",
-			"title": "Text",
+			"name": "div",
+			"title": "Frame",
 			"properties": {
-				"tag": "span",
-				"contents": ["(0)"]
+				"tag": "span"
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-mc000109",
 			"parentId": "k-mc000107",
-			"styleIds": ["k-ms000109"]
+			"styleIds": ["k-ms000109"],
+			"children": ["k-mcgx007", "k-mcgx008", "k-mcgx009"]
 		},
 		"k-mc000110": {
 			"visibility": true,
@@ -1924,7 +1862,7 @@
 			"properties": {
 				"tag": "button",
 				"type": "href",
-				"attributes": {
+				"attributes": { "data-ecom-close": "true", 
 					"href": "",
 					"target": ""
 				}
@@ -2023,8 +1961,9 @@
 			"name": "kirki-ecom-action",
 			"title": "Continue shopping",
 			"properties": {
-				"tag": "button",
-				"type": "continue-shopping"
+				"tag": "a",
+				"type": "continue-shopping",
+				"attributes": {}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -2049,6 +1988,144 @@
 			"id": "k-mc000117",
 			"parentId": "k-mc000116",
 			"styleIds": ["k-ms000117"]
+		},
+		"k-mcgx001": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": ["("]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-mcgx001",
+			"parentId": "k-mc000004",
+			"styleIds": []
+		},
+		"k-mcgx002": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Meta",
+			"properties": {
+				"tag": "span",
+				"type": "cart-count",
+				"contents": ["3"]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-mcgx002",
+			"parentId": "k-mc000004",
+			"styleIds": []
+		},
+		"k-mcgx003": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": [")"]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-mcgx003",
+			"parentId": "k-mc000004",
+			"styleIds": []
+		},
+		"k-mcgx004": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": ["("]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-mcgx004",
+			"parentId": "k-mc000055",
+			"styleIds": []
+		},
+		"k-mcgx005": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Meta",
+			"properties": {
+				"tag": "span",
+				"type": "cart-count",
+				"contents": ["3"]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-mcgx005",
+			"parentId": "k-mc000055",
+			"styleIds": []
+		},
+		"k-mcgx006": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": [")"]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-mcgx006",
+			"parentId": "k-mc000055",
+			"styleIds": []
+		},
+		"k-mcgx007": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": ["("]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-mcgx007",
+			"parentId": "k-mc000109",
+			"styleIds": []
+		},
+		"k-mcgx008": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Meta",
+			"properties": {
+				"tag": "span",
+				"type": "cart-count",
+				"contents": ["0"]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-mcgx008",
+			"parentId": "k-mc000109",
+			"styleIds": []
+		},
+		"k-mcgx009": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": [")"]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-mcgx009",
+			"parentId": "k-mc000109",
+			"styleIds": []
 		}
 	},
 	"styles": {
