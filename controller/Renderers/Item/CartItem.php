@@ -3,6 +3,7 @@
 namespace Kirki\EcommerceElements\Renderers\Item;
 
 use Kirki\EcommerceElements\Renderers\Item\Base\EcomItem;
+use Kirki\EcommerceElements\Renderers\Wrapper\CartWrapper;
 use WP_HTML_Tag_Processor;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -16,6 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * of a line: it renders once per cart line, and the sample cart items after it are left out.
  * Each line passes kirki_ecommerce_cart_item and its product as kirki_ecommerce_product to the
  * metas inside.
+ *
+ * Inside a cart wrapper (CartWrapper) only the lines of the pages shown render.
  */
 class CartItem extends EcomItem {
 	/** Render option: rendering one line of the loop, so the item renders itself. */
@@ -34,8 +37,14 @@ class CartItem extends EcomItem {
 			return '';
 		}
 
+		$lines = array_values( $options['kirki_ecommerce_cart']['items'] ?? array() );
+		$limit = CartWrapper::line_limit( $options );
+		if ( null !== $limit ) {
+			$lines = array_slice( $lines, 0, $limit );
+		}
+
 		$html = '';
-		foreach ( $options['kirki_ecommerce_cart']['items'] ?? array() as $line ) {
+		foreach ( $lines as $line ) {
 			$line_options                              = $options;
 			$line_options['kirki_ecommerce_cart_item'] = $line;
 			$line_options['kirki_ecommerce_product']   = $line['product'] ?? array();

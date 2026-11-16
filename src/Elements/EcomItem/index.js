@@ -22,6 +22,10 @@ const getTitle = (element) => {
 	const { type } = properties;
 	let elementName = removeHyphenAndCapitalize(type);
 	switch (type) {
+		case 'product-image':
+			elementName = 'Product image';
+			break;
+
 		case 'cart':
 			elementName = 'Cart item';
 			break;

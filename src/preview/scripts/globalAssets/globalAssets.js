@@ -50,6 +50,7 @@ export const getGlobalAsset = (assetId) => {
  * @param {object} [context]
  * @param {string|number} [context.productId] The product the action was about.
  * @param {string|number} [context.variantId] The variant just added to the cart (cart toast, mini cart "added").
+ * @param {string|number} [context.cartPage] Pages of cart lines its cart wrapper shows.
  * @param {HTMLElement} [context.trigger] Gets the focus back when the asset closes.
  */
 export const openGlobalAsset = async (assetId, context = {}) => {

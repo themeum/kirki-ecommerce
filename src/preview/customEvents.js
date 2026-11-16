@@ -10,8 +10,8 @@ export const GLOBAL_ASSET_EVENTS = {
 };
 
 /**
- * Dispatched from the add-to-cart button after a successful add (scripts/addToCart),
- * detail { productId, variantId }.
+ * Dispatched after the cart changed: by the add-to-cart button (scripts/addToCart), detail
+ * { productId, variantId }, and by a cart line (scripts/cart/cartLines), detail { cartItemId, quantity }.
  */
 export const CART_EVENTS = {
 	UPDATE: 'kirki:ecom-cart-update',

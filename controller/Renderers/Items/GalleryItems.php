@@ -1,0 +1,22 @@
+<?php
+/** Product gallery: kirki-ecom-items with type "gallery". */
+namespace Kirki\EcommerceElements\Renderers\Items;
+
+use Kirki\EcommerceElements\Renderers\Item\ProductImageItem;
+use Kirki\EcommerceElements\Renderers\Items\Base\EcomItems;
+use WP_HTML_Tag_Processor;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** data-ecom-active-image: index of the image shown first, read by scripts/ProductDetails/gallery.js. */
+class GalleryItems extends EcomItems {
+	protected function decorate( WP_HTML_Tag_Processor $tags, array $options ) {
+		$product = $options['kirki_ecommerce_product'] ?? null;
+		$images  = is_array( $product ) ? ProductImageItem::images( $product ) : array();
+		if ( $images ) {
+			$tags->set_attribute( 'data-ecom-active-image', (string) ProductImageItem::selected_index( $product, $images ) );
+		}
+	}
+}

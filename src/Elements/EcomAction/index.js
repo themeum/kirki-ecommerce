@@ -48,6 +48,14 @@ const getTitle = (element) => {
 	const { type } = properties;
 	let elementName = removeHyphenAndCapitalize(type);
 	switch (type) {
+		case 'previous-image':
+			elementName = 'Previous image';
+			break;
+
+		case 'next-image':
+			elementName = 'Next image';
+			break;
+
 		case 'product-view-toggle':
 			elementName = 'Products view toggle';
 			break;

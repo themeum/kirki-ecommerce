@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * The add-to-wishlist asset has the states add-to-wishlist, remove-from-wishlist and loading.
- * ElementGenerator picks remove-from-wishlist when the product is already in the wishlist.
+ * AddToWishlistInstance picks remove-from-wishlist when the product is already in the wishlist.
  *
  * The button's settings (AddToWishlistSettings) name the global assets to open: settings.success
  * (toast, banner or mini wishlist) and settings.fail (toast, banner or the login prompt). They are

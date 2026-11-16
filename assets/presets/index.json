@@ -48,6 +48,40 @@
 			"metadata": { "provider": "kirki-ecommerce", "layout": "card" }
 		},
 		{
+			"id": "product-gallery",
+			"version": "1.4.3",
+			"category": { "id": "product-list", "title": "Product list", "order": 10 },
+			"title": "Product gallery",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/product-gallery/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-items" }
+		},
+		{
+			"id": "product-price",
+			"version": "1.0.1",
+			"category": { "id": "product-list", "title": "Product list", "order": 10 },
+			"title": "Product price",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/product-price/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "div" }
+		},
+		{
 			"id": "add-to-wishlist",
 			"version": "1.0.0",
 			"category": { "id": "wishlist", "title": "Wishlist", "order": 50 },
@@ -188,6 +222,23 @@
 				}
 			],
 			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-floating-cart" }
+		},
+		{
+			"id": "cart-wrapper",
+			"version": "1.0.1",
+			"category": { "id": "cart", "title": "Cart", "order": 40 },
+			"title": "Cart wrapper",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/cart-wrapper/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "div" }
 		},
 		{
 			"id": "mini-cart-overlay",
@@ -396,7 +447,7 @@
 		},
 		{
 			"id": "variant-color",
-			"version": "1.1.4",
+			"version": "1.2.1",
 			"category": { "id": "product-list", "title": "Product list", "order": 10 },
 			"title": "Color variant selector",
 			"type": "element",
@@ -419,7 +470,7 @@
 		},
 		{
 			"id": "variant-list",
-			"version": "1.0.5",
+			"version": "1.1.1",
 			"category": { "id": "product-list", "title": "Product list", "order": 10 },
 			"title": "List variant selector",
 			"type": "element",

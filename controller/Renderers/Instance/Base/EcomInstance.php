@@ -1,0 +1,93 @@
+<?php
+/** Base renderer of ecommerce library instances. */
+namespace Kirki\EcommerceElements\Renderers\Instance\Base;
+
+use Kirki\EcommerceElements\Renderers\Traits\RendersLibraryAsset;
+use WP_HTML_Tag_Processor;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Renders an `instance` element (properties: library "ecommerce", sourceId, assetId,
+ * assetVariantId) with its accepted asset template inside.
+ *
+ * The ecom elements of the template fill in the data themselves from the render options
+ * (kirki_ecommerce_product, kirki_ecommerce_attribute, ...), as on any page.
+ * Assets that render more than one state extend this class and override asset_html().
+ */
+class EcomInstance {
+	use RendersLibraryAsset;
+
+	/** @var array The instance element. */
+	protected $element;
+
+	public function __construct( array $element ) {
+		$this->element = $element;
+	}
+
+	/**
+	 * @param array $props Kirki's element generator props: options, elements, generate_element, ...
+	 * @return string '' when the asset is not accepted.
+	 */
+	public function render( array $props ): string {
+		$options    = $props['options'] ?? array();
+		$asset_html = $this->asset_html( $options );
+		if ( '' === $asset_html ) {
+			return '';
+		}
+
+		// Keep the instance element around the asset so its layout styles and
+		// attributes apply on the frontend, as they do in the editor canvas.
+		$wrapper     = (string) call_user_func( $props['generate_element'], $this->element, $options );
+		$closing_tag = strrpos( $wrapper, '</' );
+		if ( false === $closing_tag ) {
+			return $wrapper . $asset_html;
+		}
+
+		return substr( $wrapper, 0, $closing_tag ) . $asset_html . substr( $wrapper, $closing_tag );
+	}
+
+	/** The accepted template rendered with the given options. */
+	protected function asset_html( array $options ): string {
+		return $this->render_library_asset( $this->element['properties'] ?? array(), $options );
+	}
+
+	/**
+	 * Renders the template once per state (options assetState), with $attributes[ state ] on the
+	 * root of each copy, for the preview scripts to switch between them.
+	 *
+	 * @param array $options    Render options.
+	 * @param array $attributes state => attributes of that copy's root; a null value is left out.
+	 */
+	protected function render_states( array $options, array $attributes ): string {
+		$html = '';
+		foreach ( $attributes as $state => $state_attributes ) {
+			$options['assetState'] = $state;
+			$state_html            = $this->render_library_asset( $this->element['properties'] ?? array(), $options );
+			$html                 .= $this->add_root_attributes( $state_html, $state_attributes );
+		}
+
+		return $html;
+	}
+
+	/** The rendered template may start with style tags, so find its first element. */
+	private function add_root_attributes( string $html, array $attributes ): string {
+		$tags = new WP_HTML_Tag_Processor( $html );
+		while ( $tags->next_tag() ) {
+			if ( 'STYLE' === $tags->get_tag() ) {
+				continue;
+			}
+
+			foreach ( $attributes as $name => $value ) {
+				if ( null !== $value ) {
+					$tags->set_attribute( $name, $value );
+				}
+			}
+			return $tags->get_updated_html();
+		}
+
+		return $html;
+	}
+}

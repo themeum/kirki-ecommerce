@@ -108,6 +108,7 @@ No markup is built in JS. Inside every global asset:
 - **Close buttons** have `data-ecom-close`; `globalAssets.js` handles them.
 - **Cart lines** (`[kirki-ecom-item="cart"]`) have `data-cart-item-id`, `data-variant-id`, `data-quantity`
   and `data-max-quantity` (empty when unlimited) for quantity and remove buttons.
+  `scripts/cart/cartLines.js` handles those buttons and reloads the cart they sit in.
 - **Buttons inside an asset** (add to cart in quick view, "Try again" in fail toasts) get the product from
   the server, so the normal feature script handles their clicks.
 
