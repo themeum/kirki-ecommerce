@@ -139,10 +139,10 @@
 			"visibility": true,
 			"collapse": false,
 			"name": "kirki-ecom-meta",
-			"title": "Discount percentage",
+			"title": "Discount amount",
 			"properties": {
 				"tag": "span",
-				"type": "discount-percentage",
+				"type": "discount-amount",
 				"contents": ["16%"]
 			},
 			"className": "",
@@ -150,7 +150,7 @@
 			"id": "k-ppb2c95f61",
 			"parentId": "k-ppb5f2d718",
 			"styleIds": [],
-			"customTitle": "Discount percentage"
+			"customTitle": "Discount amount"
 		}
 	},
 	"styles": {

@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class DiscountPercentageMeta extends EcomMeta {
+class DiscountAmountMeta extends EcomMeta {
 	protected function value( array $options ): ?string {
 		$product = $this->product( $options );
 		if ( ! $product ) {
