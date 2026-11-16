@@ -30,41 +30,6 @@ $asset: '[kirki-ecom-global-asset]';
 	display: none !important;
 }
 
-// data-wrapper-type: positions each wrapper type on screen.
-#{$asset}[data-wrapper-type='toast'] {
-	position: fixed;
-	right: 24px;
-	bottom: 24px;
-	z-index: 9999;
-}
-
-// Centered horizontally, pinned to the bottom.
-#{$asset}[data-wrapper-type='banner'] {
-	position: fixed;
-	left: 50%;
-	bottom: 24px;
-	transform: translateX(-50%);
-	z-index: 9999;
-}
-
-// Centered both horizontally and vertically.
-#{$asset}[data-wrapper-type='popup'] {
-	position: fixed;
-	top: 50%;
-	left: 50%;
-	transform: translate(-50%, -50%);
-	z-index: 9999;
-}
-
-// sticks to the right edge, full height, e.g. the quick view side panel.
-#{$asset}[data-wrapper-type='side-panel'] {
-	position: fixed;
-	top: 0;
-	right: 0;
-	bottom: 0;
-	z-index: 9999;
-}
-
 // The asset's own markup. A loaded asset also brings its <style> and <script> (get_style in
 // RendersLibraryAsset), and those never animate, so the animations skip them.
 $content: '> *:not(style):not(script)';
@@ -136,49 +101,57 @@ $content: '> *:not(style):not(script)';
 
 @keyframes kirki-ecom-slide-from-left {
 	from {
-		transform: translateX(-100vw);
+		opacity: 0;
+		transform: translateX(-80px);
 	}
 }
 
 @keyframes kirki-ecom-slide-to-left {
 	to {
-		transform: translateX(-100vw);
+		opacity: 0;
+		transform: translateX(-80px);
 	}
 }
 
 @keyframes kirki-ecom-slide-from-right {
 	from {
-		transform: translateX(100vw);
+		opacity: 0;
+		transform: translateX(80px);
 	}
 }
 
 @keyframes kirki-ecom-slide-to-right {
 	to {
-		transform: translateX(100vw);
+		opacity: 0;
+		transform: translateX(80px);
 	}
 }
 
 @keyframes kirki-ecom-slide-up {
 	from {
-		transform: translateY(100vh);
+		opacity: 0;
+		transform: translateY(80px);
 	}
 }
 
 @keyframes kirki-ecom-slide-to-down {
 	to {
-		transform: translateY(100vh);
+		opacity: 0;
+		transform: translateY(80px);
 	}
 }
 
 @keyframes kirki-ecom-slide-down {
 	from {
-		transform: translateY(-100vh);
+		opacity: 0;
+		transform: translateY(-80px);
 	}
 }
 
 @keyframes kirki-ecom-slide-to-up {
 	to {
-		transform: translateY(-100vh);
+		opacity: 0;
+		transform: translateY(-80px);
 	}
 }
 
@@ -206,4 +179,43 @@ $content: '> *:not(style):not(script)';
 		opacity: 0;
 		transform: scale(0.9);
 	}
+}
+
+// these codes will be removed later
+// data-wrapper-type: positions each wrapper type on screen.
+// top-right
+#{$asset}[data-wrapper-type='top-right'] {
+	position: fixed;
+	right: 8px;
+	top: 40px;
+	z-index: 9999;
+}
+
+// Centered horizontally, pinned to the bottom.
+// bottom-center
+#{$asset}[data-wrapper-type='bottom-center'] {
+	position: fixed;
+	left: 50%;
+	bottom: 24px;
+	transform: translateX(-50%);
+	z-index: 9999;
+}
+
+// Centered both horizontally and vertically.
+// center-center
+#{$asset}[data-wrapper-type='center'] {
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	z-index: 9999;
+}
+
+// sticks to the right edge, full height, e.g. the quick view side panel.
+#{$asset}[data-wrapper-type='side-panel'] {
+	position: fixed;
+	top: 24px;
+	right: 0;
+	bottom: 0;
+	z-index: 9999;
 }
