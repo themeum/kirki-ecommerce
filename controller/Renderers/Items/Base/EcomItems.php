@@ -27,8 +27,13 @@ class EcomItems {
 		}
 
 		$tags->set_attribute( 'kirki-ecom-items', $this->type );
+		$this->decorate( $tags, $options );
 
 		return $tags->get_updated_html();
+	}
+
+	/** Changes the rendered markup. The processor stands on the element's own tag. */
+	protected function decorate( WP_HTML_Tag_Processor $tags, array $options ) {
 	}
 
 	/**

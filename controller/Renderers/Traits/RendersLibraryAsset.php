@@ -4,7 +4,6 @@ namespace Kirki\EcommerceElements\Renderers\Traits;
 
 use Kirki\App\LibraryAssets\LibraryAssetService;
 use Kirki\HelperFunctions;
-use Kirki\EcommerceElements\TemplatePopulators\TemplatePopulator;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -12,7 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Renders the accepted template of a library asset, so edits to the asset reach every page.
- * Used by actions that show a library asset instead of their own markup (AddToCartAction).
+ * Used by library instances (EcomInstance) and by elements that show a library asset instead of
+ * their own markup (AddToCartAction, FilterItem, VariantsItems). The ecom elements inside the
+ * template fill in their data from $options.
  */
 trait RendersLibraryAsset {
 	/**
@@ -30,17 +31,6 @@ trait RendersLibraryAsset {
 			$template = $this->selected_template( $asset, (string) ( $reference['assetVariantId'] ?? '' ) );
 
 			if ( ! empty( $template['blocks'] ) && ! empty( $template['root'] ) ) {
-				if ( TemplatePopulator::handles_product_asset( $reference, $options ) ) {
-					return ( new TemplatePopulator() )->render(
-						$reference,
-						$template,
-						$options,
-						function ( array $prepared_template, array $render_options ): string {
-							return $this->render_template( $prepared_template, $render_options );
-						}
-					);
-				}
-
 				return $this->render_template( $template, $options );
 			}
 		} catch ( \Throwable $error ) {
