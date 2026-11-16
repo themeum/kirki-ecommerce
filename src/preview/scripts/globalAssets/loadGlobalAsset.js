@@ -6,9 +6,10 @@ import kirkiPreview from '../../kirki';
  * @param {object} context
  * @param {string|number} [context.productId] The product the action was about.
  * @param {string|number} [context.variantId] The variant just added to the cart.
+ * @param {string|number} [context.cartPage] Pages of cart lines a cart wrapper shows (CartWrapper.php).
  * @returns {Promise<string>} The asset rendered with the visitor's cart and the product.
  */
-const fetchGlobalAsset = async (assetId, { productId, variantId }) => {
+const fetchGlobalAsset = async (assetId, { productId, variantId, cartPage }) => {
 	const { restUrl, nonce } = window.wp_kirki_ecommerce || {};
 
 	const query = new URLSearchParams();
@@ -17,6 +18,9 @@ const fetchGlobalAsset = async (assetId, { productId, variantId }) => {
 	}
 	if (variantId) {
 		query.set('variant_id', variantId);
+	}
+	if (cartPage) {
+		query.set('ecom_cart_page', cartPage);
 	}
 
 	const url = `${restUrl}global-assets/${encodeURIComponent(assetId)}?${query}`;
@@ -40,7 +44,7 @@ const fetchGlobalAsset = async (assetId, { productId, variantId }) => {
  *
  * @param {HTMLElement} container
  * @param {string} assetId
- * @param {object} context { productId, variantId }, see fetchGlobalAsset().
+ * @param {object} context { productId, variantId, cartPage }, see fetchGlobalAsset().
  */
 export const loadGlobalAsset = async (container, assetId, context) => {
 	try {

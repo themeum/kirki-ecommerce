@@ -4,6 +4,8 @@ window.kirkiPreviewScripts = window.kirkiPreviewScripts || [];
 
 require('./globalAssets/events/handleEvents');
 require('./addToCart/addToCart');
+require('./cart/cartLines');
+require('./cart/cartWrapper');
 require('./ProductDetails/addToCart');
 require('./ProductDetails/quantityStepper');
 require('./ProductDetails/variants');

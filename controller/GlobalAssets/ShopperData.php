@@ -3,6 +3,7 @@
 namespace Kirki\EcommerceElements\GlobalAssets;
 
 use Kirki\Ecommerce\App\Constants\Cart;
+use Kirki\Ecommerce\App\Facades\Money;
 use Kirki\Ecommerce\App\Resources\Cart\CartResource;
 use Kirki\Ecommerce\App\Resources\Wishlist\WishlistResource;
 use Kirki\Ecommerce\App\Services\CartService;
@@ -26,7 +27,7 @@ class ShopperData {
 	 * cart token cookie, else the token header.
 	 *
 	 * @param string $header_token The kecom-cart-token request header, if any.
-	 * @return array|null A CartResource array (items, pricing, items_count, ...); ['items' => []] without a cart.
+	 * @return array|null A CartResource array (items, pricing, items_count, ...); an empty cart (empty_cart()) without one.
 	 */
 	public static function cart( string $header_token = '' ): ?array {
 		if ( ! class_exists( CartService::class ) ) {
@@ -38,10 +39,31 @@ class ShopperData {
 		$cart  = app( CartService::class )->get_cart( $user ? $user : null, '' !== $token ? $token : null );
 
 		if ( ! $cart ) {
-			return array( 'items' => array() );
+			return self::empty_cart();
 		}
 
 		return (array) json_decode( wp_json_encode( CartResource::make( $cart ) ), true );
+	}
+
+	/** A cart without lines, with zero subtotal and total, so the cart metas show 0 instead of their sample text. */
+	private static function empty_cart(): array {
+		$display = Money::resolve_display_currency();
+		$base    = Money::get_base_currency();
+		$zero    = (array) json_decode( wp_json_encode( Money::prepare_amount_object_from_minor( 0, $base, $display ) ), true );
+
+		return array(
+			'items'       => array(),
+			'items_count' => 0,
+			'currency'    => array(
+				'code'         => $base,
+				'base_code'    => $base,
+				'display_code' => $display,
+			),
+			'pricing'     => array(
+				'display_items_subtotal_money_object' => $zero,
+				'display_total_money_object'          => $zero,
+			),
+		);
 	}
 
 	/**

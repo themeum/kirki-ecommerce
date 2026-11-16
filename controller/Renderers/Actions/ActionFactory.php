@@ -19,6 +19,7 @@ class ActionFactory {
 		'add-to-cart'          => AddToCartAction::class,
 		'remove-from-cart'     => EcomAction::class,
 		'view-cart'            => ViewCartAction::class,
+		'cart-show-more'       => CartShowMoreAction::class,
 		'add-to-wishlist'      => AddToWishlistAction::class,
 		'remove-from-wishlist' => AddToWishlistAction::class,
 		'quantity-add'         => EcomAction::class,

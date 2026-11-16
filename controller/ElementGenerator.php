@@ -2,7 +2,6 @@
 /** Frontend rendering for ecommerce elements. */
 namespace Kirki\EcommerceElements;
 
-use Kirki\EcommerceElements\GlobalAssets\ShopperData;
 use Kirki\EcommerceElements\Renderers\Actions\ActionFactory;
 use Kirki\EcommerceElements\Renderers\Instance\InstanceFactory;
 use Kirki\EcommerceElements\Renderers\Item\ItemFactory;
@@ -38,7 +37,9 @@ class ElementGenerator {
 		// template can output its other states. Add to cart (in-stock / out-of-stock) and Quantity
 		// stepper (default / information) need every state on the page for the preview scripts to
 		// switch between, so their instance renders the template once per state. An asset gets an
-		// entry there only when it needs that, e.g. a gallery with loading or zoom states.
+		// entry there only when it needs that, e.g. a gallery with loading or zoom states, or when
+		// its state comes from the visitor's data: Add to wishlist (already wishlisted) and Cart
+		// wrapper (added / empty, with a hidden loading copy).
 		if ( InstanceFactory::handles( $element ) ) {
 			return InstanceFactory::make( $element )->render( $this->props );
 		}
@@ -57,24 +58,5 @@ class ElementGenerator {
 			default:
 				return $html;
 		}
-	}
-
-	/**
-	 * Render options for an instance. An add-to-wishlist instance shows its remove-from-wishlist
-	 * state when the product is already in the visitor's wishlist.
-	 */
-	private function instance_options( array $properties ): array {
-		$options = $this->props['options'] ?? array();
-
-		if ( 'add-to-wishlist' !== $properties['assetId'] || ! empty( $options['assetState'] ) ) {
-			return $options;
-		}
-
-		$variant_id = (int) ( $options['kirki_ecommerce_product']['default_variant_id'] ?? 0 );
-		if ( $variant_id && in_array( $variant_id, ShopperData::wishlisted_variant_ids(), true ) ) {
-			$options['assetState'] = 'remove-from-wishlist';
-		}
-
-		return $options;
 	}
 }

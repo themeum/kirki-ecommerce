@@ -27,6 +27,8 @@ class MetaFactory {
 		'cart-count'         => CartCountMeta::class,
 		'cart-item-quantity' => CartItemQuantityMeta::class,
 		'cart-item-variant'  => CartItemVariantMeta::class,
+		'cart-currency'      => CartCurrencyMeta::class,
+		'cart-hidden-count'  => CartHiddenCountMeta::class,
 		'wishlist-count'     => WishlistCountMeta::class,
 		'product-image'      => ProductImageMeta::class,
 		'shipping-price'  => ShippingPriceMeta::class,
