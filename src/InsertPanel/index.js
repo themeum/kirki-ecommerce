@@ -1,6 +1,6 @@
 import React from 'react';
 import { CartCheckoutIcon, ProductIcon, SearchFilterSortIcon } from './icons';
-import { CART_PREBUILTS, PRODUCT_PREBUILTS } from '../../assets/prebuilts';
+import { CART_PREBUILTS, FILTER_AND_SORT_PREBUILTS, PRODUCT_PREBUILTS } from '../../assets/prebuilts';
 
 const { __ } = window.wp.i18n;
 
@@ -18,7 +18,7 @@ window.kirki.addEcommerceCategory({
 			id: 'search-filter-sorting',
 			title: __('Search, filter & sorting', 'kirki'),
 			icon: <SearchFilterSortIcon />,
-			type: 'local',
+			...FILTER_AND_SORT_PREBUILTS,
 		},
 		{
 			id: 'cart-checkout',

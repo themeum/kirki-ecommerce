@@ -341,7 +341,7 @@
 			"type": "class",
 			"name": "k sois0002",
 			"variant": {
-				"md": "display:flex;flex-direction:column;row-gap:8px;width:100%;"
+				"md": "display:flex;width:100%;"
 			}
 		},
 		"k-sois0003": {
@@ -349,7 +349,7 @@
 			"type": "class",
 			"name": "k sois0003",
 			"variant": {
-				"md": "display:flex;align-items:center;justify-content:space-between;column-gap:8px;width:100%;"
+				"md": "display:flex;width:100%;"
 			}
 		},
 		"k-sois0004": {
@@ -357,7 +357,8 @@
 			"type": "class",
 			"name": "k sois0004",
 			"variant": {
-				"md": "display:flex;align-items:center;column-gap:8px;cursor:pointer;font-family:Inter,Arial,sans-serif;font-size:14px;line-height:20px;color:#1f2937;"
+				"md": "position:relative;display:flex;align-items:center;width:100%;padding:10px 14px;box-sizing:border-box;border-radius:6px;cursor:pointer;white-space:nowrap;font-family:Inter,Arial,sans-serif;font-size:15px;line-height:22px;color:#4a4a4a;",
+				"md_hover": "background-color:#f4f4f4;"
 			}
 		},
 		"k-sois0005": {
@@ -365,7 +366,7 @@
 			"type": "class",
 			"name": "k sois0005",
 			"variant": {
-				"md": "width:16px;height:16px;margin:0;accent-color:#2563eb;"
+				"md": "position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none;"
 			}
 		},
 		"k-sois0007": {
@@ -373,7 +374,7 @@
 			"type": "class",
 			"name": "k sois0007",
 			"variant": {
-				"md": "display:flex;flex-direction:column;row-gap:8px;width:100%;"
+				"md": "display:flex;width:100%;"
 			}
 		},
 		"k-sois0008": {
@@ -381,7 +382,7 @@
 			"type": "class",
 			"name": "k sois0008",
 			"variant": {
-				"md": "display:flex;align-items:center;justify-content:space-between;column-gap:8px;width:100%;"
+				"md": "display:flex;width:100%;"
 			}
 		},
 		"k-sois0009": {
@@ -389,7 +390,8 @@
 			"type": "class",
 			"name": "k sois0009",
 			"variant": {
-				"md": "display:flex;align-items:center;column-gap:8px;cursor:pointer;font-family:Inter,Arial,sans-serif;font-size:14px;line-height:20px;color:#1f2937;font-weight:600;color:#2563eb;"
+				"md": "position:relative;display:flex;align-items:center;width:100%;padding:10px 14px;box-sizing:border-box;border-radius:6px;cursor:pointer;white-space:nowrap;font-family:Inter,Arial,sans-serif;font-size:15px;line-height:22px;color:#111111;font-weight:600;background-color:#f4f4f4;",
+				"md_hover": "background-color:#f4f4f4;"
 			}
 		},
 		"k-sois0010": {
@@ -397,7 +399,7 @@
 			"type": "class",
 			"name": "k sois0010",
 			"variant": {
-				"md": "width:16px;height:16px;margin:0;accent-color:#2563eb;"
+				"md": "position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none;"
 			}
 		},
 		"k-sois0012": {
@@ -405,7 +407,7 @@
 			"type": "class",
 			"name": "k sois0012",
 			"variant": {
-				"md": "display:flex;flex-direction:column;row-gap:8px;width:100%;"
+				"md": "display:flex;width:100%;"
 			}
 		},
 		"k-sois0013": {
@@ -413,7 +415,7 @@
 			"type": "class",
 			"name": "k sois0013",
 			"variant": {
-				"md": "display:flex;align-items:center;justify-content:space-between;column-gap:8px;width:100%;"
+				"md": "display:flex;width:100%;"
 			}
 		},
 		"k-sois0014": {
@@ -421,7 +423,8 @@
 			"type": "class",
 			"name": "k sois0014",
 			"variant": {
-				"md": "display:flex;align-items:center;column-gap:8px;cursor:pointer;font-family:Inter,Arial,sans-serif;font-size:14px;line-height:20px;color:#1f2937;opacity:0.5;cursor:not-allowed;"
+				"md": "position:relative;display:flex;align-items:center;width:100%;padding:10px 14px;box-sizing:border-box;border-radius:6px;cursor:pointer;white-space:nowrap;font-family:Inter,Arial,sans-serif;font-size:15px;line-height:22px;color:#4a4a4a;opacity:0.45;cursor:not-allowed;",
+				"md_hover": "background-color:#f4f4f4;"
 			}
 		},
 		"k-sois0015": {
@@ -429,7 +432,7 @@
 			"type": "class",
 			"name": "k sois0015",
 			"variant": {
-				"md": "width:16px;height:16px;margin:0;accent-color:#2563eb;"
+				"md": "position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none;"
 			}
 		}
 	},

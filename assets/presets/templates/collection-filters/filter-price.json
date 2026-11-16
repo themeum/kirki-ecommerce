@@ -1,0 +1,191 @@
+{
+	"blocks": {
+		"k-fuihvmu6": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-wrapper",
+			"title": "Ecommerce wrapper",
+			"properties": {
+				"tag": "div",
+				"type": "filter-price",
+				"collectionFilter": {
+					"type": "filter",
+					"overflow": "load_more",
+					"limit": "",
+					"limitEnabled": false,
+					"accordion": true
+				}
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-fuihvmu6",
+			"parentId": "body",
+			"styleIds": [
+				"k-60ufpbms"
+			],
+			"children": [
+				"k-7dfrn16h",
+				"k-fzgm7n2x"
+			],
+			"customTitle": "Price Range"
+		},
+		"k-7dfrn16h": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Heading",
+			"properties": {
+				"tag": "div",
+				"attributes": {
+					"data-filter-collapse": "true",
+					"role": "button",
+					"tabindex": "0"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-7dfrn16h",
+			"parentId": "k-fuihvmu6",
+			"styleIds": [
+				"k-hy1nsbs0"
+			],
+			"children": [
+				"k-9ilrk28j",
+				"k-uzztpcqp"
+			]
+		},
+		"k-9ilrk28j": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": [
+					"Price Range"
+				]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-9ilrk28j",
+			"parentId": "k-7dfrn16h",
+			"styleIds": [
+				"k-qwo5qxtp"
+			]
+		},
+		"k-uzztpcqp": {
+			"visibility": true,
+			"collapse": false,
+			"name": "svg",
+			"title": "Svg",
+			"properties": {
+				"tag": "svg",
+				"name": "Icon",
+				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\"><path d=\"M4 6l4 4 4-4\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+				"attributes": {}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-uzztpcqp",
+			"parentId": "k-7dfrn16h",
+			"styleIds": [
+				"k-yflohkj0"
+			]
+		},
+		"k-fzgm7n2x": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-items",
+			"title": "Ecommerce items",
+			"properties": {
+				"tag": "div",
+				"type": "filter-price"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-fzgm7n2x",
+			"parentId": "k-fuihvmu6",
+			"styleIds": [
+				"k-khab557i"
+			],
+			"children": [
+				"k-2v9tcdo2"
+			]
+		},
+		"k-2v9tcdo2": {
+			"visibility": true,
+			"collapse": false,
+			"name": "instance",
+			"title": "Instance",
+			"properties": {
+				"tag": "div",
+				"attributes": {},
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "filter-price-item",
+				"assetVariantId": "base"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-2v9tcdo2",
+			"parentId": "k-fzgm7n2x",
+			"styleIds": [
+				"k-kcy1i0qo"
+			],
+			"children": [],
+			"customTitle": "filter-price-item"
+		}
+	},
+	"styles": {
+		"k-60ufpbms": {
+			"id": "k-60ufpbms",
+			"type": "class",
+			"name": "k 60ufpbms",
+			"variant": {
+				"md": "display:block;width:100%;padding:24px 0;box-sizing:border-box;border-bottom:1px solid #e4e4e4;"
+			}
+		},
+		"k-hy1nsbs0": {
+			"id": "k-hy1nsbs0",
+			"type": "class",
+			"name": "k hy1nsbs0",
+			"variant": {
+				"md": "display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:20px;cursor:pointer;user-select:none;"
+			}
+		},
+		"k-qwo5qxtp": {
+			"id": "k-qwo5qxtp",
+			"type": "class",
+			"name": "k qwo5qxtp",
+			"variant": {
+				"md": "font-family:Inter,Arial,sans-serif;font-size:17px;line-height:24px;font-weight:600;color:#111111;"
+			}
+		},
+		"k-yflohkj0": {
+			"id": "k-yflohkj0",
+			"type": "class",
+			"name": "k yflohkj0",
+			"variant": {
+				"md": "display:flex;width:16px;height:16px;color:#111111;"
+			}
+		},
+		"k-khab557i": {
+			"id": "k-khab557i",
+			"type": "class",
+			"name": "k khab557i",
+			"variant": {
+				"md": "display:flex;flex-direction:column;width:100%;"
+			}
+		},
+		"k-kcy1i0qo": {
+			"id": "k-kcy1i0qo",
+			"type": "class",
+			"name": "k kcy1i0qo",
+			"variant": {
+				"md": "width:100%;"
+			}
+		}
+	},
+	"root": "k-fuihvmu6",
+	"customFonts": {}
+}

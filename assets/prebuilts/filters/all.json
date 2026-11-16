@@ -1,0 +1,18 @@
+[
+	{
+		"id": "page",
+		"label": "element-group",
+		"title": "Shop Page",
+		"elements": [
+			{
+				"id": "shop-page",
+				"label": "element",
+				"title": "Shop Page",
+				"elementUrl": "/page/elements/shop-page.json",
+				"previewImage": "/page/elements/shop-page.webp",
+				"keywords": ["shop", "products", "filter", "sort", "category", "price", "color", "brand"]
+			}
+		],
+		"keywords": ["shop", "filter", "sort"]
+	}
+]
