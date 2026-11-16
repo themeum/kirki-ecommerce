@@ -170,7 +170,7 @@
 			"type": "class",
 			"name": "k fcos0002",
 			"variant": {
-				"md": "display:flex;cursor:pointer;"
+				"md": "display:flex;padding:4px;cursor:pointer;"
 			}
 		},
 		"k-fcos0003": {
@@ -178,7 +178,7 @@
 			"type": "class",
 			"name": "k fcos0003",
 			"variant": {
-				"md": "appearance:none;-webkit-appearance:none;width:28px;height:28px;margin:0;border-radius:50%;cursor:inherit;background-color:var(--kirki-filter-color, #d1d5db);box-shadow:0 0 0 1px #e5e7eb;"
+				"md": "appearance:none;-webkit-appearance:none;display:block;width:36px;height:36px;margin:0;border-radius:50%;cursor:inherit;background-color:var(--kirki-filter-color, #d1d5db);box-shadow:inset 0 0 0 1px rgba(0,0,0,0.08);"
 			}
 		},
 		"k-fcos0004": {
@@ -186,7 +186,7 @@
 			"type": "class",
 			"name": "k fcos0004",
 			"variant": {
-				"md": "display:flex;cursor:pointer;"
+				"md": "display:flex;padding:4px;cursor:pointer;"
 			}
 		},
 		"k-fcos0005": {
@@ -194,7 +194,7 @@
 			"type": "class",
 			"name": "k fcos0005",
 			"variant": {
-				"md": "appearance:none;-webkit-appearance:none;width:28px;height:28px;margin:0;border-radius:50%;cursor:inherit;background-color:var(--kirki-filter-color, #d1d5db);box-shadow:0 0 0 2px #ffffff,0 0 0 4px #2563eb;"
+				"md": "appearance:none;-webkit-appearance:none;display:block;width:36px;height:36px;margin:0;border-radius:50%;cursor:inherit;background-color:var(--kirki-filter-color, #d1d5db);box-shadow:0 0 0 2px #ffffff,0 0 0 4px var(--kirki-filter-color, #d1d5db);"
 			}
 		},
 		"k-fcos0006": {
@@ -202,7 +202,7 @@
 			"type": "class",
 			"name": "k fcos0006",
 			"variant": {
-				"md": "display:flex;cursor:pointer;"
+				"md": "display:flex;padding:4px;cursor:pointer;"
 			}
 		},
 		"k-fcos0007": {
@@ -210,7 +210,7 @@
 			"type": "class",
 			"name": "k fcos0007",
 			"variant": {
-				"md": "appearance:none;-webkit-appearance:none;width:28px;height:28px;margin:0;border-radius:50%;cursor:inherit;background-color:var(--kirki-filter-color, #d1d5db);box-shadow:0 0 0 1px #e5e7eb;opacity:0.4;cursor:not-allowed;"
+				"md": "appearance:none;-webkit-appearance:none;display:block;width:36px;height:36px;margin:0;border-radius:50%;cursor:inherit;background-color:var(--kirki-filter-color, #d1d5db);box-shadow:inset 0 0 0 1px rgba(0,0,0,0.08);opacity:0.35;cursor:not-allowed;"
 			}
 		}
 	},

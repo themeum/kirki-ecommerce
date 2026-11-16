@@ -51,11 +51,11 @@ class CartWrapperInstance extends EcomInstance {
 					'data-ecom-state'       => 'cart-wrapper',
 					'data-ecom-state-value' => $active,
 				),
-				'loading' => array(
-					'data-ecom-state'       => 'cart-wrapper',
-					'data-ecom-state-value' => 'loading',
-					'data-element_hide'     => 'true',
-				),
+				// 'loading' => array(
+				// 	'data-ecom-state'       => 'cart-wrapper',
+				// 	'data-ecom-state-value' => 'loading',
+				// 	'data-element_hide'     => 'true',
+				// ),
 			)
 		);
 	}

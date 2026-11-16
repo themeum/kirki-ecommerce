@@ -2,7 +2,6 @@
 /** Cart wrapper: gives the elements inside it the visitor's cart, one page of lines at a time. */
 namespace Kirki\EcommerceElements\Renderers\Wrapper;
 
-use Kirki\EcommerceElements\GlobalAssets\ShopperData;
 use Kirki\EcommerceElements\Renderers\Wrapper\Base\EcomWrapper;
 use WP_HTML_Tag_Processor;
 
@@ -11,9 +10,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * kirki-ecom-wrapper type cart-wrapper (cart page, floating cart, ...). Loads the visitor's cart
- * into kirki_ecommerce_cart when nothing above it did, so the cart lines (CartItem) and the cart
- * metas inside show it.
+ * kirki-ecom-wrapper type cart-wrapper (cart page, floating cart, ...). The cart comes from above
+ * in kirki_ecommerce_cart: CartWrapperInstance on a page, GlobalAssetController in a global asset.
+ * It never loads the cart itself, so in the editor and Library Edit (no cart passed) the cart
+ * lines (CartItem) and metas render as designed instead of the editing user's cart.
  *
  * Load-more pagination: settings.perPage (default 3) lines per page, and the ecom_cart_page query
  * arg (default 1) is how many pages show. CartItem renders only the first page * perPage lines.
@@ -30,13 +30,6 @@ class CartWrapper extends EcomWrapper {
 
 	public function render( array $props ): string {
 		$options = $props['options'] ?? array();
-
-		if ( ! isset( $options['kirki_ecommerce_cart'] ) ) {
-			$cart = ShopperData::cart();
-			if ( null !== $cart ) {
-				$options['kirki_ecommerce_cart'] = $cart;
-			}
-		}
 
 		$per_page = (int) ( $this->element['properties']['settings']['perPage'] ?? self::DEFAULT_PER_PAGE );
 		$page     = absint( wp_unslash( $_GET[ self::PAGE ] ?? 1 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display paging.

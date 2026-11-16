@@ -42,6 +42,8 @@ class MetaFactory {
 		'brand-title'     => BrandTitleMeta::class,
 		'filter-title'    => FilterTitleMeta::class,
 		'filter-count'    => FilterCountMeta::class,
+		'filter-name'     => FilterNameMeta::class,
+		'sort-label'      => SortLabelMeta::class,
 		'price-min'       => PriceRangeMeta::class,
 		'price-max'       => PriceRangeMeta::class,
 	);

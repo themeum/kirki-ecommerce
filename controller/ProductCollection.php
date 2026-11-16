@@ -144,7 +144,7 @@ class ProductCollection extends CollectionSource {
 	/**
 	 * @param string $id    Filter key, also its URL key.
 	 * @param string $title
-	 * @param string $type  Wrapper type; its insert preset is assets/prebuilts/filters/<type>.json.
+	 * @param string $type  Wrapper type; its insert preset is assets/presets/templates/collection-filters/<type>.json (registered in assets/presets/index.json as collection-<type>).
 	 * @return array
 	 */
 	private function filter_option( $id, $title, $type ) {
@@ -152,7 +152,7 @@ class ProductCollection extends CollectionSource {
 			'id'     => $id,
 			'title'  => $title,
 			'type'   => $type,
-			'preset' => plugin_dir_url( __DIR__ ) . 'assets/prebuilts/filters/' . $type . '.json',
+			'preset' => plugin_dir_url( __DIR__ ) . 'assets/presets/templates/collection-filters/' . $type . '.json',
 		);
 	}
 

@@ -248,7 +248,7 @@
 		},
 		{
 			"id": "cart-wrapper",
-			"version": "1.0.1",
+			"version": "1.0.3",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Cart wrapper",
 			"type": "element",
@@ -515,8 +515,110 @@
 			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-items" }
 		},
 		{
+			"id": "collection-filter-category",
+			"version": "1.0.0",
+			"category": { "id": "filter", "title": "Filter", "order": 60 },
+			"title": "Category filter",
+			"type": "element",
+			"visibility": false,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/collection-filters/filter-category.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-wrapper" }
+		},
+		{
+			"id": "collection-filter-brand",
+			"version": "1.0.0",
+			"category": { "id": "filter", "title": "Filter", "order": 60 },
+			"title": "Brand filter",
+			"type": "element",
+			"visibility": false,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/collection-filters/filter-brand.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-wrapper" }
+		},
+		{
+			"id": "collection-filter-price",
+			"version": "1.0.0",
+			"category": { "id": "filter", "title": "Filter", "order": 60 },
+			"title": "Price filter",
+			"type": "element",
+			"visibility": false,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/collection-filters/filter-price.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-wrapper" }
+		},
+		{
+			"id": "collection-filter-color",
+			"version": "1.0.0",
+			"category": { "id": "filter", "title": "Filter", "order": 60 },
+			"title": "Color filter",
+			"type": "element",
+			"visibility": false,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/collection-filters/filter-color.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-wrapper" }
+		},
+		{
+			"id": "collection-filter-list",
+			"version": "1.0.0",
+			"category": { "id": "filter", "title": "Filter", "order": 60 },
+			"title": "List filter",
+			"type": "element",
+			"visibility": false,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/collection-filters/filter-list.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-wrapper" }
+		},
+		{
+			"id": "collection-sort",
+			"version": "1.0.0",
+			"category": { "id": "filter", "title": "Filter", "order": 60 },
+			"title": "Sort dropdown",
+			"type": "element",
+			"visibility": false,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/collection-filters/sort.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-wrapper" }
+		},
+		{
 			"id": "filter-category-item",
-			"version": "1.0.1",
+			"version": "1.0.2",
 			"category": { "id": "filter", "title": "Filter", "order": 60 },
 			"title": "Category filter item",
 			"type": "element",
@@ -533,7 +635,7 @@
 		},
 		{
 			"id": "filter-brand-item",
-			"version": "1.0.1",
+			"version": "1.0.2",
 			"category": { "id": "filter", "title": "Filter", "order": 60 },
 			"title": "Brand filter item",
 			"type": "element",
@@ -550,7 +652,7 @@
 		},
 		{
 			"id": "filter-color-item",
-			"version": "1.0.1",
+			"version": "1.0.2",
 			"category": { "id": "filter", "title": "Filter", "order": 60 },
 			"title": "Color filter item",
 			"type": "element",
@@ -567,7 +669,7 @@
 		},
 		{
 			"id": "filter-list-item",
-			"version": "1.0.1",
+			"version": "1.0.2",
 			"category": { "id": "filter", "title": "Filter", "order": 60 },
 			"title": "List filter item",
 			"type": "element",
@@ -584,7 +686,7 @@
 		},
 		{
 			"id": "sort-item",
-			"version": "1.0.1",
+			"version": "1.0.2",
 			"category": { "id": "filter", "title": "Filter", "order": 60 },
 			"title": "Sort item",
 			"type": "element",
@@ -601,7 +703,7 @@
 		},
 		{
 			"id": "filter-price-item",
-			"version": "1.0.1",
+			"version": "1.0.2",
 			"category": { "id": "filter", "title": "Filter", "order": 60 },
 			"title": "Price filter item",
 			"type": "element",

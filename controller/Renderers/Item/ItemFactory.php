@@ -47,19 +47,17 @@ class ItemFactory {
 			return new EcomItem( $element );
 		}
 
-		$type  = (string) ( $element['properties']['type'] ?? '' );
 		$properties = $element['properties'] ?? array();
 		$type       = (string) ( $properties['type'] ?? '' );
 
-		// Elements with 'state' are internal state variants inside an asset template
-		// (e.g. state: "default", "checked", "disabled"). They render as standard
-		// EcomItem children so they don't trigger recursive template asset rendering.
-		// A variant state reads the product attribute itself (VariantItem).
-		if ( ! empty( $properties['state'] ) && 'variant' !== $type ) {
+		$class = self::ITEMS[ $type ] ?? EcomItem::class;
+
+		// A state child inside a filter item asset (state: "default", "checked", ...) must not
+		// render that asset again (FilterItem), so it renders as a plain item. Other state items
+		// keep their renderer, e.g. ColorItem paints the swatch, VariantItem reads the attribute.
+		if ( ! empty( $properties['state'] ) && FilterItem::class === $class ) {
 			return new EcomItem( $element );
 		}
-
-		$class = self::ITEMS[ $type ] ?? EcomItem::class;
 
 		return new $class( $element );
 	}
