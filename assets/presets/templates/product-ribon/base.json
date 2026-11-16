@@ -1,0 +1,85 @@
+{
+	"blocks": {
+		"k-prb8a63e91": {
+			"visibility": true,
+			"collapse": false,
+			"name": "states",
+			"title": "States",
+			"properties": {
+				"tag": "div",
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "product-ribon"
+			},
+			"className": "",
+			"id": "k-prb8a63e91",
+			"parentId": "body",
+			"styleIds": ["k-prs8a63e91"],
+			"customTitle": "Product ribbon states",
+			"children": ["k-prb4d17c82", "k-prb5f09a64"]
+		},
+		"k-prb4d17c82": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Product ribbon",
+			"properties": {
+				"tag": "span",
+				"type": "ribbon",
+				"state": "default",
+				"contents": ["SALE"]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-prb4d17c82",
+			"parentId": "k-prb8a63e91",
+			"styleIds": ["k-prs4d17c82"],
+			"customTitle": "Default"
+		},
+		"k-prb5f09a64": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Stock out",
+			"properties": {
+				"tag": "span",
+				"state": "out-of-stock",
+				"contents": ["Out of Stock"]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-prb5f09a64",
+			"parentId": "k-prb8a63e91",
+			"styleIds": ["k-prs5f09a64"],
+			"customTitle": "Stock out"
+		}
+	},
+	"styles": {
+		"k-prs8a63e91": {
+			"id": "k-prs8a63e91",
+			"type": "class",
+			"name": "k prs8a63e91",
+			"variant": {
+				"md": "display:flex;width:max-content;height:max-content;"
+			}
+		},
+		"k-prs4d17c82": {
+			"id": "k-prs4d17c82",
+			"type": "class",
+			"name": "k prs4d17c82",
+			"variant": {
+				"md": "display:inline-flex;align-items:center;justify-content:center;width:max-content;min-height:38px;box-sizing:border-box;padding:6px 16px;border-radius:999px;background-color:#d90000;color:#fff;font-family:Inter,Arial,sans-serif;font-size:20px;font-weight:400;line-height:26px;white-space:nowrap;"
+			}
+		},
+		"k-prs5f09a64": {
+			"id": "k-prs5f09a64",
+			"type": "class",
+			"name": "k prs5f09a64",
+			"variant": {
+				"md": "display:inline-flex;align-items:center;justify-content:center;width:max-content;min-height:38px;box-sizing:border-box;padding:6px 16px;border-radius:999px;background-color:#d60000;color:#fff;font-family:Inter,Arial,sans-serif;font-size:20px;font-weight:400;line-height:26px;white-space:nowrap;"
+			}
+		}
+	},
+	"root": "k-prb8a63e91",
+	"customFonts": []
+}

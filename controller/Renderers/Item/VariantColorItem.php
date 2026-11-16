@@ -8,15 +8,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class VariantColorItem extends VariantValueItem {
 	protected function style( string $state, int $value_id, string $color ): string {
-		if ( '' === $color ) {
-			return '';
-		}
-
-		$style = 'background-color:' . $color . ';border-color:' . $color . ';';
-		if ( 'active' !== $state ) {
-			$style .= 'box-shadow:none;';
-		}
-
-		return $style;
+		return '' !== $color ? 'background-color:' . $color . ';' : '';
 	}
 }

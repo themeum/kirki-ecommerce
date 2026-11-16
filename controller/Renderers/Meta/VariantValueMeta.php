@@ -15,6 +15,19 @@ if ( ! defined( 'ABSPATH' ) ) {
  * variant-selected-value: the attribute's selected value, updated by scripts/ProductDetails/variants.js.
  */
 class VariantValueMeta extends EcomMeta {
+	public function render( array $props ): string {
+		$options = $props['options'] ?? array();
+		$current_label = $options['kirki_ecommerce_variant_settings']['currentVariantLabel'] ?? true;
+		if ( 'variant-selected-value' === $this->type && ! $current_label ) {
+			return '';
+		}
+		if ( 'variant-value' === $this->type && empty( $options['kirki_ecommerce_variant_name'] ) ) {
+			return '';
+		}
+
+		return parent::render( $props );
+	}
+
 	protected function value( array $options ): ?string {
 		if ( 'variant-value' === $this->type ) {
 			$value = $options[ VariantValueItem::VALUE ] ?? array();

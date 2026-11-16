@@ -46,6 +46,8 @@ class ProductCollection extends CollectionSource {
 		return array(
 			array( 'id' => 'image', 'title' => __( 'Image', 'kirki' ), 'type' => 'image' ),
 			array( 'id' => 'title', 'title' => __( 'Title', 'kirki' ), 'type' => 'text' ),
+			array( 'id' => 'ribbon', 'title' => __( 'Ribbon', 'kirki' ), 'type' => 'text' ),
+			array( 'id' => 'ribbon_color', 'title' => __( 'Ribbon color', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'description', 'title' => __( 'Description', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'slug', 'title' => __( 'Slug', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'sku', 'title' => __( 'SKU', 'kirki' ), 'type' => 'text' ),
@@ -230,6 +232,8 @@ class ProductCollection extends CollectionSource {
 	 */
 	public function product_item( $product, $model = null ) {
 		$item = array( 'id' => (int) $product['id'] );
+		$item['ribbon']       = $model ? (string) ( $model->ribbon ?? '' ) : '';
+		$item['ribbon_color'] = $model ? (string) ( $model->ribbon_color ?? '' ) : '';
 
 		foreach ( array( 'title', 'slug', 'image', 'sku', 'inventory', 'availability_status', 'availability_label', 'status', 'created_at', 'updated_at' ) as $field ) {
 			$item[ $field ] = $this->plain_value( $product[ $field ] ?? '' );
@@ -259,6 +263,8 @@ class ProductCollection extends CollectionSource {
 				'attribute_values'    => array_map( 'intval', $variant['attribute_values'] ?? array() ),
 				'availability_status' => (string) ( $variant['availability_status'] ?? '' ),
 				'track_inventory'     => (bool) ( $variant['track_inventory'] ?? false ),
+				'allow_back_order'    => (bool) ( $variant['allow_back_order'] ?? false ),
+				'in_stock'            => (bool) ( $variant['in_stock'] ?? false ),
 				'available_quantity'  => (int) ( $variant['available_quantity'] ?? 0 ),
 				'media'               => $this->product_image( (int) ( $variant['media']['id'] ?? 0 ) ),
 			);

@@ -20,14 +20,17 @@
 		"k-tgcpybyq": {
 			"visibility": true,
 			"collapse": false,
-			"name": "text",
-			"title": "New badge",
+			"name": "instance",
+			"title": "Product ribbon",
 			"properties": {
-				"tag": "span",
-				"contents": ["NEW"]
+				"tag": "div",
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "product-ribon",
+				"assetVariantId": "base"
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"id": "k-tgcpybyq",
 			"parentId": "k-pdg-bc9e50ada",
 			"styleIds": ["k-d8c8adk2"]
@@ -706,9 +709,9 @@
 			"type": "class",
 			"name": "k au8gi268",
 			"variant": {
-				"md": "align-self:flex-start;width:max-content;border-radius:6px;background-color:#d90000;color:#fff;font-size:14px;font-weight:500;line-height:1.2;padding:8px 12px;margin:0 0 20px;",
+			"md": "align-self:flex-start;width:max-content;margin:0 0 20px;",
 				"kirki-canvas": "flex-shrink:1;",
-				"mobile": "font-size:12px;margin-bottom:16px;"
+			"mobile": "margin-bottom:16px;"
 			}
 		},
 		"k-525frfc8": {

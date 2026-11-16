@@ -1,6 +1,6 @@
 import React from 'react';
 import CustomSettings from './CustomSettings';
-import { removeHyphenAndCapitalize } from '../utils';
+import { getVariantSettings, removeHyphenAndCapitalize } from '../utils';
 import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 
@@ -8,6 +8,13 @@ const { kirki } = window;
 
 const EcomItem = ({ elementId, className, elementRef, renderChildren }) => {
 	const element = kirki.getCanvasElement(elementId);
+	if (
+		['variant-color', 'variant-list'].includes(element?.properties?.type) &&
+		element?.properties?.settings?.state === 'disabled' &&
+		getVariantSettings(element).hideUnavailable
+	) {
+		return null;
+	}
 	const Tag = element?.properties?.tag || 'div';
 
 	return (

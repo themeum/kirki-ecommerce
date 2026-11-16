@@ -1,0 +1,85 @@
+{
+	"blocks": {
+		"k-prb71e5a03": {
+			"visibility": true,
+			"collapse": false,
+			"name": "states",
+			"title": "States",
+			"properties": {
+				"tag": "div",
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "product-ribon"
+			},
+			"className": "",
+			"id": "k-prb71e5a03",
+			"parentId": "body",
+			"styleIds": ["k-prs71e5a03"],
+			"customTitle": "Product ribbon states",
+			"children": ["k-prb0c92f68", "k-prb9c34d15"]
+		},
+		"k-prb0c92f68": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Product ribbon",
+			"properties": {
+				"tag": "span",
+				"type": "ribbon",
+				"state": "default",
+				"contents": ["SALE"]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-prb0c92f68",
+			"parentId": "k-prb71e5a03",
+			"styleIds": ["k-prs0c92f68"],
+			"customTitle": "Default"
+		},
+		"k-prb9c34d15": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Stock out",
+			"properties": {
+				"tag": "span",
+				"state": "out-of-stock",
+				"contents": ["Out of Stock"]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-prb9c34d15",
+			"parentId": "k-prb71e5a03",
+			"styleIds": ["k-prs9c34d15"],
+			"customTitle": "Stock out"
+		}
+	},
+	"styles": {
+		"k-prs71e5a03": {
+			"id": "k-prs71e5a03",
+			"type": "class",
+			"name": "k prs71e5a03",
+			"variant": {
+				"md": "display:flex;width:max-content;height:max-content;"
+			}
+		},
+		"k-prs0c92f68": {
+			"id": "k-prs0c92f68",
+			"type": "class",
+			"name": "k prs0c92f68",
+			"variant": {
+				"md": "display:inline-flex;align-items:center;justify-content:center;width:max-content;min-height:38px;box-sizing:border-box;padding:6px 30px 6px 14px;border-radius:6px 0 0 6px;clip-path:polygon(0 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,0 100%);background-color:#d90000;color:#fff;font-family:Inter,Arial,sans-serif;font-size:20px;font-weight:400;line-height:26px;white-space:nowrap;"
+			}
+		},
+		"k-prs9c34d15": {
+			"id": "k-prs9c34d15",
+			"type": "class",
+			"name": "k prs9c34d15",
+			"variant": {
+				"md": "display:inline-flex;align-items:center;justify-content:center;width:max-content;min-height:38px;box-sizing:border-box;padding:6px 30px 6px 14px;border-radius:6px 0 0 6px;clip-path:polygon(0 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,0 100%);background-color:#d60000;color:#fff;font-family:Inter,Arial,sans-serif;font-size:20px;font-weight:400;line-height:26px;white-space:nowrap;"
+			}
+		}
+	},
+	"root": "k-prb71e5a03",
+	"customFonts": []
+}

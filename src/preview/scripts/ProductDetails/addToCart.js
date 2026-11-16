@@ -4,6 +4,7 @@ import { PRODUCT_DETAILS_EVENTS } from '../../customEvents';
 const PRODUCT_SELECTOR = '[kirki-ecom-item="product"]';
 const STATE_SELECTOR = '[data-ecom-state="add-to-cart"]';
 
+// Listen for the variant change event and update the add to cart state accordingly.
 document.addEventListener(PRODUCT_DETAILS_EVENTS.VARIANT_CHANGE, (event) => {
 	const product = event.target.closest(PRODUCT_SELECTOR);
 	if (!product) return;

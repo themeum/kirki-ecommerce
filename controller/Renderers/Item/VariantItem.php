@@ -20,23 +20,29 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class VariantItem extends EcomItem {
 	public function render( array $props ): string {
-		if ( ! empty( $props['options']['kirki_ecommerce_attribute'] ) ) {
-			return parent::render( $props );
-		}
+		$options = $props['options'] ?? array();
+		if ( empty( $options['kirki_ecommerce_attribute'] ) ) {
+			$product    = $options['kirki_ecommerce_product'] ?? array();
+			$attributes = is_array( $product ) ? ( $product['attributes'] ?? array() ) : array();
+			$parent     = $props['elements'][ $this->element['parentId'] ?? '' ] ?? array();
+			$index      = array_search( $this->element['id'] ?? '', $parent['children'] ?? array(), true );
 
-		$product    = $props['options']['kirki_ecommerce_product'] ?? array();
-		$attributes = is_array( $product ) ? ( $product['attributes'] ?? array() ) : array();
-		$parent     = $props['elements'][ $this->element['parentId'] ?? '' ] ?? array();
-		$index      = array_search( $this->element['id'] ?? '', $parent['children'] ?? array(), true );
-
-		$instance = $props['elements'][ $this->element['children'][0] ?? '' ] ?? array();
-		if ( false !== $index && is_array( $attributes ) && 'instance' === ( $instance['name'] ?? '' ) ) {
-			$asset_id  = $instance['properties']['assetId'] ?? '';
-			$attribute = $this->attribute_for_selector( $attributes, (string) $asset_id, (int) $index );
-			if ( $attribute ) {
-				$props['options']['kirki_ecommerce_attribute'] = $attribute;
+			$instance = $props['elements'][ $this->element['children'][0] ?? '' ] ?? array();
+			if ( false !== $index && is_array( $attributes ) && 'instance' === ( $instance['name'] ?? '' ) ) {
+				$asset_id  = $instance['properties']['assetId'] ?? '';
+				$attribute = $this->attribute_for_selector( $attributes, (string) $asset_id, (int) $index );
+				if ( $attribute ) {
+					$options['kirki_ecommerce_attribute'] = $attribute;
+				}
 			}
 		}
+
+		$settings = $this->element['properties']['settings'] ?? array();
+		$options['kirki_ecommerce_variant_settings'] = array(
+			'currentVariantLabel' => (bool) ( $settings['currentVariantLabel'] ?? true ),
+			'hideUnavailable'     => (bool) ( $settings['hideUnavailable'] ?? false ),
+		);
+		$props['options'] = $options;
 
 		return parent::render( $props );
 	}

@@ -1,6 +1,6 @@
 import React from 'react';
 import CustomSettings from './CustomSettings';
-import { removeHyphenAndCapitalize } from '../utils';
+import { getVariantSettings, removeHyphenAndCapitalize } from '../utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 
 const { kirki } = window;
@@ -11,10 +11,25 @@ const EcomMeta = (props) => {
 	const properties = element?.properties || {};
 	const Tag = properties.tag || 'span';
 	const contents = Array.isArray(properties.contents) ? properties.contents : [properties.contents];
+	const parent = element?.parentId ? kirki.getCanvasElement(element.parentId) : null;
+	const parentSettings = parent?.properties?.settings || {};
 	// With properties.dynamicContent (e.g. a filter item's title) the canvas shows the
 	// collection item's value; contents stay the fallback, e.g. "No data found".
 	const [, , dynamicValue] = kirki.hooks.useDynamicContent(elementId, kirki.getDynamicContentInfo(props));
 	const text = dynamicValue || contents.filter((part) => typeof part === 'string').join('');
+	if (
+		properties.type === 'variant-value' &&
+		['variant-color', 'variant-list'].includes(parent?.properties?.type) &&
+		!parentSettings.variantName
+	) {
+		return null;
+	}
+	if (
+		['variant-name', 'variant-selected-value'].includes(properties.type) &&
+		getVariantSettings(element).currentVariantLabel === false
+	) {
+		return null;
+	}
 
 	if (Tag === 'img') {
 		// e.g. product-image. A void tag, so no children; src and alt come from its attributes.

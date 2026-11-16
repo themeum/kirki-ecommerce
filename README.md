@@ -2,12 +2,15 @@
 
 `Ecommerce/` is the ecommerce module. It registers Builder elements and Insert-panel content, supplies product/category/brand collections, provides editable ecommerce library assets, and renders those elements on the frontend. `index.php` is its PHP entry point; the module uses its own `Kirki\EcommerceElements\` autoloader because it can ship outside Kirki.
 
+For a code-level walkthrough of every ecommerce node and library Instance in the Product Details prebuilt, including canvas rendering, PHP data filling, and browser interactions, see [`docs/product-details.md`](docs/product-details.md).
+
 ## Directory map
 
 ```text
 Ecommerce/
   index.php                         Element hooks, collections, assets, library provider
   conf.js                           Insert-panel prebuilt URL from localized PHP data
+  docs/product-details.md           Product Details prebuilt code walkthrough
   assets/
     prebuilts/
       index.js                      Product Insert-panel source configuration
@@ -100,7 +103,7 @@ All ecommerce frontend rendering goes through `controller/ElementGenerator.php` 
 
 - Make the data-bound parts of a template ecommerce elements: `kirki-ecom-item`, `kirki-ecom-items`, `kirki-ecom-meta`, `kirki-ecom-action`, or `kirki-ecom-wrapper`, with `source: "KirkiEcommerce"`. Use ordinary Kirki nodes only for layout and static text.
 - Fill in data inside the element's renderer, from the render options. If no element type fits, add one: a renderer class extending the kind's `Base\*` class, listed in its factory.
-- Before reading a product field or deriving a value in another renderer, check whether an existing renderer already exposes it. Reuse its public data helper so both renderers follow the same source and fallback rules. `GalleryItems` calls `ProductImageItem::images()` and `selected_index()`; `ProductPriceInstance` calls `SalePriceMeta::sale_price()`, and `DiscountPercentageMeta` calls both `RegularPriceMeta::regular_price()` and `SalePriceMeta::sale_price()`. Keep calculations in the renderer that owns the derived value; do not add fields to `ProductCollection` just for that calculation.
+- Before reading a product field or deriving a value in another renderer, check whether an existing renderer already exposes it. Reuse its public data helper so both renderers follow the same source and fallback rules. `GalleryItems` calls `ProductImageItem::images()` and `selected_index()`; `ProductPriceInstance` calls `SalePriceMeta::sale_price()`, and `DiscountAmountMeta` calls both `RegularPriceMeta::regular_price()` and `SalePriceMeta::sale_price()`. Keep calculations in the renderer that owns the derived value; do not add fields to `ProductCollection` just for that calculation.
 - To repeat an element per entry (images, variant values, cart lines), let the first item of that type loop with the entry in the options and drop the sample siblings (`EcomItem::is_first_of_type()`).
 - Do not rewrite template blocks before rendering, and do not special-case asset IDs in `RendersLibraryAsset`. Users edit templates in Library Edit, so code that depends on their block layout breaks.
 - Add an entry to `Renderers/Instance/InstanceFactory.php` only when an asset's template must render more than once, as Add to cart, Quantity stepper, and Product price do for their states, or when it picks its state from the visitor's data, as Add to wishlist (already wishlisted) and Cart wrapper (added / empty, with a hidden loading copy) do.
@@ -114,7 +117,7 @@ All ecommerce frontend rendering goes through `controller/ElementGenerator.php` 
 | `kirki-ecom-action`  | Buttons and filter controls | `Actions/ActionFactory.php` by `properties.type`: `filter`, `add-to-cart`, `add-to-wishlist`, `quick-view`; other types use the base action renderer.                                                     |
 | `kirki-ecom-item`    | One product or variant item | `Item/ItemFactory.php` by `properties.type`: `product`, `product-image`, `variant`, `variant-color`, `variant-list`.                                                                                      |
 | `kirki-ecom-items`   | A group of items            | `Items/ItemsFactory.php`: `gallery`, `variants`, and `variant-group`, which holds color or list variant items.                                                                                            |
-| `kirki-ecom-meta`    | Product/category/price text | `Meta/MetaFactory.php`: `category-title`, `product-title`, `regular-price`, `sale-price`, `discount-percentage`, `gallery-main-product-image`, `variant-name`, `variant-selected-value`, `variant-value`. |
+| `kirki-ecom-meta`    | Product/category/price text | `Meta/MetaFactory.php`: `category-title`, `product-title`, `regular-price`, `sale-price`, `discount-amount`, `gallery-main-product-image`, `variant-name`, `variant-selected-value`, `variant-value`. |
 | `kirki-ecom-wrapper` | Response or overlay asset   | `Wrapper/WrapperFactory.php` selects by `properties.assetId`, falling back to `properties.type`. It includes cart, wishlist, and quick-view wrappers.                                                     |
 
 The base renderers preserve Kirki's generated markup and add the corresponding `kirki-ecom-*` attribute. `ProductItem` can add a product ID from render context. Variant item renderers expose `default`, `active`, or `disabled` as `data-variant-state`. The custom settings for actions, items, item groups, and wrappers dispatch from the selected element's `properties.type`. The wrapper settings currently cover the cart response types; additional registered wrappers can render without a custom settings panel.
@@ -134,7 +137,7 @@ An ecommerce `instance` stores a flat library reference:
 }
 ```
 
-The reference selects an accepted template; it does not store a copy of the template markup. `ElementGenerator` renders ecommerce instances through `Renderers/Instance/InstanceFactory.php`, which picks a renderer by `assetId` and renders the accepted template with `Renderers/Traits/RendersLibraryAsset.php`. The ecommerce elements inside the template fill in the product data themselves. For example, the gallery's first `product-image` item repeats once per product image, and the first variant option repeats once per attribute value. Add to cart, Quantity stepper, and Product price have instance renderers because each outputs multiple states. `ProductPriceInstance` renders `regular` and `sale`, showing the state selected by `SalePriceMeta::sale_price()`. In the Product price template, `SAVE` is ordinary Kirki text and `discount-percentage` is an ecommerce meta calculated from the regular and sale price meta values. The editor helper `src/utils/libraryAssetEdit.js` calls `window.kirki.editEcommerceLibraryAsset()` to open a selected ecommerce asset in nested Library Edit. Core Kirki owns the generic instance control and Library UI under `builder/src/ElementLibrary/` and `builder/src/Components/Library/`.
+The reference selects an accepted template; it does not store a copy of the template markup. `ElementGenerator` renders ecommerce instances through `Renderers/Instance/InstanceFactory.php`, which picks a renderer by `assetId` and renders the accepted template with `Renderers/Traits/RendersLibraryAsset.php`. The ecommerce elements inside the template fill in the product data themselves. For example, the gallery's first `product-image` item repeats once per product image, and the first variant option repeats once per attribute value. Add to cart, Quantity stepper, and Product price have instance renderers because each outputs multiple states. `ProductPriceInstance` renders `regular` and `sale`, showing the state selected by `SalePriceMeta::sale_price()`. In the Product price template, `SAVE` is ordinary Kirki text and `discount-amount` is an ecommerce meta calculated from the regular and sale price meta values. The editor helper `src/utils/libraryAssetEdit.js` calls `window.kirki.editEcommerceLibraryAsset()` to open a selected ecommerce asset in nested Library Edit. Core Kirki owns the generic instance control and Library UI under `builder/src/ElementLibrary/` and `builder/src/Components/Library/`.
 
 ## Updating a preset
 
