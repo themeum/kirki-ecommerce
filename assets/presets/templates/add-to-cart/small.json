@@ -3,18 +3,19 @@
 		"k-ptzmg2ze": {
 			"visibility": true,
 			"collapse": false,
-			"name": "kirki-add-to-cart",
+			"name": "kirki-ecom-action",
 			"title": "Add to cart",
 			"properties": {
 				"tag": "button",
 				"contents": [],
-				"type": "href",
+
+				"type": "add-to-cart",
 				"attributes": { "href": "", "target": "" },
 				"settings": {
 					"variant": "default",
 					"state": "in-stock",
-					"success": ["toast", "cart-overlay"],
-					"fail": []
+					"success": "cart-success-toast",
+					"fail": "cart-fail-toast"
 				}
 			},
 			"styleIds": ["k-xg11iphu"],

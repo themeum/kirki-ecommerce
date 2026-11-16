@@ -26,7 +26,13 @@
 			"properties": {
 				"tag": "div",
 				"type": "quick-view-popup",
-				"state": "default"
+				"state": "default",
+				"settings": {
+					"overlayAnimation": "slide-left-in-out",
+					"overlayBackground": false,
+					"overlayCloseBtn": false,
+					"closeOnOutsideClick": true
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -110,7 +116,8 @@
 			"title": "Button",
 			"properties": {
 				"tag": "button",
-				"attributes": { "data-ecom-close": "true", 
+				"attributes": {
+					"data-ecom-close": "true",
 					"type": "button",
 					"aria-label": "Close quick view"
 				}
@@ -230,6 +237,10 @@
 				"type": "add-to-cart",
 				"attributes": {
 					"type": "button"
+				},
+				"settings": {
+					"success": "floating-cart",
+					"fail": "cart-fail-toast"
 				}
 			},
 			"className": "",

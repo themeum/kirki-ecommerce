@@ -26,7 +26,11 @@
 			"properties": {
 				"tag": "div",
 				"type": "cart-success-banner",
-				"state": "default"
+				"state": "default",
+				"settings": {
+					"animation": "slide-left-in-out",
+					"dismiss": "after-3-seconds"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -123,7 +127,10 @@
 			"properties": {
 				"tag": "a",
 				"type": "view-cart",
-				"attributes": {}
+				"attributes": {},
+				"settings": {
+					"show": "floating-cart"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -155,10 +162,7 @@
 			"title": "Button",
 			"properties": {
 				"tag": "button",
-				"attributes": { "data-ecom-close": "true", 
-					"type": "button",
-					"aria-label": "Dismiss"
-				}
+				"attributes": { "data-ecom-close": "true", "type": "button", "aria-label": "Dismiss" }
 			},
 			"className": "",
 			"source": "kirki",

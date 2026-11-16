@@ -26,7 +26,11 @@
 			"properties": {
 				"tag": "button",
 				"type": "add-to-wishlist",
-				"state": "add-to-wishlist"
+				"state": "add-to-wishlist",
+				"settings": {
+					"success": "wishlist-success-toast",
+					"fail": "wishlist-fail-toast"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",

@@ -26,7 +26,13 @@
 			"properties": {
 				"tag": "div",
 				"type": "quick-view-card-overlay",
-				"state": "default"
+				"state": "default",
+				"settings": {
+					"overlayAnimation": "slide-left-in-out",
+					"overlayBackground": false,
+					"overlayCloseBtn": false,
+					"closeOnOutsideClick": false
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -178,6 +184,10 @@
 				"type": "add-to-cart",
 				"attributes": {
 					"type": "button"
+				},
+				"settings": {
+					"success": "floating-cart",
+					"fail": "cart-fail-toast"
 				}
 			},
 			"className": "",

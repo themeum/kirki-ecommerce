@@ -21,7 +21,11 @@
 			"properties": {
 				"tag": "button",
 				"type": "add-to-cart",
-				"state": "in-stock"
+				"state": "in-stock",
+				"settings": {
+					"success": "floating-cart",
+					"fail": "cart-fail-toast"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -85,7 +89,10 @@
 			"properties": {
 				"tag": "button",
 				"type": "view-cart",
-				"state": "view-cart"
+				"state": "view-cart",
+				"settings": {
+					"show": "floating-cart"
+				}
 			},
 			"className": "",
 			"source": "kirki",

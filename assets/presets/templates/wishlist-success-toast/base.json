@@ -26,7 +26,11 @@
 			"properties": {
 				"tag": "div",
 				"type": "wishlist-success-toast",
-				"state": "default"
+				"state": "default",
+				"settings": {
+					"animation": "slide-left-in-out",
+					"dismiss": "after-3-seconds"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -155,7 +159,8 @@
 			"title": "Button",
 			"properties": {
 				"tag": "button",
-				"attributes": { "data-ecom-close": "true", 
+				"attributes": {
+					"data-ecom-close": "true",
 					"type": "button",
 					"aria-label": "Close"
 				}

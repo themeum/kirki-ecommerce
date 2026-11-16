@@ -26,7 +26,10 @@
 			"properties": {
 				"tag": "button",
 				"type": "quick-view",
-				"state": "default"
+				"state": "default",
+				"settings": {
+					"overlay": "quick-view-side-panel"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
