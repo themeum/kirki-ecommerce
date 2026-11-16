@@ -1,5 +1,6 @@
 /** Loads a global asset's live HTML from the server and puts it in its container. */
 import kirkiPreview from '../../kirki';
+import { playEnterAnimation } from './styles/globalAssetStyles';
 
 /**
  * @param {string} assetId
@@ -36,7 +37,9 @@ const fetchGlobalAsset = async (assetId, { productId, variantId }) => {
 };
 
 /**
- * Replaces the asset's content with the live version and starts Kirki's scripts inside it.
+ * Replaces the asset's content with the live version, starts Kirki's scripts inside it, then plays
+ * its entrance animation — only now, on the content that is actually staying, not the loading
+ * placeholder showAsset briefly revealed.
  *
  * @param {HTMLElement} container
  * @param {string} assetId
@@ -48,5 +51,7 @@ export const loadGlobalAsset = async (container, assetId, context) => {
 		kirkiPreview?.initPreviewScripts?.(container);
 	} catch (error) {
 		console.error(error);
+	} finally {
+		playEnterAnimation(container);
 	}
 };

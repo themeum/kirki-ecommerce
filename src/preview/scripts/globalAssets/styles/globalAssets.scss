@@ -30,58 +30,155 @@ $asset: '[kirki-ecom-global-asset]';
 	display: none !important;
 }
 
-// data-animation: the asset's content animates in when it opens.
-#{$asset}[data-open] > * {
-	animation-duration: 0.3s;
+// data-wrapper-type: positions each wrapper type on screen.
+#{$asset}[data-wrapper-type='toast'] {
+	position: fixed;
+	right: 24px;
+	bottom: 24px;
+	z-index: 9999;
+}
+
+// Centered horizontally, pinned to the bottom.
+#{$asset}[data-wrapper-type='banner'] {
+	position: fixed;
+	left: 50%;
+	bottom: 24px;
+	transform: translateX(-50%);
+	z-index: 9999;
+}
+
+// Centered both horizontally and vertically.
+#{$asset}[data-wrapper-type='popup'] {
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	z-index: 9999;
+}
+
+// sticks to the right edge, full height, e.g. the quick view side panel.
+#{$asset}[data-wrapper-type='side-panel'] {
+	position: fixed;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 9999;
+}
+
+// The asset's own markup. A loaded asset also brings its <style> and <script> (get_style in
+// RendersLibraryAsset), and those never animate, so the animations skip them.
+$content: '> *:not(style):not(script)';
+
+#{$asset}[data-open]:not([data-enter]) #{$content} {
+	visibility: hidden;
+}
+
+#{$asset}[data-enter] #{$content} {
+	animation-duration: 0.5s;
 	animation-timing-function: ease;
 }
 
-#{$asset}[data-open][data-animation='slide-left-in-out'] > * {
+#{$asset}[data-enter][data-animation='slide-left-in-out'] #{$content} {
 	animation-name: kirki-ecom-slide-from-left;
 }
 
-#{$asset}[data-open][data-animation='slide-right-in-out'] > *,
-#{$asset}[data-open][data-animation='slide-in-out'] > * {
+#{$asset}[data-enter][data-animation='slide-right-in-out'] #{$content},
+#{$asset}[data-enter][data-animation='slide-in-out'] #{$content} {
 	animation-name: kirki-ecom-slide-from-right;
 }
 
-#{$asset}[data-open][data-animation='slide-up'] > * {
+#{$asset}[data-enter][data-animation='slide-up'] #{$content} {
 	animation-name: kirki-ecom-slide-up;
 }
 
-#{$asset}[data-open][data-animation='slide-down'] > * {
+#{$asset}[data-enter][data-animation='slide-down'] #{$content} {
 	animation-name: kirki-ecom-slide-down;
 }
 
-#{$asset}[data-open][data-animation='fade'] > * {
+#{$asset}[data-enter][data-animation='fade'] #{$content} {
 	animation-name: kirki-ecom-fade;
 }
 
-#{$asset}[data-open][data-animation='zoom-in'] > * {
+#{$asset}[data-enter][data-animation='zoom-in'] #{$content} {
 	animation-name: kirki-ecom-zoom-in;
+}
+
+#{$asset}[data-open][data-closing] #{$content} {
+	animation-duration: 0.5s;
+	animation-timing-function: ease;
+	animation-fill-mode: forwards;
+}
+
+#{$asset}[data-open][data-closing][data-animation='slide-left-in-out'] #{$content} {
+	animation-name: kirki-ecom-slide-to-left;
+}
+
+#{$asset}[data-open][data-closing][data-animation='slide-right-in-out'] #{$content},
+#{$asset}[data-open][data-closing][data-animation='slide-in-out'] #{$content} {
+	animation-name: kirki-ecom-slide-to-right;
+}
+
+#{$asset}[data-open][data-closing][data-animation='slide-up'] #{$content} {
+	animation-name: kirki-ecom-slide-to-down;
+}
+
+#{$asset}[data-open][data-closing][data-animation='slide-down'] #{$content} {
+	animation-name: kirki-ecom-slide-to-up;
+}
+
+#{$asset}[data-open][data-closing][data-animation='fade'] #{$content} {
+	animation-name: kirki-ecom-fade-out;
+}
+
+#{$asset}[data-open][data-closing][data-animation='zoom-in'] #{$content} {
+	animation-name: kirki-ecom-zoom-out;
 }
 
 @keyframes kirki-ecom-slide-from-left {
 	from {
-		transform: translateX(-100%);
+		transform: translateX(-100vw);
+	}
+}
+
+@keyframes kirki-ecom-slide-to-left {
+	to {
+		transform: translateX(-100vw);
 	}
 }
 
 @keyframes kirki-ecom-slide-from-right {
 	from {
-		transform: translateX(100%);
+		transform: translateX(100vw);
+	}
+}
+
+@keyframes kirki-ecom-slide-to-right {
+	to {
+		transform: translateX(100vw);
 	}
 }
 
 @keyframes kirki-ecom-slide-up {
 	from {
-		transform: translateY(100%);
+		transform: translateY(100vh);
+	}
+}
+
+@keyframes kirki-ecom-slide-to-down {
+	to {
+		transform: translateY(100vh);
 	}
 }
 
 @keyframes kirki-ecom-slide-down {
 	from {
-		transform: translateY(-100%);
+		transform: translateY(-100vh);
+	}
+}
+
+@keyframes kirki-ecom-slide-to-up {
+	to {
+		transform: translateY(-100vh);
 	}
 }
 
@@ -91,8 +188,21 @@ $asset: '[kirki-ecom-global-asset]';
 	}
 }
 
+@keyframes kirki-ecom-fade-out {
+	to {
+		opacity: 0;
+	}
+}
+
 @keyframes kirki-ecom-zoom-in {
 	from {
+		opacity: 0;
+		transform: scale(0.9);
+	}
+}
+
+@keyframes kirki-ecom-zoom-out {
+	to {
 		opacity: 0;
 		transform: scale(0.9);
 	}

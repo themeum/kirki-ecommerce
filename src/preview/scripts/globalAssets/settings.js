@@ -3,7 +3,7 @@
  * data-ecom-settings, e.g. {"dismiss":"after-3-seconds","closeOnClickOutside":true}.
  */
 const SETTINGS_SELECTOR = '[data-ecom-settings]';
-console.log('settings.js loaded');
+const WRAPPER_TYPE_SELECTOR = '[data-ecom-wrapper-type]';
 
 /** Seconds per "dismiss" setting value. Values not listed here never close by themselves. */
 const DISMISS_SECONDS = {
@@ -47,4 +47,13 @@ export const closesOnClickOutside = (container) => {
 	// Quick view wrappers name it closeOnOutsideClick.
 	const closeOnClick = settings.closeOnClickOutside === true || settings.closeOnOutsideClick === true;
 	return closeOnClick || settings.dismiss === 'on-click-outside';
+};
+
+/**
+ * @param {HTMLElement} container
+ * @returns {string} The asset's wrapper type (e.g. 'toast', 'banner'), '' when it has none.
+ */
+export const getWrapperType = (container) => {
+	const wrapper = container.querySelector(WRAPPER_TYPE_SELECTOR);
+	return wrapper?.dataset.ecomWrapperType || '';
 };

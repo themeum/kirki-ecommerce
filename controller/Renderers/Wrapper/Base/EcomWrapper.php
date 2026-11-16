@@ -32,7 +32,18 @@ class EcomWrapper {
 			$tags->set_attribute( 'data-ecom-settings', wp_json_encode( $settings ) );
 		}
 
+		$this->decorate( $tags, $options );
+
 		return $tags->get_updated_html();
+	}
+
+	/**
+	 * Changes the rendered markup. The processor stands on the element's own tag.
+	 *
+	 * @param WP_HTML_Tag_Processor $tags
+	 * @param array                 $options Render options: current collection item, relation_type, ...
+	 */
+	protected function decorate( WP_HTML_Tag_Processor $tags, array $options ) {
 	}
 
 	protected function asset_id(): string {

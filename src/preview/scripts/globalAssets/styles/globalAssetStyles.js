@@ -3,17 +3,30 @@
  * globalAssets.scss next to this file.
  *
  * - hidden / data-open      open or closed
+ * - data-enter              the live content is animating in
+ * - data-closing            sliding back out on its dismiss time: the content plays its entrance
+ *                           animation in reverse, then hideAsset hides it (animationend)
  * - data-loading            the live content is being fetched
  * - data-animation          the wrapper's animation setting, e.g. 'slide-up'
  * - data-overlay            the wrapper's overlayBackground setting is on
  * - data-close-button       'false' hides the close buttons (closeButton / overlayCloseBtn setting)
+ * - data-wrapper-type       the wrapper's type, e.g. 'toast' or 'banner'
  */
-import { getSettings } from '../settings';
+import { getSettings, getWrapperType } from '../settings';
 
 /**
- * Copies the asset's style settings (its wrapper's data-ecom-settings) to the container, where the
- * CSS reads them. Quick view wrappers name their settings overlayAnimation and overlayCloseBtn.
- * Called on open (the footer copy) and again after the live content is loaded.
+ * The asset's own markup. A loaded asset also brings its <style> and <script> (get_style in
+ * RendersLibraryAsset), which never animate, so the animated element is never one of those.
+ *
+ * @param {HTMLElement} container
+ * @returns {HTMLElement|null}
+ */
+const assetContent = (container) => container.querySelector(':scope > *:not(style):not(script)');
+
+/**
+ * Copies the asset's style settings (its wrapper's data-ecom-settings) and wrapper type to the
+ * container, where the CSS reads them. Quick view wrappers name their settings overlayAnimation
+ * and overlayCloseBtn. Called on open (the footer copy) and again after the live content is loaded.
  *
  * @param {HTMLElement} container
  */
@@ -40,18 +53,68 @@ export const applySettingsStyles = (container) => {
 	} else {
 		delete container.dataset.closeButton;
 	}
+
+	const wrapperType = getWrapperType(container);
+	if (wrapperType) {
+		container.dataset.wrapperType = wrapperType;
+	} else {
+		delete container.dataset.wrapperType;
+	}
 };
 
 /** @param {HTMLElement} container */
 export const showAsset = (container) => {
 	container.hidden = false;
 	container.dataset.open = '';
+	// Cancel a dismissal that was still sliding back out (see hideAsset).
+	delete container.dataset.closing;
 };
 
-/** @param {HTMLElement} container */
-export const hideAsset = (container) => {
-	container.hidden = true;
-	delete container.dataset.open;
+/**
+ *
+ * @param {HTMLElement} container
+ */
+export const playEnterAnimation = (container) => {
+	container.dataset.enter = '';
+};
+
+/**
+ * Hides a global asset: straight away, or — when it is left to its dismiss time and has an
+ * animation — once it has slid back out the way it came in.
+ *
+ * @param {HTMLElement} container
+ * @param {boolean} [animate] True only for an asset closing on its own dismiss time.
+ */
+export const hideAsset = (container, animate = false) => {
+	const content = assetContent(container);
+	const hide = () => {
+		container.hidden = true;
+		delete container.dataset.open;
+		delete container.dataset.enter;
+		delete container.dataset.closing;
+	};
+
+	if (!animate || !container.dataset.animation || !content) {
+		hide();
+		return;
+	}
+
+	container.dataset.closing = '';
+
+	if (!content.getAnimations().length) {
+		hide();
+		return;
+	}
+
+	content.addEventListener(
+		'animationend',
+		() => {
+			if (container.dataset.closing !== undefined) {
+				hide();
+			}
+		},
+		{ once: true },
+	);
 };
 
 /**

@@ -72,11 +72,16 @@ export const openGlobalAsset = async (assetId, context = {}) => {
 	applySettingsStyles(container);
 
 	const seconds = getDismissSeconds(container);
-	startDismissTimer(assetId, seconds, () => closeGlobalAsset(assetId));
+	startDismissTimer(assetId, seconds, () => closeGlobalAsset(assetId, { animate: true }));
 };
 
-/** @param {string} assetId */
-export const closeGlobalAsset = (assetId) => {
+/**
+ * @param {string} assetId
+ * @param {object} [options]
+ * @param {boolean} [options.animate] True to slide the asset back out first. Only its dismiss time
+ *   does that: a close button, a click outside and Escape close it on the spot.
+ */
+export const closeGlobalAsset = (assetId, { animate = false } = {}) => {
 	const container = getGlobalAsset(assetId);
 	const openAsset = openAssets.get(assetId);
 	if (!container || !openAsset) {
@@ -87,7 +92,7 @@ export const closeGlobalAsset = (assetId) => {
 	openAssets.delete(assetId);
 
 	const hadFocus = container.contains(document.activeElement);
-	hideAsset(container);
+	hideAsset(container, animate);
 
 	if (hadFocus && openAsset.trigger) {
 		openAsset.trigger.focus();
