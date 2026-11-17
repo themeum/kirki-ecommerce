@@ -118,5 +118,5 @@ export const CART_STATE_TABS = [
 
 export const CART_PAGINATION_OPTIONS = [
 	{ value: 'load-more', title: __('Load more', 'kirki') },
-	{ value: 'infinite-scroll', title: __('Infinite scroll', 'kirki') },
+	{ value: 'infinite-load', title: __('Infinite loading', 'kirki') },
 ];
