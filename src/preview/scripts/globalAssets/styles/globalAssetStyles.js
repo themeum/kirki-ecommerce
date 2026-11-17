@@ -10,7 +10,9 @@
  * - data-animation          the wrapper's animation setting, e.g. 'slide-up'
  * - data-overlay            the wrapper's overlayBackground setting is on
  * - data-close-button       'false' hides the close buttons (closeButton / overlayCloseBtn setting)
- * - data-wrapper-type       the wrapper's type, e.g. 'toast' or 'banner'
+ * - data-dismiss            the loading indicator at the bottom of the toast that animates in dismiss time (add to cart toast)
+ * - data-wrapper-type       where the asset sits: 'top-right', 'bottom-center', 'center',
+ *                           'side-panel' (the wrapper renderers set it, see EcomWrapper)
  */
 import { getSettings, getWrapperType } from '../settings';
 
@@ -79,6 +81,22 @@ export const playEnterAnimation = (container) => {
 };
 
 /**
+ * this is needed to animate the progressbar underneath the toasts
+ * @param {HTMLElement} container
+ * @param {number|undefined} seconds The asset's dismiss time, undefined when it never closes by itself.
+ */
+export const setDismissProgress = (container, seconds) => {
+	if (!seconds) {
+		delete container.dataset.dismiss;
+		container.style.removeProperty('--kirki-ecom-dismiss-duration');
+		return;
+	}
+
+	container.dataset.dismiss = '';
+	container.style.setProperty('--kirki-ecom-dismiss-duration', `${seconds}s`);
+};
+
+/**
  * Hides a global asset: straight away, or — when it is left to its dismiss time and has an
  * animation — once it has slid back out the way it came in.
  *
@@ -106,15 +124,19 @@ export const hideAsset = (container, animate = false) => {
 		return;
 	}
 
-	content.addEventListener(
-		'animationend',
-		() => {
-			if (container.dataset.closing !== undefined) {
-				hide();
-			}
-		},
-		{ once: true },
-	);
+	const onAnimationEnd = (event) => {
+		if (event.target !== content) {
+			return;
+		}
+
+		content.removeEventListener('animationend', onAnimationEnd);
+
+		if (container.dataset.closing !== undefined) {
+			hide();
+		}
+	};
+
+	content.addEventListener('animationend', onAnimationEnd);
 };
 
 /**

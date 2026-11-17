@@ -26,7 +26,12 @@
 			"properties": {
 				"tag": "div",
 				"type": "mini-wishlist",
-				"state": "default"
+				"state": "default",
+				"settings": {
+					"animation": "slide-left-in-out",
+					"dismiss": "after-3-seconds",
+					"closeOnClickOutside": true
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",

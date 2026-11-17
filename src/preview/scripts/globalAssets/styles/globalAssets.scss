@@ -30,6 +30,25 @@ $asset: '[kirki-ecom-global-asset]';
 	display: none !important;
 }
 
+#{$asset}[data-dismiss] [data-ecom-dismiss-progress] {
+	animation: kirki-ecom-dismiss-progress var(--kirki-ecom-dismiss-duration, 3s) linear forwards;
+}
+
+// Nothing closes it by itself, so there is no countdown to show.
+#{$asset}:not([data-dismiss]) [data-ecom-dismiss-progress] {
+	display: none !important;
+}
+
+@keyframes kirki-ecom-dismiss-progress {
+	from {
+		width: 0;
+	}
+
+	to {
+		width: 100%;
+	}
+}
+
 // The asset's own markup. A loaded asset also brings its <style> and <script> (get_style in
 // RendersLibraryAsset), and those never animate, so the animations skip them.
 $content: '> *:not(style):not(script)';
@@ -216,6 +235,5 @@ $content: '> *:not(style):not(script)';
 	position: fixed;
 	top: 24px;
 	right: 0;
-	bottom: 0;
 	z-index: 9999;
 }

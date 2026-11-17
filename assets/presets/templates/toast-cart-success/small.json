@@ -30,7 +30,11 @@
 			"properties": {
 				"tag": "div",
 				"type": "cart-success-toast",
-				"state": "default"
+				"state": "default",
+				"settings": {
+					"animation": "slide-left-in-out",
+					"dismiss": "after-3-seconds"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",

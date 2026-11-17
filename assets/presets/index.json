@@ -197,7 +197,7 @@
 		},
 		{
 			"id": "mini-wishlist",
-			"version": "1.0.3",
+			"version": "1.0.4",
 			"category": { "id": "wishlist", "title": "Wishlist", "order": 50 },
 			"title": "Mini wishlist",
 			"type": "element",
@@ -282,7 +282,7 @@
 		},
 		{
 			"id": "cart-success-toast",
-			"version": "1.0.3",
+			"version": "1.0.5",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Cart success toast",
 			"type": "element",
@@ -305,7 +305,7 @@
 		},
 		{
 			"id": "cart-fail-toast",
-			"version": "1.0.3",
+			"version": "1.0.5",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Cart fail toast",
 			"type": "element",
