@@ -64,6 +64,11 @@ export const openGlobalAsset = async (assetId, context = {}) => {
 	openAssets.delete(assetId);
 	openAssets.set(assetId, { trigger: context.trigger || null, timer: null });
 
+	// if multiple assets are open, keep the latest, close others
+	openAssets.forEach((_asset, openId) => {
+		if (openId !== assetId) closeGlobalAsset(openId);
+	});
+
 	applySettingsStyles(container);
 	showAsset(container);
 	container.dispatchEvent(new CustomEvent(GLOBAL_ASSET_EVENTS.OPEN, { bubbles: true, detail: { assetId } }));
