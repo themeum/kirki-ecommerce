@@ -131,7 +131,7 @@
 			"type": "class",
 			"name": "k mylj6rtm",
 			"variant": {
-				"md": "cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px;row-gap:10px;column-gap:10px;width:198px;height:92px;background-color:rgba(0, 0, 0, 0.8);color:#ffffff;font-size:16px;font-family:Inter;border-radius:8px;outline:none;text-decoration:none;padding:0 20px 0 20px;margin:0px;border-style:none;",
+				"md": "cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px;row-gap:10px;column-gap:10px;width:198px;height:44px;background-color:rgba(0, 0, 0, 0.8);color:#ffffff;font-size:16px;font-family:Inter;border-radius:8px;outline:none;text-decoration:none;padding:0 20px 0 20px;margin:0px;border-style:none;",
 				"md_hover": "background-color:rgba(0, 0, 0, 1);",
 				"md_active": "background-color:rgba(0, 0, 0, 0.6);"
 			}
@@ -149,7 +149,7 @@
 			"type": "class",
 			"name": "k 116voylk",
 			"variant": {
-				"md": "cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px;row-gap:10px;column-gap:10px;width:198px;height:92px;background-color:rgba(150, 150, 150, 0.8);color:#ffffff;font-size:16px;font-family:Inter;border-radius:8px;outline:none;text-decoration:none;padding:0px 20px 0px 20px;margin:0px;border-style:none;",
+				"md": "cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px;row-gap:10px;column-gap:10px;width:198px;height:44px;background-color:rgba(150, 150, 150, 0.8);color:#ffffff;font-size:16px;font-family:Inter;border-radius:8px;outline:none;text-decoration:none;padding:0px 20px 0px 20px;margin:0px;border-style:none;",
 				"md_hover": "background-color:rgba(0, 0, 0, 1);",
 				"md_active": "background-color:rgba(0, 0, 0, 0.6);"
 			}
@@ -167,7 +167,7 @@
 			"type": "class",
 			"name": "k newn6xna",
 			"variant": {
-				"md": "cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px;row-gap:10px;column-gap:10px;width:198px;height:92px;background-color:rgba(0, 195, 23, 0.8);color:#ffffff;font-size:16px;font-family:Inter;border-radius:8px;outline:none;text-decoration:none;padding:0px 20px 0px 20px;margin:0px;border-style:none;",
+				"md": "cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px;row-gap:10px;column-gap:10px;width:198px;height:44px;background-color:rgba(0, 195, 23, 0.8);color:#ffffff;font-size:16px;font-family:Inter;border-radius:8px;outline:none;text-decoration:none;padding:0px 20px 0px 20px;margin:0px;border-style:none;",
 				"md_hover": "background-color:rgba(0, 0, 0, 1);",
 				"md_active": "background-color:rgba(0, 0, 0, 0.6);"
 			}

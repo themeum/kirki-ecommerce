@@ -16,169 +16,150 @@ $asset: '[kirki-ecom-global-asset]';
 	transition: opacity 0.2s ease;
 }
 
-// data-overlay: the container covers the page behind the asset. A click on it counts as a click
-// outside the asset (events/handleClick.js). Change the colour with --kirki-ecom-overlay-background.
-#{$asset}[data-overlay] {
-	position: fixed;
-	inset: 0;
-	z-index: 9999;
-	background: var(--kirki-ecom-overlay-background, rgba(0, 0, 0, 0.5));
-}
-
 // data-close-button="false": the wrapper's close button setting is off.
 #{$asset}[data-close-button='false'] [data-ecom-close] {
 	display: none !important;
 }
 
-// data-wrapper-type: positions each wrapper type on screen.
-#{$asset}[data-wrapper-type='toast'] {
-	position: fixed;
-	right: 24px;
-	bottom: 24px;
-	z-index: 9999;
+#{$asset}[data-dismiss] [data-ecom-dismiss-progress] {
+	animation: kirki-ecom-dismiss-progress var(--kirki-ecom-dismiss-duration, 3s) linear forwards;
 }
 
-// Centered horizontally, pinned to the bottom.
-#{$asset}[data-wrapper-type='banner'] {
-	position: fixed;
-	left: 50%;
-	bottom: 24px;
-	transform: translateX(-50%);
-	z-index: 9999;
+// Nothing closes it by itself, so there is no countdown to show.
+#{$asset}:not([data-dismiss]) [data-ecom-dismiss-progress] {
+	display: none !important;
 }
 
-// Centered both horizontally and vertically.
-#{$asset}[data-wrapper-type='popup'] {
-	position: fixed;
-	top: 50%;
-	left: 50%;
-	transform: translate(-50%, -50%);
-	z-index: 9999;
-}
+@keyframes kirki-ecom-dismiss-progress {
+	from {
+		width: 0;
+	}
 
-// sticks to the right edge, full height, e.g. the quick view side panel.
-#{$asset}[data-wrapper-type='side-panel'] {
-	position: fixed;
-	top: 0;
-	right: 0;
-	bottom: 0;
-	z-index: 9999;
+	to {
+		width: 100%;
+	}
 }
 
 // The asset's own markup. A loaded asset also brings its <style> and <script> (get_style in
 // RendersLibraryAsset), and those never animate, so the animations skip them.
-$content: '> *:not(style):not(script)';
-
-#{$asset}[data-open]:not([data-enter]) #{$content} {
+#{$asset}[data-open]:not([data-enter]) {
 	visibility: hidden;
 }
 
-#{$asset}[data-enter] #{$content} {
+#{$asset}[data-enter] {
 	animation-duration: 0.5s;
 	animation-timing-function: ease;
 }
 
-#{$asset}[data-enter][data-animation='slide-left-in-out'] #{$content} {
+#{$asset}[data-enter][data-animation='slide-left-in-out'] {
 	animation-name: kirki-ecom-slide-from-left;
 }
 
-#{$asset}[data-enter][data-animation='slide-right-in-out'] #{$content},
-#{$asset}[data-enter][data-animation='slide-in-out'] #{$content} {
+#{$asset}[data-enter][data-animation='slide-right-in-out'],
+#{$asset}[data-enter][data-animation='slide-in-out'] {
 	animation-name: kirki-ecom-slide-from-right;
 }
 
-#{$asset}[data-enter][data-animation='slide-up'] #{$content} {
+#{$asset}[data-enter][data-animation='slide-up'] {
 	animation-name: kirki-ecom-slide-up;
 }
 
-#{$asset}[data-enter][data-animation='slide-down'] #{$content} {
+#{$asset}[data-enter][data-animation='slide-down'] {
 	animation-name: kirki-ecom-slide-down;
 }
 
-#{$asset}[data-enter][data-animation='fade'] #{$content} {
+#{$asset}[data-enter][data-animation='fade'] {
 	animation-name: kirki-ecom-fade;
 }
 
-#{$asset}[data-enter][data-animation='zoom-in'] #{$content} {
+#{$asset}[data-enter][data-animation='zoom-in'] {
 	animation-name: kirki-ecom-zoom-in;
 }
 
-#{$asset}[data-open][data-closing] #{$content} {
+#{$asset}[data-open][data-closing] {
 	animation-duration: 0.5s;
 	animation-timing-function: ease;
 	animation-fill-mode: forwards;
 }
 
-#{$asset}[data-open][data-closing][data-animation='slide-left-in-out'] #{$content} {
+#{$asset}[data-open][data-closing][data-animation='slide-left-in-out'] {
 	animation-name: kirki-ecom-slide-to-left;
 }
 
-#{$asset}[data-open][data-closing][data-animation='slide-right-in-out'] #{$content},
-#{$asset}[data-open][data-closing][data-animation='slide-in-out'] #{$content} {
+#{$asset}[data-open][data-closing][data-animation='slide-right-in-out'],
+#{$asset}[data-open][data-closing][data-animation='slide-in-out'] {
 	animation-name: kirki-ecom-slide-to-right;
 }
 
-#{$asset}[data-open][data-closing][data-animation='slide-up'] #{$content} {
+#{$asset}[data-open][data-closing][data-animation='slide-up'] {
 	animation-name: kirki-ecom-slide-to-down;
 }
 
-#{$asset}[data-open][data-closing][data-animation='slide-down'] #{$content} {
+#{$asset}[data-open][data-closing][data-animation='slide-down'] {
 	animation-name: kirki-ecom-slide-to-up;
 }
 
-#{$asset}[data-open][data-closing][data-animation='fade'] #{$content} {
+#{$asset}[data-open][data-closing][data-animation='fade'] {
 	animation-name: kirki-ecom-fade-out;
 }
 
-#{$asset}[data-open][data-closing][data-animation='zoom-in'] #{$content} {
+#{$asset}[data-open][data-closing][data-animation='zoom-in'] {
 	animation-name: kirki-ecom-zoom-out;
 }
 
 @keyframes kirki-ecom-slide-from-left {
 	from {
-		transform: translateX(-100vw);
+		opacity: 0;
+		transform: translateX(-80px);
 	}
 }
 
 @keyframes kirki-ecom-slide-to-left {
 	to {
-		transform: translateX(-100vw);
+		opacity: 0;
+		transform: translateX(-80px);
 	}
 }
 
 @keyframes kirki-ecom-slide-from-right {
 	from {
-		transform: translateX(100vw);
+		opacity: 0;
+		transform: translateX(80px);
 	}
 }
 
 @keyframes kirki-ecom-slide-to-right {
 	to {
-		transform: translateX(100vw);
+		opacity: 0;
+		transform: translateX(80px);
 	}
 }
 
 @keyframes kirki-ecom-slide-up {
 	from {
-		transform: translateY(100vh);
+		opacity: 0;
+		transform: translateY(80px);
 	}
 }
 
 @keyframes kirki-ecom-slide-to-down {
 	to {
-		transform: translateY(100vh);
+		opacity: 0;
+		transform: translateY(80px);
 	}
 }
 
 @keyframes kirki-ecom-slide-down {
 	from {
-		transform: translateY(-100vh);
+		opacity: 0;
+		transform: translateY(-80px);
 	}
 }
 
 @keyframes kirki-ecom-slide-to-up {
 	to {
-		transform: translateY(-100vh);
+		opacity: 0;
+		transform: translateY(-80px);
 	}
 }
 
@@ -206,4 +187,42 @@ $content: '> *:not(style):not(script)';
 		opacity: 0;
 		transform: scale(0.9);
 	}
+}
+
+// these codes will be removed later
+// data-wrapper-type: positions each wrapper type on screen.
+// top-right
+#{$asset}[data-wrapper-type='top-right'] {
+	position: fixed;
+	right: 8px;
+	top: 40px;
+	z-index: 9999;
+}
+
+// Centered horizontally, pinned to the bottom.
+// bottom-center
+#{$asset}[data-wrapper-type='bottom-center'] {
+	position: fixed;
+	left: 50%;
+	bottom: 24px;
+	translate: -50% 0;
+	z-index: 9999;
+}
+
+// Centered both horizontally and vertically.
+// center-center
+#{$asset}[data-wrapper-type='center'] {
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	translate: -50% -50%;
+	z-index: 9999;
+}
+
+// sticks to the right edge, full height, e.g. the quick view side panel.
+#{$asset}[data-wrapper-type='side-panel'] {
+	position: fixed;
+	top: 24px;
+	right: 0;
+	z-index: 9999;
 }

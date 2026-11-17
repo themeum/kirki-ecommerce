@@ -90,6 +90,22 @@ const findOptionList = (wrapper) => {
 };
 
 /**
+ * The plain text inside the wrapper's [data-filter-collapse] heading, e.g. "Categories".
+ * Color and list headings hold a filter-name meta instead, which follows the key by itself.
+ *
+ * @param {object} wrapper
+ * @returns {object|null}
+ */
+const findHeadingText = (wrapper) => {
+	const heading = (wrapper.children || [])
+		.map((id) => kirki.getCanvasElement(id))
+		.find((child) => child?.properties?.attributes?.['data-filter-collapse']);
+
+	const textId = (heading?.children || []).find((id) => kirki.getCanvasElement(id)?.name === 'text');
+	return textId ? kirki.getCanvasElement(textId) : null;
+};
+
+/**
  * @param {string} wrapperId
  * @param {{id: string, title: string, type: string}} option
  */
@@ -104,11 +120,18 @@ const changeFilter = (wrapperId, option) => {
 		}
 	}
 
-	kirki.updateElement(wrapperId, { title: option.title });
 	kirki.updateElementProperties(wrapperId, {
 		type: option.type,
 		collectionFilter: { ...wrapper.properties.collectionFilter, key: option.id },
 	});
+	kirki.updateElement({
+		element: { ...kirki.getCanvasElement(wrapperId), title: option.title, customTitle: option.title },
+	});
+
+	const headingText = findHeadingText(wrapper);
+	if (headingText) {
+		kirki.updateElementProperties(headingText.id, { contents: [option.title] });
+	}
 	notifyOptionList(wrapperId);
 };
 
@@ -130,6 +153,9 @@ const FilterSettings = () => {
 
 	// Price renders a single option, sort a fixed list: neither pages.
 	const isPaged = type !== 'sort' && type !== 'filter-price';
+	// Wrappers from imported templates may have no key; the server then uses the first filter of the
+	// wrapper's type (FilterWrapper::default_key()), so show that one.
+	const filterKey = settings.key || filters.find((filter) => filter.type === type)?.id || '';
 	const byOptions = filters
 		.filter((option) => FILTER_ITEM_ASSETS[option.type])
 		.map((option) => ({ title: option.title, value: option.id }));
@@ -141,7 +167,7 @@ const FilterSettings = () => {
 					<Label name={__('By', 'kirki')} />
 					<Select
 						name="by"
-						value={settings.key || ''}
+						value={filterKey}
 						options={byOptions}
 						onChange={(_event, value) => {
 							const option = filters.find((filter) => filter.id === value);

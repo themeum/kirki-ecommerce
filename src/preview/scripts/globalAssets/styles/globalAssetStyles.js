@@ -3,14 +3,16 @@
  * globalAssets.scss next to this file.
  *
  * - hidden / data-open      open or closed
- * - data-enter              the live content is animating in
- * - data-closing            sliding back out on its dismiss time: the content plays its entrance
+ * - data-enter              the container is animating in
+ * - data-closing            sliding back out on its dismiss time: the container plays its entrance
  *                           animation in reverse, then hideAsset hides it (animationend)
  * - data-loading            the live content is being fetched
  * - data-animation          the wrapper's animation setting, e.g. 'slide-up'
  * - data-overlay            the wrapper's overlayBackground setting is on
  * - data-close-button       'false' hides the close buttons (closeButton / overlayCloseBtn setting)
- * - data-wrapper-type       the wrapper's type, e.g. 'toast' or 'banner'
+ * - data-dismiss            the loading indicator at the bottom of the toast that animates in dismiss time (add to cart toast)
+ * - data-wrapper-type       where the asset sits: 'top-right', 'bottom-center', 'center',
+ *                           'side-panel' (the wrapper renderers set it, see EcomWrapper)
  */
 import { getSettings, getWrapperType } from '../settings';
 
@@ -21,7 +23,6 @@ import { getSettings, getWrapperType } from '../settings';
  * @param {HTMLElement} container
  * @returns {HTMLElement|null}
  */
-const assetContent = (container) => container.querySelector(':scope > *:not(style):not(script)');
 
 /**
  * Copies the asset's style settings (its wrapper's data-ecom-settings) and wrapper type to the
@@ -79,6 +80,22 @@ export const playEnterAnimation = (container) => {
 };
 
 /**
+ * this is needed to animate the progressbar underneath the toasts
+ * @param {HTMLElement} container
+ * @param {number|undefined} seconds The asset's dismiss time, undefined when it never closes by itself.
+ */
+export const setDismissProgress = (container, seconds) => {
+	if (!seconds) {
+		delete container.dataset.dismiss;
+		container.style.removeProperty('--kirki-ecom-dismiss-duration');
+		return;
+	}
+
+	container.dataset.dismiss = '';
+	container.style.setProperty('--kirki-ecom-dismiss-duration', `${seconds}s`);
+};
+
+/**
  * Hides a global asset: straight away, or — when it is left to its dismiss time and has an
  * animation — once it has slid back out the way it came in.
  *
@@ -86,7 +103,6 @@ export const playEnterAnimation = (container) => {
  * @param {boolean} [animate] True only for an asset closing on its own dismiss time.
  */
 export const hideAsset = (container, animate = false) => {
-	const content = assetContent(container);
 	const hide = () => {
 		container.hidden = true;
 		delete container.dataset.open;
@@ -94,27 +110,32 @@ export const hideAsset = (container, animate = false) => {
 		delete container.dataset.closing;
 	};
 
-	if (!animate || !container.dataset.animation || !content) {
+	if (!animate || !container.dataset.animation) {
 		hide();
 		return;
 	}
 
 	container.dataset.closing = '';
 
-	if (!content.getAnimations().length) {
+	if (!container.getAnimations().length) {
 		hide();
 		return;
 	}
 
-	content.addEventListener(
-		'animationend',
-		() => {
-			if (container.dataset.closing !== undefined) {
-				hide();
-			}
-		},
-		{ once: true },
-	);
+	const onAnimationEnd = (event) => {
+		// The asset's own markup may animate too, and those events bubble up to the container.
+		if (event.target !== container) {
+			return;
+		}
+
+		container.removeEventListener('animationend', onAnimationEnd);
+
+		if (container.dataset.closing !== undefined) {
+			hide();
+		}
+	};
+
+	container.addEventListener('animationend', onAnimationEnd);
 };
 
 /**

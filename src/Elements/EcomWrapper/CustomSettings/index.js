@@ -18,6 +18,7 @@ const { __ } = window.wp.i18n;
 const WRAPPER_SETTINGS = {
 	'floating-cart': { Component: FloatingCartSettings },
 	'mini-cart-overlay': { Component: MiniCartSettings },
+	'mini-wishlist': { Component: MiniCartSettings },
 	'cart-success-toast': { Component: BannerToastSettings },
 	'cart-success-banner': { Component: BannerToastSettings },
 	'cart-success-response': { Component: InButtonResponseSettings },
