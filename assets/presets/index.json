@@ -7,7 +7,7 @@
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Add to carts",
 			"type": "element",
-			"visibility": true,
+			"visibility": false,
 			"variants": [
 				{
 					"title": "Default",
@@ -30,7 +30,7 @@
 			"category": { "id": "product-list", "title": "Product list", "order": 10 },
 			"title": "Product card",
 			"type": "section",
-			"visibility": true,
+			"visibility": false,
 			"variants": [
 				{
 					"title": "Default",
@@ -53,7 +53,7 @@
 			"category": { "id": "product-list", "title": "Product list", "order": 10 },
 			"title": "Product gallery",
 			"type": "element",
-			"visibility": true,
+			"visibility": false,
 			"variants": [
 				{
 					"title": "Default",
@@ -70,7 +70,7 @@
 			"category": { "id": "product-list", "title": "Product list", "order": 10 },
 			"title": "Product price",
 			"type": "element",
-			"visibility": true,
+			"visibility": false,
 			"variants": [
 				{
 					"title": "Default",
@@ -87,7 +87,7 @@
 			"category": { "id": "product-list", "title": "Product list", "order": 10 },
 			"title": "Product ribbon",
 			"type": "element",
-			"visibility": true,
+			"visibility": false,
 			"variants": [
 				{
 					"title": "Default",
@@ -110,7 +110,7 @@
 			"category": { "id": "wishlist", "title": "Wishlist", "order": 50 },
 			"title": "Add to wishlist",
 			"type": "element",
-			"visibility": true,
+			"visibility": false,
 			"variants": [
 				{
 					"title": "Default",
@@ -252,7 +252,7 @@
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Cart wrapper",
 			"type": "element",
-			"visibility": true,
+			"visibility": false,
 			"variants": [
 				{
 					"title": "Default",
@@ -366,7 +366,7 @@
 			"category": { "id": "product-list", "title": "Product list", "order": 10 },
 			"title": "Quick view",
 			"type": "element",
-			"visibility": true,
+			"visibility": false,
 			"variants": [
 				{
 					"title": "Default",
@@ -457,7 +457,7 @@
 			"category": { "id": "product-list", "title": "Product list", "order": 10 },
 			"title": "Quantity stepper",
 			"type": "element",
-			"visibility": true,
+			"visibility": false,
 			"variants": [
 				{
 					"title": "Default",
@@ -474,7 +474,7 @@
 			"category": { "id": "product-list", "title": "Product list", "order": 10 },
 			"title": "Color variant selector",
 			"type": "element",
-			"visibility": true,
+			"visibility": false,
 			"variants": [
 				{
 					"title": "Default",
@@ -497,7 +497,7 @@
 			"category": { "id": "product-list", "title": "Product list", "order": 10 },
 			"title": "List variant selector",
 			"type": "element",
-			"visibility": true,
+			"visibility": false,
 			"variants": [
 				{
 					"title": "Default",
@@ -622,7 +622,7 @@
 			"category": { "id": "filter", "title": "Filter", "order": 60 },
 			"title": "Category filter item",
 			"type": "element",
-			"visibility": true,
+			"visibility": false,
 			"variants": [
 				{
 					"title": "Default",
@@ -639,7 +639,7 @@
 			"category": { "id": "filter", "title": "Filter", "order": 60 },
 			"title": "Brand filter item",
 			"type": "element",
-			"visibility": true,
+			"visibility": false,
 			"variants": [
 				{
 					"title": "Default",
@@ -656,7 +656,7 @@
 			"category": { "id": "filter", "title": "Filter", "order": 60 },
 			"title": "Color filter item",
 			"type": "element",
-			"visibility": true,
+			"visibility": false,
 			"variants": [
 				{
 					"title": "Default",
@@ -673,7 +673,7 @@
 			"category": { "id": "filter", "title": "Filter", "order": 60 },
 			"title": "List filter item",
 			"type": "element",
-			"visibility": true,
+			"visibility": false,
 			"variants": [
 				{
 					"title": "Default",
@@ -690,7 +690,7 @@
 			"category": { "id": "filter", "title": "Filter", "order": 60 },
 			"title": "Sort item",
 			"type": "element",
-			"visibility": true,
+			"visibility": false,
 			"variants": [
 				{
 					"title": "Default",
@@ -707,7 +707,7 @@
 			"category": { "id": "filter", "title": "Filter", "order": 60 },
 			"title": "Price filter item",
 			"type": "element",
-			"visibility": true,
+			"visibility": false,
 			"variants": [
 				{
 					"title": "Default",

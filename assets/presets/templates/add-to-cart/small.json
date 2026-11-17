@@ -1,5 +1,18 @@
 {
 	"blocks": {
+		"k-5qmp8d2n": {
+			"visibility": true,
+			"collapse": false,
+			"name": "states",
+			"title": "States",
+			"properties": { "tag": "div", "library": "ecommerce", "sourceId": "kirki-ecommerce", "assetId": "add-to-cart" },
+			"className": "",
+			"children": ["k-ptzmg2ze", "k-7rvn4c1p", "k-3wxh9m6b"],
+			"id": "k-5qmp8d2n",
+			"parentId": "body",
+			"styleIds": ["k-a4mp6r2d"],
+			"customTitle": "Product Actions"
+		},
 		"k-ptzmg2ze": {
 			"visibility": true,
 			"collapse": false,
@@ -8,22 +21,20 @@
 			"properties": {
 				"tag": "button",
 				"contents": [],
-
 				"type": "add-to-cart",
-				"attributes": { "href": "", "target": "" },
+				"state": "in-stock",
+				"attributes": { "href": "", "target": "", "aria-label": "Add to cart" },
 				"settings": {
-					"variant": "default",
-					"state": "in-stock",
 					"success": "cart-success-toast",
 					"fail": "cart-fail-toast"
 				}
 			},
 			"styleIds": ["k-xg11iphu"],
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"children": ["k-8if0jkl9"],
 			"id": "k-ptzmg2ze",
-			"parentId": "body",
+			"parentId": "k-5qmp8d2n",
 			"stylePanels": {
 				"typography": true,
 				"composition": true,
@@ -56,15 +67,98 @@
 			"id": "k-8if0jkl9",
 			"parentId": "k-ptzmg2ze",
 			"styleIds": ["k-dt8xomxm"]
+		},
+		"k-7rvn4c1p": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-action",
+			"title": "Stock out",
+			"properties": {
+				"tag": "button",
+				"type": "out-of-stock",
+				"state": "out-of-stock",
+				"attributes": { "aria-label": "Stock out" }
+			},
+			"styleIds": ["k-6fp3t2ja"],
+			"className": "",
+			"source": "KirkiEcommerce",
+			"children": ["k-2dn8v5qs"],
+			"id": "k-7rvn4c1p",
+			"parentId": "k-5qmp8d2n",
+			"template_mounted": true,
+			"customTitle": "Stock out"
+		},
+		"k-2dn8v5qs": {
+			"visibility": true,
+			"collapse": false,
+			"name": "svg-icon",
+			"title": "Add",
+			"properties": {
+				"tag": "svg",
+				"svgOuterHtml": "<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M12 4V20M4 12H20\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/> </svg>",
+				"name": "Add",
+				"library": "default-default"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-2dn8v5qs",
+			"parentId": "k-7rvn4c1p",
+			"styleIds": ["k-c8yj1m6s"]
+		},
+		"k-3wxh9m6b": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-action",
+			"title": "View cart",
+			"properties": {
+				"tag": "button",
+				"type": "view-cart",
+				"state": "view-cart",
+				"settings": { "show": "floating-cart" },
+				"attributes": { "aria-label": "View cart" }
+			},
+			"styleIds": ["k-9bn2l4ve"],
+			"className": "",
+			"source": "KirkiEcommerce",
+			"children": ["k-4gt7r8za"],
+			"id": "k-3wxh9m6b",
+			"parentId": "k-5qmp8d2n",
+			"template_mounted": true,
+			"customTitle": "View cart"
+		},
+		"k-4gt7r8za": {
+			"visibility": true,
+			"collapse": false,
+			"name": "svg-icon",
+			"title": "Cart",
+			"properties": {
+				"tag": "svg",
+				"svgOuterHtml": "<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M3 4H5L7.2 15H19L21 7H6\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"9\" cy=\"19\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"18\" cy=\"19\" r=\"1.5\" fill=\"currentColor\"/> </svg>",
+				"name": "Cart",
+				"library": "default-default"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-4gt7r8za",
+			"parentId": "k-3wxh9m6b",
+			"styleIds": ["k-p3zf5h2w"]
 		}
 	},
 	"styles": {
+		"k-a4mp6r2d": {
+			"id": "k-a4mp6r2d",
+			"type": "class",
+			"name": "k t6jd2n8p",
+			"variant": {
+				"md": "height:max-content;width:max-content;background-color:#ffffff;position:relative;flex-shrink:0;min-height:0.0001px;inset:0% auto auto 0%;"
+			}
+		},
 		"k-xg11iphu": {
 			"id": "k-xg11iphu",
 			"type": "class",
 			"name": ["k mto6gmg4"],
 			"variant": {
-				"md": "background-color:rgba(85, 166, 9, 1);color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:22px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:pointer;width:max-content;padding:11px 16.5px 11px 16.5px;margin:0px;border-style:none;"
+				"md": "background-color:#000000;color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:22px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:pointer;width:max-content;padding:11px 16.5px 11px 16.5px;margin:0px;border-style:none;"
 			}
 		},
 		"k-dt8xomxm": {
@@ -72,9 +166,37 @@
 			"type": "class",
 			"name": "k 3g5xerwg",
 			"variant": { "md": "min-width:0.0001px;min-height:0.0001px;width:24px;height:24px;flex-shrink:0;" }
+		},
+		"k-c8yj1m6s": {
+			"id": "k-c8yj1m6s",
+			"type": "class",
+			"name": "k m6qn2z4r",
+			"variant": { "md": "min-width:0.0001px;min-height:0.0001px;width:24px;height:24px;flex-shrink:0;" }
+		},
+		"k-p3zf5h2w": {
+			"id": "k-p3zf5h2w",
+			"type": "class",
+			"name": "k w7ba4n9t",
+			"variant": { "md": "min-width:0.0001px;min-height:0.0001px;width:24px;height:24px;flex-shrink:0;" }
+		},
+		"k-6fp3t2ja": {
+			"id": "k-6fp3t2ja",
+			"type": "class",
+			"name": "k n3qj7wtd",
+			"variant": {
+				"md": "background-color:rgba(150, 150, 150, 0.8);color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:22px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:default;width:max-content;padding:11px 16.5px 11px 16.5px;margin:0px;border-style:none;"
+			}
+		},
+		"k-9bn2l4ve": {
+			"id": "k-9bn2l4ve",
+			"type": "class",
+			"name": "k v7sf2pkc",
+			"variant": {
+				"md": "background-color:rgba(0, 195, 23, 0.8);color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:22px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:pointer;width:max-content;padding:11px 16.5px 11px 16.5px;margin:0px;border-style:none;"
+			}
 		}
 	},
-	"root": "k-ptzmg2ze",
+	"root": "k-5qmp8d2n",
 	"customFonts": {
 		"Inter": {
 			"fontUrl": "https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap",
