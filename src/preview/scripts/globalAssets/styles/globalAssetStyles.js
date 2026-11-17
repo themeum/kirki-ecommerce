@@ -3,8 +3,8 @@
  * globalAssets.scss next to this file.
  *
  * - hidden / data-open      open or closed
- * - data-enter              the live content is animating in
- * - data-closing            sliding back out on its dismiss time: the content plays its entrance
+ * - data-enter              the container is animating in
+ * - data-closing            sliding back out on its dismiss time: the container plays its entrance
  *                           animation in reverse, then hideAsset hides it (animationend)
  * - data-loading            the live content is being fetched
  * - data-animation          the wrapper's animation setting, e.g. 'slide-up'
@@ -23,7 +23,6 @@ import { getSettings, getWrapperType } from '../settings';
  * @param {HTMLElement} container
  * @returns {HTMLElement|null}
  */
-const assetContent = (container) => container.querySelector(':scope > *:not(style):not(script)');
 
 /**
  * Copies the asset's style settings (its wrapper's data-ecom-settings) and wrapper type to the
@@ -104,7 +103,6 @@ export const setDismissProgress = (container, seconds) => {
  * @param {boolean} [animate] True only for an asset closing on its own dismiss time.
  */
 export const hideAsset = (container, animate = false) => {
-	const content = assetContent(container);
 	const hide = () => {
 		container.hidden = true;
 		delete container.dataset.open;
@@ -112,31 +110,32 @@ export const hideAsset = (container, animate = false) => {
 		delete container.dataset.closing;
 	};
 
-	if (!animate || !container.dataset.animation || !content) {
+	if (!animate || !container.dataset.animation) {
 		hide();
 		return;
 	}
 
 	container.dataset.closing = '';
 
-	if (!content.getAnimations().length) {
+	if (!container.getAnimations().length) {
 		hide();
 		return;
 	}
 
 	const onAnimationEnd = (event) => {
-		if (event.target !== content) {
+		// The asset's own markup may animate too, and those events bubble up to the container.
+		if (event.target !== container) {
 			return;
 		}
 
-		content.removeEventListener('animationend', onAnimationEnd);
+		container.removeEventListener('animationend', onAnimationEnd);
 
 		if (container.dataset.closing !== undefined) {
 			hide();
 		}
 	};
 
-	content.addEventListener('animationend', onAnimationEnd);
+	container.addEventListener('animationend', onAnimationEnd);
 };
 
 /**
