@@ -4,6 +4,7 @@ import { FILTER_ITEM_ASSETS, FILTER_SETTINGS_EVENT } from '../EcomWrapper/Custom
 import { renderFilterOptions } from '../../utils/filterApi';
 import { removeHyphenAndCapitalize } from '../utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
+import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 
 const { kirki } = window;
 const { useState, useEffect } = kirki.hooks;
@@ -101,7 +102,12 @@ const getIcon = (element) => {
 	const { properties } = element;
 	const { type } = properties;
 	let elementIcon = <EcomComponentIcon />;
+
 	switch (type) {
+		case 'carts':
+			elementIcon = <EcommerceIcon />;
+			break;
+
 		default:
 			break;
 	}
@@ -119,7 +125,7 @@ export default {
 	source: 'KirkiEcommerce',
 	children: [],
 	constraints: { childrens: [{ element: '*', condition: 'ALLOW' }] },
-	properties: { tag: 'div', type: 'variant-group', settings: { currentVariantLabel: true, hideUnavailable: false } },
+	properties: { tag: 'div', type: 'carts', settings: { currentVariantLabel: true, hideUnavailable: false } },
 	styleVariant: { md: 'display:flex;width:stretch;height:max-content;' },
 	rightPanel: {
 		position: true,
