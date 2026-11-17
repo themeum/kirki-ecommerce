@@ -2,7 +2,6 @@ import React from 'react';
 import VariantGroupSettings from './VariantGroupSettings';
 import VariantsSettings from './VariantsSettings';
 import GallerySettings from './GallerySettings';
-import CartItemsSettings from './CartItemsSettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
@@ -11,7 +10,6 @@ const ITEMS_SETTINGS = {
 	'variant-group': VariantGroupSettings,
 	variants: VariantsSettings,
 	gallery: GallerySettings,
-	carts: CartItemsSettings,
 };
 
 const CustomSettings = () => {

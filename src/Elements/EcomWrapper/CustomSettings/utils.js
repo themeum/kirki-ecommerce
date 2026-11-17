@@ -1,9 +1,7 @@
 import React from 'react';
-// const { RemoveIcon } = window.kirki.icons;
 const { __ } = window.wp.i18n;
 
 export const ANIMATION_OPTIONS = [
-	// { value: 'Custom', title: __('Custom', 'kirki') },
 	{ value: 'slide-left-in-out', title: __('Slide left (In-out)', 'kirki') },
 	{ value: 'slide-right-in-out', title: __('Slide right (In-out)', 'kirki') },
 	{ value: 'slide-up', title: __('Slide up', 'kirki') },
@@ -19,4 +17,20 @@ export const DISMISS_OPTIONS = [
 	{ value: 'after-5-seconds', title: __('After 5 seconds', 'kirki') },
 	{ value: 'after-8-seconds', title: __('After 8 seconds', 'kirki') },
 	{ value: 'on-click-outside', title: __('On click outside', 'kirki') },
+];
+
+/**
+ * Cart wrapper lists
+ */
+export const CART_CONTENT_OPTIONS = [{ value: 'carts', title: __('Cart items', 'kirki') }];
+
+export const CART_STATE_TABS = [
+	{ value: 'added', label: __('Added', 'kirki') },
+	{ value: 'empty', label: __('Empty', 'kirki') },
+	{ value: 'loading', label: __('Loading', 'kirki') },
+];
+
+export const CART_PAGINATION_OPTIONS = [
+	{ value: 'load-more', title: __('Load more', 'kirki') },
+	{ value: 'infinite-load', title: __('Infinite loading', 'kirki') },
 ];

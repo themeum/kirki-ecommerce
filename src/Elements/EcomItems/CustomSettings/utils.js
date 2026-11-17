@@ -104,19 +104,3 @@ export const STRIP_TYPE_OPTIONS = [
 	{ value: 'right', title: __('Right', 'kirki') },
 	{ value: 'bottom', title: __('Bottom', 'kirki') },
 ];
-
-/**
- * Cart items lists
- */
-export const CART_CONTENT_OPTIONS = [{ value: 'carts', title: __('Cart items', 'kirki') }];
-
-export const CART_STATE_TABS = [
-	{ value: 'added', label: __('Added', 'kirki') },
-	{ value: 'empty', label: __('Empty', 'kirki') },
-	{ value: 'loading', label: __('Loading', 'kirki') },
-];
-
-export const CART_PAGINATION_OPTIONS = [
-	{ value: 'load-more', title: __('Load more', 'kirki') },
-	{ value: 'infinite-load', title: __('Infinite loading', 'kirki') },
-];
