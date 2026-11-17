@@ -51,7 +51,7 @@ export const closesOnClickOutside = (container) => {
 
 /**
  * @param {HTMLElement} container
- * @returns {string} The asset's wrapper type (e.g. 'toast', 'banner'), '' when it has none.
+ * @returns {string} The asset's wrapper type ('top-right', 'center', ...), '' when it has none.
  */
 export const getWrapperType = (container) => {
 	const wrapper = container.querySelector(WRAPPER_TYPE_SELECTOR);

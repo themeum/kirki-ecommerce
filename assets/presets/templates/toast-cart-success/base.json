@@ -357,7 +357,8 @@
 			"name": "div",
 			"title": "Frame",
 			"properties": {
-				"tag": "div"
+				"tag": "div",
+				"attributes": { "data-ecom-dismiss-progress": "true" }
 			},
 			"className": "",
 			"source": "kirki",

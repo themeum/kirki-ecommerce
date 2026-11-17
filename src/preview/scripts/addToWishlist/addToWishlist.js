@@ -2,6 +2,27 @@
 import { openGlobalAsset } from '../globalAssets/globalAssets';
 
 const BUTTON_SELECTOR = '[kirki-ecom-action="add-to-wishlist"], [kirki-ecom-action="remove-from-wishlist"]';
+const STATE_SELECTOR = '[data-ecom-state="add-to-wishlist"]';
+
+const getState = (button, wishlisted) => {
+	const instance = button.closest(STATE_SELECTOR)?.parentElement;
+	if (!instance) {
+		return;
+	}
+
+	const active = wishlisted ? 'remove-from-wishlist' : 'add-to-wishlist';
+	instance.querySelectorAll(STATE_SELECTOR).forEach((state) => {
+		if (state.parentElement !== instance) {
+			return;
+		}
+
+		if (state.dataset.ecomStateValue === active) {
+			state.removeAttribute('data-element_hide');
+		} else {
+			state.setAttribute('data-element_hide', 'true');
+		}
+	});
+};
 
 /** Adds or removes a product in the current shopper's wishlist, optionally selecting a variant. */
 const updateWishlist = async (productId, variantId, removing) => {
@@ -62,6 +83,7 @@ const handleClick = async (event) => {
 	}
 
 	if (updated) {
+		getState(button, !removing);
 		button.dispatchEvent(
 			new CustomEvent('kirki:ecom-wishlist-update', {
 				bubbles: true,
