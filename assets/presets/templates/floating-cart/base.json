@@ -28,7 +28,7 @@
 				"type": "floating-cart",
 				"state": "default",
 				"settings": {
-					"animation": "slide-left-in-out",
+					"animation": "slide-right-in-out",
 					"dismiss": "after-3-seconds",
 					"closeOnClickOutside": true,
 					"closeButton": true,
@@ -53,7 +53,7 @@
 				"type": "floating-cart",
 				"state": "empty",
 				"settings": {
-					"animation": "slide-left-in-out",
+					"animation": "slide-right-in-out",
 					"dismiss": "after-3-seconds",
 					"closeOnClickOutside": true,
 					"closeButton": true,
@@ -79,7 +79,7 @@
 				"type": "floating-cart",
 				"state": "loading",
 				"settings": {
-					"animation": "slide-left-in-out",
+					"animation": "slide-right-in-out",
 					"dismiss": "after-3-seconds",
 					"closeOnClickOutside": true,
 					"closeButton": true,

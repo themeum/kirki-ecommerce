@@ -28,10 +28,10 @@
 				"type": "quick-view-card-overlay",
 				"state": "default",
 				"settings": {
-					"overlayAnimation": "slide-left-in-out",
+					"overlayAnimation": "fade",
 					"overlayBackground": false,
-					"overlayCloseBtn": false,
-					"closeOnOutsideClick": false
+					"overlayCloseBtn": true,
+					"closeOnOutsideClick": true
 				}
 			},
 			"className": "",

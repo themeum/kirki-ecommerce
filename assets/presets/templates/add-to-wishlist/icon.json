@@ -28,8 +28,8 @@
 				"type": "add-to-wishlist",
 				"state": "add-to-wishlist",
 				"settings": {
-					"success": "cart-success-toast",
-					"fail": "cart-fail-toast"
+					"success": "wishlist-success-toast",
+					"fail": "wishlist-fail-toast"
 				}
 			},
 			"className": "",

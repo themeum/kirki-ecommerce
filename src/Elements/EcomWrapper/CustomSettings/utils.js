@@ -1,9 +1,7 @@
 import React from 'react';
-// const { RemoveIcon } = window.kirki.icons;
 const { __ } = window.wp.i18n;
 
 export const ANIMATION_OPTIONS = [
-	// { value: 'Custom', title: __('Custom', 'kirki') },
 	{ value: 'slide-left-in-out', title: __('Slide left (In-out)', 'kirki') },
 	{ value: 'slide-right-in-out', title: __('Slide right (In-out)', 'kirki') },
 	{ value: 'slide-up', title: __('Slide up', 'kirki') },

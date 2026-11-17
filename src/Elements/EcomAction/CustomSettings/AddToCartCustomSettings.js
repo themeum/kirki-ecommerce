@@ -88,7 +88,7 @@ const AddToCartCustomSettings = () => {
 	return (
 		<>
 			{RESPONSE_TYPES.map(({ group, label, options }) => {
-				const selected = options.find((option) => option.value === settings[group]) || options[0];
+				const selected = options.find((option) => option.value === settings[group]) || options[1];
 				return (
 					<Wrapper key={group}>
 						<Wrapper type="l-s">

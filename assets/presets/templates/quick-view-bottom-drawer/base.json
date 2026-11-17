@@ -28,9 +28,9 @@
 				"type": "quick-view-bottom-drawer",
 				"state": "default",
 				"settings": {
-					"overlayAnimation": "slide-left-in-out",
+					"overlayAnimation": "slide-up",
 					"overlayBackground": false,
-					"overlayCloseBtn": false,
+					"overlayCloseBtn": true,
 					"closeOnOutsideClick": true
 				}
 			},

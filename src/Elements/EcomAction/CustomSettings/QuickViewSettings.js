@@ -23,8 +23,8 @@ const QuickViewSettings = () => {
 	const element = kirki.getCanvasElement(elementId);
 	const settings = element?.properties?.settings || {};
 	const anchorRef = useRef(null);
-	const overlayTitle = OVERLAY_TYPES.find((option) => option.value === settings?.overlay)?.title || 'None';
-	const overlayIcon = OVERLAY_TYPES.find((option) => option.value === settings?.overlay)?.icon || <RemoveIcon />;
+	const overlayTitle = OVERLAY_TYPES.find((option) => option.value === settings?.overlay) || OVERLAY_TYPES[1];
+	const overlayIcon = OVERLAY_TYPES.find((option) => option.value === settings?.overlay) || OVERLAY_TYPES[1];
 
 	const update = (changes) => kirki.updateElementProperties(elementId, { settings: { ...settings, ...changes } });
 	const closePopover = () => setPopover(null);
@@ -46,8 +46,8 @@ const QuickViewSettings = () => {
 						cmsConnected
 						ref={anchorRef}
 						fullWidth
-						leftIcon={overlayIcon}
-						text={overlayTitle}
+						leftIcon={overlayIcon?.icon}
+						text={overlayTitle?.title}
 						style={{ flex: 1 }}
 						onClick={() => {
 							setPopover(true);
