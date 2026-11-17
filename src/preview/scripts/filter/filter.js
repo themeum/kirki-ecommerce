@@ -40,6 +40,8 @@ const INPUT_SELECTOR = 'input[kirki-ecom-action="filter"]';
 const PRICE_SELECTOR = '[kirki-ecom-action="price-range"]';
 const LOAD_MORE_SELECTOR = '[kirki-ecom-action="filter-load-more"]';
 const TOGGLE_SELECTOR = '[data-filter-toggle]';
+const COLLAPSE_SELECTOR = '[data-filter-collapse]';
+const DROPDOWN_SELECTOR = '[data-filter-dropdown]';
 const CHILDREN_SELECTOR = '[kirki-ecom-items="filter-children"]';
 const PRODUCTS_TYPE = 'kirki_ecommerce_products';
 const URL_PARAM = 'filter';
@@ -194,7 +196,7 @@ const getRenderParams = (wrapper, list) => ({
 const syncLoadMore = (wrapper) => {
 	const button = wrapper.querySelector(LOAD_MORE_SELECTOR);
 	const list = getOptionList(wrapper);
-	if (!button || !list) return;
+	if (!button || !list || wrapper.hasAttribute('data-collapsed')) return;
 
 	const show = wrapper.dataset.overflow === 'load_more' && list.dataset.hasMore === 'true';
 	button.style.display = show ? '' : 'none';
@@ -366,6 +368,67 @@ const updatePriceLabels = (wrapper, slider) => {
 	});
 };
 
+/**
+ * A wrapper with a [data-filter-dropdown] button (the sort dropdown) shows its option list as a
+ * popover. The list is hidden in the design (display:none) and shown while data-open is set.
+ *
+ * @param {HTMLElement} wrapper
+ * @param {boolean} open
+ */
+const setDropdownOpen = (wrapper, open) => {
+	const list = getOptionList(wrapper);
+	if (!list) return;
+
+	list.style.display = open ? 'flex' : '';
+	wrapper.toggleAttribute('data-open', open);
+	wrapper.querySelector(DROPDOWN_SELECTOR)?.setAttribute('aria-expanded', open ? 'true' : 'false');
+};
+
+/**
+ * After a pick in a dropdown, its [kirki-ecom-meta="sort-label"] shows the picked option's title
+ * and the dropdown closes.
+ *
+ * @param {HTMLElement} wrapper
+ * @param {HTMLInputElement} input The picked option.
+ */
+const closeDropdown = (wrapper, input) => {
+	if (!wrapper.querySelector(DROPDOWN_SELECTOR)) return;
+
+	const title = input.closest('[kirki-ecom-item]')?.querySelector('[kirki-ecom-meta="filter-title"]')?.textContent;
+	const label = wrapper.querySelector('[kirki-ecom-meta="sort-label"]');
+	if (label && title) label.textContent = title;
+
+	setDropdownOpen(wrapper, false);
+};
+
+/** Closes open dropdowns when the click is outside them. */
+const handleOutsideClick = (event) => {
+	document.querySelectorAll(`${WRAPPER_SELECTOR}[data-open]`).forEach((wrapper) => {
+		if (!wrapper.contains(event.target)) setDropdownOpen(wrapper, false);
+	});
+};
+
+/**
+ * Folds a filter: everything but its [data-filter-collapse] heading hides, and the heading's
+ * icon turns to point right.
+ *
+ * @param {HTMLElement} wrapper
+ * @param {HTMLElement} heading
+ */
+const toggleCollapsed = (wrapper, heading) => {
+	const collapse = !wrapper.hasAttribute('data-collapsed');
+	wrapper.toggleAttribute('data-collapsed', collapse);
+	heading.setAttribute('aria-expanded', collapse ? 'false' : 'true');
+
+	const icon = heading.querySelector('svg');
+	if (icon) icon.style.transform = collapse ? 'rotate(-90deg)' : '';
+
+	[...wrapper.children].forEach((child) => {
+		if (child !== heading) child.style.display = collapse ? 'none' : '';
+	});
+	if (!collapse) syncLoadMore(wrapper);
+};
+
 const priceTimers = new WeakMap();
 
 const handleChange = (event) => {
@@ -375,6 +438,7 @@ const handleChange = (event) => {
 
 	if (input.matches(INPUT_SELECTOR)) {
 		applyFilters(wrapper);
+		closeDropdown(wrapper, input);
 		return;
 	}
 
@@ -448,6 +512,17 @@ const handleClick = (event) => {
 	const wrapper = event.target?.closest?.(WRAPPER_SELECTOR);
 	if (!wrapper) return;
 
+	const heading = event.target.closest(COLLAPSE_SELECTOR);
+	if (heading && heading.closest(WRAPPER_SELECTOR) === wrapper) {
+		toggleCollapsed(wrapper, heading);
+		return;
+	}
+
+	if (event.target.closest(DROPDOWN_SELECTOR)) {
+		setDropdownOpen(wrapper, !wrapper.hasAttribute('data-open'));
+		return;
+	}
+
 	if (event.target.closest(LOAD_MORE_SELECTOR)) {
 		event.preventDefault();
 		loadNextPage(wrapper);
@@ -472,6 +547,17 @@ const handleClick = (event) => {
 	}
 };
 
+/** Enter / Space on a filter heading or dropdown button acts as a click (they are divs). */
+const handleKeydown = (event) => {
+	if (event.key !== 'Enter' && event.key !== ' ') return;
+
+	const control = event.target?.closest?.(`${COLLAPSE_SELECTOR}, ${DROPDOWN_SELECTOR}`);
+	if (!control || control !== event.target) return;
+
+	event.preventDefault();
+	control.click();
+};
+
 const init = () => {
 	const collections = getCollections();
 
@@ -491,6 +577,8 @@ const init = () => {
 	document.addEventListener('change', handleChange);
 	document.addEventListener('input', handleInput);
 	document.addEventListener('click', handleClick);
+	document.addEventListener('click', handleOutsideClick);
+	document.addEventListener('keydown', handleKeydown);
 	document.addEventListener('pointerdown', handlePointerDown);
 };
 

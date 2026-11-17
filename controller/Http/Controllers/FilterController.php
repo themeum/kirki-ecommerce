@@ -37,7 +37,9 @@ class FilterController {
 			return new WP_Error( 'kirki_ecommerce_invalid_filter', __( 'Unknown filter.', 'kirki' ), array( 'status' => 400 ) );
 		}
 
-		$selected = sanitize_text_field( (string) $request->get_param( 'selected' ) );
+		// '1,2' from filter.js; an array (selected[]=1) is accepted too.
+		$selected = $request->get_param( 'selected' );
+		$selected = sanitize_text_field( is_array( $selected ) ? implode( ',', $selected ) : (string) $selected );
 		$filter   = FilterItems::context(
 			array(
 				// The items type is the wrapper type (filter-category, sort, ...).

@@ -11,6 +11,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Ids are the keys of ProductCollection::SORTS. */
 class SortItems extends FilterItems {
 	protected function options( array $filter ): array {
+		return self::sorts();
+	}
+
+	/** Sort options, the first one is the default order of a product collection. */
+	public static function sorts(): array {
 		return array(
 			array( 'id' => 'newest', 'title' => __( 'Newest', 'kirki' ) ),
 			array( 'id' => 'oldest', 'title' => __( 'Oldest', 'kirki' ) ),
