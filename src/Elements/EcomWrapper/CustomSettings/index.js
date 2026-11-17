@@ -10,7 +10,7 @@ import RatingBreakdown from './RatingBreakdownSettings';
 import CustomerContactSettings from './CustomerContactSettings';
 import RatingStars from './RatingStarsSettings';
 import FilterSettings, { FILTER_ITEM_ASSETS } from './FilterSettings';
-import CartItemsSettings from './CartItemsSettings';
+import CartWrapperSettings from './CartWrapperSettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
@@ -19,7 +19,7 @@ const { __ } = window.wp.i18n;
 const WRAPPER_SETTINGS = {
 	'floating-cart': { Component: FloatingCartSettings },
 	'mini-cart-overlay': { Component: MiniCartSettings },
-	'cart-wrapper': { Component: CartItemsSettings },
+	'cart-wrapper': { Component: CartWrapperSettings },
 	'mini-wishlist': { Component: MiniCartSettings },
 	'cart-success-toast': { Component: BannerToastSettings },
 	'cart-success-banner': { Component: BannerToastSettings },

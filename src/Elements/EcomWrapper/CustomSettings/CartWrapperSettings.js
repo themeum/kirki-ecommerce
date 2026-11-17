@@ -8,7 +8,7 @@ const { ChevronDownIcon8 } = kirki.icons;
 const { Wrapper, Label, Tabs, Tab, Select, Button, Popover, PopoverOptionItem } = kirki.molecules;
 const { __ } = window.wp.i18n;
 
-const CartItemsSettings = () => {
+const CartWrapperSettings = () => {
 	const elementId = kirki.getSelectedElementId();
 	const element = kirki.getCanvasElement(elementId);
 	const settings = element?.properties?.settings || {};
@@ -91,4 +91,4 @@ const CartItemsSettings = () => {
 	);
 };
 
-export default CartItemsSettings;
+export default CartWrapperSettings;
