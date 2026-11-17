@@ -16,15 +16,6 @@ $asset: '[kirki-ecom-global-asset]';
 	transition: opacity 0.2s ease;
 }
 
-// data-overlay: the container covers the page behind the asset. A click on it counts as a click
-// outside the asset (events/handleClick.js). Change the colour with --kirki-ecom-overlay-background.
-#{$asset}[data-overlay] {
-	position: fixed;
-	inset: 0;
-	z-index: 9999;
-	background: var(--kirki-ecom-overlay-background, rgba(0, 0, 0, 0.5));
-}
-
 // data-close-button="false": the wrapper's close button setting is off.
 #{$asset}[data-close-button='false'] [data-ecom-close] {
 	display: none !important;
@@ -51,70 +42,68 @@ $asset: '[kirki-ecom-global-asset]';
 
 // The asset's own markup. A loaded asset also brings its <style> and <script> (get_style in
 // RendersLibraryAsset), and those never animate, so the animations skip them.
-$content: '> *:not(style):not(script)';
-
-#{$asset}[data-open]:not([data-enter]) #{$content} {
+#{$asset}[data-open]:not([data-enter]) {
 	visibility: hidden;
 }
 
-#{$asset}[data-enter] #{$content} {
+#{$asset}[data-enter] {
 	animation-duration: 0.5s;
 	animation-timing-function: ease;
 }
 
-#{$asset}[data-enter][data-animation='slide-left-in-out'] #{$content} {
+#{$asset}[data-enter][data-animation='slide-left-in-out'] {
 	animation-name: kirki-ecom-slide-from-left;
 }
 
-#{$asset}[data-enter][data-animation='slide-right-in-out'] #{$content},
-#{$asset}[data-enter][data-animation='slide-in-out'] #{$content} {
+#{$asset}[data-enter][data-animation='slide-right-in-out'],
+#{$asset}[data-enter][data-animation='slide-in-out'] {
 	animation-name: kirki-ecom-slide-from-right;
 }
 
-#{$asset}[data-enter][data-animation='slide-up'] #{$content} {
+#{$asset}[data-enter][data-animation='slide-up'] {
 	animation-name: kirki-ecom-slide-up;
 }
 
-#{$asset}[data-enter][data-animation='slide-down'] #{$content} {
+#{$asset}[data-enter][data-animation='slide-down'] {
 	animation-name: kirki-ecom-slide-down;
 }
 
-#{$asset}[data-enter][data-animation='fade'] #{$content} {
+#{$asset}[data-enter][data-animation='fade'] {
 	animation-name: kirki-ecom-fade;
 }
 
-#{$asset}[data-enter][data-animation='zoom-in'] #{$content} {
+#{$asset}[data-enter][data-animation='zoom-in'] {
 	animation-name: kirki-ecom-zoom-in;
 }
 
-#{$asset}[data-open][data-closing] #{$content} {
+#{$asset}[data-open][data-closing] {
 	animation-duration: 0.5s;
 	animation-timing-function: ease;
 	animation-fill-mode: forwards;
 }
 
-#{$asset}[data-open][data-closing][data-animation='slide-left-in-out'] #{$content} {
+#{$asset}[data-open][data-closing][data-animation='slide-left-in-out'] {
 	animation-name: kirki-ecom-slide-to-left;
 }
 
-#{$asset}[data-open][data-closing][data-animation='slide-right-in-out'] #{$content},
-#{$asset}[data-open][data-closing][data-animation='slide-in-out'] #{$content} {
+#{$asset}[data-open][data-closing][data-animation='slide-right-in-out'],
+#{$asset}[data-open][data-closing][data-animation='slide-in-out'] {
 	animation-name: kirki-ecom-slide-to-right;
 }
 
-#{$asset}[data-open][data-closing][data-animation='slide-up'] #{$content} {
+#{$asset}[data-open][data-closing][data-animation='slide-up'] {
 	animation-name: kirki-ecom-slide-to-down;
 }
 
-#{$asset}[data-open][data-closing][data-animation='slide-down'] #{$content} {
+#{$asset}[data-open][data-closing][data-animation='slide-down'] {
 	animation-name: kirki-ecom-slide-to-up;
 }
 
-#{$asset}[data-open][data-closing][data-animation='fade'] #{$content} {
+#{$asset}[data-open][data-closing][data-animation='fade'] {
 	animation-name: kirki-ecom-fade-out;
 }
 
-#{$asset}[data-open][data-closing][data-animation='zoom-in'] #{$content} {
+#{$asset}[data-open][data-closing][data-animation='zoom-in'] {
 	animation-name: kirki-ecom-zoom-out;
 }
 
@@ -216,7 +205,7 @@ $content: '> *:not(style):not(script)';
 	position: fixed;
 	left: 50%;
 	bottom: 24px;
-	transform: translateX(-50%);
+	translate: -50% 0;
 	z-index: 9999;
 }
 
@@ -226,7 +215,7 @@ $content: '> *:not(style):not(script)';
 	position: fixed;
 	top: 50%;
 	left: 50%;
-	transform: translate(-50%, -50%);
+	translate: -50% -50%;
 	z-index: 9999;
 }
 
