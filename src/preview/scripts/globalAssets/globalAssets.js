@@ -20,8 +20,9 @@
  * - openAssets.js       the list of open assets and their auto dismiss timers
  * - events/             close buttons, click outside and Escape (handleEvents.js, required in
  *                       scripts/index.js, adds handleClick.js and handleKeydown.js)
- * - styles/             the container's visual state: globalAssetStyles.js sets open, loading and the
- *                       wrapper's style settings (animation, overlay, close button) as attributes;
+ * - styles/             the container's visual state: globalAssetStyles.js sets open, loading, the
+ *                       wrapper's style settings (animation, overlay, close button) and the dismiss
+ *                       countdown of the toasts' progress bar as attributes;
  *                       globalAssets.scss styles them (imported in src/preview/styles/main.scss,
  *                       built to assets/css/preview.min.css)
  */
@@ -29,7 +30,7 @@ import { GLOBAL_ASSET_EVENTS } from '../../customEvents';
 import { loadGlobalAsset } from './loadGlobalAsset';
 import { getDismissSeconds } from './settings';
 import { openAssets, startDismissTimer, stopDismissTimer } from './openAssets';
-import { applySettingsStyles, hideAsset, setLoading, showAsset } from './styles/globalAssetStyles';
+import { applySettingsStyles, hideAsset, setDismissProgress, setLoading, showAsset } from './styles/globalAssetStyles';
 
 export const ASSET_ATTRIBUTE = 'kirki-ecom-global-asset';
 
@@ -63,6 +64,11 @@ export const openGlobalAsset = async (assetId, context = {}) => {
 	openAssets.delete(assetId);
 	openAssets.set(assetId, { trigger: context.trigger || null, timer: null });
 
+	// if multiple assets are open, keep the latest, close others
+	openAssets.forEach((_asset, openId) => {
+		if (openId !== assetId) closeGlobalAsset(openId);
+	});
+
 	applySettingsStyles(container);
 	showAsset(container);
 	container.dispatchEvent(new CustomEvent(GLOBAL_ASSET_EVENTS.OPEN, { bubbles: true, detail: { assetId } }));
@@ -73,6 +79,7 @@ export const openGlobalAsset = async (assetId, context = {}) => {
 	applySettingsStyles(container);
 
 	const seconds = getDismissSeconds(container);
+	setDismissProgress(container, seconds);
 	startDismissTimer(assetId, seconds, () => closeGlobalAsset(assetId, { animate: true }));
 };
 

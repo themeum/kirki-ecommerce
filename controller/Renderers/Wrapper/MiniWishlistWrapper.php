@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class MiniWishlistWrapper extends EcomWrapper {
 
 	protected function decorate( WP_HTML_Tag_Processor $tags, array $options ) {
-		$tags->set_attribute( 'data-ecom-wrapper-type', 'popup' );
+		$tags->set_attribute( 'data-ecom-wrapper-type', 'side-panel' );
 	}
 
 	protected function asset_id(): string {
