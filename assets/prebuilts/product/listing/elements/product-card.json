@@ -35,11 +35,25 @@
 			"properties": { "tag": "div", "type": "gallery-main-product-image" },
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": ["k-rsol1m7c", "k-8yozo8g1", "k-gkc38k3x"],
+			"children": ["k-pl1nkimg", "k-8yozo8g1", "k-gkc38k3x"],
 			"id": "k-vwiqlvkn",
 			"parentId": "k-66szhpie",
 			"styleIds": ["k-uo7hx12s"],
 			"customTitle": "Image"
+		},
+		"k-pl1nkimg": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-action",
+			"title": "Product link",
+			"properties": { "tag": "a", "attributes": {}, "type": "product-link" },
+			"className": "",
+			"source": "KirkiEcommerce",
+			"children": ["k-rsol1m7c"],
+			"id": "k-pl1nkimg",
+			"parentId": "k-vwiqlvkn",
+			"styleIds": ["k-pl1nkist"],
+			"customTitle": "Product link"
 		},
 		"k-rsol1m7c": {
 			"visibility": true,
@@ -65,7 +79,7 @@
 			"className": "",
 			"source": "kirki",
 			"id": "k-rsol1m7c",
-			"parentId": "k-vwiqlvkn",
+			"parentId": "k-pl1nkimg",
 			"stylePanels": {
 				"typography": true,
 				"composition": true,
@@ -185,7 +199,7 @@
 			"styleIds": ["k-sbem8shw"],
 			"className": "",
 			"source": "kirki",
-			"children": ["k-6il91wxn", "k-ji9nm0y6", "k-wvt7tmyn"],
+			"children": ["k-pl1nkttl", "k-ji9nm0y6", "k-wvt7tmyn"],
 			"id": "k-kauwqdzk",
 			"parentId": "k-u7skfqzu",
 			"stylePanels": {
@@ -202,6 +216,20 @@
 				"animation": true
 			}
 		},
+		"k-pl1nkttl": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-action",
+			"title": "Product link",
+			"properties": { "tag": "a", "attributes": {}, "type": "product-link" },
+			"className": "",
+			"source": "KirkiEcommerce",
+			"children": ["k-6il91wxn"],
+			"id": "k-pl1nkttl",
+			"parentId": "k-kauwqdzk",
+			"styleIds": ["k-pl1nktst"],
+			"customTitle": "Product link"
+		},
 		"k-6il91wxn": {
 			"visibility": true,
 			"collapse": false,
@@ -212,7 +240,7 @@
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-6il91wxn",
-			"parentId": "k-kauwqdzk",
+			"parentId": "k-pl1nkttl",
 			"stylePanels": {
 				"typography": true,
 				"composition": true,
@@ -270,6 +298,18 @@
 		}
 	},
 	"styles": {
+		"k-pl1nkist": {
+			"id": "k-pl1nkist",
+			"type": "class",
+			"name": "k pl1nkist",
+			"variant": { "md": "display:block;width:100%;" }
+		},
+		"k-pl1nktst": {
+			"id": "k-pl1nktst",
+			"type": "class",
+			"name": "k pl1nktst",
+			"variant": { "md": "color:inherit;text-decoration:none;" }
+		},
 		"k-9isctr0s": {
 			"id": "k-9isctr0s",
 			"type": "class",

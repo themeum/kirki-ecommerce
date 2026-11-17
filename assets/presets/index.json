@@ -197,7 +197,7 @@
 		},
 		{
 			"id": "mini-wishlist",
-			"version": "1.0.3",
+			"version": "1.0.4",
 			"category": { "id": "wishlist", "title": "Wishlist", "order": 50 },
 			"title": "Mini wishlist",
 			"type": "element",
@@ -231,7 +231,7 @@
 		},
 		{
 			"id": "floating-cart",
-			"version": "1.5.3",
+			"version": "1.5.4",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Floating cart",
 			"type": "element",
@@ -248,7 +248,7 @@
 		},
 		{
 			"id": "cart-wrapper",
-			"version": "1.0.3",
+			"version": "1.0.4",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Cart wrapper",
 			"type": "element",
@@ -265,7 +265,7 @@
 		},
 		{
 			"id": "mini-cart-overlay",
-			"version": "1.3.2",
+			"version": "1.3.3",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Mini cart",
 			"type": "element",
@@ -305,7 +305,7 @@
 		},
 		{
 			"id": "cart-fail-toast",
-			"version": "1.0.3",
+			"version": "1.0.4",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Cart fail toast",
 			"type": "element",

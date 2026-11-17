@@ -38,6 +38,7 @@ class ActionFactory {
 		'continue-shopping'    => LinkAction::class,
 		'view-wishlist'        => LinkAction::class,
 		'login'                => LinkAction::class,
+		'product-link'         => ProductLinkAction::class,
 	);
 
 	public static function make( array $element ): EcomAction {

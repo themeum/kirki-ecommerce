@@ -179,8 +179,8 @@
 			"title": "Vector",
 			"properties": {
 				"tag": "svg",
-				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"m5 12 4.5 4.5L19 6\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
-				"name": "Check",
+				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M12 6v8M12 18h.01\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></svg>",
+				"name": "Error",
 				"attributes": {}
 			},
 			"className": "",
@@ -196,7 +196,7 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["Added to cart"]
+				"contents": ["Couldn't add to cart"]
 			},
 			"className": "",
 			"source": "kirki",
