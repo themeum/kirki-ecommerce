@@ -59,14 +59,42 @@ const CustomSettings = () => {
 	const { Component: Settings } = config;
 
 	const settings = element?.properties?.settings || {};
+	const parent = kirki.getCanvasElement(element?.parentId);
+	const states = parent?.name === 'states' ? parent : null;
+	const firstStatePosition = states?.children
+		?.map((childId) => kirki.getCanvasElement(childId)?.properties?.settings?.position)
+		.find(Boolean);
+	const position = settings.position || firstStatePosition;
 	const onChange = (changes) => {
 		const currentSettings = kirki.getCanvasElement(elementId)?.properties?.settings || {};
 		kirki.updateElementProperties(elementId, { settings: { ...currentSettings, ...changes } });
 	};
+	const onPositionChange = (value) => {
+		if (states) {
+			const elements = {};
+			states.children.forEach((childId) => {
+				const child = kirki.getCanvasElement(childId);
+				if (child?.name !== 'kirki-ecom-wrapper' || child.properties?.type !== type) return;
+				elements[childId] = { settings: { ...child.properties.settings, position: value } };
+			});
+			if (Object.keys(elements).length > 0) {
+				kirki.updateElementsProperties({ elements });
+				return;
+			}
+		}
+
+		onChange({ position: value });
+	};
 
 	return (
 		<Wrapper>
-			<Settings key={`${elementId}-${type}`} settings={settings} onChange={onChange} />
+			<Settings
+				key={`${elementId}-${type}`}
+				settings={settings}
+				onChange={onChange}
+				position={position}
+				onPositionChange={onPositionChange}
+			/>
 		</Wrapper>
 	);
 };

@@ -36,7 +36,7 @@ const X_TIPS = { left: __('Left', 'kirki'), center: __('Center X', 'kirki'), rig
 const Y_TIPS = { top: __('Top', 'kirki'), center: __('Center Y', 'kirki'), bottom: __('Bottom', 'kirki') };
 
 const PositionSettings = ({ position = {}, onChange }) => {
-	const { x = 'left', y = 'top', offsetX = { value: 0, unit: 'px' }, offsetY = { value: 0, unit: 'px' } } = position;
+	const { x = 'center', y = 'center', offsetX = { value: 0, unit: 'px' }, offsetY = { value: 0, unit: 'px' } } = position;
 	const XOffsetIcon = X_ICONS[x];
 	const YOffsetIcon = Y_ICONS[y];
 
