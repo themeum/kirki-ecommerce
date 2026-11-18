@@ -248,7 +248,7 @@
 		},
 		{
 			"id": "cart-wrapper",
-			"version": "1.0.4",
+			"version": "1.0.5",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Cart wrapper",
 			"type": "element",

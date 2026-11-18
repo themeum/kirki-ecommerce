@@ -19,6 +19,29 @@ export const DISMISS_OPTIONS = [
 	{ value: 'on-click-outside', title: __('On click outside', 'kirki') },
 ];
 
+/**
+ * Cart wrapper lists
+ */
+export const CART_CONTENT_OPTIONS = [{ value: 'carts', title: __('Cart items', 'kirki') }];
+
+export const CART_STATE_TABS = [
+	{ value: 'added', label: __('Added', 'kirki') },
+	{ value: 'empty', label: __('Empty', 'kirki') },
+	{ value: 'loading', label: __('Loading', 'kirki') },
+];
+
+export const CART_PAGINATION_OPTIONS = [
+	{ value: 'load-more', title: __('Load more', 'kirki') },
+	{ value: 'infinite-load', title: __('Infinite loading', 'kirki') },
+];
+
+export const CART_PAGINATION_DEFAULT = CART_PAGINATION_OPTIONS[0].value;
+
+export const getCartPaginationLabel = (paginationType) => {
+	const option = CART_PAGINATION_OPTIONS.find((item) => item.value === paginationType);
+	return option?.title || paginationType || CART_PAGINATION_OPTIONS[0].title;
+};
+
 // Full page backdrop behind the panel. Fixed, not absolute: an absolute child would only cover the
 // panel, because the global asset container around it is sized to the panel.
 const OVERLAY_STYLE = 'position:fixed;inset:0;z-index:-1;background-color:rgba(0,0,0,0.5);height:auto;';

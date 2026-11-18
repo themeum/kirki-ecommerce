@@ -15,9 +15,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  * It never loads the cart itself, so in the editor and Library Edit (no cart passed) the cart
  * lines (CartItem) and metas render as designed instead of the editing user's cart.
  *
- * Load-more pagination: settings.perPage (default 3) lines per page, and the ecom_cart_page query
- * arg (default 1) is how many pages show. CartItem renders only the first page * perPage lines.
- * The cart-show-more action carries the next page; cartWrapper.js renders the wrapper again with it.
+ * Settings (CartWrapperSettings.js): { content: 'carts', limit, pagination }.
+ * - limit: cart lines per page. Empty shows every line.
+ * - pagination: '' shows only the first limit lines, 'load-more' / 'infinite-load' show more pages.
+ *   The ecom_cart_page query arg (default 1) is how many pages show; CartItem renders page * limit
+ *   lines. The cart-show-more action carries the next page and cartWrapper.js renders the wrapper
+ *   again with it, on click or, for infinite-load, when the action scrolls into view.
  */
 class CartWrapper extends EcomWrapper {
 	/** Query arg and render option: pages of cart lines shown. */
@@ -26,27 +29,34 @@ class CartWrapper extends EcomWrapper {
 	/** Render option: cart lines per page. */
 	public const PER_PAGE = 'ecom_cart_per_page';
 
-	private const DEFAULT_PER_PAGE = 3;
+	/** Render option: the pagination setting ('', 'load-more' or 'infinite-load'). */
+	public const PAGINATION = 'ecom_cart_pagination';
 
 	public function render( array $props ): string {
-		$options = $props['options'] ?? array();
+		$options    = $props['options'] ?? array();
+		$settings   = (array) ( $this->element['properties']['settings'] ?? array() );
+		$limit      = absint( $settings['limit'] ?? 0 );
+		$pagination = sanitize_key( (string) ( $settings['pagination'] ?? '' ) );
+		$page       = absint( wp_unslash( $_GET[ self::PAGE ] ?? 1 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display paging.
 
-		$per_page = (int) ( $this->element['properties']['settings']['perPage'] ?? self::DEFAULT_PER_PAGE );
-		$page     = absint( wp_unslash( $_GET[ self::PAGE ] ?? 1 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display paging.
-
-		$options[ self::PER_PAGE ] = max( 1, $per_page );
-		$options[ self::PAGE ]     = max( 1, $page );
-		$props['options']          = $options;
+		// Without a limit every line shows, so there is nothing to page.
+		if ( $limit > 0 ) {
+			$options[ self::PER_PAGE ]   = $limit;
+			$options[ self::PAGE ]       = '' === $pagination ? 1 : max( 1, $page );
+			$options[ self::PAGINATION ] = $pagination;
+		}
+		$props['options'] = $options;
 
 		$tags = new WP_HTML_Tag_Processor( parent::render( $props ) );
-		if ( $tags->next_tag() ) {
+		if ( $tags->next_tag() && $limit > 0 ) {
 			$tags->set_attribute( 'data-cart-page', (string) $options[ self::PAGE ] );
+			$tags->set_attribute( 'data-cart-pagination', $pagination );
 		}
 
 		return $tags->get_updated_html();
 	}
 
-	/** Cart lines shown: page * perPage, null outside a cart wrapper (every line shows). */
+	/** Cart lines shown: page * limit, null outside a cart wrapper or without a limit (every line shows). */
 	public static function line_limit( array $options ): ?int {
 		if ( ! isset( $options[ self::PAGE ], $options[ self::PER_PAGE ] ) ) {
 			return null;

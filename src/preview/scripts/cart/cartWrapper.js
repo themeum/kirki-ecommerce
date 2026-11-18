@@ -6,7 +6,8 @@
  * Cart lines are paginated on the server: the wrapper (CartWrapper.php) renders the first
  * data-cart-page pages.
  * - Show more ([kirki-ecom-action="cart-show-more"]) renders the instance again with its
- *   data-next-page (the ecom_cart_page query arg).
+ *   data-next-page (the ecom_cart_page query arg). With data-cart-pagination="infinite-load" on the
+ *   wrapper, it is clicked when it scrolls into view.
  * - On CART_EVENTS.UPDATE every instance renders again with its current page, so it switches
  *   between added and empty as the cart changes.
  * While it loads, the loading state shows. A cart wrapper inside a global asset (floating cart)
@@ -107,5 +108,20 @@ const reloadInstances = () => {
 	});
 };
 
+/**
+ * Infinite loading: clicks a visible Show more of an infinite-load wrapper. Listens in the capture
+ * phase, so it also sees scrolling inside a floating cart. aria-busy (set by showMore) stops repeats.
+ */
+const loadOnScroll = () => {
+	const selector = `[data-cart-pagination="infinite-load"] ${SHOW_MORE_SELECTOR}[data-next-page]:not([aria-busy="true"])`;
+	document.querySelectorAll(selector).forEach((button) => {
+		const rect = button.getBoundingClientRect();
+		if (rect.height > 0 && rect.top < window.innerHeight) {
+			button.click();
+		}
+	});
+};
+
 document.addEventListener('click', showMore);
+document.addEventListener('scroll', loadOnScroll, { capture: true, passive: true });
 document.addEventListener(CART_EVENTS.UPDATE, reloadInstances);
