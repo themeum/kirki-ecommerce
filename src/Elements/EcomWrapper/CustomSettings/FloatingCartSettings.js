@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { ANIMATION_OPTIONS, DISMISS_OPTIONS } from './utils';
+import PositionSettings from './PositionSettings';
 
 const { kirki } = window;
 const { Label, Wrapper, Select, ToggleButton, Flex } = kirki.molecules;
@@ -9,6 +10,7 @@ const { __ } = window.wp.i18n;
 const FloatingCartSettings = ({ settings = {}, onChange }) => {
 	const {
 		animation = 'none',
+		position,
 		dismiss = 'manual',
 		closeOnClickOutside = false,
 		closeButton = false,
@@ -17,6 +19,7 @@ const FloatingCartSettings = ({ settings = {}, onChange }) => {
 
 	return (
 		<Wrapper>
+			<PositionSettings position={position} onChange={(value) => onChange({ position: value })} />
 			<Wrapper type="l-s">
 				<Label name={window.wp.i18n.__('Animation', 'kirki')} />
 				<Wrapper>
