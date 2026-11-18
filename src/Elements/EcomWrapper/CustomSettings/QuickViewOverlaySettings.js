@@ -1,5 +1,5 @@
 import React from 'react';
-import { ANIMATION_OPTIONS } from './utils';
+import { ANIMATION_OPTIONS, toggleOverlay } from './utils';
 
 const { kirki } = window;
 const { Flex, Label, Wrapper, ToggleButton, Select } = kirki.molecules;
@@ -34,7 +34,10 @@ const QuickViewOverlaySettings = () => {
 					<ToggleButton
 						name="overlayBackground"
 						defaultChecked={overlayBackground}
-						onToggleChange={(value) => update({ overlayBackground: value })}
+						onToggleChange={(value) => {
+							update({ overlayBackground: value });
+							toggleOverlay(elementId, value);
+						}}
 					/>
 				</Flex>
 				<Flex align="center" justify="between">

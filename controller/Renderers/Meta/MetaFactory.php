@@ -46,6 +46,7 @@ class MetaFactory {
 		'sort-label'      => SortLabelMeta::class,
 		'price-min'       => PriceRangeMeta::class,
 		'price-max'       => PriceRangeMeta::class,
+		'overlay'         => OverlayMeta::class,
 	);
 
 	public static function make( array $element ): EcomMeta {

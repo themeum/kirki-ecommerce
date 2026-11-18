@@ -18,3 +18,36 @@ export const DISMISS_OPTIONS = [
 	{ value: 'after-8-seconds', title: __('After 8 seconds', 'kirki') },
 	{ value: 'on-click-outside', title: __('On click outside', 'kirki') },
 ];
+
+// Full page backdrop behind the panel. Fixed, not absolute: an absolute child would only cover the
+// panel, because the global asset container around it is sized to the panel.
+const OVERLAY_STYLE = 'position:fixed;inset:0;z-index:-1;background-color:rgba(0,0,0,0.5);height:auto;';
+
+/**
+ * Adds or removes the overlay meta (kirki-ecom-meta type "overlay") inside a panel wrapper
+ * (floating cart, quick view) when its overlayBackground setting changes. It is a real child,
+ * so it can be styled on the canvas; the setting owns it, so it cannot be deleted by hand.
+ *
+ * @param {string} wrapperId
+ * @param {boolean} enabled
+ */
+export const toggleOverlay = (wrapperId, enabled) => {
+	const { kirki } = window;
+	const wrapper = kirki.getCanvasElement(wrapperId);
+	const overlayId = (wrapper?.children || []).find((id) => kirki.getCanvasElement(id)?.properties?.type === 'overlay');
+
+	if (enabled && !overlayId) {
+		kirki.addElement({
+			name: 'kirki-ecom-meta',
+			parentId: wrapperId,
+			index: 0,
+			properties: { tag: 'div', type: 'overlay', contents: [''], manualDelete: false },
+			changeSelectedElement: false,
+			styleVariant: { md: OVERLAY_STYLE },
+		});
+	}
+
+	if (!enabled && overlayId) {
+		kirki.deleteElement({ elementId: overlayId, forceDelete: true, changeElementSelector: false });
+	}
+};
