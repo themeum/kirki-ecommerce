@@ -12,6 +12,8 @@ const GalleryNavigationSettings = ({ type, settings = {}, onChange }) => {
 	const { icons, settingKey, defaultName, listClassName, itemClassName } = navType;
 	const selectedName = settings[settingKey] || defaultName;
 
+	const selectIcon = (name) => onChange({ [settingKey]: name });
+
 	return (
 		<div className="kirki-slider-navigation">
 			<div className={listClassName}>
@@ -26,7 +28,7 @@ const GalleryNavigationSettings = ({ type, settings = {}, onChange }) => {
 									? { background: 'var(--kirki-action-tertiary)', color: 'var(--kirki-text-highlight)' }
 									: undefined
 							}
-							onClick={() => onChange({ [settingKey]: name })}
+							onClick={() => selectIcon(name)}
 						>
 							{IconComp}
 						</div>
