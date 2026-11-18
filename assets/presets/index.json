@@ -703,7 +703,7 @@
 		},
 		{
 			"id": "filter-price-item",
-			"version": "1.0.2",
+			"version": "1.0.3",
 			"category": { "id": "filter", "title": "Filter", "order": 60 },
 			"title": "Price filter item",
 			"type": "element",
