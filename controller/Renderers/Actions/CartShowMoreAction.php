@@ -10,14 +10,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** data-next-page for cartWrapper.js; hidden without pagination or when every cart line already shows. */
+/** data-next-page for cartWrapper.js; hidden without a limit or when every cart line already shows. */
 class CartShowMoreAction extends EcomAction {
 	protected function decorate( WP_HTML_Tag_Processor $tags, array $options ) {
 		if ( ! isset( $options['kirki_ecommerce_cart'] ) ) {
 			return;
 		}
 
-		if ( empty( $options[ CartWrapper::PAGINATION ] ) || 0 === CartWrapper::hidden_count( $options ) ) {
+		if ( 0 === CartWrapper::hidden_count( $options ) ) {
 			$tags->set_attribute( 'data-element_hide', 'true' );
 			return;
 		}

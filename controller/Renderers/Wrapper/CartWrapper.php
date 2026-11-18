@@ -16,8 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * lines (CartItem) and metas render as designed instead of the editing user's cart.
  *
  * Settings (CartWrapperSettings.js): { content: 'carts', limit, pagination }.
- * - limit: cart lines per page. Empty shows every line.
- * - pagination: '' shows only the first limit lines, 'load-more' / 'infinite-load' show more pages.
+ * - limit: cart lines per page. Empty shows every line; set, the rest loads page by page.
+ * - pagination: 'load-more' or 'infinite-load' (the editor sets limit 10 when one is picked).
  *   The ecom_cart_page query arg (default 1) is how many pages show; CartItem renders page * limit
  *   lines. The cart-show-more action carries the next page and cartWrapper.js renders the wrapper
  *   again with it, on click or, for infinite-load, when the action scrolls into view.
@@ -29,9 +29,6 @@ class CartWrapper extends EcomWrapper {
 	/** Render option: cart lines per page. */
 	public const PER_PAGE = 'ecom_cart_per_page';
 
-	/** Render option: the pagination setting ('', 'load-more' or 'infinite-load'). */
-	public const PAGINATION = 'ecom_cart_pagination';
-
 	public function render( array $props ): string {
 		$options    = $props['options'] ?? array();
 		$settings   = (array) ( $this->element['properties']['settings'] ?? array() );
@@ -41,9 +38,8 @@ class CartWrapper extends EcomWrapper {
 
 		// Without a limit every line shows, so there is nothing to page.
 		if ( $limit > 0 ) {
-			$options[ self::PER_PAGE ]   = $limit;
-			$options[ self::PAGE ]       = '' === $pagination ? 1 : max( 1, $page );
-			$options[ self::PAGINATION ] = $pagination;
+			$options[ self::PER_PAGE ] = $limit;
+			$options[ self::PAGE ]     = max( 1, $page );
 		}
 		$props['options'] = $options;
 

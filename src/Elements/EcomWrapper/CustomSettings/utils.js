@@ -37,6 +37,9 @@ export const CART_PAGINATION_OPTIONS = [
 
 export const CART_PAGINATION_DEFAULT = CART_PAGINATION_OPTIONS[0].value;
 
+/** Cart lines per page set when pagination is added without a limit. */
+export const CART_PAGINATION_LIMIT = 10;
+
 export const getCartPaginationLabel = (paginationType) => {
 	const option = CART_PAGINATION_OPTIONS.find((item) => item.value === paginationType);
 	return option?.title || paginationType || CART_PAGINATION_OPTIONS[0].title;

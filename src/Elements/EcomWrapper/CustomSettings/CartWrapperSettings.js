@@ -2,6 +2,7 @@ import React from 'react';
 import {
 	CART_CONTENT_OPTIONS,
 	CART_PAGINATION_DEFAULT,
+	CART_PAGINATION_LIMIT,
 	CART_PAGINATION_OPTIONS,
 	getCartPaginationLabel,
 } from './utils';
@@ -32,7 +33,8 @@ const CartWrapperSettings = () => {
 
 	const addPagination = () => {
 		if (!hasPagination) {
-			update({ pagination: CART_PAGINATION_DEFAULT });
+			// A limit is what pages the cart lines, so pagination starts with one.
+			update({ pagination: CART_PAGINATION_DEFAULT, limit: limit || CART_PAGINATION_LIMIT });
 		}
 		setShowPaginationPopover(true);
 	};
