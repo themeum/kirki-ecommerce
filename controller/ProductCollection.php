@@ -75,7 +75,18 @@ class ProductCollection extends CollectionSource {
 			$this->filter_option( 'price', __( 'Price', 'kirki' ), 'filter-price' ),
 		);
 
-		foreach ( $this->attributes() as $attribute ) {
+		// Attributes used by a published product come first. A wrapper without a key (shop page
+		// template / prebuilt) takes the first filter of its type, so it gets one with options.
+		$used       = array_flip( self::used_attribute_ids() );
+		$attributes = self::attributes();
+		usort(
+			$attributes,
+			function ( $a, $b ) use ( $used ) {
+				return isset( $used[ $b['id'] ] ) <=> isset( $used[ $a['id'] ] );
+			}
+		);
+
+		foreach ( $attributes as $attribute ) {
 			$type      = 'color' === $attribute['type'] ? 'filter-color' : 'filter-list';
 			$filters[] = $this->filter_option( $attribute['slug'], $attribute['name'], $type );
 		}
@@ -139,6 +150,34 @@ class ProductCollection extends CollectionSource {
 		}
 
 		return $attributes;
+	}
+
+	/**
+	 * Ids of the attributes that have a value on a published product. Uses the product's
+	 * attribute_values, the same link as the filter option counts (ProductService attribute_value_ids).
+	 * Two queries (product ids, then their values eager loaded), cached per request.
+	 *
+	 * @return int[]
+	 */
+	private static function used_attribute_ids() {
+		static $ids = null;
+
+		if ( null === $ids ) {
+			$ids = Product::with( 'attribute_values' )
+				->select( 'id' )
+				->where( 'status', 'published' )
+				->get()
+				->flat_map(
+					function ( $product ) {
+						return $product->attribute_values->pluck( 'attribute_id' )->all();
+					}
+				)
+				->unique()
+				->values()
+				->all();
+		}
+
+		return $ids;
 	}
 
 	/**
