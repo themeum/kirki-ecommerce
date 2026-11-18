@@ -1,28 +1,46 @@
 import React from 'react';
-import { CART_CONTENT_OPTIONS, CART_PAGINATION_OPTIONS, CART_STATE_TABS } from './utils';
+import {
+	CART_CONTENT_OPTIONS,
+	CART_PAGINATION_DEFAULT,
+	CART_PAGINATION_OPTIONS,
+	getCartPaginationLabel,
+} from './utils';
 import { EcommerceIcon } from '../../../EcommerceIcons/EcommerceIcon';
 
 const { kirki } = window;
 const { useState, useRef } = kirki.hooks;
-const { ChevronDownIcon8 } = kirki.icons;
-const { Wrapper, Label, Tabs, Tab, Select, Button, Popover, PopoverOptionItem } = kirki.molecules;
+const { ChevronDownIcon8, PaginationIcon, AddNormal, RemoveIcon, CloseIcon } = kirki.icons;
+const { Wrapper, Label, Select, Button, Popover, PopoverOptionItem, InputNumber, Flex } = kirki.molecules;
 const { __ } = window.wp.i18n;
 
 const CartWrapperSettings = () => {
 	const elementId = kirki.getSelectedElementId();
 	const element = kirki.getCanvasElement(elementId);
 	const settings = element?.properties?.settings || {};
-	const { content = 'carts', state = 'added', pagination = 'load-more' } = settings;
+	const { content = 'carts', limit, pagination = '' } = settings;
 	const selectedContent = CART_CONTENT_OPTIONS.find((option) => option.value === content) || CART_CONTENT_OPTIONS[0];
-	const update = (changes) => kirki.updateElementProperties(elementId, { settings: { ...settings, ...changes } });
-	const stateIndex = Math.max(
-		0,
-		CART_STATE_TABS.findIndex((tab) => tab.value === state),
-	);
 
 	const [popover, setPopover] = useState(false);
+	const [showPaginationPopover, setShowPaginationPopover] = useState(false);
 	const anchorEl = useRef(null);
+	const paginationAnchorRef = useRef(null);
+	const hasPagination = pagination !== '';
+
+	const update = (changes) => kirki.updateElementProperties(elementId, { settings: { ...settings, ...changes } });
 	const closePopover = () => setPopover(false);
+	const closePaginationPopover = () => setShowPaginationPopover(false);
+
+	const addPagination = () => {
+		if (!hasPagination) {
+			update({ pagination: CART_PAGINATION_DEFAULT });
+		}
+		setShowPaginationPopover(true);
+	};
+
+	const deletePagination = () => {
+		update({ pagination: '' });
+		closePaginationPopover();
+	};
 
 	return (
 		<Wrapper>
@@ -38,29 +56,36 @@ const CartWrapperSettings = () => {
 			/>
 
 			<Wrapper type="l-s">
-				<Label name={__('State', 'kirki')} />
-				<Tabs
-					value={stateIndex}
-					onChange={(_ev, index) => update({ state: CART_STATE_TABS[index].value })}
-					scrollable={false}
-					isSecondary
-				>
-					{CART_STATE_TABS.map((tab) => (
-						<Tab key={tab.value} label={tab.label} />
-					))}
-				</Tabs>
+				<Label name={__('Limit', 'kirki')} />
+				<InputNumber value={limit} step={1} hasUnit={false} onChange={(value) => update({ limit: value })} />
 			</Wrapper>
 
-			<Wrapper type="l-s">
+			<Wrapper type="l-s" ref={paginationAnchorRef}>
 				<Label name={__('Pagination', 'kirki')} />
-				<Select
-					secondary
-					value={pagination}
-					options={CART_PAGINATION_OPTIONS}
-					onChange={(e, value) => {
-						update({ pagination: value });
-					}}
-				/>
+				{!hasPagination ? (
+					<Button
+						secondary
+						styleItemBtn
+						fullWidth
+						text={__('Add pagination', 'kirki')}
+						leftIcon={<PaginationIcon />}
+						rightIcon={<AddNormal />}
+						onClick={addPagination}
+					/>
+				) : (
+					<Flex align="center" gap={4}>
+						<Button
+							secondary
+							styleItemBtn
+							fullWidth
+							text={getCartPaginationLabel(pagination)}
+							leftIcon={<PaginationIcon />}
+							onClick={() => setShowPaginationPopover(true)}
+							style={{ flex: 1 }}
+						/>
+						<Button icon={<RemoveIcon />} onClick={deletePagination} />
+					</Flex>
+				)}
 			</Wrapper>
 
 			<Popover
@@ -78,7 +103,7 @@ const CartWrapperSettings = () => {
 							title={option.title}
 							disableCheckIcon
 							leftIcon={option.icon}
-							isActive={settings?.content === option.value}
+							isActive={content === option.value}
 							onClick={() => {
 								update({ content: option.value });
 								closePopover();
@@ -86,6 +111,37 @@ const CartWrapperSettings = () => {
 						/>
 					);
 				})}
+			</Popover>
+
+			<Popover
+				open={showPaginationPopover}
+				onClose={closePaginationPopover}
+				anchorEl={paginationAnchorRef.current}
+				hidebackdrop={false}
+				anchorOrigin={{ vertical: 'top', horizontal: 'left' }}
+				transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+				margin={{ right: 24 }}
+				size="default"
+				header={
+					<>
+						<Label name={__('Pagination', 'kirki')} size="large" />
+						<Button icon={<CloseIcon />} onClick={closePaginationPopover} />
+					</>
+				}
+			>
+				<div style={{ padding: '0 16px 16px' }}>
+					<Wrapper type="l-s">
+						<Label name={__('Type', 'kirki')} />
+						<Select
+							secondary
+							value={pagination}
+							options={CART_PAGINATION_OPTIONS}
+							onChange={(e, value) => {
+								update({ pagination: value });
+							}}
+						/>
+					</Wrapper>
+				</div>
 			</Popover>
 		</Wrapper>
 	);

@@ -34,3 +34,10 @@ export const CART_PAGINATION_OPTIONS = [
 	{ value: 'load-more', title: __('Load more', 'kirki') },
 	{ value: 'infinite-load', title: __('Infinite loading', 'kirki') },
 ];
+
+export const CART_PAGINATION_DEFAULT = CART_PAGINATION_OPTIONS[0].value;
+
+export const getCartPaginationLabel = (paginationType) => {
+	const option = CART_PAGINATION_OPTIONS.find((item) => item.value === paginationType);
+	return option?.title || paginationType || CART_PAGINATION_OPTIONS[0].title;
+};
