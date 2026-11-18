@@ -30,7 +30,7 @@
 				"settings": {
 					"overlayAnimation": "slide-left-in-out",
 					"overlayBackground": false,
-					"overlayCloseBtn": false,
+					"overlayCloseBtn": true,
 					"closeOnOutsideClick": true
 				}
 			},

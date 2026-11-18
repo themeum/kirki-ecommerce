@@ -26,7 +26,11 @@
 			"properties": {
 				"tag": "div",
 				"type": "login-prompt-overlay",
-				"state": "default"
+				"state": "default",
+				"settings": {
+					"animation": "fade",
+					"closeOnClickOutside": true
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -59,10 +63,7 @@
 			"title": "Button",
 			"properties": {
 				"tag": "button",
-				"attributes": { "data-ecom-close": "true", 
-					"type": "button",
-					"aria-label": "Close"
-				}
+				"attributes": { "data-ecom-close": "true", "type": "button", "aria-label": "Close" }
 			},
 			"className": "",
 			"source": "kirki",
@@ -208,9 +209,7 @@
 			"title": "Button",
 			"properties": {
 				"tag": "button",
-				"attributes": { "data-ecom-close": "true", 
-					"type": "button"
-				}
+				"attributes": { "data-ecom-close": "true", "type": "button" }
 			},
 			"className": "",
 			"source": "kirki",

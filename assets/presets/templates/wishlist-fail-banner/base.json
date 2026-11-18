@@ -28,7 +28,7 @@
 				"type": "wishlist-fail-banner",
 				"state": "default",
 				"settings": {
-					"animation": "slide-left-in-out",
+					"animation": "slide-down",
 					"dismiss": "after-3-seconds"
 				}
 			},
@@ -131,8 +131,8 @@
 					"type": "button"
 				},
 				"settings": {
-					"success": "wishlist-success-toast",
-					"fail": "wishlist-fail-toast"
+					"success": "wishlist-success-banner",
+					"fail": "wishlist-fail-banner"
 				}
 			},
 			"className": "",

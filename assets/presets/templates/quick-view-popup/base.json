@@ -28,9 +28,9 @@
 				"type": "quick-view-popup",
 				"state": "default",
 				"settings": {
-					"overlayAnimation": "slide-left-in-out",
+					"overlayAnimation": "fade",
 					"overlayBackground": false,
-					"overlayCloseBtn": false,
+					"overlayCloseBtn": true,
 					"closeOnOutsideClick": true
 				}
 			},
