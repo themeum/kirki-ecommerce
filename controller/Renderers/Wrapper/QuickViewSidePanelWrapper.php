@@ -11,10 +11,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class QuickViewSidePanelWrapper extends EcomWrapper {
 
-	protected function decorate( WP_HTML_Tag_Processor $tags, array $options ) {
-		$tags->set_attribute( 'data-ecom-wrapper-type', 'side-panel' );
-	}
-
 	protected function asset_id(): string {
 		return 'quick-view-side-panel';
 	}
