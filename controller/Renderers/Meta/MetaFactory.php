@@ -15,6 +15,7 @@ class MetaFactory {
 		'category-title'  => CategoryTitleMeta::class,
 		'product-title'   => ProductTitleMeta::class,
 		'gallery-main-product-image' => GalleryMainImageMeta::class,
+		'gallery-indicator' => GalleryIndicatorMeta::class,
 		'variant-name'    => VariantNameMeta::class,
 		'variant-value'   => VariantValueMeta::class,
 		'variant-selected-value' => VariantValueMeta::class,

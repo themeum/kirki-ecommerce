@@ -2,7 +2,7 @@ import React from 'react';
 import CustomSettings from './CustomSettings';
 import filterAction from './filter';
 import { removeHyphenAndCapitalize } from '../utils';
-import { isActiveArrowSample, isArrowAction } from '../EcomItems/CustomSettings/galleryArrows';
+import { isArrowHidden } from '../EcomItems/CustomSettings/galleryArrows';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 
@@ -17,8 +17,8 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 	const element = kirki.getCanvasElement(elementId);
 	const properties = element?.properties || {};
 
-	// A gallery holds one arrow sample per icon design; only the chosen one is shown.
-	if (isArrowAction(element) && !isActiveArrowSample(element)) {
+	// The gallery's arrows are set to 'none', so the button is not rendered
+	if (isArrowHidden(element)) {
 		return null;
 	}
 

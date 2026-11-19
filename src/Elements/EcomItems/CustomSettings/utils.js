@@ -3,7 +3,6 @@ import React from 'react';
 const { kirki } = window;
 const {
 	IndicatorNone,
-	IndicatorBoxed,
 	IndicatorRounded,
 	IndicatorLineDifferentLength,
 	ArrowChevron,
@@ -19,9 +18,9 @@ const { __ } = window.wp.i18n;
  */
 export const INDICATOR_NAMES = {
 	none: __('None', 'kirki'),
-	box: __('Box', 'kirki'),
 	round: __('Round', 'kirki'),
 	longRectangle: __('Long Rectangle', 'kirki'),
+	counter: __('Counter', 'kirki'),
 };
 
 export const ARROW_NAMES = {
@@ -35,9 +34,9 @@ export const ARROW_NAMES = {
 
 export const INDICATOR_ICONS = [
 	{ name: 'none', IconComp: <IndicatorNone /> },
-	{ name: 'box', IconComp: <IndicatorBoxed /> },
 	{ name: 'round', IconComp: <IndicatorRounded /> },
 	{ name: 'longRectangle', IconComp: <IndicatorLineDifferentLength /> },
+	{ name: 'counter', IconComp: <span style={{ fontSize: 10, lineHeight: 1 }}>1/5</span> },
 ];
 
 export const ARROW_ICONS = [
