@@ -32,7 +32,7 @@ const {
  * When an option changes, the picked values of every filter linked to the same product
  * collection go to the URL (?filter[category]=1,2&filter[price]=10-50) and that product
  * collection is re-rendered. The changed filter's options are re-rendered too
- * (GET /filters/render), so each option shows its checked / default / disabled state.
+ * (POST /filters/render-batch), so each option shows its checked / default / disabled state.
  */
 
 const WRAPPER_SELECTOR = '[kirki-ecom-wrapper][data-filter-key]';

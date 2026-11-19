@@ -1,9 +1,48 @@
 /**
- * GET /wp-json/kirki/ecommerce/v1/filters/render (Ecommerce/routes/api.php): one page of a
- * filter's options, rendered on the server with its item asset. Used by the editor canvas and
- * the frontend filter script, so both show the same markup.
+ * Option lists of filters and sorts, rendered on the server with their item asset
+ * (Ecommerce/routes/api.php). Used by the editor canvas and the frontend filter script, so both
+ * show the same markup.
+ *
+ * Calls made within BATCH_DELAY ms (every filter on a canvas, every page of a list) go in one
+ * POST /filters/render-batch, at most MAX_BATCH lists per request.
  *
  * window.wp_kirki_ecommerce.restUrl is localized for both bundles (Ecommerce/index.php).
+ */
+const BATCH_DELAY = 20;
+const MAX_BATCH = 20;
+
+let queue = [];
+let timer = null;
+
+const flush = async () => {
+	const batch = queue;
+	queue = [];
+	timer = null;
+
+	try {
+		const response = await fetch(`${window.wp_kirki_ecommerce.restUrl}filters/render-batch`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ items: batch.map(({ id, params }) => ({ id, ...params })) }),
+		});
+		if (!response.ok) {
+			throw new Error(`Filter render failed: ${response.status}`);
+		}
+
+		const results = await response.json();
+		const byId = new Map((Array.isArray(results) ? results : []).map((result) => [result.id, result.data]));
+		batch.forEach(({ id, resolve, reject }) => {
+			const data = byId.get(id);
+			if (data) resolve(data);
+			else reject(new Error('Filter render failed'));
+		});
+	} catch (error) {
+		batch.forEach(({ reject }) => reject(error));
+	}
+};
+
+/**
+ * One page of a filter's options.
  *
  * @param {object} params
  * @param {string} params.type Items type: filter-category, filter-brand, filter-color, filter-list, sort.
@@ -16,7 +55,7 @@
  * @param {boolean} [params.withStyle] Include the asset's styles (first render only).
  * @returns {Promise<{html: string, hasMore: boolean}>}
  */
-export const renderFilterOptions = async ({
+export const renderFilterOptions = ({
 	type,
 	key,
 	assetId,
@@ -25,25 +64,27 @@ export const renderFilterOptions = async ({
 	page = 1,
 	settings = {},
 	withStyle = false,
-}) => {
-	const query = new URLSearchParams({
-		type,
-		key: key || '',
-		assetId,
-		assetVariantId,
-		selected: selected.join(','),
-		page: String(page),
-		accordion: settings.accordion === false ? 'false' : 'true',
-		limit: String(settings.limit || ''),
-		limitEnabled: settings.limitEnabled ? 'true' : 'false',
-		overflow: settings.overflow || 'load_more',
-		withStyle: withStyle ? 'true' : 'false',
+}) =>
+	new Promise((resolve, reject) => {
+		const params = {
+			type,
+			key: key || '',
+			assetId,
+			assetVariantId,
+			selected: selected.join(','),
+			page: String(page),
+			accordion: settings.accordion === false ? 'false' : 'true',
+			limit: String(settings.limit || ''),
+			limitEnabled: settings.limitEnabled ? 'true' : 'false',
+			overflow: settings.overflow || 'load_more',
+			withStyle: withStyle ? 'true' : 'false',
+		};
+		queue.push({ id: String(queue.length), params, resolve, reject });
+
+		if (queue.length >= MAX_BATCH) {
+			clearTimeout(timer);
+			flush();
+		} else if (!timer) {
+			timer = setTimeout(flush, BATCH_DELAY);
+		}
 	});
-
-	const response = await fetch(`${window.wp_kirki_ecommerce.restUrl}filters/render?${query}`);
-	if (!response.ok) {
-		throw new Error(`Filter render failed: ${response.status}`);
-	}
-
-	return response.json();
-};
