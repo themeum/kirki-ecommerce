@@ -107,6 +107,115 @@ $asset: '[kirki-ecom-global-asset]';
 	animation-name: kirki-ecom-zoom-out;
 }
 
+// Transforming the container makes its fixed backdrop relative to the container until the
+// animation ends. Move overlay-enabled assets with margins instead, so the backdrop stays
+// fixed to the viewport and fades in with the panel throughout the animation.
+#{$asset}[data-overlay][data-enter][data-animation='slide-left-in-out'] {
+	animation-name: kirki-ecom-overlay-slide-from-left;
+}
+
+#{$asset}[data-overlay][data-enter][data-animation='slide-right-in-out'],
+#{$asset}[data-overlay][data-enter][data-animation='slide-in-out'] {
+	animation-name: kirki-ecom-overlay-slide-from-right;
+}
+
+#{$asset}[data-overlay][data-enter][data-animation='slide-up'] {
+	animation-name: kirki-ecom-overlay-slide-up;
+}
+
+#{$asset}[data-overlay][data-enter][data-animation='slide-down'] {
+	animation-name: kirki-ecom-overlay-slide-down;
+}
+
+#{$asset}[data-overlay][data-enter][data-animation='zoom-in'] {
+	animation-name: kirki-ecom-fade;
+}
+
+#{$asset}[data-overlay][data-open][data-closing][data-animation='slide-left-in-out'] {
+	animation-name: kirki-ecom-overlay-slide-to-left;
+}
+
+#{$asset}[data-overlay][data-open][data-closing][data-animation='slide-right-in-out'],
+#{$asset}[data-overlay][data-open][data-closing][data-animation='slide-in-out'] {
+	animation-name: kirki-ecom-overlay-slide-to-right;
+}
+
+#{$asset}[data-overlay][data-open][data-closing][data-animation='slide-up'] {
+	animation-name: kirki-ecom-overlay-slide-to-down;
+}
+
+#{$asset}[data-overlay][data-open][data-closing][data-animation='slide-down'] {
+	animation-name: kirki-ecom-overlay-slide-to-up;
+}
+
+#{$asset}[data-overlay][data-open][data-closing][data-animation='zoom-in'] {
+	animation-name: kirki-ecom-fade-out;
+}
+
+@keyframes kirki-ecom-overlay-slide-from-left {
+	from {
+		opacity: 0;
+		margin-left: -80px;
+		margin-right: 80px;
+	}
+}
+
+@keyframes kirki-ecom-overlay-slide-from-right {
+	from {
+		opacity: 0;
+		margin-left: 80px;
+		margin-right: -80px;
+	}
+}
+
+@keyframes kirki-ecom-overlay-slide-up {
+	from {
+		opacity: 0;
+		margin-top: 80px;
+		margin-bottom: -80px;
+	}
+}
+
+@keyframes kirki-ecom-overlay-slide-down {
+	from {
+		opacity: 0;
+		margin-top: -80px;
+		margin-bottom: 80px;
+	}
+}
+
+@keyframes kirki-ecom-overlay-slide-to-left {
+	to {
+		opacity: 0;
+		margin-left: -80px;
+		margin-right: 80px;
+	}
+}
+
+@keyframes kirki-ecom-overlay-slide-to-right {
+	to {
+		opacity: 0;
+		margin-left: 80px;
+		margin-right: -80px;
+	}
+}
+
+@keyframes kirki-ecom-overlay-slide-to-down {
+	to {
+		opacity: 0;
+		margin-top: 80px;
+		margin-bottom: -80px;
+	}
+}
+
+@keyframes kirki-ecom-overlay-slide-to-up {
+	to {
+		opacity: 0;
+		margin-top: -80px;
+		margin-bottom: 80px;
+	}
+}
+
 @keyframes kirki-ecom-slide-from-left {
 	from {
 		opacity: 0;
