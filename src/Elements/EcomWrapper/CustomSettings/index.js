@@ -11,6 +11,7 @@ import CustomerContactSettings from './CustomerContactSettings';
 import RatingStars from './RatingStarsSettings';
 import FilterSettings, { FILTER_ITEM_ASSETS } from './FilterSettings';
 import CartWrapperSettings from './CartWrapperSettings';
+import RelatedProductsSettings from './RelatedProductsSettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
@@ -50,6 +51,15 @@ const CustomSettings = () => {
 		return (
 			<Wrapper>
 				<FilterSettings key={elementId} />
+			</Wrapper>
+		);
+	}
+
+	// Related products keep their settings on the collection inside them.
+	if (type === 'related-products') {
+		return (
+			<Wrapper>
+				<RelatedProductsSettings key={elementId} />
 			</Wrapper>
 		);
 	}

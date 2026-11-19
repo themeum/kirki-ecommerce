@@ -90,6 +90,10 @@ const getTitle = (element) => {
 			elementName = 'Cart items';
 			break;
 
+		case 'related-products':
+			elementName = 'Related products';
+			break;
+
 		default:
 			break;
 	}
@@ -104,6 +108,7 @@ const getIcon = (element) => {
 	switch (type) {
 		case 'cart-wrapper':
 		case 'customer-contact-info':
+		case 'related-products':
 			elementIcon = <EcommerceIcon />;
 			break;
 

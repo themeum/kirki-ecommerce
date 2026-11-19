@@ -3,6 +3,7 @@
 namespace Kirki\EcommerceElements;
 
 use Kirki\App\ExternalCollections\CollectionQuery;
+use Kirki\App\ExternalCollections\CollectionResult;
 use Kirki\App\ExternalCollections\CollectionSource;
 use Kirki\Ecommerce\App\DTO\Product\ProductListFilterDTO;
 use Kirki\Ecommerce\App\DTO\Attribute\AttributeListFilterDTO;
@@ -197,21 +198,31 @@ class ProductCollection extends CollectionSource {
 
 	public function items( CollectionQuery $query ) {
 		$service = app( ProductService::class );
+		$related = $this->related_filters( $query );
+		$exclude = $related ? (int) $query->parent_id : 0;
+
+		// A product without categories has no related products.
+		if ( false === $related ) {
+			return new CollectionResult( array(), 0 );
+		}
 
 		return $this->items_with_offset(
 			$query,
-			function ( $page, $limit ) use ( $service, $query ) {
+			function ( $page, $limit ) use ( $service, $query, $related, $exclude ) {
+				// ponytail: the product list has no "exclude ids" filter, so a related list asks for one
+				// more product and drops the current one. Exact for page 1; later pages may repeat one.
 				$filters = ProductListFilterDTO::from_array(
 					array_merge(
 						array(
 							'status'     => 'published',
 							'search'     => $query->search,
 							'page'       => $page,
-							'limit'      => $limit,
+							'limit'      => $exclude ? $limit + 1 : $limit,
 							'sort_by'    => $query->sort_by,
 							'sort_order' => $query->sort_order,
 						),
-						$this->selected_filters( $query )
+						$this->selected_filters( $query ),
+						$related
 					)
 				);
 
@@ -219,13 +230,39 @@ class ProductCollection extends CollectionSource {
 				$products  = ProductListWithVariantsResource::paginated( $paginator );
 				$models    = $paginator->items()->all();
 				$items     = array();
+				$total     = $products['total'];
 				foreach ( $products['results'] as $index => $product ) {
+					if ( $exclude && (int) $product['id'] === $exclude ) {
+						--$total;
+						continue;
+					}
 					$items[] = $this->product_item( $product, $models[ $index ] ?? null );
 				}
 
-				return array( $items, $products['total'] );
+				return array( array_slice( $items, 0, $limit ), $total );
 			}
 		);
+	}
+
+	/**
+	 * Related products: a collection with relation "Yes" or "Inherit" inside a product (the product
+	 * details page, or a product collection item) lists the products that share a category with it.
+	 * The editor sends no parent type, so there the collection shows any products as a preview.
+	 *
+	 * @param CollectionQuery $query
+	 * @return array|false Product list filters (empty when not related), false when the product has no category.
+	 */
+	private function related_filters( CollectionQuery $query ) {
+		if ( $this->item_type() !== $query->parent_type || ! $query->parent_id ) {
+			return array();
+		}
+
+		$product = Product::with( 'categories' )->find( (int) $query->parent_id );
+		if ( ! $product || $product->categories->is_empty() ) {
+			return false;
+		}
+
+		return array( 'category_ids' => array_map( 'intval', $product->categories->pluck( 'id' )->all() ) );
 	}
 
 	public function find_item( $id ) {
