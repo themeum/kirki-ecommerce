@@ -214,7 +214,7 @@
 		},
 		{
 			"id": "login-prompt-overlay",
-			"version": "1.0.3",
+			"version": "1.0.4",
 			"category": { "id": "wishlist", "title": "Wishlist", "order": 50 },
 			"title": "Login prompt overlay",
 			"type": "element",

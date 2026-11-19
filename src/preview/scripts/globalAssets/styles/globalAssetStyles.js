@@ -11,10 +11,18 @@
  * - data-overlay            the wrapper's overlayBackground setting is on
  * - data-close-button       'false' hides the close buttons (closeButton / overlayCloseBtn setting)
  * - data-dismiss            the loading indicator at the bottom of the toast that animates in dismiss time (add to cart toast)
- * - data-wrapper-type       where the asset sits: 'top-right', 'bottom-center', 'center',
- *                           'side-panel' (the wrapper renderers set it, see EcomWrapper)
+ * - data-position-x/y       the wrapper's saved viewport anchors
+ * - --kirki-ecom-offset-x/y the wrapper's saved position offsets
  */
-import { getSettings, getWrapperType } from '../settings';
+import { getSettings } from '../settings';
+
+const POSITION_UNITS = ['px', '%', 'vw', 'vh'];
+
+const positionOffset = (offset) => {
+	const value = Number(offset?.value);
+	const unit = POSITION_UNITS.includes(offset?.unit) ? offset.unit : 'px';
+	return `${Number.isFinite(value) ? value : 0}${unit}`;
+};
 
 /**
  * The asset's own markup. A loaded asset also brings its <style> and <script> (get_style in
@@ -25,7 +33,7 @@ import { getSettings, getWrapperType } from '../settings';
  */
 
 /**
- * Copies the asset's style settings (its wrapper's data-ecom-settings) and wrapper type to the
+ * Copies the asset's style settings (its wrapper's data-ecom-settings) and position to the
  * container, where the CSS reads them. Quick view wrappers name their settings overlayAnimation
  * and overlayCloseBtn. Called on open (the footer copy) and again after the live content is loaded.
  *
@@ -55,12 +63,11 @@ export const applySettingsStyles = (container) => {
 		delete container.dataset.closeButton;
 	}
 
-	const wrapperType = getWrapperType(container);
-	if (wrapperType) {
-		container.dataset.wrapperType = wrapperType;
-	} else {
-		delete container.dataset.wrapperType;
-	}
+	const position = settings.position || {};
+	container.dataset.positionX = ['left', 'center', 'right'].includes(position.x) ? position.x : 'center';
+	container.dataset.positionY = ['top', 'center', 'bottom'].includes(position.y) ? position.y : 'center';
+	container.style.setProperty('--kirki-ecom-offset-x', positionOffset(position.offsetX));
+	container.style.setProperty('--kirki-ecom-offset-y', positionOffset(position.offsetY));
 };
 
 /** @param {HTMLElement} container */
