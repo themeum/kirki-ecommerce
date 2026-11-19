@@ -50,6 +50,7 @@ class ProductCollection extends CollectionSource {
 			array( 'id' => 'ribbon', 'title' => __( 'Ribbon', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'ribbon_color', 'title' => __( 'Ribbon color', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'description', 'title' => __( 'Description', 'kirki' ), 'type' => 'text' ),
+			array( 'id' => 'category_title', 'title' => __( 'Category', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'slug', 'title' => __( 'Slug', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'sku', 'title' => __( 'SKU', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'display_price', 'title' => __( 'Price', 'kirki' ), 'type' => 'text' ),
@@ -271,10 +272,7 @@ class ProductCollection extends CollectionSource {
 			return null;
 		}
 
-		$item                   = $this->product_item( ProductListWithVariantsResource::make( $product ), $product );
-		$item['category_title'] = (string) ( $product->categories->first()->name ?? '' );
-
-		return $item;
+		return $this->product_item( ProductListWithVariantsResource::make( $product ), $product );
 	}
 
 	/**
@@ -322,6 +320,8 @@ class ProductCollection extends CollectionSource {
 		}
 
 		$item['description'] = $model ? wp_strip_all_tags( (string) $model->description ) : '';
+		// The product list and find_item() load the categories with the product.
+		$item['category_title'] = $model ? wp_strip_all_tags( (string) ( $model->categories->first()->name ?? '' ) ) : '';
 		$item['media']       = array();
 		if ( $model && $model->media ) {
 			foreach ( $model->media->all() as $media ) {

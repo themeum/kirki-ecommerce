@@ -19,6 +19,8 @@ class InstanceFactory {
 		'product-price'    => ProductPriceInstance::class,
 		'product-ribon'    => ProductRibbonInstance::class,
 		'quantity-stepper' => QuantityStepperInstance::class,
+		'variant-color'    => VariantInstance::class,
+		'variant-list'     => VariantInstance::class,
 	);
 
 	/** Whether the element is an instance of an ecommerce library asset. */
