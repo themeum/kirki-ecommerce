@@ -1,16 +1,18 @@
 import React from 'react';
 
 import { ANIMATION_OPTIONS, DISMISS_OPTIONS } from './utils';
+import PositionSettings from './PositionSettings';
 
 const { kirki } = window;
 const { Label, Wrapper, Select, ToggleButton, Flex } = kirki.molecules;
 const { __ } = window.wp.i18n;
 
-const MiniCartSettings = ({ settings = {}, onChange }) => {
+const MiniCartSettings = ({ settings = {}, onChange, position, onPositionChange }) => {
 	const { animation = 'none', dismiss = 'manual', closeOnClickOutside = false } = settings;
 
 	return (
 		<Wrapper>
+			<PositionSettings position={position} onChange={onPositionChange} />
 			<Wrapper type="l-s">
 				<Label name={window.wp.i18n.__('Animation', 'kirki')} />
 				<Wrapper>

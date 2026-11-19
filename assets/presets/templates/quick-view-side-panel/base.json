@@ -28,6 +28,12 @@
 				"type": "quick-view-side-panel",
 				"state": "default",
 				"settings": {
+					"position": {
+						"x": "right",
+						"y": "top",
+						"offsetX": { "value": 0, "unit": "px" },
+						"offsetY": { "value": 0, "unit": "px" }
+					},
 					"overlayAnimation": "slide-left-in-out",
 					"overlayBackground": false,
 					"overlayCloseBtn": true,

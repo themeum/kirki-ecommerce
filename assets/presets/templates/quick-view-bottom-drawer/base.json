@@ -28,6 +28,12 @@
 				"type": "quick-view-bottom-drawer",
 				"state": "default",
 				"settings": {
+					"position": {
+						"x": "center",
+						"y": "bottom",
+						"offsetX": { "value": 0, "unit": "px" },
+						"offsetY": { "value": 0, "unit": "px" }
+					},
 					"overlayAnimation": "slide-up",
 					"overlayBackground": false,
 					"overlayCloseBtn": true,

@@ -28,6 +28,12 @@
 				"type": "quick-view-card-overlay",
 				"state": "default",
 				"settings": {
+					"position": {
+						"x": "center",
+						"y": "center",
+						"offsetX": { "value": 0, "unit": "px" },
+						"offsetY": { "value": 0, "unit": "px" }
+					},
 					"overlayAnimation": "fade",
 					"overlayBackground": false,
 					"overlayCloseBtn": true,
