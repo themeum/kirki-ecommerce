@@ -19,14 +19,6 @@
 				"elementUrl": "/listing/elements/product-details.json",
 				"previewImage": "/listing/elements/product-details.webp",
 				"keywords": ["product", "details"]
-			},
-			{
-				"id": "related-products",
-				"label": "element",
-				"title": "Related Products",
-				"elementUrl": "/listing/elements/related-products.json",
-				"previewImage": "/listing/elements/related-products.webp",
-				"keywords": ["product", "related", "collection"]
 			}
 		],
 		"keywords": ["product", "details"]

@@ -5,52 +5,6 @@ import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 
 const { kirki } = window;
 
-/**
- * Meta type => field of a product collection item (ProductCollection::product_item()), the same value
- * the PHP meta renders. Inside a product collection the canvas shows it instead of the sample text.
- */
-const PRODUCT_FIELDS = {
-	'product-title': 'title',
-	'category-title': 'category_title',
-	'regular-price': 'display_price',
-	'sale-price': 'display_sale_price',
-	description: 'description',
-};
-
-/**
- * The product field of this meta for the collection item it is in. Children of a collection item
- * only get the item's id (getDynamicContentInfo), so the value is loaded like a bound field
- * (kirki_dynamic_content => ProductCollection::find_item()); requests are cached and batched.
- *
- * @returns {string|null} null outside a product collection or while loading.
- */
-const useProductValue = (props, type) => {
-	const field = PRODUCT_FIELDS[type];
-	const collectionType = props.collectionProperties?.collectionType;
-	const itemId = props.collectionItem?.id;
-	const inProduct = Boolean(field && collectionType === 'kirki_ecommerce_products' && itemId);
-	const [value, setValue] = kirki.hooks.useState(null);
-
-	kirki.hooks.useEffect(() => {
-		let active = true;
-		setValue(null);
-		if (inProduct) {
-			kirki
-				.getDynamicContent({
-					dynamicContent: { type: 'kirki_ecommerce_product', value: field },
-					collectionItem: { id: itemId, collectionType },
-				})
-				.then((data) => active && setValue(typeof data === 'string' || typeof data === 'number' ? String(data) : null))
-				.catch(() => active && setValue(null));
-		}
-		return () => {
-			active = false;
-		};
-	}, [inProduct, field, itemId]);
-
-	return value;
-};
-
 const EcomMeta = (props) => {
 	const { elementId, className, elementRef, renderChildren } = props;
 	const element = kirki.getCanvasElement(elementId);
@@ -62,9 +16,7 @@ const EcomMeta = (props) => {
 	// With properties.dynamicContent (e.g. a filter item's title) the canvas shows the
 	// collection item's value; contents stay the fallback, e.g. "No data found".
 	const [, , dynamicValue] = kirki.hooks.useDynamicContent(elementId, kirki.getDynamicContentInfo(props));
-	const productValue = useProductValue(props, properties.type);
-	const sample = contents.filter((part) => typeof part === 'string').join('');
-	const text = dynamicValue || (productValue ?? sample);
+	const text = dynamicValue || contents.filter((part) => typeof part === 'string').join('');
 	if (
 		properties.type === 'variant-value' &&
 		['variant-color', 'variant-list'].includes(parent?.properties?.type) &&

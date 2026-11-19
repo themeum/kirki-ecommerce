@@ -16,7 +16,7 @@ class ProductPriceInstance extends EcomInstance {
 			return parent::asset_html( $options );
 		}
 
-		$active     = self::state( $product );
+		$active     = ! empty( SalePriceMeta::sale_price( $product ) ) ? 'sale' : 'regular';
 		$attributes = array();
 		foreach ( array( 'regular', 'sale' ) as $state ) {
 			$attributes[ $state ] = array(
@@ -27,23 +27,5 @@ class ProductPriceInstance extends EcomInstance {
 		}
 
 		return $this->render_states( $options, $attributes );
-	}
-
-	/** State of the price asset for a product: 'sale' while it has a sale price, else 'regular'. */
-	public static function state( array $product ): string {
-		return ! empty( SalePriceMeta::sale_price( $product ) ) ? 'sale' : 'regular';
-	}
-
-	/**
-	 * Builder preview inside a product collection item shows the same state as the frontend
-	 * (kirki_library_asset_preview_options).
-	 */
-	public static function preview_options( $options, $asset ) {
-		$product = $options['kirki_ecommerce_product'] ?? null;
-		if ( 'product-price' === ( $asset['asset_id'] ?? '' ) && is_array( $product ) && '' === ( $options['assetState'] ?? '' ) ) {
-			$options['assetState'] = self::state( $product );
-		}
-
-		return $options;
 	}
 }

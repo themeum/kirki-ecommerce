@@ -34,9 +34,6 @@ class TemplateInclude {
                 '',
                 $utility_page['id'],
                 [
-                  // itemType makes the page act like a product collection item, so a collection
-                  // with relation "Inherit" gets this product as its parent (related products).
-                  'itemType'                => 'kirki_ecommerce_product',
                   'kirki_ecommerce_product' => $product_data,
                   'kirki_utility_page_id'   => $utility_page['id'],
                 ]

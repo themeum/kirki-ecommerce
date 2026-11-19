@@ -43,7 +43,6 @@ class WrapperFactory {
 		'filter-price'             => FilterWrapper::class,
 		'sort'                     => FilterWrapper::class,
 		'customer-contact-info'    => EcomWrapper::class,
-		'related-products'         => EcomWrapper::class,
 	);
 
 	public static function make( array $element ): EcomWrapper {

@@ -33,7 +33,6 @@ class EcommerceElements {
 			GlobalAssets\GlobalAssetRenderer::hook();
 		}
 		add_filter( 'kirki_utility_page_type_constant', array( $this, 'add_utility_page_type_constant' ) );
-		add_filter( 'kirki_library_asset_preview_options', array( Renderers\Instance\ProductPriceInstance::class, 'preview_options' ), 10, 2 );
 	}
 
 	public function enqueue_assets() {
