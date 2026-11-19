@@ -28,6 +28,12 @@
 				"type": "floating-cart",
 				"state": "default",
 				"settings": {
+					"position": {
+						"x": "right",
+						"y": "top",
+						"offsetX": { "value": 0, "unit": "px" },
+						"offsetY": { "value": 0, "unit": "px" }
+					},
 					"animation": "slide-right-in-out",
 					"dismiss": "after-3-seconds",
 					"closeOnClickOutside": true,
@@ -53,6 +59,12 @@
 				"type": "floating-cart",
 				"state": "empty",
 				"settings": {
+					"position": {
+						"x": "right",
+						"y": "top",
+						"offsetX": { "value": 0, "unit": "px" },
+						"offsetY": { "value": 0, "unit": "px" }
+					},
 					"animation": "slide-right-in-out",
 					"dismiss": "after-3-seconds",
 					"closeOnClickOutside": true,
@@ -79,6 +91,12 @@
 				"type": "floating-cart",
 				"state": "loading",
 				"settings": {
+					"position": {
+						"x": "right",
+						"y": "top",
+						"offsetX": { "value": 0, "unit": "px" },
+						"offsetY": { "value": 0, "unit": "px" }
+					},
 					"animation": "slide-right-in-out",
 					"dismiss": "after-3-seconds",
 					"closeOnClickOutside": true,

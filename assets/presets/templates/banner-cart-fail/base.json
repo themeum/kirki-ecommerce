@@ -28,6 +28,12 @@
 				"type": "cart-fail-banner",
 				"state": "default",
 				"settings": {
+					"position": {
+						"x": "right",
+						"y": "top",
+						"offsetX": { "value": 0, "unit": "px" },
+						"offsetY": { "value": 0, "unit": "px" }
+					},
 					"animation": "slide-down",
 					"dismiss": "after-3-seconds"
 				}

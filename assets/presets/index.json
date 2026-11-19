@@ -129,7 +129,7 @@
 		},
 		{
 			"id": "wishlist-success-banner",
-			"version": "1.0.4",
+			"version": "1.0.5",
 			"category": { "id": "wishlist", "title": "Wishlist", "order": 50 },
 			"title": "Wishlist success banner",
 			"type": "element",
@@ -146,7 +146,7 @@
 		},
 		{
 			"id": "wishlist-fail-banner",
-			"version": "1.0.3",
+			"version": "1.0.4",
 			"category": { "id": "wishlist", "title": "Wishlist", "order": 50 },
 			"title": "Wishlist fail banner",
 			"type": "element",
@@ -163,7 +163,7 @@
 		},
 		{
 			"id": "wishlist-success-toast",
-			"version": "1.0.4",
+			"version": "1.0.5",
 			"category": { "id": "wishlist", "title": "Wishlist", "order": 50 },
 			"title": "Wishlist success toast",
 			"type": "element",
@@ -180,7 +180,7 @@
 		},
 		{
 			"id": "wishlist-fail-toast",
-			"version": "1.0.3",
+			"version": "1.0.4",
 			"category": { "id": "wishlist", "title": "Wishlist", "order": 50 },
 			"title": "Wishlist fail toast",
 			"type": "element",
@@ -231,7 +231,7 @@
 		},
 		{
 			"id": "floating-cart",
-			"version": "1.5.4",
+			"version": "1.5.5",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Floating cart",
 			"type": "element",
@@ -282,7 +282,7 @@
 		},
 		{
 			"id": "cart-success-toast",
-			"version": "1.0.6",
+			"version": "1.0.7",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Cart success toast",
 			"type": "element",
@@ -305,7 +305,7 @@
 		},
 		{
 			"id": "cart-fail-toast",
-			"version": "1.0.6",
+			"version": "1.0.7",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Cart fail toast",
 			"type": "element",
@@ -328,7 +328,7 @@
 		},
 		{
 			"id": "cart-success-banner",
-			"version": "1.0.4",
+			"version": "1.0.5",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Cart success banner",
 			"type": "element",
@@ -345,7 +345,7 @@
 		},
 		{
 			"id": "cart-fail-banner",
-			"version": "1.0.3",
+			"version": "1.0.4",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Cart fail banner",
 			"type": "element",
