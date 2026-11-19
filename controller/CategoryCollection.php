@@ -48,7 +48,7 @@ class CategoryCollection extends CollectionSource {
 	public function items( CollectionQuery $query ) {
 		$categories = Category::with_count( 'products' )->where( 'is_active', 1 );
 
-		if ( $query->parent_id ) {
+		if ( $query->parent_id && ! $query->related ) {
 			$categories->where( 'parent_id', (int) $query->parent_id );
 		} else {
 			$categories->where_null( 'parent_id' );

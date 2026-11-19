@@ -11,8 +11,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 class CategoryTitleMeta extends EcomMeta {
 	protected function value( array $options ): ?string {
 		// 1. Category item from the current render context (filter item, collection item, or term).
-		$category = static::resolve_item( $options, 'kirki_ecommerce_category', 'ecom_filter_option' );
-		$name     = static::get_name_from( $category );
+		// Inside a product item the collection item is the product, whose name is not a category.
+		$in_product = 'kirki_ecommerce_product' === ( $options['itemType'] ?? '' );
+		$category   = $in_product
+			? ( $options['kirki_ecommerce_category'] ?? $options['ecom_filter_option'] ?? null )
+			: static::resolve_item( $options, 'kirki_ecommerce_category', 'ecom_filter_option' );
+		$name       = static::get_name_from( $category );
 		if ( null !== $name ) {
 			return $name;
 		}
@@ -26,6 +30,11 @@ class CategoryTitleMeta extends EcomMeta {
 		$name      = static::get_name_from( $first_cat );
 		if ( null !== $name ) {
 			return $name;
+		}
+
+		// A product without a category shows nothing, not the page's WP categories.
+		if ( $in_product ) {
+			return '';
 		}
 
 		// 3. Fallback: query WP post taxonomy when a WP_Post is in context.
