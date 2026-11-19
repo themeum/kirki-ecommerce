@@ -501,6 +501,9 @@ const handlePointerDown = (event) => {
 
 	event.preventDefault();
 	input.focus();
+	// Hides the slider's focus ring (asset style :focus-within:not([data-pointer-focus])) while the
+	// pointer drives it; set after focus(), whose focusout would clear it. Keyboard use clears it.
+	slider.setAttribute('data-pointer-focus', '');
 	slider.setPointerCapture(event.pointerId);
 	slider.addEventListener('pointermove', onMove);
 	slider.addEventListener('pointerup', onEnd);
@@ -548,7 +551,13 @@ const handleClick = (event) => {
 };
 
 /** Enter / Space on a filter heading or dropdown button acts as a click (they are divs). */
+/** Keyboard use or focus leaving a slider shows its focus ring again (see handlePointerDown). */
+const clearPointerFocus = (event) => {
+	event.target?.closest?.(PRICE_SELECTOR)?.removeAttribute('data-pointer-focus');
+};
+
 const handleKeydown = (event) => {
+	clearPointerFocus(event);
 	if (event.key !== 'Enter' && event.key !== ' ') return;
 
 	const control = event.target?.closest?.(`${COLLAPSE_SELECTOR}, ${DROPDOWN_SELECTOR}`);
@@ -580,6 +589,7 @@ const init = () => {
 	document.addEventListener('click', handleOutsideClick);
 	document.addEventListener('keydown', handleKeydown);
 	document.addEventListener('pointerdown', handlePointerDown);
+	document.addEventListener('focusout', clearPointerFocus);
 };
 
 try {

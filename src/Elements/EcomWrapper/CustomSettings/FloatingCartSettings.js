@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { ANIMATION_OPTIONS, DISMISS_OPTIONS } from './utils';
+import { ANIMATION_OPTIONS, DISMISS_OPTIONS, toggleOverlay } from './utils';
 import PositionSettings from './PositionSettings';
 
 const { kirki } = window;
@@ -61,7 +61,10 @@ const FloatingCartSettings = ({ settings = {}, onChange, position, onPositionCha
 					<ToggleButton
 						name="overlayBackground"
 						defaultChecked={overlayBackground}
-						onToggleChange={(value) => onChange({ overlayBackground: value })}
+						onToggleChange={(value) => {
+							onChange({ overlayBackground: value });
+							toggleOverlay(kirki.getSelectedElementId(), value);
+						}}
 					/>
 				</Flex>
 			</Wrapper>

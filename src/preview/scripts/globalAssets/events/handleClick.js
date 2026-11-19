@@ -32,8 +32,9 @@ const closeOnClickOutside = (target) => {
 			return;
 		}
 
-		// A click on the container itself is a click on its overlay background (data-overlay).
-		const clickedInside = container.contains(target) && target !== container;
+		// A click on the container itself or on its overlay meta (toggleOverlay) is a click outside the panel.
+		const clickedOverlay = target === container || target.matches('[kirki-ecom-meta="overlay"]');
+		const clickedInside = container.contains(target) && !clickedOverlay;
 		const clickedTrigger = openAsset.trigger && openAsset.trigger.contains(target);
 
 		if (!clickedInside && !clickedTrigger && closesOnClickOutside(container)) {

@@ -10,10 +10,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** data-next-page for cartWrapper.js; hidden when every cart line already shows. */
+/** data-next-page for cartWrapper.js; hidden without a limit or when every cart line already shows. */
 class CartShowMoreAction extends EcomAction {
 	protected function decorate( WP_HTML_Tag_Processor $tags, array $options ) {
-		if ( ! isset( $options['kirki_ecommerce_cart'], $options[ CartWrapper::PAGE ] ) ) {
+		if ( ! isset( $options['kirki_ecommerce_cart'] ) ) {
 			return;
 		}
 

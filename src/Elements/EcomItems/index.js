@@ -101,6 +101,7 @@ const getIcon = (element) => {
 	const { properties } = element;
 	const { type } = properties;
 	let elementIcon = <EcomComponentIcon />;
+
 	switch (type) {
 		default:
 			break;

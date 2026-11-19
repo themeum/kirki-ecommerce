@@ -1,5 +1,5 @@
 import React from 'react';
-import { ANIMATION_OPTIONS } from './utils';
+import { ANIMATION_OPTIONS, toggleOverlay } from './utils';
 import PositionSettings from './PositionSettings';
 
 const { kirki } = window;
@@ -29,7 +29,10 @@ const QuickViewOverlaySettings = ({ settings = {}, onChange, position, onPositio
 					<ToggleButton
 						name="overlayBackground"
 						defaultChecked={overlayBackground}
-						onToggleChange={(value) => onChange({ overlayBackground: value })}
+						onToggleChange={(value) => {
+							onChange({ overlayBackground: value });
+							toggleOverlay(kirki.getSelectedElementId(), value);
+						}}
 					/>
 				</Flex>
 				<Flex align="center" justify="between">

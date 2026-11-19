@@ -35,7 +35,9 @@
 				"type": "cart-wrapper",
 				"state": "added",
 				"settings": {
-					"perPage": 3
+					"content": "carts",
+					"limit": 3,
+					"pagination": "load-more"
 				}
 			},
 			"className": "",
@@ -1381,7 +1383,9 @@
 				"type": "cart-wrapper",
 				"state": "empty",
 				"settings": {
-					"perPage": 3
+					"content": "carts",
+					"limit": 3,
+					"pagination": "load-more"
 				}
 			},
 			"className": "",
@@ -1545,7 +1549,9 @@
 				"type": "cart-wrapper",
 				"state": "loading",
 				"settings": {
-					"perPage": 3
+					"content": "carts",
+					"limit": 3,
+					"pagination": "load-more"
 				}
 			},
 			"className": "",
