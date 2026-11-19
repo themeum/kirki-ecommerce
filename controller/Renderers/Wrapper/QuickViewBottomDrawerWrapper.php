@@ -11,11 +11,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class QuickViewBottomDrawerWrapper extends EcomWrapper {
 
-	// Temporary: 'toast' positions it in a bottom corner until the bottom drawer gets its own type.
-	protected function decorate( WP_HTML_Tag_Processor $tags, array $options ) {
-		$tags->set_attribute( 'data-ecom-wrapper-type', 'bottom-center' );
-	}
-
 	protected function asset_id(): string {
 		return 'quick-view-bottom-drawer';
 	}
