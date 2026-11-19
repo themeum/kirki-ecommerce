@@ -5,6 +5,47 @@ import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 
 const { kirki } = window;
 
+/** Meta type => product field it renders (ProductCollection::product_item()). */
+const PRODUCT_FIELDS = {
+	'product-title': 'title',
+	'category-title': 'category_title',
+	'regular-price': 'display_price',
+	'sale-price': 'display_sale_price',
+	description: 'description',
+};
+
+/** Collections whose items are products: the product collection and the mini wishlist's collection. */
+const PRODUCT_COLLECTIONS = ['kirki_ecommerce_products', 'kirki_ecommerce_wishlist'];
+
+/**
+ * Inside a product collection item, the product's value for this meta type, loaded like a bound field
+ * (children only get the item's id). null while loading or outside a product collection.
+ */
+const useProductValue = ({ collectionItem, collectionProperties }, type) => {
+	const field = PRODUCT_FIELDS[type];
+	const itemId = PRODUCT_COLLECTIONS.includes(collectionProperties?.collectionType) ? collectionItem?.id : null;
+	const [value, setValue] = kirki.hooks.useState(null);
+
+	kirki.hooks.useEffect(() => {
+		let active = true;
+		setValue(null);
+		if (field && itemId) {
+			kirki
+				.getDynamicContent({
+					dynamicContent: { type: 'kirki_ecommerce_product', value: field },
+					collectionItem: { id: itemId, collectionType: 'kirki_ecommerce_products' },
+				})
+				.then((data) => active && setValue(data == null ? null : String(data)))
+				.catch(() => {});
+		}
+		return () => {
+			active = false;
+		};
+	}, [field, itemId]);
+
+	return value;
+};
+
 const EcomMeta = (props) => {
 	const { elementId, className, elementRef, renderChildren } = props;
 	const element = kirki.getCanvasElement(elementId);

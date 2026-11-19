@@ -2,6 +2,7 @@
 /** One cart line (kirki-ecom-item type cart). */
 namespace Kirki\EcommerceElements\Renderers\Item;
 
+use Kirki\EcommerceElements\Renderers\Instance\QuantityStepperInstance;
 use Kirki\EcommerceElements\Renderers\Item\Base\EcomItem;
 use Kirki\EcommerceElements\Renderers\Wrapper\CartWrapper;
 use WP_HTML_Tag_Processor;
@@ -69,8 +70,13 @@ class CartItem extends EcomItem {
 
 		$tags->set_attribute( 'data-cart-item-id', (string) $line['id'] );
 		$tags->set_attribute( 'data-variant-id', (string) ( $line['product']['variant_id'] ?? '' ) );
-		$tags->set_attribute( 'data-quantity', (string) (int) ( $line['quantity'] ?? 1 ) );
-		$tags->set_attribute( 'data-max-quantity', $this->max_quantity( $line['product'] ?? array() ) );
+		$quantity = (int) ( $line['quantity'] ?? 1 );
+		$product  = $line['product'] ?? array();
+		// A line that can not be ordered can only go down.
+		$max = '' === QuantityStepperInstance::unavailable_message( $product ) ? $this->max_quantity( $product ) : (string) $quantity;
+
+		$tags->set_attribute( 'data-quantity', (string) $quantity );
+		$tags->set_attribute( 'data-max-quantity', $max );
 	}
 
 	/** The most the shopper can order: stock when it is tracked without back orders, and the per-order limit. */

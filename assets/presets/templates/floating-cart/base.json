@@ -385,104 +385,23 @@
 		"k-fc000022": {
 			"visibility": true,
 			"collapse": false,
-			"name": "div",
-			"title": "Frame",
+			"name": "instance",
+			"title": "Instance",
 			"properties": {
-				"tag": "div"
+				"tag": "div",
+				"attributes": {},
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "quantity-stepper",
+				"assetVariantId": "base"
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
+			"children": [],
 			"id": "k-fc000022",
 			"parentId": "k-fc000021",
-			"styleIds": ["k-fs000022"],
-			"children": ["k-fc000023", "k-fc000025", "k-fc000026"],
-			"customTitle": "Quantity"
-		},
-		"k-fc000023": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-action",
-			"title": "Ecommerce action",
-			"properties": {
-				"tag": "button",
-				"type": "quantity-subtract"
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-fc000023",
-			"parentId": "k-fc000022",
-			"styleIds": ["k-fs000023"],
-			"children": ["k-fc000024"],
-			"customTitle": "Decrease quantity",
-			"template_mounted": true
-		},
-		"k-fc000024": {
-			"visibility": true,
-			"collapse": false,
-			"name": "svg",
-			"title": "Vector",
-			"properties": {
-				"tag": "svg",
-				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M4 10h12\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>",
-				"name": "Minus",
-				"attributes": {}
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-fc000024",
-			"parentId": "k-fc000023",
-			"styleIds": ["k-fs000024"]
-		},
-		"k-fc000025": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Text",
-			"properties": {
-				"tag": "span",
-				"contents": ["1"],
-				"type": "cart-item-quantity"
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-fc000025",
-			"parentId": "k-fc000022",
-			"styleIds": ["k-fs000025"]
-		},
-		"k-fc000026": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-action",
-			"title": "Ecommerce action",
-			"properties": {
-				"tag": "button",
-				"type": "quantity-add"
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-fc000026",
-			"parentId": "k-fc000022",
-			"styleIds": ["k-fs000026"],
-			"children": ["k-fc000027"],
-			"customTitle": "Increase quantity",
-			"template_mounted": true
-		},
-		"k-fc000027": {
-			"visibility": true,
-			"collapse": false,
-			"name": "svg",
-			"title": "Vector",
-			"properties": {
-				"tag": "svg",
-				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M10 4v12M4 10h12\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>",
-				"name": "Plus",
-				"attributes": {}
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-fc000027",
-			"parentId": "k-fc000026",
-			"styleIds": ["k-fs000027"]
+			"styleIds": [],
+			"customTitle": "Quantity stepper"
 		},
 		"k-fc000028": {
 			"visibility": true,
@@ -1679,54 +1598,6 @@
 			"name": "k fs000021",
 			"variant": {
 				"md": "display:flex;align-items:center;justify-content:space-between;width:100%;height:38px;"
-			}
-		},
-		"k-fs000022": {
-			"id": "k-fs000022",
-			"type": "class",
-			"name": "k fs000022",
-			"variant": {
-				"md": "display:flex;align-items:center;justify-content:space-between;width:128px;height:38px;box-sizing:border-box;border:1px solid #d5d5d5;border-radius:9px;background-color:#f7f7f7;"
-			}
-		},
-		"k-fs000023": {
-			"id": "k-fs000023",
-			"type": "class",
-			"name": "k fs000023",
-			"variant": {
-				"md": "display:flex;align-items:center;justify-content:center;width:34px;height:36px;border:0px;background-color:transparent;color:#555555;cursor:pointer;"
-			}
-		},
-		"k-fs000024": {
-			"id": "k-fs000024",
-			"type": "class",
-			"name": "k fs000024",
-			"variant": {
-				"md": "width:18px;height:18px;flex-shrink:0;"
-			}
-		},
-		"k-fs000025": {
-			"id": "k-fs000025",
-			"type": "class",
-			"name": "k fs000025",
-			"variant": {
-				"md": "font-family:Inter;font-size:14px;font-weight:600;line-height:20px;width:max-content;height:max-content;"
-			}
-		},
-		"k-fs000026": {
-			"id": "k-fs000026",
-			"type": "class",
-			"name": "k fs000026",
-			"variant": {
-				"md": "display:flex;align-items:center;justify-content:center;width:34px;height:36px;border:0px;background-color:transparent;color:#555555;cursor:pointer;"
-			}
-		},
-		"k-fs000027": {
-			"id": "k-fs000027",
-			"type": "class",
-			"name": "k fs000027",
-			"variant": {
-				"md": "width:18px;height:18px;flex-shrink:0;"
 			}
 		},
 		"k-fs000028": {

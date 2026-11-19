@@ -75,6 +75,8 @@ class EcommerceElements {
 		$sources[] = ProductCollection::class;
 		$sources[] = CategoryCollection::class;
 		$sources[] = BrandCollection::class;
+		// Not listed in the pickers: only used inside the mini wishlist asset.
+		$sources[] = WishlistCollection::class;
 		return $sources;
 	}
 

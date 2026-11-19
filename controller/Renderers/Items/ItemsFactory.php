@@ -16,7 +16,7 @@ class ItemsFactory {
 		'variants'        => VariantsItems::class,
 		'carts'           => EcomItems::class,
 		'products'        => EcomItems::class,
-		'wishlist'        => WishlistItems::class,
+		'wishlist'        => EcomItems::class,
 		'product-images'  => EcomItems::class,
 		'review-images'   => EcomItems::class,
 		'filter-category' => FilterCategoryItems::class,
