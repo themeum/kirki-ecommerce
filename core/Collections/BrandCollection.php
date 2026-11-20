@@ -4,7 +4,7 @@ namespace Kirki\EcommerceElements\Collections;
 
 use Kirki\App\ExternalCollections\CollectionQuery;
 use Kirki\App\ExternalCollections\CollectionSource;
-use Kirki\Ecommerce\App\Models\Brand;
+use Kirki\EcommerceElements\Resource\BrandResource;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -28,7 +28,7 @@ class BrandCollection extends CollectionSource {
 	}
 
 	public function is_available() {
-		return defined( 'KIRKI_ECOMMERCE_VERSION' ) && class_exists( Brand::class );
+		return BrandResource::is_available();
 	}
 
 	public function fields() {
@@ -42,38 +42,15 @@ class BrandCollection extends CollectionSource {
 	}
 
 	public function items( CollectionQuery $query ) {
-		$brands = Brand::with_count( 'products' )->where( 'is_active', 1 );
-
-		if ( '' !== $query->search ) {
-			$brands->where( 'name', 'like', '%' . $query->search . '%' );
-		}
-
-		$brands->order_by( 'name' );
-
 		return $this->items_with_offset(
 			$query,
-			function ( $page, $limit ) use ( $brands ) {
-				$result = ( clone $brands )->paginate( $limit, $page )->to_array();
-
-				return array( array_map( array( $this, 'brand_item' ), $result['results'] ), $result['total'] );
+			function ( $page, $limit ) use ( $query ) {
+				return BrandResource::paginate( $query->search, $page, $limit );
 			}
 		);
 	}
 
 	public function find_item( $id ) {
-		$brand = Brand::with_count( 'products' )->find( (int) $id );
-
-		return $brand ? $this->brand_item( $brand->to_array() ) : null;
-	}
-
-	private function brand_item( $brand ) {
-		return array(
-			'id'          => (int) $brand['id'],
-			'title'       => wp_strip_all_tags( (string) $brand['name'] ),
-			'slug'        => (string) $brand['slug'],
-			'description' => wp_strip_all_tags( (string) $brand['description'] ),
-			'logo'        => (string) $brand['logo'],
-			'count'       => (int) $brand['products_count'],
-		);
+		return BrandResource::find( (int) $id );
 	}
 }

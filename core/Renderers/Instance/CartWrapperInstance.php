@@ -2,7 +2,7 @@
 /** Cart wrapper instance: the cart in its added or empty state, plus a hidden loading state. */
 namespace Kirki\EcommerceElements\Renderers\Instance;
 
-use Kirki\EcommerceElements\GlobalAssets\ShopperData;
+use Kirki\EcommerceElements\Resource\CartResource;
 use Kirki\EcommerceElements\Renderers\Instance\Base\EcomInstance;
 use WP_HTML_Tag_Processor;
 
@@ -21,7 +21,7 @@ class CartWrapperInstance extends EcomInstance {
 	public function render( array $props ): string {
 		$options = $props['options'] ?? array();
 		if ( ! isset( $options['kirki_ecommerce_cart'] ) ) {
-			$cart = ShopperData::cart();
+			$cart = CartResource::current();
 			if ( null !== $cart ) {
 				$options['kirki_ecommerce_cart'] = $cart;
 			}

@@ -2,7 +2,7 @@
 /** Brand filter options. */
 namespace Kirki\EcommerceElements\Renderers\Items;
 
-use Kirki\Ecommerce\App\Models\Brand;
+use Kirki\EcommerceElements\Resource\BrandResource;
 use Kirki\EcommerceElements\Renderers\Items\Base\FilterItems;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -15,18 +15,14 @@ class FilterBrandItems extends FilterItems {
 	}
 
 	protected function options( array $filter ): array {
-		if ( ! class_exists( Brand::class ) ) {
-			return array();
-		}
-
 		$options = array();
 
-		foreach ( Brand::with_count( 'products' )->where( 'is_active', 1 )->order_by( 'name' )->get()->to_array() as $row ) {
+		foreach ( BrandResource::all() as $brand ) {
 			$options[] = array(
-				'id'    => (string) $row['id'],
-				'title' => wp_strip_all_tags( (string) $row['name'] ),
-				'slug'  => (string) $row['slug'],
-				'count' => (int) $row['products_count'],
+				'id'    => (string) $brand['id'],
+				'title' => $brand['title'],
+				'slug'  => $brand['slug'],
+				'count' => $brand['count'],
 			);
 		}
 
