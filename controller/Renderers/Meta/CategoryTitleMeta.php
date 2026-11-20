@@ -10,6 +10,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class CategoryTitleMeta extends EcomMeta {
 	protected function value( array $options ): ?string {
+		// Inside a product item the collection item is the product: show its category, not its title.
+		$in_product = 'kirki_ecommerce_product' === ( $options['itemType'] ?? '' );
+		if ( $in_product && empty( $options['kirki_ecommerce_category'] ) && empty( $options['ecom_filter_option'] ) ) {
+			return (string) ( $this->product( $options )['category_title'] ?? '' );
+		}
+
 		// 1. Category item from the current render context (filter item, collection item, or term).
 		$category = static::resolve_item( $options, 'kirki_ecommerce_category', 'ecom_filter_option' );
 		$name     = static::get_name_from( $category );

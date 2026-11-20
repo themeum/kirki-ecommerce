@@ -85,7 +85,7 @@ abstract class FilterItems extends EcomItems {
 
 	/**
 	 * One page of top-level options, each with its sub options. Used by render() and by
-	 * GET /filters/render (load more, re-render after a change, the editor canvas).
+	 * GET /filters/render and POST /filters/render-batch (load more, re-render after a change, the editor canvas).
 	 *
 	 * @param array $reference  The item asset: library, sourceId, assetId, assetVariantId.
 	 * @param array $filter     Filter context, see context().

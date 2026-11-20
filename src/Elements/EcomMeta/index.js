@@ -57,7 +57,8 @@ const EcomMeta = (props) => {
 	// With properties.dynamicContent (e.g. a filter item's title) the canvas shows the
 	// collection item's value; contents stay the fallback, e.g. "No data found".
 	const [, , dynamicValue] = kirki.hooks.useDynamicContent(elementId, kirki.getDynamicContentInfo(props));
-	const text = dynamicValue || contents.filter((part) => typeof part === 'string').join('');
+	const productValue = useProductValue(props, properties.type);
+	const text = dynamicValue || (productValue ?? contents.filter((part) => typeof part === 'string').join(''));
 	if (
 		properties.type === 'variant-value' &&
 		['variant-color', 'variant-list'].includes(parent?.properties?.type) &&

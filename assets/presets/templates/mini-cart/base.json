@@ -28,6 +28,12 @@
 				"type": "mini-cart-overlay",
 				"state": "default",
 				"settings": {
+					"position": {
+						"x": "right",
+						"y": "top",
+						"offsetX": { "value": 0, "unit": "px" },
+						"offsetY": { "value": 0, "unit": "px" }
+					},
 					"animation": "slide-left-in-out",
 					"dismiss": "after-3-seconds",
 					"closeOnClickOutside": true
@@ -51,6 +57,12 @@
 				"type": "mini-cart-overlay",
 				"state": "added",
 				"settings": {
+					"position": {
+						"x": "right",
+						"y": "top",
+						"offsetX": { "value": 0, "unit": "px" },
+						"offsetY": { "value": 0, "unit": "px" }
+					},
 					"animation": "slide-left-in-out",
 					"dismiss": "after-3-seconds",
 					"closeOnClickOutside": false
@@ -74,6 +86,12 @@
 				"type": "mini-cart-overlay",
 				"state": "empty",
 				"settings": {
+					"position": {
+						"x": "right",
+						"y": "top",
+						"offsetX": { "value": 0, "unit": "px" },
+						"offsetY": { "value": 0, "unit": "px" }
+					},
 					"animation": "slide-left-in-out",
 					"dismiss": "after-3-seconds",
 					"closeOnClickOutside": false

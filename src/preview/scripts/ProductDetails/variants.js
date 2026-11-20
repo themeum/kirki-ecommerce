@@ -37,15 +37,18 @@ document.addEventListener('click', (event) => {
 	const currentValue = variant.querySelector(VALUE_SELECTOR);
 	const name = option.getAttribute('aria-label') || option.textContent.trim();
 	if (currentValue) currentValue.textContent = name;
-	const group = variant.closest('[kirki-ecom-items="variants"]');
-	const selectors = Array.from(group?.querySelectorAll(VARIANT_SELECTOR) || []).filter(
-		(selector) => selector.querySelector(OPTION_SELECTOR)?.closest(VARIANT_SELECTOR) === selector,
+	// The product's selectors, inside a variants group or placed on their own (e.g. in a product card).
+	const product = variant.closest(PRODUCT_SELECTOR);
+	if (!product) return;
+	const selectors = Array.from(product.querySelectorAll(VARIANT_SELECTOR)).filter(
+		(selector) =>
+			selector.closest(PRODUCT_SELECTOR) === product &&
+			selector.querySelector(OPTION_SELECTOR)?.closest(VARIANT_SELECTOR) === selector,
 	);
 	const selectedIds = selectors.map((selector) =>
 		Number(selector.querySelector(`${OPTION_SELECTOR}[aria-pressed="true"]`)?.dataset.variantValueId),
 	);
-	const product = variant.closest(PRODUCT_SELECTOR);
-	if (!product || !selectedIds.length) return;
+	if (!selectedIds.length) return;
 
 	let variants;
 	try {
@@ -55,13 +58,13 @@ document.addEventListener('click', (event) => {
 	}
 	if (!Array.isArray(variants)) return;
 
+	// With a selector for every attribute only the exact variant matches. With fewer (e.g. a product card
+	// showing only the color), the hidden attributes take an available variant's values when there is one.
 	let selectedVariant = null;
 	if (!selectedIds.some((id) => !id)) {
-		selectedVariant = variants.find(
-			(item) =>
-				item.attribute_values.length === selectedIds.length &&
-				selectedIds.every((id) => item.attribute_values.includes(id)),
-		);
+		const matches = variants.filter((item) => selectedIds.every((id) => item.attribute_values.includes(id)));
+		selectedVariant =
+			matches.find((item) => ['in_stock', 'low_stock'].includes(item.availability_status)) || matches[0] || null;
 	}
 	product.dataset.selectedVariantId = selectedVariant?.id || '';
 	variant.dispatchEvent(

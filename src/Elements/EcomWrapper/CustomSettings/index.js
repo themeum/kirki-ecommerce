@@ -11,6 +11,7 @@ import CustomerContactSettings from './CustomerContactSettings';
 import RatingStars from './RatingStarsSettings';
 import FilterSettings, { FILTER_ITEM_ASSETS } from './FilterSettings';
 import CartWrapperSettings from './CartWrapperSettings';
+import RelatedProductsSettings from './RelatedProductsSettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
@@ -30,7 +31,7 @@ const WRAPPER_SETTINGS = {
 	'quick-view-popup': { Component: QuickViewOverlaySettings },
 	'quick-view-bottom-drawer': { Component: QuickViewOverlaySettings },
 	'quick-view-card-overlay': { Component: QuickViewOverlaySettings },
-	rating: { Component: RatingSettings },
+	'rating': { Component: RatingSettings },
 	'rating-breakdown': { Component: RatingBreakdown },
 	'rating-stars': { Component: RatingStars },
 	'wishlist-success-toast': { Component: BannerToastSettings },
@@ -54,6 +55,15 @@ const CustomSettings = () => {
 		);
 	}
 
+	// Related products keep their settings on the collection inside them.
+	if (type === 'related-products') {
+		return (
+			<Wrapper>
+				<RelatedProductsSettings key={elementId} />
+			</Wrapper>
+		);
+	}
+
 	const config = WRAPPER_SETTINGS[type];
 
 	if (!config) return null;
@@ -61,14 +71,42 @@ const CustomSettings = () => {
 	const { Component: Settings } = config;
 
 	const settings = element?.properties?.settings || {};
+	const parent = kirki.getCanvasElement(element?.parentId);
+	const states = parent?.name === 'states' ? parent : null;
+	const firstStatePosition = states?.children
+		?.map((childId) => kirki.getCanvasElement(childId)?.properties?.settings?.position)
+		.find(Boolean);
+	const position = settings.position || firstStatePosition;
 	const onChange = (changes) => {
 		const currentSettings = kirki.getCanvasElement(elementId)?.properties?.settings || {};
 		kirki.updateElementProperties(elementId, { settings: { ...currentSettings, ...changes } });
 	};
+	const onPositionChange = (value) => {
+		if (states) {
+			const elements = {};
+			states.children.forEach((childId) => {
+				const child = kirki.getCanvasElement(childId);
+				if (child?.name !== 'kirki-ecom-wrapper' || child.properties?.type !== type) return;
+				elements[childId] = { settings: { ...child.properties.settings, position: value } };
+			});
+			if (Object.keys(elements).length > 0) {
+				kirki.updateElementsProperties({ elements });
+				return;
+			}
+		}
+
+		onChange({ position: value });
+	};
 
 	return (
 		<Wrapper>
-			<Settings key={`${elementId}-${type}`} settings={settings} onChange={onChange} />
+			<Settings
+				key={`${elementId}-${type}`}
+				settings={settings}
+				onChange={onChange}
+				position={position}
+				onPositionChange={onPositionChange}
+			/>
 		</Wrapper>
 	);
 };

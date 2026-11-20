@@ -4,15 +4,14 @@ namespace Kirki\EcommerceElements\Renderers\Items;
 
 use Kirki\EcommerceElements\Renderers\Item\ItemFactory;
 use Kirki\EcommerceElements\Renderers\Items\Base\EcomItems;
-use Kirki\EcommerceElements\Renderers\Traits\RendersLibraryAsset;
+use Kirki\EcommerceElements\Renderers\Instance\InstanceFactory;
+use Kirki\EcommerceElements\Renderers\Instance\VariantInstance;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 class VariantsItems extends EcomItems {
-	use RendersLibraryAsset;
-
 	public function render( array $props ): string {
 		$has_product = ! empty( $props['options']['kirki_ecommerce_product'] );
 		$product    = $props['options']['kirki_ecommerce_product'] ?? array();
@@ -21,46 +20,41 @@ class VariantsItems extends EcomItems {
 			return $has_product ? '' : parent::render( $props );
 		}
 
+		// The variant selectors placed in the group: an instance, or an item wrapping one.
 		$templates = array();
 		foreach ( $this->element['children'] ?? array() as $child_id ) {
 			$child    = $props['elements'][ $child_id ] ?? array();
 			$item     = 'instance' === ( $child['name'] ?? '' ) ? null : $child;
 			$instance = $item ? ( $props['elements'][ $item['children'][0] ?? '' ] ?? array() ) : $child;
-			$type     = $instance['properties']['assetId'] ?? '';
-			if ( in_array( $type, array( 'variant-color', 'variant-list' ), true ) ) {
-				$templates[ $type ] = array( $item, $instance );
+			if ( InstanceFactory::handles( $instance ) ) {
+				$templates[ $instance['properties']['assetId'] ] = array( $item, $instance );
 			}
 		}
-		if ( empty( $templates ) ) {
-			return '';
-		}
+
+		// One selector per product attribute, in the product's order.
 		$children = '';
 		foreach ( $attributes as $attribute ) {
-			$type = 'color' === ( $attribute['type'] ?? '' ) ? 'variant-color' : 'variant-list';
+			$type = VariantInstance::type_for( $attribute );
 			if ( empty( $attribute['values'] ) || empty( $templates[ $type ] ) ) {
 				continue;
 			}
 
 			list( $item, $instance ) = $templates[ $type ];
-			$options = $props['options'] ?? array();
-			$options['kirki_ecommerce_attribute'] = $attribute;
-			$asset_html = $this->render_library_asset( $instance['properties'], $options );
-			if ( '' === $asset_html ) {
+			$attribute_props = $props;
+			$attribute_props['options']['kirki_ecommerce_attribute'] = $attribute;
+
+			$instance['id'] = wp_unique_id( 'k-ecom-' );
+			$instance_html  = InstanceFactory::make( $instance )->render( $attribute_props );
+			if ( '' === $instance_html ) {
 				continue;
 			}
 
 			if ( $item ) {
 				$item['id'] = wp_unique_id( 'k-ecom-' );
 				unset( $item['children'] );
-				$item_props = $props;
-				$item_props['options'] = $options;
-				$item_html = ItemFactory::make( $item )->render( $item_props );
-				$children .= $this->insert_content( $item_html, $asset_html );
-			} else {
-				$instance['id'] = wp_unique_id( 'k-ecom-' );
-				$instance_html = (string) call_user_func( $props['generate_element'], $instance, $options );
-				$children .= $this->insert_content( $instance_html, $asset_html );
+				$instance_html = $this->insert_content( ItemFactory::make( $item )->render( $attribute_props ), $instance_html );
 			}
+			$children .= $instance_html;
 		}
 		if ( '' === $children ) {
 			return '';
