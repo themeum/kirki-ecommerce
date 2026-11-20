@@ -51,8 +51,8 @@ $asset: '[kirki-ecom-global-asset]';
 	animation-timing-function: ease;
 }
 
-// 250ms for floating-cart slide-in/out
-[kirki-ecom-global-asset='floating-cart'][data-enter]:not([data-closing])[data-animation='slide-right-in-out'] {
+// 250ms entrance for the floating cart, regardless of its selected animation.
+[kirki-ecom-global-asset='floating-cart'][data-enter]:not([data-closing]) {
 	animation-duration: 0.25s;
 }
 
@@ -87,45 +87,45 @@ $asset: '[kirki-ecom-global-asset]';
 	animation-fill-mode: forwards;
 }
 
-// 150ms for mini-cart fade-in/out
-[kirki-ecom-global-asset='mini-cart-overlay'][data-animation='fade'][data-enter],
-[kirki-ecom-global-asset='mini-cart-overlay'][data-animation='fade'][data-open][data-closing] {
+// 150ms for the mini cart.
+[kirki-ecom-global-asset='mini-cart-overlay'][data-enter],
+[kirki-ecom-global-asset='mini-cart-overlay'][data-open][data-closing] {
 	animation-duration: 0.15s;
 }
 
-// 200ms slide down for cart and wishlist toasts.
-[kirki-ecom-global-asset$='-toast'][data-animation='slide-down'][data-enter],
-[kirki-ecom-global-asset$='-toast'][data-animation='slide-down'][data-open][data-closing] {
+// 200ms for cart and wishlist toasts.
+[kirki-ecom-global-asset$='-toast'][data-enter],
+[kirki-ecom-global-asset$='-toast'][data-open][data-closing] {
 	animation-duration: 0.2s;
 }
 
-// 200ms slide down for cart and wishlist banners.
-[kirki-ecom-global-asset$='-banner'][data-animation='slide-down'][data-enter],
-[kirki-ecom-global-asset$='-banner'][data-animation='slide-down'][data-open][data-closing] {
+// 200ms for cart and wishlist banners.
+[kirki-ecom-global-asset$='-banner'][data-enter],
+[kirki-ecom-global-asset$='-banner'][data-open][data-closing] {
 	animation-duration: 0.2s;
 }
 
-// 250ms for the quick view panel sliding from the right and the bottom drawer sliding up.
-[kirki-ecom-global-asset='quick-view-side-panel'][data-animation='slide-right-in-out'][data-enter],
-[kirki-ecom-global-asset='quick-view-side-panel'][data-animation='slide-right-in-out'][data-open][data-closing],
-[kirki-ecom-global-asset='quick-view-bottom-drawer'][data-animation='slide-up'][data-enter],
-[kirki-ecom-global-asset='quick-view-bottom-drawer'][data-animation='slide-up'][data-open][data-closing] {
+// 250ms for the quick view side panel and bottom drawer.
+[kirki-ecom-global-asset='quick-view-side-panel'][data-enter],
+[kirki-ecom-global-asset='quick-view-side-panel'][data-open][data-closing],
+[kirki-ecom-global-asset='quick-view-bottom-drawer'][data-enter],
+[kirki-ecom-global-asset='quick-view-bottom-drawer'][data-open][data-closing] {
 	animation-duration: 0.25s;
 }
 
-// 200ms fade for the quick view popup and login prompt.
-[kirki-ecom-global-asset='quick-view-popup'][data-animation='fade'][data-enter],
-[kirki-ecom-global-asset='quick-view-popup'][data-animation='fade'][data-open][data-closing],
-[kirki-ecom-global-asset='login-prompt-overlay'][data-animation='fade'][data-enter],
-[kirki-ecom-global-asset='login-prompt-overlay'][data-animation='fade'][data-open][data-closing] {
+// 200ms for the quick view popup and login prompt.
+[kirki-ecom-global-asset='quick-view-popup'][data-enter],
+[kirki-ecom-global-asset='quick-view-popup'][data-open][data-closing],
+[kirki-ecom-global-asset='login-prompt-overlay'][data-enter],
+[kirki-ecom-global-asset='login-prompt-overlay'][data-open][data-closing] {
 	animation-duration: 0.2s;
 }
 
-// 150ms fade for the quick view card and mini wishlist.
-[kirki-ecom-global-asset='quick-view-card-overlay'][data-animation='fade'][data-enter],
-[kirki-ecom-global-asset='quick-view-card-overlay'][data-animation='fade'][data-open][data-closing],
-[kirki-ecom-global-asset='mini-wishlist'][data-animation='fade'][data-enter],
-[kirki-ecom-global-asset='mini-wishlist'][data-animation='fade'][data-open][data-closing] {
+// 150ms for the quick view card and mini wishlist.
+[kirki-ecom-global-asset='quick-view-card-overlay'][data-enter],
+[kirki-ecom-global-asset='quick-view-card-overlay'][data-open][data-closing],
+[kirki-ecom-global-asset='mini-wishlist'][data-enter],
+[kirki-ecom-global-asset='mini-wishlist'][data-open][data-closing] {
 	animation-duration: 0.15s;
 }
 
