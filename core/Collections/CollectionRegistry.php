@@ -1,6 +1,6 @@
 <?php
 /** Collection sources the ecommerce module adds to Kirki (kirki_collection_sources). */
-namespace Kirki\EcommerceElements;
+namespace Kirki\EcommerceElements\Collections;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

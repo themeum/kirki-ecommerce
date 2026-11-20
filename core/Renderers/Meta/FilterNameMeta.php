@@ -2,7 +2,7 @@
 /** The name of the filter a wrapper filters by, e.g. "Color" or "Shoe size". */
 namespace Kirki\EcommerceElements\Renderers\Meta;
 
-use Kirki\EcommerceElements\ProductCollection;
+use Kirki\EcommerceElements\Collections\ProductCollection;
 use Kirki\EcommerceElements\Renderers\Meta\Base\EcomMeta;
 
 if ( ! defined( 'ABSPATH' ) ) {

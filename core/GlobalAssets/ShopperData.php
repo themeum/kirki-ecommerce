@@ -9,7 +9,7 @@ use Kirki\Ecommerce\App\Resources\Wishlist\WishlistResource;
 use Kirki\Ecommerce\App\Services\CartService;
 use Kirki\Ecommerce\App\Services\ProductService;
 use Kirki\Ecommerce\App\Services\WishlistService;
-use Kirki\EcommerceElements\ProductCollection;
+use Kirki\EcommerceElements\Collections\ProductCollection;
 
 use function Kirki\Ecommerce\Framework\app;
 

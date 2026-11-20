@@ -4,7 +4,7 @@ namespace Kirki\EcommerceElements\Renderers\Traits;
 
 use Kirki\Ecommerce\App\DTO\Product\ProductListFilterDTO;
 use Kirki\Ecommerce\App\Services\ProductService;
-use Kirki\EcommerceElements\ProductCollection;
+use Kirki\EcommerceElements\Collections\ProductCollection;
 
 use function Kirki\Ecommerce\Framework\app;
 

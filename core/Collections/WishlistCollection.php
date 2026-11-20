@@ -1,6 +1,6 @@
 <?php
 /** The visitor's wishlist as a collection source, used by the mini wishlist asset. */
-namespace Kirki\EcommerceElements;
+namespace Kirki\EcommerceElements\Collections;
 
 use Kirki\App\ExternalCollections\CollectionQuery;
 use Kirki\App\ExternalCollections\CollectionResult;
