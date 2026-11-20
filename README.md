@@ -27,13 +27,14 @@ Ecommerce/
     Hooks.php                       Every add_action / add_filter of the module
     Asset.php                       Editor and preview scripts (wp_kirki_ecommerce), is_editor()
     LibraryProvider.php             Registers the kirki-ecommerce library source
-    CollectionRegistry.php          Registers the collection sources
     TemplateInclude.php             Store pages render their utility page; page type constants
     Http/Route.php                  Small Laravel-style router over register_rest_route
     Http/Controllers/               FilterController, GlobalAssetController, LibraryAssetController
     GlobalAssets/                   Global asset registry, renderer, shopper data
     ElementGenerator.php            Dispatches ecommerce source elements
-    {Product,Category,Brand,Wishlist}Collection.php
+    Collections/                    namespace Kirki\EcommerceElements\Collections
+      CollectionRegistry.php        Registers the collection sources (kirki_collection_sources)
+      {Product,Category,Brand,Wishlist}Collection.php
     Renderers/
       Actions/                      ActionFactory and action renderers
       Instance/                     InstanceFactory; ecommerce library instances by assetId

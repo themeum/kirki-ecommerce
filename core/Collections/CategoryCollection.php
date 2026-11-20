@@ -1,6 +1,6 @@
 <?php
 /** Kirki Ecommerce categories collection source, used as a product filter. */
-namespace Kirki\EcommerceElements;
+namespace Kirki\EcommerceElements\Collections;
 
 use Kirki\App\ExternalCollections\CollectionQuery;
 use Kirki\App\ExternalCollections\CollectionSource;

@@ -2,7 +2,7 @@
 /** Filter and sort wrappers: one per filter (category, brand, price, color, list) or sort. */
 namespace Kirki\EcommerceElements\Renderers\Wrapper;
 
-use Kirki\EcommerceElements\ProductCollection;
+use Kirki\EcommerceElements\Collections\ProductCollection;
 use Kirki\EcommerceElements\Renderers\Items\Base\FilterItems;
 use Kirki\EcommerceElements\Renderers\Wrapper\Base\EcomWrapper;
 use WP_HTML_Tag_Processor;

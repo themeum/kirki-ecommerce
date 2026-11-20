@@ -2,6 +2,7 @@
 /** Every WordPress / Kirki hook of the ecommerce module. */
 namespace Kirki\EcommerceElements;
 
+use Kirki\EcommerceElements\Collections\CollectionRegistry;
 use Kirki\EcommerceElements\GlobalAssets\GlobalAssetRenderer;
 
 if ( ! defined( 'ABSPATH' ) ) {

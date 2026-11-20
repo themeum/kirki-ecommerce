@@ -1,6 +1,6 @@
 <?php
 /** Kirki Ecommerce products collection source. */
-namespace Kirki\EcommerceElements;
+namespace Kirki\EcommerceElements\Collections;
 
 use Kirki\App\ExternalCollections\CollectionQuery;
 use Kirki\App\ExternalCollections\CollectionResult;

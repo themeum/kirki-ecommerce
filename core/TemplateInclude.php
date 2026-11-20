@@ -2,6 +2,7 @@
 /** Store pages (product index, product details, cart): render their Kirki utility page. */
 namespace Kirki\EcommerceElements;
 
+use Kirki\EcommerceElements\Collections\ProductCollection;
 use Kirki\HelperFunctions;
 
 if ( ! defined( 'ABSPATH' ) ) {
