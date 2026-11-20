@@ -12,6 +12,7 @@ use Kirki\Ecommerce\App\Services\AttributeService;
 use Kirki\Ecommerce\App\Models\Product;
 use Kirki\Ecommerce\App\Resources\Product\ProductListWithVariantsResource;
 use Kirki\Ecommerce\App\Services\ProductService;
+use Kirki\Ecommerce\Framework\Database\Query\QueryBuilder;
 
 use function Kirki\Ecommerce\Framework\app;
 
@@ -198,51 +199,75 @@ class ProductCollection extends CollectionSource {
 	}
 
 	public function items( CollectionQuery $query ) {
-		$service = app( ProductService::class );
 		$related = $this->related_filters( $query );
-		$exclude = $related ? (int) $query->parent_id : 0;
 
 		// A product without categories has no related products.
 		if ( false === $related ) {
 			return new CollectionResult( array(), 0 );
 		}
 
+		$service = $related ? $this->service_without( (int) $query->parent_id ) : app( ProductService::class );
+
 		return $this->items_with_offset(
 			$query,
-			function ( $page, $limit ) use ( $service, $query, $related, $exclude ) {
-				// ponytail: the product list has no "exclude ids" filter, so a related list asks for one
-				// more product and drops the current one. Exact for page 1; later pages may repeat one.
-				$filters = ProductListFilterDTO::from_array(
-					array_merge(
-						array(
-							'status'     => 'published',
-							'search'     => $query->search,
-							'page'       => $page,
-							'limit'      => $exclude ? $limit + 1 : $limit,
-							'sort_by'    => $query->sort_by,
-							'sort_order' => $query->sort_order,
-						),
-						$this->selected_filters( $query ),
-						$related
-					)
+			function ( $page, $limit ) use ( $service, $query, $related ) {
+				$filters = array_merge(
+					array(
+						'status'     => 'published',
+						'search'     => $query->search,
+						'page'       => $page,
+						'limit'      => $limit,
+						'sort_by'    => $query->sort_by,
+						'sort_order' => $query->sort_order,
+					),
+					$this->selected_filters( $query )
 				);
 
-				$paginator = $service->paginate_with_variants( $filters );
+				// Related products: keep only the picked categories the product also has.
+				if ( $related ) {
+					$categories = $related['category_ids'];
+					if ( isset( $filters['category_ids'] ) ) {
+						$categories = array_values( array_intersect( $filters['category_ids'], $categories ) );
+					}
+					if ( ! $categories ) {
+						return array( array(), 0 );
+					}
+					$filters['category_ids'] = $categories;
+				}
+
+				$paginator = $service->paginate_with_variants( ProductListFilterDTO::from_array( $filters ) );
 				$products  = ProductListWithVariantsResource::paginated( $paginator );
 				$models    = $paginator->items()->all();
 				$items     = array();
-				$total     = $products['total'];
 				foreach ( $products['results'] as $index => $product ) {
-					if ( $exclude && (int) $product['id'] === $exclude ) {
-						--$total;
-						continue;
-					}
 					$items[] = $this->product_item( $product, $models[ $index ] ?? null );
 				}
 
-				return array( array_slice( $items, 0, $limit ), $total );
+				return array( $items, $products['total'] );
 			}
 		);
+	}
+
+	/**
+	 * The product service, with one product left out of its list query. Related products use it
+	 * to hide the product they are shown on. Excluding it in SQL keeps every page and the total exact.
+	 * ProductListFilterDTO has no "exclude" filter, so the subclass adds the condition.
+	 *
+	 * @param int $product_id
+	 * @return ProductService
+	 */
+	private function service_without( $product_id ) {
+		return new class( $product_id ) extends ProductService {
+			private $product_id;
+
+			public function __construct( $product_id ) {
+				$this->product_id = $product_id;
+			}
+
+			protected function apply_filters( QueryBuilder $query, ProductListFilterDTO $filters ) {
+				return parent::apply_filters( $query, $filters )->where_not( 'id', $this->product_id );
+			}
+		};
 	}
 
 	/**
