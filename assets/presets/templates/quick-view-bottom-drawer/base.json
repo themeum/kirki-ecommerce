@@ -42,11 +42,25 @@
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": ["k-qbd00003", "k-qbd00007"],
+			"children": ["k-qbd00016"],
 			"id": "k-qbd00002",
 			"parentId": "k-qbd00001",
 			"styleIds": ["k-qds00002"],
 			"customTitle": "Bottom drawer"
+		},
+		"k-qbd00016": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Frame",
+			"properties": { "tag": "div" },
+			"className": "",
+			"source": "kirki",
+			"children": ["k-qbd00003", "k-qbd00007"],
+			"id": "k-qbd00016",
+			"parentId": "k-qbd00002",
+			"styleIds": ["k-qds00016"],
+			"customTitle": "Panel content"
 		},
 		"k-qbd00003": {
 			"visibility": true,
@@ -60,7 +74,7 @@
 			"source": "kirki",
 			"children": ["k-qbd00004", "k-qbd00005"],
 			"id": "k-qbd00003",
-			"parentId": "k-qbd00002",
+			"parentId": "k-qbd00016",
 			"styleIds": ["k-qds00003"],
 			"customTitle": "Header"
 		},
@@ -129,7 +143,7 @@
 			"source": "kirki",
 			"children": ["k-qbd00008", "k-qbd00009"],
 			"id": "k-qbd00007",
-			"parentId": "k-qbd00002",
+			"parentId": "k-qbd00016",
 			"styleIds": ["k-qds00007"],
 			"customTitle": "Drawer content"
 		},
@@ -290,7 +304,15 @@
 			"type": "class",
 			"name": "k qds00002",
 			"variant": {
-				"md": "display:flex;flex-direction:column;row-gap:14px;width:900px;max-width:100%;min-height:320px;box-sizing:border-box;padding:20px 24px;background-color:#FFFFFF;border:1px solid #E8E8E8;border-radius:18px 18px 0px 0px;box-shadow:0px -8px 28px rgba(0,0,0,0.10);"
+				"md": "display:flex;flex-direction:column;width:900px;max-width:100%;min-height:320px;box-sizing:border-box;"
+			}
+		},
+		"k-qds00016": {
+			"id": "k-qds00016",
+			"type": "class",
+			"name": "k qds00016",
+			"variant": {
+				"md": "position:relative;z-index:1;display:flex;flex-direction:column;row-gap:14px;width:100%;min-height:320px;box-sizing:border-box;padding:20px 24px;background-color:#FFFFFF;border:1px solid #E8E8E8;border-radius:18px 18px 0px 0px;box-shadow:0px -8px 28px rgba(0,0,0,0.10);"
 			}
 		},
 		"k-qds00003": {
