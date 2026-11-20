@@ -43,10 +43,10 @@ fills it.
 | Button attributes (`data-ecom-*`, product, variant) | `Ecommerce/controller/Renderers/Traits/OpensGlobalAssets.php` |
 | Open, close (the 3 shared functions) | `globalAssets.js` (this folder) |
 | Fetch the live HTML and put it in the container | `loadGlobalAsset.js` |
-| Read the asset's `data-ecom-settings` (dismiss, click outside) | `settings.js` |
+| Read the asset's `data-ecom-settings` (position, dismiss, click outside) | `settings.js` |
 | List of open assets, auto dismiss timers | `openAssets.js` |
 | Close button, click outside, Escape | `events/handleEvents.js` (required in `../index.js`), `events/handleClick.js`, `events/handleKeydown.js` |
-| Visual state of the containers: open, loading, and the wrapper's animation, overlay and close button settings | `styles/globalAssetStyles.js` (called from `globalAssets.js`) sets them as attributes; `styles/globalAssets.scss` styles them, imported in `src/preview/styles/main.scss` (built to `assets/css/preview.min.css`) |
+| Visual state of the containers: open, loading, and the wrapper's position, animation, overlay and close button settings | `styles/globalAssetStyles.js` (called from `globalAssets.js`) sets attributes and offset variables; `styles/globalAssets.scss` styles them, imported in `src/preview/styles/main.scss` (built to `assets/css/preview.min.css`) |
 | Example feature script | `../addToCart/addToCart.js` |
 
 ## The shared JS functions

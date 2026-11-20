@@ -10,10 +10,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 class CartSuccessBannerWrapper extends EcomWrapper {
-
-	protected function decorate( WP_HTML_Tag_Processor $tags, array $options ) {
-		$tags->set_attribute( 'data-ecom-wrapper-type', 'top-right' );
-	}
 	
 	protected function asset_id(): string {
 		return 'cart-success-banner';

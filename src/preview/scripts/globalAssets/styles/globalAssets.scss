@@ -107,6 +107,216 @@ $asset: '[kirki-ecom-global-asset]';
 	animation-name: kirki-ecom-zoom-out;
 }
 
+// Transforming the container makes its fixed backdrop relative to the container until the
+// animation ends. Move overlay-enabled assets with margins instead, so the backdrop stays
+// fixed to the viewport and fades in with the panel throughout the animation.
+#{$asset}[data-overlay][data-enter][data-animation='slide-left-in-out'] {
+	animation-name: kirki-ecom-overlay-slide-from-left;
+}
+
+#{$asset}[data-overlay][data-enter][data-animation='slide-right-in-out'],
+#{$asset}[data-overlay][data-enter][data-animation='slide-in-out'] {
+	animation-name: kirki-ecom-overlay-slide-from-right;
+}
+
+#{$asset}[data-overlay][data-enter][data-animation='slide-up'] {
+	animation-name: kirki-ecom-overlay-slide-up;
+}
+
+#{$asset}[data-overlay][data-enter][data-animation='slide-down'] {
+	animation-name: kirki-ecom-overlay-slide-down;
+}
+
+#{$asset}[data-overlay][data-enter][data-animation='zoom-in'] {
+	animation-name: kirki-ecom-fade;
+}
+
+#{$asset}[data-overlay][data-open][data-closing][data-animation='slide-left-in-out'] {
+	animation-name: kirki-ecom-overlay-slide-to-left;
+}
+
+#{$asset}[data-overlay][data-open][data-closing][data-animation='slide-right-in-out'],
+#{$asset}[data-overlay][data-open][data-closing][data-animation='slide-in-out'] {
+	animation-name: kirki-ecom-overlay-slide-to-right;
+}
+
+#{$asset}[data-overlay][data-open][data-closing][data-animation='slide-up'] {
+	animation-name: kirki-ecom-overlay-slide-to-down;
+}
+
+#{$asset}[data-overlay][data-open][data-closing][data-animation='slide-down'] {
+	animation-name: kirki-ecom-overlay-slide-to-up;
+}
+
+#{$asset}[data-overlay][data-open][data-closing][data-animation='zoom-in'] {
+	animation-name: kirki-ecom-fade-out;
+}
+
+// Centered assets use auto margins. Animate their insets instead of margins so they
+// slide smoothly while the fixed backdrop remains attached to the viewport.
+
+#{$asset}[data-overlay][data-position-x='center'][data-enter][data-animation='slide-left-in-out'] {
+	animation-name: kirki-ecom-overlay-center-from-left;
+}
+
+#{$asset}[data-overlay][data-position-x='center'][data-enter][data-animation='slide-right-in-out'],
+#{$asset}[data-overlay][data-position-x='center'][data-enter][data-animation='slide-in-out'] {
+	animation-name: kirki-ecom-overlay-center-from-right;
+}
+
+#{$asset}[data-overlay][data-position-x='center'][data-open][data-closing][data-animation='slide-left-in-out'] {
+	animation-name: kirki-ecom-overlay-center-to-left;
+}
+
+#{$asset}[data-overlay][data-position-x='center'][data-open][data-closing][data-animation='slide-right-in-out'],
+#{$asset}[data-overlay][data-position-x='center'][data-open][data-closing][data-animation='slide-in-out'] {
+	animation-name: kirki-ecom-overlay-center-to-right;
+}
+
+#{$asset}[data-overlay][data-position-y='center'][data-enter][data-animation='slide-up'] {
+	animation-name: kirki-ecom-overlay-center-up;
+}
+
+#{$asset}[data-overlay][data-position-y='center'][data-enter][data-animation='slide-down'] {
+	animation-name: kirki-ecom-overlay-center-down;
+}
+
+#{$asset}[data-overlay][data-position-y='center'][data-open][data-closing][data-animation='slide-up'] {
+	animation-name: kirki-ecom-overlay-center-to-down;
+}
+
+#{$asset}[data-overlay][data-position-y='center'][data-open][data-closing][data-animation='slide-down'] {
+	animation-name: kirki-ecom-overlay-center-to-up;
+}
+
+@keyframes kirki-ecom-overlay-center-from-left {
+	from {
+		opacity: 0;
+		left: calc(var(--kirki-ecom-offset-x, 0px) - 80px);
+		right: calc(80px - var(--kirki-ecom-offset-x, 0px));
+	}
+}
+
+@keyframes kirki-ecom-overlay-center-from-right {
+	from {
+		opacity: 0;
+		left: calc(var(--kirki-ecom-offset-x, 0px) + 80px);
+		right: calc(-80px - var(--kirki-ecom-offset-x, 0px));
+	}
+}
+
+@keyframes kirki-ecom-overlay-center-to-left {
+	to {
+		opacity: 0;
+		left: calc(var(--kirki-ecom-offset-x, 0px) - 80px);
+		right: calc(80px - var(--kirki-ecom-offset-x, 0px));
+	}
+}
+
+@keyframes kirki-ecom-overlay-center-to-right {
+	to {
+		opacity: 0;
+		left: calc(var(--kirki-ecom-offset-x, 0px) + 80px);
+		right: calc(-80px - var(--kirki-ecom-offset-x, 0px));
+	}
+}
+
+@keyframes kirki-ecom-overlay-center-up {
+	from {
+		opacity: 0;
+		top: calc(var(--kirki-ecom-offset-y, 0px) + 80px);
+		bottom: calc(-80px - var(--kirki-ecom-offset-y, 0px));
+	}
+}
+
+@keyframes kirki-ecom-overlay-center-down {
+	from {
+		opacity: 0;
+		top: calc(var(--kirki-ecom-offset-y, 0px) - 80px);
+		bottom: calc(80px - var(--kirki-ecom-offset-y, 0px));
+	}
+}
+
+@keyframes kirki-ecom-overlay-center-to-down {
+	to {
+		opacity: 0;
+		top: calc(var(--kirki-ecom-offset-y, 0px) + 80px);
+		bottom: calc(-80px - var(--kirki-ecom-offset-y, 0px));
+	}
+}
+
+@keyframes kirki-ecom-overlay-center-to-up {
+	to {
+		opacity: 0;
+		top: calc(var(--kirki-ecom-offset-y, 0px) - 80px);
+		bottom: calc(80px - var(--kirki-ecom-offset-y, 0px));
+	}
+}
+
+@keyframes kirki-ecom-overlay-slide-from-left {
+	from {
+		opacity: 0;
+		margin-left: -80px;
+		margin-right: 80px;
+	}
+}
+
+@keyframes kirki-ecom-overlay-slide-from-right {
+	from {
+		opacity: 0;
+		margin-left: 80px;
+		margin-right: -80px;
+	}
+}
+
+@keyframes kirki-ecom-overlay-slide-up {
+	from {
+		opacity: 0;
+		margin-top: 80px;
+		margin-bottom: -80px;
+	}
+}
+
+@keyframes kirki-ecom-overlay-slide-down {
+	from {
+		opacity: 0;
+		margin-top: -80px;
+		margin-bottom: 80px;
+	}
+}
+
+@keyframes kirki-ecom-overlay-slide-to-left {
+	to {
+		opacity: 0;
+		margin-left: -80px;
+		margin-right: 80px;
+	}
+}
+
+@keyframes kirki-ecom-overlay-slide-to-right {
+	to {
+		opacity: 0;
+		margin-left: 80px;
+		margin-right: -80px;
+	}
+}
+
+@keyframes kirki-ecom-overlay-slide-to-down {
+	to {
+		opacity: 0;
+		margin-top: 80px;
+		margin-bottom: -80px;
+	}
+}
+
+@keyframes kirki-ecom-overlay-slide-to-up {
+	to {
+		opacity: 0;
+		margin-top: -80px;
+		margin-bottom: 80px;
+	}
+}
+
 @keyframes kirki-ecom-slide-from-left {
 	from {
 		opacity: 0;
@@ -189,40 +399,42 @@ $asset: '[kirki-ecom-global-asset]';
 	}
 }
 
-// these codes will be removed later
-// data-wrapper-type: positions each wrapper type on screen.
-// top-right
-#{$asset}[data-wrapper-type='top-right'] {
+// The wrapper's saved position anchors and offsets place the global asset in the viewport.
+// Auto margins center without transforming the container, so fixed backdrops stay viewport-fixed.
+
+#{$asset}[data-position-x][data-position-y] {
 	position: fixed;
-	right: 8px;
-	top: 40px;
 	z-index: 9999;
 }
 
-// Centered horizontally, pinned to the bottom.
-// bottom-center
-#{$asset}[data-wrapper-type='bottom-center'] {
-	position: fixed;
-	left: 50%;
-	bottom: 24px;
-	translate: -50% 0;
-	z-index: 9999;
+#{$asset}[data-position-x='left'] {
+	left: var(--kirki-ecom-offset-x, 0px);
 }
 
-// Centered both horizontally and vertically.
-// center-center
-#{$asset}[data-wrapper-type='center'] {
-	position: fixed;
-	top: 50%;
-	left: 50%;
-	translate: -50% -50%;
-	z-index: 9999;
+#{$asset}[data-position-x='center'] {
+	left: var(--kirki-ecom-offset-x, 0px);
+	right: calc(0px - var(--kirki-ecom-offset-x, 0px));
+	width: max-content;
+	margin-left: auto;
+	margin-right: auto;
 }
 
-// sticks to the right edge, full height, e.g. the quick view side panel.
-#{$asset}[data-wrapper-type='side-panel'] {
-	position: fixed;
-	top: 24px;
-	right: 0;
-	z-index: 9999;
+#{$asset}[data-position-x='right'] {
+	right: var(--kirki-ecom-offset-x, 0px);
+}
+
+#{$asset}[data-position-y='top'] {
+	top: var(--kirki-ecom-offset-y, 0px);
+}
+
+#{$asset}[data-position-y='center'] {
+	top: var(--kirki-ecom-offset-y, 0px);
+	bottom: calc(0px - var(--kirki-ecom-offset-y, 0px));
+	height: max-content;
+	margin-top: auto;
+	margin-bottom: auto;
+}
+
+#{$asset}[data-position-y='bottom'] {
+	bottom: var(--kirki-ecom-offset-y, 0px);
 }
