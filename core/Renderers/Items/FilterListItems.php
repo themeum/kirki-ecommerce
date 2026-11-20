@@ -3,7 +3,7 @@
 namespace Kirki\EcommerceElements\Renderers\Items;
 
 use Kirki\EcommerceElements\Renderers\Items\Base\FilterItems;
-use Kirki\EcommerceElements\Renderers\Traits\AttributeValues;
+use Kirki\EcommerceElements\Resource\AttributeResource;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -11,8 +11,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Item asset: filter-list-item (kirki-ecom-item type "list"). */
 class FilterListItems extends FilterItems {
-	use AttributeValues;
-
 	/**
 	 * @return array[] [['id' => '31', 'title' => 'Cotton', 'count' => 4], ...]
 	 */
@@ -25,7 +23,7 @@ class FilterListItems extends FilterItems {
 		}
 
 		$options = array();
-		foreach ( $this->attribute_values( $filter['key'] ) as $row ) {
+		foreach ( AttributeResource::values( $filter['key'] ) as $row ) {
 			$options[] = array(
 				'id'    => (string) $row['id'],
 				'title' => $row['value'],

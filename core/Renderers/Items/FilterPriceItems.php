@@ -2,12 +2,8 @@
 /** Price filter: a single option holding the store's price range. */
 namespace Kirki\EcommerceElements\Renderers\Items;
 
-use Kirki\Ecommerce\App\DTO\Product\ProductListFilterDTO;
-use Kirki\Ecommerce\App\Facades\Money;
-use Kirki\Ecommerce\App\Services\ProductService;
 use Kirki\EcommerceElements\Renderers\Items\Base\FilterItems;
-
-use function Kirki\Ecommerce\Framework\app;
+use Kirki\EcommerceElements\Resource\ProductResource;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -40,38 +36,14 @@ class FilterPriceItems extends FilterItems {
 	}
 
 	/**
-	 * Lowest and highest variant price of published products (ProductService loads the
-	 * products with their variants, Money converts the stored minor-unit prices), and the picked range. Cached per request.
-	 * VariantResource is not used: it needs each variant's product loaded and only adds work here.
-	 * VariantService::all() is not used: its list query raises a strtolower(null) deprecation.
-	 * ponytail: loads every published product; add a min/max query to the plugin for big stores.
+	 * Lowest and highest variant price of published products (ProductResource::price_bounds()),
+	 * and the picked range.
 	 *
 	 * @param string[] $selected e.g. ['10-50'] from ?filter[price]=10-50.
 	 * @return array ['min' => 0, 'max' => 180, 'value' => [45, 180]]
 	 */
 	public static function range( array $selected ): array {
-		static $bounds = null;
-
-		if ( null === $bounds ) {
-			$bounds = array( 0, 0 );
-
-			if ( class_exists( ProductService::class ) ) {
-				$products = app( ProductService::class )->all( ProductListFilterDTO::from_array( array( 'status' => 'published' ) ) );
-
-				$prices = array();
-				foreach ( $products as $product ) {
-					foreach ( $product->variants->all() as $variant ) {
-						$prices[] = (float) Money::prepare_amount_from_minor( $variant->base_price );
-					}
-				}
-
-				if ( $prices ) {
-					$bounds = array( (int) floor( min( $prices ) ), (int) ceil( max( $prices ) ) );
-				}
-			}
-		}
-
-		list( $min, $max ) = $bounds;
+		list( $min, $max ) = ProductResource::price_bounds();
 
 		$value = array( $min, $max );
 		if ( ! empty( $selected[0] ) ) {

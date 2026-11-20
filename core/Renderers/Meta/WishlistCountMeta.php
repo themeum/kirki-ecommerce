@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Reads kirki_ecommerce_wishlist (ShopperData::wishlist()). */
+/** Reads kirki_ecommerce_wishlist (WishlistResource::current()). */
 class WishlistCountMeta extends EcomMeta {
 	protected function value( array $options ): ?string {
 		if ( ! isset( $options['kirki_ecommerce_wishlist'] ) ) {

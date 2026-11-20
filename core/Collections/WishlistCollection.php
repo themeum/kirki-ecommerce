@@ -4,7 +4,7 @@ namespace Kirki\EcommerceElements\Collections;
 
 use Kirki\App\ExternalCollections\CollectionQuery;
 use Kirki\App\ExternalCollections\CollectionResult;
-use Kirki\EcommerceElements\GlobalAssets\ShopperData;
+use Kirki\EcommerceElements\Resource\WishlistResource;
 use Kirki\HelperFunctions;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Not listed (is_listed()), so it is not offered in the collection pickers or the insert panel: it
  * only lives in the mini wishlist asset, where the user edits it with the collection settings.
  *
- * Its items are products (ShopperData::wishlist()), so it shares the product item type, fields and
+ * Its items are products (WishlistResource::current()), so it shares the product item type, fields and
  * find_item(): product metas and bound fields read them as in a product collection.
  */
 class WishlistCollection extends ProductCollection {
@@ -41,7 +41,7 @@ class WishlistCollection extends ProductCollection {
 
 	/** One page of the logged-in visitor's wishlist; empty for guests. */
 	public function items( CollectionQuery $query ) {
-		$products = ShopperData::wishlist() ?? array();
+		$products = WishlistResource::current() ?? array();
 
 		// The editor loads collections through admin-ajax. With the editor's own wishlist empty,
 		// it shows products, so the item can still be designed.

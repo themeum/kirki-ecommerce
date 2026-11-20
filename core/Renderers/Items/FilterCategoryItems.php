@@ -2,7 +2,7 @@
 /** Category filter options, nested by parent category. */
 namespace Kirki\EcommerceElements\Renderers\Items;
 
-use Kirki\Ecommerce\App\Models\Category;
+use Kirki\EcommerceElements\Resource\CategoryResource;
 use Kirki\EcommerceElements\Renderers\Items\Base\FilterItems;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -19,22 +19,17 @@ class FilterCategoryItems extends FilterItems {
 	 * ponytail: `count` is the category's own products, not its subcategories' too.
 	 */
 	protected function options( array $filter ): array {
-		if ( ! class_exists( Category::class ) ) {
-			return array();
-		}
-
-		$rows   = Category::with_count( 'products' )->where( 'is_active', 1 )->order_by( 'ordering' )->get()->to_array();
 		$by_id  = array();
 		$parent = array();
 
-		foreach ( $rows as $row ) {
-			$id             = (string) $row['id'];
-			$parent[ $id ]  = (string) $row['parent_id'];
-			$by_id[ $id ]   = array(
+		foreach ( CategoryResource::all() as $category ) {
+			$id            = (string) $category['id'];
+			$parent[ $id ] = $category['parent_id'] ? (string) $category['parent_id'] : '';
+			$by_id[ $id ]  = array(
 				'id'       => $id,
-				'title'    => wp_strip_all_tags( (string) $row['name'] ),
-				'slug'     => (string) $row['slug'],
-				'count'    => (int) $row['products_count'],
+				'title'    => $category['title'],
+				'slug'     => $category['slug'],
+				'count'    => $category['count'],
 				'children' => array(),
 			);
 		}

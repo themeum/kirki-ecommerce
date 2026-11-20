@@ -30,8 +30,17 @@ Ecommerce/
     TemplateInclude.php             Store pages render their utility page; page type constants
     Http/Route.php                  Small Laravel-style router over register_rest_route
     Http/Controllers/               FilterController, GlobalAssetController, LibraryAssetController
-    GlobalAssets/                   Global asset registry, renderer, shopper data
+    GlobalAssets/                   Global asset registry and renderer
     ElementGenerator.php            Dispatches ecommerce source elements
+    Resource/                       namespace Kirki\EcommerceElements\Resource: the ONLY code that calls the
+                                    kirki-ecommerce plugin's models, DTOs, resources and services. Each class
+                                    documents the array shape it returns.
+      ProductResource.php           Products (paginate, find, find_by_slug, category_ids, count, price_bounds)
+      AttributeResource.php         Attributes and their values with product counts
+      CategoryResource.php          Categories
+      BrandResource.php             Brands
+      CartResource.php              The visitor's cart
+      WishlistResource.php          The visitor's wishlist
     Collections/                    namespace Kirki\EcommerceElements\Collections
       CollectionRegistry.php        Registers the collection sources (kirki_collection_sources)
       {Product,Category,Brand,Wishlist}Collection.php

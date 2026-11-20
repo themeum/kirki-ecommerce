@@ -3,7 +3,7 @@
 namespace Kirki\EcommerceElements\Renderers\Items;
 
 use Kirki\EcommerceElements\Renderers\Items\Base\FilterItems;
-use Kirki\EcommerceElements\Renderers\Traits\AttributeValues;
+use Kirki\EcommerceElements\Resource\AttributeResource;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -14,14 +14,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  * swatch from the option's color.
  */
 class FilterColorItems extends FilterItems {
-	use AttributeValues;
-
 	/**
 	 * @return array[] [['id' => '5', 'title' => 'Red', 'count' => 2, 'color' => '#FF0000'], ...]
 	 */
 	protected function options( array $filter ): array {
 		$options = array();
-		foreach ( $this->attribute_values( $filter['key'] ) as $row ) {
+		foreach ( AttributeResource::values( $filter['key'] ) as $row ) {
 			$options[] = array(
 				'id'    => (string) $row['id'],
 				'title' => $row['value'],

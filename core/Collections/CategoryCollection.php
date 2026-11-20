@@ -4,7 +4,7 @@ namespace Kirki\EcommerceElements\Collections;
 
 use Kirki\App\ExternalCollections\CollectionQuery;
 use Kirki\App\ExternalCollections\CollectionSource;
-use Kirki\Ecommerce\App\Models\Category;
+use Kirki\EcommerceElements\Resource\CategoryResource;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -28,7 +28,7 @@ class CategoryCollection extends CollectionSource {
 	}
 
 	public function is_available() {
-		return defined( 'KIRKI_ECOMMERCE_VERSION' ) && class_exists( Category::class );
+		return CategoryResource::is_available();
 	}
 
 	public function fields() {
@@ -46,45 +46,17 @@ class CategoryCollection extends CollectionSource {
 	 * collection is nested inside another categories collection.
 	 */
 	public function items( CollectionQuery $query ) {
-		$categories = Category::with_count( 'products' )->where( 'is_active', 1 );
-
-		if ( $query->parent_id && ! $query->related ) {
-			$categories->where( 'parent_id', (int) $query->parent_id );
-		} else {
-			$categories->where_null( 'parent_id' );
-		}
-
-		if ( '' !== $query->search ) {
-			$categories->where( 'name', 'like', '%' . $query->search . '%' );
-		}
-
-		$categories->order_by( 'ordering' );
+		$parent_id = $query->parent_id && ! $query->related ? (int) $query->parent_id : null;
 
 		return $this->items_with_offset(
 			$query,
-			function ( $page, $limit ) use ( $categories ) {
-				$result = ( clone $categories )->paginate( $limit, $page )->to_array();
-
-				return array( array_map( array( $this, 'category_item' ), $result['results'] ), $result['total'] );
+			function ( $page, $limit ) use ( $parent_id, $query ) {
+				return CategoryResource::paginate( $parent_id, $query->search, $page, $limit );
 			}
 		);
 	}
 
 	public function find_item( $id ) {
-		$category = Category::with_count( 'products' )->find( (int) $id );
-
-		return $category ? $this->category_item( $category->to_array() ) : null;
-	}
-
-	private function category_item( $category ) {
-		return array(
-			'id'          => (int) $category['id'],
-			'parent_id'   => (int) $category['parent_id'],
-			'title'       => wp_strip_all_tags( (string) $category['name'] ),
-			'slug'        => (string) $category['slug'],
-			'description' => wp_strip_all_tags( (string) $category['description'] ),
-			'image'       => (string) $category['image'],
-			'count'       => (int) $category['products_count'],
-		);
+		return CategoryResource::find( (int) $id );
 	}
 }

@@ -2,10 +2,11 @@
 /** Live content of a global asset. */
 namespace Kirki\EcommerceElements\Http\Controllers;
 
-use Kirki\Ecommerce\App\Constants\Cart;
 use Kirki\EcommerceElements\GlobalAssets\GlobalAssetRegistry;
 use Kirki\EcommerceElements\GlobalAssets\GlobalAssetRenderer;
-use Kirki\EcommerceElements\GlobalAssets\ShopperData;
+use Kirki\EcommerceElements\Resource\CartResource;
+use Kirki\EcommerceElements\Resource\ProductResource;
+use Kirki\EcommerceElements\Resource\WishlistResource;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -42,7 +43,7 @@ class GlobalAssetController {
 
 		$variant_id = (int) $request->get_param( 'variant_id' );
 
-		$cart = ShopperData::cart( $this->cart_token( $request ) );
+		$cart = CartResource::current( $this->cart_token( $request ) );
 		if ( null !== $cart ) {
 			$options['kirki_ecommerce_cart'] = $cart;
 
@@ -57,12 +58,12 @@ class GlobalAssetController {
 			}
 		}
 
-		$wishlist = ShopperData::wishlist();
+		$wishlist = WishlistResource::current();
 		if ( null !== $wishlist ) {
 			$options['kirki_ecommerce_wishlist'] = $wishlist;
 		}
 
-		$product = ShopperData::product( (int) $request->get_param( 'product_id' ) );
+		$product = ProductResource::find( (int) $request->get_param( 'product_id' ) );
 		if ( $product ) {
 			$options['kirki_ecommerce_product'] = $product;
 		}
@@ -90,10 +91,11 @@ class GlobalAssetController {
 	}
 
 	private function cart_token( WP_REST_Request $request ): string {
-		if ( ! class_exists( Cart::class ) ) {
+		$header = CartResource::token_header();
+		if ( '' === $header ) {
 			return '';
 		}
 
-		return sanitize_text_field( (string) $request->get_header( Cart::HEADER_TOKEN ) );
+		return sanitize_text_field( (string) $request->get_header( $header ) );
 	}
 }
