@@ -1,0 +1,96 @@
+<?php
+/** Filter and sort wrappers: one per filter (category, brand, price, color, list) or sort. */
+namespace Kirki\EcommerceElements\Renderers\Wrapper;
+
+use Kirki\EcommerceElements\ProductCollection;
+use Kirki\EcommerceElements\Renderers\Items\Base\FilterItems;
+use Kirki\EcommerceElements\Renderers\Wrapper\Base\EcomWrapper;
+use WP_HTML_Tag_Processor;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * The wrapper keeps the filter's settings in properties.collectionFilter:
+ *   { collectionId, type: 'filter'|'sort', key, overflow, limit, limitEnabled, accordion }
+ * (collectionId: the product collection it was added from, set by Kirki's "Filter & sort").
+ *
+ * It passes them to its children as the `ecom_filter` render option (FilterItems::context())
+ * and exposes them to Ecommerce/src/preview/scripts/filter/filter.js as data attributes.
+ */
+class FilterWrapper extends EcomWrapper {
+	public function render( array $props ): string {
+		$type     = (string) ( $this->element['properties']['type'] ?? '' );
+		$settings = (array) ( $this->element['properties']['collectionFilter'] ?? array() );
+		$key      = sanitize_key( (string) ( $settings['key'] ?? '' ) );
+		if ( '' === $key ) {
+			$key             = self::default_key( $type );
+			$settings['key'] = $key;
+		}
+
+		$filter = FilterItems::context(
+			array_merge(
+				$settings,
+				array(
+					'type'     => $type,
+					'selected' => FilterItems::selected_from_url( $key ),
+				)
+			)
+		);
+
+		$options = array_merge( $props['options'] ?? array(), array( 'ecom_filter' => $filter ) );
+		$html    = (string) call_user_func( $props['generate_element'], $this->element, $options );
+		$tags    = new WP_HTML_Tag_Processor( $html );
+
+		if ( ! $tags->next_tag() ) {
+			return $html;
+		}
+
+		$tags->set_attribute( 'kirki-ecom-wrapper', $type );
+		$tags->set_attribute( 'data-filter-key', $filter['key'] );
+		$tags->set_attribute( 'data-collection-id', (string) ( $settings['collectionId'] ?? '' ) );
+		$tags->set_attribute( 'data-overflow', $filter['overflow'] );
+		$tags->set_attribute( 'data-accordion', $filter['accordion'] ? 'true' : 'false' );
+		$tags->set_attribute( 'data-limit', (string) $filter['per_page'] );
+
+		return $this->toggle_load_more( $tags->get_updated_html(), $filter );
+	}
+
+	/**
+	 * A filter added without a key (e.g. from the shop page prebuilt) uses the first filter of its
+	 * type: a color or list filter the store's first attribute of that kind (the "By" setting
+	 * picks another one), a sort the sort.
+	 */
+	private static function default_key( string $type ): string {
+		$collection = new ProductCollection();
+		foreach ( array_merge( $collection->filters(), $collection->sorts() ) as $filter ) {
+			if ( $type === $filter['type'] ) {
+				return (string) $filter['id'];
+			}
+		}
+
+		return '';
+	}
+
+	/**
+	 * Hides the filter's "Load more" button (kirki-ecom-action="filter-load-more") unless the
+	 * overflow is load_more and the option list has another page. filter.js keeps it in sync.
+	 */
+	private function toggle_load_more( string $html, array $filter ): string {
+		$has_more = false;
+		$tags     = new WP_HTML_Tag_Processor( $html );
+
+		while ( $tags->next_tag() ) {
+			if ( 'true' === $tags->get_attribute( 'data-has-more' ) ) {
+				$has_more = true;
+			}
+
+			if ( 'filter-load-more' === $tags->get_attribute( 'kirki-ecom-action' ) && ( ! $has_more || 'load_more' !== $filter['overflow'] ) ) {
+				$tags->set_attribute( 'style', trim( $tags->get_attribute( 'style' ) . ';display:none', ';' ) );
+			}
+		}
+
+		return $tags->get_updated_html();
+	}
+}

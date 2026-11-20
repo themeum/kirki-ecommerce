@@ -1,5 +1,5 @@
 /**
- * Global assets (Ecommerce/core/GlobalAssets): toasts, banners, carts and panels that an
+ * Global assets (Ecommerce/controller/GlobalAssets): toasts, banners, carts and panels that an
  * action opens after a click. Each one used on the page sits hidden before </body>:
  *
  *   <div kirki-ecom-global-asset="floating-cart" hidden>...the asset, in its loading state...</div>

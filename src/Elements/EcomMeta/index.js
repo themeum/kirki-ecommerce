@@ -5,7 +5,7 @@ import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 
 const { kirki } = window;
 
-/** Meta type => product field it renders (core/Resource/ProductResource.php). */
+/** Meta type => product field it renders (ProductCollection::product_item()). */
 const PRODUCT_FIELDS = {
 	'product-title': 'title',
 	'category-title': 'category_title',
