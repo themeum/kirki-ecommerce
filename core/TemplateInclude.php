@@ -1,5 +1,5 @@
 <?php
-/** Kirki Ecommerce products collection source. */
+/** Store pages (product index, product details, cart): render their Kirki utility page. */
 namespace Kirki\EcommerceElements;
 
 use Kirki\HelperFunctions;
@@ -9,11 +9,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 class TemplateInclude {
-	
-	public function __construct() {
-		add_filter('template_include', [$this, 'may_be_change_template'], 99999);
+
+	/** Utility page types of the store pages (kirki_utility_page_type_constant). */
+	public function add_utility_page_type_constant( $constants ) {
+		$constants['KIRKI_ECOM_PRODUCT_INDEX']   = 'kirki_ecommerce_product_index';
+		$constants['KIRKI_ECOM_PRODUCT_DETAILS'] = 'kirki_ecommerce_product_details';
+		$constants['KIRKI_ECOM_CART']            = 'kirki_ecommerce_cart';
+		return $constants;
 	}
-	
+
 	public function may_be_change_template( $template ) {
   
     if($this->is_product_single_page($template)) {

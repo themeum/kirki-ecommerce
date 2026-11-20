@@ -11,7 +11,7 @@ class LibraryAssetController {
 	private $path;
 
 	public function __construct() {
-		$this->path = dirname( __DIR__, 3 ) . '/assets/presets/';
+		$this->path = KIRKI_ECOM_ELEMENTS_PATH . 'assets/presets/';
 	}
 
 	/**
