@@ -36,11 +36,11 @@ fills it.
 
 | Part | File |
 |---|---|
-| List of global assets | `Ecommerce/controller/GlobalAssets/GlobalAssetRegistry.php` |
-| Footer copies and the live render | `Ecommerce/controller/GlobalAssets/GlobalAssetRenderer.php` |
-| Cart, wishlist and product data | `Ecommerce/controller/GlobalAssets/ShopperData.php` |
-| API `GET /global-assets/{asset}` | `Ecommerce/controller/Http/Controllers/GlobalAssetController.php` |
-| Button attributes (`data-ecom-*`, product, variant) | `Ecommerce/controller/Renderers/Traits/OpensGlobalAssets.php` |
+| List of global assets | `Ecommerce/core/GlobalAssets/GlobalAssetRegistry.php` |
+| Footer copies and the live render | `Ecommerce/core/GlobalAssets/GlobalAssetRenderer.php` |
+| Cart, wishlist and product data | `Ecommerce/core/Resource/{Cart,Wishlist,Product}Resource.php` |
+| API `GET /global-assets/{asset}` | `Ecommerce/core/Http/Controllers/GlobalAssetController.php` |
+| Button attributes (`data-ecom-*`, product, variant) | `Ecommerce/core/Renderers/Traits/OpensGlobalAssets.php` |
 | Open, close (the 3 shared functions) | `globalAssets.js` (this folder) |
 | Fetch the live HTML and put it in the container | `loadGlobalAsset.js` |
 | Read the asset's `data-ecom-settings` (position, dismiss, click outside) | `settings.js` |
@@ -233,7 +233,7 @@ Example: a "stock alert" toast opened by a new `notify-me` button.
    $this->add_global_assets( $tags, array( 'success', 'fail' ) ); // the setting keys holding asset ids
    $this->add_product_attributes( $tags, $options );
    ```
-7. If the asset needs data that is not there yet, add it in `ShopperData` and pass it in
+7. If the asset needs data that is not there yet, add it in the matching `core/Resource/` class and pass it in
    `GlobalAssetController::show()` as a render option, then read it in a meta or item renderer.
 8. If the wrapper has behaviour settings (dismiss, ...), add its custom settings component in
    `src/Elements/EcomWrapper/CustomSettings/index.js`; `EcomWrapper` prints them as `data-ecom-settings`.

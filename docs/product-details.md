@@ -39,7 +39,7 @@ The eight Instances are `product-gallery`, `product-ribon`, `product-price`, `va
 
 **The prebuilt does not contain a product ID or a product record.** Its sample title, description, rating, and image URLs are fallbacks for design and contexts without a product. The frontend behavior described below requires the containing render to supply `$options['kirki_ecommerce_product']`. A page or collection that supplies this option gets real product data; merely dropping the prebuilt does not itself perform a product lookup. Do not confuse this prebuilt with an accepted library asset: the prebuilt inserts a block tree into a page, while each Instance in that tree refers to a separate accepted asset.
 
-`controller/ProductCollection.php` is the ecommerce collection source. `item_type()` returns `kirki_ecommerce_product`; `items()` obtains published products through `ProductService::paginate_with_variants()`, and `find_item()` obtains one published product. `product_item()` flattens the service result into the array used by the renderers: `id`, `title`, `description`, `ribbon`, `ribbon_color`, formatted `display_price` and `display_sale_price`, `media`, `attributes`, `variants`, `selected_variant_id`, and `selected_variant_status`. It selects the default variant, or the first variant when none is marked default. `selector_attributes()` adds each attribute's `type` and `selected_value_id` from that variant. This product array is the shared data contract for the rest of this document.
+`core/Collections/ProductCollection.php` is the ecommerce collection source. `item_type()` returns `kirki_ecommerce_product`; `items()` obtains published products through `ProductService::paginate_with_variants()`, and `find_item()` obtains one published product. `find_item()` and `items()` get them from `core/Resource/ProductResource.php`, whose `to_array()` flattens the service result into the array used by the renderers: `id`, `title`, `description`, `ribbon`, `ribbon_color`, formatted `display_price` and `display_sale_price`, `media`, `attributes`, `variants`, `selected_variant_id`, and `selected_variant_status`. It selects the default variant, or the first variant when none is marked default. `selector_attributes()` adds each attribute's `type` and `selected_value_id` from that variant. This product array is the shared data contract for the rest of this document.
 
 For orientation, an abbreviated render-options bag might be:
 
@@ -70,13 +70,13 @@ $options = array(
 );
 ```
 
-This is an explanatory shape, not a literal record from the JSON. The actual collection constructs it in `ProductCollection::product_item()`.
+This is an explanatory shape, not a literal record from the JSON. The actual collection constructs it in `ProductResource::to_array()`.
 
 ## Two rendering pipelines
 
 ### Builder canvas
 
-`src/main.js` registers the React definitions for `EcomItem`, `EcomItems`, `EcomMeta`, and `EcomAction`. The canvas renders the inserted page blocks using those components. `src/Elements/EcomItem/index.js` renders the product root as its configured tag and calls `renderChildren()`. `EcomItems/index.js` renders the `variants` group as a normal container in this case. `EcomMeta/index.js` reads `properties.contents` (or a Builder dynamic-content result) and renders its children or text. These canvas components do not run `ProductCollection::product_item()` or the PHP renderer for each page block.
+`src/main.js` registers the React definitions for `EcomItem`, `EcomItems`, `EcomMeta`, and `EcomAction`. The canvas renders the inserted page blocks using those components. `src/Elements/EcomItem/index.js` renders the product root as its configured tag and calls `renderChildren()`. `EcomItems/index.js` renders the `variants` group as a normal container in this case. `EcomMeta/index.js` reads `properties.contents` (or a Builder dynamic-content result) and renders its children or text. These canvas components do not run `ProductResource::to_array()` or the PHP renderer for each page block.
 
 Each Instance is handled by `builder/src/ElementLibrary/Instance/index.js`. It reads the four reference properties (`library`, `sourceId`, `assetId`, `assetVariantId`), calls `loadLibraryAssetPreview()`, and puts the returned accepted-template HTML inside its selectable wrapper. The inner preview has `pointer-events: none`: clicking it selects the Instance, not a node inside its asset. **Edit Component** loads the accepted template into Library Edit, where its ecommerce blocks are individually editable. This means the canvas can mix React page blocks with server-rendered Instance previews. A preview request without product context can display the asset's design samples rather than the final product-specific result.
 
@@ -84,7 +84,7 @@ For the variant assets in Library Edit, `EcomItem/index.js` hides a saved `disab
 
 ### Public-page PHP
 
-Kirki's `includes/Frontend/Preview/Preview.php::recGenHTML()` visits the saved blocks. For a block with `source: "KirkiEcommerce"`, it calls the filter registered by `Ecommerce/index.php`, which reaches `controller/ElementGenerator.php`. That generator dispatches by the block's `name`:
+Kirki's `includes/Frontend/Preview/Preview.php::recGenHTML()` visits the saved blocks. For a block with `source: "KirkiEcommerce"`, it calls the filter registered in `Ecommerce/core/Hooks.php`, which reaches `core/ElementGenerator.php`. That generator dispatches by the block's `name`:
 
 ```text
 kirki-ecom-item    → ItemFactory    → class selected by properties.type
@@ -157,11 +157,11 @@ This `kirki-ecom-meta` has `type: "product-title"` and sample `contents` contain
 
 ### Rating and reviews: `k-mchucm43`, `k-x3ux5h9k`, `k-dwwae5t3`
 
-These are `rating`, `rating-average`, and `rating-count` metas. `MetaFactory` maps them to `RatingMeta`, `RatingAverageMeta`, and `RatingCountMeta`. **Those classes currently extend the base meta renderer without overriding `value()` or `render()`.** Consequently, the five child SVG stars and the sample `4.9` and `(182 reviews)` strings in this prebuilt remain as designed in PHP output; `ProductCollection::product_item()` does not fill a rating in these classes. In the canvas, the `rating` meta renders its five SVG children and the other two show their sample contents. Do not assume these three nodes read a live product review count merely because they use ecommerce meta names.
+These are `rating`, `rating-average`, and `rating-count` metas. `MetaFactory` maps them to `RatingMeta`, `RatingAverageMeta`, and `RatingCountMeta`. **Those classes currently extend the base meta renderer without overriding `value()` or `render()`.** Consequently, the five child SVG stars and the sample `4.9` and `(182 reviews)` strings in this prebuilt remain as designed in PHP output; `ProductResource::to_array()` does not fill a rating in these classes. In the canvas, the `rating` meta renders its five SVG children and the other two show their sample contents. Do not assume these three nodes read a live product review count merely because they use ecommerce meta names.
 
 ### Product description: `k-2d3eqvjq`
 
-`DescriptionMeta::value()` reads `$options['kirki_ecommerce_product']['description']`, which `ProductCollection::product_item()` builds from the product model and strips of HTML. The base meta renderer substitutes that string for the preset's long sample paragraph. If the product key is missing, it leaves the sample paragraph. The canvas component renders the saved text or its Builder dynamic-content result. No browser script changes this text after the initial PHP render.
+`DescriptionMeta::value()` reads `$options['kirki_ecommerce_product']['description']`, which `ProductResource::to_array()` builds from the product model and strips of HTML. The base meta renderer substitutes that string for the preset's long sample paragraph. If the product key is missing, it leaves the sample paragraph. The canvas component renders the saved text or its Builder dynamic-content result. No browser script changes this text after the initial PHP render.
 
 ### Variants group: `k-f0r6d9t1`
 
@@ -252,8 +252,8 @@ There is no new PHP render in steps 1–4. PHP populated the initial HTML, optio
 | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Which blocks/Instances Product Details inserts          | `assets/prebuilts/product/listing/elements/product-details.json`                                    | It is the saved page block tree, including Instance references.                                                               |
 | An asset's editable design or state samples             | `assets/presets/templates/<asset>/base.json`                                                        | Accepted templates provide the HTML structure and style classes. Sync and apply provider updates to existing accepted assets. |
-| Which product fields and selected IDs renderers receive | `controller/ProductCollection.php::product_item()`                                                  | It constructs the shared `kirki_ecommerce_product` array.                                                                     |
-| PHP dispatch by element kind/type                       | `controller/ElementGenerator.php`, then `Renderers/{Item,Items,Meta,Actions,Instance}/*Factory.php` | Factories select the actual renderer.                                                                                         |
+| Which product fields and selected IDs renderers receive | `core/Resource/ProductResource.php::to_array()`                                                  | It constructs the shared `kirki_ecommerce_product` array.                                                                     |
+| PHP dispatch by element kind/type                       | `core/ElementGenerator.php`, then `Renderers/{Item,Items,Meta,Actions,Instance}/*Factory.php` | Factories select the actual renderer.                                                                                         |
 | Repeated gallery thumbnails or variant values           | `Renderers/Item/ProductImageItem.php` or `VariantValueItem.php`                                     | The first sample performs repetition; sample siblings supply state designs or are omitted.                                    |
 | Text replacement                                        | `Renderers/Meta/Base/EcomMeta.php` and the specific meta class                                      | `value($options)` determines whether placeholder `contents` are replaced.                                                     |
 | Page-canvas appearance of editable nodes                | `src/Elements/EcomItem`, `EcomItems`, `EcomMeta`, `EcomAction`                                      | React renders page/Library Edit blocks; Instance previews use the accepted-template preview endpoint.                         |
