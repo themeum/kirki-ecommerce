@@ -22,9 +22,28 @@ Ecommerce/
       templates/                    Editable Builder templates by asset
     js/editor.min.js                Built editor bundle
     js/preview.min.js               Built frontend bundle
-  controller/
+  core/
+    Autoloader.php                  PSR-4 loader: Kirki\EcommerceElements\X\Y => core/X/Y.php
+    Hooks.php                       Every add_action / add_filter of the module
+    Asset.php                       Editor and preview scripts (wp_kirki_ecommerce), is_editor()
+    LibraryProvider.php             Registers the kirki-ecommerce library source
+    TemplateInclude.php             Store pages render their utility page; page type constants
+    Http/Route.php                  Small Laravel-style router over register_rest_route
+    Http/Controllers/               FilterController, GlobalAssetController, LibraryAssetController
+    GlobalAssets/                   Global asset registry and renderer
     ElementGenerator.php            Dispatches ecommerce source elements
-    {Product,Category,Brand}Collection.php
+    Resource/                       namespace Kirki\EcommerceElements\Resource: the ONLY code that calls the
+                                    kirki-ecommerce plugin's models, DTOs, resources and services. Each class
+                                    documents the array shape it returns.
+      ProductResource.php           Products (paginate, find, find_by_slug, category_ids, count, price_bounds)
+      AttributeResource.php         Attributes and their values with product counts
+      CategoryResource.php          Categories
+      BrandResource.php             Brands
+      CartResource.php              The visitor's cart
+      WishlistResource.php          The visitor's wishlist
+    Collections/                    namespace Kirki\EcommerceElements\Collections
+      CollectionRegistry.php        Registers the collection sources (kirki_collection_sources)
+      {Product,Category,Brand,Wishlist}Collection.php
     Renderers/
       Actions/                      ActionFactory and action renderers
       Instance/                     InstanceFactory; ecommerce library instances by assetId
@@ -99,7 +118,7 @@ Use ordinary Kirki nodes for editable layout and static text. Use ecommerce node
 
 ## Rendering rules
 
-All ecommerce frontend rendering goes through `controller/ElementGenerator.php` and the ecommerce elements. When you add or change rendering:
+All ecommerce frontend rendering goes through `core/ElementGenerator.php` and the ecommerce elements. When you add or change rendering:
 
 - Make the data-bound parts of a template ecommerce elements: `kirki-ecom-item`, `kirki-ecom-items`, `kirki-ecom-meta`, `kirki-ecom-action`, or `kirki-ecom-wrapper`, with `source: "KirkiEcommerce"`. Use ordinary Kirki nodes only for layout and static text.
 - Fill in data inside the element's renderer, from the render options. If no element type fits, add one: a renderer class extending the kind's `Base\*` class, listed in its factory.
@@ -110,7 +129,7 @@ All ecommerce frontend rendering goes through `controller/ElementGenerator.php` 
 
 ## Builder elements and PHP renderers
 
-`src/main.js` calls `window.kirki.RegisterElement()` for AddToCart, TestElement, EcomAction, EcomItem, EcomItems, EcomMeta, and EcomWrapper. Ecommerce nodes use source `KirkiEcommerce`. `controller/ElementGenerator.php` handles that source and dispatches each element kind to its PHP factory.
+`src/main.js` calls `window.kirki.RegisterElement()` for AddToCart, TestElement, EcomAction, EcomItem, EcomItems, EcomMeta, and EcomWrapper. Ecommerce nodes use source `KirkiEcommerce`. `core/ElementGenerator.php` handles that source and dispatches each element kind to its PHP factory.
 
 | Element name         | Role                        | PHP selection                                                                                                                                                                                             |
 | -------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -14,4 +14,5 @@ Route::set_namespace( 'kirki/ecommerce/v1' );
 
 Route::get( '/builder-assets', array( LibraryAssetController::class, 'catalog' ) );
 Route::get( '/filters/render', array( FilterController::class, 'render' ) );
+Route::post( '/filters/render-batch', array( FilterController::class, 'render_batch' ) );
 Route::get( '/global-assets/(?P<asset>[a-z0-9-]+)', array( GlobalAssetController::class, 'show' ) );
