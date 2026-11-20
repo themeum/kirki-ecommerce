@@ -45,9 +45,8 @@ export const getCartPaginationLabel = (paginationType) => {
 	return option?.title || paginationType || CART_PAGINATION_OPTIONS[0].title;
 };
 
-// Full page backdrop behind the panel. Fixed, not absolute: an absolute child would only cover the
-// panel, because the global asset container around it is sized to the panel.
-const OVERLAY_STYLE = 'position:fixed;inset:0;z-index:-1;background-color:rgba(0,0,0,0.5);height:auto;';
+// Each panel keeps its visible content in a positioned child above this fixed backdrop.
+const OVERLAY_STYLE = 'position:fixed;inset:0;z-index:0;background-color:rgba(0,0,0,0.5);height:auto;';
 
 /**
  * Adds or removes the overlay meta (kirki-ecom-meta type "overlay") inside a panel wrapper
@@ -60,7 +59,10 @@ const OVERLAY_STYLE = 'position:fixed;inset:0;z-index:-1;background-color:rgba(0
 export const toggleOverlay = (wrapperId, enabled) => {
 	const { kirki } = window;
 	const wrapper = kirki.getCanvasElement(wrapperId);
-	const overlayId = (wrapper?.children || []).find((id) => kirki.getCanvasElement(id)?.properties?.type === 'overlay');
+	if (!wrapper) {
+		return;
+	}
+	const overlayId = (wrapper.children || []).find((id) => kirki.getCanvasElement(id)?.properties?.type === 'overlay');
 
 	if (enabled && !overlayId) {
 		kirki.addElement({

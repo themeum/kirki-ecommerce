@@ -42,11 +42,25 @@
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": ["k-qsp00003", "k-qsp00007", "k-qsp00008", "k-qsp00013"],
+			"children": ["k-qsp00014"],
 			"id": "k-qsp00002",
 			"parentId": "k-qsp00001",
 			"styleIds": ["k-qss00002"],
 			"customTitle": "Side panel"
+		},
+		"k-qsp00014": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Frame",
+			"properties": { "tag": "div" },
+			"className": "",
+			"source": "kirki",
+			"children": ["k-qsp00003", "k-qsp00007", "k-qsp00008", "k-qsp00013"],
+			"id": "k-qsp00014",
+			"parentId": "k-qsp00002",
+			"styleIds": ["k-qss00014"],
+			"customTitle": "Panel content"
 		},
 		"k-qsp00003": {
 			"visibility": true,
@@ -60,7 +74,7 @@
 			"source": "kirki",
 			"children": ["k-qsp00004", "k-qsp00005"],
 			"id": "k-qsp00003",
-			"parentId": "k-qsp00002",
+			"parentId": "k-qsp00014",
 			"styleIds": ["k-qss00003"],
 			"customTitle": "Header"
 		},
@@ -134,7 +148,7 @@
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-qsp00007",
-			"parentId": "k-qsp00002",
+			"parentId": "k-qsp00014",
 			"styleIds": ["k-qss00007"]
 		},
 		"k-qsp00008": {
@@ -149,7 +163,7 @@
 			"source": "kirki",
 			"children": ["k-qsp00009", "k-qsp00010", "k-qsgx003", "k-qsp00012"],
 			"id": "k-qsp00008",
-			"parentId": "k-qsp00002",
+			"parentId": "k-qsp00014",
 			"styleIds": ["k-qss00008"],
 			"customTitle": "Product details"
 		},
@@ -218,7 +232,7 @@
 			"source": "KirkiEcommerce",
 			"children": [],
 			"id": "k-qsp00013",
-			"parentId": "k-qsp00002",
+			"parentId": "k-qsp00014",
 			"styleIds": ["k-qss00013"],
 			"customTitle": "Add to cart"
 		},
@@ -258,7 +272,15 @@
 			"type": "class",
 			"name": "k qss00002",
 			"variant": {
-				"md": "display:flex;flex-direction:column;row-gap:18px;width:360px;max-width:100%;min-height:560px;box-sizing:border-box;padding:20px;background-color:#FFFFFF;border:1px solid #E8E8E8;border-radius:18px;box-shadow:0px 14px 34px rgba(0,0,0,0.12);"
+				"md": "display:flex;flex-direction:column;width:360px;max-width:100%;min-height:560px;box-sizing:border-box;"
+			}
+		},
+		"k-qss00014": {
+			"id": "k-qss00014",
+			"type": "class",
+			"name": "k qss00014",
+			"variant": {
+				"md": "position:relative;z-index:1;display:flex;flex-direction:column;row-gap:18px;width:100%;min-height:560px;box-sizing:border-box;padding:20px;background-color:#FFFFFF;border:1px solid #E8E8E8;border-radius:18px;box-shadow:0px 14px 34px rgba(0,0,0,0.12);"
 			}
 		},
 		"k-qss00003": {

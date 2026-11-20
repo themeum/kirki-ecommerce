@@ -42,11 +42,27 @@
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": ["k-qco00003", "k-qco00005"],
+			"children": ["k-qco00012"],
 			"id": "k-qco00002",
 			"parentId": "k-qco00001",
 			"styleIds": ["k-qcs00002"],
 			"customTitle": "Card overlay"
+		},
+		"k-qco00012": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Frame",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"children": ["k-qco00003", "k-qco00005"],
+			"id": "k-qco00012",
+			"parentId": "k-qco00002",
+			"styleIds": ["k-qcs00012"],
+			"customTitle": "Card content"
 		},
 		"k-qco00003": {
 			"visibility": true,
@@ -60,7 +76,7 @@
 			"source": "kirki",
 			"children": ["k-qco00004"],
 			"id": "k-qco00003",
-			"parentId": "k-qco00002",
+			"parentId": "k-qco00012",
 			"styleIds": ["k-qcs00003"],
 			"customTitle": "Product image"
 		},
@@ -96,7 +112,7 @@
 			"source": "kirki",
 			"children": ["k-qco00006", "k-qco00011"],
 			"id": "k-qco00005",
-			"parentId": "k-qco00002",
+			"parentId": "k-qco00012",
 			"styleIds": ["k-qcs00005"],
 			"customTitle": "Overlay details"
 		},
@@ -221,7 +237,15 @@
 			"type": "class",
 			"name": "k qcs00002",
 			"variant": {
-				"md": "display:flex;flex-direction:column;width:320px;max-width:100%;height:max-content;box-sizing:border-box;background-color:#FFFFFF;border:1px solid #E8E8E8;border-radius:16px;overflow:hidden;box-shadow:0px 10px 26px rgba(0,0,0,0.13);"
+				"md": "display:flex;flex-direction:column;width:320px;max-width:100%;height:max-content;box-sizing:border-box;"
+			}
+		},
+		"k-qcs00012": {
+			"id": "k-qcs00012",
+			"type": "class",
+			"name": "k qcs00012",
+			"variant": {
+				"md": "position:relative;z-index:1;display:flex;flex-direction:column;width:100%;height:max-content;box-sizing:border-box;background-color:#FFFFFF;border:1px solid #E8E8E8;border-radius:16px;overflow:hidden;box-shadow:0px 10px 26px rgba(0,0,0,0.13);"
 			}
 		},
 		"k-qcs00003": {
