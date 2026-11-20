@@ -3,6 +3,7 @@
 namespace Kirki\EcommerceElements;
 
 use Kirki\App\ExternalCollections\CollectionQuery;
+use Kirki\App\ExternalCollections\CollectionResult;
 use Kirki\App\ExternalCollections\CollectionSource;
 use Kirki\Ecommerce\App\DTO\Product\ProductListFilterDTO;
 use Kirki\Ecommerce\App\DTO\Attribute\AttributeListFilterDTO;
@@ -11,6 +12,7 @@ use Kirki\Ecommerce\App\Services\AttributeService;
 use Kirki\Ecommerce\App\Models\Product;
 use Kirki\Ecommerce\App\Resources\Product\ProductListWithVariantsResource;
 use Kirki\Ecommerce\App\Services\ProductService;
+use Kirki\Ecommerce\Framework\Database\Query\QueryBuilder;
 
 use function Kirki\Ecommerce\Framework\app;
 
@@ -49,6 +51,7 @@ class ProductCollection extends CollectionSource {
 			array( 'id' => 'ribbon', 'title' => __( 'Ribbon', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'ribbon_color', 'title' => __( 'Ribbon color', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'description', 'title' => __( 'Description', 'kirki' ), 'type' => 'text' ),
+			array( 'id' => 'category_title', 'title' => __( 'Category', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'slug', 'title' => __( 'Slug', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'sku', 'title' => __( 'SKU', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'display_price', 'title' => __( 'Price', 'kirki' ), 'type' => 'text' ),
@@ -196,26 +199,43 @@ class ProductCollection extends CollectionSource {
 	}
 
 	public function items( CollectionQuery $query ) {
-		$service = app( ProductService::class );
+		$related = $this->related_filters( $query );
+
+		// A product without categories has no related products.
+		if ( false === $related ) {
+			return new CollectionResult( array(), 0 );
+		}
+
+		$service = $related ? $this->service_without( (int) $query->parent_id ) : app( ProductService::class );
 
 		return $this->items_with_offset(
 			$query,
-			function ( $page, $limit ) use ( $service, $query ) {
-				$filters = ProductListFilterDTO::from_array(
-					array_merge(
-						array(
-							'status'     => 'published',
-							'search'     => $query->search,
-							'page'       => $page,
-							'limit'      => $limit,
-							'sort_by'    => $query->sort_by,
-							'sort_order' => $query->sort_order,
-						),
-						$this->selected_filters( $query )
-					)
+			function ( $page, $limit ) use ( $service, $query, $related ) {
+				$filters = array_merge(
+					array(
+						'status'     => 'published',
+						'search'     => $query->search,
+						'page'       => $page,
+						'limit'      => $limit,
+						'sort_by'    => $query->sort_by,
+						'sort_order' => $query->sort_order,
+					),
+					$this->selected_filters( $query )
 				);
 
-				$paginator = $service->paginate_with_variants( $filters );
+				// Related products: keep only the picked categories the product also has.
+				if ( $related ) {
+					$categories = $related['category_ids'];
+					if ( isset( $filters['category_ids'] ) ) {
+						$categories = array_values( array_intersect( $filters['category_ids'], $categories ) );
+					}
+					if ( ! $categories ) {
+						return array( array(), 0 );
+					}
+					$filters['category_ids'] = $categories;
+				}
+
+				$paginator = $service->paginate_with_variants( ProductListFilterDTO::from_array( $filters ) );
 				$products  = ProductListWithVariantsResource::paginated( $paginator );
 				$models    = $paginator->items()->all();
 				$items     = array();
@@ -228,16 +248,56 @@ class ProductCollection extends CollectionSource {
 		);
 	}
 
+	/**
+	 * The product service, with one product left out of its list query. Related products use it
+	 * to hide the product they are shown on. Excluding it in SQL keeps every page and the total exact.
+	 * ProductListFilterDTO has no "exclude" filter, so the subclass adds the condition.
+	 *
+	 * @param int $product_id
+	 * @return ProductService
+	 */
+	private function service_without( $product_id ) {
+		return new class( $product_id ) extends ProductService {
+			private $product_id;
+
+			public function __construct( $product_id ) {
+				$this->product_id = $product_id;
+			}
+
+			protected function apply_filters( QueryBuilder $query, ProductListFilterDTO $filters ) {
+				return parent::apply_filters( $query, $filters )->where_not( 'id', $this->product_id );
+			}
+		};
+	}
+
+	/**
+	 * Related products: a collection with relation "Yes" or "Inherit" inside a product (the product
+	 * details page, or a product collection item) lists the products that share a category with it.
+	 * The editor sends no parent type, so there the collection shows any products as a preview.
+	 *
+	 * @param CollectionQuery $query
+	 * @return array|false Product list filters (empty when not related), false when the product has no category.
+	 */
+	private function related_filters( CollectionQuery $query ) {
+		if ( $this->item_type() !== $query->parent_type || ! $query->parent_id ) {
+			return array();
+		}
+
+		$product = Product::with( 'categories' )->find( (int) $query->parent_id );
+		if ( ! $product || $product->categories->is_empty() ) {
+			return false;
+		}
+
+		return array( 'category_ids' => array_map( 'intval', $product->categories->pluck( 'id' )->all() ) );
+	}
+
 	public function find_item( $id ) {
 		$product = app( ProductService::class )->find( (int) $id );
 		if ( 'published' !== $product->status ) {
 			return null;
 		}
 
-		$item                   = $this->product_item( ProductListWithVariantsResource::make( $product ), $product );
-		$item['category_title'] = (string) ( $product->categories->first()->name ?? '' );
-
-		return $item;
+		return $this->product_item( ProductListWithVariantsResource::make( $product ), $product );
 	}
 
 	/**
@@ -285,6 +345,8 @@ class ProductCollection extends CollectionSource {
 		}
 
 		$item['description'] = $model ? wp_strip_all_tags( (string) $model->description ) : '';
+		// The product list and find_item() load the categories with the product.
+		$item['category_title'] = $model ? wp_strip_all_tags( (string) ( $model->categories->first()->name ?? '' ) ) : '';
 		$item['media']       = array();
 		if ( $model && $model->media ) {
 			foreach ( $model->media->all() as $media ) {

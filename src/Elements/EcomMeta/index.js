@@ -5,6 +5,44 @@ import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 
 const { kirki } = window;
 
+/** Meta type => product field it renders (ProductCollection::product_item()). */
+const PRODUCT_FIELDS = {
+	'product-title': 'title',
+	'category-title': 'category_title',
+	'regular-price': 'display_price',
+	'sale-price': 'display_sale_price',
+	description: 'description',
+};
+
+/**
+ * Inside a product collection item, the product's value for this meta type, loaded like a bound field
+ * (children only get the item's id). null while loading or outside a product collection.
+ */
+const useProductValue = ({ collectionItem, collectionProperties }, type) => {
+	const field = PRODUCT_FIELDS[type];
+	const itemId = collectionProperties?.collectionType === 'kirki_ecommerce_products' ? collectionItem?.id : null;
+	const [value, setValue] = kirki.hooks.useState(null);
+
+	kirki.hooks.useEffect(() => {
+		let active = true;
+		setValue(null);
+		if (field && itemId) {
+			kirki
+				.getDynamicContent({
+					dynamicContent: { type: 'kirki_ecommerce_product', value: field },
+					collectionItem: { id: itemId, collectionType: 'kirki_ecommerce_products' },
+				})
+				.then((data) => active && setValue(data == null ? null : String(data)))
+				.catch(() => {});
+		}
+		return () => {
+			active = false;
+		};
+	}, [field, itemId]);
+
+	return value;
+};
+
 const EcomMeta = (props) => {
 	const { elementId, className, elementRef, renderChildren } = props;
 	const element = kirki.getCanvasElement(elementId);
@@ -16,7 +54,8 @@ const EcomMeta = (props) => {
 	// With properties.dynamicContent (e.g. a filter item's title) the canvas shows the
 	// collection item's value; contents stay the fallback, e.g. "No data found".
 	const [, , dynamicValue] = kirki.hooks.useDynamicContent(elementId, kirki.getDynamicContentInfo(props));
-	const text = dynamicValue || contents.filter((part) => typeof part === 'string').join('');
+	const productValue = useProductValue(props, properties.type);
+	const text = dynamicValue || (productValue ?? contents.filter((part) => typeof part === 'string').join(''));
 	if (
 		properties.type === 'variant-value' &&
 		['variant-color', 'variant-list'].includes(parent?.properties?.type) &&
