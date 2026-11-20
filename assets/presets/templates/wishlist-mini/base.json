@@ -32,7 +32,7 @@
 						"x": "right",
 						"y": "top",
 						"offsetX": { "value": 0, "unit": "px" },
-						"offsetY": { "value": 0, "unit": "px" }
+						"offsetY": { "value": 24, "unit": "px" }
 					},
 					"animation": "fade",
 					"dismiss": "after-3-seconds",
