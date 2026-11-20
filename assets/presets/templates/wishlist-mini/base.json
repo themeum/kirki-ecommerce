@@ -237,22 +237,6 @@
 			"parentId": "k-wmn00012",
 			"styleIds": ["k-amn00013"]
 		},
-		"k-wmn00014": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Price",
-			"properties": {
-				"tag": "span",
-				"type": "sale-price",
-				"contents": ["$38.00"]
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-wmn00014",
-			"parentId": "k-wmgx003",
-			"styleIds": ["k-amn00014"]
-		},
 		"k-wmn00020": {
 			"visibility": true,
 			"collapse": false,
@@ -305,34 +289,23 @@
 		"k-wmgx003": {
 			"visibility": true,
 			"collapse": false,
-			"name": "div",
-			"title": "Frame",
+			"name": "instance",
+			"title": "Instance",
 			"properties": {
-				"tag": "div"
+				"tag": "div",
+				"attributes": {},
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "product-price",
+				"assetVariantId": "base"
 			},
 			"className": "",
-			"source": "kirki",
-			"children": ["k-wmgx004", "k-wmn00014"],
+			"source": "KirkiEcommerce",
+			"children": [],
 			"id": "k-wmgx003",
 			"parentId": "k-wmn00012",
 			"styleIds": ["k-wmgs001"],
 			"customTitle": "Prices"
-		},
-		"k-wmgx004": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Regular price",
-			"properties": {
-				"tag": "span",
-				"type": "regular-price",
-				"contents": ["$48.00"]
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-wmgx004",
-			"parentId": "k-wmgx003",
-			"styleIds": ["k-wmgs002"]
 		},
 		"k-wmc00001": {
 			"visibility": true,
@@ -568,14 +541,6 @@
 				"md": "font-family:Inter,Arial,sans-serif;font-size:14px;font-weight:600;line-height:20px;color:#222222;"
 			}
 		},
-		"k-amn00014": {
-			"id": "k-amn00014",
-			"type": "class",
-			"name": "k amn00014",
-			"variant": {
-				"md": "font-family:Inter,Arial,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#555555;"
-			}
-		},
 		"k-amn00020": {
 			"id": "k-amn00020",
 			"type": "class",
@@ -606,14 +571,6 @@
 			"name": "k wmgs001",
 			"variant": {
 				"md": "display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;"
-			}
-		},
-		"k-wmgs002": {
-			"id": "k-wmgs002",
-			"type": "class",
-			"name": "k wmgs002",
-			"variant": {
-				"md": "font-family:Inter,Arial,sans-serif;font-size:14px;font-weight:500;line-height:20px;color:#555555;"
 			}
 		},
 		"k-amc00001": {

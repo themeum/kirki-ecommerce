@@ -137,50 +137,23 @@
 		"k-pcb00008": {
 			"visibility": true,
 			"collapse": false,
-			"name": "div",
-			"title": "Frame",
+			"name": "instance",
+			"title": "Instance",
 			"properties": {
-				"tag": "div"
+				"tag": "div",
+				"attributes": {},
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "product-price",
+				"assetVariantId": "base"
 			},
 			"className": "",
-			"source": "kirki",
-			"children": ["k-pcb00009", "k-pcb00010"],
+			"source": "KirkiEcommerce",
+			"children": [],
 			"id": "k-pcb00008",
 			"parentId": "k-pcb00004",
 			"styleIds": ["k-psb00008"],
 			"customTitle": "Prices"
-		},
-		"k-pcb00009": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Sale price",
-			"properties": {
-				"tag": "span",
-				"type": "sale-price",
-				"contents": ["$38.00"]
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-pcb00009",
-			"parentId": "k-pcb00008",
-			"styleIds": ["k-psb00009"]
-		},
-		"k-pcb00010": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Regular price",
-			"properties": {
-				"tag": "span",
-				"type": "regular-price",
-				"contents": ["$48.00"]
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-pcb00010",
-			"parentId": "k-pcb00008",
-			"styleIds": ["k-psb00010"]
 		},
 		"k-pcb00011": {
 			"visibility": true,
@@ -267,22 +240,6 @@
 			"name": "k psb00008",
 			"variant": {
 				"md": "display:flex;align-items:center;column-gap:8px;width:100%;height:max-content;"
-			}
-		},
-		"k-psb00009": {
-			"id": "k-psb00009",
-			"type": "class",
-			"name": "k psb00009",
-			"variant": {
-				"md": "font-family:Inter,Arial,sans-serif;font-size:16px;font-weight:600;line-height:22px;color:#242424;"
-			}
-		},
-		"k-psb00010": {
-			"id": "k-psb00010",
-			"type": "class",
-			"name": "k psb00010",
-			"variant": {
-				"md": "font-family:Inter,Arial,sans-serif;font-size:13px;font-weight:400;line-height:20px;text-decoration:line-through;color:#999999;"
 			}
 		},
 		"k-psb00011": {

@@ -148,22 +148,6 @@
 			"parentId": "k-qco00006",
 			"styleIds": ["k-qcs00008"]
 		},
-		"k-qco00009": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Price",
-			"properties": {
-				"tag": "span",
-				"type": "sale-price",
-				"contents": ["$38.00"]
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-qco00009",
-			"parentId": "k-qcgx003",
-			"styleIds": ["k-qcs00009"]
-		},
 		"k-qco00010": {
 			"visibility": true,
 			"collapse": false,
@@ -183,73 +167,44 @@
 		"k-qco00011": {
 			"visibility": true,
 			"collapse": false,
-			"name": "kirki-ecom-action",
-			"title": "Ecommerce action",
+			"name": "instance",
+			"title": "Instance",
 			"properties": {
-				"tag": "button",
-				"type": "add-to-cart",
-				"attributes": {
-					"type": "button"
-				},
-				"settings": {
-					"success": "floating-cart",
-					"fail": "cart-fail-toast"
-				}
+				"tag": "div",
+				"attributes": {},
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "add-to-cart",
+				"assetVariantId": "base"
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": ["k-qco00012"],
+			"children": [],
 			"id": "k-qco00011",
 			"parentId": "k-qco00005",
 			"styleIds": ["k-qcs00011"],
 			"customTitle": "Add to cart"
 		},
-		"k-qco00012": {
-			"visibility": true,
-			"collapse": false,
-			"name": "text",
-			"title": "Text",
-			"properties": {
-				"tag": "span",
-				"contents": ["Add to cart"]
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-qco00012",
-			"parentId": "k-qco00011",
-			"styleIds": ["k-qcs00012"]
-		},
 		"k-qcgx003": {
 			"visibility": true,
 			"collapse": false,
-			"name": "div",
-			"title": "Frame",
+			"name": "instance",
+			"title": "Instance",
 			"properties": {
-				"tag": "div"
+				"tag": "div",
+				"attributes": {},
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "product-price",
+				"assetVariantId": "base"
 			},
 			"className": "",
-			"source": "kirki",
-			"children": ["k-qcgx004", "k-qco00009"],
+			"source": "KirkiEcommerce",
+			"children": [],
 			"id": "k-qcgx003",
 			"parentId": "k-qco00006",
 			"styleIds": ["k-qcgs001"],
 			"customTitle": "Prices"
-		},
-		"k-qcgx004": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Regular price",
-			"properties": {
-				"tag": "span",
-				"type": "regular-price",
-				"contents": ["$48.00"]
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-qcgx004",
-			"parentId": "k-qcgx003",
-			"styleIds": ["k-qcgs002"]
 		}
 	},
 	"styles": {
@@ -317,14 +272,6 @@
 				"md": "font-family:Inter,Arial,sans-serif;font-size:22px;font-weight:650;line-height:28px;color:#202020;"
 			}
 		},
-		"k-qcs00009": {
-			"id": "k-qcs00009",
-			"type": "class",
-			"name": "k qcs00009",
-			"variant": {
-				"md": "font-family:Inter,Arial,sans-serif;font-size:18px;font-weight:600;line-height:24px;color:#252525;"
-			}
-		},
 		"k-qcs00010": {
 			"id": "k-qcs00010",
 			"type": "class",
@@ -338,15 +285,7 @@
 			"type": "class",
 			"name": "k qcs00011",
 			"variant": {
-				"md": "display:flex;align-items:center;justify-content:center;width:100%;min-height:42px;padding:0px 20px;box-sizing:border-box;border:0px;border-radius:9px;background-color:#1B70E8;color:#FFFFFF;cursor:pointer;"
-			}
-		},
-		"k-qcs00012": {
-			"id": "k-qcs00012",
-			"type": "class",
-			"name": "k qcs00012",
-			"variant": {
-				"md": "font-family:Inter,Arial,sans-serif;font-size:14px;font-weight:600;line-height:20px;white-space:nowrap;color:inherit;"
+				"md": "display:flex;width:100%;height:max-content;"
 			}
 		},
 		"k-qcgs001": {
@@ -355,14 +294,6 @@
 			"name": "k qcgs001",
 			"variant": {
 				"md": "display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;"
-			}
-		},
-		"k-qcgs002": {
-			"id": "k-qcgs002",
-			"type": "class",
-			"name": "k qcgs002",
-			"variant": {
-				"md": "font-family:Inter,Arial,sans-serif;font-size:18px;font-weight:600;line-height:24px;color:#252525;"
 			}
 		}
 	},
