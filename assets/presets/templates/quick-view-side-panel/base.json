@@ -34,7 +34,7 @@
 						"offsetX": { "value": 0, "unit": "px" },
 						"offsetY": { "value": 0, "unit": "px" }
 					},
-					"overlayAnimation": "slide-left-in-out",
+					"overlayAnimation": "slide-right-in-out",
 					"overlayBackground": false,
 					"overlayCloseBtn": true,
 					"closeOnOutsideClick": true

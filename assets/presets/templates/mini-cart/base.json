@@ -34,7 +34,7 @@
 						"offsetX": { "value": 0, "unit": "px" },
 						"offsetY": { "value": 0, "unit": "px" }
 					},
-					"animation": "slide-left-in-out",
+					"animation": "fade",
 					"dismiss": "after-3-seconds",
 					"closeOnClickOutside": true
 				}
