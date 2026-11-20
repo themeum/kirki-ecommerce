@@ -194,7 +194,7 @@ class ProductCollection extends CollectionSource {
 			'id'     => $id,
 			'title'  => $title,
 			'type'   => $type,
-			'preset' => plugin_dir_url( __DIR__ ) . 'assets/presets/templates/collection-filters/' . $type . '.json',
+			'preset' => KIRKI_ECOM_ELEMENTS_URL . 'assets/presets/templates/collection-filters/' . $type . '.json',
 		);
 	}
 
