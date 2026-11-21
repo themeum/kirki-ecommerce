@@ -86,6 +86,14 @@ const getTitle = (element) => {
 			elementName = 'Quantity stepper';
 			break;
 
+		case 'cart-wrapper':
+			elementName = 'Cart items';
+			break;
+
+		case 'related-products':
+			elementName = 'Related products';
+			break;
+
 		default:
 			break;
 	}
@@ -98,7 +106,9 @@ const getIcon = (element) => {
 	const { type } = properties;
 	let elementIcon = <EcomComponentIcon />;
 	switch (type) {
+		case 'cart-wrapper':
 		case 'customer-contact-info':
+		case 'related-products':
 			elementIcon = <EcommerceIcon />;
 			break;
 
@@ -119,7 +129,7 @@ export default {
 	source: 'KirkiEcommerce',
 	children: [],
 	constraints: { childrens: [{ element: '*', condition: 'ALLOW' }] },
-	properties: { tag: 'div', assetId: 'mini-cart-overlay', type: 'mini-cart-overlay' },
+	properties: { tag: 'div', assetId: 'cart-wrapper', type: 'cart-wrapper' },
 	styleVariant: { md: 'display:flex;width:stretch;height:max-content;' },
 	rightPanel: {
 		position: true,

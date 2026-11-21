@@ -11,7 +11,7 @@ const { useState, useEffect } = kirki.hooks;
 
 /**
  * The option list of a filter or sort: shows the options rendered on the server
- * (GET /filters/render), like the frontend. The instance child is the item asset;
+ * (POST /filters/render-batch, batched with the other filters), like the frontend. The instance child is the item asset;
  * edit it with Edit Component. Settings come from the wrapper's collectionFilter.
  */
 const FilterOptions = ({ element, className, elementRef, renderChildren }) => {
@@ -107,6 +107,7 @@ const getIcon = (element) => {
 	const { properties } = element;
 	const { type } = properties;
 	let elementIcon = <EcomComponentIcon />;
+
 	switch (type) {
 		default:
 			break;

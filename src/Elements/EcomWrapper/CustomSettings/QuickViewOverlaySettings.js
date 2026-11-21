@@ -1,32 +1,27 @@
 import React from 'react';
 import { ANIMATION_OPTIONS, toggleOverlay } from './utils';
+import PositionSettings from './PositionSettings';
 
 const { kirki } = window;
 const { Flex, Label, Wrapper, ToggleButton, Select } = kirki.molecules;
 
-const QuickViewOverlaySettings = () => {
-	const elementId = kirki.getSelectedElementId();
-	const element = kirki.getCanvasElement(elementId);
-	const settings = element?.properties?.settings || {};
+const QuickViewOverlaySettings = ({ settings = {}, onChange, position, onPositionChange }) => {
 	const {
 		overlayAnimation = 'none',
 		closeOnOutsideClick = false,
 		overlayCloseBtn = false,
 		overlayBackground = false,
 	} = settings;
-	const update = (changes) => kirki.updateElementProperties(elementId, { settings: { ...settings, ...changes } });
-
 	return (
 		<Wrapper>
+			<PositionSettings position={position} onChange={onPositionChange} />
 			<Wrapper>
 				<Wrapper type="l-s">
 					<Label name={window.wp.i18n.__('Animation', 'kirki')} />
 					<Select
 						value={overlayAnimation}
 						options={ANIMATION_OPTIONS}
-						onChange={(e, value) => {
-							update({ overlayAnimation: value });
-						}}
+						onChange={(_, value) => onChange({ overlayAnimation: value })}
 					/>
 				</Wrapper>
 				<Flex align="center" justify="between">
@@ -35,8 +30,8 @@ const QuickViewOverlaySettings = () => {
 						name="overlayBackground"
 						defaultChecked={overlayBackground}
 						onToggleChange={(value) => {
-							update({ overlayBackground: value });
-							toggleOverlay(elementId, value);
+							onChange({ overlayBackground: value });
+							toggleOverlay(kirki.getSelectedElementId(), value);
 						}}
 					/>
 				</Flex>
@@ -45,7 +40,7 @@ const QuickViewOverlaySettings = () => {
 					<ToggleButton
 						name="overlayCloseBtn"
 						defaultChecked={overlayCloseBtn}
-						onToggleChange={(value) => update({ overlayCloseBtn: value })}
+						onToggleChange={(value) => onChange({ overlayCloseBtn: value })}
 					/>
 				</Flex>
 				<Flex align="center" justify="between">
@@ -53,7 +48,7 @@ const QuickViewOverlaySettings = () => {
 					<ToggleButton
 						name="closeOnOutsideClick"
 						defaultChecked={closeOnOutsideClick}
-						onToggleChange={(value) => update({ closeOnOutsideClick: value })}
+						onToggleChange={(value) => onChange({ closeOnOutsideClick: value })}
 					/>
 				</Flex>
 			</Wrapper>

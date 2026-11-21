@@ -37,8 +37,9 @@ const nextQuantity = (line, action) => {
 		return quantity - 1;
 	}
 
+	// At or above the most the shopper can order, adding keeps the quantity (never removes the line).
 	const max = line.dataset.maxQuantity === '' ? Infinity : Number(line.dataset.maxQuantity);
-	return Math.min(quantity + 1, max);
+	return Math.max(quantity, Math.min(quantity + 1, max));
 };
 
 /**

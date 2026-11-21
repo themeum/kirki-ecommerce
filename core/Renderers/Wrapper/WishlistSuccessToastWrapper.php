@@ -1,0 +1,17 @@
+<?php
+/** Wishlist success toast wrapper renderer. */
+namespace Kirki\EcommerceElements\Renderers\Wrapper;
+
+use Kirki\EcommerceElements\Renderers\Wrapper\Base\EcomWrapper;
+use WP_HTML_Tag_Processor;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+class WishlistSuccessToastWrapper extends EcomWrapper {
+
+	protected function asset_id(): string {
+		return 'wishlist-success-toast';
+	}
+}

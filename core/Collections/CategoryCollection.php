@@ -1,0 +1,62 @@
+<?php
+/** Kirki Ecommerce categories collection source, used as a product filter. */
+namespace Kirki\EcommerceElements\Collections;
+
+use Kirki\App\ExternalCollections\CollectionQuery;
+use Kirki\App\ExternalCollections\CollectionSource;
+use Kirki\EcommerceElements\Resource\CategoryResource;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+class CategoryCollection extends CollectionSource {
+	public function collection_type() {
+		return 'kirki_ecommerce_categories';
+	}
+
+	public function item_type() {
+		return 'kirki_ecommerce_category';
+	}
+
+	public function title() {
+		return __( 'Categories', 'kirki' );
+	}
+
+	public function group() {
+		return __( 'Ecommerce', 'kirki' );
+	}
+
+	public function is_available() {
+		return CategoryResource::is_available();
+	}
+
+	public function fields() {
+		return array(
+			array( 'id' => 'title', 'title' => __( 'Name', 'kirki' ), 'type' => 'text' ),
+			array( 'id' => 'slug', 'title' => __( 'Slug', 'kirki' ), 'type' => 'text' ),
+			array( 'id' => 'description', 'title' => __( 'Description', 'kirki' ), 'type' => 'text' ),
+			array( 'id' => 'image', 'title' => __( 'Image', 'kirki' ), 'type' => 'image' ),
+			array( 'id' => 'count', 'title' => __( 'Product count', 'kirki' ), 'type' => 'number' ),
+		);
+	}
+
+	/**
+	 * Top-level categories, or the children of the parent category when the
+	 * collection is nested inside another categories collection.
+	 */
+	public function items( CollectionQuery $query ) {
+		$parent_id = $query->parent_id && ! $query->related ? (int) $query->parent_id : null;
+
+		return $this->items_with_offset(
+			$query,
+			function ( $page, $limit ) use ( $parent_id, $query ) {
+				return CategoryResource::paginate( $parent_id, $query->search, $page, $limit );
+			}
+		);
+	}
+
+	public function find_item( $id ) {
+		return CategoryResource::find( (int) $id );
+	}
+}
