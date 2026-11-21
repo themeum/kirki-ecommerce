@@ -1,5 +1,6 @@
 import { INDICATOR_PROPERTIES } from './indicatorProperties';
-import { getGallerySettings } from '../../utils';
+import { indicatorPositionAttributes } from './utils';
+import { getGallerySettings, updateElementsStyles } from '../../utils';
 
 const { kirki } = window;
 
@@ -45,6 +46,12 @@ const addIndicatorIcon = (indicatorName, parentId) => {
 		changeSelectedElement: false,
 		styleVariant: icon.styleVariant,
 	});
+};
+
+export const applyGalleryIndicatorPosition = (galleryId, position) => {
+	const attributes = indicatorPositionAttributes(position);
+
+	updateElementsStyles(collectIndicators(galleryId).map(({ id }) => ({ elementId: id, attributes })));
 };
 
 export const applyGalleryIndicatorIcon = (galleryId, indicatorName) => {

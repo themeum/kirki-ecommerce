@@ -48,6 +48,36 @@ export const ARROW_ICONS = [
 	{ name: 'text', IconComp: <ArrowTextOnly /> },
 ];
 
+/** How far the indicator sits from the edge it is pinned to. */
+const INDICATOR_EDGE = { value: 16, unit: 'px' };
+const AUTO = { value: 'auto', unit: 'auto' };
+const HALF = { value: 50, unit: '%' };
+
+const offset = (shift) => ({ value: shift ? -50 : 0, unit: shift ? '%' : 'px' });
+
+export const indicatorPositionAttributes = (position) => {
+	const [horizontal, vertical] = (position || 'center-bottom').split('-');
+
+	return {
+		left: horizontal === 'right' ? AUTO : (horizontal === 'center' && HALF) || INDICATOR_EDGE,
+		right: horizontal === 'right' ? INDICATOR_EDGE : AUTO,
+		top: vertical === 'bottom' ? AUTO : (vertical === 'center' && HALF) || INDICATOR_EDGE,
+		bottom: vertical === 'bottom' ? INDICATOR_EDGE : AUTO,
+		transform: {
+			value: [
+				{
+					type: 'translate',
+					value: {
+						x: offset(horizontal === 'center'),
+						y: offset(vertical === 'center'),
+						z: { value: 0, unit: 'px' },
+					},
+				},
+			],
+		},
+	};
+};
+
 export const INDICATOR_POSITIONS = [
 	{ value: 'left-top', title: __('Top-left', 'kirki') },
 	{ value: 'center-top', title: __('Top-center', 'kirki') },
@@ -75,7 +105,7 @@ export const GALLERY_NAV_TYPES = {
 		icons: ARROW_ICONS,
 		names: ARROW_NAMES,
 		settingKey: 'arrowIconName',
-		defaultName: 'chevron',
+		defaultName: 'arrows',
 		listClassName: 'kirki-arrows-icon-list',
 		itemClassName: 'kirki-arrows-icon',
 	},
@@ -98,8 +128,19 @@ export const TYPE_OPTIONS = [
 	{ value: 'grid', title: __('Grid', 'kirki') },
 ];
 
+export const galleryShowsImageList = (settings = {}) => (settings.stripType || '') !== 'none';
+
 export const STRIP_TYPE_OPTIONS = [
+	{ value: 'none', title: __('None', 'kirki') },
 	{ value: 'left', title: __('Left', 'kirki') },
 	{ value: 'right', title: __('Right', 'kirki') },
 	{ value: 'bottom', title: __('Bottom', 'kirki') },
 ];
+
+export const GALLERY_CHROME_DEFAULTS = {
+	stripType: 'left',
+	indicatorIconName: GALLERY_NAV_TYPES.indicator.defaultName,
+	indicatorPosition: 'center-bottom',
+	arrowIconName: GALLERY_NAV_TYPES.arrow.defaultName,
+	hideArrowsAtEnds: false,
+};

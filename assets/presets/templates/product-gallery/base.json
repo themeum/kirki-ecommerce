@@ -27,11 +27,12 @@
 				"tag": "div",
 				"type": "gallery",
 				"state": "default",
+				"lockStyleInheritance": true,
 				"settings": {
 					"content": "product-images",
 					"type": "slider",
 					"stripType": "left",
-					"indicatorIconName": "none",
+					"indicatorIconName": "round",
 					"arrowIconName": "arrows",
 					"magnifier": false,
 					"state": "visible",
@@ -318,7 +319,7 @@
 			"type": "class",
 			"name": "k pgs51d20b1209",
 			"variant": {
-				"md": "display:block;width:100%;height:max-content;"
+				"md": "display:block;max-width:696px;height:max-content;"
 			}
 		},
 		"k-pgs723fffb76f": {
@@ -326,7 +327,7 @@
 			"type": "class",
 			"name": "k pgs723fffb76f",
 			"variant": {
-				"md": "display:flex;align-items:stretch;gap:16px;width:100%;height:auto;",
+				"md": "display:flex;align-items:stretch;gap:16px;row-gap:16px;column-gap:16px;width:100%;height:auto;flex-direction:row;",
 				"mobile": "flex-direction:column-reverse;gap:12px;"
 			}
 		},
@@ -335,8 +336,8 @@
 			"type": "class",
 			"name": "k pgs3081104d7a",
 			"variant": {
-				"md": "display:flex;flex-direction:column;gap:12px;width:18%;flex-shrink:0;",
-				"mobile": "flex-direction:row;gap:8px;width:100%;"
+				"md": "display:flex;flex-direction:column;gap:12px;row-gap:12px;column-gap:12px;width:132px;flex-shrink:0;min-width:0.0001px;height:auto;contain:size;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;padding:2px;",
+				"mobile": "flex-direction:row;gap:8px;row-gap:8px;column-gap:8px;width:100%;contain:none;overflow-x:auto;overflow-y:hidden;padding:2px;"
 			}
 		},
 		"k-pgsf71dcb6030": {
@@ -344,8 +345,9 @@
 			"type": "class",
 			"name": "k pgsf71dcb6030",
 			"variant": {
-				"md": "width:100%;aspect-ratio:1/1;height:auto;overflow:hidden;border-radius:8px;background-color:#e5e3df;box-sizing:border-box;",
-				"mobile": "flex:1;min-width:0;"
+				"md": "width:100%;aspect-ratio:1/1;height:auto;flex:0 0 auto;overflow:hidden;flex-grow:0;flex-shrink:0;flex-basis:auto;border-radius:8px;background-color:#e5e3df;box-sizing:border-box;border:2px solid transparent;cursor:pointer;",
+				"md_hover": "border-color:#b9b9b9;",
+				"mobile": "flex:0 0 auto;width:124px;min-width:0;"
 			}
 		},
 		"k-pgsfe8805ed67": {
@@ -361,7 +363,7 @@
 			"type": "class",
 			"name": "k pgscf191bb5cb",
 			"variant": {
-				"md": "position:relative;flex:1;min-width:0;width:100%;aspect-ratio:1/1;height:auto;overflow:hidden;border-radius:8px;background-color:#eee;"
+				"md": "position:relative;flex:1;min-width:0.0001px;width:100%;aspect-ratio:1/1;height:auto;overflow:hidden;border-radius:8px;background-color:#eee;flex-shrink:0;"
 			}
 		},
 		"k-pgsfafdf17295": {

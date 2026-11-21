@@ -1,7 +1,7 @@
 import React from 'react';
 import { GALLERY_NAV_TYPES, INDICATOR_POSITIONS } from './utils';
 import { applyGalleryArrowIcon } from './galleryArrows';
-import { applyGalleryIndicatorIcon } from './galleryIndicators';
+import { applyGalleryIndicatorIcon, applyGalleryIndicatorPosition } from './galleryIndicators';
 
 const { Flex, Label, Wrapper, Select, ToggleButton } = window.kirki.molecules;
 const { __ } = window.wp.i18n;
@@ -57,7 +57,10 @@ const GalleryNavigationSettings = ({ type, settings = {}, onChange }) => {
 						name="indicatorPosition"
 						value={settings.indicatorPosition || 'center-bottom'}
 						options={INDICATOR_POSITIONS}
-						onChange={(_event, value) => onChange({ indicatorPosition: value })}
+						onChange={(_event, value) => {
+							onChange({ indicatorPosition: value });
+							applyGalleryIndicatorPosition(window.kirki.getSelectedElementId(), value);
+						}}
 					/>
 				</Wrapper>
 			) : (

@@ -2,7 +2,8 @@ import React from 'react';
 import CustomSettings from './CustomSettings';
 import { FILTER_ITEM_ASSETS, FILTER_SETTINGS_EVENT } from '../EcomWrapper/CustomSettings/FilterSettings';
 import { renderFilterOptions } from '../../utils/filterApi';
-import { removeHyphenAndCapitalize } from '../utils';
+import { getGallerySettings, removeHyphenAndCapitalize } from '../utils';
+import { galleryShowsImageList } from './CustomSettings/utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 
 const { kirki } = window;
@@ -67,8 +68,13 @@ const FilterOptions = ({ element, className, elementRef, renderChildren }) => {
 const EcomItems = ({ elementId, className, elementRef, renderChildren }) => {
 	const element = kirki.getCanvasElement(elementId);
 	const Tag = element?.properties?.tag || 'div';
+	const type = element?.properties?.type;
 
-	if (FILTER_ITEM_ASSETS[element?.properties?.type]) {
+	if (type === 'product-images' && !galleryShowsImageList(getGallerySettings(element))) {
+		return null;
+	}
+
+	if (FILTER_ITEM_ASSETS[type]) {
 		return (
 			<FilterOptions element={element} className={className} elementRef={elementRef} renderChildren={renderChildren} />
 		);

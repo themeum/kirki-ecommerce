@@ -8,28 +8,60 @@ const ACTION_SELECTOR = '[kirki-ecom-action="previous-image"], [kirki-ecom-actio
 
 const thumbnailsFor = (gallery) => Array.from(gallery.querySelectorAll(THUMBNAIL_SELECTOR));
 
+const imageCountFor = (gallery) => Number(gallery.dataset.ecomImageCount) || thumbnailsFor(gallery).length;
+
+const showIndicator = (gallery, index) => {
+	gallery.querySelectorAll('[data-ecom-indicator-dot]').forEach((dot) => {
+		const active = Number(dot.dataset.ecomIndicatorDot) === index;
+		dot.style.opacity = active ? '1' : '0.5';
+		dot.setAttribute('aria-current', String(active));
+	});
+
+	const current = gallery.querySelector('[data-ecom-indicator-current]');
+	if (current) current.textContent = String(index + 1);
+};
+
+const showArrows = (gallery, index, count) => {
+	const hideAtEnds = gallery.dataset.ecomHideArrowsEnds === 'true';
+
+	gallery.querySelectorAll(ACTION_SELECTOR).forEach((arrow) => {
+		if (arrow.closest(GALLERY_SELECTOR) !== gallery) return;
+		const atEnd = arrow.getAttribute('kirki-ecom-action') === 'next-image' ? index >= count - 1 : index <= 0;
+
+		arrow.style.display = hideAtEnds && atEnd ? 'none' : '';
+	});
+};
+
 /** Show an image and update the selected thumbnail; wrap arrow navigation at either end. */
 const showImage = (gallery, index) => {
 	const thumbnails = thumbnailsFor(gallery);
 	const mainImage = gallery.querySelector('[data-ecom-main-image]');
-	if (!mainImage || !thumbnails.length) return;
+	const count = imageCountFor(gallery);
+	if (!mainImage || !count) return;
 
-	const nextIndex = (index + thumbnails.length) % thumbnails.length;
+	const nextIndex = (index + count) % count;
 	const selected = thumbnails[nextIndex];
-	const url = selected.dataset.ecomImageUrl;
-	if (!url) return;
 
-	mainImage.src = url;
-	mainImage.alt = selected.querySelector('img')?.alt || '';
+	const url = selected?.dataset.ecomImageUrl;
+
+	if (url) {
+		mainImage.src = url;
+		mainImage.alt = selected.querySelector('img')?.alt || '';
+	}
+
 	gallery.dataset.ecomActiveImage = String(nextIndex);
 	thumbnails.forEach((thumbnail, position) => {
 		const active = position === nextIndex;
 		thumbnail.setAttribute('aria-pressed', String(active));
+		// need appropriate color from design team
 		thumbnail.style.boxShadow = active ? '0 0 0 2px #1680ff' : '';
 	});
+
+	showIndicator(gallery, nextIndex);
+	showArrows(gallery, nextIndex, count);
 };
 
-// This click handler is used for both thumbnail selection and arrow navigation. 
+// This click handler is used for both thumbnail selection and arrow navigation.
 // It uses event delegation to avoid adding a click handler to every thumbnail and arrow button.
 document.addEventListener('click', (event) => {
 	const thumbnail = event.target?.closest?.(THUMBNAIL_SELECTOR);
@@ -46,7 +78,7 @@ document.addEventListener('click', (event) => {
 	showImage(gallery, (Number(gallery.dataset.ecomActiveImage) || 0) + direction);
 });
 
-// This keydown handler allows users to select a thumbnail using the keyboard. 
+// This keydown handler allows users to select a thumbnail using the keyboard.
 // It also uses event delegation to avoid adding a keydown handler to every thumbnail.
 document.addEventListener('keydown', (event) => {
 	if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -75,7 +107,7 @@ document.addEventListener(PRODUCT_DETAILS_EVENTS.VARIANT_CHANGE, (event) => {
 	});
 });
 
-// On page load, show the first image in each gallery or the image indicated 
+// On page load, show the first image in each gallery or the image indicated
 // by the data-ecom-active-image attribute.
 document.addEventListener('DOMContentLoaded', () => {
 	document.querySelectorAll(GALLERY_SELECTOR).forEach((gallery) => {
