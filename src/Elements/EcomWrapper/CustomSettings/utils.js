@@ -67,6 +67,7 @@ export const toggleOverlay = (wrapperId, enabled) => {
 	if (enabled && !overlayId) {
 		kirki.addElement({
 			name: 'kirki-ecom-meta',
+			title: __('Overlay', 'kirki'),
 			parentId: wrapperId,
 			index: 0,
 			properties: { tag: 'div', type: 'overlay', contents: [''], manualDelete: false },
