@@ -1,4 +1,4 @@
-import { updateElementsStyles } from '../../utils';
+import { updateElementsStyles } from '../../../utils';
 
 const { kirki } = window;
 

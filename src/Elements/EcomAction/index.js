@@ -2,9 +2,9 @@ import React from 'react';
 import CustomSettings from './CustomSettings';
 import filterAction from './filter';
 import { removeHyphenAndCapitalize } from '../utils';
-import { isArrowHidden } from '../EcomItems/CustomSettings/galleryArrows';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
+import { isArrowHidden } from '../EcomItems/CustomSettings/Gallery/galleryArrows';
 
 const { kirki } = window;
 

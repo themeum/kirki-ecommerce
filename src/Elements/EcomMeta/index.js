@@ -1,8 +1,8 @@
 import React from 'react';
 import CustomSettings from './CustomSettings';
 import { getVariantSettings, removeHyphenAndCapitalize } from '../utils';
-import { isIndicatorHidden } from '../EcomItems/CustomSettings/galleryIndicators';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
+import { isIndicatorHidden } from '../EcomItems/CustomSettings/Gallery/galleryIndicators';
 
 const { kirki } = window;
 

@@ -1,5 +1,5 @@
 import { ARROW_ICON_STYLE_VARIANT, ARROW_PROPERTIES } from './arrowProperties';
-import { getGallerySettings } from '../../utils';
+import { getGallerySettings } from '../../../utils';
 
 const { kirki } = window;
 

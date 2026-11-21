@@ -3,6 +3,7 @@ import { PRODUCT_DETAILS_EVENTS } from '../../customEvents';
 
 const PRODUCT_SELECTOR = '[kirki-ecom-item="product"]';
 const GALLERY_SELECTOR = '[kirki-ecom-items="gallery"]';
+const STRIP_SELECTOR = '[kirki-ecom-items="product-images"]';
 const THUMBNAIL_SELECTOR = '[kirki-ecom-item="product-image"]';
 const ACTION_SELECTOR = '[kirki-ecom-action="previous-image"], [kirki-ecom-action="next-image"]';
 
@@ -32,8 +33,29 @@ const showArrows = (gallery, index, count) => {
 	});
 };
 
+const HIGHLIGHT_RING = 2;
+
+// slide the prev/next img into strip's visible area if it was outside the strip length
+const slideIntoView = (thumbnail, animate) => {
+	const strip = thumbnail?.closest(STRIP_SELECTOR);
+	if (!strip) return;
+
+	const stripBox = strip.getBoundingClientRect();
+	const thumbBox = thumbnail.getBoundingClientRect();
+	// Negative short of the visible area, positive past it, 0 while already clear of both edges.
+	const shift = (before, after) => (before < 0 ? before : Math.max(after, 0));
+	const axis = (thumbStart, stripStart, thumbEnd, stripEnd) =>
+		shift(thumbStart - stripStart - HIGHLIGHT_RING, thumbEnd - stripEnd + HIGHLIGHT_RING);
+
+	strip.scrollTo({
+		top: strip.scrollTop + axis(thumbBox.top, stripBox.top, thumbBox.bottom, stripBox.bottom),
+		left: strip.scrollLeft + axis(thumbBox.left, stripBox.left, thumbBox.right, stripBox.right),
+		behavior: animate ? 'smooth' : 'auto',
+	});
+};
+
 /** Show an image and update the selected thumbnail; wrap arrow navigation at either end. */
-const showImage = (gallery, index) => {
+const showImage = (gallery, index, animate = true) => {
 	const thumbnails = thumbnailsFor(gallery);
 	const mainImage = gallery.querySelector('[data-ecom-main-image]');
 	const count = imageCountFor(gallery);
@@ -59,6 +81,7 @@ const showImage = (gallery, index) => {
 
 	showIndicator(gallery, nextIndex);
 	showArrows(gallery, nextIndex, count);
+	slideIntoView(selected, animate);
 };
 
 // This click handler is used for both thumbnail selection and arrow navigation.
@@ -111,6 +134,6 @@ document.addEventListener(PRODUCT_DETAILS_EVENTS.VARIANT_CHANGE, (event) => {
 // by the data-ecom-active-image attribute.
 document.addEventListener('DOMContentLoaded', () => {
 	document.querySelectorAll(GALLERY_SELECTOR).forEach((gallery) => {
-		showImage(gallery, Number(gallery.dataset.ecomActiveImage) || 0);
+		showImage(gallery, Number(gallery.dataset.ecomActiveImage) || 0, false);
 	});
 });

@@ -1,10 +1,10 @@
 import React from 'react';
 import GalleryNavigationSettings from './GalleryNavigationSettings';
-import { GALLERY_NAV_TYPES } from './utils';
-import { TYPE_OPTIONS, STRIP_TYPE_OPTIONS, MAGNIFIER_OPTIONS, STATE_TABS, GALLERY_CHROME_DEFAULTS } from './utils';
-import { applyGalleryType } from './galleryTypes';
+import { GALLERY_NAV_TYPES } from '../utils';
+import { TYPE_OPTIONS, STRIP_TYPE_OPTIONS, MAGNIFIER_OPTIONS, STATE_TABS, GALLERY_CHROME_DEFAULTS } from '../utils';
+import { EcommerceIcon } from '../../../../EcommerceIcons/EcommerceIcon';
 import { applyGalleryStripType } from './galleryStrip';
-import { EcommerceIcon } from '../../../EcommerceIcons/EcommerceIcon';
+import { applyGalleryType } from './galleryTypes';
 
 const { kirki } = window;
 const { Wrapper, Label, Button, Popover, PopoverOptionItem, Tabs, Tab, Flex, ToggleButton, Select } = kirki.molecules;

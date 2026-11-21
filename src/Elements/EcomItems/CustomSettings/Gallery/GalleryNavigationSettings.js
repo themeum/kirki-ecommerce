@@ -1,5 +1,5 @@
 import React from 'react';
-import { GALLERY_NAV_TYPES, INDICATOR_POSITIONS } from './utils';
+import { GALLERY_NAV_TYPES, INDICATOR_POSITIONS } from '../utils';
 import { applyGalleryArrowIcon } from './galleryArrows';
 import { applyGalleryIndicatorIcon, applyGalleryIndicatorPosition } from './galleryIndicators';
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import VariantGroupSettings from './VariantGroupSettings';
 import VariantsSettings from './VariantsSettings';
-import GallerySettings from './GallerySettings';
+import GallerySettings from './Gallery/GallerySettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;

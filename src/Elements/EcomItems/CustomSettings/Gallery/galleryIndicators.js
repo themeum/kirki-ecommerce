@@ -1,6 +1,6 @@
 import { INDICATOR_PROPERTIES } from './indicatorProperties';
-import { indicatorPositionAttributes } from './utils';
-import { getGallerySettings, updateElementsStyles } from '../../utils';
+import { indicatorPositionAttributes } from '../utils';
+import { getGallerySettings, updateElementsStyles } from '../../../utils';
 
 const { kirki } = window;
 
