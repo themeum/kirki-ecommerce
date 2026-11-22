@@ -464,6 +464,12 @@
 					"id": "base",
 					"template": "templates/quantity-stepper/base.json",
 					"isDefault": true
+				},
+				{
+					"title": "Small",
+					"id": "small",
+					"template": "templates/quantity-stepper/secondary.json",
+					"isDefault": false
 				}
 			],
 			"metadata": { "provider": "kirki-ecommerce", "element": "div" }

@@ -12,11 +12,11 @@
 				"assetId": "add-to-cart"
 			},
 			"className": "",
-			"children": ["k-e050be0c8d", "k-abb6b69f45", "k-fd2354cdb5", "k-a9b9571de0", "k-8546ac970c", "k-dc1fcf5e7e"],
+			"children": ["k-e050be0c8d", "k-abb6b69f45", "k-a9b9571de0", "k-8546ac970c", "k-dc1fcf5e7e"],
 			"id": "k-5qmp8d2n",
 			"parentId": "body",
 			"styleIds": ["k-a4mp6r2d"],
-			"customTitle": "Product Actions"
+			"customTitle": "Add to cart states"
 		},
 		"k-e050be0c8d": {
 			"visibility": true,
@@ -74,7 +74,7 @@
 					"stroke-linecap": "round",
 					"stroke-linejoin": "round",
 					"fill": "none",
-					"stroke": "white",
+					"stroke": "currentColor",
 					"stroke-dasharray": "0"
 				}
 			},
@@ -132,55 +132,6 @@
 			"styleIds": ["k-985735e355"],
 			"customTitle": "Alert icon"
 		},
-		"k-fd2354cdb5": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-action",
-			"title": "View cart",
-			"properties": {
-				"tag": "button",
-				"type": "view-cart",
-				"state": "view-cart",
-				"settings": {
-					"show": "floating-cart"
-				},
-				"attributes": {
-					"aria-label": "View cart"
-				}
-			},
-			"styleIds": ["k-e26344b0b5"],
-			"className": "",
-			"source": "KirkiEcommerce",
-			"children": ["k-2e663f9f8e"],
-			"id": "k-fd2354cdb5",
-			"parentId": "k-5qmp8d2n",
-			"template_mounted": true,
-			"customTitle": "View cart"
-		},
-		"k-2e663f9f8e": {
-			"visibility": true,
-			"collapse": false,
-			"name": "svg",
-			"title": "Vector",
-			"properties": {
-				"tag": "svg",
-				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 18 18\">\n<path d=\"M7.79922 14.9992C7.79922 15.5791 7.32912 16.0492 6.74922 16.0492C6.16932 16.0492 5.69922 15.5791 5.69922 14.9992C5.69922 14.4193 6.16932 13.9492 6.74922 13.9492C7.32912 13.9492 7.79922 14.4193 7.79922 14.9992Z\"/>\n<path d=\"M14.5492 14.9992C14.5492 15.5791 14.0791 16.0492 13.4992 16.0492C12.9193 16.0492 12.4492 15.5791 12.4492 14.9992C12.4492 14.4193 12.9193 13.9492 13.4992 13.9492C14.0791 13.9492 14.5492 14.4193 14.5492 14.9992Z\"/>\n<path d=\"M1.5 2.25H3.75L5.7 11.55C5.77013 11.8939 5.95864 12.2023 6.23271 12.4216C6.50679 12.6409 6.84908 12.7571 7.2 12.75H13.35C13.6906 12.7608 14.0248 12.6552 14.2974 12.4508C14.5701 12.2463 14.765 11.955 14.85 11.625L16.125 6H4.5\"/>\n</svg>",
-				"name": "Vector",
-				"attributes": {
-					"stroke-width": "1.5",
-					"stroke-linecap": "round",
-					"stroke-linejoin": "round",
-					"fill": "none",
-					"stroke": "white",
-					"stroke-dasharray": "0"
-				}
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-2e663f9f8e",
-			"parentId": "k-fd2354cdb5",
-			"styleIds": ["k-90809c5b28"]
-		},
 		"k-a9b9571de0": {
 			"visibility": true,
 			"collapse": false,
@@ -226,7 +177,8 @@
 			"source": "kirki",
 			"id": "k-8c704f2fcc",
 			"parentId": "k-a9b9571de0",
-			"styleIds": ["k-5315ace6d5"]
+			"styleIds": ["k-5315ace6d5"],
+			"customTitle": "Loading icon"
 		},
 		"k-8546ac970c": {
 			"visibility": true,
@@ -273,7 +225,8 @@
 			"source": "kirki",
 			"id": "k-4b1aebfa47",
 			"parentId": "k-8546ac970c",
-			"styleIds": ["k-21a87f4a00"]
+			"styleIds": ["k-21a87f4a00"],
+			"customTitle": "Check icon"
 		},
 		"k-dc1fcf5e7e": {
 			"visibility": true,
@@ -320,7 +273,8 @@
 			"source": "kirki",
 			"id": "k-1cf28dc84c",
 			"parentId": "k-dc1fcf5e7e",
-			"styleIds": ["k-9f4dcaac10"]
+			"styleIds": ["k-9f4dcaac10"],
+			"customTitle": "Alert icon"
 		}
 	},
 	"styles": {
@@ -337,7 +291,11 @@
 			"type": "class",
 			"name": "k 80d7990812",
 			"variant": {
-				"md": "background-color:rgba(22, 123, 255, 1.00);color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:8px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:pointer;width:40px;height:40px;padding:11px;margin:0px;border-style:none;"
+				"md": "background-color:rgba(22, 123, 255, 1.00);color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:8px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:pointer;width:40px;height:40px;transition-property:background-color,box-shadow;transition-duration:300ms,300ms;transition-delay:0ms,0ms;transition-timing-function:ease,cubic-bezier(0.25, 0.1, 0.25, 1);padding:11px;margin:0px;border-style:none;",
+				"md_hover": "background-color:rgba(16, 106, 224, 1);",
+				"md_active": "background-color:rgba(10, 88, 196, 1);",
+				"md_focus": "box-shadow:0px 0px 0px 2px rgba(255, 255, 255, 1), 0px 0px 0px 4px rgba(22, 123, 255, 1);",
+				"md_disabled": "background-color:rgba(236, 236, 236, 1);color:rgba(176, 176, 176, 1);cursor:not-allowed;box-shadow:none;"
 			}
 		},
 		"k-60430c3b0f": {
@@ -364,22 +322,6 @@
 				"md": "min-width:0.0001px;min-height:8px;width:18px;height:18px;overflow:visible;flex-shrink:0;"
 			}
 		},
-		"k-e26344b0b5": {
-			"id": "k-e26344b0b5",
-			"type": "class",
-			"name": "k e26344b0b5",
-			"variant": {
-				"md": "background-color:rgba(0, 195, 23, 0.8);color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:8px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:pointer;width:40px;height:40px;padding:11px;margin:0px;border-style:none;"
-			}
-		},
-		"k-90809c5b28": {
-			"id": "k-90809c5b28",
-			"type": "class",
-			"name": "k 90809c5b28",
-			"variant": {
-				"md": "min-width:0.0001px;min-height:8px;width:18px;height:18px;overflow:visible;flex-shrink:0;"
-			}
-		},
 		"k-53fb30206f": {
 			"id": "k-53fb30206f",
 			"type": "class",
@@ -401,7 +343,7 @@
 			"type": "class",
 			"name": "k 89290ef223",
 			"variant": {
-				"md": "background-color:rgba(23, 143, 76, 1);color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:8px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:pointer;width:40px;height:40px;padding:11px;margin:0px;border-style:none;"
+				"md": "background-color:rgba(23, 143, 76, 1);color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:8px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:default;width:40px;height:40px;padding:11px;margin:0px;border-style:none;"
 			}
 		},
 		"k-21a87f4a00": {
@@ -417,7 +359,7 @@
 			"type": "class",
 			"name": "k 1ec5841953",
 			"variant": {
-				"md": "background-color:rgba(217, 45, 32, 1);color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:8px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:pointer;width:40px;height:40px;padding:11px;margin:0px;border-style:none;"
+				"md": "background-color:rgba(217, 45, 32, 1);color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:8px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:default;width:40px;height:40px;padding:11px;margin:0px;border-style:none;"
 			}
 		},
 		"k-9f4dcaac10": {
