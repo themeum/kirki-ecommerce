@@ -49,6 +49,29 @@ export const getCartPaginationLabel = (paginationType) => {
 const OVERLAY_STYLE = 'position:fixed;inset:0;z-index:0;background-color:rgba(0,0,0,0.5);height:auto;';
 
 /**
+ * Checks if the contentId has a style block and 
+ * updates its position for the given viewport. 
+ * Returns true if successful, false otherwise.
+ */
+const setContentPosition = (contentId, position, viewport) => {
+	const { kirki } = window;
+	const styleBlockId = kirki.getElementStyleBlockId(contentId);
+	if (!styleBlockId) {
+		return false;
+	}
+
+	kirki.updateUncontrolElementsStyleAttributes({
+		data: [{ elementId: contentId, styleBlockId, attributes: { position } }],
+		options: {
+			viewport,
+			REDUX_CHANGE_SYNC_FORCEFULLY: true,
+			DISABLE_REALTIME_CSS_UPDATE: true,
+		},
+	});
+	return true;
+};
+
+/**
  * Adds or removes the overlay meta (kirki-ecom-meta type "overlay") inside a panel wrapper
  * (floating cart, quick view) when its overlayBackground setting changes. It is a real child,
  * so it can be styled on the canvas; the setting owns it, so it cannot be deleted by hand.
@@ -65,6 +88,25 @@ export const toggleOverlay = (wrapperId, enabled) => {
 	const overlayId = (wrapper.children || []).find((id) => kirki.getCanvasElement(id)?.properties?.type === 'overlay');
 
 	if (enabled && !overlayId) {
+		const contentId = (wrapper.children || []).find((id) => kirki.getCanvasElement(id)?.name === 'div');
+		if (!contentId) {
+			return;
+		}
+
+		const viewports = Object.keys(kirki.getViewPortList());
+		const positions = {};
+		// Save every viewport before changing the base style, which can affect inherited positions.
+		for (const viewport of viewports) {
+			positions[viewport] = kirki.getElementStyleById(contentId, viewport).position?.value || 'static';
+		}
+		for (const viewport of viewports) {
+			const current = kirki.getElementStyleById(contentId, viewport).position?.value || 'static';
+			if (current !== 'relative' && !setContentPosition(contentId, 'relative', viewport)) {
+				return;
+			}
+		}
+		kirki.updateElementProperties(wrapperId, { overlayContentPosition: { contentId, positions } });
+
 		kirki.addElement({
 			name: 'kirki-ecom-meta',
 			title: __('Overlay', 'kirki'),
@@ -76,7 +118,21 @@ export const toggleOverlay = (wrapperId, enabled) => {
 		});
 	}
 
-	if (!enabled && overlayId) {
-		kirki.deleteElement({ elementId: overlayId, forceDelete: true, changeElementSelector: false });
+	if (!enabled) {
+		const previousPosition = wrapper.properties?.overlayContentPosition;
+		if (previousPosition && kirki.getCanvasElement(previousPosition.contentId)) {
+			for (const [viewport, position] of Object.entries(previousPosition.positions)) {
+				const current = kirki.getElementStyleById(previousPosition.contentId, viewport).position?.value || 'static';
+				if (current !== position) {
+					setContentPosition(previousPosition.contentId, position, viewport);
+				}
+			}
+		}
+		if (previousPosition) {
+			kirki.updateElementProperties(wrapperId, { overlayContentPosition: null });
+		}
+		if (overlayId) {
+			kirki.deleteElement({ elementId: overlayId, forceDelete: true, changeElementSelector: false });
+		}
 	}
 };

@@ -231,7 +231,7 @@
 		},
 		{
 			"id": "floating-cart",
-			"version": "1.5.6",
+			"version": "1.5.7",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Floating cart",
 			"type": "element",
@@ -385,7 +385,7 @@
 		},
 		{
 			"id": "quick-view-side-panel",
-			"version": "1.0.8",
+			"version": "1.0.9",
 			"category": { "id": "product-list", "title": "Product list", "order": 10 },
 			"title": "Quick view side panel",
 			"type": "element",
@@ -402,7 +402,7 @@
 		},
 		{
 			"id": "quick-view-popup",
-			"version": "1.0.7",
+			"version": "1.0.8",
 			"category": { "id": "product-list", "title": "Product list", "order": 10 },
 			"title": "Quick view popup",
 			"type": "element",
@@ -419,7 +419,7 @@
 		},
 		{
 			"id": "quick-view-bottom-drawer",
-			"version": "1.0.8",
+			"version": "1.0.9",
 			"category": { "id": "product-list", "title": "Product list", "order": 10 },
 			"title": "Quick view bottom drawer",
 			"type": "element",
@@ -436,7 +436,7 @@
 		},
 		{
 			"id": "quick-view-card-overlay",
-			"version": "1.0.6",
+			"version": "1.0.7",
 			"category": { "id": "product-list", "title": "Product list", "order": 10 },
 			"title": "Quick view card overlay",
 			"type": "element",

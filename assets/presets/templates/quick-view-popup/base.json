@@ -296,7 +296,7 @@
 			"type": "class",
 			"name": "k qps00015",
 			"variant": {
-				"md": "position:relative;z-index:1;display:flex;column-gap:24px;width:100%;min-height:410px;box-sizing:border-box;padding:20px;background-color:#FFFFFF;border:1px solid #E8E8E8;border-radius:18px;box-shadow:0px 16px 38px rgba(0,0,0,0.14);"
+				"md": "position:static;z-index:1;display:flex;column-gap:24px;width:100%;min-height:410px;box-sizing:border-box;padding:20px;background-color:#FFFFFF;border:1px solid #E8E8E8;border-radius:18px;box-shadow:0px 16px 38px rgba(0,0,0,0.14);"
 			}
 		},
 		"k-qps00003": {
