@@ -2,6 +2,7 @@ import React from 'react';
 import CustomSettings from './CustomSettings';
 import { getVariantSettings, removeHyphenAndCapitalize } from '../utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
+import { isIndicatorHidden } from '../EcomItems/CustomSettings/Gallery/galleryIndicators';
 
 const { kirki } = window;
 
@@ -70,6 +71,11 @@ const EcomMeta = (props) => {
 		['variant-name', 'variant-selected-value'].includes(properties.type) &&
 		getVariantSettings(element).currentVariantLabel === false
 	) {
+		return null;
+	}
+
+	// The gallery's indicator is set to 'none': the whole element goes, as it does on the frontend.
+	if (isIndicatorHidden(element)) {
 		return null;
 	}
 

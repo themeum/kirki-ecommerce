@@ -1,8 +1,10 @@
 import React from 'react';
 import GalleryNavigationSettings from './GalleryNavigationSettings';
-import { GALLERY_NAV_TYPES } from './utils';
-import { TYPE_OPTIONS, STRIP_TYPE_OPTIONS, MAGNIFIER_OPTIONS, STATE_TABS } from './utils';
-import { EcommerceIcon } from '../../../EcommerceIcons/EcommerceIcon';
+import { GALLERY_NAV_TYPES } from '../utils';
+import { TYPE_OPTIONS, STRIP_TYPE_OPTIONS, MAGNIFIER_OPTIONS, STATE_TABS, GALLERY_CHROME_DEFAULTS } from '../utils';
+import { EcommerceIcon } from '../../../../EcommerceIcons/EcommerceIcon';
+import { applyGalleryStripType } from './galleryStrip';
+import { applyGalleryType } from './galleryTypes';
 
 const { kirki } = window;
 const { Wrapper, Label, Button, Popover, PopoverOptionItem, Tabs, Tab, Flex, ToggleButton, Select } = kirki.molecules;
@@ -56,46 +58,52 @@ const GallerySettings = () => {
 					value={type}
 					options={TYPE_OPTIONS}
 					onChange={(e, value) => {
-						update({ type: value });
+						update({ ...GALLERY_CHROME_DEFAULTS, type: value });
+						applyGalleryType(elementId, value);
 					}}
 				/>
 			</Wrapper>
-			<Wrapper type="l-s">
-				<Label name={__('Strip type', 'kirki')} />
-				<Select
-					secondary
-					value={stripType}
-					options={STRIP_TYPE_OPTIONS}
-					onChange={(e, value) => {
-						update({ stripType: value });
-					}}
-				/>
-			</Wrapper>
-			<Wrapper type="l-s">
-				<Label name={window.wp.i18n.__('Indicators', 'kirki')} />
+			{type === 'slider' && (
+				<>
+					<Wrapper type="l-s">
+						<Label name={__('Strip type', 'kirki')} />
+						<Select
+							secondary
+							value={stripType}
+							options={STRIP_TYPE_OPTIONS}
+							onChange={(e, value) => {
+								update({ stripType: value });
+								applyGalleryStripType(elementId, value);
+							}}
+						/>
+					</Wrapper>
+					<Wrapper type="l-s">
+						<Label name={window.wp.i18n.__('Indicators', 'kirki')} />
 
-				<Button
-					secondary
-					styleItemBtn
-					leftIcon={<Dots14Icon />}
-					text={navName('indicator')}
-					active={openPopover?.key === 'indicator'}
-					onClick={(event) => setOpenPopover({ key: 'indicator', anchor: event.currentTarget })}
-				/>
-			</Wrapper>
+						<Button
+							secondary
+							styleItemBtn
+							leftIcon={<Dots14Icon />}
+							text={navName('indicator')}
+							active={openPopover?.key === 'indicator'}
+							onClick={(event) => setOpenPopover({ key: 'indicator', anchor: event.currentTarget })}
+						/>
+					</Wrapper>
 
-			<Wrapper type="l-s">
-				<Label name={window.wp.i18n.__('Arrows', 'kirki')} />
+					<Wrapper type="l-s">
+						<Label name={window.wp.i18n.__('Arrows', 'kirki')} />
 
-				<Button
-					secondary
-					styleItemBtn
-					leftIcon={<Arrow14Icon />}
-					text={navName('arrow')}
-					active={openPopover?.key === 'arrow'}
-					onClick={(event) => setOpenPopover({ key: 'arrow', anchor: event.currentTarget })}
-				/>
-			</Wrapper>
+						<Button
+							secondary
+							styleItemBtn
+							leftIcon={<Arrow14Icon />}
+							text={navName('arrow')}
+							active={openPopover?.key === 'arrow'}
+							onClick={(event) => setOpenPopover({ key: 'arrow', anchor: event.currentTarget })}
+						/>
+					</Wrapper>
+				</>
+			)}
 
 			<Wrapper type="l-s">
 				<Label name={__('Magnifier', 'kirki')} />
@@ -110,10 +118,15 @@ const GallerySettings = () => {
 							update({ magnifierType: value });
 						}}
 					/>
-					<ToggleButton defaultChecked={magnifier} onToggleChange={(value) => update({ magnifier: value })} />
+					<ToggleButton
+						disabled={true}
+						defaultChecked={magnifier}
+						onToggleChange={(value) => update({ magnifier: value })}
+					/>
 				</Flex>
 			</Wrapper>
 
+			{/* Set aside for now.
 			<Wrapper type="l-s">
 				<Label name={window.wp.i18n.__('State', 'kirki')} />
 				<Tabs
@@ -132,6 +145,7 @@ const GallerySettings = () => {
 				<Label name={__('Always sync to variant', 'kirki')} />
 				<ToggleButton defaultChecked={syncToVariant} onToggleChange={(value) => update({ syncToVariant: value })} />
 			</Flex>
+			*/}
 			<Popover
 				open={Boolean(navType) || isContentOpen}
 				anchorEl={openPopover?.anchor}

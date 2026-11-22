@@ -1,5 +1,7 @@
 import React from 'react';
-import { GALLERY_NAV_TYPES, INDICATOR_POSITIONS } from './utils';
+import { GALLERY_NAV_TYPES, INDICATOR_POSITIONS } from '../utils';
+import { applyGalleryArrowIcon } from './galleryArrows';
+import { applyGalleryIndicatorIcon, applyGalleryIndicatorPosition } from './galleryIndicators';
 
 const { Flex, Label, Wrapper, Select, ToggleButton } = window.kirki.molecules;
 const { __ } = window.wp.i18n;
@@ -11,6 +13,18 @@ const GalleryNavigationSettings = ({ type, settings = {}, onChange }) => {
 
 	const { icons, settingKey, defaultName, listClassName, itemClassName } = navType;
 	const selectedName = settings[settingKey] || defaultName;
+
+	const selectIcon = (name) => {
+		onChange({ [settingKey]: name });
+
+		const galleryId = window.kirki.getSelectedElementId();
+		if (type === 'arrow') {
+			applyGalleryArrowIcon(galleryId, name);
+		}
+		if (type === 'indicator') {
+			applyGalleryIndicatorIcon(galleryId, name);
+		}
+	};
 
 	return (
 		<div className="kirki-slider-navigation">
@@ -26,7 +40,7 @@ const GalleryNavigationSettings = ({ type, settings = {}, onChange }) => {
 									? { background: 'var(--kirki-action-tertiary)', color: 'var(--kirki-text-highlight)' }
 									: undefined
 							}
-							onClick={() => onChange({ [settingKey]: name })}
+							onClick={() => selectIcon(name)}
 						>
 							{IconComp}
 						</div>
@@ -43,7 +57,10 @@ const GalleryNavigationSettings = ({ type, settings = {}, onChange }) => {
 						name="indicatorPosition"
 						value={settings.indicatorPosition || 'center-bottom'}
 						options={INDICATOR_POSITIONS}
-						onChange={(_event, value) => onChange({ indicatorPosition: value })}
+						onChange={(_event, value) => {
+							onChange({ indicatorPosition: value });
+							applyGalleryIndicatorPosition(window.kirki.getSelectedElementId(), value);
+						}}
 					/>
 				</Wrapper>
 			) : (

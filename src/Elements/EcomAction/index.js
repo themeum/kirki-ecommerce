@@ -4,6 +4,7 @@ import filterAction from './filter';
 import { removeHyphenAndCapitalize } from '../utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
+import { isArrowHidden } from '../EcomItems/CustomSettings/Gallery/galleryArrows';
 
 const { kirki } = window;
 
@@ -15,6 +16,12 @@ const ACTION_TYPES = {
 const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 	const element = kirki.getCanvasElement(elementId);
 	const properties = element?.properties || {};
+
+	// The gallery's arrows are set to 'none', so the button is not rendered
+	if (isArrowHidden(element)) {
+		return null;
+	}
+
 	const Tag = properties.tag || ACTION_TYPES[properties.type]?.properties.tag || 'button';
 
 	if (Tag === 'input') {

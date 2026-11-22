@@ -10,13 +10,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** data-ecom-active-image: index of the image shown first, read by scripts/ProductDetails/gallery.js. */
+/** The data attributes here are read by scripts/ProductDetails/gallery.js. */
 class GalleryItems extends EcomItems {
 	protected function decorate( WP_HTML_Tag_Processor $tags, array $options ) {
+		$settings = $this->element['properties']['settings'] ?? array();
+		if ( ! empty( $settings['hideArrowsAtEnds'] ) ) {
+			$tags->set_attribute( 'data-ecom-hide-arrows-ends', 'true' );
+		}
+
 		$product = $options['kirki_ecommerce_product'] ?? null;
 		$images  = is_array( $product ) ? ProductImageItem::images( $product ) : array();
 		if ( $images ) {
 			$tags->set_attribute( 'data-ecom-active-image', (string) ProductImageItem::selected_index( $product, $images ) );
+
+			$tags->set_attribute( 'data-ecom-image-count', (string) count( $images ) );
 		}
 	}
 }
