@@ -193,7 +193,7 @@ class ProductCollection extends CollectionSource {
 	 * @return array|null
 	 */
 	public function find_item_by_slug( $slug ) {
-		return ProductResource::find_by_slug( (string) $slug );
+		return ProductResource::find( (string) $slug, 'slug' );
 	}
 
 	/**
