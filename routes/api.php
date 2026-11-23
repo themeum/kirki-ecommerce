@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-Route::set_namespace( 'kirki/ecommerce/v1' );
+Route::set_namespace( KIRKI_ECOM_ELEMENTS_REST_NAMESPACE );
 
 Route::get( '/builder-assets', array( LibraryAssetController::class, 'catalog' ) );
 Route::get( '/filters/render', array( FilterController::class, 'render' ) );

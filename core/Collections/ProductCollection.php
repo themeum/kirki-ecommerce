@@ -182,18 +182,15 @@ class ProductCollection extends CollectionSource {
 		return array( 'category_ids' => $category_ids );
 	}
 
-	public function find_item( $id ) {
-		return ProductResource::find( (int) $id );
-	}
-
 	/**
-	 * Same as find_item() but looked up by slug (product details page URL).
+	 * One published product, by id, or by another column such as slug (product details page URL).
 	 *
-	 * @param string $slug
+	 * @param int|string $id     e.g. 12, or 'cotton-tote' with $column 'slug'.
+	 * @param string     $column 'id' when not given.
 	 * @return array|null
 	 */
-	public function find_item_by_slug( $slug ) {
-		return ProductResource::find_by_slug( (string) $slug );
+	public function find_item( $id, $column = 'id' ) {
+		return ProductResource::find( 'id' === $column ? (int) $id : (string) $id, $column );
 	}
 
 	/**

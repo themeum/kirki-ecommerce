@@ -8,11 +8,12 @@ const { kirki } = window;
 
 /** Meta type => product field it renders (core/Resource/ProductResource.php). */
 const PRODUCT_FIELDS = {
+	'product-image': 'image',
 	'product-title': 'title',
 	'category-title': 'category_title',
 	'regular-price': 'display_price',
 	'sale-price': 'display_sale_price',
-	description: 'description',
+	'description': 'description',
 };
 
 /** Collections whose items are products: the product collection and the mini wishlist's collection. */
@@ -36,7 +37,8 @@ const useProductValue = ({ collectionItem, collectionProperties }, type) => {
 					dynamicContent: { type: 'kirki_ecommerce_product', value: field },
 					collectionItem: { id: itemId, collectionType: 'kirki_ecommerce_products' },
 				})
-				.then((data) => active && setValue(data == null ? null : String(data)))
+				// An image field comes as { src }.
+				.then((data) => active && setValue(data == null ? null : String(data.src ?? data)))
 				.catch(() => {});
 		}
 		return () => {
@@ -80,8 +82,10 @@ const EcomMeta = (props) => {
 	}
 
 	if (Tag === 'img') {
-		// e.g. product-image. A void tag, so no children; src and alt come from its attributes.
-		return <img {...kirki.getAllAttributes(element)} className={className} ref={elementRef} />;
+		// e.g. product-image. A void tag, so no children. In a product collection item, src is the
+		// product's image; otherwise the attributes' placeholder.
+		const attributes = kirki.getAllAttributes(element);
+		return <img {...attributes} src={productValue || attributes.src} className={className} ref={elementRef} />;
 	}
 
 	return (
