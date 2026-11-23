@@ -31,11 +31,11 @@
 					"position": {
 						"x": "right",
 						"y": "top",
-						"offsetX": { "value": 8, "unit": "px" },
-						"offsetY": { "value": 40, "unit": "px" }
+						"offsetX": { "value": 16, "unit": "px" },
+						"offsetY": { "value": 16, "unit": "px" }
 					},
 					"animation": "slide-down",
-					"dismiss": "after-3-seconds"
+					"dismiss": "after-8-seconds"
 				}
 			},
 			"className": "",
