@@ -30,11 +30,11 @@
 				"settings": {
 					"position": {
 						"x": "center",
-						"y": "center",
+						"y": "bottom",
 						"offsetX": { "value": 0, "unit": "px" },
 						"offsetY": { "value": 0, "unit": "px" }
 					},
-					"overlayAnimation": "fade",
+					"overlayAnimation": "slide-up",
 					"overlayBackground": false,
 					"overlayCloseBtn": true,
 					"closeOnOutsideClick": true

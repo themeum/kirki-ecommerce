@@ -46,11 +46,19 @@ export const getCartPaginationLabel = (paginationType) => {
 };
 
 // Each panel keeps its visible content in a positioned child above this fixed backdrop.
-const OVERLAY_STYLE = 'position:fixed;inset:0;z-index:0;background-color:rgba(0,0,0,0.5);height:auto;';
+const OVERLAY_OPACITY = {
+	'floating-cart': 0.4,
+	'quick-view-popup': 0.5,
+	'quick-view-bottom-drawer': 0.4,
+	'login-prompt-overlay': 0.5,
+};
+
+const getOverlayStyle = (type) =>
+	`position:fixed;inset:0;z-index:0;background-color:rgba(0,0,0,${OVERLAY_OPACITY[type] ?? 0.5});height:auto;`;
 
 /**
- * Checks if the contentId has a style block and 
- * updates its position for the given viewport. 
+ * Checks if the contentId has a style block and
+ * updates its position for the given viewport.
  * Returns true if successful, false otherwise.
  */
 const setContentPosition = (contentId, position, viewport) => {
@@ -114,7 +122,7 @@ export const toggleOverlay = (wrapperId, enabled) => {
 			index: 0,
 			properties: { tag: 'div', type: 'overlay', contents: [''], manualDelete: false },
 			changeSelectedElement: false,
-			styleVariant: { md: OVERLAY_STYLE },
+			styleVariant: { md: getOverlayStyle(wrapper.properties?.type) },
 		});
 	}
 
