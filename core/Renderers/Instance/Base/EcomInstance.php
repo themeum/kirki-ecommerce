@@ -54,6 +54,27 @@ class EcomInstance {
 		return $this->render_library_asset( $this->element['properties'] ?? array(), $options );
 	}
 
+	/** State names from the direct children of the accepted template's states root. */
+	protected function asset_states(): array {
+		$template = $this->library_asset_template( $this->element['properties'] ?? array() );
+		$blocks   = $template['blocks'] ?? array();
+		$root     = $blocks[ $template['root'] ?? '' ] ?? array();
+		$states   = array();
+
+		if ( 'states' !== ( $root['name'] ?? '' ) ) {
+			return $states;
+		}
+
+		foreach ( $root['children'] ?? array() as $child_id ) {
+			$state = $blocks[ $child_id ]['properties']['state'] ?? null;
+			if ( is_string( $state ) && '' !== $state ) {
+				$states[] = $state;
+			}
+		}
+
+		return array_unique( $states );
+	}
+
 	/**
 	 * Renders the template once per state (options assetState), with $attributes[ state ] on the
 	 * root of each copy, for the preview scripts to switch between them.
