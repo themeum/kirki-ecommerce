@@ -60,6 +60,12 @@
 					"id": "base",
 					"template": "templates/product-gallery/base.json",
 					"isDefault": true
+				},
+				{
+					"title": "Secondary",
+					"id": "secondary",
+					"template": "templates/product-gallery/secondary.json",
+					"isDefault": false
 				}
 			],
 			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-items" }
