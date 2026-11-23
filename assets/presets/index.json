@@ -83,6 +83,12 @@
 					"id": "base",
 					"template": "templates/product-price/base.json",
 					"isDefault": true
+				},
+				{
+					"title": "Secondary",
+					"id": "secondary",
+					"template": "templates/product-price/secondary.json",
+					"isDefault": false
 				}
 			],
 			"metadata": { "provider": "kirki-ecommerce", "element": "div" }
