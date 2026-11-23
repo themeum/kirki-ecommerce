@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Collects the routes from routes/api.php and registers them with WordPress on rest_api_init.
  * It depends only on WordPress, so the module keeps working outside the Kirki plugin.
  *
- *   Route::set_namespace( 'kirki/ecommerce/v1' );
+ *   Route::set_namespace( KIRKI_ECOM_ELEMENTS_REST_NAMESPACE );
  *   Route::get( '/filters/render', array( FilterController::class, 'render' ) );
  *
  * The controller is created per request and its method receives the WP_REST_Request.

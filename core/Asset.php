@@ -37,7 +37,7 @@ class Asset {
 			'wp_kirki_ecommerce',
 			array(
 				'ecommerceAssetBaseUrl' => KIRKI_ECOM_ELEMENTS_URL . 'assets',
-				'restUrl'               => rest_url( 'kirki/ecommerce/v1/' ),
+				'restUrl'               => rest_url( KIRKI_ECOM_ELEMENTS_REST_NAMESPACE . '/' ),
 			)
 		);
 
@@ -62,7 +62,7 @@ class Asset {
 			'kirki-ecommerce-elements-preview',
 			'wp_kirki_ecommerce',
 			array(
-				'restUrl'    => rest_url( 'kirki/ecommerce/v1/' ),
+				'restUrl'    => rest_url( KIRKI_ECOM_ELEMENTS_REST_NAMESPACE . '/' ),
 				'nonce'      => wp_create_nonce( 'wp_rest' ),
 				'isLoggedIn' => is_user_logged_in(),
 				'loginUrl'   => wp_login_url( home_url( add_query_arg( array() ) ) ),

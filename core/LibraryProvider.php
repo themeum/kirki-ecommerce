@@ -13,14 +13,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 class LibraryProvider {
 	/** @return array */
 	public function register_source( $sources, array $args ) {
-		if ( 'ecommerce' !== ( $args['library'] ?? '' ) ) {
+		if ( ! defined( 'KIRKI_ECOMMERCE_VERSION' ) || 'ecommerce' !== ( $args['library'] ?? '' ) ) {
 			return $sources;
 		}
 
 		$sources[] = array(
 			'id'       => 'kirki-ecommerce',
 			'version'  => '0.1.0',
-			'endpoint' => rest_url( 'kirki/ecommerce/v1/builder-assets' ),
+			'endpoint' => rest_url( KIRKI_ECOM_ELEMENTS_REST_NAMESPACE . '/builder-assets' ),
 		);
 
 		return $sources;
