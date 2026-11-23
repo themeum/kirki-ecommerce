@@ -34,7 +34,7 @@
 						"offsetX": { "value": 0, "unit": "px" },
 						"offsetY": { "value": 0, "unit": "px" }
 					},
-					"animation": "fade",
+					"animation": "zoom-in",
 					"closeOnClickOutside": true
 				}
 			},

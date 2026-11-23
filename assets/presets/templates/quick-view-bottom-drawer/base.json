@@ -32,7 +32,7 @@
 						"x": "center",
 						"y": "bottom",
 						"offsetX": { "value": 0, "unit": "px" },
-						"offsetY": { "value": 24, "unit": "px" }
+						"offsetY": { "value": 0, "unit": "px" }
 					},
 					"overlayAnimation": "slide-up",
 					"overlayBackground": false,
