@@ -52,6 +52,23 @@ abstract class FilterItems extends EcomItems {
 	}
 
 	/**
+	 * Whether any option has products. FilterWrapper hides the whole filter when none has
+	 * (e.g. no product has a brand). An option without a count (stock, sorts) counts as having
+	 * products. Price overrides it.
+	 *
+	 * @param array[] $options All options, see options().
+	 */
+	protected function has_products( array $options ): bool {
+		foreach ( $options as $option ) {
+			if ( ! isset( $option['count'] ) || (int) $option['count'] > 0 || $this->has_products( $option['children'] ?? array() ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
 	 * Render option key the option is also passed under, for metas that read their own key.
 	 */
 	protected function item_type(): string {
@@ -65,13 +82,14 @@ abstract class FilterItems extends EcomItems {
 
 		$html = (string) call_user_func( $props['generate_element'], $this->element, $options );
 
-		$list = $reference ? $this->render_page( $reference, $filter, 1, true ) : array( 'html' => '', 'has_more' => false );
+		$list = $reference ? $this->render_page( $reference, $filter, 1, true ) : array( 'html' => '', 'has_more' => false, 'has_products' => true );
 
 		$tags = new WP_HTML_Tag_Processor( $html );
 		if ( $tags->next_tag() ) {
 			$tags->set_attribute( 'kirki-ecom-items', $this->type );
 			$tags->set_attribute( 'data-page', '1' );
 			$tags->set_attribute( 'data-has-more', $list['has_more'] ? 'true' : 'false' );
+			$tags->set_attribute( 'data-has-products', $list['has_products'] ? 'true' : 'false' );
 			if ( $reference ) {
 				$tags->set_attribute( 'data-asset-id', (string) $reference['assetId'] );
 				$tags->set_attribute( 'data-asset-variant-id', (string) ( $reference['assetVariantId'] ?? '' ) );
@@ -91,7 +109,7 @@ abstract class FilterItems extends EcomItems {
 	 * @param array $filter     Filter context, see context().
 	 * @param int   $page       1-based.
 	 * @param bool  $with_style Add the asset's styles (once per page load).
-	 * @return array ['html' => string, 'has_more' => bool]
+	 * @return array ['html' => string, 'has_more' => bool, 'has_products' => bool]
 	 */
 	public function render_page( array $reference, array $filter, int $page, bool $with_style ): array {
 		$all      = $this->options( $filter );
@@ -105,8 +123,9 @@ abstract class FilterItems extends EcomItems {
 		}
 
 		return array(
-			'html'     => $html,
-			'has_more' => count( $all ) > $page * $per_page,
+			'html'         => $html,
+			'has_more'     => count( $all ) > $page * $per_page,
+			'has_products' => $this->has_products( $all ),
 		);
 	}
 
