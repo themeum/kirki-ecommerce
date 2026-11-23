@@ -96,7 +96,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * }
  */
 class ProductResource {
-	/** Relations find_by_slug() loads, the same ProductService::find() loads. */
+	/** Relations find() loads, the same ProductService::find() loads. */
 	private const RELATIONS = array( 'brand', 'categories', 'tags', 'collections', 'attributes', 'attribute_values', 'variants.attribute_values', 'media' );
 
 	/**
@@ -147,41 +147,18 @@ class ProductResource {
 	}
 
 	/**
-	 * A published product.
+	 * A published product, looked up by id, or by another column such as slug (product details page URL).
 	 *
-	 * @param int $id
+	 * @param int|string $value  e.g. 12, or 'cotton-tote' with $column 'slug'.
+	 * @param string     $column Product table column; 'id' when not given.
 	 * @return Product|null null when it does not exist or is not published.
 	 */
-	public static function find( int $id ): ?array {
-		if ( $id <= 0 || ! class_exists( ProductService::class ) ) {
+	public static function find( $value, string $column = 'id' ): ?array {
+		if ( empty( $value ) || ! class_exists( ProductModel::class ) ) {
 			return null;
 		}
 
-		try {
-			$product = app( ProductService::class )->find( $id );
-		} catch ( \Throwable $error ) {
-			return null;
-		}
-
-		if ( 'published' !== $product->status ) {
-			return null;
-		}
-
-		return self::to_array( ProductListWithVariantsResource::make( $product ), $product );
-	}
-
-	/**
-	 * Same as find(), looked up by slug (product details page URL).
-	 *
-	 * @param string $slug
-	 * @return Product|null
-	 */
-	public static function find_by_slug( string $slug ): ?array {
-		if ( ! class_exists( ProductModel::class ) ) {
-			return null;
-		}
-
-		$product = ProductModel::with( self::RELATIONS )->where( 'slug', $slug )->first();
+		$product = ProductModel::with( self::RELATIONS )->where( $column, $value )->first();
 		if ( ! $product || 'published' !== $product->status ) {
 			return null;
 		}

@@ -27,7 +27,7 @@ class TemplateInclude {
       if($utility_page) {
         global $wp_query;
         $product_slug = \sanitize_title( (string) ( $wp_query->query_vars['kirki_ecommerce_p_slug'] ?? '' ) );
-        $product_data = ( new ProductCollection() )->find_item_by_slug( $product_slug );
+        $product_data = ( new ProductCollection() )->find_item( $product_slug, 'slug' );
 
         if ( empty( $product_data ) ) {
           return $template;
