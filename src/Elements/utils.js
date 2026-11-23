@@ -3,17 +3,6 @@ export const removeHyphenAndCapitalize = (value) => {
 	return words.charAt(0).toUpperCase() + words.slice(1);
 };
 
-export const getVariantSettings = (element) => {
-	let ancestor = element?.parentId ? window.kirki.getCanvasElement(element.parentId) : null;
-	while (ancestor) {
-		if (ancestor.name === 'kirki-ecom-item' && ancestor.properties?.type === 'variant') {
-			return ancestor.properties?.settings || {};
-		}
-		ancestor = ancestor.parentId ? window.kirki.getCanvasElement(ancestor.parentId) : null;
-	}
-	return {};
-};
-
 export const updateElementsStyles = (updates = []) => {
 	const { kirki } = window;
 	const data = updates
@@ -36,13 +25,16 @@ export const updateElementsStyles = (updates = []) => {
 	});
 };
 
-export const getGallerySettings = (element) => {
+const getAncestorSettings = (element, name, type) => {
 	let ancestor = element?.parentId ? window.kirki.getCanvasElement(element.parentId) : null;
 	while (ancestor) {
-		if (ancestor.name === 'kirki-ecom-items' && ancestor.properties?.type === 'gallery') {
+		if (ancestor.name === name && ancestor.properties?.type === type) {
 			return ancestor.properties?.settings || {};
 		}
 		ancestor = ancestor.parentId ? window.kirki.getCanvasElement(ancestor.parentId) : null;
 	}
 	return {};
 };
+
+export const getVariantSettings = (element) => getAncestorSettings(element, 'kirki-ecom-item', 'variant');
+export const getGallerySettings = (element) => getAncestorSettings(element, 'kirki-ecom-items', 'gallery');

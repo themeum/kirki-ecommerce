@@ -3,7 +3,6 @@
 namespace Kirki\EcommerceElements\Renderers\Items;
 
 use Kirki\EcommerceElements\Renderers\Items\Base\EcomItems;
-use Kirki\EcommerceElements\Renderers\Traits\ReadsGallerySettings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -13,12 +12,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * A Strip type of 'none' takes the strip away and leaves the gallery with just its main image.
  */
 class ProductImagesItems extends EcomItems {
-	use ReadsGallerySettings;
-
 	private const NONE = 'none';
 
 	public function render( array $props ): string {
-		$settings = $this->gallery_settings( $props['elements'] ?? array() );
+		$settings = $props['options']['kirki_ecommerce_gallery'] ?? array();
 
 		if ( self::NONE === ( $settings['stripType'] ?? '' ) ) {
 			return '';

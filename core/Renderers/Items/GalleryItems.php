@@ -12,6 +12,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** The data attributes here are read by scripts/ProductDetails/gallery.js. */
 class GalleryItems extends EcomItems {
+
+	public function render( array $props ): string {
+		$settings = $this->element['properties']['settings'] ?? array();
+
+		$props['options']['kirki_ecommerce_gallery'] = is_array( $settings ) ? $settings : array();
+
+		return parent::render( $props );
+	}
+
 	protected function decorate( WP_HTML_Tag_Processor $tags, array $options ) {
 		$settings = $this->element['properties']['settings'] ?? array();
 		if ( ! empty( $settings['hideArrowsAtEnds'] ) ) {

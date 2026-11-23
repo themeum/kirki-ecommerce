@@ -9,32 +9,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 class GalleryArrowAction extends EcomAction {
-	private const ITEMS_ELEMENT = 'kirki-ecom-items';
-	private const GALLERY_TYPE  = 'gallery';
-	private const NONE          = 'none';
+	private const NONE = 'none';
 
 	public function render( array $props ): string {
-		if ( self::NONE === $this->chosen_icon( $props['elements'] ?? array() ) ) {
+		$settings = $props['options']['kirki_ecommerce_gallery'] ?? array();
+
+		if ( self::NONE === ( $settings['arrowIconName'] ?? '' ) ) {
 			return '';
 		}
 
 		return parent::render( $props );
-	}
-
-	private function chosen_icon( array $elements ): string {
-		$id = (string) ( $this->element['parentId'] ?? '' );
-
-		while ( '' !== $id && isset( $elements[ $id ] ) ) {
-			$element = $elements[ $id ];
-
-			if ( self::ITEMS_ELEMENT === ( $element['name'] ?? '' )
-				&& self::GALLERY_TYPE === ( $element['properties']['type'] ?? '' ) ) {
-				return (string) ( $element['properties']['settings']['arrowIconName'] ?? '' );
-			}
-
-			$id = (string) ( $element['parentId'] ?? '' );
-		}
-
-		return '';
 	}
 }

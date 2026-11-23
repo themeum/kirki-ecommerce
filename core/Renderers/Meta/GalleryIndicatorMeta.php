@@ -4,20 +4,17 @@ namespace Kirki\EcommerceElements\Renderers\Meta;
 
 use Kirki\EcommerceElements\Renderers\Item\ProductImageItem;
 use Kirki\EcommerceElements\Renderers\Meta\Base\EcomMeta;
-use Kirki\EcommerceElements\Renderers\Traits\ReadsGallerySettings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 class GalleryIndicatorMeta extends EcomMeta {
-	use ReadsGallerySettings;
-
 	private const NONE    = 'none';
 	private const COUNTER = 'counter';
 
 	public function render( array $props ): string {
-		$settings = $this->gallery_settings( $props['elements'] ?? array() );
+		$settings = $props['options']['kirki_ecommerce_gallery'] ?? array();
 		$icon     = (string) ( $settings['indicatorIconName'] ?? '' );
 
 		if ( self::NONE === $icon ) {
