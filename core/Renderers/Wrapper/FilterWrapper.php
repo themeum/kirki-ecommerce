@@ -54,7 +54,15 @@ class FilterWrapper extends EcomWrapper {
 		$tags->set_attribute( 'data-accordion', $filter['accordion'] ? 'true' : 'false' );
 		$tags->set_attribute( 'data-limit', (string) $filter['per_page'] );
 
-		return $this->toggle_load_more( $tags->get_updated_html(), $filter );
+		$html = $this->toggle_load_more( $tags->get_updated_html(), $filter );
+
+		// No option has products (e.g. no product has a brand): the whole filter is left out, so the
+		// filter before it is the last one and loses its divider (removeLastDivider() in scripts/filter/filter.js).
+		if ( false !== strpos( $html, 'data-has-products="false"' ) ) {
+			return '';
+		}
+
+		return $html;
 	}
 
 	/**

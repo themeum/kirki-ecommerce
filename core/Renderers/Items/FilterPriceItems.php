@@ -42,6 +42,11 @@ class FilterPriceItems extends FilterItems {
 	 * @param string[] $selected e.g. ['10-50'] from ?filter[price]=10-50.
 	 * @return array ['min' => 0, 'max' => 180, 'value' => [45, 180]]
 	 */
+	/** No published product has a price yet, so there is no range to pick. */
+	protected function has_products( array $options ): bool {
+		return ( $options[0]['max'] ?? 0 ) > 0;
+	}
+
 	public static function range( array $selected ): array {
 		list( $min, $max ) = ProductResource::price_bounds();
 
