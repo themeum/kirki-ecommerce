@@ -39,6 +39,8 @@ const FilterOptions = ({ element, className, elementRef, renderChildren }) => {
 		assetVariantId: instance?.properties?.assetVariantId,
 		settings,
 		withStyle: true,
+		// The canvas shows every option, also those without products (left out on the frontend).
+		showEmpty: true,
 	};
 
 	useEffect(() => {

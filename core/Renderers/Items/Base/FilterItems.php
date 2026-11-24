@@ -15,7 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * ItemFactory / FilterItem, so each option carries a proper kirki-ecom-item="<type>" attribute:
  *
  * - assetState: 'checked' ('active' for sorts) when the option is selected, 'disabled' when it
- *   has no products, 'default' otherwise. The asset's `states` root shows the matching state child;
+ *   has no products, 'default' otherwise. On the frontend options without products are left out
+ *   (with_products()); the editor canvas asks for all of them (show_empty) so it shows every state. The asset's `states` root shows the matching state child;
  * - ecom_filter: the filter context, see context();
  * - ecom_filter_option: the option (id, title, count, color?, children?), also under
  *   item_type() so the existing title metas (category-title, brand-title) work.
@@ -69,6 +70,30 @@ abstract class FilterItems extends EcomItems {
 	}
 
 	/**
+	 * Leaves out the options that have no products: a count of 0 and no sub option (at any depth)
+	 * with products, e.g. a parent category is kept for a subcategory that has products. Options
+	 * without a count (stock, sorts, price) are always kept.
+	 *
+	 * @param array[] $options See options().
+	 * @return array[]
+	 */
+	private function with_products( array $options ): array {
+		$kept = array();
+
+		foreach ( $options as $option ) {
+			if ( isset( $option['children'] ) ) {
+				$option['children'] = $this->with_products( $option['children'] );
+			}
+
+			if ( ! isset( $option['count'] ) || (int) $option['count'] > 0 || ! empty( $option['children'] ) ) {
+				$kept[] = $option;
+			}
+		}
+
+		return $kept;
+	}
+
+	/**
 	 * Render option key the option is also passed under, for metas that read their own key.
 	 */
 	protected function item_type(): string {
@@ -112,7 +137,7 @@ abstract class FilterItems extends EcomItems {
 	 * @return array ['html' => string, 'has_more' => bool, 'has_products' => bool]
 	 */
 	public function render_page( array $reference, array $filter, int $page, bool $with_style ): array {
-		$all      = $this->options( $filter );
+		$all      = $filter['show_empty'] ? $this->options( $filter ) : $this->with_products( $this->options( $filter ) );
 		$per_page = $filter['per_page'];
 		$options  = array_slice( $all, ( max( 1, $page ) - 1 ) * $per_page, $per_page );
 		$html     = '';
@@ -231,18 +256,20 @@ abstract class FilterItems extends EcomItems {
 	 *     @type bool     $accordion Show the toggles of options with children.
 	 *     @type int      $per_page  Options per page.
 	 *     @type string   $overflow  'load_more' or 'infinite_scroll'.
+	 *     @type bool     $show_empty Keep options without products (editor canvas only).
 	 * }
 	 */
 	public static function context( array $settings ): array {
 		$limit = (int) ( $settings['limit'] ?? 0 );
 
 		return array(
-			'type'      => (string) ( $settings['type'] ?? '' ),
-			'key'       => sanitize_key( (string) ( $settings['key'] ?? '' ) ),
-			'selected'  => array_values( array_map( 'strval', (array) ( $settings['selected'] ?? array() ) ) ),
-			'accordion' => ! isset( $settings['accordion'] ) || ! empty( $settings['accordion'] ),
-			'per_page'  => ! empty( $settings['limitEnabled'] ) && $limit > 0 ? $limit : self::MAX_PER_PAGE,
-			'overflow'  => 'infinite_scroll' === ( $settings['overflow'] ?? '' ) ? 'infinite_scroll' : 'load_more',
+			'type'       => (string) ( $settings['type'] ?? '' ),
+			'key'        => sanitize_key( (string) ( $settings['key'] ?? '' ) ),
+			'selected'   => array_values( array_map( 'strval', (array) ( $settings['selected'] ?? array() ) ) ),
+			'accordion'  => ! isset( $settings['accordion'] ) || ! empty( $settings['accordion'] ),
+			'per_page'   => ! empty( $settings['limitEnabled'] ) && $limit > 0 ? $limit : self::MAX_PER_PAGE,
+			'overflow'   => 'infinite_scroll' === ( $settings['overflow'] ?? '' ) ? 'infinite_scroll' : 'load_more',
+			'show_empty' => ! empty( $settings['showEmpty'] ),
 		);
 	}
 

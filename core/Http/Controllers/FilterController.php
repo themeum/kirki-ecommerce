@@ -23,7 +23,8 @@ class FilterController {
 	 * it can render nothing but ecommerce library assets with store data.
 	 *
 	 * Query: type (items type, e.g. filter-category), key, assetId, assetVariantId,
-	 * selected ('1,2'), page, accordion, limit, limitEnabled, overflow, withStyle.
+	 * selected ('1,2'), page, accordion, limit, limitEnabled, overflow, withStyle,
+	 * showEmpty ('true' from the editor canvas: keep options without products).
 	 *
 	 * @param WP_REST_Request $request
 	 * @return array|WP_Error ['html' => string, 'hasMore' => bool]
@@ -95,6 +96,7 @@ class FilterController {
 				'limit'        => absint( $params['limit'] ?? 0 ),
 				'limitEnabled' => rest_sanitize_boolean( $params['limitEnabled'] ?? false ),
 				'overflow'     => $params['overflow'] ?? '',
+				'showEmpty'    => rest_sanitize_boolean( $params['showEmpty'] ?? false ),
 			)
 		);
 
