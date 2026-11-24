@@ -25,6 +25,23 @@
 			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-add-to-cart" }
 		},
 		{
+			"id": "view-cart",
+			"version": "1.0.1",
+			"category": { "id": "cart", "title": "Cart", "order": 40 },
+			"title": "View cart",
+			"type": "element",
+			"visibility": false,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/view-cart/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-action" }
+		},
+		{
 			"id": "product-grid-01",
 			"version": "1.12.10",
 			"category": { "id": "product-list", "title": "Product list", "order": 10 },

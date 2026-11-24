@@ -21,6 +21,7 @@ class InstanceFactory {
 		'quantity-stepper' => QuantityStepperInstance::class,
 		'variant-color'    => VariantInstance::class,
 		'variant-list'     => VariantInstance::class,
+		'view-cart'        => ViewCartInstance::class,
 	);
 
 	/** Whether the element is an instance of an ecommerce library asset. */
