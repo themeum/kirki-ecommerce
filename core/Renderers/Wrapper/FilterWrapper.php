@@ -68,9 +68,9 @@ class FilterWrapper extends EcomWrapper {
 	/**
 	 * A filter added without a key (e.g. from the shop page prebuilt) uses the first filter of its
 	 * type: a color or list filter the store's first attribute of that kind (the "By" setting
-	 * picks another one), a sort the sort.
+	 * picks another one), a sort the sort. Also used by FilterController for the editor canvas.
 	 */
-	private static function default_key( string $type ): string {
+	public static function default_key( string $type ): string {
 		$collection = new ProductCollection();
 		foreach ( array_merge( $collection->filters(), $collection->sorts() ) as $filter ) {
 			if ( $type === $filter['type'] ) {

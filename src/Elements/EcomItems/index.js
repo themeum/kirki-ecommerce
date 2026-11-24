@@ -22,7 +22,7 @@ const FilterOptions = ({ element, className, elementRef, renderChildren }) => {
 		.map((id) => kirki.getCanvasElement(id))
 		.find((child) => child?.name === 'instance');
 	const [html, setHtml] = useState(null);
-	const [, setVersion] = useState(0);
+	const [version, setVersion] = useState(0);
 
 	useEffect(() => {
 		const refresh = (event) => {
@@ -52,7 +52,8 @@ const FilterOptions = ({ element, className, elementRef, renderChildren }) => {
 		return () => {
 			active = false;
 		};
-	}, [JSON.stringify(request)]);
+		// version: a settings change always refetches, even when the request looks the same.
+	}, [JSON.stringify(request), version]);
 
 	return (
 		<Tag {...kirki.getAllAttributes(element)} className={className} ref={elementRef}>
