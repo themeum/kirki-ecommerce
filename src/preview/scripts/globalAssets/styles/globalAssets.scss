@@ -490,9 +490,8 @@ $asset: '[kirki-ecom-global-asset]';
 	bottom: 0;
 }
 
-[kirki-ecom-global-asset='floating-cart'] [kirki-ecom-wrapper='floating-cart'],
-[kirki-ecom-global-asset='floating-cart'] [kirki-ecom-wrapper='floating-cart'] > div {
-	height: 100%;
+[kirki-ecom-global-asset='floating-cart'] [kirki-ecom-wrapper='floating-cart'] {
+	height: 100vh;
 	min-height: 0;
 }
 

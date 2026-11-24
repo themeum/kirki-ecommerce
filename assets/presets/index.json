@@ -332,13 +332,13 @@
 					"title": "Default",
 					"id": "base",
 					"template": "templates/toast-cart-fail/base.json",
-					"isDefault": true
+					"isDefault": false
 				},
 				{
 					"title": "Small",
 					"id": "small",
 					"template": "templates/toast-cart-fail/small.json",
-					"isDefault": false
+					"isDefault": true
 				}
 			],
 			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-wrapper" }
