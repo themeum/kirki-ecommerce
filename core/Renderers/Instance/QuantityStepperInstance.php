@@ -31,7 +31,7 @@ class QuantityStepperInstance extends EcomInstance {
 
 		$instance_id = wp_unique_id( 'ecom-quantity-' );
 		$attributes  = array();
-		foreach ( array( 'default', 'information' ) as $state ) {
+		foreach ( $this->asset_states() as $state ) {
 			$attributes[ $state ] = array(
 				'data-ecom-state'          => 'quantity-stepper',
 				'data-ecom-state-value'    => $state,

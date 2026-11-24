@@ -22,6 +22,20 @@ trait RendersLibraryAsset {
 	 * @return string '' when the asset is not accepted.
 	 */
 	protected function render_library_asset( array $reference, array $options ): string {
+		$template = $this->library_asset_template( $reference );
+		if ( ! empty( $template['blocks'] ) && ! empty( $template['root'] ) ) {
+			try {
+				return $this->render_template( $template, $options );
+			} catch ( \Throwable $error ) {
+				// Do not invent a visual fallback when the accepted asset is unavailable.
+			}
+		}
+
+		return '';
+	}
+
+	/** The selected variant of the accepted asset, or an empty array when unavailable. */
+	protected function library_asset_template( array $reference ): array {
 		try {
 			$asset    = ( new LibraryAssetService() )->template(
 				(string) ( $reference['library'] ?? 'ecommerce' ),
@@ -30,14 +44,12 @@ trait RendersLibraryAsset {
 			);
 			$template = $this->selected_template( $asset, (string) ( $reference['assetVariantId'] ?? '' ) );
 
-			if ( ! empty( $template['blocks'] ) && ! empty( $template['root'] ) ) {
-				return $this->render_template( $template, $options );
-			}
+			return is_array( $template ) ? $template : array();
 		} catch ( \Throwable $error ) {
 			// Do not invent a visual fallback when the accepted asset is unavailable.
 		}
 
-		return '';
+		return array();
 	}
 
 	private function render_template( array $template, array $options ): string {

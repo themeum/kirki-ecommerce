@@ -9,12 +9,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Inside a product both states render, the one not matching the selected variant's stock hidden,
- * so scripts/ProductDetails/addToCart.js can switch them when the variant changes.
+ * Inside a product every template state renders. The state matching the selected variant's
+ * stock is shown, so scripts/ProductDetails/addToCart.js can switch it when the variant changes.
  */
 class AddToCartInstance extends EcomInstance {
-	private const STATES = array( 'in-stock', 'out-of-stock', 'loading', 'success', 'error' );
-
 	private const IN_STOCK     = 'in-stock';
 	private const OUT_OF_STOCK = 'out-of-stock';
 
@@ -31,7 +29,7 @@ class AddToCartInstance extends EcomInstance {
 		$variant_id = (string) (int) ( $product['selected_variant_id'] ?? 0 );
 		$attributes = array();
 
-		foreach ( self::STATES as $state ) {
+		foreach ( $this->asset_states() as $state ) {
 			$attributes[ $state ] = array(
 				'data-ecom-state'          => 'add-to-cart',
 				'data-ecom-state-value'    => $state,
