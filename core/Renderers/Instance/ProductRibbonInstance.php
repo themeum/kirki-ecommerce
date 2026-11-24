@@ -20,7 +20,7 @@ class ProductRibbonInstance extends EcomInstance {
 
 		$active = $out_of_stock ? 'out-of-stock' : 'default';
 		$attributes = array();
-		foreach ( array( 'default', 'out-of-stock' ) as $state ) {
+		foreach ( $this->asset_states() as $state ) {
 			$attributes[ $state ] = array(
 				'data-ecom-state'       => 'product-ribon',
 				'data-ecom-state-value' => $state,

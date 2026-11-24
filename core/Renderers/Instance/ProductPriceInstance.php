@@ -18,7 +18,7 @@ class ProductPriceInstance extends EcomInstance {
 
 		$active     = ! empty( SalePriceMeta::sale_price( $product ) ) ? 'sale' : 'regular';
 		$attributes = array();
-		foreach ( array( 'regular', 'sale' ) as $state ) {
+		foreach ( $this->asset_states() as $state ) {
 			$attributes[ $state ] = array(
 				'data-ecom-state'       => 'product-price',
 				'data-ecom-state-value' => $state,
