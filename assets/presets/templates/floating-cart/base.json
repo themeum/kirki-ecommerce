@@ -665,11 +665,8 @@
 			"title": "Ecommerce action",
 			"properties": {
 				"tag": "a",
-				"type": "view-cart",
-				"attributes": {},
-				"settings": {
-					"show": "floating-cart"
-				}
+				"type": "view-cart-link",
+				"attributes": {}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",

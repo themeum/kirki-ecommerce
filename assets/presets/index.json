@@ -3,7 +3,7 @@
 	"assets": [
 		{
 			"id": "add-to-cart",
-			"version": "1.2.8",
+			"version": "1.2.9",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Add to carts",
 			"type": "element",
@@ -248,7 +248,7 @@
 		},
 		{
 			"id": "floating-cart",
-			"version": "1.5.7",
+			"version": "1.5.8",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Floating cart",
 			"type": "element",
@@ -282,7 +282,7 @@
 		},
 		{
 			"id": "mini-cart-overlay",
-			"version": "1.3.6",
+			"version": "1.3.7",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Mini cart",
 			"type": "element",
@@ -299,7 +299,7 @@
 		},
 		{
 			"id": "cart-success-toast",
-			"version": "1.0.9",
+			"version": "1.0.10",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Cart success toast",
 			"type": "element",
@@ -322,7 +322,7 @@
 		},
 		{
 			"id": "cart-fail-toast",
-			"version": "1.0.9",
+			"version": "1.0.10",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Cart fail toast",
 			"type": "element",
@@ -345,7 +345,7 @@
 		},
 		{
 			"id": "cart-success-banner",
-			"version": "1.0.8",
+			"version": "1.0.9",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Cart success banner",
 			"type": "element",

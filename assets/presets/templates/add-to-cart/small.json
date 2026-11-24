@@ -111,10 +111,9 @@
 			"name": "kirki-ecom-action",
 			"title": "View cart",
 			"properties": {
-				"tag": "button",
-				"type": "view-cart",
+				"tag": "a",
+				"type": "view-cart-link",
 				"state": "view-cart",
-				"settings": { "show": "floating-cart" },
 				"attributes": { "aria-label": "View cart" }
 			},
 			"styleIds": ["k-9bn2l4ve"],

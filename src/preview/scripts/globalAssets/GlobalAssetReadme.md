@@ -102,9 +102,9 @@ No markup is built in JS. Inside every global asset:
 - **Data metas** are filled by the server: `cart-count`, `cart-subtotal`, `cart-total`, `cart-item-price`,
   `cart-item-quantity`, `cart-item-variant`, `wishlist-count`, `product-title`, `regular-price`,
   `sale-price`, `category-title`, `description`, `product-image`.
-- **Store links** are real `<a href>`: `view-cart`, `checkout`, `continue-shopping`, `view-wishlist`, `login`.
-  They need no script. `view-cart` also has `data-ecom-show` (the asset to open instead, default
-  `floating-cart`); follow the href when the button is inside that same asset.
+- **Store links** are real `<a href>`: `view-cart-link`, `checkout`, `continue-shopping`, `view-wishlist`, `login`.
+  They need no script. `view-cart` (the navbar `view-cart` instance) is different: it has `data-ecom-show`
+  (the asset to open, default `floating-cart`) and follows its href only when it sits inside that same asset.
 - **Close buttons** have `data-ecom-close`; `globalAssets.js` handles them.
 - **Cart lines** (`[kirki-ecom-item="cart"]`) have `data-cart-item-id`, `data-variant-id`, `data-quantity`
   and `data-max-quantity` (empty when unlimited) for quantity and remove buttons.

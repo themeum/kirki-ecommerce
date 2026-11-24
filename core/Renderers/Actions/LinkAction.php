@@ -1,5 +1,5 @@
 <?php
-/** Actions that link to a store page: view-cart, checkout, continue-shopping, view-wishlist, login. */
+/** Actions that link to a store page: view-cart-link, checkout, continue-shopping, view-wishlist, login. */
 namespace Kirki\EcommerceElements\Renderers\Actions;
 
 use Kirki\Ecommerce\App\Supports\Url;
@@ -28,7 +28,7 @@ class LinkAction extends EcomAction {
 		}
 
 		switch ( $this->type ) {
-			case 'view-cart':
+			case 'view-cart-link':
 				return (string) Url::get_cart_url();
 			case 'checkout':
 				return (string) Url::get_checkout_url();
