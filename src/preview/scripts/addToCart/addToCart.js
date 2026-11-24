@@ -16,109 +16,69 @@
  * After a successful add, the button dispatches CART_EVENTS.UPDATE (src/preview/customEvents.js, bubbling),
  * detail { productId, variantId }, for anything that shows the cart.
  */
-import { CART_EVENTS, GLOBAL_ASSET_EVENTS } from '../../customEvents';
-import { getGlobalAsset, openGlobalAsset } from '../globalAssets/globalAssets';
+import { CART_EVENTS } from '../../customEvents';
+import { openGlobalAsset } from '../globalAssets/globalAssets';
 
 const BUTTON_SELECTOR = '[kirki-ecom-action="add-to-cart"]';
 const PRODUCT_SELECTOR = '[kirki-ecom-item="product"]';
 const STEPPER_SELECTOR = '[data-ecom-state="quantity-stepper"]';
 const STATE_SELECTOR = '[data-ecom-state="add-to-cart"]';
 
-/** Default duration for success/error states when the asset has no dismiss time. */
-const DEFAULT_DISMISS_SECONDS = 3;
+const ALL_STATES = ['in-stock', 'error', 'success', 'out-of-stock', 'loading'];
 const ERROR_STATE = 'error';
 const IN_STOCK_STATE = 'in-stock';
+const LOADING_STATE = 'loading';
+const SUCCESS_STATE = 'success';
 
-/** The states whose button posts: in stock buys, error retries. The rest are to be looked at. */
-const ACTIONABLE_STATES = [IN_STOCK_STATE, ERROR_STATE];
+/** How long a result state stays up before the button goes back to add to cart. */
+const REVERT_SECONDS = 5;
 
+/**
+ * @param {HTMLElement} button
+ * @returns {HTMLElement[]} The states of the instance the button sits in.
+ */
+const getStates = (button) => {
+	const instance = button.closest(STATE_SELECTOR)?.parentElement;
+
+	if (!instance) {
+		return [];
+	}
+
+	return Array.from(instance.querySelectorAll(STATE_SELECTOR)).filter((state) => state.parentElement === instance);
+};
+
+/** Shows one state of the button's instance and hides the others, if that state is rendered. */
 const setAddToCartState = (button, stateValue) => {
-	const currentState = button.closest(STATE_SELECTOR);
-	const stateInstance = currentState?.parentElement;
+	const states = getStates(button);
 
-	if (!stateInstance) {
+	if (!states.some((state) => state.dataset.ecomStateValue === stateValue)) {
 		return;
 	}
 
-	const availableStates = Array.from(stateInstance.querySelectorAll(STATE_SELECTOR)).filter(
-		(state) => state.parentElement === stateInstance,
-	);
-
-	const targetState = availableStates.find((state) => state.dataset.ecomStateValue === stateValue);
-
-	if (!targetState) {
-		return;
-	}
-
-	availableStates.forEach((state) => {
-		const isActive = state === targetState;
-
-		const isActionable = ACTIONABLE_STATES.includes(state.dataset.ecomStateValue);
-
-		if (isActive) {
+	states.forEach((state) => {
+		if (state.dataset.ecomStateValue === stateValue) {
 			state.removeAttribute('data-element_hide');
 		} else {
 			state.setAttribute('data-element_hide', 'true');
 		}
-
-		// The clicked button keeps the aria-busy it was given for the request in flight.
-		if (state === currentState) {
-			return;
-		}
-
-		state.querySelectorAll(BUTTON_SELECTOR).forEach((element) => {
-			if (isActionable) {
-				element.removeAttribute('aria-busy');
-				element.style.pointerEvents = '';
-			} else {
-				element.setAttribute('aria-busy', 'true');
-				element.style.pointerEvents = 'none';
-			}
-		});
 	});
 };
 
-/**
- * Keep the result state up for as long as the asset it opened, then put the button back.
- *
- * @param {HTMLElement} button
- * @param {string} previousState The state to put back.
- * @param {string} [assetId] The global asset this click opened.
- * @param {HTMLElement} [asset] Its container, null when none is configured or on the page.
- */
-const restorePreviousState = (button, previousState, assetId, asset) => {
-	if (!previousState) {
-		return;
-	}
+/** A busy instance ignores clicks: handleClick turns them away, whichever state shows them. */
+const setBusy = (button, isBusy) => {
+	const buttons = new Set([button]);
 
-	let timer = null;
-	let onAssetClose = null;
-	let isRestored = false;
+	getStates(button).forEach((state) => {
+		state.querySelectorAll(BUTTON_SELECTOR).forEach((element) => buttons.add(element));
+	});
 
-	const restore = () => {
-		if (isRestored) {
-			return;
+	buttons.forEach((element) => {
+		if (isBusy) {
+			element.setAttribute('aria-busy', 'true');
+		} else {
+			element.removeAttribute('aria-busy');
 		}
-
-		isRestored = true;
-		clearTimeout(timer);
-		document.removeEventListener(GLOBAL_ASSET_EVENTS.CLOSE, onAssetClose);
-		setAddToCartState(button, previousState);
-	};
-
-	onAssetClose = (event) => {
-		if (event.detail?.assetId === assetId) {
-			restore();
-		}
-	};
-
-	if (asset) {
-		document.addEventListener(GLOBAL_ASSET_EVENTS.CLOSE, onAssetClose);
-		return;
-	}
-
-	// With no asset to follow, the result state just shows for a moment.
-	timer = setTimeout(restore, DEFAULT_DISMISS_SECONDS * 1000);
+	});
 };
 
 /**
@@ -195,14 +155,11 @@ const handleClick = async (event) => {
 	const { productId, ecomSuccess, ecomFail } = button.dataset;
 	const variantId = getVariantId(button);
 	const quantity = getQuantity(button);
-	const clickedState = button.closest(STATE_SELECTOR)?.dataset.ecomStateValue;
-	// A retry is clicked from the error state, but finishes back at the buyable one.
-	const previousState = clickedState === ERROR_STATE ? IN_STOCK_STATE : clickedState;
 
 	let isAddedToCart = false;
 
-	button.setAttribute('aria-busy', 'true');
-	setAddToCartState(button, 'loading');
+	setBusy(button, true);
+	setAddToCartState(button, LOADING_STATE);
 
 	try {
 		if (!variantId) {
@@ -213,13 +170,9 @@ const handleClick = async (event) => {
 		isAddedToCart = true;
 	} catch (error) {
 		console.error(error);
-	} finally {
-		button.removeAttribute('aria-busy');
 	}
 
-	const resultState = isAddedToCart ? 'success' : 'error';
-
-	setAddToCartState(button, resultState);
+	setAddToCartState(button, isAddedToCart ? SUCCESS_STATE : ERROR_STATE);
 
 	if (isAddedToCart) {
 		button.dispatchEvent(
@@ -231,13 +184,15 @@ const handleClick = async (event) => {
 	}
 
 	const assetId = isAddedToCart ? ecomSuccess : ecomFail;
-	const asset = assetId ? getGlobalAsset(assetId) : null;
 
-	restorePreviousState(button, previousState, assetId, asset);
-
-	if (asset) {
+	if (assetId) {
 		openGlobalAsset(assetId, { productId, variantId, trigger: button });
 	}
+
+	setTimeout(() => {
+		setAddToCartState(button, IN_STOCK_STATE);
+		setBusy(button, false);
+	}, REVERT_SECONDS * 1000);
 };
 
 document.addEventListener('click', handleClick);
