@@ -1,0 +1,166 @@
+{
+	"blocks": {
+		"k-vc7root1": {
+			"id": "k-vc7root1",
+			"name": "states",
+			"title": "States",
+			"properties": {
+				"tag": "div",
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "view-cart"
+			},
+			"source": "kirki",
+			"className": "",
+			"children": ["k-vc7default", "k-vc7icon1"],
+			"parentId": "body",
+			"styleIds": ["k-vc7sroot1"],
+			"visibility": true,
+			"collapse": false,
+			"customTitle": "View cart states"
+		},
+		"k-vc7default": {
+			"id": "k-vc7default",
+			"name": "kirki-ecom-action",
+			"title": "Link",
+			"source": "KirkiEcommerce",
+			"properties": {
+				"tag": "a",
+				"type": "view-cart",
+				"state": "default",
+				"settings": { "show": "floating-cart" },
+				"attributes": { "aria-label": "View cart", "href": "" }
+			},
+			"className": "",
+			"children": ["k-vc7svg001"],
+			"parentId": "k-vc7root1",
+			"styleIds": ["k-vc7sdef01"],
+			"visibility": true,
+			"collapse": false,
+			"template_mounted": true,
+			"customTitle": "Default"
+		},
+		"k-vc7svg001": {
+			"id": "k-vc7svg001",
+			"name": "svg",
+			"title": "Vector",
+			"source": "kirki",
+			"properties": {
+				"tag": "svg",
+				"name": "Cart",
+				"attributes": [],
+				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\"><path d=\"M3 5.5H8L13.1 31.5C13.5 33.5 15.2 35 17.3 35H36.3C38.3 35 40 33.7 40.5 31.8L44.5 16H10.3\" stroke=\"currentColor\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"19\" cy=\"43\" r=\"3.2\" fill=\"currentColor\"/><circle cx=\"37\" cy=\"43\" r=\"3.2\" fill=\"currentColor\"/></svg>"
+			},
+			"className": "",
+			"parentId": "k-vc7default",
+			"styleIds": ["k-vc7ssvg01"],
+			"visibility": true,
+			"collapse": false,
+			"customTitle": "Cart icon"
+		},
+		"k-vc7icon1": {
+			"id": "k-vc7icon1",
+			"name": "kirki-ecom-action",
+			"title": "Link",
+			"source": "KirkiEcommerce",
+			"properties": {
+				"tag": "a",
+				"type": "view-cart",
+				"state": "icon",
+				"settings": { "show": "floating-cart" },
+				"attributes": { "aria-label": "View cart", "href": "" }
+			},
+			"className": "",
+			"children": ["k-vc7svg002", "k-vc7count1"],
+			"parentId": "k-vc7root1",
+			"styleIds": ["k-vc7sicon1"],
+			"visibility": true,
+			"collapse": false,
+			"template_mounted": true,
+			"customTitle": "Icon with count"
+		},
+		"k-vc7svg002": {
+			"id": "k-vc7svg002",
+			"name": "svg",
+			"title": "Vector",
+			"source": "kirki",
+			"properties": {
+				"tag": "svg",
+				"name": "Cart",
+				"attributes": [],
+				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"96\" height=\"96\" viewBox=\"0 0 48 48\" fill=\"none\"><path d=\"M3 5.5H8L13.1 31.5C13.5 33.5 15.2 35 17.3 35H36.3C38.3 35 40 33.7 40.5 31.8L44.5 16H10.3\" stroke=\"currentColor\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"19\" cy=\"43\" r=\"3.2\" fill=\"currentColor\"/><circle cx=\"37\" cy=\"43\" r=\"3.2\" fill=\"currentColor\"/></svg>"
+			},
+			"className": "",
+			"parentId": "k-vc7icon1",
+			"styleIds": ["k-vc7ssvg02"],
+			"visibility": true,
+			"collapse": false,
+			"customTitle": "Cart icon"
+		},
+		"k-vc7count1": {
+			"id": "k-vc7count1",
+			"name": "kirki-ecom-meta",
+			"title": "Cart count",
+			"source": "KirkiEcommerce",
+			"properties": {
+				"tag": "span",
+				"type": "cart-count",
+				"contents": ["4"]
+			},
+			"className": "",
+			"parentId": "k-vc7icon1",
+			"styleIds": ["k-vc7scount"],
+			"visibility": true,
+			"collapse": false,
+			"customTitle": "Cart count"
+		}
+	},
+	"styles": {
+		"k-vc7sroot1": {
+			"id": "k-vc7sroot1",
+			"name": "k vc7sroot1",
+			"type": "class",
+			"variant": { "md": "display:flex;width:max-content;height:max-content;position:relative;" }
+		},
+		"k-vc7sdef01": {
+			"id": "k-vc7sdef01",
+			"name": "k vc7sdef01",
+			"type": "class",
+			"variant": {
+				"md": "display:flex;align-items:center;justify-content:center;width:48px;height:48px;box-sizing:border-box;position:relative;background-color:transparent;color:#4d4c56;text-decoration:none;cursor:pointer;padding:0px;margin:0px;"
+			}
+		},
+		"k-vc7ssvg01": {
+			"id": "k-vc7ssvg01",
+			"name": "k vc7ssvg01",
+			"type": "class",
+			"variant": { "md": "display:block;width:48px;height:48px;flex-shrink:0;overflow:visible;" }
+		},
+		"k-vc7sicon1": {
+			"id": "k-vc7sicon1",
+			"name": "k vc7sicon1",
+			"type": "class",
+			"variant": {
+				"md": "display:block;width:126px;height:120px;box-sizing:border-box;position:relative;background-color:transparent;color:#4d4c56;text-decoration:none;cursor:pointer;padding:0px;margin:0px;"
+			}
+		},
+		"k-vc7ssvg02": {
+			"id": "k-vc7ssvg02",
+			"name": "k vc7ssvg02",
+			"type": "class",
+			"variant": {
+				"md": "display:block;width:96px;height:96px;position:absolute;left:0px;bottom:0px;overflow:visible;"
+			}
+		},
+		"k-vc7scount": {
+			"id": "k-vc7scount",
+			"name": "k vc7scount",
+			"type": "class",
+			"variant": {
+				"md": "display:flex;align-items:center;justify-content:center;width:76px;height:76px;box-sizing:border-box;position:absolute;top:0px;right:0px;border-radius:50%;background-color:#000000;color:#ffffff;font-family:Inter,Arial,sans-serif;font-size:48px;font-weight:500;line-height:1;letter-spacing:0px;z-index:1;padding:0px;margin:0px;"
+			}
+		}
+	},
+	"root": "k-vc7root1",
+	"customFonts": []
+}
