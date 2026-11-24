@@ -58,6 +58,7 @@ const flush = async () => {
  * @param {number} [params.page]
  * @param {object} [params.settings] The wrapper's collectionFilter: accordion, limit, limitEnabled, overflow.
  * @param {boolean} [params.withStyle] Include the asset's styles (first render only).
+ * @param {boolean} [params.showEmpty] Keep options without products (editor canvas; the frontend leaves them out).
  * @returns {Promise<{html: string, hasMore: boolean}>}
  */
 export const renderFilterOptions = ({
@@ -69,6 +70,7 @@ export const renderFilterOptions = ({
 	page = 1,
 	settings = {},
 	withStyle = false,
+	showEmpty = false,
 }) => {
 	const params = {
 		type,
@@ -82,6 +84,7 @@ export const renderFilterOptions = ({
 		limitEnabled: settings.limitEnabled ? 'true' : 'false',
 		overflow: settings.overflow || 'load_more',
 		withStyle: withStyle ? 'true' : 'false',
+		showEmpty: showEmpty ? 'true' : 'false',
 	};
 
 	const cacheKey = JSON.stringify(params);
