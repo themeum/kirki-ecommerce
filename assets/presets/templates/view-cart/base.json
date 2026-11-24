@@ -88,7 +88,7 @@
 				"tag": "svg",
 				"name": "Cart",
 				"attributes": [],
-				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"96\" height=\"96\" viewBox=\"0 0 48 48\" fill=\"none\"><path d=\"M3 5.5H8L13.1 31.5C13.5 33.5 15.2 35 17.3 35H36.3C38.3 35 40 33.7 40.5 31.8L44.5 16H10.3\" stroke=\"currentColor\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"19\" cy=\"43\" r=\"3.2\" fill=\"currentColor\"/><circle cx=\"37\" cy=\"43\" r=\"3.2\" fill=\"currentColor\"/></svg>"
+				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\"><path d=\"M3 5.5H8L13.1 31.5C13.5 33.5 15.2 35 17.3 35H36.3C38.3 35 40 33.7 40.5 31.8L44.5 16H10.3\" stroke=\"currentColor\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"19\" cy=\"43\" r=\"3.2\" fill=\"currentColor\"/><circle cx=\"37\" cy=\"43\" r=\"3.2\" fill=\"currentColor\"/></svg>"
 			},
 			"className": "",
 			"parentId": "k-vc7icon1",
@@ -141,7 +141,7 @@
 			"name": "k vc7sicon1",
 			"type": "class",
 			"variant": {
-				"md": "display:block;width:126px;height:120px;box-sizing:border-box;position:relative;background-color:transparent;color:#4d4c56;text-decoration:none;cursor:pointer;padding:0px;margin:0px;"
+				"md": "display:block;width:48px;height:48px;box-sizing:border-box;position:relative;background-color:transparent;color:#4d4c56;text-decoration:none;cursor:pointer;padding:0px;margin:0px;"
 			}
 		},
 		"k-vc7ssvg02": {
@@ -149,7 +149,7 @@
 			"name": "k vc7ssvg02",
 			"type": "class",
 			"variant": {
-				"md": "display:block;width:96px;height:96px;position:absolute;left:0px;bottom:0px;overflow:visible;"
+				"md": "display:block;width:48px;height:48px;position:absolute;left:0px;bottom:0px;overflow:visible;"
 			}
 		},
 		"k-vc7scount": {
@@ -157,7 +157,7 @@
 			"name": "k vc7scount",
 			"type": "class",
 			"variant": {
-				"md": "display:flex;align-items:center;justify-content:center;width:76px;height:76px;box-sizing:border-box;position:absolute;top:0px;right:0px;border-radius:50%;background-color:#000000;color:#ffffff;font-family:Inter,Arial,sans-serif;font-size:48px;font-weight:500;line-height:1;letter-spacing:0px;z-index:1;padding:0px;margin:0px;"
+				"md": "display:flex;align-items:center;justify-content:center;width:36px;height:36px;box-sizing:border-box;position:absolute;top:-6px;right:-12px;border-radius:50%;background-color:#000000;color:#ffffff;font-family:Inter,Arial,sans-serif;font-size:24px;font-weight:500;line-height:1;letter-spacing:0px;z-index:1;padding:0px;margin:0px;"
 			}
 		}
 	},
