@@ -10,8 +10,8 @@ const { __ } = window.wp.i18n;
 
 const VIEW_CART_SHOW_OPTIONS = [
 	{
-		value: 'floating-cart',
-		title: __('Floating Cart', 'kirki'),
+		value: 'mini-cart-overlay',
+		title: __('Mini Cart', 'kirki'),
 		icon: <InstanceIcon />,
 	},
 ];
@@ -25,8 +25,6 @@ const ViewCartSettings = () => {
 	const closePopover = () => setPopover(null);
 	const anchorRef = useRef(null);
 	const selected = VIEW_CART_SHOW_OPTIONS.find((option) => option.value === settings.show) || VIEW_CART_SHOW_OPTIONS[0];
-	const showTitle = VIEW_CART_SHOW_OPTIONS.find((option) => option.value === settings?.show)?.title;
-	const showIcon = VIEW_CART_SHOW_OPTIONS.find((option) => option.value === settings?.show)?.icon;
 
 	const editResponse = async (assetId) => {
 		try {
@@ -45,8 +43,8 @@ const ViewCartSettings = () => {
 						cmsConnected
 						ref={anchorRef}
 						fullWidth
-						leftIcon={showIcon || <InstanceIcon />}
-						text={showTitle || 'Floating Cart'}
+						leftIcon={selected.icon}
+						text={selected.title}
 						style={{ flex: 1 }}
 						onClick={() => {
 							setPopover(true);
