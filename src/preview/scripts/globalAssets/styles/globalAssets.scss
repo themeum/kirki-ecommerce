@@ -497,7 +497,7 @@ $asset: '[kirki-ecom-global-asset]';
 }
 
 [kirki-ecom-global-asset='quick-view-side-panel'][data-position-y='top'] {
-	bottom: var(--kirki-ecom-offset-y, 16px);
+	bottom: var(--kirki-ecom-offset-y, 0px);
 }
 
 // Fade the container and scale only the panel so its fixed backdrop remains viewport-sized.
