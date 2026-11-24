@@ -497,32 +497,7 @@ $asset: '[kirki-ecom-global-asset]';
 }
 
 [kirki-ecom-global-asset='quick-view-side-panel'][data-position-y='top'] {
-	bottom: 16px;
-}
-
-[kirki-ecom-global-asset='quick-view-side-panel'] [kirki-ecom-wrapper='quick-view-side-panel'] {
-	height: calc(100vh - 32px);
-}
-
-[kirki-ecom-global-asset='quick-view-popup'][data-position-x][data-position-y] {
-	z-index: 1200;
-}
-
-[kirki-ecom-global-asset='quick-view-bottom-drawer'][data-position-x][data-position-y] {
-	z-index: 1000;
-}
-
-[kirki-ecom-global-asset='mini-wishlist'][data-position-x][data-position-y] {
-	z-index: 900;
-}
-
-[kirki-ecom-global-asset='quick-view-card-overlay'][data-position-x][data-position-y] {
-	position: absolute;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	width: auto;
-	margin: 0;
+	bottom: var(--kirki-ecom-offset-y, 0px);
 }
 
 // Fade the container and scale only the panel so its fixed backdrop remains viewport-sized.
@@ -574,11 +549,13 @@ $asset: '[kirki-ecom-global-asset]';
 	background: rgba(0, 0, 0, 0.5);
 }
 
-[kirki-ecom-global-asset='login-prompt-overlay'][data-enter][data-animation='zoom-in'] [kirki-ecom-wrapper='login-prompt-overlay'] {
+[kirki-ecom-global-asset='login-prompt-overlay'][data-enter][data-animation='zoom-in']
+	[kirki-ecom-wrapper='login-prompt-overlay'] {
 	animation: kirki-ecom-login-zoom-in 0.2s ease;
 }
 
-[kirki-ecom-global-asset='login-prompt-overlay'][data-open][data-closing][data-animation='zoom-in'] [kirki-ecom-wrapper='login-prompt-overlay'] {
+[kirki-ecom-global-asset='login-prompt-overlay'][data-open][data-closing][data-animation='zoom-in']
+	[kirki-ecom-wrapper='login-prompt-overlay'] {
 	animation: kirki-ecom-login-zoom-out 0.2s ease forwards;
 }
 
@@ -593,78 +570,28 @@ $asset: '[kirki-ecom-global-asset]';
 		transform: scale(0.95);
 	}
 }
-// banner
 @media (max-width: 767px) {
-	[kirki-ecom-global-asset$='-toast'][data-position-x][data-position-y] {
-		top: 12px;
-		right: 12px;
+	[kirki-ecom-global-asset$='-toast'][data-position-y='top'],
+	[kirki-ecom-global-asset$='-banner'][data-position-y='top'] {
+		top: var(--kirki-ecom-offset-y, 12px);
+	}
+
+	[kirki-ecom-global-asset$='-toast'][data-position-x='right'] {
+		right: var(--kirki-ecom-offset-x, 12px);
+	}
+
+	[kirki-ecom-global-asset='mini-cart-overlay'][data-position-y='top'],
+	[kirki-ecom-global-asset='mini-wishlist'][data-position-y='top'] {
+		top: var(--kirki-ecom-offset-y, 8px);
+	}
+
+	[kirki-ecom-global-asset='mini-cart-overlay'][data-position-x='right'],
+	[kirki-ecom-global-asset='mini-wishlist'][data-position-x='right'] {
+		right: var(--kirki-ecom-offset-x, 16px);
+	}
+
+	[kirki-ecom-global-asset='quick-view-side-panel'][data-position-y='top'] {
 		bottom: auto;
-		left: 12px;
-		width: auto;
-		height: auto;
-		margin: 0;
-	}
-
-	[kirki-ecom-global-asset='mini-cart-overlay'][data-position-x][data-position-y],
-	[kirki-ecom-global-asset='mini-wishlist'][data-position-x][data-position-y] {
-		top: 8px;
-		right: 16px;
-		bottom: auto;
-		left: 16px;
-		width: auto;
-		height: auto;
-		margin: 0;
-	}
-
-	[kirki-ecom-global-asset='quick-view-bottom-drawer'][data-position-x][data-position-y] {
-		left: 0;
-		right: 0;
-		bottom: 0;
-		width: auto;
-		margin: 0;
-	}
-
-	[kirki-ecom-global-asset='login-prompt-overlay'][data-position-x][data-position-y] {
-		left: 16px;
-		right: 16px;
-		width: auto;
-	}
-
-	[kirki-ecom-global-asset='quick-view-popup'][data-position-x][data-position-y] {
-		left: 16px;
-		right: 16px;
-		width: auto;
-	}
-
-	[kirki-ecom-global-asset='quick-view-side-panel'][data-position-x][data-position-y] {
-		top: auto;
-		right: 0;
-		bottom: 0;
-		left: 0;
-		width: 100%;
-		height: auto;
-		margin: 0;
-	}
-
-	[kirki-ecom-global-asset='quick-view-side-panel'] [kirki-ecom-wrapper='quick-view-side-panel'] {
-		width: 100%;
-		height: auto;
-		min-height: 0;
-		border-radius: 16px 16px 0 0;
-		overflow: hidden;
-	}
-
-	[kirki-ecom-global-asset='quick-view-side-panel'] [kirki-ecom-wrapper='quick-view-side-panel'] > div {
-		height: auto;
-		border-radius: 16px 16px 0 0;
-	}
-
-	[kirki-ecom-global-asset='quick-view-side-panel']:not([data-overlay])::before {
-		content: '';
-		position: fixed;
-		inset: 0;
-		z-index: -1;
-		background: rgba(0, 0, 0, 0.4);
 	}
 
 	[kirki-ecom-global-asset='quick-view-side-panel']:not(
@@ -677,15 +604,5 @@ $asset: '[kirki-ecom-global-asset]';
 			[data-overlay]
 		)[data-open][data-closing][data-animation='slide-right-in-out'] {
 		animation-name: kirki-ecom-overlay-slide-to-right;
-	}
-
-	[kirki-ecom-global-asset$='-banner'][data-position-x][data-position-y] {
-		top: 12px;
-		right: 16px;
-		bottom: auto;
-		left: 16px;
-		width: auto;
-		height: auto;
-		margin: 0;
 	}
 }
