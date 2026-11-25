@@ -1,4 +1,5 @@
 {
+	"root": "k-fli00001",
 	"blocks": {
 		"k-3913qody": {
 			"id": "k-3913qody",
@@ -670,6 +671,5 @@
 			}
 		}
 	},
-	"root": "k-fli00001",
 	"customFonts": []
 }

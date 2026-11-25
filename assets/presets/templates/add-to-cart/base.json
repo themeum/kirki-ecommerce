@@ -1,4 +1,5 @@
 {
+	"root": "k-fmmual0c",
 	"blocks": {
 		"k-fmmual0c": {
 			"visibility": true,
@@ -28,7 +29,7 @@
 				"type": "add-to-cart",
 				"state": "in-stock",
 				"settings": {
-					"success": "floating-cart",
+					"success": "cart-success-toast",
 					"fail": "cart-fail-toast"
 				}
 			},
@@ -287,6 +288,9 @@
 							"custom": []
 						}
 					}
+				},
+				"settings": {
+					"success": "cart-success-toast"
 				}
 			},
 			"className": "",
@@ -348,7 +352,10 @@
 			"properties": {
 				"tag": "button",
 				"type": "add-to-cart",
-				"state": "success"
+				"state": "success",
+				"settings": {
+					"success": "cart-success-toast"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -409,7 +416,10 @@
 			"properties": {
 				"tag": "button",
 				"type": "add-to-cart",
-				"state": "error"
+				"state": "error",
+				"settings": {
+					"success": "cart-success-toast"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -598,6 +608,7 @@
 			}
 		}
 	},
-	"root": "k-fmmual0c",
-	"customFonts": []
+	"customFonts": [],
+	"componentBody": [],
+	"fields": []
 }

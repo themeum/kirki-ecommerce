@@ -1,4 +1,5 @@
 {
+	"root": "k-vls00001",
 	"blocks": {
 		"k-d9wet51z": {
 			"id": "k-d9wet51z",
@@ -269,6 +270,5 @@
 			}
 		}
 	},
-	"root": "k-vls00001",
 	"customFonts": []
 }

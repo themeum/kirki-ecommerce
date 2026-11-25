@@ -17,8 +17,7 @@
 				"sourceId": "kirki-ecommerce"
 			},
 			"visibility": true,
-			"customTitle": "Product gallery states",
-			"libraryNodeId": "user:eca80d54-7067-4927-9374-5b41b29faeef"
+			"customTitle": "Product gallery states"
 		},
 		"k-pgb623f46e0fe": {
 			"id": "k-pgb623f46e0fe",
@@ -49,8 +48,7 @@
 				"lockStyleInheritance": true
 			},
 			"visibility": true,
-			"customTitle": "Product gallery",
-			"libraryNodeId": "user:619a982a-0778-41ec-8b02-4d2a0f5c59a7"
+			"customTitle": "Product gallery"
 		},
 		"k-zwjh6dwa": {
 			"id": "k-zwjh6dwa",
@@ -66,8 +64,7 @@
 				"tag": "div"
 			},
 			"visibility": true,
-			"template_mounted": true,
-			"libraryNodeId": "user:bb231704-642f-497d-accb-8777c9e2a27f"
+			"template_mounted": true
 		},
 		"k-hscs46ic": {
 			"id": "k-hscs46ic",
@@ -89,8 +86,7 @@
 				"lockStyleInheritance": true
 			},
 			"visibility": true,
-			"template_mounted": true,
-			"libraryNodeId": "user:f3023513-aaa0-484d-99f8-94a4e7874bab"
+			"template_mounted": true
 		},
 		"k-95juzz0k": {
 			"id": "k-95juzz0k",
@@ -107,8 +103,7 @@
 				"type": "product-image"
 			},
 			"visibility": true,
-			"template_mounted": true,
-			"libraryNodeId": "user:d7b72f58-3720-4fed-8c68-544335ed0eae"
+			"template_mounted": true
 		},
 		"k-gxamvq88": {
 			"id": "k-gxamvq88",
@@ -124,7 +119,7 @@
 				"load": "lazy",
 				"type": "href",
 				"width": {
-				"unit": "",
+					"unit": "",
 					"value": "auto"
 				},
 				"height": {
@@ -140,8 +135,7 @@
 				},
 				"hiDPIStatus": false
 			},
-			"visibility": true,
-			"libraryNodeId": "user:91bd93c7-0b93-451f-91e7-4ff4950488db"
+			"visibility": true
 		},
 		"k-3m3480sr": {
 			"id": "k-3m3480sr",
@@ -158,8 +152,7 @@
 				"type": "gallery-main-product-image"
 			},
 			"visibility": true,
-			"template_mounted": true,
-			"libraryNodeId": "user:f0c48540-3328-427d-bccd-3015bc980893"
+			"template_mounted": true
 		},
 		"k-h2xuvxfr": {
 			"id": "k-h2xuvxfr",
@@ -191,8 +184,7 @@
 				},
 				"hiDPIStatus": false
 			},
-			"visibility": true,
-			"libraryNodeId": "user:8d939839-638e-4a3b-aefb-42b7911b20b2"
+			"visibility": true
 		},
 		"k-1229k32h": {
 			"id": "k-1229k32h",
@@ -213,8 +205,7 @@
 				}
 			},
 			"visibility": true,
-			"template_mounted": true,
-			"libraryNodeId": "user:199dfccd-2f98-49d7-bb23-696ed724ca74"
+			"template_mounted": true
 		},
 		"k-83c26rf4": {
 			"id": "k-83c26rf4",
@@ -228,11 +219,10 @@
 			"properties": {
 				"tag": "svg",
 				"name": "Previous arrow",
-				"attributes": [],
+				"attributes": {},
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"22\" height=\"22\" viewBox=\"0 0 22 22\" fill=\"none\"><path d=\"M18 11H4m0 0 6-6m-6 6 6 6\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
 			},
-			"visibility": true,
-			"libraryNodeId": "user:36507143-6bc1-4a5c-b8b8-3153b7a1f6e9"
+			"visibility": true
 		},
 		"k-i44bgse4": {
 			"id": "k-i44bgse4",
@@ -253,8 +243,7 @@
 				}
 			},
 			"visibility": true,
-			"template_mounted": true,
-			"libraryNodeId": "user:3f61501f-74f3-4c27-8cc2-f537a4f8c28a"
+			"template_mounted": true
 		},
 		"k-04mrh8wo": {
 			"id": "k-04mrh8wo",
@@ -268,11 +257,10 @@
 			"properties": {
 				"tag": "svg",
 				"name": "Next arrow",
-				"attributes": [],
+				"attributes": {},
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"22\" height=\"22\" viewBox=\"0 0 22 22\" fill=\"none\"><path d=\"M4 11h14m0 0-6-6m6 6-6 6\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
 			},
-			"visibility": true,
-			"libraryNodeId": "user:cc2f3041-2231-4a57-8b2a-947ec61d6fe2"
+			"visibility": true
 		},
 		"k-3l6nqter": {
 			"id": "k-3l6nqter",
@@ -289,8 +277,7 @@
 				"type": "gallery-indicator"
 			},
 			"visibility": true,
-			"template_mounted": true,
-			"libraryNodeId": "user:e2d97412-dd2d-44fb-a888-60deaf4f6b7a"
+			"template_mounted": true
 		},
 		"k-mpiqdvqa": {
 			"id": "k-mpiqdvqa",
@@ -304,11 +291,10 @@
 			"properties": {
 				"tag": "svg",
 				"name": "Indicator",
-				"attributes": [],
+				"attributes": {},
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"6\" height=\"6\" viewBox=\"0 0 6 6\" fill=\"currentColor\"><circle cx=\"3\" cy=\"3\" r=\"3\"/></svg>"
 			},
-			"visibility": true,
-			"libraryNodeId": "user:82d9e3c6-85e3-4bcf-b313-781d6341723f"
+			"visibility": true
 		}
 	},
 	"styles": {
@@ -325,7 +311,7 @@
 			"name": "k pgs51d20b1209",
 			"type": "class",
 			"variant": {
-				"md": "display:block;max-width:none;height:max-content;margin:0px 0px 10px 0px;"
+				"md": "display:block;max-width:none;height:max-content;margin:0px;"
 			}
 		},
 		"k-ghmboglu": {

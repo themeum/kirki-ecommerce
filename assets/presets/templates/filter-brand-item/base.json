@@ -1,4 +1,5 @@
 {
+	"root": "k-fbi00001",
 	"blocks": {
 		"k-23jp9vej": {
 			"id": "k-23jp9vej",
@@ -670,6 +671,5 @@
 			}
 		}
 	},
-	"root": "k-fbi00001",
 	"customFonts": []
 }

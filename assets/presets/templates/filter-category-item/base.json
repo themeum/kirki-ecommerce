@@ -1,4 +1,5 @@
 {
+	"root": "k-fci00001",
 	"blocks": {
 		"k-fcichcc": {
 			"id": "k-fcichcc",
@@ -557,6 +558,7 @@
 			"visibility": true
 		}
 	},
+	"fields": [],
 	"styles": {
 		"k-2md31xk8": {
 			"id": "k-2md31xk8",
@@ -834,6 +836,6 @@
 			}
 		}
 	},
-	"root": "k-fci00001",
-	"customFonts": []
+	"customFonts": [],
+	"componentBody": []
 }

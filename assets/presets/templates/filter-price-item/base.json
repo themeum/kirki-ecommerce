@@ -1,4 +1,5 @@
 {
+	"root": "k-fpi00001",
 	"blocks": {
 		"k-fpi00001": {
 			"id": "k-fpi00001",
@@ -53,6 +54,22 @@
 			},
 			"visibility": true,
 			"customTitle": "Slider"
+		},
+		"k-fpi00022": {
+			"id": "k-fpi00022",
+			"name": "div",
+			"title": "Track",
+			"source": "kirki",
+			"children": [],
+			"collapse": false,
+			"parentId": "k-fpi00003",
+			"styleIds": ["k-fpis0022"],
+			"className": "",
+			"properties": {
+				"tag": "div"
+			},
+			"visibility": true,
+			"customTitle": "Track"
 		},
 		"k-fpi00004": {
 			"id": "k-fpi00004",
@@ -221,6 +238,22 @@
 			"visibility": true,
 			"customTitle": "Slider"
 		},
+		"k-fpi00023": {
+			"id": "k-fpi00023",
+			"name": "div",
+			"title": "Track",
+			"source": "kirki",
+			"children": [],
+			"collapse": false,
+			"parentId": "k-fpi00013",
+			"styleIds": ["k-fpis0023"],
+			"className": "",
+			"properties": {
+				"tag": "div"
+			},
+			"visibility": true,
+			"customTitle": "Track"
+		},
 		"k-fpi00014": {
 			"id": "k-fpi00014",
 			"name": "div",
@@ -352,51 +385,9 @@
 			},
 			"visibility": true,
 			"customTitle": "Max price"
-		},
-		"k-fpi00022": {
-			"id": "k-fpi00022",
-			"name": "div",
-			"title": "Track",
-			"source": "kirki",
-			"children": [],
-			"collapse": false,
-			"parentId": "k-fpi00003",
-			"styleIds": ["k-fpis0022"],
-			"className": "",
-			"properties": {
-				"tag": "div"
-			},
-			"visibility": true,
-			"customTitle": "Track"
-		},
-		"k-fpi00023": {
-			"id": "k-fpi00023",
-			"name": "div",
-			"title": "Track",
-			"source": "kirki",
-			"children": [],
-			"collapse": false,
-			"parentId": "k-fpi00013",
-			"styleIds": ["k-fpis0023"],
-			"className": "",
-			"properties": {
-				"tag": "div"
-			},
-			"visibility": true,
-			"customTitle": "Track"
 		}
 	},
 	"styles": {
-		"k-fle60i7w": {
-			"id": "k-fle60i7w",
-			"name": "k ibc8re38",
-			"type": "class",
-			"variant": {
-				"md": "font-family:Inter;font-size:12px;line-height:18px;color:rgba(99, 99, 99, 1.00);font-weight:400;letter-spacing:-1%;"
-			},
-			"isDefault": false,
-			"isGlobalStyle": false
-		},
 		"k-fpis0001": {
 			"id": "k-fpis0001",
 			"name": "k fpis0001",
@@ -418,8 +409,15 @@
 			"name": "k fpis0003",
 			"type": "class",
 			"variant": {
-				"md": "position:relative;display:block;width:100%;height:24px;cursor:pointer;touch-action:none;",
-				"md_focus-within": "outline:2px solid #1877f9;outline-offset:2px;"
+				"md": "position:relative;display:block;width:100%;height:24px;cursor:pointer;touch-action:none;"
+			}
+		},
+		"k-fpis0022": {
+			"id": "k-fpis0022",
+			"name": "k fpis0022",
+			"type": "class",
+			"variant": {
+				"md": "position:absolute;height:6px;transform:translateY(-50%);background-color:rgba(0, 0, 0, 0.24);inset:50% 0 auto 0;"
 			}
 		},
 		"k-fpis0004": {
@@ -480,6 +478,16 @@
 				"md": "font-family:Inter;font-size:12px;line-height:18px;color:rgba(99, 99, 99, 1.00);font-weight:400;letter-spacing:-1%;"
 			}
 		},
+		"k-fle60i7w": {
+			"id": "k-fle60i7w",
+			"name": "k ibc8re38",
+			"type": "class",
+			"variant": {
+				"md": "font-family:Inter;font-size:12px;line-height:18px;color:rgba(99, 99, 99, 1.00);font-weight:400;letter-spacing:-1%;"
+			},
+			"isDefault": false,
+			"isGlobalStyle": false
+		},
 		"k-fpis0012": {
 			"id": "k-fpis0012",
 			"name": "k fpis0012",
@@ -494,6 +502,14 @@
 			"type": "class",
 			"variant": {
 				"md": "position:relative;display:block;width:100%;height:24px;cursor:not-allowed;touch-action:none;opacity:0.45;"
+			}
+		},
+		"k-fpis0023": {
+			"id": "k-fpis0023",
+			"name": "k fpis0023",
+			"type": "class",
+			"variant": {
+				"md": "position:absolute;height:6px;transform:translateY(-50%);background-color:rgba(0, 0, 0, 0.24);inset:50% 0 auto 0;"
 			}
 		},
 		"k-fpis0014": {
@@ -559,24 +575,9 @@
 			"variant": {
 				"md": "font-family:Inter;font-size:12px;line-height:18px;color:rgba(99, 99, 99, 1.00);font-weight:400;letter-spacing:-1%;"
 			}
-		},
-		"k-fpis0022": {
-			"id": "k-fpis0022",
-			"name": "k fpis0022",
-			"type": "class",
-			"variant": {
-				"md": "position:absolute;height:6px;transform:translateY(-50%);background-color:rgba(0, 0, 0, 0.24);inset:50% 0 auto 0;"
-			}
-		},
-		"k-fpis0023": {
-			"id": "k-fpis0023",
-			"name": "k fpis0023",
-			"type": "class",
-			"variant": {
-				"md": "position:absolute;height:6px;transform:translateY(-50%);background-color:rgba(0, 0, 0, 0.24);inset:50% 0 auto 0;"
-			}
 		}
 	},
-	"root": "k-fpi00001",
-	"customFonts": []
+	"customFonts": [],
+	"componentBody": [],
+	"fields": []
 }

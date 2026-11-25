@@ -1,4 +1,5 @@
 {
+	"root": "k-wft00001",
 	"blocks": {
 		"k-wft00001": {
 			"visibility": true,
@@ -28,19 +29,25 @@
 				"type": "wishlist-fail-toast",
 				"state": "default",
 				"settings": {
+					"animation": "slide-down",
+					"dismiss": "after-5-seconds",
 					"position": {
 						"x": "right",
 						"y": "top",
-						"offsetX": { "value": 16, "unit": "px" },
-						"offsetY": { "value": 16, "unit": "px" }
-					},
-					"animation": "slide-down",
-					"dismiss": "after-8-seconds"
+						"offsetX": {
+							"value": 10,
+							"unit": "px"
+						},
+						"offsetY": {
+							"value": 10,
+							"unit": "px"
+						}
+					}
 				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": ["k-wft00003", "k-wft00005", "k-wft00008", "k-wft00010"],
+			"children": ["k-wft00003", "k-wft00005", "k-wft00008"],
 			"id": "k-wft00002",
 			"parentId": "k-wft00001",
 			"styleIds": ["k-aft00002"],
@@ -89,7 +96,7 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": ["k-wft00006", "k-wft00007"],
+			"children": ["k-wft00006"],
 			"id": "k-wft00005",
 			"parentId": "k-wft00002",
 			"styleIds": ["k-aft00005"],
@@ -109,21 +116,6 @@
 			"id": "k-wft00006",
 			"parentId": "k-wft00005",
 			"styleIds": ["k-aft00006"]
-		},
-		"k-wft00007": {
-			"visibility": true,
-			"collapse": false,
-			"name": "text",
-			"title": "Text",
-			"properties": {
-				"tag": "span",
-				"contents": ["Please try again in a moment."]
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-wft00007",
-			"parentId": "k-wft00005",
-			"styleIds": ["k-aft00007"]
 		},
 		"k-wft00008": {
 			"visibility": true,
@@ -163,44 +155,6 @@
 			"id": "k-wft00009",
 			"parentId": "k-wft00008",
 			"styleIds": ["k-aft00009"]
-		},
-		"k-wft00010": {
-			"visibility": true,
-			"collapse": false,
-			"name": "button",
-			"title": "Button",
-			"properties": {
-				"tag": "button",
-				"attributes": {
-					"data-ecom-close": "true",
-					"type": "button",
-					"aria-label": "Close"
-				}
-			},
-			"className": "",
-			"source": "kirki",
-			"children": ["k-wft00011"],
-			"id": "k-wft00010",
-			"parentId": "k-wft00002",
-			"styleIds": ["k-aft00010"],
-			"customTitle": "Close"
-		},
-		"k-wft00011": {
-			"visibility": true,
-			"collapse": false,
-			"name": "svg",
-			"title": "Vector",
-			"properties": {
-				"tag": "svg",
-				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\"><path d=\"M3.5 3.5l9 9m0-9-9 9\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>",
-				"name": "Close",
-				"attributes": {}
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-wft00011",
-			"parentId": "k-wft00010",
-			"styleIds": ["k-aft00011"]
 		}
 	},
 	"styles": {
@@ -217,7 +171,7 @@
 			"type": "class",
 			"name": "k aft00002",
 			"variant": {
-				"md": "display:flex;align-items:center;column-gap:14px;width:460px;max-width:100%;min-height:76px;box-sizing:border-box;padding:16px 18px;border:1px solid #F2D0CB;border-radius:14px;background-color:#FFF5F4;font-family:Inter,Arial,sans-serif;box-shadow:0px 6px 18px rgba(0,0,0,0.10);"
+				"md": "display:flex;align-items:center;column-gap:6px;width:380px;max-width:100%;min-height:50px;box-sizing:border-box;border-radius:12px;background-color:rgba(255, 255, 255, 1.00);font-family:Inter;box-shadow: rgba(0, 0, 0, 0.16) 0px 2px 6px 0;row-gap:6px;flex-shrink:0;min-width:0.0001px;font-weight:400;padding:12px;border:1px solid rgba(225, 30, 30, 0.08);"
 			}
 		},
 		"k-aft00003": {
@@ -225,7 +179,7 @@
 			"type": "class",
 			"name": "k aft00003",
 			"variant": {
-				"md": "display:flex;align-items:center;justify-content:center;flex-shrink:0;width:38px;height:38px;border-radius:50%;background-color:#FDE4DF;color:#C43E33;"
+				"md": "display:flex;align-items:center;justify-content:center;flex-shrink:0;width:max-content;height:max-content;border-radius:50%;color:#C43E33;min-width:0.0001px;"
 			}
 		},
 		"k-aft00004": {
@@ -233,7 +187,7 @@
 			"type": "class",
 			"name": "k aft00004",
 			"variant": {
-				"md": "display:block;width:22px;height:22px;color:inherit;"
+				"md": "display:block;width:16px;height:16px;color:inherit;flex-shrink:0;min-width:0.0001px;"
 			}
 		},
 		"k-aft00005": {
@@ -249,15 +203,7 @@
 			"type": "class",
 			"name": "k aft00006",
 			"variant": {
-				"md": "font-family:Inter,Arial,sans-serif;font-size:16px;font-weight:600;line-height:22px;color:#8B342D;"
-			}
-		},
-		"k-aft00007": {
-			"id": "k-aft00007",
-			"type": "class",
-			"name": "k aft00007",
-			"variant": {
-				"md": "font-family:Inter,Arial,sans-serif;font-size:13px;font-weight:400;line-height:18px;color:#75534F;"
+				"md": "font-family:Inter;font-size:12px;font-weight:500;line-height:16px;color:rgba(0, 0, 0, 1.00);letter-spacing:-0.2px;margin:2px 0px 0px 0px;"
 			}
 		},
 		"k-aft00008": {
@@ -265,7 +211,7 @@
 			"type": "class",
 			"name": "k aft00008",
 			"variant": {
-				"md": "display:flex;align-items:center;justify-content:center;flex-shrink:0;min-height:34px;padding:0px 12px;border:1px solid #F2D0CB;border-radius:8px;background-color:#FFFFFF;color:#8B342D;cursor:pointer;"
+				"md": "display:flex;align-items:center;justify-content:center;flex-shrink:0;min-height:auto;border-radius:8px;background-color:#FFFFFF;color:#8B342D;cursor:pointer;padding:0px;border-width:0px;border-style:none;"
 			}
 		},
 		"k-aft00009": {
@@ -273,26 +219,11 @@
 			"type": "class",
 			"name": "k aft00009",
 			"variant": {
-				"md": "font-family:Inter,Arial,sans-serif;font-size:14px;font-weight:600;line-height:20px;color:inherit;white-space:nowrap;"
-			}
-		},
-		"k-aft00010": {
-			"id": "k-aft00010",
-			"type": "class",
-			"name": "k aft00010",
-			"variant": {
-				"md": "display:flex;align-items:center;justify-content:center;flex-shrink:0;width:28px;height:28px;padding:0px;border:0px;background-color:transparent;color:#666666;cursor:pointer;"
-			}
-		},
-		"k-aft00011": {
-			"id": "k-aft00011",
-			"type": "class",
-			"name": "k aft00011",
-			"variant": {
-				"md": "display:block;width:16px;height:16px;color:inherit;"
+				"md": "font-family:Inter;font-size:11px;font-weight:500;line-height:16px;color:inherit;white-space:nowrap;letter-spacing:-0.2px;margin:2px 0px 0px 0px;"
 			}
 		}
 	},
-	"root": "k-wft00001",
-	"customFonts": {}
+	"customFonts": [],
+	"componentBody": [],
+	"fields": []
 }

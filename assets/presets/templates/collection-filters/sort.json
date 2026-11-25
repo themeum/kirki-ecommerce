@@ -1,4 +1,5 @@
 {
+	"root": "k-tv6v63vt",
 	"blocks": {
 		"k-0k4octol": {
 			"id": "k-0k4octol",
@@ -198,6 +199,5 @@
 			}
 		}
 	},
-	"root": "k-tv6v63vt",
 	"customFonts": {}
 }

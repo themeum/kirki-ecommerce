@@ -1,4 +1,5 @@
 {
+	"root": "k-5qmp8d2n",
 	"blocks": {
 		"k-5qmp8d2n": {
 			"visibility": true,
@@ -165,24 +166,6 @@
 									"repeat": 1
 								}
 							],
-							"textAnimation": [
-								{
-									"data": {
-										"k-a9b9571de0": []
-									},
-									"deviceAndClassList": {
-										"classList": [],
-										"devices": [],
-										"applyToClass": false
-									},
-									"name": "",
-									"active": true,
-									"maxTime": 0,
-									"livePreviewOn": false,
-									"scrollArea": "viewport",
-									"repeat": 1
-								}
-							],
 							"custom": [
 								{
 									"data": {
@@ -237,48 +220,10 @@
 									"repeat": "infinite"
 								}
 							]
-						},
-						"scroll-out-ele": {
-							"preset": [
-								{
-									"data": {
-										"k-a9b9571de0": []
-									},
-									"deviceAndClassList": {
-										"classList": [],
-										"devices": [],
-										"applyToClass": false
-									},
-									"name": "",
-									"active": true,
-									"maxTime": 0,
-									"livePreviewOn": false,
-									"scrollArea": "viewport",
-									"repeat": 1
-								}
-							],
-							"textAnimation": [
-								{
-									"data": {
-										"k-a9b9571de0": []
-									},
-									"deviceAndClassList": {
-										"classList": [],
-										"devices": [],
-										"applyToClass": false
-									},
-									"name": "",
-									"active": true,
-									"maxTime": 0,
-									"livePreviewOn": false,
-									"scrollArea": "viewport",
-									"repeat": 1
-								}
-							],
-							"custom": []
 						}
 					}
-				}
+				},
+				"interactionLibrary": []
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -374,6 +319,10 @@
 				"state": "error",
 				"attributes": {
 					"aria-label": "Try again"
+				},
+				"settings": {
+					"success": "cart-success-toast",
+					"fail": "cart-fail-toast"
 				}
 			},
 			"className": "",
@@ -446,7 +395,7 @@
 			"type": "class",
 			"name": "k fde6ff5d49",
 			"variant": {
-				"md": "background-color:rgba(185, 185, 185, 1);color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:8px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:default;width:40px;height:40px;padding:11px;margin:0px;border-style:none;"
+				"md": "background-color:rgba(185, 185, 185, 1);color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:8px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:default;width:40px;height:40px;pointer-events:none;padding:11px;margin:0px;border-style:none;"
 			}
 		},
 		"k-985735e355": {
@@ -462,7 +411,7 @@
 			"type": "class",
 			"name": "k 53fb30206f",
 			"variant": {
-				"md": "background-color:rgba(22, 123, 255, 1.00);color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:8px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:progress;width:40px;height:40px;padding:11px;margin:0px;border-style:none;"
+				"md": "background-color:rgba(22, 123, 255, 1.00);color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:8px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:default;width:40px;height:40px;pointer-events:none;padding:11px;margin:0px;border-style:none;"
 			}
 		},
 		"k-5315ace6d5": {
@@ -478,7 +427,7 @@
 			"type": "class",
 			"name": "k 89290ef223",
 			"variant": {
-				"md": "background-color:rgba(23, 143, 76, 1);color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:8px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:default;width:40px;height:40px;padding:11px;margin:0px;border-style:none;"
+				"md": "background-color:rgba(23, 143, 76, 1);color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:8px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:default;width:40px;height:40px;pointer-events:none;padding:11px;margin:0px;border-style:none;"
 			}
 		},
 		"k-21a87f4a00": {
@@ -494,7 +443,7 @@
 			"type": "class",
 			"name": "k 1ec5841953",
 			"variant": {
-				"md": "background-color:rgba(217, 45, 32, 1);color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:8px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:default;width:40px;height:40px;padding:11px;margin:0px;border-style:none;"
+				"md": "background-color:rgba(217, 45, 32, 1);color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:8px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:pointer;width:40px;height:40px;pointer-events:auto;padding:11px;margin:0px;border-style:none;"
 			}
 		},
 		"k-9f4dcaac10": {
@@ -506,6 +455,5 @@
 			}
 		}
 	},
-	"root": "k-5qmp8d2n",
 	"customFonts": []
 }

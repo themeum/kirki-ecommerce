@@ -1,4 +1,5 @@
 {
+	"root": "k-vcb00001",
 	"blocks": {
 		"k-vcb00001": {
 			"id": "k-vcb00001",
@@ -234,6 +235,7 @@
 			"customTitle": "Variant name"
 		}
 	},
+	"fields": [],
 	"styles": {
 		"k-3ul2nrqq": {
 			"id": "k-3ul2nrqq",
@@ -337,6 +339,6 @@
 			}
 		}
 	},
-	"root": "k-vcb00001",
-	"customFonts": {}
+	"customFonts": {},
+	"componentBody": []
 }

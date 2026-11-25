@@ -1,4 +1,5 @@
 {
+	"root": "k-92lhw2sb",
 	"blocks": {
 		"k-31bypi4c": {
 			"id": "k-31bypi4c",
@@ -15,7 +16,7 @@
 				"assetId": "filter-list-item",
 				"library": "ecommerce",
 				"sourceId": "kirki-ecommerce",
-				"attributes": [],
+				"attributes": {},
 				"assetVariantId": "base"
 			},
 			"visibility": true,
@@ -33,7 +34,7 @@
 			"properties": {
 				"tag": "svg",
 				"name": "Icon",
-				"attributes": [],
+				"attributes": {},
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\"><path d=\"M4 6l4 4 4-4\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
 			},
 			"visibility": true,
@@ -171,6 +172,7 @@
 			"customTitle": "Size"
 		}
 	},
+	"fields": [],
 	"styles": {
 		"k-2e83mvc1": {
 			"id": "k-2e83mvc1",
@@ -246,6 +248,6 @@
 			}
 		}
 	},
-	"root": "k-92lhw2sb",
-	"customFonts": []
+	"customFonts": [],
+	"componentBody": []
 }

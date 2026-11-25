@@ -1,4 +1,5 @@
 {
+	"root": "k-prb8a63e91",
 	"blocks": {
 		"k-prb8a63e91": {
 			"visibility": true,
@@ -80,6 +81,7 @@
 			}
 		}
 	},
-	"root": "k-prb8a63e91",
-	"customFonts": []
+	"customFonts": [],
+	"componentBody": [],
+	"fields": []
 }

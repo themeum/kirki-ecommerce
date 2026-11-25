@@ -1,4 +1,5 @@
 {
+	"root": "k-fco00001",
 	"blocks": {
 		"k-fco00001": {
 			"id": "k-fco00001",
@@ -131,6 +132,7 @@
 			"visibility": true
 		}
 	},
+	"fields": [],
 	"styles": {
 		"k-fcos0001": {
 			"id": "k-fcos0001",
@@ -192,6 +194,6 @@
 			}
 		}
 	},
-	"root": "k-fco00001",
-	"customFonts": []
+	"customFonts": [],
+	"componentBody": []
 }

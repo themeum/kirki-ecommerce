@@ -1,4 +1,5 @@
 {
+	"root": "k-2x7m8r4q",
 	"blocks": {
 		"k-2x7m8r4q": {
 			"visibility": true,
@@ -381,7 +382,8 @@
 			"type": "class",
 			"name": "k rftldfwv",
 			"variant": {
-				"md": "background-color:rgba(255, 255, 255, 1);color:rgba(0, 0, 0, 1);font-size:14px;font-weight:500;font-family:Inter;line-height:20px;border-radius:8px;letter-spacing:-0.2%;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:pointer;width:stretch;height:40px;box-shadow:rgba(0, 0, 0, 0.05) 0px 2px 8px 0px;padding:0px 16px 0px 16px;margin:0px;border:1px solid rgba(228, 228, 232, 1.00);"
+				"md": "background-color:rgba(255, 255, 255, 1);color:rgba(0, 0, 0, 1);font-size:14px;font-weight:500;font-family:Inter;line-height:20px;border-radius:8px;letter-spacing:-0.2%;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:pointer;width:stretch;height:40px;box-shadow:rgba(0, 0, 0, 0.05) 0px 2px 8px 0px;transition-property:background-color,color,box-shadow;transition-duration:300ms,300ms,300ms;transition-delay:0ms,0ms,0ms;transition-timing-function:ease,ease,cubic-bezier(0.25, 0.1, 0.25, 1);padding:0px 16px 0px 16px;margin:0px;border:1px solid rgba(228, 228, 232, 1.00);",
+				"md_hover": "background-color:rgba(242, 242, 245, 1.00);"
 			},
 			"isGlobalStyle": false
 		},
@@ -426,6 +428,7 @@
 			}
 		}
 	},
-	"root": "k-2x7m8r4q",
-	"customFonts": []
+	"customFonts": [],
+	"componentBody": [],
+	"fields": []
 }

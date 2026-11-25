@@ -1,4 +1,5 @@
 {
+	"root": "k-wst00001",
 	"blocks": {
 		"k-wst00001": {
 			"visibility": true,
@@ -28,14 +29,20 @@
 				"type": "wishlist-success-toast",
 				"state": "default",
 				"settings": {
+					"animation": "slide-down",
+					"dismiss": "after-5-seconds",
 					"position": {
 						"x": "right",
 						"y": "top",
-						"offsetX": { "value": 16, "unit": "px" },
-						"offsetY": { "value": 16, "unit": "px" }
-					},
-					"animation": "slide-down",
-					"dismiss": "after-5-seconds"
+						"offsetX": {
+							"value": 10,
+							"unit": "px"
+						},
+						"offsetY": {
+							"value": 10,
+							"unit": "px"
+						}
+					}
 				}
 			},
 			"className": "",
@@ -56,28 +63,36 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": ["k-wst00004"],
+			"children": ["k-kz45nlvp"],
 			"id": "k-wst00003",
 			"parentId": "k-wst00002",
 			"styleIds": ["k-ast00003"],
 			"customTitle": "Status icon"
 		},
-		"k-wst00004": {
+		"k-kz45nlvp": {
 			"visibility": true,
 			"collapse": false,
 			"name": "svg",
 			"title": "Vector",
 			"properties": {
 				"tag": "svg",
-				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"22\" height=\"22\" viewBox=\"0 0 22 22\" fill=\"none\"><path d=\"M11 19s-7.5-4.6-7.5-10.1A4.2 4.2 0 0 1 11 6.2a4.2 4.2 0 0 1 7.5 2.7C18.5 14.4 11 19 11 19Z\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/></svg>",
-				"name": "Heart",
-				"attributes": {}
+				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\">\n<path d=\"M12.6673 9.33333C13.6607 8.36 14.6673 7.19333 14.6673 5.66667C14.6673 4.69421 14.281 3.76158 13.5934 3.07394C12.9057 2.38631 11.9731 2 11.0007 2C9.82732 2 9.00065 2.33333 8.00065 3.33333C7.00065 2.33333 6.17398 2 5.00065 2C4.02819 2 3.09556 2.38631 2.40793 3.07394C1.72029 3.76158 1.33398 4.69421 1.33398 5.66667C1.33398 7.2 2.33398 8.36667 3.33398 9.33333L8.00065 14L12.6673 9.33333Z\" stroke-opacity=\"0.72\"/>\n</svg>",
+				"name": "Vector",
+				"attributes": {
+					"stroke-width": "1.3",
+					"stroke-linecap": "round",
+					"stroke-linejoin": "round",
+					"fill": "none",
+					"stroke": "currentColor",
+					"stroke-dasharray": "0"
+				}
 			},
 			"className": "",
 			"source": "kirki",
-			"id": "k-wst00004",
+			"id": "k-kz45nlvp",
 			"parentId": "k-wst00003",
-			"styleIds": ["k-ast00004"]
+			"styleIds": ["k-97twnv69"],
+			"customTitle": "Heart icon"
 		},
 		"k-wst00005": {
 			"visibility": true,
@@ -211,7 +226,7 @@
 			"type": "class",
 			"name": "k ast00002",
 			"variant": {
-				"md": "display:flex;align-items:center;column-gap:14px;width:460px;max-width:100%;min-height:76px;box-sizing:border-box;padding:16px 18px;border:1px solid #E3D6EC;border-radius:14px;background-color:#F7F3FB;font-family:Inter,Arial,sans-serif;box-shadow:0px 6px 18px rgba(0,0,0,0.10);"
+				"md": "display:flex;align-items:center;column-gap:8px;width:400px;max-width:100%;min-height:48px;box-sizing:border-box;border-radius:14px;background-color:rgba(255, 255, 255, 1);font-family:Inter, Arial, sans-serif;box-shadow:0px 6px 18px rgba(0,0,0,0.10);row-gap:8px;flex-shrink:0;min-width:0.0001px;padding:12px;border-width:1px;border-style:solid;border-color:#E3D6EC;"
 			}
 		},
 		"k-ast00003": {
@@ -219,15 +234,15 @@
 			"type": "class",
 			"name": "k ast00003",
 			"variant": {
-				"md": "display:flex;align-items:center;justify-content:center;flex-shrink:0;width:38px;height:38px;border-radius:50%;background-color:#EADFF2;color:#8052A0;"
+				"md": "display:flex;align-items:center;justify-content:center;flex-shrink:0;width:32px;height:32px;border-radius:50%;background-color:#EADFF2;color:rgba(128, 82, 160, 1.00);min-width:0.0001px;"
 			}
 		},
-		"k-ast00004": {
-			"id": "k-ast00004",
+		"k-97twnv69": {
+			"id": "k-97twnv69",
 			"type": "class",
-			"name": "k ast00004",
+			"name": "k 6gd9x12b",
 			"variant": {
-				"md": "display:block;width:22px;height:22px;color:inherit;"
+				"md": "min-width:0.0001px;min-height:0.0001px;width:16px;height:16px;overflow:visible;flex-shrink:0;fill:rgba(128, 82, 160, 1.00);stroke:rgba(128, 82, 160, 1.00);stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;margin:2px 0px 0px 0px;"
 			}
 		},
 		"k-ast00005": {
@@ -243,7 +258,7 @@
 			"type": "class",
 			"name": "k ast00006",
 			"variant": {
-				"md": "font-family:Inter,Arial,sans-serif;font-size:16px;font-weight:600;line-height:22px;color:#49315A;"
+				"md": "font-family:Inter;font-size:12px;font-weight:500;line-height:16px;color:#49315A;letter-spacing:-0.2px;"
 			}
 		},
 		"k-ast00007": {
@@ -251,7 +266,7 @@
 			"type": "class",
 			"name": "k ast00007",
 			"variant": {
-				"md": "font-family:Inter,Arial,sans-serif;font-size:13px;font-weight:400;line-height:18px;color:#66566E;"
+				"md": "font-family:Inter;font-size:10px;font-weight:400;line-height:16px;color:#66566E;"
 			}
 		},
 		"k-ast00008": {
@@ -259,7 +274,7 @@
 			"type": "class",
 			"name": "k ast00008",
 			"variant": {
-				"md": "display:flex;align-items:center;justify-content:center;flex-shrink:0;min-height:34px;padding:0px 12px;border:1px solid #E3D6EC;border-radius:8px;background-color:#FFFFFF;color:#49315A;cursor:pointer;"
+				"md": "display:flex;align-items:center;justify-content:center;flex-shrink:0;min-height:auto;border-radius:8px;background-color:#FFFFFF;color:#49315A;cursor:pointer;text-decoration:none;padding:4px 8px 4px 8px;border-width:1px;border-style:solid;border-color:#E3D6EC;"
 			}
 		},
 		"k-ast00009": {
@@ -267,7 +282,7 @@
 			"type": "class",
 			"name": "k ast00009",
 			"variant": {
-				"md": "font-family:Inter,Arial,sans-serif;font-size:14px;font-weight:600;line-height:20px;color:inherit;white-space:nowrap;"
+				"md": "font-family:Inter;font-size:10px;font-weight:500;line-height:16px;color:inherit;white-space:nowrap;text-decoration:none;margin:2px 0px 0px 0px;"
 			}
 		},
 		"k-ast00010": {
@@ -287,6 +302,7 @@
 			}
 		}
 	},
-	"root": "k-wst00001",
-	"customFonts": {}
+	"customFonts": [],
+	"componentBody": [],
+	"fields": []
 }

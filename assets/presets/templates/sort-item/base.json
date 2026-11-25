@@ -1,4 +1,5 @@
 {
+	"root": "k-soi00001",
 	"blocks": {
 		"k-soi00001": {
 			"id": "k-soi00001",
@@ -388,6 +389,5 @@
 			}
 		}
 	},
-	"root": "k-soi00001",
 	"customFonts": {}
 }

@@ -1,4 +1,5 @@
 {
+	"root": "k-vcs00001",
 	"blocks": {
 		"k-vcs00001": {
 			"id": "k-vcs00001",
@@ -261,6 +262,5 @@
 			}
 		}
 	},
-	"root": "k-vcs00001",
 	"customFonts": []
 }
