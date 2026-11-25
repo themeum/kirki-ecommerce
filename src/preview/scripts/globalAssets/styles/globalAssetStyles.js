@@ -7,7 +7,7 @@
  * - data-closing            sliding back out on its dismiss time: the container plays its entrance
  *                           animation in reverse, then hideAsset hides it (animationend)
  * - data-loading            the live content is being fetched
- * - data-animation          the wrapper's animation setting, e.g. 'slide-up'
+ * - data-animation          the animation the asset's anchors call for, e.g. 'slide-from-top'
  * - data-overlay            the wrapper's overlayBackground setting is on
  * - data-close-button       'false' hides the close buttons (closeButton / overlayCloseBtn setting)
  * - data-dismiss            the loading indicator at the bottom of the toast that animates in dismiss time (add to cart toast)
@@ -18,6 +18,31 @@ import { getSettings } from '../settings';
 
 const POSITION_UNITS = ['px', '%', 'vw', 'vh'];
 
+const POSITIONS_X = ['left', 'center', 'right'];
+const POSITIONS_Y = ['top', 'center', 'bottom'];
+
+const SLIDE_FROM_LEFT = 'slide-from-left';
+const SLIDE_FROM_RIGHT = 'slide-from-right';
+const SLIDE_FROM_TOP = 'slide-from-top';
+const SLIDE_FROM_BOTTOM = 'slide-from-bottom';
+const ZOOM = 'zoom';
+
+const POSITION_ANIMATIONS = {
+	'left-top': SLIDE_FROM_LEFT,
+	'left-center': SLIDE_FROM_LEFT,
+	'left-bottom': SLIDE_FROM_LEFT,
+	'center-top': SLIDE_FROM_TOP,
+	'center-center': ZOOM,
+	'center-bottom': SLIDE_FROM_BOTTOM,
+	'right-top': SLIDE_FROM_TOP,
+	'right-center': SLIDE_FROM_RIGHT,
+	'right-bottom': SLIDE_FROM_BOTTOM,
+};
+
+const SIDE_PANELS = ['floating-cart', 'quick-view-side-panel'];
+
+const ASSET_ATTRIBUTE = 'kirki-ecom-global-asset';
+
 const positionOffset = (offset) => {
 	const value = Number(offset?.value);
 	const unit = POSITION_UNITS.includes(offset?.unit) ? offset.unit : 'px';
@@ -25,29 +50,34 @@ const positionOffset = (offset) => {
 };
 
 /**
- * The asset's own markup. A loaded asset also brings its <style> and <script> (get_style in
- * RendersLibraryAsset), which never animate, so the animated element is never one of those.
- *
  * @param {HTMLElement} container
- * @returns {HTMLElement|null}
+ * @param {string} positionX left | center | right
+ * @param {string} positionY top | center | bottom
+ * @returns {string} The animation the position calls for, read by globalAssets.scss.
  */
+const positionAnimation = (container, positionX, positionY) => {
+	const isSidePanel = SIDE_PANELS.includes(container.getAttribute(ASSET_ATTRIBUTE));
+
+	if (isSidePanel && positionX === 'left') {
+		return SLIDE_FROM_LEFT;
+	}
+
+	if (isSidePanel && positionX === 'right') {
+		return SLIDE_FROM_RIGHT;
+	}
+
+	return POSITION_ANIMATIONS[`${positionX}-${positionY}`];
+};
 
 /**
  * Copies the asset's style settings (its wrapper's data-ecom-settings) and position to the
- * container, where the CSS reads them. Quick view wrappers name their settings overlayAnimation
- * and overlayCloseBtn. Called on open (the footer copy) and again after the live content is loaded.
+ * container, where the CSS reads them. Quick view wrappers name their close button setting
+ * overlayCloseBtn. Called on open (the footer copy) and again after the live content is loaded.
  *
  * @param {HTMLElement} container
  */
 export const applySettingsStyles = (container) => {
 	const settings = getSettings(container);
-
-	const animation = settings.animation || settings.overlayAnimation;
-	if (animation && animation !== 'none') {
-		container.dataset.animation = animation;
-	} else {
-		delete container.dataset.animation;
-	}
 
 	if (settings.overlayBackground === true) {
 		container.dataset.overlay = '';
@@ -64,10 +94,15 @@ export const applySettingsStyles = (container) => {
 	}
 
 	const position = settings.position || {};
-	container.dataset.positionX = ['left', 'center', 'right'].includes(position.x) ? position.x : 'center';
-	container.dataset.positionY = ['top', 'center', 'bottom'].includes(position.y) ? position.y : 'center';
+	const positionX = POSITIONS_X.includes(position.x) ? position.x : 'right';
+	const positionY = POSITIONS_Y.includes(position.y) ? position.y : 'top';
+
+	container.dataset.positionX = positionX;
+	container.dataset.positionY = positionY;
 	container.style.setProperty('--kirki-ecom-offset-x', positionOffset(position.offsetX));
 	container.style.setProperty('--kirki-ecom-offset-y', positionOffset(position.offsetY));
+
+	container.dataset.animation = positionAnimation(container, positionX, positionY);
 };
 
 /** @param {HTMLElement} container */
@@ -117,7 +152,7 @@ export const hideAsset = (container, animate = false) => {
 		delete container.dataset.closing;
 	};
 
-	if (!animate || !container.dataset.animation) {
+	if (!animate) {
 		hide();
 		return;
 	}

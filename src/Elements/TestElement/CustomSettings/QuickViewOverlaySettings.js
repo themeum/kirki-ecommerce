@@ -1,7 +1,7 @@
 import React from 'react';
 
 const { kirki } = window;
-const { Flex, Label, Wrapper, ToggleButton, Select } = kirki.molecules;
+const { Flex, Label, Wrapper, ToggleButton } = kirki.molecules;
 
 const QuickViewOverlaySettings = ({ assetId }) => {
 	const elementId = kirki.getSelectedElementId();
@@ -12,16 +12,6 @@ const QuickViewOverlaySettings = ({ assetId }) => {
 	return (
 		<Wrapper>
 			<Wrapper>
-				<Wrapper type="l-s">
-					<Label name={window.wp.i18n.__('Animation', 'kirki')} />
-					<Select
-						value={settings?.overlayAnimation || 'slide-in-out'}
-						options={[{ value: 'slide-in-out', title: 'Slide in-out' }]}
-						onChange={(e, value) => {
-							update({ overlayAnimation: value });
-						}}
-					/>
-				</Wrapper>
 				<Flex align="center" justify="between">
 					<Label name={window.wp.i18n.__('Overlay background', 'kirki')} />
 					<ToggleButton

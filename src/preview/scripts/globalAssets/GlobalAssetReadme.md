@@ -202,7 +202,8 @@ Notes:
    }
    ```
 6. Apply the button's overlay settings from `data-ecom-settings`: `closeOnOutsideClick`, `overlayCloseBtn`
-   (show or hide `[data-ecom-close]`), `overlayBackground` (backdrop), `overlayAnimation`.
+   (show or hide `[data-ecom-close]`), `overlayBackground` (backdrop). The animation is not a setting:
+   it follows the asset's position (`styles/globalAssetStyles.js`).
    `globalAssets.js` only reads settings from the asset's own wrapper (`data-ecom-settings` on its
    `kirki-ecom-wrapper`), so handle these in `quickView.js` or extend `globalAssets.js` to accept settings
    passed in.

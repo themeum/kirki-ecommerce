@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { ANIMATION_OPTIONS, DISMISS_OPTIONS, toggleOverlay } from './utils';
+import { DISMISS_OPTIONS, toggleOverlay } from './utils';
 import PositionSettings from './PositionSettings';
 
 const { kirki } = window;
@@ -9,7 +9,6 @@ const { __ } = window.wp.i18n;
 
 const FloatingCartSettings = ({ settings = {}, onChange, position, onPositionChange }) => {
 	const {
-		animation = 'none',
 		dismiss = 'manual',
 		closeOnClickOutside = false,
 		closeButton = false,
@@ -19,17 +18,6 @@ const FloatingCartSettings = ({ settings = {}, onChange, position, onPositionCha
 	return (
 		<Wrapper>
 			<PositionSettings position={position} onChange={onPositionChange} />
-			<Wrapper type="l-s">
-				<Label name={window.wp.i18n.__('Animation', 'kirki')} />
-				<Wrapper>
-					<Select
-						options={ANIMATION_OPTIONS}
-						value={animation}
-						onChange={(_, value) => onChange({ animation: value })}
-						size="sm"
-					/>
-				</Wrapper>
-			</Wrapper>
 			<Wrapper>
 				<Wrapper type="l-s">
 					<Label name={window.wp.i18n.__('Dismiss', 'kirki')} />

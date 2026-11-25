@@ -1,29 +1,16 @@
 import React from 'react';
-import { ANIMATION_OPTIONS, toggleOverlay } from './utils';
+import { toggleOverlay } from './utils';
 import PositionSettings from './PositionSettings';
 
 const { kirki } = window;
-const { Flex, Label, Wrapper, ToggleButton, Select } = kirki.molecules;
+const { Flex, Label, Wrapper, ToggleButton } = kirki.molecules;
 
 const QuickViewOverlaySettings = ({ settings = {}, onChange, position, onPositionChange }) => {
-	const {
-		overlayAnimation = 'none',
-		closeOnOutsideClick = false,
-		overlayCloseBtn = false,
-		overlayBackground = false,
-	} = settings;
+	const { closeOnOutsideClick = false, overlayCloseBtn = false, overlayBackground = false } = settings;
 	return (
 		<Wrapper>
 			<PositionSettings position={position} onChange={onPositionChange} />
 			<Wrapper>
-				<Wrapper type="l-s">
-					<Label name={window.wp.i18n.__('Animation', 'kirki')} />
-					<Select
-						value={overlayAnimation}
-						options={ANIMATION_OPTIONS}
-						onChange={(_, value) => onChange({ overlayAnimation: value })}
-					/>
-				</Wrapper>
 				<Flex align="center" justify="between">
 					<Label name={window.wp.i18n.__('Overlay background', 'kirki')} />
 					<ToggleButton
