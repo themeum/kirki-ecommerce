@@ -9,10 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** The add-to-wishlist asset has the states add-to-wishlist, remove-from-wishlist and loading. */
+/** Renders each accepted add-to-wishlist state, showing the one matching the current wishlist. */
 class AddToWishlistInstance extends EcomInstance {
-	private const STATES = array( 'add-to-wishlist', 'remove-from-wishlist' );
-
 	protected function asset_html( array $options ): string {
 
 		if ( ! empty( $options['assetState'] ) ) {
@@ -25,7 +23,7 @@ class AddToWishlistInstance extends EcomInstance {
 		$active     = $wishlisted ? 'remove-from-wishlist' : 'add-to-wishlist';
 
 		$attributes = array();
-		foreach ( self::STATES as $state ) {
+		foreach ( $this->asset_states() as $state ) {
 			$attributes[ $state ] = array(
 				'data-ecom-state'       => 'add-to-wishlist',
 				'data-ecom-state-value' => $state,

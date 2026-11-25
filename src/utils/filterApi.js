@@ -6,6 +6,10 @@
  * Calls made within BATCH_DELAY ms (every filter on a canvas, every page of a list) go in one
  * POST /filters/render-batch, at most MAX_BATCH lists per request.
  *
+ * Identical calls while one is pending share its promise: the editor canvas draws every
+ * breakpoint, so each filter asks for the same list several times at once. Nothing is kept
+ * after the response, so the next call (after any change) always asks the server again.
+ *
  * window.wp_kirki_ecommerce.restUrl is localized for both bundles (Ecommerce/index.php).
  */
 const BATCH_DELAY = 20;
@@ -13,6 +17,7 @@ const MAX_BATCH = 20;
 
 let queue = [];
 let timer = null;
+const pending = new Map();
 
 const flush = async () => {
 	const batch = queue;
@@ -53,6 +58,7 @@ const flush = async () => {
  * @param {number} [params.page]
  * @param {object} [params.settings] The wrapper's collectionFilter: accordion, limit, limitEnabled, overflow.
  * @param {boolean} [params.withStyle] Include the asset's styles (first render only).
+ * @param {boolean} [params.showEmpty] Keep options without products (editor canvas; the frontend leaves them out).
  * @returns {Promise<{html: string, hasMore: boolean}>}
  */
 export const renderFilterOptions = ({
@@ -64,21 +70,29 @@ export const renderFilterOptions = ({
 	page = 1,
 	settings = {},
 	withStyle = false,
-}) =>
-	new Promise((resolve, reject) => {
-		const params = {
-			type,
-			key: key || '',
-			assetId,
-			assetVariantId,
-			selected: selected.join(','),
-			page: String(page),
-			accordion: settings.accordion === false ? 'false' : 'true',
-			limit: String(settings.limit || ''),
-			limitEnabled: settings.limitEnabled ? 'true' : 'false',
-			overflow: settings.overflow || 'load_more',
-			withStyle: withStyle ? 'true' : 'false',
-		};
+	showEmpty = false,
+}) => {
+	const params = {
+		type,
+		key: key || '',
+		assetId,
+		assetVariantId,
+		selected: selected.join(','),
+		page: String(page),
+		accordion: settings.accordion === false ? 'false' : 'true',
+		limit: String(settings.limit || ''),
+		limitEnabled: settings.limitEnabled ? 'true' : 'false',
+		overflow: settings.overflow || 'load_more',
+		withStyle: withStyle ? 'true' : 'false',
+		showEmpty: showEmpty ? 'true' : 'false',
+	};
+
+	const cacheKey = JSON.stringify(params);
+	if (pending.has(cacheKey)) {
+		return pending.get(cacheKey);
+	}
+
+	const promise = new Promise((resolve, reject) => {
 		queue.push({ id: String(queue.length), params, resolve, reject });
 
 		if (queue.length >= MAX_BATCH) {
@@ -88,3 +102,13 @@ export const renderFilterOptions = ({
 			timer = setTimeout(flush, BATCH_DELAY);
 		}
 	});
+
+	pending.set(cacheKey, promise);
+	// Dropped on success and on failure, so a later call always fetches fresh data.
+	promise.then(
+		() => pending.delete(cacheKey),
+		() => pending.delete(cacheKey),
+	);
+
+	return promise;
+};

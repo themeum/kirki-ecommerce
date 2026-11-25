@@ -38,7 +38,7 @@ class GlobalAssetRenderer {
 		$html = '';
 
 		// used() is read again on every pass: a global asset can use another one while it renders,
-		// e.g. a toast's view-cart button opening the floating cart.
+		// e.g. a view-cart button opening the floating cart.
 		for ( $index = 0; $index < count( GlobalAssetRegistry::used() ); $index++ ) {
 			$asset_id = GlobalAssetRegistry::used()[ $index ];
 			$asset    = $this->render( $asset_id, array( 'assetState' => self::FOOTER_STATE ) );

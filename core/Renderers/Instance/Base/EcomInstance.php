@@ -23,6 +23,9 @@ class EcomInstance {
 	/** @var array The instance element. */
 	protected $element;
 
+	/** @var array|null State names of the accepted template, filled on first use. */
+	public $asset_states = null;
+
 	public function __construct( array $element ) {
 		$this->element = $element;
 	}
@@ -52,6 +55,31 @@ class EcomInstance {
 	/** The accepted template rendered with the given options. */
 	protected function asset_html( array $options ): string {
 		return $this->render_library_asset( $this->element['properties'] ?? array(), $options );
+	}
+
+	/** State names from the direct children of the accepted template's states root. */
+	protected function asset_states(): array {
+		if ( null !== $this->asset_states ) {
+			return $this->asset_states;
+		}
+
+		$template = $this->library_asset_template( $this->element['properties'] ?? array() );
+		$blocks   = $template['blocks'] ?? array();
+		$root     = $blocks[ $template['root'] ?? '' ] ?? array();
+		$states   = array();
+
+		if ( 'states' === ( $root['name'] ?? '' ) ) {
+			foreach ( $root['children'] ?? array() as $child_id ) {
+				$state = $blocks[ $child_id ]['properties']['state'] ?? null;
+				if ( is_string( $state ) && '' !== $state ) {
+					$states[] = $state;
+				}
+			}
+		}
+
+		$this->asset_states = array_values( array_unique( $states ) );
+
+		return $this->asset_states;
 	}
 
 	/**

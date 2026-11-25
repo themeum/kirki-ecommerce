@@ -34,6 +34,7 @@ class ActionFactory {
 		'sort'                 => FilterAction::class,
 		'quick-view'           => QuickViewAction::class,
 		'product-view-toggle'	 => ProductViewToggleAction::class,
+		'view-cart-link'       => LinkAction::class,
 		'checkout'             => LinkAction::class,
 		'continue-shopping'    => LinkAction::class,
 		'view-wishlist'        => LinkAction::class,

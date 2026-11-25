@@ -22,6 +22,64 @@ import { openGlobalAsset } from '../globalAssets/globalAssets';
 const BUTTON_SELECTOR = '[kirki-ecom-action="add-to-cart"]';
 const PRODUCT_SELECTOR = '[kirki-ecom-item="product"]';
 const STEPPER_SELECTOR = '[data-ecom-state="quantity-stepper"]';
+const STATE_SELECTOR = '[data-ecom-state="add-to-cart"]';
+
+const ALL_STATES = ['in-stock', 'error', 'success', 'out-of-stock', 'loading'];
+const ERROR_STATE = 'error';
+const IN_STOCK_STATE = 'in-stock';
+const LOADING_STATE = 'loading';
+const SUCCESS_STATE = 'success';
+
+/** How long a result state stays up before the button goes back to add to cart. */
+const REVERT_SECONDS = 5;
+
+/**
+ * @param {HTMLElement} button
+ * @returns {HTMLElement[]} The states of the instance the button sits in.
+ */
+const getStates = (button) => {
+	const instance = button.closest(STATE_SELECTOR)?.parentElement;
+
+	if (!instance) {
+		return [];
+	}
+
+	return Array.from(instance.querySelectorAll(STATE_SELECTOR)).filter((state) => state.parentElement === instance);
+};
+
+/** Shows one state of the button's instance and hides the others, if that state is rendered. */
+const setAddToCartState = (button, stateValue) => {
+	const states = getStates(button);
+
+	if (!states.some((state) => state.dataset.ecomStateValue === stateValue)) {
+		return;
+	}
+
+	states.forEach((state) => {
+		if (state.dataset.ecomStateValue === stateValue) {
+			state.removeAttribute('data-element_hide');
+		} else {
+			state.setAttribute('data-element_hide', 'true');
+		}
+	});
+};
+
+/** A busy instance ignores clicks: handleClick turns them away, whichever state shows them. */
+const setBusy = (button, isBusy) => {
+	const buttons = new Set([button]);
+
+	getStates(button).forEach((state) => {
+		state.querySelectorAll(BUTTON_SELECTOR).forEach((element) => buttons.add(element));
+	});
+
+	buttons.forEach((element) => {
+		if (isBusy) {
+			element.setAttribute('aria-busy', 'true');
+		} else {
+			element.removeAttribute('aria-busy');
+		}
+	});
+};
 
 /**
  * @param {HTMLElement} button
@@ -29,6 +87,7 @@ const STEPPER_SELECTOR = '[data-ecom-state="quantity-stepper"]';
  */
 const getVariantId = (button) => {
 	const product = button.closest(PRODUCT_SELECTOR);
+
 	if (product && product.dataset.selectedVariantId !== undefined) {
 		return product.dataset.selectedVariantId;
 	}
@@ -42,12 +101,14 @@ const getVariantId = (button) => {
  */
 const getQuantity = (button) => {
 	const product = button.closest(PRODUCT_SELECTOR);
+
 	if (!product) {
 		return 1;
 	}
 
 	const steppers = Array.from(product.querySelectorAll(STEPPER_SELECTOR));
 	const stepper = steppers.find((element) => element.closest(PRODUCT_SELECTOR) === product);
+
 	const quantity = Number(stepper?.dataset.quantity);
 
 	return quantity > 0 ? quantity : 1;
@@ -62,6 +123,7 @@ const addToCart = async (variantId, quantity) => {
 	const { restUrl, nonce } = window.wp_kirki_ecommerce || {};
 
 	const headers = { 'Content-Type': 'application/json' };
+
 	if (nonce) {
 		headers['X-WP-Nonce'] = nonce;
 	}
@@ -83,6 +145,7 @@ const addToCart = async (variantId, quantity) => {
 const handleClick = async (event) => {
 	const target = event.target;
 	const button = target instanceof Element ? target.closest(BUTTON_SELECTOR) : null;
+
 	if (!button || button.getAttribute('aria-busy') === 'true') {
 		return;
 	}
@@ -92,35 +155,44 @@ const handleClick = async (event) => {
 	const { productId, ecomSuccess, ecomFail } = button.dataset;
 	const variantId = getVariantId(button);
 	const quantity = getQuantity(button);
-	let added = false;
 
-	button.setAttribute('aria-busy', 'true');
+	let isAddedToCart = false;
+
+	setBusy(button, true);
+	setAddToCartState(button, LOADING_STATE);
+
 	try {
 		if (!variantId) {
 			throw new Error('Add to cart: no variant matches the selected options.');
 		}
+
 		await addToCart(Number(variantId), quantity);
-		added = true;
+		isAddedToCart = true;
 	} catch (error) {
 		console.error(error);
-	} finally {
-		button.removeAttribute('aria-busy');
 	}
 
-	if (added) {
+	setAddToCartState(button, isAddedToCart ? SUCCESS_STATE : ERROR_STATE);
+
+	if (isAddedToCart) {
 		button.dispatchEvent(
-			new CustomEvent(CART_EVENTS.UPDATE, { bubbles: true, detail: { productId, variantId } }),
+			new CustomEvent(CART_EVENTS.UPDATE, {
+				bubbles: true,
+				detail: { productId, variantId },
+			}),
 		);
 	}
 
-	let assetId = ecomFail;
-	if (added) {
-		assetId = ecomSuccess;
-	}
+	const assetId = isAddedToCart ? ecomSuccess : ecomFail;
 
 	if (assetId) {
 		openGlobalAsset(assetId, { productId, variantId, trigger: button });
 	}
+
+	setTimeout(() => {
+		setAddToCartState(button, IN_STOCK_STATE);
+		setBusy(button, false);
+	}, REVERT_SECONDS * 1000);
 };
 
 document.addEventListener('click', handleClick);
