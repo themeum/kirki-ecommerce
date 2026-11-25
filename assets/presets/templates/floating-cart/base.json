@@ -1690,7 +1690,7 @@
 			"type": "class",
 			"name": "k fs000012",
 			"variant": {
-				"md": "display:flex;flex:1;flex-direction:column;width:100%;min-height:0px;box-sizing:border-box;flex-shrink:1;padding:0px 24px 0px 24px;"
+				"md": "display:flex;flex:1;flex-direction:column;width:100%;min-height:0px;box-sizing:border-box;flex-shrink:1;overflow:scroll;background-color:rgba(255, 255, 255, 1);padding:0px 24px 0px 24px;"
 			}
 		},
 		"k-fs000013": {

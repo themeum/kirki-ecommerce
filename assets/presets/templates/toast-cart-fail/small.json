@@ -93,7 +93,7 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["Couldn't update your wishlist"]
+				"contents": ["Couldn't update your cart"]
 			},
 			"className": "",
 			"source": "kirki",

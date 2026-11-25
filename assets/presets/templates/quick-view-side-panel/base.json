@@ -92,29 +92,11 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": ["k-rq8dz2of", "k-8oqbsqb7"],
+			"children": ["k-qsp00003", "k-rq8dz2of"],
 			"id": "k-c4apw367",
 			"parentId": "k-qsp00002",
 			"styleIds": ["k-s7he6t8f"],
 			"customTitle": "Content"
-		},
-		"k-rq8dz2of": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-item",
-			"title": "Product details",
-			"properties": {
-				"tag": "div",
-				"type": "product"
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-rq8dz2of",
-			"parentId": "k-c4apw367",
-			"styleIds": ["k-g0amx5sj"],
-			"customTitle": "Product details",
-			"children": ["k-qsp00003", "k-uh8zyxf4", "k-y0w4spr2", "k-4y8sh76v"],
-			"hide": false
 		},
 		"k-qsp00003": {
 			"visibility": true,
@@ -128,7 +110,7 @@
 			"source": "kirki",
 			"children": ["k-qsp00005"],
 			"id": "k-qsp00003",
-			"parentId": "k-rq8dz2of",
+			"parentId": "k-c4apw367",
 			"styleIds": ["k-qss00003"],
 			"customTitle": "Header",
 			"hide": false
@@ -170,6 +152,24 @@
 			"id": "k-qsp00006",
 			"parentId": "k-qsp00005",
 			"styleIds": ["k-qss00006"]
+		},
+		"k-rq8dz2of": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-item",
+			"title": "Product details",
+			"properties": {
+				"tag": "div",
+				"type": "product"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-rq8dz2of",
+			"parentId": "k-c4apw367",
+			"styleIds": ["k-g0amx5sj"],
+			"customTitle": "Product details",
+			"children": ["k-uh8zyxf4", "k-y0w4spr2", "k-4y8sh76v", "k-8oqbsqb7"],
+			"hide": false
 		},
 		"k-uh8zyxf4": {
 			"visibility": true,
@@ -474,7 +474,7 @@
 			"className": "",
 			"source": "kirki",
 			"id": "k-8oqbsqb7",
-			"parentId": "k-c4apw367",
+			"parentId": "k-rq8dz2of",
 			"styleIds": ["k-ao37d3uw"],
 			"customTitle": "Purchase benefits",
 			"children": ["k-obkfkmws"],
@@ -658,7 +658,7 @@
 			"type": "class",
 			"name": "k qss00002",
 			"variant": {
-				"md": "display:flex;flex-direction:column;row-gap:0px;width:stretch;max-width:none;min-height:auto;box-sizing:border-box;background-color:#FFFFFF;border-radius:0px;box-shadow:0px 14px 34px rgba(0,0,0,0.12);column-gap:0px;flex-shrink:1;height:100vh;justify-content:space-between;padding:0px;border-width:1px;border-style:solid;border-color:#E8E8E8;"
+				"md": "display:flex;flex-direction:column;row-gap:0px;width:stretch;max-width:none;min-height:auto;box-sizing:border-box;background-color:#FFFFFF;border-radius:0px;box-shadow:0px 14px 34px rgba(0,0,0,0.12);column-gap:0px;flex-shrink:1;height:100dvh;justify-content:space-between;padding:0px;border-width:1px;border-style:solid;border-color:#E8E8E8;"
 			}
 		},
 		"k-dzgu23w1": {
@@ -675,20 +675,10 @@
 			"name": "k 8kj2k3cu",
 			"isDefault": false,
 			"variant": {
-				"md": "display:flex;flex-direction:column;row-gap:0px;width:stretch;max-width:420px;min-height:auto;box-sizing:border-box;background-color:rgba(255, 255, 255, 1.00);border-radius:0px;box-shadow:0px 14px 34px rgba(0,0,0,0.12);column-gap:0px;flex-shrink:1;height:100vh;justify-content:space-between;position:relative;padding:16px 24px 16px 24px;border-width:1px;border-style:solid;border-color:#E8E8E8;",
-				"mobileLandscape": "padding:16px;"
+				"md": "display:flex;flex-direction:column;row-gap:0px;width:stretch;max-width:420px;min-height:auto;box-sizing:border-box;background-color:rgba(255, 255, 255, 1.00);border-radius:0px;box-shadow:0px 14px 34px rgba(0,0,0,0.12);column-gap:0px;flex-shrink:1;height:100dvh;min-height:0;justify-content:flex-start;position:relative;overflow:hidden;padding:16px 24px 0px 24px;border-width:1px;border-style:solid;border-color:#E8E8E8;",
+				"mobileLandscape": "padding:16px 16px 0px 16px;"
 			},
 			"isGlobalStyle": false
-		},
-		"k-g0amx5sj": {
-			"id": "k-g0amx5sj",
-			"type": "class",
-			"name": "k cgyn4y53",
-			"variant": {
-				"md": "display:flex;flex-direction:column;align-items:flex-start;gap:5%;row-gap:0px;column-gap:0px;width:100%;max-width:1844px;height:max-content;box-sizing:border-box;color:#080808;font-family:Arial, sans-serif;flex-shrink:0;min-height:0.0001px;padding:0px;margin:0px auto 0px auto;",
-				"tablet": "flex-direction:column;gap:36px;row-gap:0px;column-gap:0px;padding:0px;",
-				"mobile": "gap:24px;row-gap:0px;column-gap:0px;max-width:none;padding:0px;"
-			}
 		},
 		"k-qss00003": {
 			"id": "k-qss00003",
@@ -714,12 +704,22 @@
 				"md": "display:block;width:18px;height:18px;color:inherit;"
 			}
 		},
+		"k-g0amx5sj": {
+			"id": "k-g0amx5sj",
+			"type": "class",
+			"name": "k cgyn4y53",
+			"variant": {
+				"md": "display:flex;flex-direction:column;align-items:flex-start;gap:5%;row-gap:0px;column-gap:0px;width:100%;max-width:1844px;height:auto;flex:1 1 auto;box-sizing:border-box;color:#080808;font-family:Arial, sans-serif;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;background-color:rgba(255, 255, 255, 1);padding:0px 0px 24px 0px;margin:0px auto 0px auto;",
+				"tablet": "flex-direction:column;gap:36px;row-gap:0px;column-gap:0px;padding:0px 0px 24px 0px;",
+				"mobile": "gap:24px;row-gap:0px;column-gap:0px;max-width:none;padding:0px 0px 24px 0px;"
+			}
+		},
 		"k-957iqurh": {
 			"id": "k-957iqurh",
 			"type": "class",
 			"name": "k zhm6bxfn",
 			"variant": {
-				"md": "display:block;flex:0 0 54%;width:stretch;min-width:0;height:stretch;flex-shrink:1;min-height:0.0001px;margin:0px 0px 24px 0px;",
+				"md": "display:block;flex:none;width:stretch;min-width:0;height:auto;flex-shrink:0;min-height:0.0001px;margin:0px 0px 24px 0px;",
 				"tablet": "flex:none;width:100%;flex-shrink:0;min-height:0.0001px;height:max-content;",
 				"mobile": "width:100%;"
 			}
@@ -836,8 +836,8 @@
 			"type": "class",
 			"name": "k ob25jly8",
 			"variant": {
-				"md": "display:flex;flex-direction:column;align-items:stretch;gap:12px;row-gap:8px;column-gap:8px;flex-shrink:1;width:100%;margin:0px 0px 24px 0px;",
-				"kirki-canvas": "flex-shrink:1;",
+				"md": "display:flex;flex-direction:column;align-items:stretch;gap:12px;row-gap:8px;column-gap:8px;flex-shrink:0;width:100%;margin:0px 0px 24px 0px;",
+				"kirki-canvas": "flex-shrink:0;",
 				"mobile": "margin:0px;"
 			}
 		},
