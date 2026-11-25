@@ -25,7 +25,7 @@
 			"title": "Instance",
 			"properties": {
 				"tag": "div",
-				"attributes": [],
+				"attributes": {},
 				"library": "ecommerce",
 				"sourceId": "kirki-ecommerce",
 				"assetId": "product-gallery",
@@ -143,7 +143,7 @@
 				"tag": "svg",
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"m12 1.8 3.1 6.3 7 .9-5.1 5 .9 7-5.9-3.3-5.9 3.3.9-7-5.1-5 7-.9L12 1.8Z\"/></svg>",
 				"name": "Filled star 1",
-				"attributes": []
+				"attributes": {}
 			},
 			"className": "",
 			"source": "kirki",
@@ -161,7 +161,7 @@
 				"tag": "svg",
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"m12 1.8 3.1 6.3 7 .9-5.1 5 .9 7-5.9-3.3-5.9 3.3.9-7-5.1-5 7-.9L12 1.8Z\"/></svg>",
 				"name": "Filled star 2",
-				"attributes": []
+				"attributes": {}
 			},
 			"className": "",
 			"source": "kirki",
@@ -179,7 +179,7 @@
 				"tag": "svg",
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"m12 1.8 3.1 6.3 7 .9-5.1 5 .9 7-5.9-3.3-5.9 3.3.9-7-5.1-5 7-.9L12 1.8Z\"/></svg>",
 				"name": "Filled star 3",
-				"attributes": []
+				"attributes": {}
 			},
 			"className": "",
 			"source": "kirki",
@@ -197,7 +197,7 @@
 				"tag": "svg",
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"m12 1.8 3.1 6.3 7 .9-5.1 5 .9 7-5.9-3.3-5.9 3.3.9-7-5.1-5 7-.9L12 1.8Z\"/></svg>",
 				"name": "Filled star 4",
-				"attributes": []
+				"attributes": {}
 			},
 			"className": "",
 			"source": "kirki",
@@ -215,7 +215,7 @@
 				"tag": "svg",
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"m12 1.8 3.1 6.3 7 .9-5.1 5 .9 7-5.9-3.3-5.9 3.3.9-7-5.1-5 7-.9L12 1.8Z\"/></svg>",
 				"name": "Disabled star 5",
-				"attributes": []
+				"attributes": {}
 			},
 			"className": "",
 			"source": "kirki",
@@ -281,7 +281,7 @@
 			"title": "Instance",
 			"properties": {
 				"tag": "div",
-				"attributes": [],
+				"attributes": {},
 				"library": "ecommerce",
 				"sourceId": "kirki-ecommerce",
 				"assetId": "product-price",
@@ -369,7 +369,7 @@
 			"title": "Instance",
 			"properties": {
 				"tag": "div",
-				"attributes": [],
+				"attributes": {},
 				"library": "ecommerce",
 				"sourceId": "kirki-ecommerce",
 				"assetId": "variant-color",
@@ -390,7 +390,7 @@
 			"title": "Instance",
 			"properties": {
 				"tag": "div",
-				"attributes": [],
+				"attributes": {},
 				"library": "ecommerce",
 				"sourceId": "kirki-ecommerce",
 				"assetId": "variant-list",
@@ -458,7 +458,7 @@
 			"title": "Instance",
 			"properties": {
 				"tag": "div",
-				"attributes": [],
+				"attributes": {},
 				"library": "ecommerce",
 				"sourceId": "kirki-ecommerce",
 				"assetId": "quantity-stepper",
@@ -495,7 +495,7 @@
 			"title": "Instance",
 			"properties": {
 				"tag": "div",
-				"attributes": [],
+				"attributes": {},
 				"library": "ecommerce",
 				"sourceId": "kirki-ecommerce",
 				"assetId": "add-to-cart",
@@ -516,7 +516,7 @@
 			"title": "Instance",
 			"properties": {
 				"tag": "div",
-				"attributes": [],
+				"attributes": {},
 				"library": "ecommerce",
 				"sourceId": "kirki-ecommerce",
 				"assetId": "add-to-wishlist",
@@ -571,7 +571,7 @@
 				"tag": "svg",
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"28\" height=\"28\" viewBox=\"0 0 28 28\" fill=\"none\"><path d=\"M2 5h14v15H2V5Zm14 5h5l5 5v5H16V10Z\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"/><circle cx=\"7\" cy=\"21\" r=\"2.5\" fill=\"white\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"21\" cy=\"21\" r=\"2.5\" fill=\"white\" stroke=\"currentColor\" stroke-width=\"2\"/></svg>",
 				"name": "Free Shipping icon",
-				"attributes": []
+				"attributes": {}
 			},
 			"className": "",
 			"source": "kirki",
@@ -620,7 +620,7 @@
 				"tag": "svg",
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"28\" height=\"28\" viewBox=\"0 0 28 28\" fill=\"none\"><path d=\"M23 8H5m0 0 5-5M5 8l5 5M5 20h18m0 0-5-5m5 5-5 5\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
 				"name": "30-Day Easy Returns icon",
-				"attributes": []
+				"attributes": {}
 			},
 			"className": "",
 			"source": "kirki",
@@ -669,7 +669,7 @@
 				"tag": "svg",
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"28\" height=\"28\" viewBox=\"0 0 28 28\" fill=\"none\"><path d=\"m14 2 10 4v8c0 6-4 9-10 12C8 23 4 20 4 14V6l10-4Z\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"m9 14 3.5 3.5L19 11\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
 				"name": "Secure SSL Payment icon",
-				"attributes": []
+				"attributes": {}
 			},
 			"className": "",
 			"source": "kirki",

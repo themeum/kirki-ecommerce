@@ -73,13 +73,14 @@
 		"k-8pe5ubre": {
 			"visibility": true,
 			"collapse": false,
-			"name": "div",
+			"name": "kirki-ecom-item",
 			"title": "Frame",
 			"properties": {
-				"tag": "div"
+				"tag": "div",
+				"type": "product"
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"children": ["k-qpp00005", "k-u4snah39"],
 			"id": "k-8pe5ubre",
 			"parentId": "k-qpp00002",

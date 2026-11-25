@@ -1,5 +1,5 @@
 {
-	"root": "k-vxu5ppmy",
+	"root": "k-fuihvmu6",
 	"blocks": {
 		"k-2v9tcdo2": {
 			"id": "k-2v9tcdo2",
@@ -66,13 +66,12 @@
 			"source": "KirkiEcommerce",
 			"children": ["k-7dfrn16h", "k-fzgm7n2x"],
 			"collapse": false,
-			"parentId": "k-vxu5ppmy",
+			"parentId": "body",
 			"styleIds": ["k-60ufpbms"],
 			"className": "",
 			"properties": {
 				"tag": "div",
 				"type": "filter-price",
-				"state": "default",
 				"collectionFilter": {
 					"type": "filter",
 					"limit": "",
@@ -117,24 +116,6 @@
 			},
 			"visibility": true,
 			"customTitle": "Chevron icon"
-		},
-		"k-vxu5ppmy": {
-			"id": "k-vxu5ppmy",
-			"name": "states",
-			"title": "States",
-			"children": ["k-fuihvmu6"],
-			"collapse": false,
-			"parentId": "body",
-			"styleIds": ["k-shdsswqr"],
-			"className": "",
-			"properties": {
-				"tag": "div",
-				"assetId": "collection-filter-price",
-				"library": "ecommerce",
-				"sourceId": "kirki-ecommerce"
-			},
-			"visibility": true,
-			"customTitle": "Price filter states"
 		}
 	},
 	"fields": [],
@@ -177,14 +158,6 @@
 			"type": "class",
 			"variant": {
 				"md": "font-family:Inter;font-size:13px;line-height:20px;font-weight:600;color:rgba(51, 51, 51, 1.00);letter-spacing:-1%;"
-			}
-		},
-		"k-shdsswqr": {
-			"id": "k-shdsswqr",
-			"name": "k shdsswqr",
-			"type": "class",
-			"variant": {
-				"md": "display:flex;flex-direction:column;width:100%;height:max-content;"
 			}
 		},
 		"k-yflohkj0": {

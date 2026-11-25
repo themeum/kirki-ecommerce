@@ -16,7 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   ['id' => 'price', 'title' => 'Price', 'min' => 32, 'max' => 89, 'value' => [40, 60]]
  *
  * PriceRangeAction (the slider track), PriceHandleAction (its inputs) and PriceRangeMeta (labels) read it from
- * ecom_filter_option. The option is "checked" while a narrower range is picked (?filter[price]=40-60).
+ * ecom_filter_option. The asset has only a default state, so the option is never shown as checked;
+ * the slider itself shows the picked range (?filter[price]=40-60).
  */
 class FilterPriceItems extends FilterItems {
 	protected function options( array $filter ): array {
@@ -31,9 +32,11 @@ class FilterPriceItems extends FilterItems {
 		);
 	}
 
-	protected function is_selected( array $option, array $filter ): bool {
-		return $option['value'] !== array( $option['min'], $option['max'] );
-	}
+	// The price item asset has no checked state (only default), so the option is never selected.
+	// Restore this to show a checked state while a narrower range is picked.
+	// protected function is_selected( array $option, array $filter ): bool {
+	// 	return $option['value'] !== array( $option['min'], $option['max'] );
+	// }
 
 	/**
 	 * Lowest and highest variant price of published products (ProductResource::price_bounds()),

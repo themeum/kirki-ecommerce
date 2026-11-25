@@ -1,5 +1,7 @@
 /** Selectors and settings shared by the filter scripts. */
 export const WRAPPER_SELECTOR = '[kirki-ecom-wrapper][data-filter-key]';
+/** A group of filters with its own copy of each, e.g. the mobile filter drawer (see sync.js). */
+export const SECTION_SELECTOR = '[kirki-ecom-wrapper="filters-section"]';
 export const INPUT_SELECTOR = 'input[kirki-ecom-action="filter"]';
 export const PRICE_SELECTOR = '[kirki-ecom-action="price-range"]';
 export const LOAD_MORE_SELECTOR = '[kirki-ecom-action="filter-load-more"]';

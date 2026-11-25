@@ -45,8 +45,8 @@ abstract class FilterItems extends EcomItems {
 	abstract protected function options( array $filter ): array;
 
 	/**
-	 * Whether the option shows its checked (active) state. Price overrides it: its one option
-	 * is checked while a range is picked.
+	 * Whether the option shows its checked (active) state. Price never does: its asset has only
+	 * a default state (see FilterPriceItems).
 	 */
 	protected function is_selected( array $option, array $filter ): bool {
 		return in_array( (string) $option['id'], $filter['selected'], true );

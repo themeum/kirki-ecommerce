@@ -1,5 +1,5 @@
 {
-	"root": "k-6rieu0ag",
+	"root": "k-8kzpf3es",
 	"blocks": {
 		"k-0rya7m08": {
 			"id": "k-0rya7m08",
@@ -17,24 +17,6 @@
 			},
 			"visibility": true
 		},
-		"k-6rieu0ag": {
-			"id": "k-6rieu0ag",
-			"name": "states",
-			"title": "States",
-			"children": ["k-8kzpf3es"],
-			"collapse": false,
-			"parentId": "body",
-			"styleIds": ["k-n5mt7usv"],
-			"className": "",
-			"properties": {
-				"tag": "div",
-				"assetId": "collection-filter-color",
-				"library": "ecommerce",
-				"sourceId": "kirki-ecommerce"
-			},
-			"visibility": true,
-			"customTitle": "Color filter states"
-		},
 		"k-8kzpf3es": {
 			"id": "k-8kzpf3es",
 			"name": "kirki-ecom-wrapper",
@@ -42,13 +24,12 @@
 			"source": "KirkiEcommerce",
 			"children": ["k-roylouv1", "k-0rya7m08", "k-bnbnc8s7"],
 			"collapse": false,
-			"parentId": "k-6rieu0ag",
+			"parentId": "body",
 			"styleIds": ["k-omzv6cq5"],
 			"className": "",
 			"properties": {
 				"tag": "div",
 				"type": "filter-color",
-				"state": "default",
 				"collectionFilter": {
 					"type": "filter",
 					"limit": "",
@@ -212,14 +193,6 @@
 			"type": "class",
 			"variant": {
 				"md": "width:100%;"
-			}
-		},
-		"k-n5mt7usv": {
-			"id": "k-n5mt7usv",
-			"name": "k n5mt7usv",
-			"type": "class",
-			"variant": {
-				"md": "display:flex;flex-direction:column;width:100%;height:max-content;"
 			}
 		},
 		"k-omzv6cq5": {

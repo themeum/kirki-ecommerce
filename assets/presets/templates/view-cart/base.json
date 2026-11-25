@@ -28,7 +28,7 @@
 				"tag": "a",
 				"type": "view-cart",
 				"state": "default",
-				"settings": { "show": "floating-cart" },
+				"settings": { "show": "mini-cart-overlay" },
 				"attributes": { "aria-label": "View cart", "href": "" }
 			},
 			"className": "",
@@ -67,7 +67,7 @@
 				"tag": "a",
 				"type": "view-cart",
 				"state": "icon",
-				"settings": { "show": "floating-cart" },
+				"settings": { "show": "mini-cart-overlay" },
 				"attributes": { "aria-label": "View cart", "href": "" }
 			},
 			"className": "",

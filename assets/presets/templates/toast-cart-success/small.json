@@ -166,7 +166,7 @@
 			"properties": {
 				"tag": "a",
 				"type": "view-cart-link",
-				"attributes": {}
+				"attributes": { "data-ecom-close": "true" }
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -195,16 +195,10 @@
 		"k-4m7qmuhz": {
 			"visibility": true,
 			"collapse": false,
-			"name": "button",
-			"title": "Button",
+			"name": "div",
+			"title": "Frame",
 			"properties": {
-				"tag": "button",
-				"type": "href",
-				"attributes": {
-					"data-ecom-close": "true",
-					"href": "",
-					"target": ""
-				}
+				"tag": "div"
 			},
 			"className": "",
 			"source": "kirki",

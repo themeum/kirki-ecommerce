@@ -6,6 +6,8 @@ import { getPriceValues } from './price';
 /**
  * @param {HTMLElement} wrapper
  * @returns {string[]} The filter's picked values; for the price filter ['min-max'] unless it is the full range.
+ *                     Includes the values picked in a copy of the filter whose options this one has not
+ *                     loaded yet (data-filter-hidden, see sync.js).
  */
 export const getWrapperSelection = (wrapper) => {
 	const slider = wrapper.querySelector(PRICE_SELECTOR);
@@ -15,8 +17,11 @@ export const getWrapperSelection = (wrapper) => {
 		return min > lowest || max < highest ? [`${min}-${max}`] : [];
 	}
 
-	const values = [...wrapper.querySelectorAll(`${INPUT_SELECTOR}:checked`)].map((input) => input.value);
-	return [...new Set(values)];
+	const inputs = [...wrapper.querySelectorAll(INPUT_SELECTOR)];
+	const shown = new Set(inputs.map((input) => input.value));
+	const hidden = (wrapper.dataset.filterHidden || '').split(',').filter((value) => value && !shown.has(value));
+	const values = inputs.filter((input) => input.checked).map((input) => input.value);
+	return [...new Set([...values, ...hidden])];
 };
 
 /**

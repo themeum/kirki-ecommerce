@@ -1,5 +1,5 @@
 {
-	"root": "k-tv6v63vt",
+	"root": "k-0nodt7ql",
 	"blocks": {
 		"k-0k4octol": {
 			"id": "k-0k4octol",
@@ -25,7 +25,7 @@
 			"source": "KirkiEcommerce",
 			"children": ["k-oa6gck3z", "k-0k4octol"],
 			"collapse": false,
-			"parentId": "k-tv6v63vt",
+			"parentId": "body",
 			"styleIds": ["k-qfj1tkgq"],
 			"className": "",
 			"properties": {
@@ -37,8 +37,7 @@
 					"overflow": "load_more",
 					"accordion": true,
 					"limitEnabled": false
-				},
-				"state": "default"
+				}
 			},
 			"visibility": true,
 			"customTitle": "Sort dropdown"
@@ -119,24 +118,6 @@
 			},
 			"visibility": true,
 			"customTitle": "Trigger"
-		},
-		"k-tv6v63vt": {
-			"visibility": true,
-			"collapse": false,
-			"name": "states",
-			"title": "States",
-			"properties": {
-				"tag": "div",
-				"library": "ecommerce",
-				"sourceId": "kirki-ecommerce",
-				"assetId": "collection-sort"
-			},
-			"className": "",
-			"children": ["k-0nodt7ql"],
-			"id": "k-tv6v63vt",
-			"parentId": "body",
-			"styleIds": ["k-vmo4o63q"],
-			"customTitle": "Sort dropdown states"
 		}
 	},
 	"styles": {
@@ -188,14 +169,6 @@
 			"type": "class",
 			"variant": {
 				"md": "width:100%;"
-			}
-		},
-		"k-vmo4o63q": {
-			"id": "k-vmo4o63q",
-			"type": "class",
-			"name": "k vmo4o63q",
-			"variant": {
-				"md": "display:flex;flex-direction:column;width:100%;height:max-content;"
 			}
 		}
 	},

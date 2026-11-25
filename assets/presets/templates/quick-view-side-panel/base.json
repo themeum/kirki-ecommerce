@@ -466,18 +466,17 @@
 		"k-8oqbsqb7": {
 			"visibility": true,
 			"collapse": false,
-			"name": "kirki-ecom-item",
-			"title": "Product details",
+			"name": "div",
+			"title": "Frame",
 			"properties": {
-				"tag": "div",
-				"type": "product"
+				"tag": "div"
 			},
 			"className": "",
-			"source": "KirkiEcommerce",
+			"source": "kirki",
 			"id": "k-8oqbsqb7",
 			"parentId": "k-c4apw367",
 			"styleIds": ["k-ao37d3uw"],
-			"customTitle": "Product details",
+			"customTitle": "Purchase benefits",
 			"children": ["k-obkfkmws"],
 			"hide": false
 		},

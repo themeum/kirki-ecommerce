@@ -85,13 +85,14 @@
 		"k-u7o1y2ci": {
 			"visibility": true,
 			"collapse": false,
-			"name": "div",
+			"name": "kirki-ecom-item",
 			"title": "Frame",
 			"properties": {
-				"tag": "div"
+				"tag": "div",
+				"type": "product"
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"children": ["k-65fdv0h4", "k-cztqtd3c", "k-qco00005"],
 			"id": "k-u7o1y2ci",
 			"parentId": "k-qco00002",

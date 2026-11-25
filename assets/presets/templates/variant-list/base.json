@@ -1,22 +1,6 @@
 {
 	"root": "k-vlb00001",
 	"blocks": {
-		"k-8k249phe": {
-			"id": "k-8k249phe",
-			"name": "div",
-			"title": "Frame",
-			"source": "kirki",
-			"children": [],
-			"collapse": false,
-			"parentId": "k-vlb00016",
-			"styleIds": ["k-0ba2zhh1"],
-			"className": "",
-			"properties": {
-				"tag": "div"
-			},
-			"visibility": true,
-			"customTitle": "Crossed line"
-		},
 		"k-vlb00001": {
 			"id": "k-vlb00001",
 			"name": "states",
@@ -191,6 +175,23 @@
 			"visibility": true,
 			"customTitle": "M (default)"
 		},
+		"k-vlb00017": {
+			"id": "k-vlb00017",
+			"name": "kirki-ecom-meta",
+			"title": "Variant value",
+			"source": "KirkiEcommerce",
+			"collapse": false,
+			"parentId": "k-vlb00015",
+			"styleIds": ["k-vab00014"],
+			"className": "",
+			"properties": {
+				"tag": "span",
+				"type": "variant-value",
+				"contents": ["M"]
+			},
+			"visibility": true,
+			"customTitle": "Variant value"
+		},
 		"k-vlb00016": {
 			"id": "k-vlb00016",
 			"name": "kirki-ecom-item",
@@ -216,23 +217,6 @@
 			"visibility": true,
 			"customTitle": "S (disabled)"
 		},
-		"k-vlb00017": {
-			"id": "k-vlb00017",
-			"name": "kirki-ecom-meta",
-			"title": "Variant value",
-			"source": "KirkiEcommerce",
-			"collapse": false,
-			"parentId": "k-vlb00015",
-			"styleIds": ["k-vab00014"],
-			"className": "",
-			"properties": {
-				"tag": "span",
-				"type": "variant-value",
-				"contents": ["M"]
-			},
-			"visibility": true,
-			"customTitle": "Variant value"
-		},
 		"k-vlb00018": {
 			"id": "k-vlb00018",
 			"name": "kirki-ecom-meta",
@@ -249,18 +233,25 @@
 			},
 			"visibility": true,
 			"customTitle": "Variant value"
+		},
+		"k-8k249phe": {
+			"id": "k-8k249phe",
+			"name": "div",
+			"title": "Frame",
+			"source": "kirki",
+			"children": [],
+			"collapse": false,
+			"parentId": "k-vlb00016",
+			"styleIds": ["k-0ba2zhh1"],
+			"className": "",
+			"properties": {
+				"tag": "div"
+			},
+			"visibility": true,
+			"customTitle": "Crossed line"
 		}
 	},
-	"fields": [],
 	"styles": {
-		"k-0ba2zhh1": {
-			"id": "k-0ba2zhh1",
-			"name": "k-0ba2zhh1",
-			"type": "class",
-			"variant": {
-				"md": "display:flex;width:1.5px;height:125px;flex-shrink:0;position:absolute;min-width:0.0001px;background-color:rgba(0,0,0, 0.12);z-index:1;transform:rotateX(0deg) rotateY(0deg) rotateZ(135deg);pointer-events:none;border-width:0px;border-style:none;inset:-40.5px auto auto 21.25px;"
-			}
-		},
 		"k-vab00001": {
 			"id": "k-vab00001",
 			"name": "k vab00001",
@@ -306,7 +297,8 @@
 			"name": "k vab00006",
 			"type": "class",
 			"variant": {
-				"md": "display:flex;align-items:center;column-gap:8px;width:max-content;height:max-content;row-gap:8px;"
+				"md": "display:flex;align-items:center;column-gap:8px;width:max-content;height:max-content;row-gap:8px;",
+				"mobile": "display:flex;flex-direction:row;"
 			}
 		},
 		"k-vab00013": {
@@ -314,8 +306,9 @@
 			"name": "k vab00013",
 			"type": "class",
 			"variant": {
-				"md": "display:flex;align-items:center;justify-content:center;flex-shrink:0;width:44px;height:44px;box-sizing:border-box;border-radius:8px;background-color:#ffffff;color:rgba(0, 0, 0, 1.00);cursor:pointer;font-family:Inter;font-size:13px;min-width:0.0001px;font-weight:600;line-height:20px;letter-spacing:-1%;text-align:center;padding:0px;margin:0px;border:2px solid rgba(0, 0, 0, 0.8);",
-				"md_focus": "outline:2px solid #1877f9;outline-offset:2px;"
+				"md": "display:flex;align-items:center;justify-content:center;flex-shrink:0;width:max-content;height:44px;box-sizing:border-box;border-radius:8px;background-color:#ffffff;color:rgba(0, 0, 0, 1.00);cursor:pointer;font-family:Inter;font-size:13px;min-width:44px;font-weight:600;line-height:20px;letter-spacing:-1%;text-align:center;padding:0px 12px 0px 12px;margin:0px;border:2px solid rgba(0, 0, 0, 0.8);",
+				"md_focus": "outline:2px solid #1877f9;outline-offset:2px;",
+				"mobile": "flex-shrink:1;"
 			}
 		},
 		"k-vab00014": {
@@ -331,9 +324,10 @@
 			"name": "k vab00015",
 			"type": "class",
 			"variant": {
-				"md": "display:flex;align-items:center;justify-content:center;flex-shrink:0;width:44px;height:44px;box-sizing:border-box;border-radius:8px;background-color:#ffffff;color:rgba(0, 0, 0, 1.00);cursor:pointer;font-family:Inter;font-size:13px;min-width:0.0001px;font-weight:600;line-height:20px;letter-spacing:-1%;text-align:center;padding:0px;margin:0px;border:1px solid rgba(0, 0, 0, 0.12);",
+				"md": "display:flex;align-items:center;justify-content:center;flex-shrink:0;width:max-content;height:44px;box-sizing:border-box;border-radius:8px;background-color:#ffffff;color:rgba(0, 0, 0, 1.00);cursor:pointer;font-family:Inter;font-size:13px;min-width:44px;font-weight:600;line-height:20px;letter-spacing:-1%;text-align:center;padding:0px 12px 0px 12px;margin:0px;border:1px solid rgba(0, 0, 0, 0.12);",
 				"md_hover": "border-color:rgba(0, 0, 0, 0.32);",
-				"md_focus": "outline:2px solid #1877f9;outline-offset:2px;"
+				"md_focus": "outline:2px solid #1877f9;outline-offset:2px;",
+				"mobile": "flex-shrink:1;"
 			}
 		},
 		"k-vab00016": {
@@ -341,10 +335,20 @@
 			"name": "k vab00016",
 			"type": "class",
 			"variant": {
-				"md": "display:flex;align-items:center;justify-content:center;flex-shrink:0;width:44px;height:44px;box-sizing:border-box;border-radius:8px;color:rgba(0, 0, 0, 0.4);cursor:not-allowed;font-family:Inter;font-size:13px;min-width:0.0001px;font-weight:600;line-height:20px;letter-spacing:-1%;text-align:center;position:relative;overflow:hidden;padding:0px;margin:0px;border:1px solid rgba(0, 0, 0, 0.12);background-color:#ffffff;"
+				"md": "display:flex;align-items:center;justify-content:center;flex-shrink:0;width:max-content;height:44px;box-sizing:border-box;border-radius:8px;color:rgba(0, 0, 0, 0.4);cursor:not-allowed;font-family:Inter;font-size:13px;min-width:44px;font-weight:600;line-height:20px;letter-spacing:-1%;text-align:center;position:relative;overflow:hidden;background-color:#ffffff;padding:0px 12px 0px 12px;margin:0px;border:1px solid rgba(0, 0, 0, 0.12);",
+				"mobile": "flex-shrink:1;"
+			}
+		},
+		"k-0ba2zhh1": {
+			"id": "k-0ba2zhh1",
+			"name": "k-0ba2zhh1",
+			"type": "class",
+			"variant": {
+				"md": "display:flex;width:1.5px;height:125px;flex-shrink:0;position:absolute;min-width:0.0001px;background-color:rgba(0,0,0, 0.12);z-index:1;transform:rotateX(0deg) rotateY(0deg) rotateZ(135deg);pointer-events:none;border-width:0px;border-style:none;inset:-40.5px auto auto 21.25px;"
 			}
 		}
 	},
 	"customFonts": [],
-	"componentBody": []
+	"componentBody": [],
+	"fields": []
 }

@@ -121,7 +121,8 @@
 			"title": "Text",
 			"properties": {
 				"contents": ["1"],
-				"tag": "span"
+				"tag": "span",
+				"attributes": { "data-ecom-quantity-value": "" }
 			},
 			"className": "k-w08hvs68",
 			"source": "kirki",
@@ -272,7 +273,8 @@
 			"title": "Text",
 			"properties": {
 				"contents": ["1"],
-				"tag": "span"
+				"tag": "span",
+				"attributes": { "data-ecom-quantity-value": "" }
 			},
 			"className": "k-w08hvs68",
 			"source": "kirki",

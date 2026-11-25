@@ -19,6 +19,7 @@
  *   events/       page listeners (change, input, click, keydown, pointer)
  *   applyFilters  what a change does: URL, product collections, the filter's own options
  *   selection     picked values per filter, per collection, in the URL
+ *   sync          copies of a filter in other filter sections (filters-section), e.g. the mobile drawer
  *   collections   the product collections a filter applies to, and their re-render
  *   options       the option list: re-render, load more, infinite scroll
  *   accordion     sub options (subcategories) open / closed

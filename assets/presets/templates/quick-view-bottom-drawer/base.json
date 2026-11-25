@@ -85,13 +85,14 @@
 		"k-8uempg91": {
 			"visibility": true,
 			"collapse": false,
-			"name": "div",
+			"name": "kirki-ecom-item",
 			"title": "Frame",
 			"properties": {
-				"tag": "div"
+				"tag": "div",
+				"type": "product"
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"children": ["k-qbd00003", "k-qbd00007"],
 			"id": "k-8uempg91",
 			"parentId": "k-qbd00002",
