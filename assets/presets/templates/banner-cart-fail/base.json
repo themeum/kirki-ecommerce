@@ -205,7 +205,7 @@
 			"type": "class",
 			"name": "k fcb00001",
 			"variant": {
-				"md": "display:flex;width:800px;max-width:100%;height:max-content;"
+				"md": "display:flex;width:auto;max-width:100%;height:max-content;"
 			}
 		},
 		"k-fcb00002": {

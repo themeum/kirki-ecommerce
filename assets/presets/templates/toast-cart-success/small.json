@@ -233,7 +233,7 @@
 			"type": "class",
 			"name": "k tss00001",
 			"variant": {
-				"md": "display:flex;width:760px;max-width:100%;height:max-content;flex-direction:column;"
+				"md": "display:flex;width:auto;max-width:100%;height:max-content;flex-direction:column;"
 			}
 		},
 		"k-tss00002": {

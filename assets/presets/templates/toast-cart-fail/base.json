@@ -398,7 +398,7 @@
 			"type": "class",
 			"name": "k tfs00001",
 			"variant": {
-				"md": "display:flex;width:714px;max-width:100%;height:max-content;flex-direction:column;"
+				"md": "display:flex;width:auto;max-width:100%;height:max-content;flex-direction:column;"
 			}
 		},
 		"k-tfs00002": {

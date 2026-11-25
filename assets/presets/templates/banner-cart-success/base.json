@@ -199,7 +199,7 @@
 			"type": "class",
 			"name": "k scb00001",
 			"variant": {
-				"md": "display:flex;width:800px;max-width:100%;height:max-content;"
+				"md": "display:flex;width:auto;max-width:100%;height:max-content;"
 			}
 		},
 		"k-scb00002": {
