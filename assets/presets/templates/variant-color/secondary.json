@@ -125,6 +125,23 @@
 			"visibility": true,
 			"customTitle": "Blue (default)"
 		},
+		"k-vcs00007-default-name": {
+			"id": "k-vcs00007-default-name",
+			"name": "kirki-ecom-meta",
+			"title": "Variant name",
+			"source": "KirkiEcommerce",
+			"collapse": false,
+			"parentId": "k-vcs00007-default",
+			"styleIds": ["k-vss00007-default-name"],
+			"className": "",
+			"properties": {
+				"tag": "span",
+				"type": "variant-value",
+				"contents": ["Blue"]
+			},
+			"visibility": true,
+			"customTitle": "Variant name"
+		},
 		"k-vcs00007-disabled": {
 			"id": "k-vcs00007-disabled",
 			"name": "kirki-ecom-item",
@@ -149,23 +166,6 @@
 			},
 			"visibility": true,
 			"customTitle": "Blue (disabled)"
-		},
-		"k-vcs00007-default-name": {
-			"id": "k-vcs00007-default-name",
-			"name": "kirki-ecom-meta",
-			"title": "Variant name",
-			"source": "KirkiEcommerce",
-			"collapse": false,
-			"parentId": "k-vcs00007-default",
-			"styleIds": ["k-vss00007-default-name"],
-			"className": "",
-			"properties": {
-				"tag": "span",
-				"type": "variant-value",
-				"contents": ["Blue"]
-			},
-			"visibility": true,
-			"customTitle": "Variant name"
 		},
 		"k-vcs00007-disabled-name": {
 			"id": "k-vcs00007-disabled-name",
@@ -215,26 +215,7 @@
 			"name": "k vss00007",
 			"type": "class",
 			"variant": {
-				"md": "display:block;flex-shrink:0;width:26px;height:26px;box-sizing:border-box;border-radius:50%;background-color:rgba(25, 74, 208, 1.00);cursor:pointer;box-shadow:none;min-width:0.0001px;padding:0px;margin:0px;border:1px solid rgba(0, 0, 0, 0);",
-				"md_focus": "outline:2px solid #1877f9;outline-offset:2px;"
-			}
-		},
-		"k-vss00007-default": {
-			"id": "k-vss00007-default",
-			"name": "k vss00007default",
-			"type": "class",
-			"variant": {
-				"md": "display:block;flex-shrink:0;width:20px;height:20px;box-sizing:border-box;border-radius:50%;background-color:rgba(25, 74, 208, 1.00);cursor:pointer;min-width:0.0001px;padding:0px;margin:0px;border:1px solid rgba(0, 0, 0, 0.12);",
-				"md_hover": "border-color:rgba(0, 0, 0, 0.32);",
-				"md_focus": "outline:2px solid #1877f9;outline-offset:2px;"
-			}
-		},
-		"k-vss00007-disabled": {
-			"id": "k-vss00007-disabled",
-			"name": "k vss00007disabled",
-			"type": "class",
-			"variant": {
-				"md": "display:block;flex-shrink:0;width:20px;height:20px;box-sizing:border-box;border-radius:50%;opacity:0.3;cursor:not-allowed;min-width:0.0001px;background-color:rgba(29, 78, 216, 1.00);padding:0px;margin:0px;border:1px solid rgba(0, 0, 0, 0.12);"
+				"md": "display:block;flex-shrink:0;width:26px;height:26px;box-sizing:border-box;border-radius:50%;background-color:rgba(25, 74, 208, 1.00);cursor:pointer;box-shadow:none;min-width:0.0001px;padding:0px;margin:0px;border:1px solid rgba(0, 0, 0, 0);"
 			}
 		},
 		"k-vss00007-active-name": {
@@ -245,12 +226,29 @@
 				"md": "display:block;font-size:9px;line-height:1;color:#FFFFFF;text-align:center;white-space:nowrap;pointer-events:none;"
 			}
 		},
+		"k-vss00007-default": {
+			"id": "k-vss00007-default",
+			"name": "k vss00007default",
+			"type": "class",
+			"variant": {
+				"md": "display:block;flex-shrink:0;width:20px;height:20px;box-sizing:border-box;border-radius:50%;background-color:rgba(25, 74, 208, 1.00);cursor:pointer;min-width:0.0001px;padding:0px;margin:0px;border:1px solid rgba(0, 0, 0, 0.12);",
+				"md_hover": "border-color:rgba(0, 0, 0, 0.32);"
+			}
+		},
 		"k-vss00007-default-name": {
 			"id": "k-vss00007-default-name",
 			"name": "k vss00007-default-name",
 			"type": "class",
 			"variant": {
 				"md": "display:block;font-size:9px;line-height:1;color:#FFFFFF;text-align:center;white-space:nowrap;pointer-events:none;"
+			}
+		},
+		"k-vss00007-disabled": {
+			"id": "k-vss00007-disabled",
+			"name": "k vss00007disabled",
+			"type": "class",
+			"variant": {
+				"md": "display:block;flex-shrink:0;width:20px;height:20px;box-sizing:border-box;border-radius:50%;opacity:0.3;cursor:not-allowed;min-width:0.0001px;background-color:rgba(29, 78, 216, 1.00);pointer-events:none;padding:0px;margin:0px;border:1px solid rgba(0, 0, 0, 0.12);"
 			}
 		},
 		"k-vss00007-disabled-name": {
