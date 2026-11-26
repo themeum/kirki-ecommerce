@@ -1,0 +1,201 @@
+{
+	"variables": {
+		"color": [
+			{
+				"id": "kirki-ecom-color-primary",
+				"title": "Ecommerce Primary",
+				"value": {
+					"default": "#2563eb"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-text",
+				"title": "Ecommerce Text",
+				"value": {
+					"default": "#1f2937"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-muted",
+				"title": "Ecommerce Muted Text",
+				"value": {
+					"default": "#6b7280"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-surface",
+				"title": "Ecommerce Surface",
+				"value": {
+					"default": "#ffffff"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-border",
+				"title": "Ecommerce Border",
+				"value": {
+					"default": "#e5e7eb"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-success",
+				"title": "Ecommerce Success",
+				"value": {
+					"default": "#16a34a"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-error",
+				"title": "Ecommerce Error",
+				"value": {
+					"default": "#dc2626"
+				}
+			}
+		],
+		"size": [
+			{
+				"id": "kirki-ecom-space-1",
+				"title": "Ecommerce Space 1",
+				"value": {
+					"default": {
+						"value": 4,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-space-2",
+				"title": "Ecommerce Spacing",
+				"value": {
+					"default": {
+						"value": 8,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-space-3",
+				"title": "Ecommerce Space 3",
+				"value": {
+					"default": {
+						"value": 12,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-space-4",
+				"title": "Ecommerce Space 4",
+				"value": {
+					"default": {
+						"value": 16,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-radius-card",
+				"title": "Ecommerce Card Radius",
+				"value": {
+					"default": {
+						"value": 8,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-control-height",
+				"title": "Ecommerce Control Height",
+				"value": {
+					"default": {
+						"value": 40,
+						"unit": "px"
+					}
+				}
+			}
+		],
+		"text-style": [
+			{
+				"id": "kirki-ecom-text-body",
+				"title": "Ecommerce Body",
+				"value": {
+					"default": {
+						"tag": "p",
+						"font-family": "var(--kirki-ecom-font-body)",
+						"styles": {
+							"md": {
+								"font-size": {
+									"value": 16,
+									"unit": "px"
+								},
+								"line-height": {
+									"value": 1.5,
+									"unit": ""
+								}
+							}
+						}
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-text-heading",
+				"title": "Ecommerce Heading",
+				"value": {
+					"default": {
+						"tag": "h2",
+						"font-family": "var(--kirki-ecom-font-heading)",
+						"styles": {
+							"md": {
+								"font-size": {
+									"value": 24,
+									"unit": "px"
+								},
+								"line-height": {
+									"value": 1.25,
+									"unit": ""
+								}
+							}
+						}
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-text-caption",
+				"title": "Ecommerce Caption",
+				"value": {
+					"default": {
+						"tag": "p",
+						"font-family": "var(--kirki-ecom-font-body)",
+						"styles": {
+							"md": {
+								"font-size": {
+									"value": 12,
+									"unit": "px"
+								},
+								"line-height": {
+									"value": 1.4,
+									"unit": ""
+								}
+							}
+						}
+					}
+				}
+			}
+		],
+		"font-family": [
+			{
+				"id": "kirki-ecom-font-body",
+				"title": "Ecommerce Body Font",
+				"value": {
+					"default": "Arial"
+				}
+			},
+			{
+				"id": "kirki-ecom-font-heading",
+				"title": "Ecommerce Heading Font",
+				"value": {
+					"default": "Georgia"
+				}
+			}
+		]
+	}
+}

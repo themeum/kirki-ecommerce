@@ -161,6 +161,21 @@ The reference selects an accepted template; it does not store a copy of the temp
 
 ## Updating a preset
 
+### Provider variables
+
+The ecommerce variable catalog is `assets/presets/variables/variables.json`. Its
+`variables` object has four arrays: `color`, `size`, `text-style`, and
+`font-family`. Each entry needs a stable `kirki-ecom-*` ID, a title, and a
+`value.default`. The group supplies its type. The provider endpoint flattens
+these arrays before Kirki imports them on source sync. The ID becomes its CSS name, for example
+`kirki-ecom-color-primary` becomes `var(--kirki-ecom-color-primary)`.
+
+New IDs are added on sync. For existing IDs, Kirki applies provider changes to
+fields the user has not edited, including nested text style properties. User
+edits and deletions remain authoritative. Keep IDs stable when changing values
+so existing template references continue to work. Removed provider IDs remain
+in Kirki because published pages may still reference them.
+
 1. Follow `assets/presets/templates/create.md` and edit the appropriate template JSON.
 2. Add or update its entry in `assets/presets/index.json`.
 3. Increase the asset `version` when the provider should offer an update. Preserve existing asset and variant IDs so accepted assets update in place.
