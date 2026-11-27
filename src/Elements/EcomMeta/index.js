@@ -12,7 +12,10 @@ const PRODUCT_FIELDS = {
 	'product-title': 'title',
 	'category-title': 'category_title',
 	'regular-price': 'display_price',
+	'regular-price-amount': 'display_price_amount',
+	'currency-symbol': 'currency_symbol',
 	'sale-price': 'display_sale_price',
+	'sale-price-amount': 'display_sale_price_amount',
 	'description': 'description',
 };
 

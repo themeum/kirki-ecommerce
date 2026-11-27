@@ -10,7 +10,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class RegularPriceMeta extends EcomMeta {
 	protected function value( array $options ): ?string {
-		return self::regular_price( $this->product( $options ) );
+		$product = $this->product( $options );
+		if ( 'regular-price-amount' === $this->type && isset( $product['display_price_amount'] ) ) {
+			return $product['display_price_amount'];
+		}
+
+		return self::regular_price( $product );
 	}
 
 	/** Formatted regular price from the current product, or null when it is unavailable. */

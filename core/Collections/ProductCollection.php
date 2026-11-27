@@ -44,7 +44,10 @@ class ProductCollection extends CollectionSource {
 			array( 'id' => 'slug', 'title' => __( 'Slug', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'sku', 'title' => __( 'SKU', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'display_price', 'title' => __( 'Price', 'kirki' ), 'type' => 'text' ),
+			array( 'id' => 'display_price_amount', 'title' => __( 'Price amount', 'kirki' ), 'type' => 'text' ),
+			array( 'id' => 'currency_symbol', 'title' => __( 'Currency symbol', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'display_sale_price', 'title' => __( 'Sale price', 'kirki' ), 'type' => 'text' ),
+			array( 'id' => 'display_sale_price_amount', 'title' => __( 'Sale price amount', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'base_price', 'title' => __( 'Base price', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'base_sale_price', 'title' => __( 'Base sale price', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'inventory', 'title' => __( 'Inventory', 'kirki' ), 'type' => 'number' ),
@@ -156,6 +159,7 @@ class ProductCollection extends CollectionSource {
 					$filters['category_ids'] = $categories;
 				}
 
+				// Storefront collection items receive the formatted prices from these product rows.
 				return ProductResource::paginate( $filters, $exclude_id );
 			}
 		);
@@ -190,6 +194,7 @@ class ProductCollection extends CollectionSource {
 	 * @return array|null
 	 */
 	public function find_item( $id, $column = 'id' ) {
+		// The editor looks up the row by product ID and uses the same price fields as the listing.
 		return ProductResource::find( 'id' === $column ? (int) $id : (string) $id, $column );
 	}
 

@@ -2,6 +2,8 @@
 /** The logged-in visitor's wishlist from the kirki-ecommerce plugin. */
 namespace Kirki\EcommerceElements\Resource;
 
+use Kirki\Ecommerce\App\Facades\Money;
+use Kirki\Ecommerce\App\Managers\MoneyManager;
 use Kirki\Ecommerce\App\Resources\Wishlist\WishlistResource as EcommerceWishlistResource;
 use Kirki\Ecommerce\App\Services\WishlistService;
 
@@ -23,6 +25,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     url: string,                    // product page URL
  *     category_title: string,         // e.g. 'Totes'
  *     display_price: string,          // regular price, formatted, e.g. '৳24.00'
+ *     display_price_amount: string,
+ *     currency_symbol: string,
+ *     display_sale_price_amount: string, // formatted sale price without its symbol
  *     display_sale_price: string,     // formatted; '' when not on sale
  *     default_variant_id: int,        // the wishlisted variant
  * }
@@ -42,19 +47,25 @@ class WishlistResource {
 		$rows = EcommerceWishlistResource::collection( app( WishlistService::class )->get_for_user( $user ) );
 		$rows = (array) json_decode( wp_json_encode( $rows ), true );
 
+		$symbol   = MoneyManager::get_currency_symbol( Money::resolve_display_currency() );
 		$products = array();
 		foreach ( $rows as $row ) {
-			$products[] = array(
+			// This is the saved variant's regular price, already formatted in the display currency.
+			$display_price = (string) ( $row['formatted_regular_price'] ?? '' );
+			$sale_price    = ! empty( $row['in_sale'] ) ? (string) ( $row['display_price'] ?? '' ) : '';
+			$sale_parts    = ProductResource::price_parts( $sale_price, $symbol );
+			$products[]    = array(
 				'id'                 => (int) ( $row['product_id'] ?? 0 ),
 				'title'              => (string) ( $row['title'] ?? '' ),
 				'slug'               => (string) ( $row['slug'] ?? '' ),
 				'image'              => (string) ( $row['image_url'] ?? '' ),
 				'url'                => (string) ( $row['product_url'] ?? '' ),
 				'category_title'     => (string) ( $row['category_name'] ?? '' ),
-				'display_price'      => (string) ( $row['formatted_regular_price'] ?? '' ),
-				'display_sale_price' => ! empty( $row['in_sale'] ) ? (string) ( $row['display_price'] ?? '' ) : '',
+				'display_price'      => $display_price,
+				'display_sale_price' => $sale_price,
+				'display_sale_price_amount' => $sale_parts['display_price_amount'],
 				'default_variant_id' => (int) ( $row['variant_id'] ?? 0 ),
-			);
+			) + ProductResource::price_parts( $display_price, $symbol );
 		}
 
 		return $products;

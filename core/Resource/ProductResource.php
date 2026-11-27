@@ -66,7 +66,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     updated_at: string,             // DATE_ATOM
  *     base_price: string,             // formatted with the currency, e.g. '৳24.00'; '' when none
  *     display_price: string,          // formatted, in the display currency
+ *     display_price_amount: string,   // formatted regular price without its symbol
+ *     currency_symbol: string,
  *     base_sale_price: string,        // formatted; '' when not on sale
+ *     display_sale_price_amount: string, // formatted sale price without its symbol
  *     display_sale_price: string,     // formatted; '' when not on sale
  *     ribbon: string,                 // e.g. 'New Arrival'
  *     ribbon_color: string,           // e.g. '#1F2937'
@@ -97,6 +100,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class ProductResource {
 	/** Relations find() loads, the same ProductService::find() loads. */
+	// add currency
 	private const RELATIONS = array( 'brand', 'categories', 'tags', 'collections', 'attributes', 'attribute_values', 'variants.attribute_values', 'media' );
 
 	/**
@@ -253,11 +257,23 @@ class ProductResource {
 			$item[ $field ] = self::plain_value( $product[ $field ] ?? '' );
 		}
 
-		// Prices are shown formatted with the currency, as the storefront does.
+		// The ecommerce resource has already formatted these prices. Its display money
+		// objects use the shopper's selected currency.
 		foreach ( array( 'base_price', 'display_price', 'base_sale_price', 'display_sale_price' ) as $field ) {
 			$money          = $product[ $field . '_money_object' ] ?? null;
 			$item[ $field ] = $money ? self::plain_value( $money->display ?? '' ) : '';
 		}
+
+		// Read the amount and symbol from the same regular-price money object.
+		$item += self::price_parts(
+			$item['display_price'],
+			self::plain_value( $product['display_price_money_object']->currency->symbol ?? '' )
+		);
+		$sale_parts = self::price_parts(
+			$item['display_sale_price'],
+			self::plain_value( $product['display_sale_price_money_object']->currency->symbol ?? '' )
+		);
+		$item['display_sale_price_amount'] = $sale_parts['display_price_amount'];
 
 		$item['description'] = $model ? wp_strip_all_tags( (string) $model->description ) : '';
 		// The product list and find() load the categories with the product.
@@ -297,6 +313,31 @@ class ProductResource {
 		$item['default_variant_id'] = (int) $item['selected_variant_id'];
 
 		return $item;
+	}
+
+	/**
+	 * Expose the amount and currency separately while preserving the formatter's separators and precision.
+	 *
+	 * @return array{display_price_amount: string, currency_symbol: string}
+	 */
+	public static function price_parts( string $formatted, string $symbol ): array {
+		$amount = $formatted;
+		$length = strlen( $symbol );
+
+		if ( '' !== $symbol ) {
+			if ( substr( $formatted, 0, $length ) === $symbol ) {
+				$amount = substr( $formatted, $length );
+			} elseif ( substr( $formatted, -$length ) === $symbol ) {
+				$amount = substr( $formatted, 0, -$length );
+			} else {
+				$symbol = '';
+			}
+		}
+
+		return array(
+			'display_price_amount' => $amount,
+			'currency_symbol'       => $symbol,
+		);
 	}
 
 	/**
