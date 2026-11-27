@@ -89,7 +89,7 @@
 		},
 		{
 			"id": "product-price",
-			"version": "1.0.3",
+			"version": "1.0.8",
 			"category": { "id": "product-list", "title": "Product list", "order": 10 },
 			"title": "Product price",
 			"type": "element",

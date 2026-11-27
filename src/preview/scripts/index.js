@@ -13,3 +13,4 @@ require('./ProductDetails/quantityStepper');
 require('./ProductDetails/variants');
 require('./ProductDetails/gallery');
 require('./filter/filter');
+require('./currencyDropdown/currencyDropdown');
