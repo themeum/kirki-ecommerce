@@ -171,8 +171,9 @@ these arrays before Kirki imports them on source sync. The ID becomes its CSS na
 `kirki-ecom-color-primary` becomes `var(--kirki-ecom-color-primary)`.
 
 New IDs are added on sync. For existing IDs, Kirki applies provider changes to
-fields the user has not edited, including nested text style properties. User
-edits and deletions remain authoritative. Keep IDs stable when changing values
+values the user has not edited. Once a user edits a value in a mode, that mode
+keeps the user's value on later syncs; other untouched modes can still update.
+User deletions also remain authoritative. Keep IDs stable when changing values
 so existing template references continue to work. Removed provider IDs remain
 in Kirki because published pages may still reference them.
 

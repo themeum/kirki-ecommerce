@@ -5,14 +5,14 @@
 				"id": "kirki-ecom-color-primary",
 				"title": "Ecommerce Primary",
 				"value": {
-					"default": "#2563eb"
+					"default": "#ff8a00"
 				}
 			},
 			{
 				"id": "kirki-ecom-color-text",
 				"title": "Ecommerce Text",
 				"value": {
-					"default": "#1f2937"
+					"default": "#1ED9A4"
 				}
 			},
 			{
@@ -48,6 +48,20 @@
 				"title": "Ecommerce Error",
 				"value": {
 					"default": "#dc2626"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-warning",
+				"title": "Ecommerce Warning",
+				"value": {
+					"default": "#facc15"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-info",
+				"title": "Ecommerce Info",
+				"value": {
+					"default": "#53c23c"
 				}
 			}
 		],
