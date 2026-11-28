@@ -47,14 +47,14 @@
 				"id": "kirki-ecom-color-error",
 				"title": "Ecommerce Error",
 				"value": {
-					"default": "#dc2626"
+					"default": "#d44e4e"
 				}
 			},
 			{
 				"id": "kirki-ecom-color-warning",
 				"title": "Ecommerce Warning",
 				"value": {
-					"default": "#facc15"
+					"default": "#16a34a"
 				}
 			},
 			{
