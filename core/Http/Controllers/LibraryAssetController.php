@@ -18,19 +18,10 @@ class LibraryAssetController {
 	 * GET /builder-assets: one record per variant of every asset in assets/presets/index.json.
 	 * Variants with a missing or unsafe template path are skipped.
 	 *
-	 * @return array|\WP_Error
+	 * @return array
 	 */
 	public function catalog() {
 		$manifest = $this->read_json_file( 'index.json' );
-		try {
-			$variables = $this->variable_catalog();
-		} catch ( \UnexpectedValueException $exception ) {
-			return new \WP_Error(
-				'kirki_ecommerce_invalid_variables',
-				$exception->getMessage(),
-				array( 'status' => 500 )
-			);
-		}
 		$assets   = array();
 
 		foreach ( ( $manifest['assets'] ?? array() ) as $asset ) {
@@ -62,39 +53,24 @@ class LibraryAssetController {
 		}
 
 		return array(
-			'version' => $manifest['version'] ?? '0.1.0',
-			'assets'  => $assets,
-			'variables' => $variables,
+			'version'   => $manifest['version'] ?? '0.1.0',
+			'assets'    => $assets,
+			'variables' => $this->variable_catalog(),
 		);
 	}
 
 	/**
-	 * Read the grouped authoring file and return the flat provider payload.
+	 * Flatten the grouped authoring file into the provider payload. Kirki core validates each variable.
 	 *
 	 * @return array
 	 */
 	private function variable_catalog() {
-		$path = $this->path . 'variables/variables.json';
-		$json = is_readable( $path ) ? file_get_contents( $path ) : false;
-		$data = false !== $json ? json_decode( $json, true ) : null;
-		$groups = is_array( $data ) ? ( $data['variables'] ?? null ) : null;
-		$types = array( 'color', 'size', 'text-style', 'font-family' );
-
-		if ( ! is_array( $groups ) || array_diff( $types, array_keys( $groups ) ) || array_diff( array_keys( $groups ), $types ) ) {
-			throw new \UnexpectedValueException( __( 'The ecommerce variable catalog is unavailable or invalid.', 'kirki' ) );
-		}
-
+		$groups    = $this->read_json_file( 'variables/variables.json' )['variables'] ?? array();
 		$variables = array();
-		foreach ( $types as $type ) {
-			if ( ! is_array( $groups[ $type ] ) ) {
-				throw new \UnexpectedValueException( __( 'An ecommerce variable group must be an array.', 'kirki' ) );
-			}
-			foreach ( $groups[ $type ] as $variable ) {
-				if ( ! is_array( $variable ) || isset( $variable['type'] ) ) {
-					throw new \UnexpectedValueException( __( 'An ecommerce variable must be an object without a type field.', 'kirki' ) );
-				}
-				$variable['type'] = $type;
-				$variables[] = $variable;
+
+		foreach ( (array) $groups as $type => $group ) {
+			foreach ( (array) $group as $variable ) {
+				$variables[] = array_merge( (array) $variable, array( 'type' => $type ) );
 			}
 		}
 

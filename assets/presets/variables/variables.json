@@ -33,7 +33,7 @@
 				"id": "kirki-ecom-color-border",
 				"title": "Ecommerce Border",
 				"value": {
-					"default": "#e5e7eb"
+					"default": "#d44e4e"
 				}
 			},
 			{
@@ -62,6 +62,20 @@
 				"title": "Ecommerce Info",
 				"value": {
 					"default": "#53c23c"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-background",
+				"title": "Ecommerce Background",
+				"value": {
+					"default": "#f9fafb"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-overlay",
+				"title": "Ecommerce Overlay",
+				"value": {
+					"default": "#000000"
 				}
 			}
 		],
