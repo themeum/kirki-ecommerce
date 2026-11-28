@@ -161,23 +161,35 @@ The reference selects an accepted template; it does not store a copy of the temp
 
 ## Updating a preset
 
-### Provider variables
-
-The ecommerce variable catalog is `assets/presets/variables/variables.json`. Its
-`variables` object has four arrays: `color`, `size`, `text-style`, and
-`font-family`. Each entry needs a stable `kirki-ecom-*` ID, a title, and a
-`value.default`. The group supplies its type. The provider endpoint flattens
-these arrays before Kirki imports them on source sync. The ID becomes its CSS name, for example
-`kirki-ecom-color-primary` becomes `var(--kirki-ecom-color-primary)`.
-
-New IDs are added on sync. For existing IDs, Kirki applies provider changes to
-values the user has not edited. Once a user edits a value in a mode, that mode
-keeps the user's value on later syncs; other untouched modes can still update.
-User deletions also remain authoritative. Keep IDs stable when changing values
-so existing template references continue to work. Removed provider IDs remain
-in Kirki because published pages may still reference them.
-
 1. Follow `assets/presets/templates/create.md` and edit the appropriate template JSON.
 2. Add or update its entry in `assets/presets/index.json`.
 3. Increase the asset `version` when the provider should offer an update. Preserve existing asset and variant IDs so accepted assets update in place.
 4. Rebuild the corresponding editor or preview bundle only when its source files change. Then sync and apply the library update in Kirki to see a changed accepted template.
+
+## Provider variables
+
+The ecommerce variable catalog is `assets/presets/variables/variables.json`. Its `variables` object groups entries under `color`, `size`, `text-style`, and `font-family`. The group sets the type, so an entry has no `type` field. The provider endpoint flattens the groups into one list, and Kirki imports it on source sync.
+
+Each entry needs an `id` starting with `kirki-ecom-`, a `title`, and a `value.default`. The ID is also the CSS name: `kirki-ecom-color-primary` is used as `var(--kirki-ecom-color-primary)`.
+
+### Changing the catalog
+
+- **Add:** use a new ID. It appears on a site after the next sync.
+- **Change a value or title:** keep the ID. Sites get the new one unless their user has changed it.
+- **Do not remove or rename an ID.** See "Deletion" below.
+- **Never change the type of an ID.** The whole ecommerce source stops syncing, assets included, on sites that already have it.
+
+If the file is missing or is not valid JSON, no variables are sent: assets still sync and **no error is shown**. If the file is readable but one entry is invalid (ID, title, type, or value), the whole source sync fails, assets included.
+
+Kirki syncs a source automatically only the first time (or when the accepted assets table is empty). A site that has already synced receives catalog changes only after `POST /kirki/v1/library-assets/sync` with `library=ecommerce`. Reload an open editor to see them.
+
+### User changes
+
+A user's change wins over the provider's. This is decided separately for the title and for each mode value, and a mode value is always kept or replaced whole. Values are compared as stored, not by appearance: the color picker saves `#facc15` as `rgba(250, 204, 21, 1.00)`, so picking the same color again counts as a change.
+
+### Deletion
+
+Provider variables should not be deleted, from the catalog or in the editor, because templates and published pages may use them. **This is a rule, not yet enforced by code.** What happens if it is broken:
+
+- Removed from the catalog: existing sites keep the variable with its last value and it stops updating. New sites never get it.
+- Deleted by a user: it stays deleted through saves and later syncs, and anything using it loses that style. A new variable gets a different ID, so it does not reconnect.
