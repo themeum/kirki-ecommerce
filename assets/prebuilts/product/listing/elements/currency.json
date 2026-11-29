@@ -44,11 +44,8 @@
 			"title": "Currency code",
 			"properties": {
 				"tag": "span",
-				"type": "currency-label",
-				"contents": ["USD"],
-				"attributes": {
-					"data-currency-label": "code"
-				}
+				"type": "currency-code",
+				"contents": ["USD"]
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -92,21 +89,19 @@
 			"parentId": "k-ce729f096b",
 			"styleIds": ["k-62a3e6ffbd"],
 			"customTitle": "Currency options",
-			"children": ["k-cc43ae5c98", "k-d04add2d4d", "k-a7f832d246", "k-d03c0a465a", "k-495b9106a0"]
+			"children": ["k-d04add2d4d"]
 		},
 		"k-d04add2d4d": {
 			"visibility": true,
 			"collapse": false,
 			"name": "kirki-ecom-item",
-			"title": "US Dollar",
+			"title": "Currency option",
 			"properties": {
 				"tag": "button",
 				"type": "currency-option",
 				"attributes": {
 					"type": "button",
 					"data-currency-option": "USD",
-					"data-currency-flag": "🇺🇸",
-					"data-currency-symbol": "$",
 					"aria-pressed": "true"
 				}
 			},
@@ -115,17 +110,17 @@
 			"id": "k-d04add2d4d",
 			"parentId": "k-f5b8776865",
 			"styleIds": ["k-a84f7cc275"],
-			"customTitle": "US Dollar",
+			"customTitle": "Currency option",
 			"children": ["k-61290b8a23", "k-6dcee06ec4", "k-c6eb015575"]
 		},
 		"k-6dcee06ec4": {
 			"visibility": true,
 			"collapse": false,
 			"name": "kirki-ecom-meta",
-			"title": "Currency option label",
+			"title": "Currency name",
 			"properties": {
 				"tag": "span",
-				"type": "currency-option-label",
+				"type": "currency-name",
 				"contents": ["US Dollar"]
 			},
 			"className": "",
@@ -133,171 +128,7 @@
 			"id": "k-6dcee06ec4",
 			"parentId": "k-d04add2d4d",
 			"styleIds": [],
-			"customTitle": "Currency option label"
-		},
-		"k-cc43ae5c98": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-item",
-			"title": "Bangladeshi Taka",
-			"properties": {
-				"tag": "button",
-				"type": "currency-option",
-				"attributes": {
-					"type": "button",
-					"data-currency-option": "BDT",
-					"data-currency-flag": "🇧🇩",
-					"data-currency-symbol": "৳",
-					"aria-pressed": "false"
-				}
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-cc43ae5c98",
-			"parentId": "k-f5b8776865",
-			"styleIds": ["k-a84f7cc275"],
-			"customTitle": "Bangladeshi Taka",
-			"children": ["k-a742164c77", "k-e00f3f5625", "k-11beff1184"]
-		},
-		"k-e00f3f5625": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Currency option label",
-			"properties": {
-				"tag": "span",
-				"type": "currency-option-label",
-				"contents": ["Bangladeshi Taka"]
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-e00f3f5625",
-			"parentId": "k-cc43ae5c98",
-			"styleIds": [],
-			"customTitle": "Currency option label"
-		},
-		"k-a7f832d246": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-item",
-			"title": "Indian Rupee",
-			"properties": {
-				"tag": "button",
-				"type": "currency-option",
-				"attributes": {
-					"type": "button",
-					"data-currency-option": "INR",
-					"data-currency-flag": "🇮🇳",
-					"data-currency-symbol": "₹",
-					"aria-pressed": "false"
-				}
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-a7f832d246",
-			"parentId": "k-f5b8776865",
-			"styleIds": ["k-a84f7cc275"],
-			"customTitle": "Indian Rupee",
-			"children": ["k-384c118fb5", "k-3dbc886a8e", "k-41372e5711"]
-		},
-		"k-3dbc886a8e": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Currency option label",
-			"properties": {
-				"tag": "span",
-				"type": "currency-option-label",
-				"contents": ["Indian Rupee"]
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-3dbc886a8e",
-			"parentId": "k-a7f832d246",
-			"styleIds": [],
-			"customTitle": "Currency option label"
-		},
-		"k-d03c0a465a": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-item",
-			"title": "British Pound",
-			"properties": {
-				"tag": "button",
-				"type": "currency-option",
-				"attributes": {
-					"type": "button",
-					"data-currency-option": "GBP",
-					"data-currency-flag": "🇬🇧",
-					"data-currency-symbol": "£",
-					"aria-pressed": "false"
-				}
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-d03c0a465a",
-			"parentId": "k-f5b8776865",
-			"styleIds": ["k-a84f7cc275"],
-			"customTitle": "British Pound",
-			"children": ["k-325eac6a34", "k-2a089eec9d", "k-c61d78fcab"]
-		},
-		"k-2a089eec9d": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Currency option label",
-			"properties": {
-				"tag": "span",
-				"type": "currency-option-label",
-				"contents": ["British Pound"]
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-2a089eec9d",
-			"parentId": "k-d03c0a465a",
-			"styleIds": [],
-			"customTitle": "Currency option label"
-		},
-		"k-495b9106a0": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-item",
-			"title": "Euro",
-			"properties": {
-				"tag": "button",
-				"type": "currency-option",
-				"attributes": {
-					"type": "button",
-					"data-currency-option": "EUR",
-					"data-currency-flag": "🇪🇺",
-					"data-currency-symbol": "€",
-					"aria-pressed": "false"
-				}
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-495b9106a0",
-			"parentId": "k-f5b8776865",
-			"styleIds": ["k-a84f7cc275"],
-			"customTitle": "Euro",
-			"children": ["k-ccdd71dc29", "k-75e2353cd4", "k-aa45ae129c"]
-		},
-		"k-75e2353cd4": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Currency option label",
-			"properties": {
-				"tag": "span",
-				"type": "currency-option-label",
-				"contents": ["Euro"]
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-75e2353cd4",
-			"parentId": "k-495b9106a0",
-			"styleIds": [],
-			"customTitle": "Currency option label"
+			"customTitle": "Currency name"
 		},
 		"k-b5c625ddcf": {
 			"visibility": true,
@@ -306,10 +137,9 @@
 			"title": "Currency flag",
 			"properties": {
 				"tag": "span",
-				"type": "currency-label",
+				"type": "currency-flag",
 				"contents": ["🇺🇸"],
 				"attributes": {
-					"data-currency-label": "flag",
 					"aria-hidden": "true"
 				}
 			},
@@ -327,11 +157,8 @@
 			"title": "Currency symbol",
 			"properties": {
 				"tag": "span",
-				"type": "currency-label",
-				"contents": ["$"],
-				"attributes": {
-					"data-currency-label": "symbol"
-				}
+				"type": "currency-symbol",
+				"contents": ["$"]
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -340,43 +167,6 @@
 			"styleIds": ["k-0bac478f9c"],
 			"customTitle": "Currency symbol"
 		},
-		"k-a742164c77": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Currency flag",
-			"properties": {
-				"tag": "span",
-				"type": "currency-option-label",
-				"contents": ["🇧🇩"],
-				"attributes": {
-					"aria-hidden": "true"
-				}
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-a742164c77",
-			"parentId": "k-cc43ae5c98",
-			"styleIds": [],
-			"customTitle": "Currency flag"
-		},
-		"k-11beff1184": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Currency code and symbol",
-			"properties": {
-				"tag": "span",
-				"type": "currency-option-label",
-				"contents": ["(BDT ৳)"]
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-11beff1184",
-			"parentId": "k-cc43ae5c98",
-			"styleIds": ["k-0bac478f9c"],
-			"customTitle": "Currency code and symbol"
-		},
 		"k-61290b8a23": {
 			"visibility": true,
 			"collapse": false,
@@ -384,7 +174,7 @@
 			"title": "Currency flag",
 			"properties": {
 				"tag": "span",
-				"type": "currency-option-label",
+				"type": "currency-flag",
 				"contents": ["🇺🇸"],
 				"attributes": {
 					"aria-hidden": "true"
@@ -404,124 +194,13 @@
 			"title": "Currency code and symbol",
 			"properties": {
 				"tag": "span",
-				"type": "currency-option-label",
+				"type": "currency-sublabel",
 				"contents": ["(USD $)"]
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-c6eb015575",
 			"parentId": "k-d04add2d4d",
-			"styleIds": ["k-0bac478f9c"],
-			"customTitle": "Currency code and symbol"
-		},
-		"k-384c118fb5": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Currency flag",
-			"properties": {
-				"tag": "span",
-				"type": "currency-option-label",
-				"contents": ["🇮🇳"],
-				"attributes": {
-					"aria-hidden": "true"
-				}
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-384c118fb5",
-			"parentId": "k-a7f832d246",
-			"styleIds": [],
-			"customTitle": "Currency flag"
-		},
-		"k-41372e5711": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Currency code and symbol",
-			"properties": {
-				"tag": "span",
-				"type": "currency-option-label",
-				"contents": ["(INR ₹)"]
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-41372e5711",
-			"parentId": "k-a7f832d246",
-			"styleIds": ["k-0bac478f9c"],
-			"customTitle": "Currency code and symbol"
-		},
-		"k-325eac6a34": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Currency flag",
-			"properties": {
-				"tag": "span",
-				"type": "currency-option-label",
-				"contents": ["🇬🇧"],
-				"attributes": {
-					"aria-hidden": "true"
-				}
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-325eac6a34",
-			"parentId": "k-d03c0a465a",
-			"styleIds": [],
-			"customTitle": "Currency flag"
-		},
-		"k-c61d78fcab": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Currency code and symbol",
-			"properties": {
-				"tag": "span",
-				"type": "currency-option-label",
-				"contents": ["(GBP £)"]
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-c61d78fcab",
-			"parentId": "k-d03c0a465a",
-			"styleIds": ["k-0bac478f9c"],
-			"customTitle": "Currency code and symbol"
-		},
-		"k-ccdd71dc29": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Currency flag",
-			"properties": {
-				"tag": "span",
-				"type": "currency-option-label",
-				"contents": ["🇪🇺"],
-				"attributes": {
-					"aria-hidden": "true"
-				}
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-ccdd71dc29",
-			"parentId": "k-495b9106a0",
-			"styleIds": [],
-			"customTitle": "Currency flag"
-		},
-		"k-aa45ae129c": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Currency code and symbol",
-			"properties": {
-				"tag": "span",
-				"type": "currency-option-label",
-				"contents": ["(EUR €)"]
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-aa45ae129c",
-			"parentId": "k-495b9106a0",
 			"styleIds": ["k-0bac478f9c"],
 			"customTitle": "Currency code and symbol"
 		}

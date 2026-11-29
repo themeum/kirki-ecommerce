@@ -25,10 +25,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     url: string,                    // product page URL
  *     category_title: string,         // e.g. 'Totes'
  *     display_price: string,          // regular price, formatted, e.g. '৳24.00'
- *     display_price_amount: string,
- *     currency_symbol: string,
- *     display_sale_price_amount: string, // formatted sale price without its symbol
  *     display_sale_price: string,     // formatted; '' when not on sale
+ *     display_price_amount: string,   // display_price without its symbol, e.g. '24.00'
+ *     display_sale_price_amount: string, // display_sale_price without its symbol
+ *     currency: string,               // code of the prices, e.g. 'BDT' (CurrencyMeta)
+ *     currency_symbol: string,        // e.g. '৳' (CurrencyMeta)
  *     default_variant_id: int,        // the wishlisted variant
  * }
  */
@@ -46,14 +47,15 @@ class WishlistResource {
 
 		$rows = EcommerceWishlistResource::collection( app( WishlistService::class )->get_for_user( $user ) );
 		$rows = (array) json_decode( wp_json_encode( $rows ), true );
+		// The plugin resource formats the prices in this currency but does not return its code or symbol.
+		$currency = (string) Money::resolve_display_currency();
+		$symbol   = (string) MoneyManager::get_currency_symbol( $currency );
 
-		$symbol   = MoneyManager::get_currency_symbol( Money::resolve_display_currency() );
 		$products = array();
 		foreach ( $rows as $row ) {
-			// This is the saved variant's regular price, already formatted in the display currency.
+			// The wishlisted variant's prices, formatted in the display currency.
 			$display_price = (string) ( $row['formatted_regular_price'] ?? '' );
 			$sale_price    = ! empty( $row['in_sale'] ) ? (string) ( $row['display_price'] ?? '' ) : '';
-			$sale_parts    = ProductResource::price_parts( $sale_price, $symbol );
 			$products[]    = array(
 				'id'                 => (int) ( $row['product_id'] ?? 0 ),
 				'title'              => (string) ( $row['title'] ?? '' ),
@@ -63,9 +65,12 @@ class WishlistResource {
 				'category_title'     => (string) ( $row['category_name'] ?? '' ),
 				'display_price'      => $display_price,
 				'display_sale_price' => $sale_price,
-				'display_sale_price_amount' => $sale_parts['display_price_amount'],
+				'display_price_amount'      => ProductResource::price_amount( $display_price, $symbol ),
+				'display_sale_price_amount' => ProductResource::price_amount( $sale_price, $symbol ),
+				'currency'           => $currency,
+				'currency_symbol'    => $symbol,
 				'default_variant_id' => (int) ( $row['variant_id'] ?? 0 ),
-			) + ProductResource::price_parts( $display_price, $symbol );
+			);
 		}
 
 		return $products;

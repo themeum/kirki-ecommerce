@@ -66,11 +66,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     updated_at: string,             // DATE_ATOM
  *     base_price: string,             // formatted with the currency, e.g. '৳24.00'; '' when none
  *     display_price: string,          // formatted, in the display currency
- *     display_price_amount: string,   // formatted regular price without its symbol
- *     currency_symbol: string,
+ *     display_price_amount: string,   // display_price without its symbol, e.g. '24.00'
  *     base_sale_price: string,        // formatted; '' when not on sale
- *     display_sale_price_amount: string, // formatted sale price without its symbol
+ *     display_sale_price_amount: string, // display_sale_price without its symbol; '' when not on sale
  *     display_sale_price: string,     // formatted; '' when not on sale
+ *     currency: string,               // code of the display_* prices, e.g. 'BDT' (CurrencyMeta)
+ *     currency_symbol: string,        // symbol of the display_* prices, e.g. '৳' (CurrencyMeta)
  *     ribbon: string,                 // e.g. 'New Arrival'
  *     ribbon_color: string,           // e.g. '#1F2937'
  *     description: string,            // plain text
@@ -100,7 +101,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class ProductResource {
 	/** Relations find() loads, the same ProductService::find() loads. */
-	// add currency
 	private const RELATIONS = array( 'brand', 'categories', 'tags', 'collections', 'attributes', 'attribute_values', 'variants.attribute_values', 'media' );
 
 	/**
@@ -257,23 +257,17 @@ class ProductResource {
 			$item[ $field ] = self::plain_value( $product[ $field ] ?? '' );
 		}
 
-		// The ecommerce resource has already formatted these prices. Its display money
-		// objects use the shopper's selected currency.
+		// Prices are shown formatted with the currency, as the storefront does. The plugin resource
+		// converts the display_* prices to the visitor's currency (the kecom_currency cookie).
 		foreach ( array( 'base_price', 'display_price', 'base_sale_price', 'display_sale_price' ) as $field ) {
 			$money          = $product[ $field . '_money_object' ] ?? null;
 			$item[ $field ] = $money ? self::plain_value( $money->display ?? '' ) : '';
 		}
-
-		// Read the amount and symbol from the same regular-price money object.
-		$item += self::price_parts(
-			$item['display_price'],
-			self::plain_value( $product['display_price_money_object']->currency->symbol ?? '' )
-		);
-		$sale_parts = self::price_parts(
-			$item['display_sale_price'],
-			self::plain_value( $product['display_sale_price_money_object']->currency->symbol ?? '' )
-		);
-		$item['display_sale_price_amount'] = $sale_parts['display_price_amount'];
+		$currency                          = $product['display_price_money_object']->currency ?? null;
+		$item['currency']                  = self::plain_value( $currency->code ?? '' );
+		$item['currency_symbol']           = self::plain_value( $currency->symbol ?? '' );
+		$item['display_price_amount']      = self::price_amount( $item['display_price'], $item['currency_symbol'] );
+		$item['display_sale_price_amount'] = self::price_amount( $item['display_sale_price'], $item['currency_symbol'] );
 
 		$item['description'] = $model ? wp_strip_all_tags( (string) $model->description ) : '';
 		// The product list and find() load the categories with the product.
@@ -316,28 +310,25 @@ class ProductResource {
 	}
 
 	/**
-	 * Expose the amount and currency separately while preserving the formatter's separators and precision.
+	 * A formatted price without its currency symbol, keeping the store's separators and precision.
 	 *
-	 * @return array{display_price_amount: string, currency_symbol: string}
+	 * @param string $formatted e.g. '৳1,024.00' or '1.024,00 €'.
+	 * @param string $symbol    e.g. '৳'.
+	 * @return string e.g. '1,024.00'; $formatted when the symbol is not at either end.
 	 */
-	public static function price_parts( string $formatted, string $symbol ): array {
-		$amount = $formatted;
+	public static function price_amount( string $formatted, string $symbol ): string {
+		if ( '' === $symbol ) {
+			return $formatted;
+		}
 		$length = strlen( $symbol );
-
-		if ( '' !== $symbol ) {
-			if ( substr( $formatted, 0, $length ) === $symbol ) {
-				$amount = substr( $formatted, $length );
-			} elseif ( substr( $formatted, -$length ) === $symbol ) {
-				$amount = substr( $formatted, 0, -$length );
-			} else {
-				$symbol = '';
-			}
+		if ( substr( $formatted, 0, $length ) === $symbol ) {
+			return trim( substr( $formatted, $length ) );
+		}
+		if ( substr( $formatted, -$length ) === $symbol ) {
+			return trim( substr( $formatted, 0, -$length ) );
 		}
 
-		return array(
-			'display_price_amount' => $amount,
-			'currency_symbol'       => $symbol,
-		);
+		return $formatted;
 	}
 
 	/**

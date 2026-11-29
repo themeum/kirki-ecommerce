@@ -50,6 +50,7 @@ class ProductCollection extends CollectionSource {
 			array( 'id' => 'display_sale_price_amount', 'title' => __( 'Sale price amount', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'base_price', 'title' => __( 'Base price', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'base_sale_price', 'title' => __( 'Base sale price', 'kirki' ), 'type' => 'text' ),
+			array( 'id' => 'currency', 'title' => __( 'Currency', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'inventory', 'title' => __( 'Inventory', 'kirki' ), 'type' => 'number' ),
 			array( 'id' => 'availability_label', 'title' => __( 'Availability', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'availability_status', 'title' => __( 'Availability status', 'kirki' ), 'type' => 'text' ),

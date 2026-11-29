@@ -16,6 +16,7 @@ const PRODUCT_FIELDS = {
 	'currency-symbol': 'currency_symbol',
 	'sale-price': 'display_sale_price',
 	'sale-price-amount': 'display_sale_price_amount',
+	'currency-code': 'currency',
 	'description': 'description',
 };
 
