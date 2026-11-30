@@ -67,7 +67,8 @@ class ProductCollection extends CollectionSource {
 			$this->filter_option( 'price', __( 'Price', 'kirki' ), 'filter-price' ),
 		);
 
-		// Attributes used by a published product come first in the editor's lists.
+		// Attributes used by a published product come first. A wrapper without a key (shop page
+		// template / prebuilt) takes the first filter of its type, so it gets one with options.
 		$used       = array_flip( AttributeResource::used_ids() );
 		$attributes = AttributeResource::all();
 		usort(
