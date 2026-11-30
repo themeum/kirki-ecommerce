@@ -1365,7 +1365,8 @@ class RecalculateCartActionTest extends TestCase
     }
 
     /**
-     * A new order without a cart gets the valid automatic coupons in its context only, and never saves them to a cart.
+     * A new order without a cart applies its automatic coupons first: they are validated without the
+     * typed codes, come before them, and are never saved to a cart.
      *
      * @return void
      */
@@ -1383,11 +1384,14 @@ class RecalculateCartActionTest extends TestCase
         $cart_service = $this->createMock(CartService::class);
         $cart_service->expects($this->never())->method('add_coupon');
 
+        $discount_service = $this->default_discount_service();
+        $discount_service->expects($this->once())->method('validate_coupon')->with($automatic, $this->anything(), []);
+
         $context = $this->make_context([$this->make_item(1, 10000)], ['coupon_codes' => ['TYPED'], 'excluded_coupon_codes' => ['REMOVED']]);
 
-        $this->make_action(['coupon_service' => $coupon_service, 'cart_service' => $cart_service])->execute($context);
+        $this->make_action(['coupon_service' => $coupon_service, 'cart_service' => $cart_service, 'discount_service' => $discount_service])->execute($context);
 
-        $this->assertSame(['TYPED', 'AUTO'], $context->coupon_codes);
+        $this->assertSame(['AUTO', 'TYPED'], $context->coupon_codes);
     }
 
     /**

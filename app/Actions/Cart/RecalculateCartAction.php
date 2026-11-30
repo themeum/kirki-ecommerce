@@ -153,6 +153,11 @@ class RecalculateCartAction
      * A coupon is saved to the cart only when the context has one, and a coupon in the
      * context's excluded coupon codes is never attached.
      *
+     * A new order without a cart applies its automatic coupons first, the same as a cart at
+     * checkout: they are validated only against each other, and they come before the typed
+     * codes in the context's coupon codes. A typed code that cannot be combined with them is
+     * then rejected by the discount calculation.
+     *
      * @since 1.0.3
      *
      * @param CalculationContextDTO $context Calculation context of a cart or of a new order.
@@ -160,9 +165,10 @@ class RecalculateCartAction
      */
     protected function attach_automatic_coupons(CalculationContextDTO $context)
     {
-        $applied_codes = $context->coupon_codes;
+        $typed_codes = $context->cart_id ? [] : $context->coupon_codes;
+        $applied_codes = $context->cart_id ? $context->coupon_codes : [];
 
-        foreach ($this->coupon_service->get_attachable_automatic_coupons(array_merge($applied_codes, $context->excluded_coupon_codes)) as $coupon) {
+        foreach ($this->coupon_service->get_attachable_automatic_coupons(array_merge($context->coupon_codes, $context->excluded_coupon_codes)) as $coupon) {
             try {
                 $this->discount_service->validate_coupon($coupon, $context, $applied_codes);
             } catch (ValidationException $e) {
@@ -180,7 +186,7 @@ class RecalculateCartAction
             $applied_codes[] = $coupon->code;
         }
 
-        $context->coupon_codes = $applied_codes;
+        $context->coupon_codes = array_merge($applied_codes, $typed_codes);
     }
 
     /**
