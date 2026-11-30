@@ -1,4 +1,5 @@
 import React from 'react';
+import { currentCurrency } from '../../utils/currencyCanvas';
 import CustomSettings from './CustomSettings';
 import { removeHyphenAndCapitalize } from '../utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
@@ -6,13 +7,15 @@ import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 
 const { kirki } = window;
 
-const EcomWrapper = ({ elementId, className, elementRef, renderChildren }) => {
+const EcomWrapper = ({ elementId, className, elementRef, renderChildren, otherProps }) => {
 	const element = kirki.getCanvasElement(elementId);
-	const Tag = element?.properties?.tag || 'div';
+	const isCurrencyDropdown = element?.properties?.type === 'currency-dropdown';
+	const Tag = isCurrencyDropdown ? 'div' : element?.properties?.tag || 'div';
+	const childSettings = isCurrencyDropdown ? { otherProps: { ...otherProps, currency: currentCurrency } } : undefined;
 
 	return (
 		<Tag {...kirki.getAllAttributes(element)} className={className} ref={elementRef}>
-			{renderChildren?.()}
+			{renderChildren?.(childSettings)}
 		</Tag>
 	);
 };

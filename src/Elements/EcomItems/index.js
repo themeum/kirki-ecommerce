@@ -1,4 +1,5 @@
 import React from 'react';
+import { currencies } from '../../utils/currencyCanvas';
 import CustomSettings from './CustomSettings';
 import { FILTER_ITEM_ASSETS, FILTER_SETTINGS_EVENT } from '../EcomWrapper/CustomSettings/FilterSettings';
 import { renderFilterOptions } from '../../utils/filterApi';
@@ -68,7 +69,7 @@ const FilterOptions = ({ element, className, elementRef, renderChildren }) => {
 	);
 };
 
-const EcomItems = ({ elementId, className, elementRef, renderChildren }) => {
+const EcomItems = ({ elementId, className, elementRef, renderChildren, otherProps }) => {
 	const element = kirki.getCanvasElement(elementId);
 	const Tag = element?.properties?.tag || 'div';
 	const type = element?.properties?.type;
@@ -83,9 +84,16 @@ const EcomItems = ({ elementId, className, elementRef, renderChildren }) => {
 		);
 	}
 
+	const showCurrencies = type === 'currency-options' && currencies.length > 0;
 	return (
 		<Tag {...kirki.getAllAttributes(element)} className={className} ref={elementRef}>
-			{renderChildren?.()}
+			{showCurrencies
+				? currencies.map((currency) => (
+						<React.Fragment key={currency.code}>
+							{renderChildren?.({ otherProps: { ...otherProps, currency } })}
+						</React.Fragment>
+					))
+				: renderChildren?.()}
 		</Tag>
 	);
 };
