@@ -129,14 +129,17 @@ describe('OrderFormSchema', () => {
     const result = OrderFormSchema.parse({
       ...base,
       order_id: null,
-      excluded_coupon_codes: ['AUTO10'],
+      excluded_coupon_codes: [buildCoupon(10, 'AUTO10')],
     });
 
     expect(result.excluded_coupon_codes).toEqual(['AUTO10']);
   });
 
   it('sends no excluded coupon codes when an existing order is saved', () => {
-    const result = OrderFormSchema.parse({ ...base, excluded_coupon_codes: ['AUTO10'] });
+    const result = OrderFormSchema.parse({
+      ...base,
+      excluded_coupon_codes: [buildCoupon(10, 'AUTO10')],
+    });
 
     expect(result).not.toHaveProperty('excluded_coupon_codes');
   });
@@ -600,7 +603,9 @@ describe('OrderCalculationRequestSchema', () => {
   });
 
   it('forwards the excluded automatic coupon codes for a new order', () => {
-    const result = OrderCalculationRequestSchema.parse({ excluded_coupon_codes: ['AUTO10'] });
+    const result = OrderCalculationRequestSchema.parse({
+      excluded_coupon_codes: [buildCoupon(10, 'AUTO10')],
+    });
 
     expect(result.excluded_coupon_codes).toEqual(['AUTO10']);
   });
@@ -608,7 +613,7 @@ describe('OrderCalculationRequestSchema', () => {
   it('sends no excluded coupon codes when an existing order is recalculated', () => {
     const result = OrderCalculationRequestSchema.parse({
       order_id: 41,
-      excluded_coupon_codes: ['AUTO10'],
+      excluded_coupon_codes: [buildCoupon(10, 'AUTO10')],
     });
 
     expect(result).not.toHaveProperty('excluded_coupon_codes');

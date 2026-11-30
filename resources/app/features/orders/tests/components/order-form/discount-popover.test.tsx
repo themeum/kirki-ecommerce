@@ -40,7 +40,7 @@ const buildCoupon = (code: string, method: 'code' | 'automatic'): CouponListItem
 type SetupOptions = {
   isEdit?: boolean;
   selected?: CouponListItem[];
-  excludedCodes?: string[];
+  excluded?: CouponListItem[];
   automaticCoupons?: CouponListItem[];
   searchResults?: CouponListItem[];
 };
@@ -48,7 +48,7 @@ type SetupOptions = {
 const setup = ({
   isEdit = false,
   selected = [],
-  excludedCodes = [],
+  excluded = [],
   automaticCoupons = [],
   searchResults = [],
 }: SetupOptions = {}) => {
@@ -73,7 +73,7 @@ const setup = ({
 
   const Harness = () => {
     const methods = useForm<OrderFormInput>({
-      defaultValues: { items: [], coupon_codes: selected, excluded_coupon_codes: excludedCodes },
+      defaultValues: { items: [], coupon_codes: selected, excluded_coupon_codes: excluded },
     });
     form = methods;
 
@@ -111,7 +111,7 @@ describe('DiscountPopover on a new order', () => {
       automaticCoupons: [buildCoupon('AUTO5', 'automatic')],
     });
 
-    expect(screen.getByText('SAVE10 title')).toBeTruthy();
+    expect(screen.getByText('SAVE10')).toBeTruthy();
     expect(screen.getByText('AUTO5 title')).toBeTruthy();
   });
 
@@ -121,7 +121,7 @@ describe('DiscountPopover on a new order', () => {
     expect(screen.getByText('$5 off entire order')).toBeTruthy();
   });
 
-  it('Admin removes the automatic coupon: Apply adds its code to excluded_coupon_codes only', () => {
+  it('Admin removes the automatic coupon: Apply adds it to excluded_coupon_codes only', () => {
     const { getForm } = setup({
       selected: [buildCoupon('SAVE10', 'code')],
       automaticCoupons: [buildCoupon('AUTO5', 'automatic')],
@@ -130,7 +130,9 @@ describe('DiscountPopover on a new order', () => {
     fireEvent.click(getRemoveButtons()[1]);
     clickApply();
 
-    expect(getForm().getValues('excluded_coupon_codes')).toEqual(['AUTO5']);
+    expect(getForm().getValues('excluded_coupon_codes')).toEqual([
+      buildCoupon('AUTO5', 'automatic'),
+    ]);
     expect(getForm().getValues('coupon_codes')?.map((coupon) => coupon.code)).toEqual(['SAVE10']);
   });
 
@@ -147,12 +149,12 @@ describe('DiscountPopover on a new order', () => {
   it('Admin selects an excluded automatic coupon in search: Apply restores it', () => {
     const automaticCoupon = buildCoupon('AUTO5', 'automatic');
     const { getForm, trackRestoredAutomaticCodes } = setup({
-      excludedCodes: ['AUTO5'],
+      excluded: [automaticCoupon],
       searchResults: [automaticCoupon],
     });
 
     fireEvent.focus(screen.getByPlaceholderText('Enter a discount code'));
-    fireEvent.click(screen.getByText('AUTO5'));
+    fireEvent.click(screen.getByText('AUTO5 title'));
     clickApply();
 
     expect(getForm().getValues('excluded_coupon_codes')).toEqual([]);
@@ -163,7 +165,7 @@ describe('DiscountPopover on a new order', () => {
   it('Admin selects an excluded automatic coupon in search: its row shows before Apply', () => {
     const automaticCoupon = buildCoupon('AUTO5', 'automatic');
     setup({
-      excludedCodes: ['AUTO5'],
+      excluded: [automaticCoupon],
       automaticCoupons: [automaticCoupon],
       searchResults: [automaticCoupon],
     });
@@ -171,7 +173,7 @@ describe('DiscountPopover on a new order', () => {
     expect(screen.queryByText('AUTO5 title')).toBeNull();
 
     fireEvent.focus(screen.getByPlaceholderText('Enter a discount code'));
-    fireEvent.click(screen.getByText('AUTO5'));
+    fireEvent.click(screen.getByText('AUTO5 title'));
 
     expect(screen.getByText('AUTO5 title')).toBeTruthy();
   });

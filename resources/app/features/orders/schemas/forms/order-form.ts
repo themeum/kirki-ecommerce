@@ -45,7 +45,7 @@ const OrderFormShape = prepareFormSchema(
     order_id: z.number().nullish(),
     currency_code: stringOrNull(),
     coupon_codes: z.array(CouponListItemSchema).default([]),
-    excluded_coupon_codes: z.array(z.string()).default([]),
+    excluded_coupon_codes: z.array(CouponListItemSchema).default([]),
     customer_id: requiredWhen(
       z.number().nullish(),
       (values) => isEmptyValue(values.order_id) && isEmptyValue(values.customer_id),
@@ -170,12 +170,15 @@ const toCouponCodes = (coupons: Pick<CouponListItem, 'code'>[]) => {
   return coupons.flatMap((coupon) => coupon.code?.trim() || []);
 };
 
-const toExcludedCouponCodes = (orderId: unknown, excludedCodes: string[] | null | undefined) => {
+const toExcludedCouponCodes = (
+  orderId: unknown,
+  excludedCoupons: Pick<CouponListItem, 'code'>[] | null | undefined,
+) => {
   if (!isEmptyValue(orderId)) {
     return {};
   }
 
-  return { excluded_coupon_codes: excludedCodes ?? [] };
+  return { excluded_coupon_codes: toCouponCodes(excludedCoupons ?? []) };
 };
 
 const OrderFormSchema = OrderFormShape.transform((values) => ({

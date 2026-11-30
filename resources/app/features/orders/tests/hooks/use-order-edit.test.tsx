@@ -324,6 +324,51 @@ describe('useOrderEdit calculation reconciliation', () => {
     expect(result.current.form.getValues('coupon_codes')).toEqual([]);
   });
 
+  it('rejects a remaining coupon that becomes invalid after an earlier rejection', async () => {
+    mockCalculationResponse((body) => {
+      const { items, coupon_codes: couponCodes } = body as {
+        items: { quantity: number }[];
+        coupon_codes: string[];
+      };
+      const quantity = items[0]?.quantity ?? 1;
+      const acceptedCodes = couponCodes.filter((code) => code === 'WINTER' && quantity === 1);
+
+      return buildCalculationResponse(1, {
+        coupons: acceptedCodes.map((code) => buildCalculationCoupon(code, 'code')),
+        items: [
+          {
+            is_reachable: true,
+            quantity,
+            base_subtotal_money_object: money(0),
+            base_unit_price_money_object: money(0),
+            applied_product_coupons: [],
+          },
+        ],
+      });
+    });
+
+    const { result } = renderUseOrderEdit();
+
+    act(() => {
+      result.current.handleAddItems([productSelection()]);
+      result.current.form.setValue('coupon_codes', [buildCoupon('SUMMER'), buildCoupon('WINTER')]);
+    });
+
+    await waitFor(() => expect(result.current.rejectedCouponCodes).toEqual(['SUMMER']), {
+      timeout: 2000,
+    });
+
+    act(() => {
+      result.current.handleQuantityChange(0, 2);
+    });
+
+    await waitFor(() => expect(result.current.rejectedCouponCodes).toEqual(['WINTER']), {
+      timeout: 2000,
+    });
+
+    expect(result.current.form.getValues('coupon_codes')).toEqual([]);
+  });
+
   it('exposes the automatic coupons of a new order without rejecting them', async () => {
     mockCalculationResponse(() =>
       buildCalculationResponse(1, { coupons: [buildCalculationCoupon('AUTO10', 'automatic')] }),
@@ -368,7 +413,7 @@ describe('useOrderEdit calculation reconciliation', () => {
     );
 
     act(() => {
-      result.current.form.setValue('excluded_coupon_codes', ['AUTO10']);
+      result.current.form.setValue('excluded_coupon_codes', [buildCoupon('AUTO10')]);
     });
 
     await waitFor(() => expect(result.current.calculation?.coupons).toEqual([]), {
@@ -392,7 +437,7 @@ describe('useOrderEdit calculation reconciliation', () => {
     });
 
     act(() => {
-      result.current.form.setValue('excluded_coupon_codes', ['AUTO10']);
+      result.current.form.setValue('excluded_coupon_codes', [buildCoupon('AUTO10')]);
     });
 
     await waitFor(
@@ -409,7 +454,7 @@ describe('useOrderEdit calculation reconciliation', () => {
 
     act(() => {
       result.current.handleAddItems([productSelection()]);
-      result.current.form.setValue('excluded_coupon_codes', ['AUTO10']);
+      result.current.form.setValue('excluded_coupon_codes', [buildCoupon('AUTO10')]);
     });
 
     await waitFor(() => expect(result.current.calculation).toBeDefined(), { timeout: 2000 });

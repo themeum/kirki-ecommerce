@@ -37,7 +37,7 @@ type DiscountPopoverProps = {
 
 type CouponDraft = {
   selected: SelectedCoupon[];
-  excludedCodes: string[];
+  excluded: SelectedCoupon[];
 };
 
 const hasCode = (coupons: SelectedCoupon[], code: string | null | undefined) => {
@@ -46,8 +46,7 @@ const hasCode = (coupons: SelectedCoupon[], code: string | null | undefined) => 
 
 const getCouponRows = (draft: CouponDraft, automaticCoupons: SelectedCoupon[]) => {
   const automaticRows = automaticCoupons.filter(
-    (coupon) =>
-      !draft.excludedCodes.includes(coupon.code ?? '') && !hasCode(draft.selected, coupon.code),
+    (coupon) => !hasCode(draft.excluded, coupon.code) && !hasCode(draft.selected, coupon.code),
   );
 
   return [...draft.selected, ...automaticRows];
@@ -83,12 +82,12 @@ const getCouponSubtitle = (coupon: SelectedCoupon) => {
 const DiscountPopover = ({ children }: DiscountPopoverProps) => {
   const { setValue, control } = useFormContext<OrderFormInput>();
   const selectedCoupons = useWatch({ control, name: 'coupon_codes' });
-  const excludedCouponCodes = useWatch({ control, name: 'excluded_coupon_codes' });
+  const excludedCoupons = useWatch({ control, name: 'excluded_coupon_codes' });
   const { rejectedCouponCodes, automaticCoupons, isEdit, trackRestoredAutomaticCodes } =
     useOrderEdit();
 
   const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState<CouponDraft>({ selected: [], excludedCodes: [] });
+  const [draft, setDraft] = useState<CouponDraft>({ selected: [], excluded: [] });
   const [search, setSearch] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [dismissedCodes, setDismissedCodes] = useState<string[]>([]);
@@ -109,12 +108,12 @@ const DiscountPopover = ({ children }: DiscountPopoverProps) => {
   const rowCodes = new Set(couponRows.map((coupon) => coupon.code));
 
   const resetDraft = () => {
-    setDraft({ selected: selectedCoupons ?? [], excludedCodes: excludedCouponCodes ?? [] });
+    setDraft({ selected: selectedCoupons ?? [], excluded: excludedCoupons ?? [] });
   };
 
   useEffect(() => {
-    setDraft({ selected: selectedCoupons ?? [], excludedCodes: excludedCouponCodes ?? [] });
-  }, [selectedCoupons, excludedCouponCodes]);
+    setDraft({ selected: selectedCoupons ?? [], excluded: excludedCoupons ?? [] });
+  }, [selectedCoupons, excludedCoupons]);
 
   const handleOpenChange = (next: boolean) => {
     if (next) {
@@ -141,9 +140,11 @@ const DiscountPopover = ({ children }: DiscountPopoverProps) => {
 
     if (!isEdit) {
       trackRestoredAutomaticCodes(
-        (excludedCouponCodes ?? []).filter((code) => !draft.excludedCodes.includes(code)),
+        (excludedCoupons ?? [])
+          .filter((coupon) => !hasCode(draft.excluded, coupon.code))
+          .map((coupon) => coupon.code ?? ''),
       );
-      setValue('excluded_coupon_codes', draft.excludedCodes);
+      setValue('excluded_coupon_codes', draft.excluded);
     }
 
     setOpen(false);
@@ -158,7 +159,7 @@ const DiscountPopover = ({ children }: DiscountPopoverProps) => {
       return;
     }
 
-    setDraft({ ...draft, excludedCodes: [...draft.excludedCodes, coupon.code ?? ''] });
+    setDraft({ ...draft, excluded: [...draft.excluded, coupon] });
   };
 
   const handleToggle = (coupon: SelectedCoupon) => {
@@ -170,7 +171,7 @@ const DiscountPopover = ({ children }: DiscountPopoverProps) => {
     if (!isEdit && coupon.method === 'automatic') {
       setDraft({
         ...draft,
-        excludedCodes: draft.excludedCodes.filter((code) => code !== coupon.code),
+        excluded: draft.excluded.filter((excludedCoupon) => excludedCoupon.code !== coupon.code),
       });
     } else {
       setDraft({ ...draft, selected: [...draft.selected, coupon] });
