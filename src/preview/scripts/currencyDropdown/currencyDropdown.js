@@ -7,10 +7,16 @@ import { URL_PARAM } from '../filter/constants';
 // Kirki\Ecommerce\App\Constants\CookieNames::CURRENCY
 const COOKIE = 'kecom_currency';
 const MAX_AGE = 30 * 24 * 60 * 60;
+const DROPDOWN_SELECTOR = 'details[data-currency-dropdown]';
 
 document.addEventListener('click', (event) => {
 	if (!(event.target instanceof Element)) return;
-	const option = event.target.closest('details[data-currency-dropdown] [data-currency-option]');
+
+	document.querySelectorAll(`${DROPDOWN_SELECTOR}[open]`).forEach((dropdown) => {
+		if (!dropdown.contains(event.target)) dropdown.removeAttribute('open');
+	});
+
+	const option = event.target.closest(`${DROPDOWN_SELECTOR} [data-currency-option]`);
 	if (!option) return;
 
 	const code = encodeURIComponent(option.dataset.currencyOption);
@@ -25,4 +31,16 @@ document.addEventListener('click', (event) => {
 		window.history.replaceState(window.history.state, '', url);
 	}
 	window.location.reload();
+});
+
+document.addEventListener('keydown', (event) => {
+	if (event.key !== 'Escape') return;
+
+	document.querySelectorAll(`${DROPDOWN_SELECTOR}[open]`).forEach((dropdown) => {
+		const focusedElement = document.activeElement;
+		if (focusedElement instanceof HTMLElement && dropdown.contains(focusedElement)) {
+			focusedElement.blur();
+		}
+		dropdown.removeAttribute('open');
+	});
 });
