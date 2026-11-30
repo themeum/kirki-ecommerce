@@ -46,7 +46,7 @@ const FilterOptions = ({ element, className, elementRef, renderChildren }) => {
 		loadProductFilters().then((filters) => {
 			const current = kirki.getCanvasElement(element.parentId);
 			const key = current?.properties?.collectionFilter?.key;
-			if (!current || filters.some((filter) => filter.id === key && filter.type === type)) return;
+			if (!current?.id || filters.some((filter) => filter.id === key && filter.type === type)) return;
 
 			const first = filters.find((filter) => filter.type === type);
 			if (first) changeFilter(element.parentId, first);
@@ -101,6 +101,16 @@ const EcomItems = ({ elementId, className, elementRef, renderChildren }) => {
 	if (FILTER_ITEM_ASSETS[type]) {
 		return (
 			<FilterOptions element={element} className={className} elementRef={elementRef} renderChildren={renderChildren} />
+		);
+	}
+
+	// The chip's instance is not picked on its own, so dragging the chip moves the whole list (an
+	// instance moved out leaves the list with the default chip, FilterChipsItems::item_reference()).
+	if (type === 'filter-chips') {
+		return (
+			<Tag {...kirki.getAllAttributes(element)} className={className} ref={elementRef}>
+				<div style={{ display: 'contents', pointerEvents: 'none' }}>{renderChildren?.()}</div>
+			</Tag>
 		);
 	}
 

@@ -40,6 +40,17 @@ export const setFilterValues = (collectionId, key, values) => {
 };
 
 /**
+ * The picked values of every product collection together, as in the URL.
+ *
+ * @returns {object} e.g. { category: ['1', '2'], sort: ['title'] }
+ */
+export const getPicked = () => {
+	const picked = {};
+	state.forEach((filters) => Object.assign(picked, filters));
+	return picked;
+};
+
+/**
  * A filter's values in the URL (?filter[category]=1,2), the state of the page load.
  *
  * @param {string} key

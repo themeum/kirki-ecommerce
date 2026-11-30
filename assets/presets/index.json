@@ -737,6 +737,23 @@
 			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-item" }
 		},
 		{
+			"id": "filter-chip-item",
+			"version": "1.0.0",
+			"category": { "id": "filter", "title": "Filter", "order": 60 },
+			"title": "Active filter chip",
+			"type": "element",
+			"visibility": false,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/filter-chip-item/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-ecom-item" }
+		},
+		{
 			"id": "filter-price-item",
 			"version": "1.0.3",
 			"category": { "id": "filter", "title": "Filter", "order": 60 },

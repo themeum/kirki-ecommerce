@@ -59,6 +59,7 @@ const flush = async () => {
  * @param {object} [params.settings] The wrapper's collectionFilter: accordion, limit, limitEnabled, overflow.
  * @param {boolean} [params.withStyle] Include the asset's styles (first render only).
  * @param {boolean} [params.showEmpty] Keep options without products (editor canvas; the frontend leaves them out).
+ * @param {object} [params.picked] filter-chips: the picked values, e.g. { color: ['2'] }.
  * @returns {Promise<{html: string, hasMore: boolean}>}
  */
 export const renderFilterOptions = ({
@@ -71,6 +72,7 @@ export const renderFilterOptions = ({
 	settings = {},
 	withStyle = false,
 	showEmpty = false,
+	picked = null,
 }) => {
 	const params = {
 		type,
@@ -86,6 +88,9 @@ export const renderFilterOptions = ({
 		withStyle: withStyle ? 'true' : 'false',
 		showEmpty: showEmpty ? 'true' : 'false',
 	};
+	if (picked) {
+		params.picked = JSON.stringify(picked);
+	}
 
 	const cacheKey = JSON.stringify(params);
 	if (pending.has(cacheKey)) {
@@ -111,4 +116,25 @@ export const renderFilterOptions = ({
 	);
 
 	return promise;
+};
+
+/**
+ * How many products these picked values leave, without rendering a collection (GET /filters/count).
+ *
+ * @param {object} filters e.g. { color: ['2'], price: ['10-50'] }
+ * @returns {Promise<number>}
+ */
+export const countProducts = async (filters) => {
+	const query = new URLSearchParams();
+	Object.keys(filters).forEach((key) => query.set(`filter[${key}]`, filters[key].join(',')));
+
+	const search = new URL(window.location.href).searchParams.get('q');
+	if (search) query.set('q', search);
+
+	const response = await fetch(`${window.wp_kirki_ecommerce.restUrl}filters/count?${query}`);
+	if (!response.ok) {
+		throw new Error(`Filter count failed: ${response.status}`);
+	}
+
+	return (await response.json()).count;
 };

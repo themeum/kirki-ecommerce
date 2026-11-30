@@ -2,6 +2,7 @@
 /** Renders filter and sort options for the frontend script and the editor canvas. */
 namespace Kirki\EcommerceElements\Http\Controllers;
 
+use Kirki\EcommerceElements\Collections\ProductCollection;
 use Kirki\EcommerceElements\Renderers\Items\Base\FilterItems;
 use Kirki\EcommerceElements\Renderers\Items\ItemsFactory;
 use Kirki\EcommerceElements\Renderers\Wrapper\FilterWrapper;
@@ -24,13 +25,35 @@ class FilterController {
 	 *
 	 * Query: type (items type, e.g. filter-category), key, assetId, assetVariantId,
 	 * selected ('1,2'), page, accordion, limit, limitEnabled, overflow, withStyle,
-	 * showEmpty ('true' from the editor canvas: keep options without products).
+	 * showEmpty ('true' from the editor canvas: keep options without products),
+	 * picked (filter-chips: the picked values as JSON, {"color": ["2"]}).
 	 *
 	 * @param WP_REST_Request $request
 	 * @return array|WP_Error ['html' => string, 'hasMore' => bool]
 	 */
 	public function render( WP_REST_Request $request ) {
 		return $this->render_list( $request->get_params() );
+	}
+
+	/**
+	 * GET /filters/count: how many products the picked filters leave, without rendering a collection
+	 * (the result count of a filter panel's Apply button, "Show 24 results"). Public like render():
+	 * it only counts published products.
+	 *
+	 * Query: filter[<key>]=1,2 as in the page URL, q (the page's search).
+	 *
+	 * @param WP_REST_Request $request
+	 * @return array ['count' => int]
+	 */
+	public function count( WP_REST_Request $request ) {
+		$filters = $request->get_param( 'filter' );
+
+		return array(
+			'count' => ( new ProductCollection() )->count(
+				FilterItems::picked( is_array( $filters ) ? $filters : array() ),
+				sanitize_text_field( (string) $request->get_param( 'q' ) )
+			),
+		);
 	}
 
 	/**
@@ -61,7 +84,7 @@ class FilterController {
 	}
 
 	/**
-	 * @param array $params type, key, assetId, assetVariantId, selected, page, accordion, limit, limitEnabled, overflow, withStyle.
+	 * @param array $params type, key, assetId, assetVariantId, selected, page, accordion, limit, limitEnabled, overflow, withStyle, picked.
 	 * @return array|WP_Error
 	 */
 	private function render_list( array $params ) {
@@ -97,6 +120,7 @@ class FilterController {
 				'limitEnabled' => rest_sanitize_boolean( $params['limitEnabled'] ?? false ),
 				'overflow'     => $params['overflow'] ?? '',
 				'showEmpty'    => rest_sanitize_boolean( $params['showEmpty'] ?? false ),
+				'picked'       => $params['picked'] ?? array(),
 			)
 		);
 

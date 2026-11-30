@@ -162,6 +162,25 @@ class ProductCollection extends CollectionSource {
 	}
 
 	/**
+	 * Number of published products the picked filters leave, e.g. for "Show 24 results".
+	 *
+	 * @param array  $filters Picked values, key => ids: ['color' => ['2'], 'price' => ['10-50']].
+	 * @param string $search  The search of the page (?q=).
+	 * @return int
+	 */
+	public function count( array $filters, string $search = '' ): int {
+		$query = CollectionQuery::from_args(
+			array(
+				'item_per_page'    => 1,
+				'q'                => $search,
+				'external_filters' => $filters,
+			)
+		);
+
+		return $this->items( $query )->total;
+	}
+
+	/**
 	 * Related products: a collection with relation "Yes" or "Inherit" inside a product (the product
 	 * details page, or a product collection item) lists the products that share a category with it.
 	 * The editor sends no parent type, so there the collection shows any products as a preview.

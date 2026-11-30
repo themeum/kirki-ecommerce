@@ -40,6 +40,7 @@ class ActionFactory {
 		'view-wishlist'        => LinkAction::class,
 		'login'                => LinkAction::class,
 		'product-link'         => ProductLinkAction::class,
+		'filter-apply'         => FilterApplyAction::class,
 	);
 
 	public static function make( array $element ): EcomAction {

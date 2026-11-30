@@ -66,7 +66,7 @@ export const loadProductFilters = () => {
 /**
  * @returns {Array<{id: string, title: string, type: string}>}
  */
-const useProductFilters = () => {
+export const useProductFilters = () => {
 	const [filters, setFilters] = useState([]);
 
 	useEffect(() => {

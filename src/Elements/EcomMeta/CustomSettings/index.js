@@ -15,6 +15,7 @@ import RatingCountSettings from './RatingCountSettings';
 import DescriptionSettings from './DescriptionSettings';
 import QuantityInfoSettings from './QuantityInfoSettings';
 import RibbonSettings from './RibbonSettings';
+import FilterSelectedCountSettings from './FilterSelectedCountSettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
@@ -37,6 +38,7 @@ const META_SETTINGS = {
 	description: { Component: DescriptionSettings },
 	'quantity-info': { Component: QuantityInfoSettings },
 	ribbon: { Component: RibbonSettings },
+	'filter-selected-count': { Component: FilterSelectedCountSettings },
 };
 
 const CustomSettings = () => {

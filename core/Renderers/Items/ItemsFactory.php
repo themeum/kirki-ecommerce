@@ -26,6 +26,7 @@ class ItemsFactory {
 		'filter-price'    => FilterPriceItems::class,
 		'filter-children' => FilterChildrenItems::class,
 		'sort'            => SortItems::class,
+		'filter-chips'    => FilterChipsItems::class,
 		'gallery'         => GalleryItems::class,
 	);
 

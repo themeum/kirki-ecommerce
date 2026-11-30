@@ -42,6 +42,7 @@ class WrapperFactory {
 		'filter-list'              => FilterWrapper::class,
 		'filter-price'             => FilterWrapper::class,
 		'sort'                     => FilterWrapper::class,
+		'filter-panel'             => FilterPanelWrapper::class,
 		'customer-contact-info'    => EcomWrapper::class,
 		'related-products'         => EcomWrapper::class,
 	);

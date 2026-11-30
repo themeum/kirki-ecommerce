@@ -18,6 +18,15 @@ class Asset {
 		return isset( $_GET['action'] ) && 'kirki' === sanitize_text_field( wp_unslash( $_GET['action'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	}
 
+	/**
+	 * True while the editor renders library assets on the server: the canvas's instances and the
+	 * Library cards (/kirki/v1/library-assets/preview, preview-batch).
+	 */
+	public static function is_library_preview() {
+		$route = (string) ( $GLOBALS['wp']->query_vars['rest_route'] ?? '' );
+		return false !== strpos( $route, '/library-assets/preview' );
+	}
+
 	public function enqueue() {
 		if ( ! self::is_editor() ) {
 			$this->enqueue_preview();

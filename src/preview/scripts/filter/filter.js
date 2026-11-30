@@ -20,8 +20,14 @@
  * its checked / default / disabled state. Filters inserted later (an overlay, a popover) are set up
  * when they appear and take the store's values.
  *
+ * Filters can wait for an Apply button, the ones of its filter panel or outside a panel the whole page
+ * (panel.js); chips and counts of the picked filters follow every change (summary.js).
+ *
  *   events/       page listeners (change, input, click, keydown, pointer)
  *   applyFilters  what a change does: URL, product collections, the filter's own options
+ *   panel         scopes (filter panel or page): draft until Apply, the Apply button's visibility
+ *   summary       chips and counts of the picked filters
+ *   actions       Apply, Clear all, chip remove
  *   store         picked values per product collection, and the URL
  *   selection     picked values of one filter, read from its options
  *   sync          copies of a filter anywhere on the page
@@ -33,12 +39,14 @@
  *   price         the price slider
  */
 import './events/handleEvents';
-import { WRAPPER_SELECTOR } from './constants';
+import { APPLY_SELECTOR, PANEL_SELECTOR, WRAPPER_SELECTOR } from './constants';
 import { getCollections, getTargetCollections } from './collections';
 import { getFilters, getFilterValues, getUrlValues, setFilterValues } from './store';
 import { getWrapperSelection } from './selection';
 import { writeSelection } from './sync';
 import { observeLastOption, rerenderOptions, syncLoadMore } from './options';
+import { syncApplyButtons } from './panel';
+import { refreshSummaries } from './summary';
 
 /**
  * The last filter of a group has no divider: each filter draws its own border-bottom from its asset
@@ -92,14 +100,26 @@ const initWrapper = (wrapper) => {
 	removeLastDivider(wrapper);
 };
 
-/** @param {ParentNode} root */
+/**
+ * Sets up the filters and filter panels in root. A panel's chips and counts are rendered for every
+ * filter of the page; they are narrowed to its own filters here.
+ *
+ * @param {ParentNode} root
+ */
 const initWrappersIn = (root) => {
 	if (root.matches?.(WRAPPER_SELECTOR)) initWrapper(root);
 	root.querySelectorAll?.(WRAPPER_SELECTOR).forEach(initWrapper);
+
+	const panels = [...(root.querySelectorAll?.(PANEL_SELECTOR) || [])];
+	if (root.matches?.(PANEL_SELECTOR)) panels.push(root);
+	if (panels.length || root.querySelector?.(APPLY_SELECTOR) || root.matches?.(APPLY_SELECTOR)) syncApplyButtons();
+	panels.forEach(refreshSummaries);
 };
 
 try {
 	initWrappersIn(document);
+	// ponytail: a draft left when the screen grows past the panel's breakpoint stays unapplied until the next change.
+	window.addEventListener('resize', syncApplyButtons);
 
 	new MutationObserver((mutations) => {
 		mutations.forEach((mutation) => {

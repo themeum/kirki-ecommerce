@@ -18,7 +18,7 @@ class PriceRangeMeta extends EcomMeta {
 	public function render( array $props ): string {
 		$tags = new WP_HTML_Tag_Processor( parent::render( $props ) );
 		$tags->next_tag();
-		$tags->set_attribute( 'data-currency-format', $this->format( '%s' ) );
+		$tags->set_attribute( 'data-currency-format', self::format( '%s' ) );
 
 		return $tags->get_updated_html();
 	}
@@ -29,13 +29,13 @@ class PriceRangeMeta extends EcomMeta {
 			return null;
 		}
 
-		return $this->format( (string) $price['value'][ 'price-max' === $this->type ? 1 : 0 ] );
+		return self::format( (string) $price['value'][ 'price-max' === $this->type ? 1 : 0 ] );
 	}
 
 	/**
 	 * @param string $amount A number, or '%s' to get the format itself.
 	 */
-	private function format( string $amount ): string {
+	public static function format( string $amount ): string {
 		if ( ! class_exists( MoneyManager::class ) ) {
 			return $amount;
 		}

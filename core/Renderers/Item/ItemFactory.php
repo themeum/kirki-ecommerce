@@ -40,6 +40,7 @@ class ItemFactory {
 		'filter-list'     => FilterItem::class,
 		'filter-price'    => FilterItem::class,
 		'sort'            => FilterItem::class,
+		'filter-chips'    => FilterItem::class,
 	);
 
 	public static function make( array $element ): EcomItem {

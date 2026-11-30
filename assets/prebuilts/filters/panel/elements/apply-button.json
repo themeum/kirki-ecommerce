@@ -1,0 +1,99 @@
+{
+	"blocks": {
+		"k-ibag7i1m": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-action",
+			"title": "Apply",
+			"properties": {
+				"tag": "button",
+				"type": "filter-apply",
+				"attributes": {
+					"type": "button"
+				},
+				"settings": {
+					"applyOn": "tablet"
+				}
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-ibag7i1m",
+			"parentId": "body",
+			"styleIds": [
+				"k-nbqns6pu"
+			],
+			"customTitle": "Apply",
+			"children": [
+				"k-q80idw37",
+				"k-06i8j76b",
+				"k-2lajlj4h"
+			]
+		},
+		"k-q80idw37": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "text",
+			"properties": {
+				"tag": "span",
+				"contents": [
+					"Show"
+				]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-q80idw37",
+			"parentId": "k-ibag7i1m",
+			"styleIds": []
+		},
+		"k-06i8j76b": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Result count",
+			"properties": {
+				"tag": "span",
+				"type": "filter-result-count",
+				"contents": [
+					"24"
+				]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-06i8j76b",
+			"parentId": "k-ibag7i1m",
+			"styleIds": [],
+			"customTitle": "Result count"
+		},
+		"k-2lajlj4h": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "text",
+			"properties": {
+				"tag": "span",
+				"contents": [
+					"results"
+				]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-2lajlj4h",
+			"parentId": "k-ibag7i1m",
+			"styleIds": []
+		}
+	},
+	"styles": {
+		"k-nbqns6pu": {
+			"id": "k-nbqns6pu",
+			"name": "k nbqns6pu",
+			"type": "class",
+			"variant": {
+				"md": "font-family:Inter;font-weight:500;display:inline-flex;align-items:center;justify-content:center;column-gap:4px;cursor:pointer;width:100%;padding:12px 16px;border:none;border-radius:8px;background-color:rgba(17, 17, 17, 1);font-size:14px;line-height:20px;color:rgba(255, 255, 255, 1);",
+				"md_hover": "background-color:rgba(51, 51, 51, 1);"
+			}
+		}
+	},
+	"root": "k-ibag7i1m",
+	"customFonts": {}
+}

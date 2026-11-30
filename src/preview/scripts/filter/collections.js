@@ -24,13 +24,13 @@ export const getCollections = () => getOwnElementConfig('kirkiCollections') || {
  * @returns {string[]}
  */
 export const getTargetCollections = (wrapper) => {
-	const collections = getCollections();
 	const linked = wrapper.dataset.collectionId;
+	return getCollections()[linked]?.collectionType === PRODUCTS_TYPE ? [linked] : getProductCollections();
+};
 
-	if (linked && collections[linked]?.collectionType === PRODUCTS_TYPE) {
-		return [linked];
-	}
-
+/** @returns {string[]} Every product collection of the page. */
+export const getProductCollections = () => {
+	const collections = getCollections();
 	return Object.keys(collections).filter((id) => collections[id]?.collectionType === PRODUCTS_TYPE);
 };
 

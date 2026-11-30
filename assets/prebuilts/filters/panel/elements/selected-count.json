@@ -1,0 +1,102 @@
+{
+	"blocks": {
+		"k-qfoeqh3a": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Selected count",
+			"properties": {
+				"tag": "span"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-qfoeqh3a",
+			"parentId": "body",
+			"styleIds": [
+				"k-v90ric7p"
+			],
+			"customTitle": "Selected count",
+			"children": [
+				"k-hkqdlmtt",
+				"k-7ns26lrw",
+				"k-64p2g158"
+			]
+		},
+		"k-hkqdlmtt": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "text",
+			"properties": {
+				"tag": "span",
+				"contents": [
+					"Color"
+				]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-hkqdlmtt",
+			"parentId": "k-qfoeqh3a",
+			"styleIds": []
+		},
+		"k-7ns26lrw": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "text",
+			"properties": {
+				"tag": "span",
+				"contents": [
+					"\u00b7"
+				]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-7ns26lrw",
+			"parentId": "k-qfoeqh3a",
+			"styleIds": [
+				"k-bqcab69m"
+			]
+		},
+		"k-64p2g158": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Selected count",
+			"properties": {
+				"tag": "span",
+				"type": "filter-selected-count",
+				"contents": [
+					"2"
+				],
+				"filterKey": "color"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-64p2g158",
+			"parentId": "k-qfoeqh3a",
+			"styleIds": [],
+			"customTitle": "Selected count"
+		}
+	},
+	"styles": {
+		"k-v90ric7p": {
+			"id": "k-v90ric7p",
+			"name": "k v90ric7p",
+			"type": "class",
+			"variant": {
+				"md": "font-family:Inter;font-weight:500;display:inline-flex;align-items:center;column-gap:4px;font-size:14px;line-height:20px;color:rgba(17, 17, 17, 1);"
+			}
+		},
+		"k-bqcab69m": {
+			"id": "k-bqcab69m",
+			"name": "k bqcab69m",
+			"type": "class",
+			"variant": {
+				"md": "color:rgba(0, 0, 0, 0.56);"
+			}
+		}
+	},
+	"root": "k-qfoeqh3a",
+	"customFonts": {}
+}
