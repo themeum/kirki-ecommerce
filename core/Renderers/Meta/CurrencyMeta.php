@@ -30,6 +30,19 @@ class CurrencyMeta extends EcomMeta {
 		}
 
 		$is_symbol  = 'currency-symbol' === $this->type;
+		$price_type = $this->element['properties']['priceType'] ?? '';
+		if ( $is_symbol && $price_type ) {
+			if ( 'price-range' === $price_type ) {
+				return isset( $options['ecom_filter_option'] ) ? PriceRangeMeta::symbol() : null;
+			}
+
+			$money = CartPriceAmountMeta::money( $options, $price_type );
+			if ( isset( $options['kirki_ecommerce_cart'] ) || isset( $options['kirki_ecommerce_cart_item'] ) ) {
+				return (string) ( $money['currency']['symbol'] ?? '' );
+			}
+
+			return null;
+		}
 		$key        = $is_symbol ? 'symbol' : 'code';
 		$product    = $this->product( $options );
 		$candidates = array(

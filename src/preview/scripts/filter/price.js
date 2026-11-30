@@ -33,7 +33,9 @@ export const updatePriceLabels = (wrapper, slider) => {
 
 	[
 		['price-min', min],
+		['price-min-amount', min],
 		['price-max', max],
+		['price-max-amount', max],
 	].forEach(([type, value]) => {
 		const meta = wrapper.querySelector(`[kirki-ecom-meta="${type}"]`);
 		if (meta) {
