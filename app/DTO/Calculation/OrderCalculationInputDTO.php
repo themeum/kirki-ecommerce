@@ -29,6 +29,9 @@ class OrderCalculationInputDTO extends DTO
     /** @var string[] */
     public $coupon_codes = [];
 
+    /** @var string[] Codes of automatic coupons that the admin removed from a new order */
+    public $excluded_coupon_codes = [];
+
     /** @var string|null */
     public $shipping_method;
 
@@ -112,6 +115,7 @@ class OrderCalculationInputDTO extends DTO
     {
         $input = new static($payload);
         $input->coupon_codes = $payload['coupon_codes'] ?? [];
+        $input->excluded_coupon_codes = $payload['excluded_coupon_codes'] ?? [];
         $input->items = array_map(fn($item) => OrderCalculationLineDTO::from_array($item), $payload['items'] ?? []);
 
         return $input;

@@ -86,6 +86,9 @@ class OrderEditApiTest extends RestTestCase
         $this->seed_base_currency();
         $this->seed_shipping_settings();
 
+        // Coupons of an earlier test stay in the table, and an active automatic coupon would join every new order.
+        Coupon::query()->delete();
+
         $this->variant_id = $this->default_variant_id($this->create_product());
     }
 
@@ -796,13 +799,26 @@ class OrderEditApiTest extends RestTestCase
         $this->assertSame([$coupon->code], array_column($preview['order_targeted_coupons'], 'code'));
     }
 
-    public function test_a_manual_order_and_its_preview_do_not_take_an_automatic_coupon_on_their_own(): void
+    public function test_a_manual_order_and_its_preview_take_an_automatic_coupon_on_their_own(): void
     {
         $automatic = $this->create_percentage_coupon(10);
         $automatic->update(['method' => CouponMethod::AUTOMATIC]);
 
         $preview = $this->preview();
         $order = $this->create_order();
+
+        $this->assertSame([$automatic->code], array_column($preview['coupons'], 'code'));
+        $this->assertSame([$automatic->code], OrderCoupon::where('order_id', $order['id'])->get()->pluck('code')->to_array());
+        $this->assertEquals(1, Coupon::find($automatic->id)->current_usage_count);
+    }
+
+    public function test_an_admin_can_remove_the_automatic_coupon_from_a_manual_order_and_its_preview(): void
+    {
+        $automatic = $this->create_percentage_coupon(10);
+        $automatic->update(['method' => CouponMethod::AUTOMATIC]);
+
+        $preview = $this->preview($this->order_payload(['excluded_coupon_codes' => [$automatic->code]]));
+        $order = $this->create_order(['excluded_coupon_codes' => [$automatic->code]]);
 
         $this->assertSame([], $preview['coupons']);
         $this->assertSame(0, OrderCoupon::where('order_id', $order['id'])->count());

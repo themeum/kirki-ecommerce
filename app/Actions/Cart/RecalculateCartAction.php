@@ -109,7 +109,9 @@ class RecalculateCartAction
      * For a stored cart, automatic coupons that are valid for the cart are attached to it
      * first, and coupons found invalid are detached from it. When the store does not accept
      * coupon codes, every code coupon is detached from the stored cart; automatic coupons
-     * stay, because the setting is about codes that a shopper types.
+     * stay, because the setting is about codes that a shopper types. A new order without a cart
+     * gets the valid automatic coupons in the context only, except those in the context's
+     * excluded coupon codes. An order that is being edited keeps its stored coupons.
      *
      * @since 1.0.0
      *
@@ -122,7 +124,9 @@ class RecalculateCartAction
             if (!Settings::get(OptionKeys::CHECKOUT_SETTINGS . '.checkout_configuration.can_apply_coupon_code', true)) {
                 $this->remove_cart_coupons($context);
             }
+        }
 
+        if ($context->cart_id || !$context->order_id) {
             $this->attach_automatic_coupons($context);
         }
 
@@ -146,27 +150,31 @@ class RecalculateCartAction
      * Each coupon goes through the same validation as a code that a shopper types, against
      * the coupons that are already applied. A coupon that fails validation is skipped
      * without an error. The context's coupon codes include the attached coupons afterwards.
+     * A coupon is saved to the cart only when the context has one, and a coupon in the
+     * context's excluded coupon codes is never attached.
      *
      * @since 1.0.3
      *
-     * @param CalculationContextDTO $context Calculation context with a cart.
+     * @param CalculationContextDTO $context Calculation context of a cart or of a new order.
      * @return void
      */
     protected function attach_automatic_coupons(CalculationContextDTO $context)
     {
         $applied_codes = $context->coupon_codes;
 
-        foreach ($this->coupon_service->get_attachable_automatic_coupons($applied_codes) as $coupon) {
+        foreach ($this->coupon_service->get_attachable_automatic_coupons(array_merge($applied_codes, $context->excluded_coupon_codes)) as $coupon) {
             try {
                 $this->discount_service->validate_coupon($coupon, $context, $applied_codes);
             } catch (ValidationException $e) {
                 continue;
             }
 
-            try {
-                $this->cart_service->add_coupon($context->cart_id, $coupon->id);
-            } catch (UniqueConstraintViolationException $e) {
-                // A parallel request attached the coupon first: it is on the cart either way.
+            if ($context->cart_id) {
+                try {
+                    $this->cart_service->add_coupon($context->cart_id, $coupon->id);
+                } catch (UniqueConstraintViolationException $e) {
+                    // A parallel request attached the coupon first: it is on the cart either way.
+                }
             }
 
             $applied_codes[] = $coupon->code;
