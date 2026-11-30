@@ -356,6 +356,30 @@ describe('OrderSchema', () => {
     expect(result.success).toBe(true);
   });
 
+  it('keeps the coupon method and the applied and order-targeted coupon lists', () => {
+    const automaticCoupon = { ...documentedCoupon, id: 7, code: 'AUTO10', method: 'automatic' };
+    const result = OrderSchema.safeParse({
+      ...documentedOrder,
+      coupons: [{ ...documentedCoupon, method: 'code' }, automaticCoupon],
+      applied_coupons: [{ ...documentedCoupon, method: 'code' }],
+      order_targeted_coupons: [{ ...documentedCoupon, method: 'code' }, automaticCoupon],
+    });
+    assert(result.success);
+    expect(result.data.coupons.map((coupon) => coupon.method)).toEqual(['code', 'automatic']);
+    expect(result.data.applied_coupons.map((coupon) => coupon.code)).toEqual(['WINTER20']);
+    expect(result.data.order_targeted_coupons.map((coupon) => coupon.code)).toEqual([
+      'WINTER20',
+      'AUTO10',
+    ]);
+  });
+
+  it('defaults the applied and order-targeted coupon lists to empty arrays when the order omits them', () => {
+    const result = OrderSchema.safeParse(documentedOrder);
+    assert(result.success);
+    expect(result.data.applied_coupons).toEqual([]);
+    expect(result.data.order_targeted_coupons).toEqual([]);
+  });
+
   it('accepts a persisted set of tax lines, each with its own invoiced and base money objects', () => {
     const result = OrderSchema.safeParse({
       ...documentedOrder,
@@ -653,6 +677,34 @@ describe('OrderCalculationSchema', () => {
     expect(result.success).toBe(true);
   });
 
+  it('keeps the coupon method and the applied and order-targeted coupon lists', () => {
+    const codeCoupon = {
+      code: 'WINTER20',
+      method: 'code',
+      title: 'Winter Sale',
+      discount_type: 'amount-off',
+      discount_target: 'order',
+      discount_value_type: 'percentage',
+      discount_amount_percentage: 20,
+      base_discount_amount_fixed_money_object: null,
+      base_discount_amount_money_object: baseMoney(12.79),
+    };
+    const automaticCoupon = { ...codeCoupon, code: 'AUTO10', method: 'automatic' };
+    const result = OrderCalculationSchema.safeParse({
+      ...documentedCalculation,
+      coupons: [codeCoupon, automaticCoupon],
+      applied_coupons: [codeCoupon],
+      order_targeted_coupons: [codeCoupon, automaticCoupon],
+    });
+    assert(result.success);
+    expect(result.data.coupons.map((coupon) => coupon.method)).toEqual(['code', 'automatic']);
+    expect(result.data.applied_coupons.map((coupon) => coupon.code)).toEqual(['WINTER20']);
+    expect(result.data.order_targeted_coupons.map((coupon) => coupon.code)).toEqual([
+      'WINTER20',
+      'AUTO10',
+    ]);
+  });
+
   it('accepts a set of aggregated tax lines, each with only a base money object', () => {
     const result = OrderCalculationSchema.safeParse({
       ...documentedCalculation,
@@ -673,6 +725,8 @@ describe('OrderCalculationSchema', () => {
     assert(result.success);
     expect(result.data.items).toEqual([]);
     expect(result.data.coupons).toEqual([]);
+    expect(result.data.applied_coupons).toEqual([]);
+    expect(result.data.order_targeted_coupons).toEqual([]);
     expect(result.data.tax_lines).toEqual([]);
     expect(result.data.available_shipping_methods).toEqual([]);
   });

@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router';
 
 import { toast } from '@/components/ui/toast/toast';
 import { RouteConfig } from '@/config/route-config';
+import type { CouponListItem } from '@/features/coupons/schemas/catalog/coupon';
 import { toOrderFormAddresses } from '@/features/orders/lib/order-address';
 import {
   getOrderRows,
@@ -66,6 +67,8 @@ export type OrderEditContextValue = {
   isOrderFetching: boolean;
   refetchOrder: () => void;
   rejectedCouponCodes: string[];
+  automaticCoupons: CouponListItem[];
+  trackRestoredAutomaticCodes: (codes: string[]) => void;
   handleAddItems: (nextSelections: ProductSelection[]) => void;
   handleQuantityChange: (index: number, quantity: number) => void;
   handleRemoveItem: (index: number) => void;
@@ -115,6 +118,8 @@ const OrderEditProvider = ({ children, orderId }: OrderEditProviderProps) => {
   const isFormFilledRef = useRef(false);
   const isApplyingCorrectionRef = useRef(false);
   const pendingCouponCorrectionRef = useRef<string[] | null>(null);
+  const restoredAutomaticCodesRef = useRef<string[]>([]);
+  const seenAutomaticCouponsRef = useRef<Map<string, CouponListItem>>(new Map());
   const lastValidValuesRef = useRef<OrderFormInput | null>(null);
   const lastValidSelectionsRef = useRef<ProductSelection[]>([]);
   const [rejectedCouponCodes, setRejectedCouponCodes] = useState<string[]>([]);
@@ -230,6 +235,12 @@ const OrderEditProvider = ({ children, orderId }: OrderEditProviderProps) => {
       return;
     }
 
+    calculation.coupons
+      .filter((coupon) => coupon.method === 'automatic')
+      .forEach((coupon) => {
+        seenAutomaticCouponsRef.current.set(coupon.code, toSelectedCoupon(coupon));
+      });
+
     pickedItems.forEach((pickedItem, index) => {
       const calculationItem = calculationItems[index];
 
@@ -292,6 +303,38 @@ const OrderEditProvider = ({ children, orderId }: OrderEditProviderProps) => {
       }
     }
 
+    const requestedExcludedCodes = debouncedCalculationRequest?.excluded_coupon_codes ?? [];
+    const settledRestoredCodes = restoredAutomaticCodesRef.current.filter(
+      (code) => !requestedExcludedCodes.includes(code),
+    );
+
+    if (settledRestoredCodes.length > 0) {
+      const appliedCodes = new Set(calculation.coupons.map((coupon) => coupon.code));
+      const rejectedRestoredCodes = settledRestoredCodes.filter((code) => !appliedCodes.has(code));
+
+      restoredAutomaticCodesRef.current = restoredAutomaticCodesRef.current.filter(
+        (code) => !settledRestoredCodes.includes(code),
+      );
+
+      if (rejectedRestoredCodes.length > 0) {
+        setRejectedCouponCodes((previous) => [
+          ...previous,
+          ...rejectedRestoredCodes.filter((code) => !previous.includes(code)),
+        ]);
+        toast.error(
+          sprintf(
+            _n(
+              '"%s" discount code isn\'t valid for the items in your cart.',
+              '"%s" discount codes aren\'t valid for the items in your cart.',
+              rejectedRestoredCodes.length,
+              'kirki-ecommerce',
+            ),
+            rejectedRestoredCodes.join('", "'),
+          ),
+        );
+      }
+    }
+
     const submittedShippingMethod = form.getValues('shipping_method');
 
     if (
@@ -327,6 +370,37 @@ const OrderEditProvider = ({ children, orderId }: OrderEditProviderProps) => {
   }, [calculation]);
 
   const rows = getOrderRows(pickedItems, selections, order?.items ?? []);
+
+  const excludedCouponCodes = values.excluded_coupon_codes;
+
+  const automaticCoupons = useMemo(() => {
+    if (isEdit) {
+      return [];
+    }
+
+    const appliedAutomaticCoupons = (calculation?.coupons ?? [])
+      .filter((coupon) => coupon.method === 'automatic')
+      .map(toSelectedCoupon);
+
+    const excludedAutomaticCoupons = (excludedCouponCodes ?? []).flatMap((code) => {
+      const seenCoupon = seenAutomaticCouponsRef.current.get(code);
+
+      if (!isDefined(seenCoupon) || appliedAutomaticCoupons.some((coupon) => coupon.code === code)) {
+        return [];
+      }
+
+      return [seenCoupon];
+    });
+
+    return [...appliedAutomaticCoupons, ...excludedAutomaticCoupons];
+  }, [calculation, excludedCouponCodes, isEdit]);
+
+  const trackRestoredAutomaticCodes = (codes: string[]) => {
+    restoredAutomaticCodesRef.current = [
+      ...restoredAutomaticCodesRef.current.filter((code) => !codes.includes(code)),
+      ...codes,
+    ];
+  };
 
   const handleAddItems = (nextSelections: ProductSelection[]) => {
     replaceItems(mergeSelections(pickedItems, nextSelections));
@@ -406,6 +480,8 @@ const OrderEditProvider = ({ children, orderId }: OrderEditProviderProps) => {
     isOrderFetching,
     refetchOrder: () => void refetch(),
     rejectedCouponCodes,
+    automaticCoupons,
+    trackRestoredAutomaticCodes,
     handleAddItems,
     handleQuantityChange,
     handleRemoveItem,

@@ -151,6 +151,7 @@ export type MoneyObject = {
 
 export type CartCoupon = {
   code: string;
+  method?: 'code' | 'automatic';
   title: string;
   discount_type?: string;
   discount_target?: string;
@@ -177,6 +178,8 @@ export type CartPricing = {
   display_total_money_object: MoneyObject;
   tax_lines: TaxLine[];
   coupons: CartCoupon[];
+  applied_coupons: CartCoupon[];
+  order_targeted_coupons: CartCoupon[];
 };
 
 export type Cart = {

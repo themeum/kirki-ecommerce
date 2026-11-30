@@ -39,7 +39,7 @@ defined('ABSPATH') || exit;
 
     <div x-show="appliedCoupons?.length > 0" class="kecom-applied-coupons" x-cloak>
         <template x-for="appliedCoupon in appliedCoupons" x-bind:key="appliedCoupon.code">
-            <div x-show="appliedCoupon.method === 'code'" class="kecom-tag">
+            <div class="kecom-tag">
                 <span class="kecom-tag-icon">
                     <?php Icon::render('tag', ['size' => 16]); ?>
                 </span>

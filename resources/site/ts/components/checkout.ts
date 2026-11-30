@@ -67,16 +67,14 @@ export type CheckoutConfig = {
   cartTotal?: number;
 };
 
-function getOrderDiscountDisplay(pricing?: CartPricing, coupons: CartCoupon[] = []): string | null {
-  if (!coupons.length) {
-    return null;
-  }
-  const orderDiscount = pricing?.display_order_discount_money_object;
-  return Number(orderDiscount?.raw) > 0 ? orderDiscount?.display || null : null;
+export function getDiscountCoupons(pricing?: CartPricing): CartCoupon[] {
+  return (pricing?.order_targeted_coupons ?? []).filter(
+    (coupon) => coupon.discount_type !== 'free-shipping',
+  );
 }
 
 export function checkout(componentConfig: CheckoutConfig = {}) {
-  const { __ } = window.wp.i18n;
+  const { __, sprintf } = window.wp.i18n;
 
   const rawSavedAddresses = config.addresses ?? [];
   const initialCartData = config.checkout_cart ?? null;
@@ -180,7 +178,7 @@ export function checkout(componentConfig: CheckoutConfig = {}) {
     selectedShippingMethod: '',
     couponCode: '',
     appliedCoupons: [] as CartCoupon[],
-    discount: null as string | null,
+    discountCoupons: [] as CartCoupon[],
     billingSameAsShipping: Boolean(initialCartData?.is_billing_same_as_shipping),
     isTaxInclusivePrice: Boolean(config.is_tax_inclusive_price),
 
@@ -234,9 +232,8 @@ export function checkout(componentConfig: CheckoutConfig = {}) {
       }
 
       // Initialize discount state from cart data
-      if (this.cartData?.pricing?.coupons && Array.isArray(this.cartData?.pricing?.coupons)) {
-        this.appliedCoupons = this.cartData.pricing?.coupons ?? [];
-        this.discount = getOrderDiscountDisplay(this.cartData.pricing, this.appliedCoupons);
+      if (this.cartData?.pricing) {
+        this.setCouponLists(this.cartData.pricing);
       }
 
       // Debounced cart update — prevents hammering the API on rapid field changes
@@ -417,10 +414,8 @@ export function checkout(componentConfig: CheckoutConfig = {}) {
         }
 
         // Keep discount state in sync with the refreshed cart
-        if (response.data?.pricing?.coupons && Array.isArray(response.data?.pricing?.coupons)) {
-          const coupons = response.data.pricing?.coupons ?? [];
-          this.appliedCoupons = coupons;
-          this.discount = getOrderDiscountDisplay(response.data.pricing, coupons);
+        if (response.data?.pricing) {
+          this.setCouponLists(response.data.pricing);
         }
       } catch (caughtError: unknown) {
         this.handleApiErrors(
@@ -431,6 +426,11 @@ export function checkout(componentConfig: CheckoutConfig = {}) {
           },
         );
       }
+    },
+
+    setCouponLists(pricing?: CartPricing) {
+      this.appliedCoupons = pricing?.applied_coupons ?? [];
+      this.discountCoupons = getDiscountCoupons(pricing);
     },
 
     setShippingMethod(methodId: string) {
@@ -454,9 +454,7 @@ export function checkout(componentConfig: CheckoutConfig = {}) {
 
         const response = await cartApi.applyCoupon(this.couponCode);
         this.cartData = response.data;
-        const coupons = response.data.pricing?.coupons ?? [];
-        this.appliedCoupons = coupons;
-        this.discount = getOrderDiscountDisplay(response.data.pricing, coupons);
+        this.setCouponLists(response.data.pricing);
         this.couponCode = '';
         toastManager.success(__('Coupon applied successfully!', 'kirki-ecommerce'));
       } catch (caughtError: unknown) {
@@ -485,9 +483,7 @@ export function checkout(componentConfig: CheckoutConfig = {}) {
       try {
         const response = await cartApi.removeCoupon(code);
         this.cartData = response.data;
-        const coupons = response.data.pricing?.coupons ?? [];
-        this.appliedCoupons = coupons;
-        this.discount = getOrderDiscountDisplay(response.data.pricing, coupons);
+        this.setCouponLists(response.data.pricing);
         this.couponCode = '';
         toastManager.success(__('Coupon removed successfully!', 'kirki-ecommerce'));
       } catch (caughtError: unknown) {
@@ -547,6 +543,20 @@ export function checkout(componentConfig: CheckoutConfig = {}) {
         return formatter.format(new Date(2000, 0, 1, hours, minutes));
       };
       return `${formatLocalTime(shipping.pickup_time_start)} – ${formatLocalTime(shipping.pickup_time_end)}`;
+    },
+
+    couponValueLabel(coupon: CartCoupon): string {
+      const value =
+        coupon.discount_value_type === 'percentage'
+          ? `${Number(coupon.discount_amount_percentage)}%`
+          : coupon.display_discount_amount_fixed_money_object?.display;
+
+      if (!value) {
+        return coupon.title || coupon.code;
+      }
+
+      /* translators: %s: discount value, e.g. 40% or $100 */
+      return sprintf(__('%s off', 'kirki-ecommerce'), value);
     },
 
     taxLineLabel(taxLine: any): string {

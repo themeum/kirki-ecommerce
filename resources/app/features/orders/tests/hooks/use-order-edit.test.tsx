@@ -104,6 +104,18 @@ const buildCoupon = (code: string) => ({
   status: 'active' as const,
 });
 
+const buildCalculationCoupon = (code: string, method: 'code' | 'automatic') => ({
+  code,
+  method,
+  title: code,
+  discount_type: 'amount-off',
+  discount_target: 'order',
+  discount_value_type: 'fixed',
+  discount_amount_percentage: null,
+  base_discount_amount_fixed_money_object: money(5),
+  base_discount_amount_money_object: money(5),
+});
+
 const renderUseOrderEdit = (orderId?: number) => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -310,6 +322,106 @@ describe('useOrderEdit calculation reconciliation', () => {
     });
 
     expect(result.current.form.getValues('coupon_codes')).toEqual([]);
+  });
+
+  it('exposes the automatic coupons of a new order without rejecting them', async () => {
+    mockCalculationResponse(() =>
+      buildCalculationResponse(1, { coupons: [buildCalculationCoupon('AUTO10', 'automatic')] }),
+    );
+
+    const { result } = renderUseOrderEdit();
+
+    act(() => {
+      result.current.handleAddItems([productSelection()]);
+    });
+
+    await waitFor(
+      () =>
+        expect(result.current.automaticCoupons.map((coupon) => coupon.code)).toEqual(['AUTO10']),
+      { timeout: 2000 },
+    );
+
+    expect(result.current.rejectedCouponCodes).toEqual([]);
+    expect(result.current.form.getValues('coupon_codes')).toEqual([]);
+  });
+
+  it('keeps an excluded automatic coupon in the automatic coupons after the calculation drops it', async () => {
+    mockCalculationResponse((body) => {
+      const excludedCodes = (body as { excluded_coupon_codes?: string[] }).excluded_coupon_codes;
+      const coupons = excludedCodes?.includes('AUTO10')
+        ? []
+        : [buildCalculationCoupon('AUTO10', 'automatic')];
+
+      return buildCalculationResponse(1, { coupons });
+    });
+
+    const { result } = renderUseOrderEdit();
+
+    act(() => {
+      result.current.handleAddItems([productSelection()]);
+    });
+
+    await waitFor(
+      () =>
+        expect(result.current.automaticCoupons.map((coupon) => coupon.code)).toEqual(['AUTO10']),
+      { timeout: 2000 },
+    );
+
+    act(() => {
+      result.current.form.setValue('excluded_coupon_codes', ['AUTO10']);
+    });
+
+    await waitFor(() => expect(result.current.calculation?.coupons).toEqual([]), {
+      timeout: 2000,
+    });
+
+    expect(result.current.automaticCoupons.map((coupon) => coupon.code)).toEqual(['AUTO10']);
+  });
+
+  it('sends the excluded automatic coupon codes in the calculation request', async () => {
+    const requestBodies: Record<string, unknown>[] = [];
+    mockCalculationResponse((body) => {
+      requestBodies.push(body);
+      return buildCalculationResponse(1);
+    });
+
+    const { result } = renderUseOrderEdit();
+
+    act(() => {
+      result.current.handleAddItems([productSelection()]);
+    });
+
+    act(() => {
+      result.current.form.setValue('excluded_coupon_codes', ['AUTO10']);
+    });
+
+    await waitFor(
+      () =>
+        expect(requestBodies[requestBodies.length - 1]?.excluded_coupon_codes).toEqual(['AUTO10']),
+      { timeout: 2000 },
+    );
+  });
+
+  it('surfaces a restored automatic coupon the calculation did not apply as rejected', async () => {
+    mockCalculationResponse(() => buildCalculationResponse(1, { coupons: [] }));
+
+    const { result } = renderUseOrderEdit();
+
+    act(() => {
+      result.current.handleAddItems([productSelection()]);
+      result.current.form.setValue('excluded_coupon_codes', ['AUTO10']);
+    });
+
+    await waitFor(() => expect(result.current.calculation).toBeDefined(), { timeout: 2000 });
+
+    act(() => {
+      result.current.trackRestoredAutomaticCodes(['AUTO10']);
+      result.current.form.setValue('excluded_coupon_codes', []);
+    });
+
+    await waitFor(() => expect(result.current.rejectedCouponCodes).toEqual(['AUTO10']), {
+      timeout: 2000,
+    });
   });
 
   it('syncs a calculation-defaulted shipping method back onto the form', async () => {
@@ -620,6 +732,30 @@ describe('useOrderEdit reading the order edit endpoint', () => {
         ]),
       { timeout: 3000 },
     );
+  });
+
+  it('exposes no automatic coupons and sends no excluded codes while an order is edited', async () => {
+    const requestBodies: Record<string, unknown>[] = [];
+    mockEditRead(editReadResponse(buildEditInfo()));
+    mockCalculationResponse((body) => {
+      requestBodies.push(body);
+      return buildCalculationResponse(1, {
+        coupons: [buildCalculationCoupon('AUTO10', 'automatic')],
+      });
+    });
+
+    const { result } = renderUseOrderEdit(EDIT_ORDER_ID);
+
+    await waitFor(() => expect(result.current.rows).toHaveLength(1));
+
+    act(() => {
+      result.current.handleQuantityChange(0, 3);
+    });
+
+    await waitFor(() => expect(result.current.calculation).toBeDefined(), { timeout: 3000 });
+
+    expect(result.current.automaticCoupons).toEqual([]);
+    expect(requestBodies[requestBodies.length - 1]).not.toHaveProperty('excluded_coupon_codes');
   });
 
   it('exposes a 422 refusal once, without retrying', async () => {

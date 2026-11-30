@@ -125,6 +125,22 @@ describe('OrderFormSchema', () => {
     ]);
   });
 
+  it('sends the excluded automatic coupon codes when the order is new', () => {
+    const result = OrderFormSchema.parse({
+      ...base,
+      order_id: null,
+      excluded_coupon_codes: ['AUTO10'],
+    });
+
+    expect(result.excluded_coupon_codes).toEqual(['AUTO10']);
+  });
+
+  it('sends no excluded coupon codes when an existing order is saved', () => {
+    const result = OrderFormSchema.parse({ ...base, excluded_coupon_codes: ['AUTO10'] });
+
+    expect(result).not.toHaveProperty('excluded_coupon_codes');
+  });
+
   it('does not put order_id in the save payload', () => {
     const result = OrderFormSchema.parse(base);
 
@@ -462,6 +478,7 @@ describe('OrderCalculationRequestSchema', () => {
       items: [],
       currency_code: null,
       coupon_codes: [],
+      excluded_coupon_codes: [],
       payment_provider: null,
       shipping_method: null,
       shipping_first_name: null,
@@ -580,6 +597,21 @@ describe('OrderCalculationRequestSchema', () => {
     expect(result.shipping_address_line1).toBe('221B Baker Street');
     expect(result.shipping_city).toBe('London');
     expect(result.shipping_country).toBe('GB');
+  });
+
+  it('forwards the excluded automatic coupon codes for a new order', () => {
+    const result = OrderCalculationRequestSchema.parse({ excluded_coupon_codes: ['AUTO10'] });
+
+    expect(result.excluded_coupon_codes).toEqual(['AUTO10']);
+  });
+
+  it('sends no excluded coupon codes when an existing order is recalculated', () => {
+    const result = OrderCalculationRequestSchema.parse({
+      order_id: 41,
+      excluded_coupon_codes: ['AUTO10'],
+    });
+
+    expect(result).not.toHaveProperty('excluded_coupon_codes');
   });
 
   it('maps shipping_postal_code to shipping_postal_code and outputs trimmed coupon codes', () => {
