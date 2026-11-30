@@ -241,7 +241,7 @@ const DiscountPopover = ({ children }: DiscountPopoverProps) => {
                           <Flex justify="space-between" align="center" grow={1}>
                             <Flex direction="column">
                               <Text variant="small" weight="medium">
-                                {coupon.code ?? coupon.title}
+                                {coupon.method === 'code' ? coupon.code : coupon.title}
                               </Text>
                               <Text variant="tiny" color="secondary">
                                 {getCouponSubtitle(coupon)}
@@ -305,7 +305,7 @@ const DiscountPopover = ({ children }: DiscountPopoverProps) => {
                 >
                   <Flex direction="column">
                     <Text variant="small" weight="medium">
-                      {coupon.title ?? coupon.code}
+                      {coupon.method === 'code' ? coupon.code : coupon.title}
                     </Text>
                     <Text variant="tiny" color="secondary">
                       {getCouponSubtitle(coupon)}
