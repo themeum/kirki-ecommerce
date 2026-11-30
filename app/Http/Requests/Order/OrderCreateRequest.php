@@ -115,6 +115,8 @@ class OrderCreateRequest extends Request
             'payment_provider' => 'required_if:is_manual,0|nullable|string',
             'coupon_codes' => 'nullable|array',
             'coupon_codes.*' => 'string',
+            'excluded_coupon_codes' => 'nullable|array',
+            'excluded_coupon_codes.*' => 'string',
 
             'shipping_method' => 'required|string',
             'shipping_id' => 'nullable|numeric',
@@ -230,6 +232,8 @@ class OrderCreateRequest extends Request
             'payment_provider' => Sanitizer::TEXT,
             'coupon_codes' => Sanitizer::ARRAY,
             'coupon_codes.*' => Sanitizer::TEXT,
+            'excluded_coupon_codes' => Sanitizer::ARRAY,
+            'excluded_coupon_codes.*' => Sanitizer::TEXT,
 
             'shipping_method' => Sanitizer::TEXT,
 

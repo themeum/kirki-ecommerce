@@ -33,6 +33,8 @@ class OrderCalculationRequest extends Request
             'payment_provider' => 'nullable|string',
             'coupon_codes' => 'nullable|array',
             'coupon_codes.*' => 'string',
+            'excluded_coupon_codes' => 'nullable|array',
+            'excluded_coupon_codes.*' => 'string',
 
             'shipping_method' => 'nullable|string',
             'shipping_first_name' => 'nullable|string',
@@ -88,6 +90,8 @@ class OrderCalculationRequest extends Request
             'payment_provider' => Sanitizer::TEXT,
             'coupon_codes' => Sanitizer::ARRAY,
             'coupon_codes.*' => Sanitizer::TEXT,
+            'excluded_coupon_codes' => Sanitizer::ARRAY,
+            'excluded_coupon_codes.*' => Sanitizer::TEXT,
 
             'shipping_method' => Sanitizer::TEXT,
 
