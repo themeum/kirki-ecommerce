@@ -32,7 +32,19 @@
 					"overlayAnimation": "fade",
 					"overlayBackground": true,
 					"overlayCloseBtn": true,
-					"closeOnOutsideClick": true
+					"closeOnOutsideClick": true,
+					"position": {
+						"x": "center",
+						"y": "center",
+						"offsetX": {
+							"value": 0,
+							"unit": "px"
+						},
+						"offsetY": {
+							"value": 0,
+							"unit": "px"
+						}
+					}
 				},
 				"overlayContentPosition": {
 					"contentId": "k-8pe5ubre",

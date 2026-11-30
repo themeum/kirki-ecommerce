@@ -431,7 +431,7 @@
 		},
 		{
 			"id": "quick-view-popup",
-			"version": "1.0.10",
+			"version": "1.0.11",
 			"category": { "id": "product-list", "title": "Product list", "order": 10 },
 			"title": "Quick view popup",
 			"type": "element",
