@@ -127,7 +127,11 @@ The checkout setting "can apply coupon code" controls typed codes only.
 | Order edit and its preview | Not attached by the store. |
 
 For a new order, the store validates each automatic coupon like any other
-coupon, and leaves out a coupon that is not valid. The admin can remove an
+coupon, and leaves out a coupon that is not valid. Automatic coupons apply
+first, the same as at checkout. The store validates them before the codes in
+`coupon_codes`, and does not compare them with those codes. A code in
+`coupon_codes` that cannot be combined with an attached automatic coupon is
+rejected, and the automatic coupon stays. The admin can remove an
 automatic coupon from a new order. To do this, send its code in
 `excluded_coupon_codes` in the preview request (`POST calculate/order`) and in
 the create request (`POST orders`). The store does not attach a coupon whose
