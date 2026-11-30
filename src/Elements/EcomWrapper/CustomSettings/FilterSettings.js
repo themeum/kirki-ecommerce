@@ -42,9 +42,28 @@ const OVERFLOW_OPTIONS = [
 	{ title: __('Infinite scroll', 'kirki'), value: 'infinite_scroll' },
 ];
 
+let productFilters = null;
+
 /**
- * The product collection's filter list, from the registered collection sources.
+ * The product collection's filter list, from the registered collection sources. Loaded once per editor.
  *
+ * @returns {Promise<Array<{id: string, title: string, type: string}>>}
+ */
+export const loadProductFilters = () => {
+	if (!productFilters) {
+		productFilters = kirki.getExternalPageContextCollectionOptions().then((groups) => {
+			const sources = (groups || []).flatMap((group) => group?.options || []);
+			const products = sources.find((source) => source?.collectionType === 'kirki_ecommerce_products');
+			return products?.filters || [];
+		});
+		productFilters.catch(() => {
+			productFilters = null;
+		});
+	}
+	return productFilters;
+};
+
+/**
  * @returns {Array<{id: string, title: string, type: string}>}
  */
 const useProductFilters = () => {
@@ -52,11 +71,7 @@ const useProductFilters = () => {
 
 	useEffect(() => {
 		let active = true;
-		kirki.getExternalPageContextCollectionOptions().then((groups) => {
-			const sources = (groups || []).flatMap((group) => group?.options || []);
-			const products = sources.find((source) => source?.collectionType === 'kirki_ecommerce_products');
-			if (active) setFilters(products?.filters || []);
-		});
+		loadProductFilters().then((list) => active && setFilters(list));
 		return () => {
 			active = false;
 		};
@@ -106,10 +121,12 @@ const findHeadingText = (wrapper) => {
 };
 
 /**
+ * Switches a filter wrapper to another filter, as the "By" setting does.
+ *
  * @param {string} wrapperId
  * @param {{id: string, title: string, type: string}} option
  */
-const changeFilter = (wrapperId, option) => {
+export const changeFilter = (wrapperId, option) => {
 	const wrapper = kirki.getCanvasElement(wrapperId);
 	const { items, instance } = findOptionList(wrapper);
 
@@ -153,9 +170,7 @@ const FilterSettings = () => {
 
 	// Price renders a single option, sort a fixed list: neither pages.
 	const isPaged = type !== 'sort' && type !== 'filter-price';
-	// Wrappers from imported templates may have no key; the server then uses the first filter of the
-	// wrapper's type (FilterWrapper::default_key()), so show that one.
-	const filterKey = settings.key || filters.find((filter) => filter.type === type)?.id || '';
+	const filterKey = settings.key || '';
 	const byOptions = filters
 		.filter((option) => FILTER_ITEM_ASSETS[option.type])
 		.map((option) => ({ title: option.title, value: option.id }));

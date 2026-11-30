@@ -59,7 +59,7 @@ export const rerenderOptions = async (wrapper) => {
 	const list = getOptionList(wrapper);
 	if (!list?.dataset.assetId) return;
 
-	// Per wrapper: copies of a filter (sync.js) share its key and re-render together.
+	// Per wrapper: copies of a filter (sync.js) re-render together, each with its own request.
 	const stillLatest = isLatest(wrapper);
 	const params = getRenderParams(wrapper, list);
 	const pages = Number(list.dataset.page) || 1;

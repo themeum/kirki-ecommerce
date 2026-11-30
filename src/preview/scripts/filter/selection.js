@@ -1,6 +1,5 @@
-/** The picked values of the filters, per filter, per product collection and in the URL. */
-import { INPUT_SELECTOR, PRICE_SELECTOR, URL_PARAM, WRAPPER_SELECTOR } from './constants';
-import { getTargetCollections } from './collections';
+/** The picked values of one filter, read from its options. */
+import { INPUT_SELECTOR, PRICE_SELECTOR } from './constants';
 import { getPriceValues } from './price';
 
 /**
@@ -22,46 +21,4 @@ export const getWrapperSelection = (wrapper) => {
 	const hidden = (wrapper.dataset.filterHidden || '').split(',').filter((value) => value && !shown.has(value));
 	const values = inputs.filter((input) => input.checked).map((input) => input.value);
 	return [...new Set([...values, ...hidden])];
-};
-
-/**
- * @param {string} collectionId
- * @returns {object|null} e.g. { category: ['1', '2'], price: ['10-50'] }, null when nothing is picked.
- */
-export const getCollectionFilters = (collectionId) => {
-	const filters = {};
-
-	document.querySelectorAll(WRAPPER_SELECTOR).forEach((wrapper) => {
-		if (!getTargetCollections(wrapper).includes(collectionId)) return;
-
-		const values = getWrapperSelection(wrapper);
-		if (values.length) {
-			filters[wrapper.dataset.filterKey] = values;
-		}
-	});
-
-	return Object.keys(filters).length ? filters : null;
-};
-
-/**
- * Replaces the filter params in the URL with every filter on the page, without reloading.
- */
-export const updateUrl = () => {
-	const url = new URL(window.location.href);
-
-	[...url.searchParams.keys()]
-		.filter((key) => key.startsWith(`${URL_PARAM}[`))
-		.forEach((key) => url.searchParams.delete(key));
-
-	// Results change, so the old page number no longer applies.
-	url.searchParams.delete('page');
-
-	document.querySelectorAll(WRAPPER_SELECTOR).forEach((wrapper) => {
-		const values = getWrapperSelection(wrapper);
-		if (values.length) {
-			url.searchParams.set(`${URL_PARAM}[${wrapper.dataset.filterKey}]`, values.join(','));
-		}
-	});
-
-	window.history.replaceState(window.history.state, '', url);
 };

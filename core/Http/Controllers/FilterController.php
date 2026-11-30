@@ -4,7 +4,6 @@ namespace Kirki\EcommerceElements\Http\Controllers;
 
 use Kirki\EcommerceElements\Renderers\Items\Base\FilterItems;
 use Kirki\EcommerceElements\Renderers\Items\ItemsFactory;
-use Kirki\EcommerceElements\Renderers\Wrapper\FilterWrapper;
 use WP_Error;
 use WP_REST_Request;
 
@@ -77,11 +76,7 @@ class FilterController {
 			return new WP_Error( 'kirki_ecommerce_invalid_filter', __( 'Unknown filter.', 'kirki' ), array( 'status' => 400 ) );
 		}
 
-		// Wrappers from imported templates (e.g. the shop page) have no key; use the same default as the frontend.
 		$key = sanitize_key( (string) ( $params['key'] ?? '' ) );
-		if ( '' === $key ) {
-			$key = FilterWrapper::default_key( $type );
-		}
 
 		// '1,2' from filter.js; an array (selected[]=1) is accepted too.
 		$selected = $params['selected'] ?? '';

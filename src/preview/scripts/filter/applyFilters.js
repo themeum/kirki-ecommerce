@@ -1,26 +1,28 @@
 /** What happens when a filter changes. */
 import { getCollections, getTargetCollections, reloadCollection } from './collections';
-import { getCollectionFilters, updateUrl } from './selection';
+import { setFilterValues, getFilters, updateUrl } from './store';
+import { getWrapperSelection } from './selection';
 import { rerenderOptions } from './options';
-import { syncCopies } from './sync';
+import { getCopies, writeSelection } from './sync';
 
 /**
- * Applies the filters of a changed wrapper: its copies in other filter sections, URL, its product
- * collections and its own options.
+ * Applies a changed filter: the store, its copies, the URL, its product collections and the options
+ * of the filter and its copies.
  *
  * @param {HTMLElement} wrapper
  */
 export const applyFilters = (wrapper) => {
-	const copies = syncCopies(wrapper);
-	updateUrl();
+	const values = getWrapperSelection(wrapper);
+	const copies = getCopies(wrapper);
+
+	copies.forEach((copy) => writeSelection(copy, values));
 
 	getTargetCollections(wrapper).forEach((collectionId) => {
-		const config = getCollections()[collectionId];
-		if (!config) return;
-
-		config.externalFilters = getCollectionFilters(collectionId);
+		setFilterValues(collectionId, wrapper.dataset.filterKey, values);
+		getCollections()[collectionId].externalFilters = getFilters(collectionId);
 		reloadCollection(collectionId);
 	});
+	updateUrl();
 
 	rerenderOptions(wrapper);
 	copies.forEach(rerenderOptions);

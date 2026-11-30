@@ -1,6 +1,11 @@
 import React from 'react';
 import CustomSettings from './CustomSettings';
-import { FILTER_ITEM_ASSETS, FILTER_SETTINGS_EVENT } from '../EcomWrapper/CustomSettings/FilterSettings';
+import {
+	FILTER_ITEM_ASSETS,
+	FILTER_SETTINGS_EVENT,
+	changeFilter,
+	loadProductFilters,
+} from '../EcomWrapper/CustomSettings/FilterSettings';
 import { renderFilterOptions } from '../../utils/filterApi';
 import { getGallerySettings, removeHyphenAndCapitalize } from '../utils';
 import { galleryShowsImageList } from './CustomSettings/utils';
@@ -31,6 +36,22 @@ const FilterOptions = ({ element, className, elementRef, renderChildren }) => {
 		window.addEventListener(FILTER_SETTINGS_EVENT, refresh);
 		return () => window.removeEventListener(FILTER_SETTINGS_EVENT, refresh);
 	}, [element.parentId]);
+
+	// A template's attribute filter (e.g. 'size' from the Shop Page) on a store without that attribute
+	// takes the store's first filter of its type, as picking it in "By" would; saved with the page.
+	useEffect(() => {
+		const type = wrapper?.properties?.type;
+		if (!type || type === 'sort') return;
+
+		loadProductFilters().then((filters) => {
+			const current = kirki.getCanvasElement(element.parentId);
+			const key = current?.properties?.collectionFilter?.key;
+			if (!current || filters.some((filter) => filter.id === key && filter.type === type)) return;
+
+			const first = filters.find((filter) => filter.type === type);
+			if (first) changeFilter(element.parentId, first);
+		});
+	}, [element.parentId, settings.key]);
 
 	const request = {
 		type: element.properties.type,

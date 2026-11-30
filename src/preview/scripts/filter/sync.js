@@ -1,70 +1,53 @@
 /**
- * Copies of the same filter in different filter sections, e.g. the sidebar on large screens and the
- * filter drawer on mobile. Each section is a <div kirki-ecom-wrapper="filters-section"> holding its own
- * copy of every filter, so a change in one copy is written into the others before it applies.
+ * Copies of the same filter: every filter wrapper with the same key that applies to the same product
+ * collections, wherever it is on the page (a sidebar, a mobile drawer, a popover, an overlay loaded
+ * later). A change in one copy is written into the others, so they all show the store's values.
  *
  * A copy may not show every picked option (fewer pages loaded); those values are kept in its
  * data-filter-hidden, see getWrapperSelection().
  */
-import { INPUT_SELECTOR, PRICE_SELECTOR, SECTION_SELECTOR, WRAPPER_SELECTOR } from './constants';
+import { INPUT_SELECTOR, PRICE_SELECTOR, WRAPPER_SELECTOR } from './constants';
 import { getTargetCollections } from './collections';
-import { getPriceValues, updatePriceLabels } from './price';
-import { getWrapperSelection } from './selection';
+import { updatePriceLabels } from './price';
 
 /**
- * The same filter (same key, same product collection) in the other filter sections.
- *
  * @param {HTMLElement} wrapper
- * @returns {HTMLElement[]}
+ * @returns {HTMLElement[]} The other wrappers with its key and product collections.
  */
-const getCopies = (wrapper) => {
-	const section = wrapper.closest(SECTION_SELECTOR);
-	if (!section) return [];
+export const getCopies = (wrapper) => {
+	const collections = getTargetCollections(wrapper).join(',');
 
-	const collections = getTargetCollections(wrapper);
-
-	return [...document.querySelectorAll(`${SECTION_SELECTOR} ${WRAPPER_SELECTOR}`)].filter(
+	return [...document.querySelectorAll(WRAPPER_SELECTOR)].filter(
 		(other) =>
+			other !== wrapper &&
 			other.dataset.filterKey === wrapper.dataset.filterKey &&
-			other.closest(SECTION_SELECTOR) !== section &&
-			getTargetCollections(other).some((id) => collections.includes(id)),
+			getTargetCollections(other).join(',') === collections,
 	);
 };
 
 /**
- * Writes the wrapper's picked values into its copies.
+ * Shows these values in a filter: ticks its options, or moves its price slider.
  *
- * @param {HTMLElement} wrapper The filter that changed.
- * @returns {HTMLElement[]} The copies, to re-render with it.
+ * @param {HTMLElement} wrapper
+ * @param {string[]}    values See getWrapperSelection(); [] for the price filter is the full range.
  */
-export const syncCopies = (wrapper) => {
-	const copies = getCopies(wrapper);
-	if (!copies.length) return copies;
-
+export const writeSelection = (wrapper, values) => {
 	const slider = wrapper.querySelector(PRICE_SELECTOR);
 	if (slider) {
-		const [min, max] = getPriceValues(slider);
-		copies.forEach((copy) => {
-			const copySlider = copy.querySelector(PRICE_SELECTOR);
-			const inputs = copySlider?.querySelectorAll('input[data-price-handle]') || [];
-			if (inputs.length < 2) return;
+		const inputs = slider.querySelectorAll('input[data-price-handle]');
+		if (inputs.length < 2) return;
 
-			inputs[0].value = min;
-			inputs[1].value = max;
-			updatePriceLabels(copy, copySlider);
-		});
-		return copies;
+		const [min, max] = values[0] ? values[0].split('-') : [inputs[0].min, inputs[0].max];
+		inputs[0].value = min;
+		inputs[1].value = max;
+		updatePriceLabels(wrapper, slider);
+		return;
 	}
 
-	const selected = getWrapperSelection(wrapper);
-	copies.forEach((copy) => {
-		const shown = new Set();
-		copy.querySelectorAll(INPUT_SELECTOR).forEach((input) => {
-			input.checked = selected.includes(input.value);
-			shown.add(input.value);
-		});
-		copy.dataset.filterHidden = selected.filter((value) => !shown.has(value)).join(',');
+	const shown = new Set();
+	wrapper.querySelectorAll(INPUT_SELECTOR).forEach((input) => {
+		input.checked = values.includes(input.value);
+		shown.add(input.value);
 	});
-
-	return copies;
+	wrapper.dataset.filterHidden = values.filter((value) => !shown.has(value)).join(',');
 };

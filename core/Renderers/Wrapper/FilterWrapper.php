@@ -2,7 +2,6 @@
 /** Filter and sort wrappers: one per filter (category, brand, price, color, list) or sort. */
 namespace Kirki\EcommerceElements\Renderers\Wrapper;
 
-use Kirki\EcommerceElements\Collections\ProductCollection;
 use Kirki\EcommerceElements\Renderers\Items\Base\FilterItems;
 use Kirki\EcommerceElements\Renderers\Wrapper\Base\EcomWrapper;
 use WP_HTML_Tag_Processor;
@@ -24,10 +23,6 @@ class FilterWrapper extends EcomWrapper {
 		$type     = (string) ( $this->element['properties']['type'] ?? '' );
 		$settings = (array) ( $this->element['properties']['collectionFilter'] ?? array() );
 		$key      = sanitize_key( (string) ( $settings['key'] ?? '' ) );
-		if ( '' === $key ) {
-			$key             = self::default_key( $type );
-			$settings['key'] = $key;
-		}
 
 		$filter = FilterItems::context(
 			array_merge(
@@ -63,22 +58,6 @@ class FilterWrapper extends EcomWrapper {
 		}
 
 		return $html;
-	}
-
-	/**
-	 * A filter added without a key (e.g. from the shop page prebuilt) uses the first filter of its
-	 * type: a color or list filter the store's first attribute of that kind (the "By" setting
-	 * picks another one), a sort the sort. Also used by FilterController for the editor canvas.
-	 */
-	public static function default_key( string $type ): string {
-		$collection = new ProductCollection();
-		foreach ( array_merge( $collection->filters(), $collection->sorts() ) as $filter ) {
-			if ( $type === $filter['type'] ) {
-				return (string) $filter['id'];
-			}
-		}
-
-		return '';
 	}
 
 	/**

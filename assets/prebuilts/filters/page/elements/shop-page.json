@@ -74,11 +74,12 @@
 				"type": "sort",
 				"collectionFilter": {
 					"type": "sort",
+					"key": "sort",
 					"overflow": "load_more",
 					"limit": "",
 					"limitEnabled": false,
 					"accordion": true,
-					"collectionId": "k-gfdx17m7"
+					"collectionId": "k-5cdp1dt8"
 				}
 			},
 			"className": "",
@@ -205,11 +206,12 @@
 				"type": "filter-category",
 				"collectionFilter": {
 					"type": "filter",
+					"key": "category",
 					"overflow": "load_more",
 					"limit": "",
 					"limitEnabled": false,
 					"accordion": true,
-					"collectionId": "k-gfdx17m7"
+					"collectionId": "k-5cdp1dt8"
 				}
 			},
 			"className": "",
@@ -334,11 +336,12 @@
 				"type": "filter-price",
 				"collectionFilter": {
 					"type": "filter",
+					"key": "price",
 					"overflow": "load_more",
 					"limit": "",
 					"limitEnabled": false,
 					"accordion": true,
-					"collectionId": "k-gfdx17m7"
+					"collectionId": "k-5cdp1dt8"
 				}
 			},
 			"className": "",
@@ -438,11 +441,12 @@
 				"type": "filter-list",
 				"collectionFilter": {
 					"type": "filter",
+					"key": "size",
 					"overflow": "load_more",
 					"limit": "",
 					"limitEnabled": false,
 					"accordion": true,
-					"collectionId": "k-gfdx17m7"
+					"collectionId": "k-5cdp1dt8"
 				}
 			},
 			"className": "",
@@ -568,11 +572,12 @@
 				"type": "filter-color",
 				"collectionFilter": {
 					"type": "filter",
+					"key": "color",
 					"overflow": "load_more",
 					"limit": "",
 					"limitEnabled": false,
 					"accordion": true,
-					"collectionId": "k-gfdx17m7"
+					"collectionId": "k-5cdp1dt8"
 				}
 			},
 			"className": "",
@@ -698,11 +703,12 @@
 				"type": "filter-brand",
 				"collectionFilter": {
 					"type": "filter",
+					"key": "brand",
 					"overflow": "load_more",
 					"limit": "",
 					"limitEnabled": false,
 					"accordion": true,
-					"collectionId": "k-gfdx17m7"
+					"collectionId": "k-5cdp1dt8"
 				}
 			},
 			"className": "",
