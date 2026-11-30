@@ -16,6 +16,7 @@ defined('ABSPATH') || exit;
 use Kirki\Ecommerce\App\Constants\Product\RibbonColor;
 use Kirki\Ecommerce\App\Facades\Money;
 use Kirki\Ecommerce\App\Services\InventoryService;
+use Kirki\Ecommerce\App\Services\ReviewService;
 use Kirki\Ecommerce\App\Services\WishlistService;
 use Kirki\Ecommerce\App\Supports\Tax;
 use Kirki\Ecommerce\App\Supports\Url;
@@ -61,6 +62,7 @@ class ShopProductResource extends Resource
         $pricing      = $this->resolve_pricing($variant, $variants, $has_variants);
         $product_id    = $this->resolve_product_id();
         $is_wishlisted = app(WishlistService::class)->is_wishlisted($product_id);
+        $ratings       = app(ReviewService::class)->rating_fields($this->resource);
 
         return [
             'id'                      => $this->id,
@@ -81,6 +83,8 @@ class ShopProductResource extends Resource
             'variant_id'              => $variant_id,
             'cart_url'                => Url::get_cart_url(),
             'is_wishlisted'           => $is_wishlisted,
+            'review_count'            => $ratings['review_count'],
+            'rating_average'          => $ratings['rating_average'],
         ];
     }
 

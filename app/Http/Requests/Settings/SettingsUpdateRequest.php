@@ -19,6 +19,8 @@ use Kirki\Ecommerce\App\Constants\MailEncryption;
 use Kirki\Ecommerce\App\Constants\Mailer;
 use Kirki\Ecommerce\App\Constants\OptionKeys;
 use Kirki\Ecommerce\App\Constants\PageKeys;
+use Kirki\Ecommerce\App\Constants\Review\ReviewModeration;
+use Kirki\Ecommerce\App\Constants\Review\ReviewPermission;
 use Kirki\Ecommerce\App\Constants\SellingLocationType;
 use Kirki\Ecommerce\App\Constants\ShippingMethodTypes;
 use Kirki\Ecommerce\App\Constants\ThousandSeparator;
@@ -314,6 +316,8 @@ class SettingsUpdateRequest extends Request
             'data.display_layout' => 'nullable|string',
             'data.is_enabled_reviews' => 'boolean',
             'data.is_enabled_star_ratings' => 'boolean',
+            'data.review_permission' => 'nullable|string|in:' . ReviewPermission::join(),
+            'data.review_moderation' => 'nullable|string|in:' . ReviewModeration::join(),
             'data.low_stock_threshold' => 'nullable|integer|min:0',
         ];
     }
@@ -334,6 +338,8 @@ class SettingsUpdateRequest extends Request
             'data.display_layout' => Sanitizer::TEXT,
             'data.is_enabled_reviews' => Sanitizer::BOOL,
             'data.is_enabled_star_ratings' => Sanitizer::BOOL,
+            'data.review_permission' => Sanitizer::TEXT,
+            'data.review_moderation' => Sanitizer::TEXT,
             'data.low_stock_threshold' => Sanitizer::INT,
         ];
     }
