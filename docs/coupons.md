@@ -122,12 +122,16 @@ The checkout setting "can apply coupon code" controls typed codes only.
 
 | Path | Automatic coupons |
 |---|---|
-| Manual (admin-created) order | Not attached by the store. |
-| Order preview | Not attached by the store. |
-| Order edit | Not attached by the store. |
+| Manual (admin-created) order | Attached by the store, if valid for the order. |
+| Order preview of a new order | Attached by the store, if valid for the order. |
+| Order edit and its preview | Not attached by the store. |
 
-In a manual order, the admin can select an automatic coupon by hand. The store
-validates it like any other coupon.
+For a new order, the store validates each automatic coupon like any other
+coupon, and leaves out a coupon that is not valid. The admin can remove an
+automatic coupon from a new order. To do this, send its code in
+`excluded_coupon_codes` in the preview request (`POST calculate/order`) and in
+the create request (`POST orders`). The store does not attach a coupon whose
+code is in this list. The field is optional.
 
 In order edit, the admin removes an automatic coupon from an order by leaving
 its code out of `coupon_codes` in the update request.
