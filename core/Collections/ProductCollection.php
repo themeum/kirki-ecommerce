@@ -233,9 +233,9 @@ class ProductCollection extends CollectionSource {
 			$filters['availability_status'] = (string) $selected['stock'][0];
 		}
 
-		// ?filter[price]=10-50
+		// ?filter[price]=10-50 is in the slider's display currency. ProductService queries base prices.
 		if ( ! empty( $selected['price'] ) ) {
-			$range = array_map( 'floatval', explode( '-', (string) $selected['price'][0] ) );
+			$range = ProductResource::base_price_range( array_map( 'floatval', explode( '-', (string) $selected['price'][0], 2 ) ) );
 			if ( ! empty( $range[0] ) ) {
 				$filters['min_price'] = $range[0];
 			}
