@@ -15,6 +15,7 @@ import { writeSelection } from './sync';
  * @param {HTMLElement} button
  */
 export const applyPanel = (button) => {
+	if (button.hasAttribute('disabled')) return;
 	const wrappers = getScopeWrappers(getScope(button));
 	if (wrappers.length) applyFilters(wrappers);
 };
@@ -63,8 +64,11 @@ export const removeChip = (button) => {
 
 	const key = id.slice(0, separator);
 	const value = id.slice(separator + 1);
-	if (changesShownFilters(button)) {
-		const wrappers = getScopeWrappers(getScope(button)).filter((wrapper) => wrapper.dataset.filterKey === key);
+	// A key with no filter in the scope (only in the URL) is removed from the store.
+	const wrappers = changesShownFilters(button)
+		? getScopeWrappers(getScope(button)).filter((wrapper) => wrapper.dataset.filterKey === key)
+		: [];
+	if (wrappers.length) {
 		wrappers.forEach((wrapper) => writeSelection(wrapper, getWrapperSelection(wrapper).filter((v) => v !== value)));
 		changeFilters(wrappers);
 		return;

@@ -15,6 +15,11 @@ const EcomItem = ({ elementId, className, elementRef, renderChildren }) => {
 	) {
 		return null;
 	}
+	// A state of an Apply button's content shows only in the state its settings pick (FilterApplySettings).
+	if (element?.properties?.type === 'filter-apply-state') {
+		const parentState = kirki.getCanvasElement(element.parentId)?.properties?.settings?.state || 'default';
+		if ((element.properties.state || 'default') !== parentState) return null;
+	}
 	const Tag = element?.properties?.tag || 'div';
 
 	return (
@@ -51,6 +56,10 @@ const getTitle = (element) => {
 
 		case 'variant-list':
 			elementName = 'Variant item';
+			break;
+
+		case 'filter-apply-state':
+			elementName = properties.state === 'disabled' ? 'Disabled state' : 'Default state';
 			break;
 
 		default:

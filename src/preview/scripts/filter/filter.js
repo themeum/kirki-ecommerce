@@ -39,14 +39,14 @@
  *   price         the price slider
  */
 import './events/handleEvents';
-import { APPLY_SELECTOR, PANEL_SELECTOR, WRAPPER_SELECTOR } from './constants';
-import { getCollections, getTargetCollections } from './collections';
+import { APPLY_SELECTOR, PANEL_SELECTOR, URL_PARAM, WRAPPER_SELECTOR } from './constants';
+import { getCollections, getProductCollections, getTargetCollections } from './collections';
 import { getFilters, getFilterValues, getUrlValues, setFilterValues } from './store';
 import { getWrapperSelection } from './selection';
 import { writeSelection } from './sync';
 import { observeLastOption, rerenderOptions, syncLoadMore } from './options';
 import { syncApplyButtons } from './panel';
-import { refreshSummaries } from './summary';
+import { refreshApplyButtons, refreshSummaries } from './summary';
 
 /**
  * The last filter of a group has no divider: each filter draws its own border-bottom from its asset
@@ -67,6 +67,27 @@ const removeLastDivider = (wrapper) => {
 const initialized = new WeakSet();
 // "<collection id>|<key>" pairs whose store values came from the URL already.
 const seeded = new Set();
+
+/**
+ * URL filters with no filter on the page (e.g. a chip left from another page) apply to every product
+ * collection, as on the server (app/ExternalCollections/UrlFilterTargets.php); they go to the store,
+ * so a chip or Clear all can remove them. Keys with a filter are seeded by initWrapper().
+ */
+const seedUrlOnlyFilters = () => {
+	const prefix = `${URL_PARAM}[`;
+	new URL(window.location.href).searchParams.forEach((value, param) => {
+		if (!param.startsWith(prefix) || !param.endsWith(']')) return;
+
+		const key = param.slice(prefix.length, -1);
+		if (document.querySelector(`${WRAPPER_SELECTOR}[data-filter-key="${CSS.escape(key)}"]`)) return;
+
+		getProductCollections().forEach((collectionId) => {
+			seeded.add(`${collectionId}|${key}`);
+			setFilterValues(collectionId, key, getUrlValues(key));
+			getCollections()[collectionId].externalFilters = getFilters(collectionId);
+		});
+	});
+};
 
 /**
  * Sets up one filter: its collections' store values (from the URL the first time the key is seen),
@@ -112,11 +133,15 @@ const initWrappersIn = (root) => {
 
 	const panels = [...(root.querySelectorAll?.(PANEL_SELECTOR) || [])];
 	if (root.matches?.(PANEL_SELECTOR)) panels.push(root);
-	if (panels.length || root.querySelector?.(APPLY_SELECTOR) || root.matches?.(APPLY_SELECTOR)) syncApplyButtons();
+	if (panels.length || root.querySelector?.(APPLY_SELECTOR) || root.matches?.(APPLY_SELECTOR)) {
+		syncApplyButtons();
+		refreshApplyButtons();
+	}
 	panels.forEach(refreshSummaries);
 };
 
 try {
+	seedUrlOnlyFilters();
 	initWrappersIn(document);
 	// ponytail: a draft left when the screen grows past the panel's breakpoint stays unapplied until the next change.
 	window.addEventListener('resize', syncApplyButtons);

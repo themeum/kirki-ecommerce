@@ -169,6 +169,11 @@ class ProductCollection extends CollectionSource {
 	 * @return int
 	 */
 	public function count( array $filters, string $search = '' ): int {
+		// Called directly (result count, /filters/count), not through the registered sources.
+		if ( ! $this->is_available() ) {
+			return 0;
+		}
+
 		$query = CollectionQuery::from_args(
 			array(
 				'item_per_page'    => 1,
