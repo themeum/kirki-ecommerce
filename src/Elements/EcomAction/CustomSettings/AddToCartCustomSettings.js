@@ -72,7 +72,7 @@ const AddToCartCustomSettings = () => {
 	const closePopover = () => setPopover(null);
 	const selectResponse = (group, value) => {
 		const currentSettings = kirki.getCanvasElement(elementId)?.properties?.settings || {};
-		if ((currentSettings[group] || 'none') !== value) {
+		if (currentSettings[group] !== value) {
 			kirki.updateElementProperties(elementId, { settings: { ...currentSettings, [group]: value } });
 		}
 		closePopover();
@@ -130,6 +130,7 @@ const AddToCartCustomSettings = () => {
 									key={option.value}
 									title={option.title}
 									leftIcon={option.icon}
+									isActive={option.value === selected.value}
 									disableCheckIcon
 									disabled={option.disabled}
 									onClick={() => {
