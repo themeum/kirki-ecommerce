@@ -5,14 +5,12 @@ namespace Kirki\EcommerceElements\Resource;
 use Kirki\Ecommerce\App\Constants\Cart as CartConstants;
 use Kirki\Ecommerce\App\Constants\Decision\Actions;
 use Kirki\Ecommerce\App\Constants\Decision\Conditions;
-use Kirki\Ecommerce\App\Constants\OptionKeys;
 use Kirki\Ecommerce\App\Constants\ShippingMethodTypes;
 use Kirki\Ecommerce\App\DTO\Calculation\CalculationContextDTO;
 use Kirki\Ecommerce\App\Facades\Money;
 use Kirki\Ecommerce\App\Resources\Cart\CartResource as EcommerceCartResource;
 use Kirki\Ecommerce\App\Services\CartService;
 use Kirki\Ecommerce\App\Services\ShippingService;
-use Kirki\Ecommerce\App\Supports\Facades\Settings;
 
 use function Kirki\Ecommerce\Framework\app;
 
@@ -52,10 +50,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * }
  *
  * @phpstan-type FreeShipping array{
- *     is_reached: bool,                           // a threshold or another free shipping rule is met (FreeShippingInstance state)
- *     percent: int,                               // 0..100, subtotal / threshold; 100 once reached (FreeShippingProgressMeta)
- *     display_threshold_money_object: Money|null, // FreeShippingThresholdMeta: the subtotal needed; null once reached
- *     display_remaining_money_object: Money,      // FreeShippingRemainingMeta, 0 once reached
+ *     is_reached: bool,
+ *     percent: int,                               // 0..100 (FreeShippingProgressMeta)
+ *     display_threshold_money_object: Money|null, // FreeShippingThresholdMeta
+ *     display_remaining_money_object: Money,      // FreeShippingRemainingMeta
  * }
  *
  * @phpstan-type Cart array{
@@ -74,10 +72,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  *         tax_lines?: list<mixed>,                      // TaxPriceMeta shows when not empty
  *         display_tax_total_money_object?: Money,       // TaxPriceMeta
  *     },
- *     free_shipping: FreeShipping|null,                 // null when no method gives free shipping by subtotal
+ *     free_shipping: FreeShipping|null,                 // only with current( ..., true )
  * }
  */
 class CartResource {
+
+	private const PROGRESS_OPERATORS = array( '>', '>=' );
+
 	/**
 	 * Request header the frontend scripts send the guest cart token in.
 	 *
@@ -91,10 +92,11 @@ class CartResource {
 	 * The visitor's cart, found like the plugin's cart API does: the logged-in user, else the
 	 * cart token cookie, else the token header.
 	 *
-	 * @param string $header_token The token_header() request header, if any.
+	 * @param string $header_token       The token_header() request header, if any.
+	 * @param bool   $with_free_shipping Also work out free_shipping (otherwise null).
 	 * @return Cart|null null without the cart module; an empty cart when the visitor has none.
 	 */
-	public static function current( string $header_token = '' ): ?array {
+	public static function current( string $header_token = '', bool $with_free_shipping = false ): ?array {
 		if ( ! class_exists( CartService::class ) ) {
 			return null;
 		}
@@ -108,67 +110,62 @@ class CartResource {
 		}
 
 		$data                  = (array) json_decode( wp_json_encode( EcommerceCartResource::make( $cart ) ), true );
-		$data['free_shipping'] = self::free_shipping( $cart, $data['currency'] );
+		$data['free_shipping'] = $with_free_shipping ? self::free_shipping( $cart, $data ) : null;
 
 		return $data;
 	}
 
 	/**
-	 * Whether the cart ships for free, and how far it is when that depends on the subtotal.
+	 * Whether the cart ships for free, and how far it is from a subtotal rule's threshold.
 	 *
-	 * Any target or rule met unlocks free shipping. Methods come from the zone of the cart's
-	 * shipping address (only the picked method when the shopper picked one); a cart without an
-	 * address yet uses the methods of every enabled zone.
-	 *
-	 * @param mixed $cart     The plugin's Cart model.
-	 * @param array $currency The cart's currency (base_code, display_code).
-	 * @return FreeShipping|null null when nothing is met and no target can still be met.
+	 * @param mixed $cart The plugin's Cart model.
+	 * @param array $data The cart as an array.
+	 * @return FreeShipping|null null when there is nothing to show.
 	 */
-	private static function free_shipping( $cart, array $currency ): ?array {
+	private static function free_shipping( $cart, array $data ): ?array {
 		if ( ! class_exists( ShippingService::class ) || ! class_exists( CalculationContextDTO::class ) ) {
 			return null;
 		}
 
 		$context = CalculationContextDTO::from_cart( $cart );
-		$methods = self::shipping_methods( $context );
+		$method  = self::chosen_method( $context );
+		if ( null === $method ) {
+			return null;
+		}
 
+		$currency = $data['currency'];
+		$pricing  = $data['pricing'];
+
+		// A free shipping coupon already covers the shipping.
+		$shipping_amount = (float) ( $pricing['display_shipping_amount_money_object']['raw'] ?? -1 );
+		$shipping_before = (float) ( $pricing['display_shipping_strikethrough_money_object']['raw'] ?? 0 );
+		if ( 0.0 === $shipping_amount && $shipping_before > 0 ) {
+			return self::reached( $currency );
+		}
+
+		if ( ! self::offers_free_shipping( $method ) ) {
+			return null;
+		}
+
+		$decision = app( ShippingService::class )->get_calculated_decision_context( $context, $method );
+		if ( $decision->is_disabled() ) {
+			return null;
+		}
+		if ( 0 === (int) $decision->get_shipping_cost() ) {
+			return self::reached( $currency );
+		}
+
+		// The nearest threshold above the subtotal; ">" needs one cent more.
 		$subtotal = (int) $context->get_subtotal();
-		$targets  = array();
-		foreach ( $methods as $method ) {
-			$targets = array_merge( $targets, self::method_progress_targets( $method ) );
-		}
-
-		$is_reached = false;
-		foreach ( $targets as $target ) {
-			if ( self::meets_target( $subtotal, $target ) ) {
-				$is_reached = true;
+		$needed   = null;
+		foreach ( self::method_progress_targets( $method ) as $target ) {
+			$amount = $target['amount'];
+			if ( '>' === $target['operator'] ) {
+				++$amount;
 			}
-		}
 
-		if ( ! $is_reached ) {
-			foreach ( $methods as $method ) {
-				if ( self::passes_other_free_shipping_rule( $context, $method ) ) {
-					$is_reached = true;
-					break;
-				}
-			}
-		}
-
-		if ( $is_reached ) {
-			return array(
-				'is_reached'                     => true,
-				'percent'                        => 100,
-				'display_threshold_money_object' => null,
-				'display_remaining_money_object' => self::money_from_minor( 0, $currency ),
-			);
-		}
-
-		// The smallest subtotal that meets a target the cart can still reach by adding more.
-		$needed = null;
-		foreach ( $targets as $target ) {
-			$target_needed = self::subtotal_needed( $target );
-			if ( $target_needed > $subtotal && ( null === $needed || $target_needed < $needed ) ) {
-				$needed = $target_needed;
+			if ( $amount > $subtotal && ( null === $needed || $amount < $needed ) ) {
+				$needed = $amount;
 			}
 		}
 
@@ -178,96 +175,68 @@ class CartResource {
 
 		return array(
 			'is_reached'                     => false,
-			'percent'                        => min( 100, (int) floor( $subtotal * 100 / $needed ) ),
+			'percent'                        => (int) floor( $subtotal * 100 / $needed ),
 			'display_threshold_money_object' => self::money_from_minor( $needed, $currency ),
 			'display_remaining_money_object' => self::money_from_minor( $needed - $subtotal, $currency ),
 		);
 	}
 
-	/**
-	 * @param int   $subtotal Cart subtotal, minor units of the base currency.
-	 * @param array $target   array{amount: int, operator: string} from method_progress_targets().
-	 */
-	private static function meets_target( int $subtotal, array $target ): bool {
-		switch ( $target['operator'] ) {
-			case '>':
-				return $subtotal > $target['amount'];
-			case '=':
-				return $subtotal === $target['amount'];
-			default: // >=
-				return $subtotal >= $target['amount'];
-		}
+	/** @return FreeShipping */
+	private static function reached( array $currency ): array {
+		return array(
+			'is_reached'                     => true,
+			'percent'                        => 100,
+			'display_threshold_money_object' => null,
+			'display_remaining_money_object' => self::money_from_minor( 0, $currency ),
+		);
 	}
 
-	/** The lowest subtotal that meets the target: one minor unit over the amount for ">". */
-	private static function subtotal_needed( array $target ): int {
-		if ( '>' === $target['operator'] ) {
-			return $target['amount'] + 1;
+	/** Whether the method has a free shipping rule or weight-based free shipping. */
+	private static function offers_free_shipping( array $method ): bool {
+		$is_weight_based = ShippingMethodTypes::WEIGHT_BASED === ( $method['type'] ?? '' );
+		if ( $is_weight_based && true === ( $method['is_free_shipping_enabled'] ?? false ) ) {
+			return true;
 		}
 
-		return $target['amount'];
-	}
-
-	/** The shipping methods that may apply to the cart. */
-	private static function shipping_methods( CalculationContextDTO $context ): array {
-		$address = is_array( $context->shipping_address ) ? $context->shipping_address : array();
-
-		if ( empty( $address ) ) {
-			return self::all_zone_methods();
-		}
-
-		$methods = app( ShippingService::class )->get_available_shipping_methods( $address );
-
-		if ( ! empty( $context->shipping_method_id ) ) {
-			foreach ( $methods as $method ) {
-				if ( ( $method['id'] ?? null ) === $context->shipping_method_id ) {
-					return array( $method );
-				}
+		foreach ( $method['shipping_rules'] ?? array() as $rule ) {
+			if ( self::is_free_shipping_rule( $rule ) ) {
+				return true;
 			}
 		}
 
-		return $methods;
+		return false;
 	}
 
-	/** Enabled methods of every enabled shipping zone. */
-	private static function all_zone_methods(): array {
-		$settings = Settings::get( OptionKeys::SHIPPING_SETTINGS )->to_array();
-		$methods  = array();
+	/**
+	 * The shipping method checkout uses: the chosen one, or the first enabled one when none is chosen
+	 * (checkout selects it by default).
+	 */
+	private static function chosen_method( CalculationContextDTO $context ): ?array {
+		$address = is_array( $context->shipping_address ) ? $context->shipping_address : array();
+		if ( empty( $address ) ) {
+			return null;
+		}
 
-		foreach ( $settings['shipping_zones'] ?? array() as $zone ) {
-			if ( empty( $zone['is_enabled'] ) ) {
+		$shipping_service = app( ShippingService::class );
+		foreach ( $shipping_service->get_available_shipping_methods( $address ) as $method ) {
+			if ( empty( $context->shipping_method_id ) ) {
+				if ( ! $shipping_service->get_calculated_decision_context( $context, $method )->is_disabled() ) {
+					return $method;
+				}
 				continue;
 			}
 
-			foreach ( $zone['shipping_methods'] ?? array() as $method ) {
-				if ( true === ( $method['is_enabled'] ?? false ) ) {
-					$methods[] = $method;
-				}
+			if ( ( $method['id'] ?? null ) === $context->shipping_method_id ) {
+				return $method;
 			}
 		}
 
-		return $methods;
+		return null;
 	}
 
-	// only these operators can show progressbar
-	private const PROGRESS_OPERATORS = array( '>', '=', '>=' );
-
-	/**
-	 * The method's progress targets: its weight-based free shipping amount and its progress rules.
-	 *
-	 * @return list<array{amount: int, operator: string}> Amounts in minor units of the base currency.
-	 */
+	/** @return list<array{amount: int, operator: string}> Amounts in minor units. */
 	private static function method_progress_targets( array $method ): array {
 		$targets = array();
-
-		// The plugin compares the subtotal with this amount using >=.
-		$is_weight_based = ShippingMethodTypes::WEIGHT_BASED === ( $method['type'] ?? '' );
-		if ( $is_weight_based && true === ( $method['is_free_shipping_enabled'] ?? false ) ) {
-			$targets[] = array(
-				'amount'   => (int) ( $method['base_free_shipping_min_amount'] ?? 0 ),
-				'operator' => '>=',
-			);
-		}
 
 		foreach ( $method['shipping_rules'] ?? array() as $rule ) {
 			$targets = array_merge( $targets, self::rule_progress_targets( $rule ) );
@@ -277,8 +246,7 @@ class CartResource {
 	}
 
 	/**
-	 * The targets of a progress rule: a free shipping rule whose conditions are all "cart subtotal"
-	 * with a PROGRESS_OPERATORS operator, one or ORed. Empty for any other rule.
+	 * Targets of a free shipping rule made only of "subtotal > / >=" conditions (one, or ORed).
 	 *
 	 * @return list<array{amount: int, operator: string}>
 	 */
@@ -301,7 +269,6 @@ class CartResource {
 				return array();
 			}
 
-			// Rule values are in major units; the plugin compares them in minor units the same way.
 			$targets[] = array(
 				'amount'   => Money::of( floatval( $condition['value'] ?? 0 ) )->getMinorAmount()->toInt(),
 				'operator' => $operator,
@@ -311,34 +278,11 @@ class CartResource {
 		return $targets;
 	}
 
-	/**
-	 * Whether one of the method's free shipping rules that are not progress rules passes for the cart.
-	 */
-	private static function passes_other_free_shipping_rule( CalculationContextDTO $context, array $method ): bool {
-		foreach ( $method['shipping_rules'] ?? array() as $rule ) {
-			if ( ! self::is_free_shipping_rule( $rule ) || ! empty( self::rule_progress_targets( $rule ) ) ) {
-				continue;
-			}
-
-			$probe                   = $method;
-			$probe['type']           = ShippingMethodTypes::FLAT_RATE;
-			$probe['base_amount']    = 1;
-			$probe['shipping_rules'] = array( $rule );
-
-			$decision = app( ShippingService::class )->get_calculated_decision_context( $context, $probe );
-			if ( 0 === (int) $decision->get_shipping_cost() ) {
-				return true;
-			}
-		}
-
-		return false;
-	}
-
 	private static function is_free_shipping_rule( $rule ): bool {
 		return is_array( $rule ) && Actions::SET_FREE_SHIPPING === ( $rule['action']['type'] ?? '' );
 	}
 
-	/** A Money array (display, ...) from a base currency minor amount, in the cart's display currency. */
+	/** A Money array in the cart's display currency. */
 	private static function money_from_minor( int $amount, array $currency ): array {
 		$money = Money::prepare_amount_object_from_minor( $amount, $currency['base_code'] ?? null, $currency['display_code'] ?? null );
 
