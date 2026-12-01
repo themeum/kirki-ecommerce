@@ -260,7 +260,7 @@
 		},
 		{
 			"id": "floating-cart",
-			"version": "1.5.7",
+			"version": "1.5.9",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Floating cart",
 			"type": "element",
@@ -287,6 +287,23 @@
 					"title": "Default",
 					"id": "base",
 					"template": "templates/cart-wrapper/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "div" }
+		},
+		{
+			"id": "free-shipping",
+			"version": "1.0.1",
+			"category": { "id": "cart", "title": "Cart", "order": 40 },
+			"title": "Free shipping progress",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/free-shipping/base.json",
 					"isDefault": true
 				}
 			],
