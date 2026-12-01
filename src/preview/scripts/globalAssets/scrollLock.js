@@ -9,9 +9,12 @@ const lockPage = (container) => {
 	}
 
 	const { documentElement, body } = document;
-	saved = { html: documentElement.style.overflow, body: body.style.overflow, container };
-	documentElement.style.overflow = 'hidden';
+	saved = { gutter: documentElement.style.scrollbarGutter, body: body.style.overflow, container };
 	body.style.overflow = 'hidden';
+	const hasScrollbar = window.innerWidth > documentElement.clientWidth;
+	if (hasScrollbar) {
+		documentElement.style.scrollbarGutter = 'stable';
+	}
 	window.kirkiSmoothScrollInstance?.stop();
 };
 
@@ -20,7 +23,7 @@ const unlockPage = () => {
 		return;
 	}
 
-	document.documentElement.style.overflow = saved.html;
+	document.documentElement.style.scrollbarGutter = saved.gutter;
 	document.body.style.overflow = saved.body;
 	saved = null;
 	window.kirkiSmoothScrollInstance?.start();
@@ -58,7 +61,10 @@ export const holdPageScroll = (container) => {
 	hovered = { container, enter };
 
 	// The cursor can already be over the asset, e.g. when it opened under the cursor.
-	if (container.matches(':hover')) {
+	// this applies to only the devices whose main input hovers (mouse):
+	// touch screens aren't affected
+	const canHover = window.matchMedia('(hover: hover)').matches;
+	if (canHover && container.matches(':hover')) {
 		lockPage(container);
 	}
 };
