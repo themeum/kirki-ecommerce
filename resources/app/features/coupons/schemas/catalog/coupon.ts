@@ -95,6 +95,7 @@ const CouponSchema = z.object({
   has_customer_limit: z.boolean().default(false),
   customer_limit: z.number().nullish(),
   current_usage_count: z.number().default(0),
+  is_combinable: z.boolean().default(false),
   is_active: z.boolean().default(true),
   status: CouponStatusSchema,
   products: z.array(ProductListItemWithVariantsSchema).default([]),

@@ -353,12 +353,12 @@ PayPal is a trademark of PayPal, Inc. CurrencyApi and ExchangeRate-API are trade
 
 = 1.0.3 - Dec 01, 2026 =
 
-* New: Added AmazonPay as a payment method.
+* New: Added Amazon Pay as a payment method.
 * New: Added support for automatically applying coupons to the cart and checkout without requiring a coupon code.
 * New: Added an option to prevent coupons from being combined with other coupons.
 * New: Added automatic coupon application to manually created orders, with the option to remove applied coupons.
 * Update: Displayed each discount on a separate line at checkout, in order details, and in email notifications.
-* Update: Redesigned admin notifications with countdown timers, loading states, and Undo and Retry actions.
+* Update: Redesigned admin notifications with countdown timers, Undo and Retry actions.
 * Update: Improved merchant notification messages with clearer and more relevant content.
 * Update: Refined dialog header spacing for a cleaner layout.
 * Fix: Fixed all known issues.

@@ -1,15 +1,8 @@
-import { type Dispatch, type ReactNode, type SetStateAction, useRef, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 
-import {
-  Dialog,
-  DialogBody,
-  DialogCloseButton,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import EmptyState from '@/components/ui/empty-state';
 import Image from '@/components/ui/image';
+import { PopoverContent } from '@/components/ui/popover';
 import QueryErrorState from '@/components/ui/query-error-state';
 import Searchbox from '@/components/ui/searchbox';
 import PaymentMethodRow from '@/features/settings/payment/components/dialogs/payment-method-row';
@@ -33,11 +26,6 @@ import { theme } from '@/theme';
 import { defineStyles, scoped } from '@/theme/mixins';
 import { __ } from '@/wpi18n';
 
-type OnlinePaymentPopupProps = {
-  openPopup: boolean;
-  setOpenPopup: Dispatch<SetStateAction<boolean>>;
-};
-
 type DialogRow = {
   key: string;
   name: string;
@@ -48,10 +36,14 @@ type DialogRow = {
   onUpdate?: () => void;
 };
 
+type OnlinePaymentPopupProps = {
+  onClose: () => void;
+};
+
 const manualKey = (id: string | number | undefined) => `manual:${String(id)}`;
 const gatewayKey = (id: string | number | undefined) => `gateway:${String(id)}`;
 
-const OnlinePaymentPopup = ({ openPopup, setOpenPopup }: OnlinePaymentPopupProps) => {
+const OnlinePaymentPopup = ({ onClose }: OnlinePaymentPopupProps) => {
   const searchRef = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState('');
 
@@ -109,14 +101,17 @@ const OnlinePaymentPopup = ({ openPopup, setOpenPopup }: OnlinePaymentPopupProps
       icon: <PresetIcon size={20} />,
       status: addedOfflineIds.has(preset.id) ? 'added' : 'not-added',
       onAdd: () =>
-        createOfflinePayment({
-          id: preset.id,
-          name: preset.name,
-          instructions: preset.instructions,
-          icon: null,
-          is_offline: true,
-          is_enabled: true,
-        }),
+        createOfflinePayment(
+          {
+            id: preset.id,
+            name: preset.name,
+            instructions: preset.instructions,
+            icon: null,
+            is_offline: true,
+            is_enabled: true,
+          },
+          { onSuccess: onClose },
+        ),
     };
   });
 
@@ -146,8 +141,8 @@ const OnlinePaymentPopup = ({ openPopup, setOpenPopup }: OnlinePaymentPopupProps
       ) : null,
       status: getGatewayRowStatus(gateway),
       blockedReason: gateway.update_blocked_reason,
-      onAdd: () => installOnlinePayment({ id }),
-      onUpdate: () => updateOnlinePaymentPlugin({ id }),
+      onAdd: () => installOnlinePayment({ id }, { onSuccess: onClose }),
+      onUpdate: () => updateOnlinePaymentPlugin({ id }, { onSuccess: onClose }),
     }));
 
   const visibleRows = filterRowsByName([...manualRows, ...gatewayRows], search);
@@ -194,41 +189,30 @@ const OnlinePaymentPopup = ({ openPopup, setOpenPopup }: OnlinePaymentPopupProps
   };
 
   return (
-    <Dialog
-      open={openPopup}
-      onOpenChange={(next) => {
-        if (!next) {
-          setOpenPopup(false);
-        }
+    <PopoverContent
+      align="end"
+      aria-label={__('Add a payment method', 'kirki-ecommerce')}
+      cssOverride={styles.content}
+      onOpenAutoFocus={(event) => {
+        event.preventDefault();
+        searchRef.current?.focus();
       }}
     >
-      <DialogContent
-        cssOverride={{ height: '656px', maxWidth: '360px' }}
-        onOpenAutoFocus={(event) => {
-          event.preventDefault();
-          searchRef.current?.focus();
-        }}
-      >
-        <DialogCloseButton />
-        <DialogHeader>
-          <DialogTitle>{__('Add a payment method', 'kirki-ecommerce')}</DialogTitle>
-        </DialogHeader>
-        <div css={scoped(styles.search)}>
-          <Searchbox
-            ref={searchRef}
-            value={search}
-            delay={0}
-            placeholder={__('Search...', 'kirki-ecommerce')}
-            onChange={(value) => setSearch(String(value))}
-            cssOverride={{
-              backgroundColor: theme.colors.background.solidSurfaceAlt,
-              borderColor: 'transparent',
-            }}
-          />
-        </div>
-        <DialogBody cssOverride={styles.body}>{renderBody()}</DialogBody>
-      </DialogContent>
-    </Dialog>
+      <div css={scoped(styles.search)}>
+        <Searchbox
+          ref={searchRef}
+          value={search}
+          delay={0}
+          placeholder={__('Search...', 'kirki-ecommerce')}
+          onChange={(value) => setSearch(String(value))}
+          cssOverride={{
+            backgroundColor: theme.colors.background.solidSurfaceAlt,
+            borderColor: 'transparent',
+          }}
+        />
+      </div>
+      <div css={scoped(styles.body)}>{renderBody()}</div>
+    </PopoverContent>
   );
 };
 
@@ -237,13 +221,24 @@ OnlinePaymentPopup.displayName = 'OnlinePaymentPopup';
 export default OnlinePaymentPopup;
 
 const styles = defineStyles({
+  content: {
+    width: '360px',
+    maxWidth: 'var(--radix-popover-content-available-width)',
+    maxHeight: 'min(560px, var(--radix-popover-content-available-height))',
+    padding: 0,
+    rowGap: 0,
+  },
   search: {
     flexShrink: 0,
     padding: `${theme.spacing[3]} ${theme.spacing[4]} 0`,
   },
   body: {
-    rowGap: 0,
-    paddingTop: theme.spacing[2],
+    display: 'flex',
+    flexDirection: 'column',
+    minHeight: 0,
+    overflowY: 'auto',
+    paddingInline: theme.spacing[4],
+    paddingBlock: theme.spacing[2],
   },
   gatewayIcon: {
     width: 'auto',

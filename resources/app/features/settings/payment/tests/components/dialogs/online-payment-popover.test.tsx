@@ -3,8 +3,9 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { delay, http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { Popover } from '@/components/ui/popover';
 import { endpoints } from '@/config/endpoints';
-import OnlinePaymentPopup from '@/features/settings/payment/components/dialogs/online-payment-dialog';
+import OnlinePaymentPopup from '@/features/settings/payment/components/dialogs/online-payment-popover';
 import { server } from '@/tests/msw/server';
 
 const baseUrl = window.kirki_ecommerce.rest_url_base;
@@ -16,7 +17,9 @@ const renderDialog = () => {
 
   return render(
     <QueryClientProvider client={queryClient}>
-      <OnlinePaymentPopup openPopup setOpenPopup={vi.fn()} />
+      <Popover open>
+        <OnlinePaymentPopup onClose={vi.fn()} />
+      </Popover>
     </QueryClientProvider>,
   );
 };

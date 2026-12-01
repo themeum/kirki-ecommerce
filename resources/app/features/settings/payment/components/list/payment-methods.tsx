@@ -26,11 +26,12 @@ import ActionGroup from '@/components/ui/action-group';
 import Button from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import Flex from '@/components/ui/flex';
+import { Popover, PopoverTrigger } from '@/components/ui/popover';
 import { StackedItems } from '@/components/ui/stacked-items';
 import Text from '@/components/ui/text';
 import OfflinePaymentPopup from '@/features/settings/payment/components/dialogs/offline-payment-dialog';
-import OnlinePaymentPopup from '@/features/settings/payment/components/dialogs/online-payment-dialog';
 import OnlinePaymentEditPopup from '@/features/settings/payment/components/dialogs/online-payment-edit-dialog';
+import OnlinePaymentPopup from '@/features/settings/payment/components/dialogs/online-payment-popover';
 import PaymentMethodDragOverlay from '@/features/settings/payment/components/list/payment-method-drag-overlay';
 import SortablePaymentMethod from '@/features/settings/payment/components/list/sortable-payment-method';
 import type {
@@ -214,14 +215,20 @@ const PaymentMethods = (props: PaymentMethodsProps) => {
                 </Text>
               </Flex>
               <ActionGroup>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setIsOnlineInstallDialogOpen(true)}
+                <Popover
+                  open={isOnlineInstallDialogOpen}
+                  onOpenChange={setIsOnlineInstallDialogOpen}
                 >
-                  <PlusIcon />
-                  {__('Add', 'kirki-ecommerce')}
-                </Button>
+                  <PopoverTrigger asChild>
+                    <Button variant="secondary" size="sm">
+                      <PlusIcon />
+                      {__('Add', 'kirki-ecommerce')}
+                    </Button>
+                  </PopoverTrigger>
+                  {isOnlineInstallDialogOpen && (
+                    <OnlinePaymentPopup onClose={() => setIsOnlineInstallDialogOpen(false)} />
+                  )}
+                </Popover>
               </ActionGroup>
             </Flex>
 
@@ -270,13 +277,6 @@ const PaymentMethods = (props: PaymentMethodsProps) => {
         editingMethod={editingOfflineMethod}
         setEditingMethod={setEditingOfflineMethod}
       />
-
-      {isOnlineInstallDialogOpen && (
-        <OnlinePaymentPopup
-          openPopup={isOnlineInstallDialogOpen}
-          setOpenPopup={setIsOnlineInstallDialogOpen}
-        />
-      )}
 
       <OnlinePaymentEditPopup
         editedItem={editingOnlineMethod}

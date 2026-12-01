@@ -21,6 +21,9 @@ return [
         //
     },
     '1.0.3' => function () {
-        (new OnlinePaymentService())->move_legacy_plugins();
+        //
     },
+    '1.0.4' => function () {
+        (new OnlinePaymentService())->move_legacy_plugins();
+    }
 ];

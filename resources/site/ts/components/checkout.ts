@@ -503,11 +503,12 @@ export function checkout(componentConfig: CheckoutConfig = {}) {
       return this.cartData?.items?.find((item) => item.id === id);
     },
 
-    formatCouponDiscount(coupon: any): string {
+    formatCouponDiscount(coupon: CartCoupon): string {
       if (!coupon) {
         return '';
       }
-      let text = coupon.code ?? '';
+
+      let text = coupon.method === 'automatic' ? coupon.title : (coupon.code ?? 'coupon.title');
       if (coupon.discount_value_type === 'percentage' && coupon.discount_amount_percentage) {
         text += ` ${coupon.discount_amount_percentage}%`;
       }
