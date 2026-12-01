@@ -2,7 +2,6 @@
 
 /**
  * Plugin Name:       Load Kirki Payment Gateways
- * Plugin URI:        https://kirki.com/
  * Description:       Development tool that lists the payment gateways bundled in kirki-ecommerce/payments on the Plugins screen.
  * Version:           1.0.0
  * Author:            Themeum

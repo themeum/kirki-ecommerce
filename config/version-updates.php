@@ -2,6 +2,8 @@
 
 defined('ABSPATH') || exit;
 
+use Kirki\Ecommerce\App\Services\OnlinePaymentService;
+
 use function Kirki\Ecommerce\Framework\migrator;
 
 return [
@@ -17,5 +19,8 @@ return [
     },
     '1.0.2' => function () {
         //
+    },
+    '1.0.3' => function () {
+        (new OnlinePaymentService())->move_legacy_plugins();
     },
 ];

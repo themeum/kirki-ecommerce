@@ -32,7 +32,7 @@ const readHeaderField = (source, field) => {
   return match ? match[1].trim() : '';
 };
 
-const stripBrandPrefix = (name) => name.replace(/^kirki\s+/i, '');
+const stripBrandPrefix = (name) => name.replace(/^kirki(\s+ecommerce)?\s+/i, '');
 
 const readOrder = (header, slug) => {
   const value = readHeaderField(header, 'Order');

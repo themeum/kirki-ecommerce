@@ -23,7 +23,8 @@ anything.
 - [7. How an install works](#7-how-an-install-works)
 - [8. How an update works](#8-how-an-update-works)
 - [9. Adding a new gateway](#9-adding-a-new-gateway)
-- [10. Where this differs from WordPress.org plugins](#10-where-this-differs-from-wordpressorg-plugins)
+- [10. Slug rename (1.0.3)](#10-slug-rename-103)
+- [11. Where this differs from WordPress.org plugins](#11-where-this-differs-from-wordpressorg-plugins)
 
 ---
 
@@ -50,16 +51,16 @@ the host ports.
 
 ## 2. Building the zips
 
-`npm run build:payments` reads each `payments/kirki-*` folder and writes the
+`npm run build:payments` reads each `payments/kirki-ecommerce-*` folder and writes the
 gateways that it builds:
 
 ```
 gateways/
-  payments                   the catalog file (section 3), always written
-  kirki-stripe/
-    kirki-stripe-1.0.0.zip   installable plugin, one top-level kirki-stripe/ folder
-    logo.svg                 copied from assets/logo.svg
-    meta.json                catalog values, changelog, sha256, source_sha256
+  payments                             the catalog file (section 3), always written
+  kirki-ecommerce-stripe/
+    kirki-ecommerce-stripe-1.0.0.zip   installable plugin, one top-level kirki-ecommerce-stripe/ folder
+    logo.svg                           copied from assets/logo.svg
+    meta.json                          catalog values, changelog, sha256, source_sha256
 ```
 
 ### Which gateways are built
@@ -150,15 +151,15 @@ object with the key `payments` (no file extension) and `Content-Type: applicatio
 [
   {
     "id": "stripe",
-    "slug": "kirki-stripe",
+    "slug": "kirki-ecommerce-stripe",
     "name": "Stripe",
-    "description": "Stripe payment gateway for Kirki ecommerce.",
+    "description": "Stripe payment gateway for Kirki eCommerce.",
     "version": "1.0.0",
     "requires_kirki_ecommerce": "",
     "requires_wp": "",
     "requires_php": "",
-    "icon_url": "https://example.com/bucket/kirki-stripe/logo.svg",
-    "download_url": "https://example.com/bucket/kirki-stripe/kirki-stripe-1.0.0.zip",
+    "icon_url": "https://example.com/bucket/kirki-ecommerce-stripe/logo.svg",
+    "download_url": "https://example.com/bucket/kirki-ecommerce-stripe/kirki-ecommerce-stripe-1.0.0.zip",
     "sha256": "<64 hex characters>",
     "source_sha256": "<64 hex characters>"
   }
@@ -239,7 +240,7 @@ CDNs do this), because the hash would not match.
 
 ## 5. Releasing a gateway update
 
-1. Change the code in `payments/kirki-<name>/`.
+1. Change the code in `payments/kirki-ecommerce-<name>/`.
 2. Increase its `Version` header, for example `1.0.0` to `1.0.1`.
 3. Add a `## 1.0.1` section to its `CHANGELOG.md`.
 4. If the new code needs a newer core, set `Requires Kirki eCommerce:` to that version.
@@ -309,7 +310,9 @@ gateway again restores them.
 ## 8. How an update works
 
 A gateway has an update when its plugin `<slug>/<slug>.php` is installed and
-the catalog `version` is greater than the plugin `Version` header.
+the catalog `version` is greater than the plugin `Version` header. A gateway
+that is still installed under its old `kirki-<name>` slug always has an
+update, which moves it (section 10).
 
 ### Requirements
 
@@ -380,12 +383,13 @@ sent by the browser is ignored. It clears the list cache, then:
 
 ## 9. Adding a new gateway
 
-1. Create `payments/kirki-<name>/` with `kirki-<name>.php` (plugin header) and
-   `assets/logo.svg`. Add a `CHANGELOG.md` if you want a changelog in the
-   details popup.
+1. Create `payments/kirki-ecommerce-<name>/` with `kirki-ecommerce-<name>.php`
+   (plugin header, `Plugin Name: Kirki eCommerce <Name>`, PHP functions
+   prefixed `kirki_ecommerce_<name>_`) and `assets/logo.svg`. Add a
+   `CHANGELOG.md` if you want a changelog in the details popup.
 2. Run `npm run build:payments`. The new gateway is built because the live
    catalog does not have it. The other gateways are kept.
-3. Upload `gateways/kirki-<name>/`, then `gateways/payments` last (section 4).
+3. Upload `gateways/kirki-ecommerce-<name>/`, then `gateways/payments` last (section 4).
    Or run `npm run publish:payments` with the values for your bucket.
 
 The gateway appears in the dialog when the store cache refreshes (up to 15
@@ -393,7 +397,68 @@ minutes, plus the `max-age=60` of the catalog object).
 
 ---
 
-## 10. Where this differs from WordPress.org plugins
+## 10. Slug rename (1.0.3)
+
+Gateways released before Kirki eCommerce 1.0.3 used the slug `kirki-<name>`
+(`kirki-stripe/kirki-stripe.php`). They now use `kirki-ecommerce-<name>`. The
+provider `id` and the settings key did not change (`stripe`), so saved settings
+and orders still match.
+
+The 16 old slugs are a fixed list in `App\Payment\LegacyPaymentGateways`:
+`kirki-authorizenet`, `kirki-bkash`, `kirki-eway`, `kirki-klarna`,
+`kirki-mollie`, `kirki-payfast`, `kirki-paymongo`, `kirki-paystack`,
+`kirki-payu`, `kirki-quickpay`, `kirki-razorpay`, `kirki-redsys`,
+`kirki-square`, `kirki-sslcommerz`, `kirki-stripe` and `kirki-twocheckout`.
+No other plugin is changed. Remove the class in 2.0.0.
+
+### How a gateway moves
+
+1. The store installs the new-slug package from the catalog, with the usual
+   SHA-256 check, and does not activate it.
+2. If the old plugin was active, the store replaces the old basename with the
+   new one in `active_plugins`. The new code loads from the next request. It
+   never loads in the same request as the old code. On multisite, a
+   network-active old gateway is not moved yet: the store does not change it,
+   and the gateway keeps the "Update" button and the notice.
+3. The store deletes the old folder.
+
+If a step fails, the old gateway stays installed with the same active state,
+and checkout still works. A partly moved gateway (both folders present) still
+counts as old, so the next move finishes it.
+
+### When it moves
+
+- **Automatically, once.** The `1.0.3` entry in `config/version-updates.php`
+  tries to move every old gateway on the first admin request after the core
+  update. A failure does not stop the request, and there is no retry.
+- **From the Payments settings.** An old gateway always shows **Update
+  Available**, whatever its version. **Update** runs the same move.
+- **Not from WordPress updates.** An old gateway never shows an update on the
+  Plugins page or in auto-updates. The WordPress updater would delete the old
+  folder and then fail to reactivate the plugin, so the gateway would turn off.
+
+While an old gateway is installed, users who can install plugins see an admin
+notice that names it and links to the Payments settings. The Payments settings
+list only active gateways, so an inactive old gateway whose automatic move
+failed must be activated first. The notice says so.
+
+### Order icons
+
+Orders keep the gateway icon URL from checkout time
+(`…/plugins/kirki-stripe/assets/logo.svg`). The order API responses return
+such a URL with the new folder in its place. The stored order is not changed.
+
+### Release order
+
+Publish the new-slug catalog first, then release core 1.0.3. If core comes
+first, its one automatic attempt finds no new slugs and moves nothing, and only
+the Payments settings path is left. Stores on core 1.0.2 or older show no update
+for old gateways. Their gateways keep working, and a new install gets the new
+slug.
+
+---
+
+## 11. Where this differs from WordPress.org plugins
 
 - **Own bucket.** Gateways are not on WordPress.org. The catalog is a plain
   JSON object that you host.

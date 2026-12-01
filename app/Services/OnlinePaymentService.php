@@ -16,6 +16,7 @@ use Kirki\Ecommerce\App\Payment\PaymentGatewayUpdates;
 use Kirki\Ecommerce\App\Payment\PaymentProvider;
 use Kirki\Ecommerce\App\Supports\Facades\Settings;
 use Kirki\Ecommerce\Framework\Supports\Facades\File;
+use Kirki\Ecommerce\Framework\Supports\Facades\Option;
 use Exception;
 use function Kirki\Ecommerce\Framework\collection;
 use function Kirki\Ecommerce\Framework\throw_anyway;
@@ -127,6 +128,7 @@ class OnlinePaymentService
      * The download URL always comes from the catalog, never from the caller.
      * The catalog cache is dropped first, so the update uses the newest entry.
      * The gateway stays active and keeps its saved settings.
+     * A gateway that is still installed under its old `kirki-<x>` slug is moved to the new slug.
      *
      * @since 1.0.1
      *
@@ -156,12 +158,88 @@ class OnlinePaymentService
             Response::BAD_REQUEST
         );
 
-        $this->install_package($gateway['download_url']);
+        if ($state['is_legacy']) {
+            $this->move_plugin($gateway, $state['plugin']);
+        } else {
+            $this->install_package($gateway['download_url']);
+        }
 
         $this->catalog->flush();
         Payment::init_registry();
 
         return $this->find_or_fail($id);
+    }
+
+    /**
+     * Move every gateway that is still installed under its old `kirki-<x>` slug.
+     *
+     * A failure skips that gateway only. The Payments page and the admin
+     * notice stay as the fallback for it.
+     *
+     * @since 1.0.3
+     *
+     * @return void
+     */
+    public function move_legacy_plugins()
+    {
+        $this->catalog->flush();
+
+        foreach ($this->updates->states() as $state) {
+            if (!$state['is_legacy'] || !$state['update_available']) {
+                continue;
+            }
+
+            try {
+                $this->move_plugin($state['gateway'], $state['plugin']);
+            } catch (Exception $exception) {
+                continue;
+            }
+        }
+    }
+
+    /**
+     * Replace an old-slug gateway plugin with the new-slug catalog package.
+     *
+     * The new plugin is installed inactive. When the old plugin was active, the
+     * new basename takes its place in `active_plugins`, so the new code loads
+     * from the next request and never runs next to the old code. Then the old
+     * plugin is deleted. A failure before the swap leaves the old plugin as it was.
+     *
+     * @since 1.0.3
+     *
+     * @param array<string, string> $gateway    Catalog entry of the new slug.
+     * @param string                $old_plugin Basename of the old plugin, e.g. "kirki-stripe/kirki-stripe.php".
+     * @return void
+     * @throws Exception When the package is untrusted, the old plugin is network-active, or a step fails.
+     */
+    protected function move_plugin(array $gateway, string $old_plugin)
+    {
+        throw_if(
+            !PaymentGatewayCatalog::is_trusted_url($gateway['download_url'], $this->catalog->base_url()),
+            __('The payment method package is not from a trusted source.', 'kirki-ecommerce'),
+            Exception::class,
+            Response::BAD_REQUEST
+        );
+
+        $active_plugins = (array) Option::get('active_plugins', [], false);
+        $position = array_search($old_plugin, $active_plugins, true);
+
+        // shortcut: network-active gateways stay on the old slug until themeum/framework can write site options (task 4.9).
+        throw_if(
+            $position === false && Extension::is_active($old_plugin),
+            __('A network-active payment method cannot be moved yet.', 'kirki-ecommerce'),
+            Exception::class,
+            Response::BAD_REQUEST
+        );
+
+        $this->install_package($gateway['download_url'], false);
+
+        if ($position !== false) {
+            $active_plugins[$position] = PaymentGatewayUpdates::plugin_basename($gateway['slug']);
+            Option::set('active_plugins', array_values(array_unique($active_plugins)), null, false);
+        }
+
+        Extension::remove($old_plugin);
     }
 
     /**
@@ -258,10 +336,11 @@ class OnlinePaymentService
      * @since 1.0.0
      *
      * @param string $download_url Catalog download URL.
+     * @param bool   $activate     Whether to activate the plugin after the install.
      * @return void
      * @throws Exception When the download fails, the checksum does not match, or the install or activation fails.
      */
-    protected function install_package(string $download_url)
+    protected function install_package(string $download_url, bool $activate = true)
     {
         $package_file = $this->updates->verified_package($download_url);
 
@@ -272,7 +351,7 @@ class OnlinePaymentService
         }
 
         try {
-            Extension::install($package_file, true, true);
+            Extension::install($package_file, $activate, true);
         } finally {
             File::delete($package_file);
         }

@@ -522,7 +522,7 @@ class ConcurrencySafetyTest extends RestTestCase
     protected function bkash_provider()
     {
         foreach (['BkashConstant', 'BkashRejectedException', 'BkashUnknownResultException', 'BkashClient', 'BkashTransactionBuilder', 'BkashPaymentCheckJob', 'Bkash'] as $class) {
-            require_once dirname(__DIR__, 2) . '/payments/kirki-bkash/src/' . $class . '.php';
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-bkash/src/' . $class . '.php';
         }
 
         return new class extends Bkash {
@@ -623,7 +623,7 @@ class ConcurrencySafetyTest extends RestTestCase
     protected function sslcommerz_provider()
     {
         foreach (['SslcommerzConstant', 'SslcommerzRejectedException', 'SslcommerzUnknownResultException', 'SslcommerzClient', 'SslcommerzTransactionBuilder', 'SslcommerzPaymentCheckJob', 'SslcommerzRefundCheckJob', 'Sslcommerz'] as $class) {
-            require_once dirname(__DIR__, 2) . '/payments/kirki-sslcommerz/src/' . $class . '.php';
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-sslcommerz/src/' . $class . '.php';
         }
 
         return new class extends Sslcommerz {
