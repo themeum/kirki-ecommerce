@@ -319,6 +319,7 @@ class CartResource extends Resource
 
             $applied[] = [
                 'code' => $coupon->code,
+                'method' => $coupon->method ?? CouponMethod::CODE,
                 'title' => $coupon->title,
                 'discount_value_type' => $coupon->discount_value_type,
                 'discount_amount_percentage' => $coupon->discount_amount_percentage,
