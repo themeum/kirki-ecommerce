@@ -293,6 +293,23 @@
 			"metadata": { "provider": "kirki-ecommerce", "element": "div" }
 		},
 		{
+			"id": "free-shipping",
+			"version": "1.0.1",
+			"category": { "id": "cart", "title": "Cart", "order": 40 },
+			"title": "Free shipping progress",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/free-shipping/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "div" }
+		},
+		{
 			"id": "mini-cart-overlay",
 			"version": "1.3.8",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },

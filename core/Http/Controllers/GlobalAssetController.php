@@ -43,7 +43,9 @@ class GlobalAssetController {
 
 		$variant_id = (int) $request->get_param( 'variant_id' );
 
-		$cart = CartResource::current( $this->cart_token( $request ) );
+		// Only the floating cart shows free shipping (its free-shipping instance).
+		$with_free_shipping = 'floating-cart' === $asset_id;
+		$cart               = CartResource::current( $this->cart_token( $request ), $with_free_shipping );
 		if ( null !== $cart ) {
 			$options['kirki_ecommerce_cart'] = $cart;
 
