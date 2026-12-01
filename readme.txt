@@ -358,7 +358,7 @@ PayPal is a trademark of PayPal, Inc. CurrencyApi and ExchangeRate-API are trade
 * New: Added an option to prevent coupons from being combined with other coupons.
 * New: Added automatic coupon application to manually created orders, with the option to remove applied coupons.
 * Update: Displayed each discount on a separate line at checkout, in order details, and in email notifications.
-* Update: Redesigned admin notifications with countdown timers, loading states, and Undo and Retry actions.
+* Update: Redesigned admin notifications with countdown timers, Undo and Retry actions.
 * Update: Improved merchant notification messages with clearer and more relevant content.
 * Update: Refined dialog header spacing for a cleaner layout.
 * Fix: Fixed all known issues.
