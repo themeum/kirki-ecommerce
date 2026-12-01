@@ -58,6 +58,16 @@ class CurrencyResource {
 		return (string) Money::resolve_display_currency();
 	}
 
+	/** The store's currency symbol position. */
+	public static function symbol_position(): string {
+		if ( ! class_exists( CurrencyService::class ) ) {
+			return 'before';
+		}
+
+		$preferences = app( CurrencyService::class )->get_currency_preferences();
+		return 'after' === ( $preferences['currency_position'] ?? '' ) ? 'after' : 'before';
+	}
+
 	/**
 	 * Flags of these currencies, as the plugin's Settings > Currency shows them: its currency
 	 * catalog (CurrencyService::list()) through AvailableCurrencyListResource.

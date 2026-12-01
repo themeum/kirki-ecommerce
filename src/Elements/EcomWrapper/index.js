@@ -7,14 +7,44 @@ import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 
 const { kirki } = window;
 
+const PRICE_AMOUNT_TYPES = [
+	'regular-price-amount',
+	'sale-price-amount',
+	'cart-item-price-amount',
+	'cart-subtotal-amount',
+	'cart-total-amount',
+	'price-min-amount',
+	'price-max-amount',
+];
+
+const shouldReverseCurrencyPrice = (children) => {
+	if (children?.length !== 2) return false;
+
+	const types = children.map((id) => kirki.getCanvasElement(id)?.properties?.type);
+	const symbolIndex = types.indexOf('currency-symbol');
+	if (symbolIndex === -1 || !PRICE_AMOUNT_TYPES.includes(types[1 - symbolIndex])) {
+		return false;
+	}
+
+	const symbolAfter = window.wp_kirki_ecommerce?.currencyPosition === 'after';
+	// Reverse only when the saved order differs from the store setting.
+	return symbolAfter !== (symbolIndex === 1);
+};
+
 const EcomWrapper = ({ elementId, className, elementRef, renderChildren, otherProps }) => {
 	const element = kirki.getCanvasElement(elementId);
-	const isCurrencyDropdown = element?.properties?.type === 'currency-dropdown';
+	const type = element?.properties?.type;
+	const isCurrencyDropdown = type === 'currency-dropdown';
 	const Tag = isCurrencyDropdown ? 'div' : element?.properties?.tag || 'div';
 	const childSettings = isCurrencyDropdown ? { otherProps: { ...otherProps, currency: currentCurrency } } : undefined;
+	const attributes = kirki.getAllAttributes(element);
+	// Match the storefront visually while keeping the saved block order.
+	if (type === 'price-with-currency' && shouldReverseCurrencyPrice(element.children)) {
+		attributes.style = { ...attributes.style, flexDirection: 'row-reverse' };
+	}
 
 	return (
-		<Tag {...kirki.getAllAttributes(element)} className={className} ref={elementRef}>
+		<Tag {...attributes} className={className} ref={elementRef}>
 			{renderChildren?.(childSettings)}
 		</Tag>
 	);

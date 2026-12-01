@@ -42,6 +42,7 @@ class Asset {
 				'ecommerceAssetBaseUrl' => KIRKI_ECOM_ELEMENTS_URL . 'assets',
 				'currencies'            => $currencies,
 				'currencyCode'          => $currencies ? CurrencyResource::current_code() : '',
+				'currencyPosition'      => CurrencyResource::symbol_position(),
 				'restUrl'               => rest_url( KIRKI_ECOM_ELEMENTS_REST_NAMESPACE . '/' ),
 			)
 		);
