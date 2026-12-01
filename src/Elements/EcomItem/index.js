@@ -1,4 +1,5 @@
 import React from 'react';
+import { currentCurrency } from '../../utils/currencyCanvas';
 import CustomSettings from './CustomSettings';
 import { getVariantSettings, removeHyphenAndCapitalize } from '../utils';
 import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
@@ -6,7 +7,7 @@ import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 
 const { kirki } = window;
 
-const EcomItem = ({ elementId, className, elementRef, renderChildren }) => {
+const EcomItem = ({ elementId, className, elementRef, renderChildren, otherProps }) => {
 	const element = kirki.getCanvasElement(elementId);
 	if (
 		['variant-color', 'variant-list'].includes(element?.properties?.type) &&
@@ -16,9 +17,15 @@ const EcomItem = ({ elementId, className, elementRef, renderChildren }) => {
 		return null;
 	}
 	const Tag = element?.properties?.tag || 'div';
+	const attributes = kirki.getAllAttributes(element);
+	const currency = otherProps?.currency;
+	if (element?.properties?.type === 'currency-option' && currency) {
+		attributes['data-currency-option'] = currency.code;
+		attributes['aria-pressed'] = currency.code === currentCurrency?.code;
+	}
 
 	return (
-		<Tag {...kirki.getAllAttributes(element)} className={className} ref={elementRef}>
+		<Tag {...attributes} className={className} ref={elementRef}>
 			{renderChildren?.()}
 		</Tag>
 	);

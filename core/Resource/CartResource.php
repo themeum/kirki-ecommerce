@@ -26,6 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @phpstan-type Money array{
  *     display: string,                // formatted, e.g. '৳30.00'
+ *     currency: array{code: string, symbol: string}, // e.g. BDT, ৳
  * }
  *
  * @phpstan-type CartLineProduct array{
@@ -63,12 +64,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     currency: array{
  *         code: string,               // e.g. 'BDT'
  *         base_code: string,
- *         display_code: string,       // CartCurrencyMeta
+ *         display_code: string,
  *     },
  *     shipping_method?: mixed,        // ShippingPriceMeta shows once it is set
  *     pricing: array{
  *         display_items_subtotal_money_object: Money,   // CartSubtotalMeta
- *         display_total_money_object: Money,            // CartTotalMeta
+ *         display_total_money_object: Money,            // CartTotalMeta; its currency for CurrencyMeta
  *         display_shipping_amount_money_object?: Money, // ShippingPriceMeta
  *         tax_lines?: list<mixed>,                      // TaxPriceMeta shows when not empty
  *         display_tax_total_money_object?: Money,       // TaxPriceMeta

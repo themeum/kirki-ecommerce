@@ -41,6 +41,7 @@ Ecommerce/
       BrandResource.php             Brands
       CartResource.php              The visitor's cart
       WishlistResource.php          The visitor's wishlist
+      CurrencyResource.php          Active store currencies and the visitor's display currency
     Collections/                    namespace Kirki\EcommerceElements\Collections
       CollectionRegistry.php        Registers the collection sources (kirki_collection_sources)
       {Product,Category,Brand,Wishlist}Collection.php
@@ -63,17 +64,25 @@ Ecommerce/
       EcomMeta/                     kirki-ecom-meta
       EcomWrapper/                  kirki-ecom-wrapper and type-based settings
       TestElement/                  Custom-settings development surface
+    utils/currencyCanvas.js         Currency values for the Builder canvas
     utils/libraryAssetEdit.js       Opens an ecommerce asset in nested Library Edit
     preview/                        Frontend bundle and scripts
+      scripts/currencyDropdown/     Currency selection and dropdown dismissal
 ```
 
-The Builder bundles `src/main.js` to `assets/js/editor.min.js` and `src/preview/index.js` to `assets/js/preview.min.js`. The frontend bundle handles collection filtering and product variation preview state. The editor bundle is loaded on the Builder page, while the preview bundle is loaded on public pages.
+The Builder bundles `src/main.js` to `assets/js/editor.min.js` and `src/preview/index.js` to `assets/js/preview.min.js`. The frontend bundle handles collection filtering, currency switching, and product variation preview state. The editor bundle is loaded on the Builder page, while the preview bundle is loaded on public pages.
 
 ## Insert panel and collections
 
-`src/InsertPanel/index.js` calls `window.kirki.addEcommerceCategory()`. The eCommerce section has **Product**, **Search, filter & sorting**, and **Cart & Checkout**. Each reads the `all.json` of its folder in `assets/prebuilts/`: Product (`product/`: Product Card, Product Details), Search, filter & sorting (`filters/`: Shop Page) and Cart & Checkout (`cart/`: Cart Page). The Shop Page is a product collection (Product Card items, numeric pagination) with a sort dropdown and the category, price, list, color and brand filters, all linked to it by `collectionFilter.collectionId`. A filter's heading (`data-filter-collapse`) folds it and the sort button (`data-filter-dropdown`) opens its option list, both in `filter.js` (plain divs, so the editor shows the real options); a color or list filter without a key uses the store's first attribute of that kind (`FilterWrapper::default_key()`), and its heading is the `filter-name` meta. The sort button shows the `sort-label` meta. The single filter and sort presets that core's collection "Filter & sort" inserts live in `assets/presets/templates/collection-filters/` (registered in `assets/presets/index.json` as hidden assets `collection-<type>`). `index.php` exposes the prebuilt base URL to the editor as `window.wp_kirki_ecommerce.ecommerceAssetBaseUrl/prebuilts`.
+`src/InsertPanel/index.js` calls `window.kirki.addEcommerceCategory()`. The eCommerce section has **Product**, **Search, filter & sorting**, and **Cart & Checkout**. Each reads the `all.json` of its folder in `assets/prebuilts/`: Product (`product/`: Product Card, Product Details, Currency), Search, filter & sorting (`filters/`: Shop Page) and Cart & Checkout (`cart/`: Cart Page). The Shop Page is a product collection (Product Card items, numeric pagination) with a sort dropdown and the category, price, list, color and brand filters, all linked to it by `collectionFilter.collectionId`. A filter's heading (`data-filter-collapse`) folds it and the sort button (`data-filter-dropdown`) opens its option list, both in `filter.js` (plain divs, so the editor shows the real options); a color or list filter without a key uses the store's first attribute of that kind (`FilterWrapper::default_key()`), and its heading is the `filter-name` meta. The sort button shows the `sort-label` meta. The single filter and sort presets that core's collection "Filter & sort" inserts live in `assets/presets/templates/collection-filters/` (registered in `assets/presets/index.json` as hidden assets `collection-<type>`). `index.php` exposes the prebuilt base URL to the editor as `window.wp_kirki_ecommerce.ecommerceAssetBaseUrl/prebuilts`.
 
 These Insert-panel prebuilts are separate from the accepted library assets in `assets/presets/`. Product, category, and brand collection sources are registered through `kirki_collection_sources`. Product collections support category and brand filters; the filter script updates the linked collection and URL when a checkbox changes.
+
+### Currency dropdown
+
+The **Currency** prebuilt lives at `assets/prebuilts/product/listing/elements/currency.json`. Its `currency-dropdown` wrapper shows the visitor's currency in the toggle and repeats the `currency-option` item for each active store currency. The storefront hides the dropdown when fewer than two currencies are active. The Builder canvas uses the currency list and current currency code from `window.wp_kirki_ecommerce`.
+
+On the storefront, selecting a currency sets the `kecom_currency` cookie and reloads the page so the shop plugin can display prices in that currency. When switching currencies with an active price range, the script clears `filter[price]` and the `page` parameter so the old range is never applied in the new currency. An outside click or Escape closes the dropdown. Escape also clears focus from the toggle or a focused option inside it.
 
 ## Library provider and preset catalog
 
@@ -137,12 +146,18 @@ All ecommerce frontend rendering goes through `core/ElementGenerator.php` and th
 | `kirki-ecom-action`  | Buttons and filter controls | `Actions/ActionFactory.php` by `properties.type`: `filter`, `add-to-cart`, `add-to-wishlist`, `quick-view`; other types use the base action renderer.                                                     |
 | `kirki-ecom-item`    | One product or variant item | `Item/ItemFactory.php` by `properties.type`: `product`, `product-image`, `variant`, `variant-color`, `variant-list`.                                                                                      |
 | `kirki-ecom-items`   | A group of items            | `Items/ItemsFactory.php`: `gallery`, `variants`, and `variant-group`, which holds color or list variant items.                                                                                            |
-| `kirki-ecom-meta`    | Product/category/price text | `Meta/MetaFactory.php`: `category-title`, `product-title`, `regular-price`, `sale-price`, `discount-amount`, `gallery-main-product-image`, `variant-name`, `variant-selected-value`, `variant-value`. |
-| `kirki-ecom-wrapper` | Response or overlay asset   | `Wrapper/WrapperFactory.php` selects by `properties.assetId`, falling back to `properties.type`. It includes cart, wishlist, and quick-view wrappers.                                                     |
+| `kirki-ecom-meta`    | Product, price, and currency data | `Meta/MetaFactory.php`: `category-title`, `product-title`, `regular-price`, `sale-price`, `discount-amount`, `currency-code`, `currency-symbol`, `gallery-main-product-image`, `variant-name`, `variant-selected-value`, `variant-value`. |
+| `kirki-ecom-wrapper` | Response or overlay asset   | `Wrapper/WrapperFactory.php` selects by `properties.assetId`, falling back to `properties.type`. It includes cart, wishlist, quick-view, and currency dropdown wrappers.                                                     |
 
 The base renderers preserve Kirki's generated markup and add the corresponding `kirki-ecom-*` attribute. `ProductItem` can add a product ID from render context. Variant item renderers expose `default`, `active`, or `disabled` as `data-variant-state`. The custom settings for actions, items, item groups, and wrappers dispatch from the selected element's `properties.type`. The wrapper settings currently cover the cart response types; additional registered wrappers can render without a custom settings panel.
 
 The `kirki-add-to-cart` element and `TestElement` remain registered. TestElement is a development surface for settings. The Add to cart default preset uses `kirki-ecom-action` state children, while its small variant still uses the older `kirki-add-to-cart` element.
+
+### Currency and price metas
+
+`CurrencyMeta` provides `currency-code`, `currency-symbol`, `currency-name`, `currency-flag`, and `currency-sublabel`. The dropdown passes the currency for the toggle or each option through `kirki_ecommerce_currency`. In product and cart contexts, the code and symbol can also come from the currency used to format the surrounding prices. `cart-currency` remains an alias for the currency code.
+
+Use a single formatted price meta for each product or cart price. The shop plugin supplies the full display value, including the store's currency symbol position. Both variants of `product-price` use `regular-price` and `sale-price`. The `floating-cart`, `mini-cart-overlay`, and `cart-wrapper` presets use the formatted cart metas for line prices and their applicable totals. Amount-only metas remain available for custom layouts, including the price range filter, which uses a separate currency symbol and numeric minimum and maximum labels.
 
 ### Instances and Library Edit
 

@@ -451,3 +451,32 @@ $asset: '[kirki-ecom-global-asset]';
 		animation-name: kirki-ecom-overlay-slide-to-right;
 	}
 }
+
+[data-currency-dropdown] {
+	> summary::-webkit-details-marker {
+		display: none;
+	}
+
+	&[open] > summary svg {
+		transform: rotate(180deg);
+	}
+
+	[data-currency-option]::after {
+		content: '';
+		box-sizing: border-box;
+		width: 10px;
+		height: 6px;
+		margin-inline-start: auto;
+		flex: none;
+	}
+
+	[data-currency-option][aria-pressed='true'] {
+		background-color: #f6f5f8;
+
+		&::after {
+			border: solid currentColor;
+			border-width: 0 0 2px 2px;
+			transform: translateY(-1px) rotate(-45deg);
+		}
+	}
+}

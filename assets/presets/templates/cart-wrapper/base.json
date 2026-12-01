@@ -1028,10 +1028,10 @@
 			"visibility": true,
 			"collapse": false,
 			"name": "kirki-ecom-meta",
-			"title": "Cart Currency",
+			"title": "Currency code",
 			"properties": {
 				"tag": "span",
-				"type": "cart-currency",
+				"type": "currency-code",
 				"contents": [
 					"USD"
 				]
@@ -1043,7 +1043,7 @@
 			"styleIds": [
 				"k-cpsdeaa97c0"
 			],
-			"customTitle": "Cart Currency"
+			"customTitle": "Currency code"
 		},
 		"k-cpb3a0d90c5": {
 			"visibility": true,
