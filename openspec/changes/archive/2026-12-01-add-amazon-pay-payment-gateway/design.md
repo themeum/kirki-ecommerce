@@ -286,10 +286,15 @@ Amazon retries.
 
 ### 15. Logo
 
-`assets/logo.svg` is the official horizontal "amazon pay" wordmark
-(`logo-amazonpay-primary-fullcolor-positive.svg`) from Amazon Pay's own WooCommerce plugin
-(`woocommerce-gateway-amazon-payments-advanced`, author "Amazon Pay", GPLv3), unchanged. It has no
-script, no event attribute and no external reference. Amazon's brand rules forbid changing the mark.
+`assets/logo.svg` is the official Amazon Pay acceptance mark (`amazonpay-secondary-logo-rgb_clr.svg`,
+the "pay" word with the smile, 400x267) from Amazon Pay's brand assets
+(`developer.amazon.com/docs/amazon-pay-checkout/take-your-integration-live.html`), unchanged. It has
+no script, no event attribute and no external reference. Amazon's brand rules forbid changing the mark.
+
+The first version used the wide horizontal wordmark (575x110). The admin payment list shows a gateway
+icon in a 20x20 box with `fit="contain"`, so that mark shrank to about 20x4 px and looked missing.
+Amazon gives no square icon, and the acceptance mark is the most compact official file. Amazon's rules
+say not to use the acceptance mark in advertising or as a checkout button; the admin list is neither.
 
 ## Risks / Trade-offs
 
