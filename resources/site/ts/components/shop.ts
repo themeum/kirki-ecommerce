@@ -30,14 +30,7 @@ export function shop() {
         const currentParams = new URLSearchParams(window.location.search);
         this.sortBy = currentParams.get('sort_by') || 'recommended';
         this.searchQuery = currentParams.get('search') || '';
-        void fetchItems(
-          this.apiUrl,
-          this.itemsGrid,
-          this.paginationContainer,
-          this.headerClass,
-          false,
-          this.isLoading,
-        );
+        void fetchItems(this, this.itemsGrid, this.paginationContainer, this.headerClass);
       });
     },
 
@@ -81,14 +74,7 @@ export function shop() {
       const newUrl = `${window.location.pathname}${queryString ? `?${queryString}` : ''}`;
       window.history.pushState({}, '', newUrl);
 
-      void fetchItems(
-        this.apiUrl,
-        this.itemsGrid,
-        this.paginationContainer,
-        this.headerClass,
-        false,
-        this.isLoading,
-      );
+      void fetchItems(this, this.itemsGrid, this.paginationContainer, this.headerClass);
     },
 
     search() {
@@ -108,14 +94,7 @@ export function shop() {
       const newUrl = `${window.location.pathname}${queryString ? `?${queryString}` : ''}`;
       window.history.pushState({}, '', newUrl);
 
-      void fetchItems(
-        this.apiUrl,
-        this.itemsGrid,
-        this.paginationContainer,
-        this.headerClass,
-        false,
-        this.isLoading,
-      );
+      void fetchItems(this, this.itemsGrid, this.paginationContainer, this.headerClass);
     },
 
     applySearch(value?: string) {

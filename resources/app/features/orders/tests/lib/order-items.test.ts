@@ -9,10 +9,13 @@ import {
   pairCalculationItems,
   type PickedItem,
   toQuantityLimitSource,
+  toSelectedCoupon,
   toStoredRowDisplay,
 } from '@/features/orders/lib/order-items';
 import type {
+  OrderCalculationCoupon,
   OrderCalculationItem,
+  OrderCoupon,
   OrderEditLineItem,
 } from '@/features/orders/schemas/catalog/order';
 import type { ProductSelection, ProductVariantSelection } from '@/features/products';
@@ -593,5 +596,51 @@ describe('getQuantityLimit out-of-stock reason', () => {
 
     expect(result?.reason).toContain('stock');
     expect(result?.reason).not.toContain('Out of stock');
+  });
+});
+
+describe('toSelectedCoupon', () => {
+  const calculationCoupon: OrderCalculationCoupon = {
+    code: 'AUTO10',
+    method: 'automatic',
+    title: 'Auto ten',
+    discount_type: 'amount-off',
+    discount_target: 'order',
+    discount_value_type: 'fixed',
+    discount_amount_percentage: null,
+    base_discount_amount_fixed_money_object: money(10),
+    base_discount_amount_money_object: money(10),
+  };
+
+  it('Calculation coupon: keeps its automatic method and fills the base amount', () => {
+    const result = toSelectedCoupon(calculationCoupon);
+
+    expect(result.method).toBe('automatic');
+    expect(result.code).toBe('AUTO10');
+    expect(result.base_discount_amount).toBe(10);
+    expect(result.base_discount_amount_money_object).toEqual(money(10));
+  });
+
+  it('Stored order coupon: keeps its method and its coupon id', () => {
+    const orderCoupon: OrderCoupon = {
+      ...calculationCoupon,
+      id: 3,
+      coupon_id: 9,
+      method: 'code',
+      invoiced_discount_amount_money_object: money(10),
+      usage_reversed_at: null,
+      invoiced_discount_amount_fixed_money_object: money(10),
+    };
+
+    const result = toSelectedCoupon(orderCoupon);
+
+    expect(result.method).toBe('code');
+    expect(result.id).toBe(9);
+  });
+
+  it('Coupon without a method: treats it as a code coupon', () => {
+    const result = toSelectedCoupon({ ...calculationCoupon, method: null });
+
+    expect(result.method).toBe('code');
   });
 });

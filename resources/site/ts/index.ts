@@ -77,6 +77,7 @@ Alpine.start();
 // Site initialization
 // ----------------------------------------------------------------------------
 
+// eslint-disable-next-line no-console
 console.log('Kirki Ecommerce site bundle loaded');
 
 // Initialize stores on page load

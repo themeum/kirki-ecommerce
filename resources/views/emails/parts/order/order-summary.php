@@ -22,7 +22,9 @@ $divider_color = $default_template['colors']['background']['divider'] ?? EmailDe
 $is_tax_inclusive = !empty($order['is_tax_inclusive']);
 $tax_lines = $order['tax_lines'] ?? [];
 $tax_total = $totals['invoiced_tax_total_money_object'] ?? null;
-$order_discount = $totals['invoiced_order_discount_money_object'] ?? null;
+$discount_coupons = array_filter($order['order_targeted_coupons'] ?? [], function ($coupon) {
+    return ($coupon['discount_type'] ?? '') !== 'free-shipping';
+});
 ?>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
     <tr>
@@ -97,17 +99,20 @@ $order_discount = $totals['invoiced_order_discount_money_object'] ?? null;
                         <?php echo esc_html($totals['invoiced_items_subtotal_money_object']->display ?? ''); ?>
                     </td>
                 </tr>
-                <?php if (!empty($order_discount->raw)) : ?>
+                <?php foreach ($discount_coupons as $discount_coupon) : ?>
                     <tr>
                         <td style="width: 170px;"></td>
                         <td data-email-part="colors.typography.muted" style="padding-bottom: 8px; font-size: 13px; font-weight: 400; color: <?php echo esc_attr($muted_color); ?>;">
-                            <?php echo esc_html__('Discount', 'kirki-ecommerce'); ?>
+                            <?php
+                            /* translators: %s: coupon title or code */
+                            echo esc_html(sprintf(__('Discount (%s)', 'kirki-ecommerce'), !empty($discount_coupon['title']) ? $discount_coupon['title'] : ($discount_coupon['code'] ?? '')));
+                            ?>
                         </td>
                         <td data-email-part="colors.typography.body" style="padding-bottom: 8px; font-size: 13px; font-weight: 400; color: <?php echo esc_attr($body_color); ?>; text-align: right;">
-                            -<?php echo esc_html($order_discount->display ?? ''); ?>
+                            -<?php echo esc_html($discount_coupon['invoiced_discount_amount_money_object']->display ?? ''); ?>
                         </td>
                     </tr>
-                <?php endif; ?>
+                <?php endforeach; ?>
                 <tr>
                     <td style="width: 170px;"></td>
                     <td data-email-part="colors.typography.muted colors.background.divider" style="padding: 8px 0; font-size: 13px; font-weight: 400; color: <?php echo esc_attr($muted_color); ?>; border-top: 1px solid <?php echo esc_attr($divider_color); ?>;">

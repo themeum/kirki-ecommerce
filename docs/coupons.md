@@ -140,6 +140,20 @@ code is in this list. The field is optional.
 In order edit, the admin removes an automatic coupon from an order by leaving
 its code out of `coupon_codes` in the update request.
 
+The discount editor on the admin order screen uses these fields:
+
+- On a new order, the editor lists the selected codes and the automatic
+  coupons of the latest preview. Removing an automatic coupon adds its code to
+  `excluded_coupon_codes`. Removing a typed code takes it out of
+  `coupon_codes`.
+- The editor search lists coupons of every method. On a new order, selecting an
+  excluded automatic coupon takes its code out of `excluded_coupon_codes`. The
+  coupon shows again at once. If the next preview does not apply it, the editor
+  shows the code as not valid.
+- In order edit, every stored coupon is in `coupon_codes`, also an automatic
+  one. The editor does not send `excluded_coupon_codes`.
+- The editor shows coupon amounts in the base currency (`base_*` fields).
+
 ---
 
 ## 4. Combinability
@@ -243,6 +257,26 @@ now has a `method` field in all four payloads. A list with no match is empty.
 An order coupon that is stored without a method reads as `code`. When an order
 is edited in the preview, a coupon that is on the stored order keeps its stored
 method.
+
+### 5.2 Where each list is used
+
+| Surface | List | Money field |
+|---|---|---|
+| Admin discount editor | `coupons` of the preview | `base_*` |
+| Checkout coupon form | `applied_coupons` | - |
+| Checkout summary | `order_targeted_coupons` | `display_*` |
+| Account order details | `order_targeted_coupons` | `invoiced_*` |
+| Order emails (customer and admin) | `order_targeted_coupons` | `invoiced_*` |
+| Line items (all surfaces) | `applied_product_coupons` of the item | as the surface |
+
+The checkout summary, the account order details and the order emails show one
+"Discount" row for each order-targeted coupon, with the coupon's own amount.
+A free-shipping coupon gets no Discount row. The shipping figures show its
+discount. The Discount rows add up to the order discount of the payload.
+
+The admin order emails use `invoiced_*` amounts, as every other figure in the
+shared order summary does. The checkout form sends only the codes of
+`applied_coupons` when the shopper places the order.
 
 ---
 

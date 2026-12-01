@@ -9,7 +9,6 @@
 use Kirki\Ecommerce\App\Supports\Icon;
 
 defined('ABSPATH') || exit;
-extract($data);
 ?>
 
 <!-- Coupon Form -->

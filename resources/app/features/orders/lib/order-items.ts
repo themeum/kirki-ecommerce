@@ -1,5 +1,6 @@
 import type { CouponListItem } from '@/features/coupons/schemas/catalog/coupon';
 import type {
+  OrderCalculationCoupon,
   OrderCalculationItem,
   OrderCoupon,
   OrderEditLineItem,
@@ -74,13 +75,21 @@ const getOrderRows = (
   }, []);
 };
 
-const toSelectedCoupon = (coupon: OrderCoupon): CouponListItem => {
+const getSelectedCouponId = (coupon: OrderCoupon | OrderCalculationCoupon) => {
+  if (!('id' in coupon)) {
+    return 0;
+  }
+
+  return coupon.coupon_id ?? coupon.id;
+};
+
+const toSelectedCoupon = (coupon: OrderCoupon | OrderCalculationCoupon): CouponListItem => {
   const fixedAmount = coupon.base_discount_amount_fixed_money_object;
   const amount = fixedAmount ?? coupon.base_discount_amount_money_object;
 
   return {
-    id: coupon.coupon_id ?? coupon.id,
-    method: 'code',
+    id: getSelectedCouponId(coupon),
+    method: coupon.method ?? 'code',
     title: coupon.title ?? coupon.code,
     code: coupon.code,
     discount_type: coupon.discount_type,

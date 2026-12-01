@@ -11,19 +11,20 @@ interface ItemsResponse {
 }
 
 export async function fetchItems(
-  apiUrl: string,
+  state: { apiUrl: string; isLoading: boolean },
   itemsGridClass: string,
   paginationContainerClass: string,
   headerClass: string,
   shouldScroll = false,
-  isLoading: boolean,
 ) {
-  isLoading = true;
+  state.isLoading = true;
   const { __ } = window.wp.i18n;
 
   try {
     const params = new URLSearchParams(window.location.search);
-    const result = await apiRequest<ItemsResponse>(`${apiUrl}?format=html&${params.toString()}`);
+    const result = await apiRequest<ItemsResponse>(
+      `${state.apiUrl}?format=html&${params.toString()}`,
+    );
 
     if (result && result.success !== false && result.data) {
       // Update items grid
@@ -53,6 +54,6 @@ export async function fetchItems(
     console.error('Error fetching items:', error);
     toastManager.error(__('Failed to retrieve items. Please try again.', 'kirki-ecommerce'));
   } finally {
-    isLoading = false;
+    state.isLoading = false;
   }
 }

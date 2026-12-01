@@ -39,6 +39,7 @@ type PaymentSummaryTotals = Pick<
 type PaymentSummaryCoupon = Pick<
   OrderCalculation['coupons'][number],
   | 'code'
+  | 'method'
   | 'title'
   | 'discount_value_type'
   | 'discount_amount_percentage'
