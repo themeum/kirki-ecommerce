@@ -2,6 +2,8 @@
 /** Editor and frontend scripts of the ecommerce module. */
 namespace Kirki\EcommerceElements;
 
+use Kirki\EcommerceElements\Resource\CurrencyResource;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -40,12 +42,15 @@ class Asset {
 	}
 
 	private function enqueue_editor() {
+		$currencies = CurrencyResource::all() ?? array();
 		wp_enqueue_script( 'kirki-ecommerce-elements-editor', KIRKI_ECOM_ELEMENTS_URL . 'assets/js/editor.min.js', array( 'kirki-editor' ), KIRKI_VERSION, true );
 		wp_localize_script(
 			'kirki-ecommerce-elements-editor',
 			'wp_kirki_ecommerce',
 			array(
 				'ecommerceAssetBaseUrl' => KIRKI_ECOM_ELEMENTS_URL . 'assets',
+				'currencies'            => $currencies,
+				'currencyCode'          => $currencies ? CurrencyResource::current_code() : '',
 				'restUrl'               => rest_url( KIRKI_ECOM_ELEMENTS_REST_NAMESPACE . '/' ),
 			)
 		);

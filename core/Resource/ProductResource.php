@@ -7,6 +7,7 @@ use Kirki\Ecommerce\App\Facades\Money;
 use Kirki\Ecommerce\App\Models\Product as ProductModel;
 use Kirki\Ecommerce\App\Resources\Product\ProductListWithVariantsResource;
 use Kirki\Ecommerce\App\Services\ProductService;
+use Kirki\Ecommerce\App\Supports\Currency;
 use Kirki\Ecommerce\Framework\Database\Query\QueryBuilder;
 
 use function Kirki\Ecommerce\Framework\app;
@@ -66,8 +67,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     updated_at: string,             // DATE_ATOM
  *     base_price: string,             // formatted with the currency, e.g. '৳24.00'; '' when none
  *     display_price: string,          // formatted, in the display currency
+ *     display_price_amount: string,   // display_price without its symbol, e.g. '24.00'
  *     base_sale_price: string,        // formatted; '' when not on sale
+ *     display_sale_price_amount: string, // display_sale_price without its symbol; '' when not on sale
  *     display_sale_price: string,     // formatted; '' when not on sale
+ *     currency: string,               // code of the display_* prices, e.g. 'BDT' (CurrencyMeta)
+ *     currency_symbol: string,        // symbol of the display_* prices, e.g. '৳' (CurrencyMeta)
  *     ribbon: string,                 // e.g. 'New Arrival'
  *     ribbon_color: string,           // e.g. '#1F2937'
  *     description: string,            // plain text
@@ -182,7 +187,7 @@ class ProductResource {
 	}
 
 	/**
-	 * Lowest and highest variant price of published products, in major units. Cached per request.
+	 * Lowest and highest published variant prices in the visitor's display currency. Cached per request.
 	 * ProductService loads the products with their variants; Money converts the stored minor-unit prices.
 	 * VariantResource is not used: it needs each variant's product loaded and only adds work here.
 	 * VariantService::all() is not used: its list query raises a strtolower(null) deprecation.
@@ -202,17 +207,35 @@ class ProductResource {
 				$prices = array();
 				foreach ( $products as $product ) {
 					foreach ( $product->variants->all() as $variant ) {
-						$prices[] = (float) Money::prepare_amount_from_minor( $variant->base_price );
+						$prices[] = $variant->base_price;
 					}
 				}
 
 				if ( $prices ) {
-					$bounds = array( (int) floor( min( $prices ) ), (int) ceil( max( $prices ) ) );
+					$display = Money::resolve_display_currency();
+					$bounds  = array(
+						(int) floor( Money::prepare_amount_from_minor( min( $prices ), null, $display ) ),
+						(int) ceil( Money::prepare_amount_from_minor( max( $prices ), null, $display ) ),
+					);
 				}
 			}
 		}
 
 		return $bounds;
+	}
+
+	/** Convert selected display-currency bounds to the base units ProductService queries. */
+	public static function base_price_range( array $range ): array {
+		$display = Money::resolve_display_currency();
+		if ( Money::get_base_currency() === $display ) {
+			return $range;
+		}
+
+		// Reverse the base-to-display rate used by Money::prepare_amount_from_minor().
+		$rate = Currency::exchange_rate( $display );
+		return array_map( static function ( float $amount ) use ( $rate ): float {
+			return $amount / $rate;
+		}, $range );
 	}
 
 	/**
@@ -253,11 +276,17 @@ class ProductResource {
 			$item[ $field ] = self::plain_value( $product[ $field ] ?? '' );
 		}
 
-		// Prices are shown formatted with the currency, as the storefront does.
+		// Prices are shown formatted with the currency, as the storefront does. The plugin resource
+		// converts the display_* prices to the visitor's currency (the kecom_currency cookie).
 		foreach ( array( 'base_price', 'display_price', 'base_sale_price', 'display_sale_price' ) as $field ) {
 			$money          = $product[ $field . '_money_object' ] ?? null;
 			$item[ $field ] = $money ? self::plain_value( $money->display ?? '' ) : '';
 		}
+		$currency                          = $product['display_price_money_object']->currency ?? null;
+		$item['currency']                  = self::plain_value( $currency->code ?? '' );
+		$item['currency_symbol']           = self::plain_value( $currency->symbol ?? '' );
+		$item['display_price_amount']      = self::price_amount( $item['display_price'], $item['currency_symbol'] );
+		$item['display_sale_price_amount'] = self::price_amount( $item['display_sale_price'], $item['currency_symbol'] );
 
 		$item['description'] = $model ? wp_strip_all_tags( (string) $model->description ) : '';
 		// The product list and find() load the categories with the product.
@@ -297,6 +326,28 @@ class ProductResource {
 		$item['default_variant_id'] = (int) $item['selected_variant_id'];
 
 		return $item;
+	}
+
+	/**
+	 * A formatted price without its currency symbol, keeping the store's separators and precision.
+	 *
+	 * @param string $formatted e.g. '৳1,024.00' or '1.024,00 €'.
+	 * @param string $symbol    e.g. '৳'.
+	 * @return string e.g. '1,024.00'; $formatted when the symbol is not at either end.
+	 */
+	public static function price_amount( string $formatted, string $symbol ): string {
+		if ( '' === $symbol ) {
+			return $formatted;
+		}
+		$length = strlen( $symbol );
+		if ( substr( $formatted, 0, $length ) === $symbol ) {
+			return trim( substr( $formatted, $length ) );
+		}
+		if ( substr( $formatted, -$length ) === $symbol ) {
+			return trim( substr( $formatted, 0, -$length ) );
+		}
+
+		return $formatted;
 	}
 
 	/**

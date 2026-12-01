@@ -1,4 +1,5 @@
 import React from 'react';
+import { currencyMetaValue } from '../../utils/currencyCanvas';
 import CustomSettings from './CustomSettings';
 import { getVariantSettings, removeHyphenAndCapitalize } from '../utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
@@ -12,7 +13,11 @@ const PRODUCT_FIELDS = {
 	'product-title': 'title',
 	'category-title': 'category_title',
 	'regular-price': 'display_price',
+	'regular-price-amount': 'display_price_amount',
+	'currency-symbol': 'currency_symbol',
 	'sale-price': 'display_sale_price',
+	'sale-price-amount': 'display_sale_price_amount',
+	'currency-code': 'currency',
 	'description': 'description',
 };
 
@@ -53,15 +58,17 @@ const EcomMeta = (props) => {
 	const { elementId, className, elementRef, renderChildren } = props;
 	const element = kirki.getCanvasElement(elementId);
 	const properties = element?.properties || {};
-	const Tag = properties.tag || 'span';
+	const Tag = properties.type === 'currency-trigger' ? 'div' : properties.tag || 'span';
+	const currencyValue = currencyMetaValue(props.otherProps?.currency, properties.type);
 	const contents = Array.isArray(properties.contents) ? properties.contents : [properties.contents];
 	const parent = element?.parentId ? kirki.getCanvasElement(element.parentId) : null;
 	const parentSettings = parent?.properties?.settings || {};
 	// With properties.dynamicContent (e.g. a filter item's title) the canvas shows the
 	// collection item's value; contents stay the fallback, e.g. "No data found".
 	const [, , dynamicValue] = kirki.hooks.useDynamicContent(elementId, kirki.getDynamicContentInfo(props));
-	const productValue = useProductValue(props, properties.type);
-	const text = dynamicValue || (productValue ?? contents.filter((part) => typeof part === 'string').join(''));
+	const productValue = useProductValue(props, currencyValue === undefined ? properties.type : undefined);
+	const fallbackText = contents.filter((part) => typeof part === 'string').join('');
+	const text = currencyValue ?? (dynamicValue || (productValue ?? fallbackText));
 	if (
 		properties.type === 'variant-value' &&
 		['variant-color', 'variant-list'].includes(parent?.properties?.type) &&

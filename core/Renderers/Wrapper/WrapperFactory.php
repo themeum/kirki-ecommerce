@@ -15,6 +15,7 @@ class WrapperFactory {
 	private const WRAPPERS = array(
 		'floating-cart'            => FloatingCartWrapper::class,
 		'cart-wrapper'             => CartWrapper::class,
+		'currency-dropdown'        => CurrencyDropdownWrapper::class,
 		'mini-cart-overlay'        => MiniCartOverlayWrapper::class,
 		'cart-success-toast'       => CartSuccessToastWrapper::class,
 		'cart-success-banner'      => CartSuccessBannerWrapper::class,
