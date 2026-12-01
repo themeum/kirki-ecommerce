@@ -282,6 +282,7 @@ class OrderResource extends Resource
 
             $applied[] = array_merge([
                 'code' => $order_coupon->code,
+                'method' => $order_coupon->method ?? CouponMethod::CODE,
                 'title' => $order_coupon->title,
                 'invoiced_discount_amount_money_object' => Money::prepare_amount_object_from_minor($item_discount->invoiced_discount_amount, $this->currency_code),
                 'base_discount_amount_money_object' => Money::prepare_amount_object_from_minor($item_discount->base_discount_amount, $this->base_currency_code),

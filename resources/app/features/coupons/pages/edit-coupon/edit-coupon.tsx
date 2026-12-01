@@ -73,6 +73,7 @@ const CONDITIONS_TAB_FIELDS: (keyof CouponFormInput)[] = [
   'usage_limit',
   'has_customer_limit',
   'customer_limit',
+  'is_combinable',
 ];
 
 const tabOptions = [
