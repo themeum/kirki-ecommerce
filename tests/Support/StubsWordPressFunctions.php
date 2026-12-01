@@ -168,3 +168,10 @@ if (!function_exists('add_query_arg')) {
         return $url . (strpos($url, '?') === false ? '?' : '&') . http_build_query($args);
     }
 }
+
+if (!function_exists('get_bloginfo')) {
+    function get_bloginfo($show = '', $filter = 'raw')
+    {
+        return $show === 'name' ? (string) ($GLOBALS['kirki_test_blog_name'] ?? 'Test Store') : '';
+    }
+}

@@ -156,7 +156,7 @@ Every gateway is one of these. Choose one in `research.md`.
 | A | Hosted page + server verify API: create a session, send the shopper there, then confirm with a server call | `REDIRECT` to the gateway page | SSLCommerz |
 | B | Redirect + server execute/capture: the payment is not final until the store calls execute | `REDIRECT` | bKash |
 | C | Signed form post: the store builds signed fields that the browser POSTs | `HTML` auto-submit `<form>` | Redsys (`RedsysSignature`), PayFast |
-| D | JS widget or modal from the gateway's script | `HTML` with `<script src>` + init code | Razorpay |
+| D | JS widget, modal or hosted checkout started by the gateway's script | `HTML` with `<script src>` + init code | Amazon Pay (`initCheckout` with a server-signed payload), Razorpay |
 
 Confirmation methods (one or more):
 
@@ -166,6 +166,7 @@ Confirmation methods (one or more):
 | Signed webhook (HMAC) | Verify the signature on the raw body with `hash_equals`, then still match amount and currency | Stripe (`Webhook::constructEvent`), Razorpay |
 | IPN/ITN with a signature | Verify, then confirm with the query API if one exists | PayFast, SSLCommerz IPN |
 | No webhook | Browser return + `PaymentCheckJob` polling | bKash |
+| AWS SNS notification (no state inside) | Verify the SNS signature (`SigningCertURL` on `sns.<region>.amazonaws.com`, SHA1/SHA256), then read the object with the API | Amazon Pay (`AmazonpayNotificationVerifier`) |
 
 Prefer a server query over any message. A browser return or a webhook is only
 a hint, unless it is signed and the gateway has no query API.
@@ -186,6 +187,33 @@ Other patterns in the repo:
   request). A GET return goes to `handle_return()`.
 - **Fee**: `Order::set_payment_provider_fee($id, Money::to_minor($fee, $code))`
   when the gateway reports it.
+- **Signed requests (RSA)**: every API call carries a signature over a
+  canonical request (AWS SigV4 style). Build the headers, sign, then send the
+  exact signed bytes with `Http::with_headers()->with_body($body, 'application/json')->post()`.
+  Leave `content-type` out of `with_headers()` for a POST, because `with_body()`
+  sets it and a second copy duplicates the header (`AmazonpayClient::send()`).
+- **RSASSA-PSS without a library**: PHP `openssl_sign()` has no PSS mode. Encode
+  with EMSA-PSS (RFC 8017 9.1.1) in PHP and apply raw RSA with
+  `openssl_private_encrypt(..., OPENSSL_NO_PADDING)`; left-pad to the key
+  length (`AmazonpaySigner`). Prove it with `openssl dgst -sigopt
+  rsa_padding_mode:pss` in a test. Do not ship phpseclib in a gateway zip: it
+  is not prefixed, and another plugin's copy can load first.
+- **Server-signed payload for a JS checkout**: sign the exact JSON string that
+  the page passes to the script. Encode it with `JSON_UNESCAPED_SLASHES |
+  JSON_UNESCAPED_UNICODE` and remove quotes and backslashes from free text, so
+  the string holds no backslash (Amazon Pay strips escapes before it checks).
+  Put it in the page with `wp_json_encode(..., JSON_HEX_TAG | JSON_HEX_AMP |
+  JSON_HEX_APOS | JSON_HEX_QUOT)`.
+- **Session ID unknown until the return**: when the gateway script creates the
+  session, store a private attempt token on the order in `pay()`, send it in the
+  gateway's private metadata field, and require it (`hash_equals`) on the
+  session before any state-changing call (`Amazonpay::order_for_session()`).
+  Schedule the check job only from an unclear result, because only then is the
+  session ID known.
+- **PEM key in a single-line field**: a browser removes line breaks from an
+  `<input>`. Rebuild the PEM from the markers and the base64 body, and check it
+  with `openssl_pkey_get_private()` in `validate_settings()`
+  (`AmazonpaySigner::normalize_key()`).
 
 ## 4. Packaging and release
 
@@ -206,8 +234,8 @@ and its workaround here and in `lifecycle.md`.
 | 2 | Base `refund()` returns true and does nothing. 13 of 16 add-ons do not override it, so an admin refund looks done but no money moves | `PaymentProvider::refund()` | Always override `refund()`: call the API, or throw "Refund this payment in the <Name> dashboard" |
 | 3 | `format_amount()` always gives 2 decimals. Wrong for JPY (0) and KWD/BHD/OMR (3) | `PaymentProvider::format_amount()` | Use the currency's own scale (`lifecycle.md` section 2) |
 | 4 | No authorize-then-capture in core. No capture on shipment | core order flow | Use sale / auto-capture. If the gateway only authorizes, capture right after the confirmed authorization, inside the settlement path |
-| 5 | Only 4 admin field types. No multi-line field for a PEM key or certificate | React field renderer | Stop and ask. Do not ask the merchant to paste a key on one line |
-| 6 | Only bKash and SSLCommerz check amount and currency, lock the order, and have tests | older add-ons | Copy only bKash and SSLCommerz |
+| 5 | Only 4 admin field types. No multi-line field | React field renderer | A PEM private key: use a `password` field and rebuild the PEM (section 3, Amazon Pay). Any other multi-line value (certificate chain, config block): stop and ask |
+| 6 | Only bKash, SSLCommerz and Amazon Pay check amount and currency, lock the order, and have tests | older add-ons | Copy only bKash, SSLCommerz and Amazon Pay |
 | 7 | Razorpay returns `false` (HTTP 400) for events it does not handle, so Razorpay sends them again and again | `Razorpay::webhook()` | Return `true` for an event you do not handle |
 | 8 | Older headers say "for Kirki ecommerce" | add-on `Description` headers | New headers say "for Kirki eCommerce" |
 | 9 | No saved cards, subscriptions or recurring charges in core | core | Out of scope; say so in the gateway doc |

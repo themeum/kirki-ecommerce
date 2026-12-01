@@ -18,12 +18,15 @@ gateways:
 | [architecture.md](architecture.md) | Core contract, folder layout, the patterns, which gateway to copy |
 | [lifecycle.md](lifecycle.md) | Pay, confirm, settle, fail, refund, check jobs: the exact rules |
 | [research.md](research.md) | What to find out from the gateway's docs before you design |
-| [checklist.md](checklist.md) | Definition of Done: code, tests, docs, packaging |
+| [definition-of-done.md](definition-of-done.md) | Definition of Done: code, tests, docs, packaging |
 
 ## The reference gateways
 
-Copy **only** `payments/kirki-sslcommerz/` and `payments/kirki-bkash/`, and their
-tests in `tests/Unit/Payment/`. They follow every rule in `lifecycle.md`.
+Copy **only** `payments/kirki-sslcommerz/`, `payments/kirki-bkash/` and
+`payments/kirki-amazon-pay/`, and their tests in `tests/Unit/Payment/`. They
+follow every rule in `lifecycle.md`. Amazon Pay is the model for signed API
+requests (RSA-PSS without a library), a checkout that the gateway's script
+starts, AWS SNS notifications, and a PEM key in a settings field.
 The other 14 add-ons are older and break some rules (see "Known gaps" in
 `architecture.md`). Read them only to see a pattern (signed form, JS widget,
 SDK), never to copy their settlement or refund code.
@@ -51,12 +54,12 @@ SDK), never to copy their settlement or refund code.
      failure, check job, refund, payload builder);
    - `specs/<slug>-payment-gateway/spec.md`: requirements with scenarios,
      like `openspec/specs/sslcommerz-payment-gateway/spec.md`;
-   - `tasks.md`: the groups in `checklist.md`. Every group ends with a
+   - `tasks.md`: the groups in `definition-of-done.md`. Every group ends with a
      verification task.
 5. **Stop.** Ask the user to run `/opsx:apply` themselves. Do not implement
    from the proposal step.
 6. **When you implement** (during `/opsx:apply`), follow `lifecycle.md` and
-   tick `checklist.md`.
+   tick `definition-of-done.md`.
 
 ## Hard rules
 
@@ -84,7 +87,7 @@ gateway needs, update these files in the same change:
 - a new pattern, API style or trap: add it to `architecture.md` or `research.md`;
 - a better rule for settlement or refunds: change `lifecycle.md`, and say in
   your reply which older gateways do not follow it yet;
-- a step that you missed: add it to `checklist.md`;
+- a step that you missed: add it to `definition-of-done.md`;
 - a core gap that is fixed: remove it from "Known gaps", and remove its
   workaround.
 

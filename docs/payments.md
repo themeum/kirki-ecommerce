@@ -223,6 +223,7 @@ to read the reason. A badge does not stop you from enabling the method.
 | PayMongo | PHP |
 | PayPal | The 24 codes in the PayPal currency reference |
 | Authorize.net | The currencies on your merchant account |
+| Amazon Pay | USD in the US region, JPY in the JP region, and AUD, GBP, DKK, EUR, HKD, JPY, NZD, NOK, ZAR, SEK, CHF, USD in the UK and EU regions |
 | Other gateways | No declaration |
 
 The PayPal list is an upper limit. Your PayPal account can accept fewer currencies.

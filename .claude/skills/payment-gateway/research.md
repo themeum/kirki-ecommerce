@@ -17,6 +17,13 @@ sandbox check tasks. Do not guess.
   lifetime and refresh rules?
 - Request format: JSON, form, or query string? Are credentials in the URL?
   (Then no message may hold the URL.)
+- Request signing: which algorithm (HMAC, RSA PKCS#1, RSA-PSS, Ed25519)? What
+  is the canonical request (method, path, sorted query, which headers, body
+  hash)? Salt length for PSS? Read the official SDK's signing code, because
+  the docs often leave details out. Does PHP OpenSSL support it natively?
+- Keys: who makes the key pair (merchant or gateway)? Which PEM format
+  (PKCS#1 or PKCS#8)? Do key IDs carry the environment (for example a
+  `SANDBOX-` prefix)?
 - Rate limits, IP allow-lists, and TLS rules.
 
 ## 2. Pattern (see `architecture.md` section 3)
@@ -25,6 +32,11 @@ sandbox check tasks. Do not guess.
 - Does the payment need a server "execute" or "capture" after the shopper
   approves? (Pattern B, or known gap 4.)
 - Session lifetime. What happens when it expires?
+- Does the server get a redirect URL, or must the gateway's script start the
+  checkout? If the script creates the session, how does the store find the
+  order on return (a merchant reference and a private metadata field)?
+- Does the script need a user click, or can it start right after "Place
+  order"? (Usually docs silent: a sandbox check.)
 
 ## 3. Money
 
@@ -45,7 +57,9 @@ sandbox check tasks. Do not guess.
 - Webhook / IPN: does it exist, how is it set up (per request, dashboard, or
   API), what events, and what is its retry policy?
 - Signature: algorithm, which bytes are signed (raw body, sorted fields),
-  where the signature is, and a test vector from the docs.
+  where the signature is, and a test vector from the docs. Is it an AWS SNS
+  envelope (then the message holds no state, and the store must read the
+  object)?
 - Server query API: by our reference or by the gateway's id? Which statuses
   mean paid, pending, failed, cancelled?
 - Idempotency key support on create, capture and refund.

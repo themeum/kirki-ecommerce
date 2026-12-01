@@ -62,7 +62,9 @@ call. Messages never hold a URL with credentials or a secret.
 3. Build the client. `get_client()` throws when a credential is empty, before any call.
 4. Make an attempt id that the gateway will echo back: `$order->id . '-' . bin2hex(random_bytes(6))`
    (SSLCommerz), or the gateway's own payment id (bKash). Never only the order
-   id: a second attempt must not match the first.
+   id: a second attempt must not match the first. When the gateway's script
+   creates the session, send `bin2hex(random_bytes(16))` in the gateway's
+   private metadata field and require it on return (Amazon Pay).
 5. Send the idempotency key if the API has one (`'kirki-<slug>-' . $order->uuid`).
 6. Payload from `<Name>TransactionBuilder`: amount (section 2), currency,
    the attempt id, return URLs from `webhook_url()`, the order UUID as the
@@ -109,7 +111,11 @@ On any exception: `Log::error()` the reason (known gap 1), then
 1. Ask the gateway (validate, query, or execute) for the authoritative state.
    Unknown -> `OUTCOME_UNKNOWN`; send the shopper to the **success** page
    (money may have moved; the failed page offers a second payment) and log
-   `critical`.
+   `critical`. Use the same rule for every outcome where the money moved but
+   the order is held (`OUTCOME_HELD_CAPTURED` in Amazon Pay): success page, not
+   failed page. Before an execute/complete call, compare the session amount
+   with the order; on a mismatch hold the order and do not call it, so no
+   money moves.
 2. Not a success status -> `OUTCOME_NOT_CONFIRMED`.
 3. The reported attempt id must equal the stored one.
 4. Make every gateway call **before** the lock. Then
@@ -174,7 +180,13 @@ throw removes the row. The return value is ignored.
   throw "did not confirm the refund. Check the dashboard before you try again."
 - Make the refund reference deterministic, so a repeat after an unknown result
   is deduplicated by the gateway: `order_id-earlier_refund_count-amount`
-  (`Sslcommerz::refund_trans_id()`).
+  (`Sslcommerz::refund_trans_id()`). If the gateway keeps idempotency keys
+  forever and may keep a refused answer too, add a time window (Amazon Pay:
+  the UTC hour), or a refused refund can never be retried with the same amount.
+  Say the window in the refund error and in the doc.
+- Do not complete a refund row inside `refund()` even when the gateway answers
+  "refunded" at once: `CreateRefundAction` sets the order status after
+  `refund()` returns. Keep it pending and let the refund check complete it.
 - Amount: `$refund->invoiced_amount` (minor units, order currency), section 2.
 - Refund finishes later: store the gateway reference on the row
   (`$refund->update(['refund_id' => $ref])`), keep it `pending`, and schedule
