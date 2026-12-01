@@ -1,27 +1,19 @@
-import { apiRequest } from '../api/client';
-import { EVENTS, listen } from '../events';
-import { toastManager } from '../services/toast/runtime';
 import { fetchItems } from '../utils/items';
 
-type ItemsResponse = {
-  success?: boolean;
-  message?: string;
-  data: {
-    items?: string;
-    pagination?: string;
-    filters?: any;
-  };
-};
-
-export function pagination(apiUrl: string,itemsGrid:string, paginationContainer:string, headerClass:string) {
+export function pagination(
+  apiUrl: string,
+  itemsGrid: string,
+  paginationContainer: string,
+  headerClass: string,
+) {
   const { __ } = window.wp.i18n;
 
   return {
     isLoading: false,
-    itemsGrid: itemsGrid,
-    paginationContainer: paginationContainer,
-    headerClass: headerClass,
-    apiUrl: apiUrl,
+    itemsGrid,
+    paginationContainer,
+    headerClass,
+    apiUrl,
 
     init() {
       // Intercept pagination clicks dynamically
@@ -36,10 +28,10 @@ export function pagination(apiUrl: string,itemsGrid:string, paginationContainer:
 
             // Update the browser URL with the current page path and the query parameters from the pagination link
             window.history.pushState({}, '', window.location.pathname + urlObj.search);
-            void fetchItems(this.apiUrl, this.itemsGrid, this.paginationContainer, this.headerClass, true, this.isLoading);
+            void fetchItems(this, this.itemsGrid, this.paginationContainer, this.headerClass, true);
           }
         });
       }
-    }
+    },
   };
 }

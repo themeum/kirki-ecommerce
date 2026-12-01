@@ -9,7 +9,7 @@
  *   })">
  */
 
-import { listen, EVENTS } from '../events';
+import { EVENTS, listen } from '../events';
 
 export type ImageSlide = {
   id: string | number;

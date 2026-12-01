@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { checkoutApi } from '../api/checkout';
-import { checkout } from './checkout';
+import type { CartCoupon, CartPricing, MoneyObject } from '../types';
+import { checkout, getDiscountCoupons } from './checkout';
 
 const { toastError } = vi.hoisted(() => ({ toastError: vi.fn() }));
 
@@ -105,6 +106,92 @@ describe('checkout country errors', () => {
     await makeCheckout('').placeOrder();
 
     expect(toastError).not.toHaveBeenCalled();
+  });
+});
+
+const money = (raw: number): MoneyObject => ({
+  raw,
+  display: `$${raw}`,
+  currency: { code: 'USD', symbol: '$' },
+});
+
+const cartCoupon = (
+  code: string,
+  method: 'code' | 'automatic',
+  discountType: string,
+  amount: number,
+): CartCoupon => ({
+  code,
+  method,
+  title: `${code} title`,
+  discount_type: discountType,
+  discount_target: 'order',
+  display_discount_amount_money_object: money(amount),
+});
+
+const pricingWith = (
+  appliedCoupons: CartCoupon[],
+  orderTargetedCoupons: CartCoupon[],
+  orderDiscount: number,
+) =>
+  ({
+    display_order_discount_money_object: money(orderDiscount),
+    coupons: orderTargetedCoupons,
+    applied_coupons: appliedCoupons,
+    order_targeted_coupons: orderTargetedCoupons,
+  }) as unknown as CartPricing;
+
+describe('checkout coupon lists', () => {
+  it('Cart with only an automatic coupon: one discount row and no coupon in the form', () => {
+    const component = checkout();
+    component.setCouponLists(pricingWith([], [cartCoupon('AUTO5', 'automatic', 'amount-off', 5)], 5));
+
+    expect(component.appliedCoupons).toEqual([]);
+    expect(component.discountCoupons.map((coupon) => coupon.code)).toEqual(['AUTO5']);
+  });
+
+  it('Free-shipping order coupon: gets no discount row', () => {
+    const pricing = pricingWith([], [cartCoupon('SHIPFREE', 'code', 'free-shipping', 8)], 0);
+
+    expect(getDiscountCoupons(pricing)).toEqual([]);
+  });
+
+  it('Several order coupons: discount rows add up to the order discount', () => {
+    const pricing = pricingWith(
+      [cartCoupon('SAVE10', 'code', 'amount-off', 10)],
+      [
+        cartCoupon('SAVE10', 'code', 'amount-off', 10),
+        cartCoupon('AUTO5', 'automatic', 'amount-off', 5),
+        cartCoupon('SHIPFREE', 'code', 'free-shipping', 8),
+      ],
+      15,
+    );
+
+    const rowTotal = getDiscountCoupons(pricing).reduce(
+      (sum, coupon) => sum + (coupon.display_discount_amount_money_object?.raw ?? 0),
+      0,
+    );
+
+    expect(rowTotal).toBe(pricing.display_order_discount_money_object.raw);
+  });
+
+  it('Customer places the order: sends only the applied coupon codes', async () => {
+    const component = makeCheckout('');
+    component.setCouponLists(
+      pricingWith(
+        [cartCoupon('SAVE10', 'code', 'amount-off', 10)],
+        [
+          cartCoupon('SAVE10', 'code', 'amount-off', 10),
+          cartCoupon('AUTO5', 'automatic', 'amount-off', 5),
+        ],
+        15,
+      ),
+    );
+
+    await component.placeOrder();
+
+    const payload = vi.mocked(checkoutApi.create).mock.calls[0][0] as Record<string, unknown>;
+    expect(payload.coupon_codes).toEqual(['SAVE10']);
   });
 });
 

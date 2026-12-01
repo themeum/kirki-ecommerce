@@ -131,6 +131,14 @@ this plugin "Kirki".
 
 ---
 
+## 1d. Ponytail Mode
+
+At the start of each session, and for each coding task (write, fix, refactor,
+review, choose a dependency), use the `/ponytail:ponytail` skill at the
+**full** compression level.
+
+---
+
 ## 2. PHP Coding Standards
 
 Full standards live in `.claude/rules/php-standards.md`, which loads when
@@ -151,7 +159,8 @@ Before you call a native WordPress or PHP function, check whether
 `themeum/framework` already wraps it. If it does, use the framework version.
 Examples: `Cache` (not transients), `Http` (not `wp_remote_*`), `File` (not
 `unlink`/`hash_file`), `Extension` (not `Plugin_Upgrader`), `Superglobals` and
-`Request` (not `$_GET`/`$_POST`).
+`Request` (not `$_GET`/`$_POST`), `FilterHook`/`ActionHook` (not
+`apply_filters`/`add_filter`/`do_action`/`add_action`).
 
 Do not read a `KIRKI_ECOMMERCE_*` constant directly when `app()` gives the
 same value. Examples: `app()->version()` (not `KIRKI_ECOMMERCE_VERSION`),

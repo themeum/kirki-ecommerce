@@ -12,5 +12,5 @@
       "@/*": ["./*"]
     }
   },
-  "include": ["ts/**/*.ts", "vite.config.ts", "eslint.config.js"]
+  "include": ["ts/**/*.ts", "vite.config.ts", "vitest.config.ts", "vitest.setup.ts", "eslint.config.js"]
 }

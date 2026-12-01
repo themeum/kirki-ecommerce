@@ -2,6 +2,7 @@ export {
   CouponDiscountTargetSchema,
   CouponDiscountTypeSchema,
   CouponDiscountValueTypeSchema,
+  CouponMethodSchema,
   CouponSchema,
 } from './schemas/catalog/coupon';
 export { couponKeys } from './services/query-keys';

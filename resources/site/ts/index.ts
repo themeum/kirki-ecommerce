@@ -7,6 +7,7 @@
 // Import Alpine.js
 import Alpine from 'alpinejs';
 
+import { themeCart } from './api/theme-cart';
 // Import components
 import { accountAddresses } from './components/account-addresses';
 import { accountDashboard } from './components/account-dashboard';
@@ -65,6 +66,9 @@ Alpine.data('wishlist', wishlist);
 Alpine.data('pagination', pagination);
 Alpine.data('accountWishlist', accountWishlist);
 
+// Cart API for themes
+window.kecomCart = themeCart;
+
 // Initialize Alpine
 window.Alpine = Alpine;
 Alpine.start();
@@ -73,6 +77,7 @@ Alpine.start();
 // Site initialization
 // ----------------------------------------------------------------------------
 
+// eslint-disable-next-line no-console
 console.log('Kirki Ecommerce site bundle loaded');
 
 // Initialize stores on page load

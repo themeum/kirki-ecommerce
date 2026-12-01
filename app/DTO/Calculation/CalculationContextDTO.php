@@ -47,6 +47,9 @@ class CalculationContextDTO extends DTO
     /** @var string[] */
     public $coupon_codes = [];
 
+    /** @var string[] Codes of automatic coupons that must not be attached, for an order that an admin builds by hand */
+    public $excluded_coupon_codes = [];
+
     /** @var string */
     public $shipping_method_id;
 

@@ -672,6 +672,7 @@ class RecalculateCartActionTest extends TestCase
 
         $coupon_service = $this->createMock(CouponService::class);
         $coupon_service->method('find_by_codes')->willReturn(collection([$coupon]));
+        $coupon_service->method('get_attachable_automatic_coupons')->willReturn(collection());
 
         $action = $this->make_action([
             'shipping_service' => $shipping_service,
@@ -1337,6 +1338,7 @@ class RecalculateCartActionTest extends TestCase
         $this->bind_default_region(0, 0, false);
         $coupon_service = $this->createMock(CouponService::class);
         $coupon_service->expects($this->once())->method('find_by_codes')->with(['NEWONE'])->willReturn(collection());
+        $coupon_service->method('get_attachable_automatic_coupons')->willReturn(collection());
 
         $context = $this->make_context([$this->make_item(1, 10000)], ['coupon_codes' => ['STORED', 'NEWONE']]);
         $context->stored = $this->make_stored_terms(['coupons' => ['STORED' => new OrderCoupon()]]);
@@ -1354,11 +1356,62 @@ class RecalculateCartActionTest extends TestCase
         $this->bind_default_region(0, 0, false);
         $coupon_service = $this->createMock(CouponService::class);
         $coupon_service->expects($this->once())->method('find_by_codes')->with(['NEWONE'])->willReturn(collection());
+        $coupon_service->method('get_attachable_automatic_coupons')->willReturn(collection());
 
         $context = $this->make_context([$this->make_item(1, 10000)], ['coupon_codes' => ['stored', 'NEWONE']]);
         $context->stored = $this->make_stored_terms(['coupons' => ['STORED' => new OrderCoupon()]]);
 
         $this->make_action(['coupon_service' => $coupon_service])->execute($context);
+    }
+
+    /**
+     * A new order without a cart applies its automatic coupons first: they are validated without the
+     * typed codes, come before them, and are never saved to a cart.
+     *
+     * @return void
+     */
+    public function test_a_new_order_gets_automatic_coupons_in_memory_except_the_excluded_ones(): void
+    {
+        $this->bind_default_region(0, 0, false);
+
+        $automatic = new Coupon();
+        $automatic->code = 'AUTO';
+
+        $coupon_service = $this->createMock(CouponService::class);
+        $coupon_service->method('find_by_codes')->willReturn(collection());
+        $coupon_service->expects($this->once())->method('get_attachable_automatic_coupons')->with(['TYPED', 'REMOVED'])->willReturn(collection([$automatic]));
+
+        $cart_service = $this->createMock(CartService::class);
+        $cart_service->expects($this->never())->method('add_coupon');
+
+        $discount_service = $this->default_discount_service();
+        $discount_service->expects($this->once())->method('validate_coupon')->with($automatic, $this->anything(), []);
+
+        $context = $this->make_context([$this->make_item(1, 10000)], ['coupon_codes' => ['TYPED'], 'excluded_coupon_codes' => ['REMOVED']]);
+
+        $this->make_action(['coupon_service' => $coupon_service, 'cart_service' => $cart_service, 'discount_service' => $discount_service])->execute($context);
+
+        $this->assertSame(['AUTO', 'TYPED'], $context->coupon_codes);
+    }
+
+    /**
+     * An order that is being edited keeps its stored coupons: no automatic coupon is looked up.
+     *
+     * @return void
+     */
+    public function test_an_order_edit_does_not_look_up_automatic_coupons(): void
+    {
+        $this->bind_default_region(0, 0, false);
+
+        $coupon_service = $this->createMock(CouponService::class);
+        $coupon_service->method('find_by_codes')->willReturn(collection());
+        $coupon_service->expects($this->never())->method('get_attachable_automatic_coupons');
+
+        $context = $this->make_context([$this->make_item(1, 10000)], ['order_id' => 5]);
+
+        $this->make_action(['coupon_service' => $coupon_service])->execute($context);
+
+        $this->assertSame([], $context->coupon_codes);
     }
 
     /**
@@ -1392,6 +1445,8 @@ class RecalculateCartActionTest extends TestCase
         $context->billing_address = $overrides['billing_address'] ?? [];
         $context->customer_id = $overrides['customer_id'] ?? null;
         $context->coupon_codes = $overrides['coupon_codes'] ?? [];
+        $context->excluded_coupon_codes = $overrides['excluded_coupon_codes'] ?? [];
+        $context->order_id = $overrides['order_id'] ?? null;
         $context->shipping_method_id = $overrides['shipping_method_id'] ?? null;
         $context->should_calculate_tax = $overrides['should_calculate_tax'] ?? true;
 
@@ -1481,6 +1536,7 @@ class RecalculateCartActionTest extends TestCase
     {
         $coupon_service = $this->createMock(CouponService::class);
         $coupon_service->method('find_by_codes')->willReturn(collection());
+        $coupon_service->method('get_attachable_automatic_coupons')->willReturn(collection());
 
         return $coupon_service;
     }

@@ -3,8 +3,8 @@ import { createContext, type ReactNode, useEffect, useMemo, useRef, useState } f
 import type { UseFormReturn } from 'react-hook-form';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router';
-import { toast } from 'sonner';
 
+import { toast } from '@/components/ui/toast/toast';
 import { RouteConfig } from '@/config/route-config';
 import { toOrderFormAddresses } from '@/features/orders/lib/order-address';
 import {
@@ -66,6 +66,8 @@ export type OrderEditContextValue = {
   isOrderFetching: boolean;
   refetchOrder: () => void;
   rejectedCouponCodes: string[];
+  automaticCoupons: NonNullable<OrderFormInput['excluded_coupon_codes']>;
+  trackRestoredAutomaticCodes: (codes: string[]) => void;
   handleAddItems: (nextSelections: ProductSelection[]) => void;
   handleQuantityChange: (index: number, quantity: number) => void;
   handleRemoveItem: (index: number) => void;
@@ -114,9 +116,11 @@ const OrderEditProvider = ({ children, orderId }: OrderEditProviderProps) => {
 
   const isFormFilledRef = useRef(false);
   const isApplyingCorrectionRef = useRef(false);
-  const pendingCouponCorrectionRef = useRef<string[] | null>(null);
-  const lastValidValuesRef = useRef<OrderFormInput | null>(null);
-  const lastValidSelectionsRef = useRef<ProductSelection[]>([]);
+  const restoredAutomaticCouponsRef = useRef<string[]>([]);
+  const lastValidSnapshotRef = useRef<{
+    values: OrderFormInput;
+    selections: ProductSelection[];
+  } | null>(null);
   const [rejectedCouponCodes, setRejectedCouponCodes] = useState<string[]>([]);
   const [paymentSummary, setPaymentSummary] = useState<PaymentSummary>({});
   const [availableShippingMethods, setAvailableShippingMethods] = useState<OrderShippingMethod[]>(
@@ -180,7 +184,7 @@ const OrderEditProvider = ({ children, orderId }: OrderEditProviderProps) => {
       shippingMethodName: order.shipping_method_name,
     });
     setAvailableShippingMethods(order.available_shipping_methods);
-    lastValidValuesRef.current = form.getValues();
+    lastValidSnapshotRef.current = { values: form.getValues(), selections: [] };
 
     isApplyingCorrectionRef.current = false;
   }, [order, form]);
@@ -210,14 +214,14 @@ const OrderEditProvider = ({ children, orderId }: OrderEditProviderProps) => {
 
     toastMutationError(calculationError);
 
-    const lastValidValues = lastValidValuesRef.current;
+    const lastValidSnapshot = lastValidSnapshotRef.current;
 
-    if (!isDefined(lastValidValues)) {
+    if (!isDefined(lastValidSnapshot)) {
       return;
     }
 
-    applyCorrection(() => form.reset(lastValidValues));
-    setSelections(lastValidSelectionsRef.current);
+    applyCorrection(() => form.reset(lastValidSnapshot.values));
+    setSelections(lastValidSnapshot.selections);
 
     // Revert must run once per failed request, not whenever `form` identity changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -243,52 +247,66 @@ const OrderEditProvider = ({ children, orderId }: OrderEditProviderProps) => {
       }
     });
 
-    const submittedCoupons = form.getValues('coupon_codes') ?? [];
-    const submittedCodes = submittedCoupons
-      .map((coupon) => coupon.code)
-      .filter((code): code is string => isDefined(code));
+    const requestedCodes = debouncedCalculationRequest?.coupon_codes ?? [];
+    const acceptedCodes = new Set(calculation.coupons.map((coupon) => coupon.code));
+    const rejectedCodes = requestedCodes.filter((code) => !acceptedCodes.has(code));
 
-    const pendingCouponCorrection = pendingCouponCorrectionRef.current;
-    const isExpectedCouponCorrectionEcho =
-      pendingCouponCorrection !== null &&
-      pendingCouponCorrection.length === submittedCodes.length &&
-      pendingCouponCorrection.every((code, index) => code === submittedCodes[index]);
+    if (rejectedCodes.length > 0) {
+      const correctedCoupons = (form.getValues('coupon_codes') ?? []).filter(
+        (coupon) => !rejectedCodes.includes(coupon.code ?? ''),
+      );
 
-    if (isExpectedCouponCorrectionEcho) {
-      pendingCouponCorrectionRef.current = null;
+      applyCorrection(() =>
+        form.setValue('coupon_codes', correctedCoupons, {
+          shouldValidate: false,
+          shouldDirty: false,
+        }),
+      );
+      setRejectedCouponCodes(rejectedCodes);
+      toast.error(
+        sprintf(
+          _n(
+            '"%s" discount code isn\'t valid for the items in your cart.',
+            '"%s" discount codes aren\'t valid for the items in your cart.',
+            rejectedCodes.length,
+            'kirki-ecommerce',
+          ),
+          rejectedCodes.join('", "'),
+        ),
+      );
     } else {
-      const acceptedCodes = new Set(calculation.coupons.map((coupon) => coupon.code));
-      const rejectedCodes = submittedCodes.filter((code) => !acceptedCodes.has(code));
+      setRejectedCouponCodes([]);
+    }
 
-      if (rejectedCodes.length > 0) {
-        const correctedCoupons = submittedCoupons.filter(
-          (coupon) => !rejectedCodes.includes(coupon.code ?? ''),
-        );
+    const requestedExcludedCodes = debouncedCalculationRequest?.excluded_coupon_codes ?? [];
+    const settledRestoredCodes = restoredAutomaticCouponsRef.current.filter(
+      (code) => !requestedExcludedCodes.includes(code),
+    );
 
-        applyCorrection(() =>
-          form.setValue('coupon_codes', correctedCoupons, {
-            shouldValidate: false,
-            shouldDirty: false,
-          }),
-        );
-        setRejectedCouponCodes(rejectedCodes);
+    if (settledRestoredCodes.length > 0) {
+      const appliedCodes = new Set(calculation.coupons.map((coupon) => coupon.code));
+      const rejectedRestoredCodes = settledRestoredCodes.filter((code) => !appliedCodes.has(code));
+
+      restoredAutomaticCouponsRef.current = restoredAutomaticCouponsRef.current.filter(
+        (code) => !settledRestoredCodes.includes(code),
+      );
+
+      if (rejectedRestoredCodes.length > 0) {
+        setRejectedCouponCodes((previous) => [
+          ...previous,
+          ...rejectedRestoredCodes.filter((code) => !previous.includes(code)),
+        ]);
         toast.error(
           sprintf(
             _n(
               '"%s" discount code isn\'t valid for the items in your cart.',
               '"%s" discount codes aren\'t valid for the items in your cart.',
-              rejectedCodes.length,
+              rejectedRestoredCodes.length,
               'kirki-ecommerce',
             ),
-            rejectedCodes.join('", "'),
+            rejectedRestoredCodes.join('", "'),
           ),
         );
-        pendingCouponCorrectionRef.current = correctedCoupons
-          .map((coupon) => coupon.code)
-          .filter((code): code is string => isDefined(code));
-      } else {
-        setRejectedCouponCodes([]);
-        pendingCouponCorrectionRef.current = null;
       }
     }
 
@@ -317,8 +335,7 @@ const OrderEditProvider = ({ children, orderId }: OrderEditProviderProps) => {
       )?.name,
     });
     setAvailableShippingMethods(calculation.available_shipping_methods);
-    lastValidValuesRef.current = form.getValues();
-    lastValidSelectionsRef.current = selections;
+    lastValidSnapshotRef.current = { values: form.getValues(), selections };
 
     // Reconciliation must run only when a new calculation result arrives, reading the
     // current form state fresh each time - re-running it for every keystroke that
@@ -327,6 +344,32 @@ const OrderEditProvider = ({ children, orderId }: OrderEditProviderProps) => {
   }, [calculation]);
 
   const rows = getOrderRows(pickedItems, selections, order?.items ?? []);
+
+  const excludedCoupons = useWatch({ control: form.control, name: 'excluded_coupon_codes' });
+
+  const automaticCoupons = useMemo(() => {
+    if (isEdit) {
+      return [];
+    }
+
+    const appliedAutomaticCoupons = (calculation?.coupons ?? [])
+      .filter((coupon) => coupon.method === 'automatic')
+      .map(toSelectedCoupon);
+
+    const excludedAutomaticCoupons = (excludedCoupons ?? []).filter(
+      (excludedCoupon) =>
+        !appliedAutomaticCoupons.some((coupon) => coupon.code === excludedCoupon.code),
+    );
+
+    return [...appliedAutomaticCoupons, ...excludedAutomaticCoupons];
+  }, [calculation, excludedCoupons, isEdit]);
+
+  const trackRestoredAutomaticCodes = (codes: string[]) => {
+    restoredAutomaticCouponsRef.current = [
+      ...restoredAutomaticCouponsRef.current.filter((code) => !codes.includes(code)),
+      ...codes,
+    ];
+  };
 
   const handleAddItems = (nextSelections: ProductSelection[]) => {
     replaceItems(mergeSelections(pickedItems, nextSelections));
@@ -379,7 +422,7 @@ const OrderEditProvider = ({ children, orderId }: OrderEditProviderProps) => {
       await updateMutation.mutateAsync({ id: order.id, data: payload });
 
       isFormFilledRef.current = false;
-      lastValidSelectionsRef.current = [];
+      lastValidSnapshotRef.current = null;
       setSelections([]);
     } catch (error) {
       applyServerErrors(form, error as ErrorResponse);
@@ -406,6 +449,8 @@ const OrderEditProvider = ({ children, orderId }: OrderEditProviderProps) => {
     isOrderFetching,
     refetchOrder: () => void refetch(),
     rejectedCouponCodes,
+    automaticCoupons,
+    trackRestoredAutomaticCodes,
     handleAddItems,
     handleQuantityChange,
     handleRemoveItem,

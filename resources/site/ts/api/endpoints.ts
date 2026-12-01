@@ -28,5 +28,5 @@ export const ENDPOINTS = {
     root: '/account/wishlist',
     remove: (id: number) => `/account/wishlist/${id}`,
     empty: '/account/wishlist/empty',
-  }
+  },
 } as const;

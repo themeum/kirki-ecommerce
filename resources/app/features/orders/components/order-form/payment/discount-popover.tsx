@@ -35,6 +35,23 @@ type DiscountPopoverProps = {
   children: ReactNode;
 };
 
+type CouponDraft = {
+  selected: SelectedCoupon[];
+  excluded: SelectedCoupon[];
+};
+
+const hasCode = (coupons: SelectedCoupon[], code: string | null | undefined) => {
+  return coupons.some((coupon) => coupon.code === code);
+};
+
+const getCouponRows = (draft: CouponDraft, automaticCoupons: SelectedCoupon[]) => {
+  const automaticRows = automaticCoupons.filter(
+    (coupon) => !hasCode(draft.excluded, coupon.code) && !hasCode(draft.selected, coupon.code),
+  );
+
+  return [...draft.selected, ...automaticRows];
+};
+
 const getCouponSubtitle = (coupon: SelectedCoupon) => {
   if (coupon.discount_type === 'free-shipping') {
     return __('Free shipping', 'kirki-ecommerce');
@@ -65,10 +82,12 @@ const getCouponSubtitle = (coupon: SelectedCoupon) => {
 const DiscountPopover = ({ children }: DiscountPopoverProps) => {
   const { setValue, control } = useFormContext<OrderFormInput>();
   const selectedCoupons = useWatch({ control, name: 'coupon_codes' });
-  const { rejectedCouponCodes } = useOrderEdit();
+  const excludedCoupons = useWatch({ control, name: 'excluded_coupon_codes' });
+  const { rejectedCouponCodes, automaticCoupons, isEdit, trackRestoredAutomaticCodes } =
+    useOrderEdit();
 
   const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState<SelectedCoupon[]>([]);
+  const [draft, setDraft] = useState<CouponDraft>({ selected: [], excluded: [] });
   const [search, setSearch] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [dismissedCodes, setDismissedCodes] = useState<string[]>([]);
@@ -82,19 +101,23 @@ const DiscountPopover = ({ children }: DiscountPopoverProps) => {
       limit: PAGE_SIZE,
       search: debouncedSearch,
       status: 'active',
-      method: 'code',
     });
 
   const options = data?.pages.flatMap((page) => page.results) ?? [];
-  const selectedCodes = new Set(draft.map((coupon) => coupon.code));
+  const couponRows = getCouponRows(draft, automaticCoupons);
+  const rowCodes = new Set(couponRows.map((coupon) => coupon.code));
+
+  const resetDraft = () => {
+    setDraft({ selected: selectedCoupons ?? [], excluded: excludedCoupons ?? [] });
+  };
 
   useEffect(() => {
-    setDraft(selectedCoupons ?? []);
-  }, [selectedCoupons]);
+    setDraft({ selected: selectedCoupons ?? [], excluded: excludedCoupons ?? [] });
+  }, [selectedCoupons, excludedCoupons]);
 
   const handleOpenChange = (next: boolean) => {
     if (next) {
-      setDraft(selectedCoupons ?? []);
+      resetDraft();
       setSearch('');
       setDismissedCodes([]);
     }
@@ -108,28 +131,54 @@ const DiscountPopover = ({ children }: DiscountPopoverProps) => {
   };
 
   const handleDiscard = () => {
-    setDraft(selectedCoupons ?? []);
+    resetDraft();
     setOpen(false);
   };
 
   const handleConfirm = () => {
-    setValue('coupon_codes', draft);
+    setValue('coupon_codes', draft.selected);
+
+    if (!isEdit) {
+      trackRestoredAutomaticCodes(
+        (excludedCoupons ?? [])
+          .filter((coupon) => !hasCode(draft.excluded, coupon.code))
+          .map((coupon) => coupon.code ?? ''),
+      );
+      setValue('excluded_coupon_codes', draft.excluded);
+    }
+
     setOpen(false);
   };
 
-  const handleToggle = (coupon: SelectedCoupon) => {
-    if (selectedCodes.has(coupon.code)) {
-      setDraft(draft.filter((item) => item.code !== coupon.code));
+  const handleRemove = (coupon: SelectedCoupon) => {
+    if (hasCode(draft.selected, coupon.code)) {
+      setDraft({
+        ...draft,
+        selected: draft.selected.filter((item) => item.code !== coupon.code),
+      });
       return;
     }
 
-    setDraft([...draft, coupon]);
-    setSearch('');
-    setIsDropdownOpen(false);
+    setDraft({ ...draft, excluded: [...draft.excluded, coupon] });
   };
 
-  const handleRemove = (coupon: SelectedCoupon) => {
-    setDraft(draft.filter((item) => item.code !== coupon.code));
+  const handleToggle = (coupon: SelectedCoupon) => {
+    if (rowCodes.has(coupon.code)) {
+      handleRemove(coupon);
+      return;
+    }
+
+    if (!isEdit && coupon.method === 'automatic') {
+      setDraft({
+        ...draft,
+        excluded: draft.excluded.filter((excludedCoupon) => excludedCoupon.code !== coupon.code),
+      });
+    } else {
+      setDraft({ ...draft, selected: [...draft.selected, coupon] });
+    }
+
+    setSearch('');
+    setIsDropdownOpen(false);
   };
 
   return (
@@ -182,7 +231,7 @@ const DiscountPopover = ({ children }: DiscountPopoverProps) => {
                   )}
                   <CommandGroup>
                     {options.map((coupon) => {
-                      const isSelected = selectedCodes.has(coupon.code);
+                      const isSelected = rowCodes.has(coupon.code);
 
                       return (
                         <CommandItem
@@ -193,7 +242,7 @@ const DiscountPopover = ({ children }: DiscountPopoverProps) => {
                           <Flex justify="space-between" align="center" grow={1}>
                             <Flex direction="column">
                               <Text variant="small" weight="medium">
-                                {coupon.code ?? coupon.title}
+                                {coupon.method === 'code' ? coupon.code : coupon.title}
                               </Text>
                               <Text variant="tiny" color="secondary">
                                 {getCouponSubtitle(coupon)}
@@ -246,18 +295,18 @@ const DiscountPopover = ({ children }: DiscountPopoverProps) => {
             />
           ))}
 
-          {draft.length > 0 && (
+          {couponRows.length > 0 && (
             <Flex direction="column" cssOverride={styles.appliedList}>
-              {draft.map((coupon) => (
+              {couponRows.map((coupon) => (
                 <Flex
-                  key={coupon.id}
+                  key={coupon.code}
                   justify="space-between"
                   align="center"
                   cssOverride={styles.appliedRow}
                 >
                   <Flex direction="column">
                     <Text variant="small" weight="medium">
-                      {coupon.title ?? coupon.code}
+                      {coupon.method === 'code' ? coupon.code : coupon.title}
                     </Text>
                     <Text variant="tiny" color="secondary">
                       {getCouponSubtitle(coupon)}
