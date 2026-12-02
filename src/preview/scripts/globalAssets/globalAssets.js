@@ -18,6 +18,7 @@
  * - loadGlobalAsset.js  fetches the live HTML and puts it in the container
  * - settings.js         reads the asset's data-ecom-settings
  * - openAssets.js       the list of open assets and their auto dismiss timers
+ * - scrollLock.js       stops the page behind a panel or an overlay from scrolling
  * - events/             close buttons, click outside and Escape (handleEvents.js, required in
  *                       scripts/index.js, adds handleClick.js and handleKeydown.js)
  * - styles/             the container's visual state: globalAssetStyles.js sets open, loading, the
@@ -30,6 +31,7 @@ import { GLOBAL_ASSET_EVENTS } from '../../customEvents';
 import { loadGlobalAsset } from './loadGlobalAsset';
 import { getDismissSeconds } from './settings';
 import { openAssets, startDismissTimer, stopDismissTimer } from './openAssets';
+import { holdPageScroll, releasePageScroll } from './scrollLock';
 import { applySettingsStyles, hideAsset, setDismissProgress, setLoading, showAsset } from './styles/globalAssetStyles';
 
 export const ASSET_ATTRIBUTE = 'kirki-ecom-global-asset';
@@ -71,12 +73,22 @@ export const openGlobalAsset = async (assetId, context = {}) => {
 
 	applySettingsStyles(container);
 	showAsset(container);
+
+	holdPageScroll(container);
+
 	container.dispatchEvent(new CustomEvent(GLOBAL_ASSET_EVENTS.OPEN, { bubbles: true, detail: { assetId } }));
 
 	setLoading(container, true);
 	await loadGlobalAsset(container, assetId, context);
 	setLoading(container, false);
+
+	// Another asset may have opened (and closed this one) while it was loading.
+	if (!openAssets.has(assetId)) {
+		return;
+	}
+
 	applySettingsStyles(container);
+	holdPageScroll(container);
 
 	const seconds = getDismissSeconds(container);
 	setDismissProgress(container, seconds);
@@ -101,6 +113,7 @@ export const closeGlobalAsset = (assetId, { animate = false } = {}) => {
 
 	const hadFocus = container.contains(document.activeElement);
 	hideAsset(container, animate);
+	releasePageScroll();
 
 	if (hadFocus && openAsset.trigger) {
 		openAsset.trigger.focus();

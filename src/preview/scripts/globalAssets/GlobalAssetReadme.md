@@ -23,7 +23,9 @@ script for one, and how to add a new one.
 4. **The shopper clicks.** The feature script (e.g. `addToCart.js`) does the action through the ecommerce
    plugin API, then calls `openGlobalAsset()` with the success or fail asset.
 5. **The asset opens and loads live content.** `openGlobalAsset()` shows the hidden copy right away, calls
-   `GET /global-assets/{asset}` and puts the returned HTML in the container.
+   `GET /global-assets/{asset}` and puts the returned HTML in the container. An asset with its overlay
+   background on also stops the page behind it from scrolling until it closes; without the overlay, the
+   page stops only while the cursor is over the asset (`scrollLock.js`).
 6. **The server renders the live version** with the visitor's cart, wishlist and the product, so every
    meta shows real data (titles, prices, counts, images, links).
 7. **The asset closes** after its dismiss time, on a click outside (if its settings say so), on any
@@ -45,6 +47,7 @@ fills it.
 | Fetch the live HTML and put it in the container | `loadGlobalAsset.js` |
 | Read the asset's `data-ecom-settings` (position, dismiss, click outside) | `settings.js` |
 | List of open assets, auto dismiss timers | `openAssets.js` |
+| The page behind an asset does not scroll (overlay on: while open; off: while hovered) | `scrollLock.js` |
 | Close button, click outside, Escape | `events/handleEvents.js` (required in `../index.js`), `events/handleClick.js`, `events/handleKeydown.js` |
 | Visual state of the containers: open, loading, and the wrapper's position, animation, overlay and close button settings | `styles/globalAssetStyles.js` (called from `globalAssets.js`) sets attributes and offset variables; `styles/globalAssets.scss` styles them, imported in `src/preview/styles/main.scss` (built to `assets/css/preview.min.css`) |
 | Example feature script | `../addToCart/addToCart.js` |
