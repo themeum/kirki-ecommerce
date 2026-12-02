@@ -7,14 +7,29 @@ import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 
 const { kirki } = window;
 
+const shouldReversePriceChildren = (children) => {
+	if (children?.length !== 2) return false;
+
+	const [first, second] = children.map((id) => kirki.getCanvasElement(id)?.properties?.type);
+	const symbolAfter = window.wp_kirki_ecommerce?.currencyPosition === 'after';
+
+	return symbolAfter ? first === 'currency-symbol' : second === 'currency-symbol';
+};
+
 const EcomWrapper = ({ elementId, className, elementRef, renderChildren, otherProps }) => {
 	const element = kirki.getCanvasElement(elementId);
-	const isCurrencyDropdown = element?.properties?.type === 'currency-dropdown';
+	const type = element?.properties?.type;
+	const isCurrencyDropdown = type === 'currency-dropdown';
 	const Tag = isCurrencyDropdown ? 'div' : element?.properties?.tag || 'div';
 	const childSettings = isCurrencyDropdown ? { otherProps: { ...otherProps, currency: currentCurrency } } : undefined;
+	const attributes = kirki.getAllAttributes(element);
+	// Match the storefront visually while keeping the saved block order.
+	if (type === 'price-with-currency' && shouldReversePriceChildren(element.children)) {
+		attributes.style = { ...attributes.style, flexDirection: 'row-reverse' };
+	}
 
 	return (
-		<Tag {...kirki.getAllAttributes(element)} className={className} ref={elementRef}>
+		<Tag {...attributes} className={className} ref={elementRef}>
 			{renderChildren?.(childSettings)}
 		</Tag>
 	);

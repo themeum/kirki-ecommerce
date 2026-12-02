@@ -157,7 +157,7 @@ The `kirki-add-to-cart` element and `TestElement` remain registered. TestElement
 
 `CurrencyMeta` provides `currency-code`, `currency-symbol`, `currency-name`, `currency-flag`, and `currency-sublabel`. The dropdown passes the currency for the toggle or each option through `kirki_ecommerce_currency`. In product and cart contexts, the code and symbol can also come from the currency used to format the surrounding prices. `cart-currency` remains an alias for the currency code.
 
-Use a single formatted price meta for each product or cart price. The shop plugin supplies the full display value, including the store's currency symbol position. Both variants of `product-price` use `regular-price` and `sale-price`. The `floating-cart`, `mini-cart-overlay`, and `cart-wrapper` presets use the formatted cart metas for line prices and their applicable totals. Amount-only metas remain available for custom layouts, including the price range filter, which uses a separate currency symbol and numeric minimum and maximum labels.
+The `price-with-currency` wrapper orders separate currency symbol and amount blocks using the shop's currency position setting. Both `product-price` variants, `floating-cart`, `mini-cart-overlay`, and the price filter's minimum and maximum labels use it. The amount metas use values supplied by the shop plugin. The Cart Page uses full-price metas such as `cart-total`, which display the shop plugin's formatted price.
 
 ### Instances and Library Edit
 

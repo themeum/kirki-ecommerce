@@ -89,7 +89,7 @@
 		},
 		{
 			"id": "product-price",
-			"version": "1.0.9",
+			"version": "1.0.10",
 			"category": { "id": "product-list", "title": "Product list", "order": 10 },
 			"title": "Product price",
 			"type": "element",
@@ -260,7 +260,7 @@
 		},
 		{
 			"id": "floating-cart",
-			"version": "1.5.9",
+			"version": "1.5.10",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Floating cart",
 			"type": "element",
@@ -311,7 +311,7 @@
 		},
 		{
 			"id": "mini-cart-overlay",
-			"version": "1.3.8",
+			"version": "1.3.9",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },
 			"title": "Mini cart",
 			"type": "element",
@@ -772,7 +772,7 @@
 		},
 		{
 			"id": "filter-price-item",
-			"version": "1.0.4",
+			"version": "1.0.5",
 			"category": { "id": "filter", "title": "Filter", "order": 60 },
 			"title": "Price filter item",
 			"type": "element",

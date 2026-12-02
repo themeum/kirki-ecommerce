@@ -172,13 +172,14 @@
 		"k-1e3e179dc9": {
 			"visibility": true,
 			"collapse": false,
-			"name": "div",
+			"name": "kirki-ecom-wrapper",
 			"title": "Min price",
 			"properties": {
-				"tag": "div"
+				"tag": "div",
+				"type": "price-with-currency"
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"id": "k-1e3e179dc9",
 			"parentId": "k-fpi00009",
 			"styleIds": ["k-203acf877e"],
@@ -223,13 +224,14 @@
 		"k-ecf29cce3b": {
 			"visibility": true,
 			"collapse": false,
-			"name": "div",
+			"name": "kirki-ecom-wrapper",
 			"title": "Max price",
 			"properties": {
-				"tag": "div"
+				"tag": "div",
+				"type": "price-with-currency"
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"id": "k-ecf29cce3b",
 			"parentId": "k-fpi00009",
 			"styleIds": ["k-203acf877e"],

@@ -309,7 +309,7 @@
 			"id": "k-mc000012",
 			"parentId": "k-mc000011",
 			"styleIds": ["k-ms000012"],
-			"children": ["k-mc000013", "k-mc000014"],
+			"children": ["k-mc000013", "k-93028c9c6a"],
 			"customTitle": "Product and price"
 		},
 		"k-mc000013": {
@@ -328,6 +328,41 @@
 			"parentId": "k-mc000012",
 			"styleIds": ["k-ms000013"]
 		},
+		"k-93028c9c6a": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-wrapper",
+			"title": "Cart item price",
+			"properties": {
+				"tag": "div",
+				"type": "price-with-currency"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-93028c9c6a",
+			"parentId": "k-mc000012",
+			"styleIds": ["k-50d4e22a21"],
+			"customTitle": "Cart item price",
+			"children": ["k-90b7a36a2b", "k-mc000014"]
+		},
+		"k-90b7a36a2b": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Currency symbol",
+			"properties": {
+				"tag": "span",
+				"type": "currency-symbol",
+				"priceType": "cart-item-price-amount",
+				"contents": ["$"]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-90b7a36a2b",
+			"parentId": "k-93028c9c6a",
+			"styleIds": ["k-1123f009a5"],
+			"customTitle": "Currency symbol"
+		},
 		"k-mc000014": {
 			"visibility": true,
 			"collapse": false,
@@ -335,14 +370,15 @@
 			"title": "Cart item price",
 			"properties": {
 				"tag": "span",
-				"type": "cart-item-price",
-				"contents": ["$68.00"]
+				"type": "cart-item-price-amount",
+				"contents": ["68.00"]
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-mc000014",
-			"parentId": "k-mc000012",
-			"styleIds": ["k-ms000014"]
+			"parentId": "k-93028c9c6a",
+			"styleIds": ["k-ms000014"],
+			"customTitle": "Cart item price amount"
 		},
 		"k-mc000015": {
 			"visibility": true,
@@ -461,7 +497,7 @@
 			"id": "k-mc000044",
 			"parentId": "k-mc000043",
 			"styleIds": ["k-ms000044"],
-			"children": ["k-mc000045", "k-mc000046"],
+			"children": ["k-mc000045", "k-fbb4c2ae50"],
 			"customTitle": "Subtotal"
 		},
 		"k-mc000045": {
@@ -479,6 +515,41 @@
 			"parentId": "k-mc000044",
 			"styleIds": ["k-ms000045"]
 		},
+		"k-fbb4c2ae50": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-wrapper",
+			"title": "Cart subtotal",
+			"properties": {
+				"tag": "div",
+				"type": "price-with-currency"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-fbb4c2ae50",
+			"parentId": "k-mc000044",
+			"styleIds": ["k-50d4e22a21"],
+			"customTitle": "Cart subtotal",
+			"children": ["k-b6d3b72a8c", "k-mc000046"]
+		},
+		"k-b6d3b72a8c": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Currency symbol",
+			"properties": {
+				"tag": "span",
+				"type": "currency-symbol",
+				"priceType": "cart-subtotal-amount",
+				"contents": ["$"]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-b6d3b72a8c",
+			"parentId": "k-fbb4c2ae50",
+			"styleIds": ["k-f148586e38"],
+			"customTitle": "Currency symbol"
+		},
 		"k-mc000046": {
 			"visibility": true,
 			"collapse": false,
@@ -486,14 +557,15 @@
 			"title": "Cart subtotal",
 			"properties": {
 				"tag": "span",
-				"type": "cart-subtotal",
-				"contents": ["$189.00"]
+				"type": "cart-subtotal-amount",
+				"contents": ["189.00"]
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-mc000046",
-			"parentId": "k-mc000044",
-			"styleIds": ["k-ms000046"]
+			"parentId": "k-fbb4c2ae50",
+			"styleIds": ["k-ms000046"],
+			"customTitle": "Cart subtotal amount"
 		},
 		"k-mc000047": {
 			"visibility": true,
@@ -831,7 +903,7 @@
 			"id": "k-mc000066",
 			"parentId": "k-mc000065",
 			"styleIds": ["k-ms000066"],
-			"children": ["k-mc000067", "k-mc000068"],
+			"children": ["k-mc000067", "k-c788618240"],
 			"customTitle": "Product and price"
 		},
 		"k-mc000067": {
@@ -850,6 +922,41 @@
 			"parentId": "k-mc000066",
 			"styleIds": ["k-ms000067"]
 		},
+		"k-c788618240": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-wrapper",
+			"title": "Cart item price",
+			"properties": {
+				"tag": "div",
+				"type": "price-with-currency"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-c788618240",
+			"parentId": "k-mc000066",
+			"styleIds": ["k-50d4e22a21"],
+			"customTitle": "Cart item price",
+			"children": ["k-c3d17948ab", "k-mc000068"]
+		},
+		"k-c3d17948ab": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Currency symbol",
+			"properties": {
+				"tag": "span",
+				"type": "currency-symbol",
+				"priceType": "cart-item-price-amount",
+				"contents": ["$"]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-c3d17948ab",
+			"parentId": "k-c788618240",
+			"styleIds": ["k-7ee802b668"],
+			"customTitle": "Currency symbol"
+		},
 		"k-mc000068": {
 			"visibility": true,
 			"collapse": false,
@@ -857,14 +964,15 @@
 			"title": "Cart item price",
 			"properties": {
 				"tag": "span",
-				"type": "cart-item-price",
-				"contents": ["$68.00"]
+				"type": "cart-item-price-amount",
+				"contents": ["68.00"]
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-mc000068",
-			"parentId": "k-mc000066",
-			"styleIds": ["k-ms000068"]
+			"parentId": "k-c788618240",
+			"styleIds": ["k-ms000068"],
+			"customTitle": "Cart item price amount"
 		},
 		"k-mc000069": {
 			"visibility": true,
@@ -983,7 +1091,7 @@
 			"id": "k-mc000098",
 			"parentId": "k-mc000097",
 			"styleIds": ["k-ms000098"],
-			"children": ["k-mc000099", "k-mc000100"],
+			"children": ["k-mc000099", "k-46996e3f2f"],
 			"customTitle": "Subtotal"
 		},
 		"k-mc000099": {
@@ -1001,6 +1109,41 @@
 			"parentId": "k-mc000098",
 			"styleIds": ["k-ms000099"]
 		},
+		"k-46996e3f2f": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-wrapper",
+			"title": "Cart subtotal",
+			"properties": {
+				"tag": "div",
+				"type": "price-with-currency"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-46996e3f2f",
+			"parentId": "k-mc000098",
+			"styleIds": ["k-50d4e22a21"],
+			"customTitle": "Cart subtotal",
+			"children": ["k-90ad795c6a", "k-mc000100"]
+		},
+		"k-90ad795c6a": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Currency symbol",
+			"properties": {
+				"tag": "span",
+				"type": "currency-symbol",
+				"priceType": "cart-subtotal-amount",
+				"contents": ["$"]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-90ad795c6a",
+			"parentId": "k-46996e3f2f",
+			"styleIds": ["k-f96adfc4f4"],
+			"customTitle": "Currency symbol"
+		},
 		"k-mc000100": {
 			"visibility": true,
 			"collapse": false,
@@ -1008,14 +1151,15 @@
 			"title": "Cart subtotal",
 			"properties": {
 				"tag": "span",
-				"type": "cart-subtotal",
-				"contents": ["$189.00"]
+				"type": "cart-subtotal-amount",
+				"contents": ["189.00"]
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-mc000100",
-			"parentId": "k-mc000098",
-			"styleIds": ["k-ms000100"]
+			"parentId": "k-46996e3f2f",
+			"styleIds": ["k-ms000100"],
+			"customTitle": "Cart subtotal amount"
 		},
 		"k-mc000101": {
 			"visibility": true,
@@ -1439,6 +1583,46 @@
 		}
 	},
 	"styles": {
+		"k-1123f009a5": {
+			"id": "k-1123f009a5",
+			"type": "class",
+			"name": "k 1123f009a5",
+			"variant": {
+				"md": "font-family:Inter;font-size:16px;font-weight:600;line-height:22px;width:max-content;height:max-content;flex-shrink:0;"
+			}
+		},
+		"k-f148586e38": {
+			"id": "k-f148586e38",
+			"type": "class",
+			"name": "k f148586e38",
+			"variant": {
+				"md": "font-family:Inter;font-size:16px;font-weight:600;line-height:22px;width:max-content;height:max-content;"
+			}
+		},
+		"k-7ee802b668": {
+			"id": "k-7ee802b668",
+			"type": "class",
+			"name": "k 7ee802b668",
+			"variant": {
+				"md": "font-family:Inter;font-size:16px;font-weight:600;line-height:22px;width:max-content;height:max-content;flex-shrink:0;"
+			}
+		},
+		"k-f96adfc4f4": {
+			"id": "k-f96adfc4f4",
+			"type": "class",
+			"name": "k f96adfc4f4",
+			"variant": {
+				"md": "font-family:Inter;font-size:16px;font-weight:600;line-height:22px;width:max-content;height:max-content;"
+			}
+		},
+		"k-50d4e22a21": {
+			"id": "k-50d4e22a21",
+			"type": "class",
+			"name": "k 50d4e22a21",
+			"variant": {
+				"md": "display:inline-flex;align-items:baseline;width:max-content;flex-shrink:0;"
+			}
+		},
 		"k-kysgygtp": {
 			"id": "k-kysgygtp",
 			"type": "class",

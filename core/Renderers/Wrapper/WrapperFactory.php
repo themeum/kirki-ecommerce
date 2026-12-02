@@ -16,6 +16,7 @@ class WrapperFactory {
 		'floating-cart'            => FloatingCartWrapper::class,
 		'cart-wrapper'             => CartWrapper::class,
 		'currency-dropdown'        => CurrencyDropdownWrapper::class,
+		'price-with-currency'      => PriceWithCurrencyWrapper::class,
 		'mini-cart-overlay'        => MiniCartOverlayWrapper::class,
 		'cart-success-toast'       => CartSuccessToastWrapper::class,
 		'cart-success-banner'      => CartSuccessBannerWrapper::class,
