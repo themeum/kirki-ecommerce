@@ -2,6 +2,7 @@
 /** Base renderer of the option list of a filter or sort wrapper. */
 namespace Kirki\EcommerceElements\Renderers\Items\Base;
 
+use Kirki\EcommerceElements\Asset;
 use Kirki\EcommerceElements\Renderers\Item\ItemFactory;
 use WP_HTML_Tag_Processor;
 
@@ -16,7 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * - assetState: 'checked' ('active' for sorts) when the option is selected, 'disabled' when it
  *   has no products, 'default' otherwise. On the frontend options without products are left out
- *   (with_products()); the editor canvas asks for all of them (show_empty) so it shows every state. The asset's `states` root shows the matching state child;
+ *   (with_products()); the editor canvas shows all of them (show_empty: the option list asks with
+ *   showEmpty, a library instance is rendered by the library preview) so it shows every state. The
+ *   asset's `states` root shows the matching state child;
  * - ecom_filter: the filter context, see context();
  * - ecom_filter_option: the option (id, title, count, color?, children?), also under
  *   item_type() so the existing title metas (category-title, brand-title) work.
@@ -218,7 +221,7 @@ abstract class FilterItems extends EcomItems {
 	 * @param array $elements All elements of the page, by id.
 	 * @return array|null
 	 */
-	private function item_reference( array $elements ) {
+	protected function item_reference( array $elements ) {
 		foreach ( $this->element['children'] ?? array() as $child_id ) {
 			$child = $elements[ $child_id ] ?? array();
 
@@ -256,7 +259,8 @@ abstract class FilterItems extends EcomItems {
 	 *     @type bool     $accordion Show the toggles of options with children.
 	 *     @type int      $per_page  Options per page.
 	 *     @type string   $overflow  'load_more' or 'infinite_scroll'.
-	 *     @type bool     $show_empty Keep options without products (editor canvas only).
+	 *     @type bool     $show_empty Keep options and filters without products (editor canvas only).
+	 *     @type array    $picked    Picked values of every filter, key => ids (filter-chips only), see picked().
 	 * }
 	 */
 	public static function context( array $settings ): array {
@@ -269,8 +273,48 @@ abstract class FilterItems extends EcomItems {
 			'accordion'  => ! isset( $settings['accordion'] ) || ! empty( $settings['accordion'] ),
 			'per_page'   => ! empty( $settings['limitEnabled'] ) && $limit > 0 ? $limit : self::MAX_PER_PAGE,
 			'overflow'   => 'infinite_scroll' === ( $settings['overflow'] ?? '' ) ? 'infinite_scroll' : 'load_more',
-			'show_empty' => ! empty( $settings['showEmpty'] ),
+			// The editor shows every option, also inside a library instance (rendered on the server).
+			'show_empty' => ! empty( $settings['showEmpty'] ) || Asset::is_library_preview(),
+			'picked'     => self::picked( $settings['picked'] ?? array() ),
 		);
+	}
+
+	/**
+	 * Picked values of every filter, for the active filter chips and counts. The sort is not a filter,
+	 * so it is left out.
+	 *
+	 * @param array|string $filters key => '1,2' or ['1', '2'] (?filter[...] of the URL), or that map as JSON.
+	 * @return array<string, string[]> e.g. ['category' => ['3'], 'price' => ['10-50']]
+	 */
+	public static function picked( $filters ): array {
+		if ( is_string( $filters ) ) {
+			$filters = json_decode( $filters, true );
+		}
+
+		$picked = array();
+		foreach ( (array) $filters as $key => $values ) {
+			$key    = sanitize_key( (string) $key );
+			$values = is_array( $values ) ? $values : explode( ',', (string) $values );
+			$values = array_values( array_filter( array_map( 'sanitize_text_field', array_map( 'strval', $values ) ), 'strlen' ) );
+
+			if ( '' !== $key && 'sort' !== $key && $values ) {
+				$picked[ $key ] = $values;
+			}
+		}
+
+		return $picked;
+	}
+
+	/**
+	 * picked() of the page's URL (?filter[category]=1,2). Inside a filter panel the script narrows
+	 * it to the panel's filters once the page loads (scripts/filter/summary.js).
+	 *
+	 * @return array<string, string[]>
+	 */
+	public static function picked_from_url(): array {
+		$filters = wp_unslash( $_GET['filter'] ?? array() ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+
+		return self::picked( is_array( $filters ) ? $filters : array() );
 	}
 
 	/**

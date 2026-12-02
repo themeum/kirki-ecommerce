@@ -11,15 +11,26 @@
  *     <button kirki-ecom-action="filter-load-more">
  *   </div>
  *
- * When an option changes, the picked values of every filter linked to the same product
- * collection go to the URL (?filter[category]=1,2&filter[price]=10-50) and that product
- * collection is re-rendered. The changed filter's options are re-rendered too
- * (POST /filters/render-batch), so each option shows its checked / default / disabled state.
+ * A filter applies to the product collection it links (data-collection-id), or to every product
+ * collection of the page when it has no link (getTargetCollections()), wherever it is on the page. The
+ * picked values live in the store, per collection; when an option changes, the store, every copy of
+ * the filter (same key, same collections), the URL (?filter[category]=1,2&filter[price]=10-50) and
+ * those collections are updated.
+ * The changed filter's options are re-rendered too (POST /filters/render-batch), so each option shows
+ * its checked / default / disabled state. Filters inserted later (an overlay, a popover) are set up
+ * when they appear and take the store's values.
+ *
+ * Filters can wait for an Apply button, the ones of its filter panel or outside a panel the whole page
+ * (panel.js); chips and counts of the picked filters follow every change (summary.js).
  *
  *   events/       page listeners (change, input, click, keydown, pointer)
  *   applyFilters  what a change does: URL, product collections, the filter's own options
- *   selection     picked values per filter, per collection, in the URL
- *   sync          copies of a filter in other filter sections (filters-section), e.g. the mobile drawer
+ *   panel         scopes (filter panel or page): draft until Apply, the Apply button's visibility
+ *   summary       chips and counts of the picked filters
+ *   actions       Apply, Clear all, chip remove
+ *   store         picked values per product collection, and the URL
+ *   selection     picked values of one filter, read from its options
+ *   sync          copies of a filter anywhere on the page
  *   collections   the product collections a filter applies to, and their re-render
  *   options       the option list: re-render, load more, infinite scroll
  *   accordion     sub options (subcategories) open / closed
@@ -28,10 +39,14 @@
  *   price         the price slider
  */
 import './events/handleEvents';
-import { PRODUCTS_TYPE, WRAPPER_SELECTOR } from './constants';
-import { getCollections } from './collections';
-import { getCollectionFilters } from './selection';
-import { observeLastOption, syncLoadMore } from './options';
+import { APPLY_SELECTOR, PANEL_SELECTOR, URL_PARAM, WRAPPER_SELECTOR } from './constants';
+import { getCollections, getProductCollections, getTargetCollections } from './collections';
+import { getFilters, getFilterValues, getUrlValues, setFilterValues } from './store';
+import { getWrapperSelection } from './selection';
+import { writeSelection } from './sync';
+import { observeLastOption, rerenderOptions, syncLoadMore } from './options';
+import { syncApplyButtons } from './panel';
+import { refreshApplyButtons, refreshSummaries } from './summary';
 
 /**
  * The last filter of a group has no divider: each filter draws its own border-bottom from its asset
@@ -49,25 +64,95 @@ const removeLastDivider = (wrapper) => {
 	}
 };
 
-const init = () => {
-	const collections = getCollections();
+const initialized = new WeakSet();
+// "<collection id>|<key>" pairs whose store values came from the URL already.
+const seeded = new Set();
 
-	// Options are rendered checked from the URL; keep those filters for pagination.
-	Object.keys(collections).forEach((collectionId) => {
-		if (collections[collectionId]?.collectionType === PRODUCTS_TYPE) {
-			collections[collectionId].externalFilters = getCollectionFilters(collectionId);
-		}
-	});
+/**
+ * URL filters with no filter on the page (e.g. a chip left from another page) apply to every product
+ * collection, as on the server (app/ExternalCollections/UrlFilterTargets.php); they go to the store,
+ * so a chip or Clear all can remove them. Keys with a filter are seeded by initWrapper().
+ */
+const seedUrlOnlyFilters = () => {
+	const prefix = `${URL_PARAM}[`;
+	new URL(window.location.href).searchParams.forEach((value, param) => {
+		if (!param.startsWith(prefix) || !param.endsWith(']')) return;
 
-	document.querySelectorAll(WRAPPER_SELECTOR).forEach((wrapper) => {
-		syncLoadMore(wrapper);
-		observeLastOption(wrapper);
-		removeLastDivider(wrapper);
+		const key = param.slice(prefix.length, -1);
+		if (document.querySelector(`${WRAPPER_SELECTOR}[data-filter-key="${CSS.escape(key)}"]`)) return;
+
+		getProductCollections().forEach((collectionId) => {
+			seeded.add(`${collectionId}|${key}`);
+			setFilterValues(collectionId, key, getUrlValues(key));
+			getCollections()[collectionId].externalFilters = getFilters(collectionId);
+		});
 	});
 };
 
+/**
+ * Sets up one filter: its collections' store values (from the URL the first time the key is seen),
+ * the collections' externalFilters for pagination, and the filter's own options. A filter rendered
+ * without the page's URL (e.g. inside an overlay loaded later) is brought to the store's values.
+ *
+ * @param {HTMLElement} wrapper
+ */
+const initWrapper = (wrapper) => {
+	if (initialized.has(wrapper)) return;
+	initialized.add(wrapper);
+
+	const key = wrapper.dataset.filterKey;
+	const collectionIds = getTargetCollections(wrapper);
+
+	collectionIds.forEach((collectionId) => {
+		if (seeded.has(`${collectionId}|${key}`)) return;
+		seeded.add(`${collectionId}|${key}`);
+		setFilterValues(collectionId, key, getUrlValues(key));
+		getCollections()[collectionId].externalFilters = getFilters(collectionId);
+	});
+
+	const values = collectionIds.length ? getFilterValues(collectionIds[0], key) : [];
+	if (values.join(',') !== getWrapperSelection(wrapper).join(',')) {
+		writeSelection(wrapper, values);
+		rerenderOptions(wrapper);
+	}
+
+	syncLoadMore(wrapper);
+	observeLastOption(wrapper);
+	removeLastDivider(wrapper);
+};
+
+/**
+ * Sets up the filters and filter panels in root. A panel's chips and counts are rendered for every
+ * filter of the page; they are narrowed to its own filters here.
+ *
+ * @param {ParentNode} root
+ */
+const initWrappersIn = (root) => {
+	if (root.matches?.(WRAPPER_SELECTOR)) initWrapper(root);
+	root.querySelectorAll?.(WRAPPER_SELECTOR).forEach(initWrapper);
+
+	const panels = [...(root.querySelectorAll?.(PANEL_SELECTOR) || [])];
+	if (root.matches?.(PANEL_SELECTOR)) panels.push(root);
+	if (panels.length || root.querySelector?.(APPLY_SELECTOR) || root.matches?.(APPLY_SELECTOR)) {
+		syncApplyButtons();
+		refreshApplyButtons();
+	}
+	panels.forEach(refreshSummaries);
+};
+
 try {
-	init();
+	seedUrlOnlyFilters();
+	initWrappersIn(document);
+	// ponytail: a draft left when the screen grows past the panel's breakpoint stays unapplied until the next change.
+	window.addEventListener('resize', syncApplyButtons);
+
+	new MutationObserver((mutations) => {
+		mutations.forEach((mutation) => {
+			mutation.addedNodes.forEach((node) => {
+				if (node.nodeType === Node.ELEMENT_NODE) initWrappersIn(node);
+			});
+		});
+	}).observe(document.documentElement, { childList: true, subtree: true });
 } catch (error) {
 	console.error(error);
 }

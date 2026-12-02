@@ -58,7 +58,8 @@ class FilterWrapper extends EcomWrapper {
 
 		// No option has products (e.g. no product has a brand): the whole filter is left out, so the
 		// filter before it is the last one and loses its divider (removeLastDivider() in scripts/filter/filter.js).
-		if ( false !== strpos( $html, 'data-has-products="false"' ) ) {
+		// The editor canvas keeps it, its options disabled, so it can be designed.
+		if ( ! $filter['show_empty'] && false !== strpos( $html, 'data-has-products="false"' ) ) {
 			return '';
 		}
 

@@ -21,7 +21,7 @@ class CartWrapperInstance extends EcomInstance {
 	public function render( array $props ): string {
 		$options = $props['options'] ?? array();
 		if ( ! isset( $options['kirki_ecommerce_cart'] ) ) {
-			$cart = CartResource::current();
+			$cart = CartResource::current( '', true );
 			if ( null !== $cart ) {
 				$options['kirki_ecommerce_cart'] = $cart;
 			}

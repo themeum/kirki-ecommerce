@@ -93,7 +93,7 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": ["k-fc000001", "k-5y6782lo", "k-fc000064"],
+			"children": ["k-fc000001", "k-fcfs0001", "k-5y6782lo", "k-fc000064"],
 			"id": "k-ui6q2nw7",
 			"parentId": "k-ed0yzj6p",
 			"styleIds": ["k-q3uehrr2"],
@@ -501,6 +501,27 @@
 			"styleIds": ["k-fs000064"],
 			"children": ["k-fc000065", "k-fc000068", "k-fc000071", "k-fc000072", "k-3rwj1opx", "k-fc000080"],
 			"customTitle": "Cart totals and checkout"
+		},
+		"k-fcfs0001": {
+			"visibility": true,
+			"collapse": false,
+			"name": "instance",
+			"title": "Instance",
+			"properties": {
+				"tag": "div",
+				"attributes": {},
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "free-shipping",
+				"assetVariantId": "base"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"children": [],
+			"id": "k-fcfs0001",
+			"parentId": "k-ui6q2nw7",
+			"styleIds": ["k-fcfs0s01"],
+			"customTitle": "Free shipping progress"
 		},
 		"k-fc000065": {
 			"visibility": true,
@@ -1743,6 +1764,14 @@
 			"name": "k 60e3b08dfe",
 			"variant": {
 				"md": "display:inline-flex;align-items:baseline;width:max-content;flex-shrink:0;"
+			}
+		},
+		"k-fcfs0s01": {
+			"id": "k-fcfs0s01",
+			"type": "class",
+			"name": "k fcfs0s01",
+			"variant": {
+				"md": "display:flex;width:100%;height:max-content;flex-shrink:0;"
 			}
 		},
 		"k-q4fc8w2s": {

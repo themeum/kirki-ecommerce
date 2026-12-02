@@ -1,6 +1,9 @@
-/** A picked option applies at once; a moved price slider applies after a short pause. */
+/**
+ * A picked option applies at once, a moved price slider after a short pause; in a filter panel
+ * waiting for Apply both stay a draft (changeFilters()).
+ */
 import { INPUT_SELECTOR, PRICE_DELAY, PRICE_SELECTOR, WRAPPER_SELECTOR } from '../constants';
-import { applyFilters } from '../applyFilters';
+import { changeFilters } from '../applyFilters';
 import { closeDropdown } from '../dropdown';
 
 const priceTimers = new WeakMap();
@@ -12,7 +15,7 @@ export const handleChange = (event) => {
 	if (!wrapper) return;
 
 	if (input.matches(INPUT_SELECTOR)) {
-		applyFilters(wrapper);
+		changeFilters([wrapper]);
 		closeDropdown(wrapper, input);
 		return;
 	}
@@ -21,7 +24,7 @@ export const handleChange = (event) => {
 		clearTimeout(priceTimers.get(wrapper));
 		priceTimers.set(
 			wrapper,
-			setTimeout(() => applyFilters(wrapper), PRICE_DELAY),
+			setTimeout(() => changeFilters([wrapper]), PRICE_DELAY),
 		);
 	}
 };

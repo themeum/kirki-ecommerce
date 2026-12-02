@@ -1,0 +1,296 @@
+{
+	"root": "k-fsb10000",
+	"blocks": {
+		"k-fsb10000": {
+			"visibility": true,
+			"collapse": false,
+			"name": "states",
+			"title": "States",
+			"properties": {
+				"tag": "div",
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "free-shipping"
+			},
+			"className": "",
+			"id": "k-fsb10000",
+			"parentId": "body",
+			"styleIds": ["k-fss10000"],
+			"customTitle": "Free shipping states",
+			"children": ["k-fsb10001", "k-fsb10020"]
+		},
+		"k-fsb10001": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-wrapper",
+			"title": "Free shipping",
+			"properties": {
+				"tag": "div",
+				"assetId": "free-shipping",
+				"type": "free-shipping",
+				"state": "pending"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-fsb10001",
+			"parentId": "k-fsb10000",
+			"styleIds": ["k-fss10001"],
+			"customTitle": "Free shipping",
+			"children": ["k-fsb10002", "k-fsb10008"]
+		},
+		"k-fsb10002": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Frame",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-fsb10002",
+			"parentId": "k-fsb10001",
+			"styleIds": ["k-fss10002"],
+			"customTitle": "Free shipping message",
+			"children": ["k-fsb10004", "k-fsb10005", "k-fsb10006"]
+		},
+		"k-fsb10004": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": ["You're"]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-fsb10004",
+			"parentId": "k-fsb10002",
+			"styleIds": ["k-fss10004"]
+		},
+		"k-fsb10005": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Free shipping remaining",
+			"properties": {
+				"tag": "span",
+				"type": "free-shipping-remaining",
+				"contents": ["$11.00"]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-fsb10005",
+			"parentId": "k-fsb10002",
+			"styleIds": ["k-fss10005"]
+		},
+		"k-fsb10006": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": ["away from free shipping"]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-fsb10006",
+			"parentId": "k-fsb10002",
+			"styleIds": ["k-fss10006"]
+		},
+		"k-fsb10008": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Frame",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-fsb10008",
+			"parentId": "k-fsb10001",
+			"styleIds": ["k-fss10008"],
+			"customTitle": "Free shipping progress",
+			"children": ["k-fsb10009"]
+		},
+		"k-fsb10009": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Free shipping progress",
+			"properties": {
+				"tag": "div",
+				"type": "free-shipping-progress"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-fsb10009",
+			"parentId": "k-fsb10008",
+			"styleIds": ["k-fss10009"],
+			"customTitle": "Free shipping progress fill",
+			"children": []
+		},
+		"k-fsb10020": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-wrapper",
+			"title": "Free shipping",
+			"properties": {
+				"tag": "div",
+				"assetId": "free-shipping",
+				"type": "free-shipping",
+				"state": "reached"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-fsb10020",
+			"parentId": "k-fsb10000",
+			"styleIds": ["k-fss10001"],
+			"customTitle": "Free shipping reached",
+			"children": ["k-fsb10021", "k-fsb10024"]
+		},
+		"k-fsb10021": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Frame",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-fsb10021",
+			"parentId": "k-fsb10020",
+			"styleIds": ["k-fss10002"],
+			"customTitle": "Free shipping message",
+			"children": ["k-fsb10023"]
+		},
+		"k-fsb10023": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": ["You've unlocked free shipping"]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-fsb10023",
+			"parentId": "k-fsb10021",
+			"styleIds": ["k-fss10004"]
+		},
+		"k-fsb10024": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Frame",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-fsb10024",
+			"parentId": "k-fsb10020",
+			"styleIds": ["k-fss10008"],
+			"customTitle": "Free shipping progress",
+			"children": ["k-fsb10025"]
+		},
+		"k-fsb10025": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Frame",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-fsb10025",
+			"parentId": "k-fsb10024",
+			"styleIds": ["k-fss10025"],
+			"customTitle": "Free shipping progress fill",
+			"children": []
+		}
+	},
+	"styles": {
+		"k-fss10000": {
+			"id": "k-fss10000",
+			"type": "class",
+			"name": "k fss10000",
+			"variant": {
+				"md": "display:flex;flex-direction:column;width:100%;height:max-content;"
+			}
+		},
+		"k-fss10001": {
+			"id": "k-fss10001",
+			"type": "class",
+			"name": "k fss10001",
+			"variant": {
+				"md": "display:flex;flex-direction:column;gap:12px;width:100%;box-sizing:border-box;flex-shrink:0;padding:18px 28px 20px 28px;background-color:#f4f4f5;border-bottom:1px solid #eeeeee;"
+			}
+		},
+		"k-fss10002": {
+			"id": "k-fss10002",
+			"type": "class",
+			"name": "k fss10002",
+			"variant": {
+				"md": "display:flex;align-items:baseline;flex-wrap:wrap;gap:5px;width:100%;"
+			}
+		},
+		"k-fss10004": {
+			"id": "k-fss10004",
+			"type": "class",
+			"name": "k fss10004",
+			"variant": {
+				"md": "font-family:Inter;font-size:15px;line-height:22px;width:max-content;height:max-content;font-weight:400;color:#444444;"
+			}
+		},
+		"k-fss10005": {
+			"id": "k-fss10005",
+			"type": "class",
+			"name": "k fss10005",
+			"variant": {
+				"md": "font-family:Inter;font-size:15px;line-height:22px;width:max-content;height:max-content;font-weight:600;color:#111111;"
+			}
+		},
+		"k-fss10006": {
+			"id": "k-fss10006",
+			"type": "class",
+			"name": "k fss10006",
+			"variant": {
+				"md": "font-family:Inter;font-size:15px;line-height:22px;width:max-content;height:max-content;font-weight:400;color:#444444;"
+			}
+		},
+		"k-fss10008": {
+			"id": "k-fss10008",
+			"type": "class",
+			"name": "k fss10008",
+			"variant": {
+				"md": "width:100%;height:6px;border-radius:999px;background-color:#e4e4e7;overflow:hidden;"
+			}
+		},
+		"k-fss10009": {
+			"id": "k-fss10009",
+			"type": "class",
+			"name": "k fss10009",
+			"variant": {
+				"md": "width:94%;height:100%;border-radius:999px;background-color:#1877f9;"
+			}
+		},
+		"k-fss10025": {
+			"id": "k-fss10025",
+			"type": "class",
+			"name": "k fss10025",
+			"variant": {
+				"md": "width:100%;height:100%;border-radius:999px;background-color:#1f9d55;"
+			}
+		}
+	},
+	"customFonts": [],
+	"componentBody": [],
+	"fields": []
+}

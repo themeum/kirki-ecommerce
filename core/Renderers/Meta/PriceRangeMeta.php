@@ -39,6 +39,15 @@ class PriceRangeMeta extends EcomMeta {
 		return in_array( $this->type, array( 'price-min-amount', 'price-max-amount' ), true ) ? '' : self::symbol();
 	}
 
+	/**
+	 * An amount with the display currency's symbol, e.g. for a price chip (FilterChipsItems).
+	 *
+	 * @param string $amount
+	 */
+	public static function format( string $amount ): string {
+		return self::symbol() . $amount;
+	}
+
 	public static function symbol(): string {
 		if ( ! class_exists( MoneyManager::class ) ) {
 			return '';

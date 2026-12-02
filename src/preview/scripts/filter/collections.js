@@ -15,20 +15,22 @@ const {
 export const getCollections = () => getOwnElementConfig('kirkiCollections') || {};
 
 /**
- * Product collections a filter applies to: the one it was added from, or every product
- * collection on the page when it has none (or that one is gone).
+ * The product collections a filter applies to, wherever the filter is on the page: the one its
+ * data-collection-id links (properties.collectionFilter.collectionId), or every product collection of
+ * the page when it has no link or the linked one is not on the page (e.g. a filter inside a library
+ * asset). Other collection types are never filtered.
  *
  * @param {HTMLElement} wrapper
  * @returns {string[]}
  */
 export const getTargetCollections = (wrapper) => {
-	const collections = getCollections();
 	const linked = wrapper.dataset.collectionId;
+	return getCollections()[linked]?.collectionType === PRODUCTS_TYPE ? [linked] : getProductCollections();
+};
 
-	if (linked && collections[linked]) {
-		return [linked];
-	}
-
+/** @returns {string[]} Every product collection of the page. */
+export const getProductCollections = () => {
+	const collections = getCollections();
 	return Object.keys(collections).filter((id) => collections[id]?.collectionType === PRODUCTS_TYPE);
 };
 

@@ -23,6 +23,7 @@ class ItemFactory {
 	 */
 	private const ITEMS = array(
 		'product'         => ProductItem::class,
+		'filter-apply-state' => FilterApplyStateItem::class,
 		'cart'            => CartItem::class,
 		'currency-option' => CurrencyOptionItem::class,
 		'product-image'   => ProductImageItem::class,
@@ -41,6 +42,7 @@ class ItemFactory {
 		'filter-list'     => FilterItem::class,
 		'filter-price'    => FilterItem::class,
 		'sort'            => FilterItem::class,
+		'filter-chips'    => FilterItem::class,
 	);
 
 	public static function make( array $element ): EcomItem {

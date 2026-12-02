@@ -101,7 +101,8 @@ No markup is built in JS. Inside every global asset:
 
 - **Data metas** are filled by the server: `cart-count`, `cart-subtotal`, `cart-total`, `cart-item-price`,
   `cart-item-quantity`, `cart-item-variant`, `wishlist-count`, `product-title`, `regular-price`,
-  `sale-price`, `category-title`, `description`, `product-image`.
+  `sale-price`, `category-title`, `description`, `product-image`, and in the floating cart's `free-shipping`
+  instance `free-shipping-remaining`, `free-shipping-threshold` and `free-shipping-progress` (bar width).
 - **Store links** are real `<a href>`: `view-cart-link`, `checkout`, `continue-shopping`, `view-wishlist`, `login`.
   They need no script. `view-cart` (the navbar `view-cart` instance) is different: it has `data-ecom-show`
   (the asset to open, default `floating-cart`) and follows its href only when it sits inside that same asset.
