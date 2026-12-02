@@ -55,14 +55,18 @@ export const holdPageScroll = (container) => {
 
 	unlockPage();
 
-	const enter = () => lockPage(container);
+	// Touch does not lock background:
+	// pointerleave does not fire reliably after a tap, so the page could stay locked.
+	const enter = (event) => {
+		if (event.pointerType !== 'touch') {
+			lockPage(container);
+		}
+	};
 	container.addEventListener('pointerenter', enter);
 	container.addEventListener('pointerleave', unlockPage);
 	hovered = { container, enter };
 
-	// The cursor can already be over the asset, e.g. when it opened under the cursor.
-	// this applies to only the devices whose main input hovers (mouse):
-	// touch screens aren't affected
+	// The cursor can already be over the asset, e.g. when it opened under the cursor (mouse only).
 	const canHover = window.matchMedia('(hover: hover)').matches;
 	if (canHover && container.matches(':hover')) {
 		lockPage(container);
