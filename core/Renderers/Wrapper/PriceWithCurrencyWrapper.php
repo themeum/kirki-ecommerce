@@ -4,52 +4,45 @@ namespace Kirki\EcommerceElements\Renderers\Wrapper;
 
 use Kirki\EcommerceElements\Renderers\Wrapper\Base\EcomWrapper;
 use Kirki\EcommerceElements\Resource\CurrencyResource;
+use WP_HTML_Tag_Processor;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 class PriceWithCurrencyWrapper extends EcomWrapper {
-	private const AMOUNT_TYPES = array(
-		'regular-price-amount',
-		'sale-price-amount',
-		'cart-item-price-amount',
-		'cart-subtotal-amount',
-		'cart-total-amount',
-		'price-min-amount',
-		'price-max-amount',
-	);
-
 	public function render( array $props ): string {
+		$html = parent::render( $props );
+		if ( ! $this->should_reverse_price_children( $props['elements'] ?? array() ) ) {
+			return $html;
+		}
+
+		// Match the editor while preserving the saved child order.
+		$tags = new WP_HTML_Tag_Processor( $html );
+		if ( $tags->next_tag() ) {
+			$style = trim( (string) $tags->get_attribute( 'style' ), '; ' );
+			if ( '' !== $style ) {
+				$style .= ';';
+			}
+
+			$tags->set_attribute( 'style', $style . 'flex-direction:row-reverse;' );
+		}
+
+		return $tags->get_updated_html();
+	}
+
+	private function should_reverse_price_children( array $elements ): bool {
 		$children = array_values( $this->element['children'] ?? array() );
 		if ( 2 !== count( $children ) ) {
-			return parent::render( $props );
+			return false;
 		}
 
-		$types = array_map(
-			static function ( $id ) use ( $props ) {
-				return $props['elements'][ $id ]['properties']['type'] ?? '';
-			},
-			$children
-		);
-		$symbol_index = array_search( 'currency-symbol', $types, true );
-		if ( false === $symbol_index || ! in_array( $types[ 1 - $symbol_index ], self::AMOUNT_TYPES, true ) ) {
-			return parent::render( $props );
-		}
+		$first  = $elements[ $children[0] ]['properties']['type'] ?? '';
+		$second = $elements[ $children[1] ]['properties']['type'] ?? '';
 
-		$symbol_after = 'after' === CurrencyResource::symbol_position();
-		if ( $symbol_after !== ( 1 === $symbol_index ) ) {
-			$generate = $props['generate_element'];
-			$props['generate_element'] = static function ( $element, $options ) use ( $generate, $children ) {
-				// Render the existing blocks as content references to swap their HTML order for this render.
-				// The saved child order and block IDs stay intact.
-				unset( $element['children'], $element['properties']['dynamicContent'] );
-				$element['properties']['contents'] = array( array( 'id' => $children[1] ), array( 'id' => $children[0] ) );
-				return $generate( $element, $options );
-			};
-		}
-
-		return parent::render( $props );
+		return 'after' === CurrencyResource::symbol_position()
+			? 'currency-symbol' === $first
+			: 'currency-symbol' === $second;
 	}
 
 	protected function asset_id(): string {
