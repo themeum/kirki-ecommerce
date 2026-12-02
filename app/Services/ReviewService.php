@@ -263,42 +263,32 @@ class ReviewService
     }
 
     /**
-     * Get the rating fields of a product response: `review_count` and `rating_average`.
+     * Get the number of approved reviews of a product from the aggregates that ProductService::paginated() loads.
      *
-     * The values come from the aggregates that ProductService::paginated() loads. Reviews off give 0 and null. When
-     * the aggregates were not loaded, the values are 0 and null, unless `$allow_lookup` is true: then they
-     * are read with one summary query, which is right for one product and wrong for a list.
+     * The number is 0 when the aggregates were not loaded, so a product that comes from another list, or a store
+     * with reviews off, shows no reviews.
      *
      * @since 1.0.4
      *
-     * @param object $product      The product model.
-     * @param bool   $allow_lookup Whether to read the summary when the aggregates are not loaded.
-     * @return array{review_count: int, rating_average: float|null}
+     * @param object $product The product model.
+     * @return int
      */
-    public function rating_fields($product, bool $allow_lookup = false)
+    public function review_count($product)
     {
-        $empty = ['review_count' => 0, 'rating_average' => null];
+        return (int) $product->approved_reviews_count;
+    }
 
-        if (!$this->is_enabled()) {
-            return $empty;
-        }
-
-        if ($product->approved_reviews_count !== null) {
-            $count = (int) $product->approved_reviews_count;
-
-            return [
-                'review_count' => $count,
-                'rating_average' => $count > 0 ? round((float) $product->approved_reviews_avg_rating, 1) : null,
-            ];
-        }
-
-        if (!$allow_lookup) {
-            return $empty;
-        }
-
-        $summary = $this->summary((int) $product->id);
-
-        return ['review_count' => $summary['count'], 'rating_average' => $summary['average']];
+    /**
+     * Get the average rating of a product from the aggregates that ProductService::paginated() loads.
+     *
+     * @since 1.0.4
+     *
+     * @param object $product The product model.
+     * @return float|null The average to one decimal place, or null when there is no approved review.
+     */
+    public function rating_average($product)
+    {
+        return $this->review_count($product) > 0 ? round((float) $product->approved_reviews_avg_rating, 1) : null;
     }
 
     /**

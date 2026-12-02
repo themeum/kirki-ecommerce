@@ -59,7 +59,8 @@ class ProductResource extends Resource
             $variant->set_relation('product', $this->resource);
         }
 
-        $ratings = app(ReviewService::class)->rating_fields($this->resource, true);
+        $reviews = app(ReviewService::class);
+        $summary = $reviews->is_enabled() ? $reviews->summary((int) $this->id) : $reviews->empty_summary();
 
         return [
             'id' => $this->id,
@@ -117,8 +118,8 @@ class ProductResource extends Resource
 
             'preview_url' => $this->preview_url,
 
-            'review_count' => $ratings['review_count'],
-            'rating_average' => $ratings['rating_average'],
+            'review_count' => $summary['count'],
+            'rating_average' => $summary['average'],
 
             'published_at' => $this->published_at,
             'scheduled_at' => $this->scheduled_at,

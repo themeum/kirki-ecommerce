@@ -62,7 +62,7 @@ class ShopProductResource extends Resource
         $pricing      = $this->resolve_pricing($variant, $variants, $has_variants);
         $product_id    = $this->resolve_product_id();
         $is_wishlisted = app(WishlistService::class)->is_wishlisted($product_id);
-        $ratings       = app(ReviewService::class)->rating_fields($this->resource);
+        $reviews       = app(ReviewService::class);
 
         return [
             'id'                      => $this->id,
@@ -83,8 +83,8 @@ class ShopProductResource extends Resource
             'variant_id'              => $variant_id,
             'cart_url'                => Url::get_cart_url(),
             'is_wishlisted'           => $is_wishlisted,
-            'review_count'            => $ratings['review_count'],
-            'rating_average'          => $ratings['rating_average'],
+            'review_count'            => $reviews->review_count($this->resource),
+            'rating_average'          => $reviews->rating_average($this->resource),
         ];
     }
 
