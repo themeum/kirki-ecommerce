@@ -31,13 +31,22 @@ Test environment traps:
 - [ ] `payments/kirki-<slug>/kirki-<slug>.php` with the full header
       (`architecture.md` section 2), next free `Order`, and the registration function
 - [ ] `composer.json` with the PSR-4 map (`require` only for an official SDK)
-- [ ] `assets/logo.svg` from the user. If it is missing, leave this task open and say so
+- [ ] `assets/logo.svg` from the user. If it is missing, leave this task open and say so.
+      If the user asks you to find it: official sources only (brand page, the gateway's CDN, its
+      own WordPress.org plugin, its SDK repositories, its GitHub avatar). The admin shows it at
+      20×20, so prefer a square mark to a wide wordmark; crop margins at most, never redraw. Check it
+      has no script, event attribute or external reference, and render it at 20×20
 - [ ] `CHANGELOG.md` with `## 1.0.0` and `- First release.`
 - [ ] `src/<Name>Constant.php`: hosts, paths, statuses, field limits,
       `TIMEOUT_SECONDS`, `DEFAULT_EXCEPTION_CODE = 0`, outcomes, check delays
 - [ ] `src/<Name>.php`: id, admin fields, `sanitize_settings`, `validate_settings`,
       `supported_currencies`, `get_client()` that checks credentials
 - [ ] Test: id, online, currencies, missing `sandbox` = sandbox host
+
+- [ ] For a GraphQL API: download the official schema and check every document
+      against it before the client tests
+- [ ] For gateway scripts: pin the version, compute the SRI hashes, and keep
+      them in the constants class
 
 ## 2. Client
 
@@ -52,6 +61,10 @@ Test environment traps:
 - [ ] Test: payload with and without shipping, JPY-style 0-decimal and
       3-decimal amounts (or the currency block), attempt id format, return
       URLs, missing credentials, disabled gateway, rejected create, logged error
+
+- [ ] For an add-on browser script (`assets/*.js`): `node --check`, ES5 only, no
+      `innerHTML` with data, no `<form>` in the PHP markup (test it), one global
+      function, strings from the config
 
 ## 4. Confirmation and settlement
 

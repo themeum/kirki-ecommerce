@@ -27,6 +27,11 @@ Copy **only** `payments/kirki-sslcommerz/`, `payments/kirki-bkash/` and
 follow every rule in `lifecycle.md`. Amazon Pay is the model for signed API
 requests (RSA-PSS without a library), a checkout that the gateway's script
 starts, AWS SNS notifications, and a PEM key in a settings field.
+`payments/kirki-braintree/` is the model for pattern D+ (payment fields and
+wallets in the page, a server charge of a nonce), a GraphQL API, several
+methods in one dialog, delayed settlement and form-posted XML webhooks. Its
+sandbox checks are still open, so check `design.md` "Corrections during
+implementation" of its change before you copy a detail.
 The other 14 add-ons are older and break some rules (see "Known gaps" in
 `architecture.md`). Read them only to see a pattern (signed form, JS widget,
 SDK), never to copy their settlement or refund code.
@@ -60,6 +65,34 @@ SDK), never to copy their settlement or refund code.
    from the proposal step.
 6. **When you implement** (during `/opsx:apply`), follow `lifecycle.md` and
    tick `definition-of-done.md`.
+
+## Sub-agents
+
+A gateway is a lot of work, and much of it can run in parallel. Use sub-agents
+when the user allows it, and keep the parts that must agree with each other in
+one hand:
+
+- **Research** (one agent, a fast model such as Sonnet, in the background): give
+  it the questions of `research.md` and the official doc URLs. Require a link
+  for every fact and "docs silent" where the docs say nothing. Ask for a short
+  report, not page dumps. While it runs, read the reference gateway yourself.
+- **Design and core code** stay with you: constants, client, builder, provider,
+  and the OpenSpec artifacts. These parts must agree, and a hand-off loses
+  detail.
+- **Browser script** (one agent, the strongest model): hand it the exact config
+  contract (the PHP class that builds it), the downloaded vendor script files to
+  verify every API name, and the hard rules (ES5, `textContent`, no form in the
+  markup). It must report what it could not verify; those become sandbox checks.
+- **Tests** (one agent per test file, Sonnet for small pure classes such as a
+  client or verifier, the strongest model for the provider suite): name the
+  harness to copy (`AmazonpayTest::make_provider()`), the cases from `tasks.md`,
+  and the files the agent may not touch. Allow a minimal production fix only
+  with a reason in the report; never a weaker test.
+- **Docs, API collection files, skill updates, integration cases**: do them
+  yourself while the agents run.
+- Give each agent its own files. Two agents never edit the same file. Read every
+  report, re-run the tests yourself, and record any design change in
+  `design.md` "Corrections during implementation".
 
 ## Hard rules
 
