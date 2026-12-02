@@ -11,7 +11,7 @@ use Kirki\Ecommerce\Framework\Database\Query\QueryBuilder;
 /**
  * Model for a review a shopper wrote for a product.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class Review extends Model
 {
@@ -47,7 +47,7 @@ class Review extends Model
     /**
      * Define the reviewed product.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return \Kirki\Ecommerce\Framework\Database\Query\Relations\BelongsTo
      */
@@ -59,7 +59,7 @@ class Review extends Model
     /**
      * Define the order item the review was verified against, which is null for an unverified review or a deleted item.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return \Kirki\Ecommerce\Framework\Database\Query\Relations\BelongsTo
      */
@@ -71,7 +71,7 @@ class Review extends Model
     /**
      * Define the replies the store wrote to this review.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return \Kirki\Ecommerce\Framework\Database\Query\Relations\HasMany
      */
@@ -83,7 +83,7 @@ class Review extends Model
     /**
      * Limit the query to approved reviews, the only ones shoppers see and ratings count.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param QueryBuilder $query The query being built.
      * @return QueryBuilder

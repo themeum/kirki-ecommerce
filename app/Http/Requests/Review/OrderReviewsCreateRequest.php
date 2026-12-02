@@ -10,14 +10,14 @@ use Kirki\Ecommerce\Framework\Sanitizer;
 /**
  * Validates and sanitizes the reviews a customer sends for several items of one order.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class OrderReviewsCreateRequest extends Request
 {
     /**
      * @inheritDoc
      *
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function rules()
     {
@@ -33,7 +33,7 @@ class OrderReviewsCreateRequest extends Request
     /**
      * @inheritDoc
      *
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function filters()
     {

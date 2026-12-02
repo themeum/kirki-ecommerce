@@ -11,14 +11,14 @@ use Kirki\Ecommerce\Framework\Resource;
  *
  * It has no author email and no status. Load the `replies` relation before using it on a list.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class ReviewResource extends Resource
 {
     /**
      * Convert the review to an array.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return array<string, mixed>
      */

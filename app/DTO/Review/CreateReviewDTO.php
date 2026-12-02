@@ -9,7 +9,7 @@ use Kirki\Ecommerce\Framework\DTO;
 /**
  * Data object for writing a new product review.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class CreateReviewDTO extends DTO
 {

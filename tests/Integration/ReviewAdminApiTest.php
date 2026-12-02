@@ -22,7 +22,7 @@ class ReviewAdminApiTest extends RestTestCase
      * Calls recorded by the hook listener, keyed by hook name.
      *
      * @var array<string, array<int, array>>
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected $hook_calls = [];
 
@@ -30,7 +30,7 @@ class ReviewAdminApiTest extends RestTestCase
      * Turn reviews on and listen to the review hooks.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function setUp(): void
     {
@@ -50,7 +50,7 @@ class ReviewAdminApiTest extends RestTestCase
      * Create a published product and return its ID.
      *
      * @return int
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function published_product(): int
     {
@@ -62,7 +62,7 @@ class ReviewAdminApiTest extends RestTestCase
      *
      * @param array<string, mixed> $params Query parameters.
      * @return array<string, mixed> The `data` part of the response.
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function admin_list(array $params = []): array
     {
@@ -74,7 +74,7 @@ class ReviewAdminApiTest extends RestTestCase
      *
      * @param array<string, mixed> $params Query parameters.
      * @return int[]
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function admin_ids(array $params = []): array
     {
@@ -85,7 +85,7 @@ class ReviewAdminApiTest extends RestTestCase
      * Every admin route answers 401 to a guest and 403 to a customer.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_admin_routes_are_for_administrators_only(): void
     {
@@ -113,7 +113,7 @@ class ReviewAdminApiTest extends RestTestCase
      * The list shows reviews of every product with product and customer data.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_list_shows_all_products_with_customer_data(): void
     {
@@ -144,7 +144,7 @@ class ReviewAdminApiTest extends RestTestCase
      * Without a status filter spam is hidden, and a status filter shows only that status.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_default_hides_spam_and_status_filter_works(): void
     {
@@ -164,7 +164,7 @@ class ReviewAdminApiTest extends RestTestCase
      * An unknown status value answers 422.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_unknown_status_filter_answers_422(): void
     {
@@ -175,7 +175,7 @@ class ReviewAdminApiTest extends RestTestCase
      * The page size has a default of 10 and a maximum of 100; a larger value answers 422.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_page_size_default_and_custom(): void
     {
@@ -192,7 +192,7 @@ class ReviewAdminApiTest extends RestTestCase
      * `has_records` ignores the filters, so an empty search differs from an empty table.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_has_records_ignores_the_filters(): void
     {
@@ -210,7 +210,7 @@ class ReviewAdminApiTest extends RestTestCase
      * The product, rating and search filters work alone and together.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_filters_and_search_combine(): void
     {
@@ -235,7 +235,7 @@ class ReviewAdminApiTest extends RestTestCase
      * The framework `where_any()` does not escape `%` and `_`. Change this test when the framework does.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_search_does_not_escape_like_wildcards(): void
     {
@@ -250,7 +250,7 @@ class ReviewAdminApiTest extends RestTestCase
      * The status counts do not change with the filters and the search.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_counts_ignore_filters(): void
     {
@@ -272,7 +272,7 @@ class ReviewAdminApiTest extends RestTestCase
      * Sorting by rating orders the page, and an unknown field falls back to newest first.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_sort_by_rating_and_fallback(): void
     {
@@ -291,7 +291,7 @@ class ReviewAdminApiTest extends RestTestCase
      * The summary counts approved reviews only and gives the work counters.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_summary_counters(): void
     {
@@ -324,7 +324,7 @@ class ReviewAdminApiTest extends RestTestCase
      * An empty store has a zero summary.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_summary_of_an_empty_store(): void
     {
@@ -340,7 +340,7 @@ class ReviewAdminApiTest extends RestTestCase
      * Approving makes a review public, and marking spam hides it again.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_status_change_shows_and_hides_the_review(): void
     {
@@ -367,7 +367,7 @@ class ReviewAdminApiTest extends RestTestCase
      * Setting the status a review already has succeeds and fires no hook.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_same_status_changes_nothing(): void
     {
@@ -382,7 +382,7 @@ class ReviewAdminApiTest extends RestTestCase
      * A bad status answers 422 and a missing review answers 404.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_status_change_errors(): void
     {
@@ -398,7 +398,7 @@ class ReviewAdminApiTest extends RestTestCase
      * One review shows with its replies, oldest first.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_show_returns_review_with_replies(): void
     {
@@ -417,7 +417,7 @@ class ReviewAdminApiTest extends RestTestCase
      * Approve, unapprove and spam work on many reviews, and unknown IDs are ignored.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_bulk_status_actions(): void
     {
@@ -449,7 +449,7 @@ class ReviewAdminApiTest extends RestTestCase
      * Bulk delete removes the reviews and their replies.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_bulk_delete_removes_reviews_and_replies(): void
     {
@@ -474,7 +474,7 @@ class ReviewAdminApiTest extends RestTestCase
      * An unknown action and an empty or missing ID list answer 422 and change nothing.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_bulk_validation(): void
     {
@@ -491,7 +491,7 @@ class ReviewAdminApiTest extends RestTestCase
      * A bulk action that fails half way changes nothing.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_failed_bulk_changes_nothing(): void
     {
@@ -536,7 +536,7 @@ class ReviewAdminApiTest extends RestTestCase
      * An administrator deletes a review of any status, and the author may review again.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_admin_delete(): void
     {

@@ -9,14 +9,14 @@ use Kirki\Ecommerce\Framework\Resource;
 /**
  * API resource for the answer to "can this visitor review this product?".
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class ReviewEligibilityResource extends Resource
 {
     /**
      * Convert the answer to an array.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return array<string, mixed>
      */

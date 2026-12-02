@@ -11,14 +11,14 @@ use Kirki\Ecommerce\Framework\Sanitizer;
 /**
  * Validates and sanitizes an administrator's bulk action on reviews.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class ReviewBulkRequest extends Request
 {
     /**
      * @inheritDoc
      *
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function rules()
     {
@@ -32,7 +32,7 @@ class ReviewBulkRequest extends Request
     /**
      * @inheritDoc
      *
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function filters()
     {

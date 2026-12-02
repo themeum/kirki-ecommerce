@@ -9,7 +9,7 @@ use Kirki\Ecommerce\Framework\Database\Query\Model;
 /**
  * Model for a reply the store wrote to a review.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class ReviewReply extends Model
 {
@@ -35,7 +35,7 @@ class ReviewReply extends Model
     /**
      * Define the review this reply answers.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return \Kirki\Ecommerce\Framework\Database\Query\Relations\BelongsTo
      */

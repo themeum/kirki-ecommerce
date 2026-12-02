@@ -13,7 +13,7 @@ use Kirki\Ecommerce\Framework\Wordpress\ActionHook;
 /**
  * Deletes a review, for its author or for an administrator.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class DeleteReviewAction
 {
@@ -23,7 +23,7 @@ class DeleteReviewAction
     /**
      * Set up the action.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param ReviewService $review_service Deletes the review.
      */
@@ -38,7 +38,7 @@ class DeleteReviewAction
      * With a user ID only that user's own review can be deleted. Without one, any review can be deleted,
      * which is for administrators.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int      $review_id Review ID.
      * @param int|null $user_id   WordPress user ID of the author, or null for an administrator.

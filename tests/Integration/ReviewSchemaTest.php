@@ -21,7 +21,7 @@ class ReviewSchemaTest extends RestTestCase
      *
      * @param string $table Table name without the database prefix.
      * @return string[]
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function key_names(string $table): array
     {
@@ -39,7 +39,7 @@ class ReviewSchemaTest extends RestTestCase
      *
      * @param string $table Table name without the database prefix.
      * @return string[]
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function foreign_key_names(string $table): array
     {
@@ -56,7 +56,7 @@ class ReviewSchemaTest extends RestTestCase
      * The reviews table has every key, named by the project scheme.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_reviews_table_has_the_named_keys(): void
     {
@@ -89,7 +89,7 @@ class ReviewSchemaTest extends RestTestCase
      * Deleting a product deletes its reviews and their replies.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_deleting_a_product_deletes_reviews_and_replies(): void
     {
@@ -107,7 +107,7 @@ class ReviewSchemaTest extends RestTestCase
      * Deleting a review deletes its replies.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_deleting_a_review_deletes_its_replies(): void
     {
@@ -124,7 +124,7 @@ class ReviewSchemaTest extends RestTestCase
      * Deleting the user empties the review user link and keeps the review.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_deleting_a_user_keeps_the_review_and_empties_the_link(): void
     {
@@ -143,7 +143,7 @@ class ReviewSchemaTest extends RestTestCase
      * Deleting the administrator keeps the reply and empties its user link.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_deleting_the_admin_keeps_the_reply(): void
     {
@@ -163,7 +163,7 @@ class ReviewSchemaTest extends RestTestCase
      * The database refuses a second review for one product and user.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_database_refuses_a_second_review_for_one_product_and_user(): void
     {
@@ -179,7 +179,7 @@ class ReviewSchemaTest extends RestTestCase
      * The database refuses a second review for one product and email.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_database_refuses_a_second_review_for_one_product_and_email(): void
     {
@@ -194,7 +194,7 @@ class ReviewSchemaTest extends RestTestCase
      * Guests with different emails and many guest rows (NULL user) are allowed.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_many_guest_reviews_are_allowed_for_one_product(): void
     {
@@ -209,7 +209,7 @@ class ReviewSchemaTest extends RestTestCase
      * The approved relation counts and averages approved reviews only.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_approved_reviews_relation_ignores_pending_and_spam(): void
     {
@@ -233,7 +233,7 @@ class ReviewSchemaTest extends RestTestCase
      * A product with no approved reviews has a zero count and a null average.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_product_without_approved_reviews_has_zero_count_and_null_average(): void
     {

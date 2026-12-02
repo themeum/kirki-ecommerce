@@ -31,7 +31,7 @@ Kirki eCommerce has two product settings for reviews (`is_enabled_reviews`, `is_
 
 ## Impact
 
-- **Database:** two new tables, registered as new create migrations after `AddIsCombinableToCouponsTable`. No released table changes.
+- **Database:** two new tables, registered as new create migrations after `AddMethodToOrderCouponsTable`. No released table changes.
 - **Stored data:** two new keys in the product settings option. This needs the owner's approval before apply (project rule 4.5).
 - **PHP:** new models, constants, services, actions, requests, DTOs, resources, controllers, and hook names. `Product` gains one relation.
 - **REST API:** new routes under `/products/{id}/reviews`, `/account/...` and admin `/reviews...`. Existing routes only gain response fields.

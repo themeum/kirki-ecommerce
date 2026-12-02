@@ -13,7 +13,7 @@ use Kirki\Ecommerce\Framework\Wordpress\ActionHook;
 /**
  * Lets an administrator set the status of a review.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class ChangeReviewStatusAction
 {
@@ -23,7 +23,7 @@ class ChangeReviewStatusAction
     /**
      * Set up the action.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param ReviewService $review_service Stores the status.
      */
@@ -37,7 +37,7 @@ class ChangeReviewStatusAction
      *
      * Setting the status the review already has succeeds and does nothing.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int    $review_id Review ID.
      * @param string $status    One of ReviewStatus.

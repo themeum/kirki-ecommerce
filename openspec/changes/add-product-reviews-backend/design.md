@@ -7,7 +7,7 @@ See `proposal.md` for the motivation and `specs/` for the behavior. This design 
 What exists today and shapes the approach:
 
 - Product settings already hold `is_enabled_reviews` and `is_enabled_star_ratings` (on `origin/main`, both off by default). Defaults are layered from `resources/data/settings/<option key>.json` under the stored option, so a new key can ship with a default and no stored data is rewritten.
-- Released stores are on 1.0.2. New work is tagged `@since 1.0.3`. New tables are new create migrations, registered after `AddIsCombinableToCouponsTable` under a `// Since v1.0.3` comment in `config/migrations.php`. Key names follow `{type}_kecom_{table}_{columns}`; status-like columns are strings with the allowed values in the comment.
+- Released stores are on 1.0.3. New work is tagged `@since 1.0.4`. New tables are new create migrations, registered after `AddMethodToOrderCouponsTable` under a `// Since v1.0.4` comment in `config/migrations.php`. Key names follow `{type}_kecom_{table}_{columns}`; status-like columns are strings with the allowed values in the comment.
 - Customers link to WordPress users through `customers.user_id`; orders link to customers through `orders.customer_id`. Orders have `fulfillment_status`, `payment_status` and `delivered_at`. A guest order is merged into the account at login.
 - List endpoints sort through `HasSortableColumns` (a sort field can be a column, a select alias, or a subquery) and `ListFilterDTO`. Relation aggregates `with_count` and `with_avg` take the relation's own constraints and add select subqueries.
 - Layers used by the wishlist and brands: Model, Service, Action (with `DB::begin_transaction()` for multi-step writes), Request (rules and sanitizer filters), DTO, Resource, Controller, `Route` group with `AuthMiddleware` or `AdminMiddleware`. Hooks go through `FilterHook` and `ActionHook`, with names in `DevHookNames`.
@@ -115,13 +115,13 @@ app/Resources/Review/       ReviewResource (public), ReviewListResource (public 
                             ReviewReplyResource, ReviewSummaryResource, AdminReviewSummaryResource (summary + counters)
 app/Http/Controllers/Api/Site/ReviewController      (public and account endpoints)
 app/Http/Controllers/Api/ReviewController           (admin)
-database/migrations/        CreateReviewsTable, CreateReviewRepliesTable   (@since 1.0.3)
+database/migrations/        CreateReviewsTable, CreateReviewRepliesTable   (@since 1.0.4)
 config/migrations.php, routes/api.php, docs/reviews.md
 ```
 
 - Multi-step writes (create and verify, order bulk, bulk action) run inside `DB::begin_transaction()` in an Action, like `CreateCouponAction`. The order bulk request commits all entries or none.
 - Services own queries. Resources only shape output: controllers pass data to a resource and never build or merge a response array themselves, so each list or summary response has one wrapper resource that composes the item resources. Sort fields are declared once in each service through `sortable_columns()`: `created_at` and `rating`, with `created_at desc` as the tie-breaker. The public list default sort is newest first; the page size has a default of 10 and a maximum of 50.
-- Every class has a docblock with `@since 1.0.3`. Methods and variables are `snake_case`, members are `protected`, and `static::` replaces `self::`.
+- Every class has a docblock with `@since 1.0.4`. Methods and variables are `snake_case`, members are `protected`, and `static::` replaces `self::`.
 
 ### 6. API
 
@@ -174,7 +174,7 @@ Admin (`AdminMiddleware`):
 
 ## Migration Plan
 
-1. Add `CreateReviewsTable` and `CreateReviewRepliesTable`, register them in order after `AddIsCombinableToCouponsTable` under `// Since v1.0.3`. Fresh installs and upgrades run the same sequence through the existing migrator. Each `down()` drops its table (replies first).
+1. Add `CreateReviewsTable` and `CreateReviewRepliesTable`, register them in order after `AddMethodToOrderCouponsTable` under `// Since v1.0.4`. Fresh installs and upgrades run the same sequence through the existing migrator. Each `down()` drops its table (replies first).
 2. Add the setting defaults to the product settings JSON. No stored option is rewritten.
 3. Ship the routes and code. With `is_enabled_reviews` off (the default for every existing store) the public endpoints answer with empty data and the submit paths refuse with 403, so nothing visible changes.
 4. Rollback: remove the code; the empty tables and unused setting keys are harmless. Do not edit a released migration.

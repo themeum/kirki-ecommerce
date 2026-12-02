@@ -10,14 +10,14 @@ use Kirki\Ecommerce\Framework\Sanitizer;
 /**
  * Validates and sanitizes the filters, sort and page of the public review list.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class ReviewListRequest extends Request
 {
     /**
      * @inheritDoc
      *
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function rules()
     {
@@ -34,7 +34,7 @@ class ReviewListRequest extends Request
     /**
      * @inheritDoc
      *
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function filters()
     {

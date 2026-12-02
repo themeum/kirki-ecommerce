@@ -30,7 +30,7 @@ use function Kirki\Ecommerce\Framework\throw_if;
  *
  * This service only talks to the database. The actions that call it fire the developer hooks.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class ReviewService
 {
@@ -39,7 +39,7 @@ class ReviewService
     /**
      * @inheritDoc
      *
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function sortable_columns()
     {
@@ -52,7 +52,7 @@ class ReviewService
     /**
      * @inheritDoc
      *
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function default_sort_by()
     {
@@ -66,7 +66,7 @@ class ReviewService
      * any other field. Reviews with an equal sort value are newest first. The replies of the whole page load
      * in one query, oldest reply first.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int                 $product_id Product ID.
      * @param ReviewListFilterDTO $filters    Filters, sort and page.
@@ -101,7 +101,7 @@ class ReviewService
     /**
      * Get the summary of a product that shows no reviews: count 0, average null and every rating at 0.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return array<string, mixed> Same keys as summary().
      */
@@ -121,7 +121,7 @@ class ReviewService
      * One aggregate query gives the count, the average rounded to one decimal place, the count of each rating
      * and the count of verified reviews. The average is null when there is no approved review.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int $product_id Product ID.
      * @return array<string, mixed> Keys `count`, `average`, `breakdown` (rating => count) and `verified_count`.
@@ -137,7 +137,7 @@ class ReviewService
      * `pending_count` is the number of reviews that wait to be published. `needs_reply_count` is the number
      * of approved reviews with rating 1 or 2 that have no reply.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return array<string, mixed> Same keys as summary(), plus `pending_count` and `needs_reply_count`.
      */
@@ -162,7 +162,7 @@ class ReviewService
      * the title, text, author name and author email. Each review has its product and its reply count.
      * Reviews with an equal sort value are newest first.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param AdminReviewListFilterDTO $filters Status, rating, product, search, sort and page.
      * @return Paginator
@@ -203,7 +203,7 @@ class ReviewService
      *
      * The numbers do not depend on any list filter. `all` is every status except spam.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return array<string, int> Keys `all`, `pending`, `approved`, `spam` and `hidden`.
      */
@@ -230,7 +230,7 @@ class ReviewService
      * One query gives the count, the average rounded to one decimal place, the count of each rating and the
      * count of verified reviews. The average is null when the query selects no review.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param QueryBuilder $query A review query already limited to the approved reviews to summarize.
      * @return array<string, mixed> Keys `count`, `average`, `breakdown` (rating => count) and `verified_count`.
@@ -269,7 +269,7 @@ class ReviewService
      * the aggregates were not loaded, the values are 0 and null, unless `$allow_lookup` is true: then they
      * are read with one summary query, which is right for one product and wrong for a list.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param object $product      The product model.
      * @param bool   $allow_lookup Whether to read the summary when the aggregates are not loaded.
@@ -304,7 +304,7 @@ class ReviewService
     /**
      * Check whether reviews are turned on.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return bool
      */
@@ -318,7 +318,7 @@ class ReviewService
      *
      * Anything but `auto` holds the review as pending, so an unknown stored value is the safe choice.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return string One of ReviewStatus.
      */
@@ -332,7 +332,7 @@ class ReviewService
     /**
      * Find a review by ID.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int $id Review ID.
      * @return Review
@@ -352,7 +352,7 @@ class ReviewService
      *
      * An ID that matches no review is left out.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int[] $ids Review IDs.
      * @return Collection Collection of Review models.
@@ -365,7 +365,7 @@ class ReviewService
     /**
      * Find a review by ID with its product and its replies, oldest reply first.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int $id Review ID.
      * @return Review
@@ -391,7 +391,7 @@ class ReviewService
      *
      * A review of another user answers the same 404 as a missing one.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int $id      Review ID.
      * @param int $user_id WordPress user ID.
@@ -412,7 +412,7 @@ class ReviewService
      *
      * The comparison ignores letter case.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int    $product_id Product ID.
      * @param string $email      Author email.
@@ -428,7 +428,7 @@ class ReviewService
      *
      * The first status follows the moderation setting. The caller has already checked who may review.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param CreateReviewDTO $dto         Review data with the author name and email already resolved.
      * @param bool            $is_verified Whether the author has a delivered purchase of the product.
@@ -460,7 +460,7 @@ class ReviewService
      *
      * Under manual moderation an edited review goes back to pending, unless it is spam. The verified flag does not change.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param UpdateReviewDTO $dto The review ID and the new values.
      * @return Review The saved review.
@@ -488,7 +488,7 @@ class ReviewService
     /**
      * Set the status of a review.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int    $id     Review ID.
      * @param string $status One of ReviewStatus.
@@ -509,7 +509,7 @@ class ReviewService
     /**
      * Delete a review; its replies go with it.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int $id Review ID.
      * @return bool Always true; failure is signalled by an exception.
@@ -525,7 +525,7 @@ class ReviewService
     /**
      * Trim and lower-case an email, so one address cannot hold two reviews by changing letter case.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param string $email The email.
      * @return string
@@ -538,7 +538,7 @@ class ReviewService
     /**
      * Trim a text value and turn an empty one into null.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param string|null $value The text.
      * @return string|null

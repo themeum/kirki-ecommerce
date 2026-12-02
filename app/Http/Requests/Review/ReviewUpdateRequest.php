@@ -10,14 +10,14 @@ use Kirki\Ecommerce\Framework\Sanitizer;
 /**
  * Validates and sanitizes an author's change to their own review.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class ReviewUpdateRequest extends Request
 {
     /**
      * @inheritDoc
      *
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function rules()
     {
@@ -31,7 +31,7 @@ class ReviewUpdateRequest extends Request
     /**
      * @inheritDoc
      *
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function filters()
     {

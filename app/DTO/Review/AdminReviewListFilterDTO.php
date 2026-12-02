@@ -9,7 +9,7 @@ use Kirki\Ecommerce\App\DTO\ListFilterDTO;
 /**
  * Filters for the admin review list of all products.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class AdminReviewListFilterDTO extends ListFilterDTO
 {

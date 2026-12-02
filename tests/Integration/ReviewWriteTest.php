@@ -31,7 +31,7 @@ class ReviewWriteTest extends RestTestCase
      * Calls recorded by the hook listener, keyed by hook name.
      *
      * @var array<string, array<int, array>>
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected $hook_calls = [];
 
@@ -39,7 +39,7 @@ class ReviewWriteTest extends RestTestCase
      * Listen to the review hooks.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function setUp(): void
     {
@@ -63,7 +63,7 @@ class ReviewWriteTest extends RestTestCase
      * Create a published product and return its ID.
      *
      * @return int
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function published_product(): int
     {
@@ -77,7 +77,7 @@ class ReviewWriteTest extends RestTestCase
      * @param int                  $user_id    User ID; 0 for a guest.
      * @param array<string, mixed> $overrides  Values to change.
      * @return CreateReviewDTO
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function review_data(int $product_id, int $user_id = 0, array $overrides = []): CreateReviewDTO
     {
@@ -97,7 +97,7 @@ class ReviewWriteTest extends RestTestCase
      *
      * @param CreateReviewDTO $dto Review data.
      * @return Review
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function create_review(CreateReviewDTO $dto): Review
     {
@@ -109,7 +109,7 @@ class ReviewWriteTest extends RestTestCase
      *
      * @param callable $callback Code that must be refused.
      * @return int
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function status_of_refusal(callable $callback): int
     {
@@ -126,7 +126,7 @@ class ReviewWriteTest extends RestTestCase
      * A guest review is stored with a lower-cased email, no user and the verified flag off.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_guest_review_is_stored_and_unverified(): void
     {
@@ -146,7 +146,7 @@ class ReviewWriteTest extends RestTestCase
      * Automatic moderation approves a new review and manual moderation holds it.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_moderation_setting_decides_the_first_status(): void
     {
@@ -164,7 +164,7 @@ class ReviewWriteTest extends RestTestCase
      * A rating with no text is accepted and an empty title is stored as null.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_rating_without_text_is_accepted(): void
     {
@@ -178,7 +178,7 @@ class ReviewWriteTest extends RestTestCase
      * A logged-in review takes its name and email from the account and is verified by a delivered order.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_logged_in_review_uses_the_account_and_is_verified(): void
     {
@@ -203,7 +203,7 @@ class ReviewWriteTest extends RestTestCase
      * A logged-in user without a purchase can review under a looser permission and is not verified.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_logged_in_review_without_a_purchase_is_unverified(): void
     {
@@ -218,7 +218,7 @@ class ReviewWriteTest extends RestTestCase
      * Refused submits answer 401, 403, 404, 409 and 422.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_refused_submits_answer_the_status_of_the_reason(): void
     {
@@ -256,7 +256,7 @@ class ReviewWriteTest extends RestTestCase
      * A user who already reviewed cannot review again.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_second_review_by_a_user_answers_409(): void
     {
@@ -278,7 +278,7 @@ class ReviewWriteTest extends RestTestCase
      * A guest cannot reuse an email in another letter case.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_guest_email_reuse_answers_409_in_any_letter_case(): void
     {
@@ -298,7 +298,7 @@ class ReviewWriteTest extends RestTestCase
      * The service is called twice without the pre-check, which is what a lost race looks like.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_database_duplicate_is_mapped_to_409(): void
     {
@@ -326,7 +326,7 @@ class ReviewWriteTest extends RestTestCase
      * The created hook fires once with the review.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_created_hook_fires_once_with_the_review(): void
     {
@@ -341,7 +341,7 @@ class ReviewWriteTest extends RestTestCase
      * An edit under automatic moderation keeps the status and the verified flag.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_edit_under_auto_moderation_keeps_the_status(): void
     {
@@ -368,7 +368,7 @@ class ReviewWriteTest extends RestTestCase
      * An edit under manual moderation sends the review back to pending and fires the status hook.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_edit_under_manual_moderation_returns_to_pending(): void
     {
@@ -390,7 +390,7 @@ class ReviewWriteTest extends RestTestCase
      * An edit of a spam review leaves it as spam.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_edit_keeps_a_spam_review_as_spam(): void
     {
@@ -408,7 +408,7 @@ class ReviewWriteTest extends RestTestCase
      * Editing or deleting another user's review answers 404 and changes nothing.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_other_users_review_cannot_be_edited_or_deleted(): void
     {
@@ -430,7 +430,7 @@ class ReviewWriteTest extends RestTestCase
      * Deleting a review removes its replies, fires the hook and frees the slot for a new review.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_delete_then_review_again(): void
     {
@@ -454,7 +454,7 @@ class ReviewWriteTest extends RestTestCase
      * An administrator can delete any review.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_administrator_delete_needs_no_owner(): void
     {
@@ -469,7 +469,7 @@ class ReviewWriteTest extends RestTestCase
      * A status change fires the hook with the previous status, and the same status does nothing.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_status_change_fires_the_hook_with_the_previous_status(): void
     {
@@ -489,7 +489,7 @@ class ReviewWriteTest extends RestTestCase
      * A status change of a missing review answers 404.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_status_change_of_a_missing_review_answers_404(): void
     {

@@ -11,7 +11,7 @@ use Kirki\Ecommerce\Framework\Resource;
  * API resource for the storefront review list of a product: one paginated list of reviews, the rating summary
  * and the two review flags.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class ReviewListResource extends Resource
 {
@@ -27,7 +27,7 @@ class ReviewListResource extends Resource
     /**
      * Create the resource.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param Paginator            $paginator               One page of approved reviews.
      * @param array<string, mixed> $summary                 Rating summary from ReviewService::summary().
@@ -46,7 +46,7 @@ class ReviewListResource extends Resource
     /**
      * Convert the page to an array.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return array<string, mixed> The `reviews` (a paginated list), `summary` and the two flags.
      */

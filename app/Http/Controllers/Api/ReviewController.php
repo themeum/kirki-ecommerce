@@ -28,7 +28,7 @@ use function Kirki\Ecommerce\Framework\user;
 /**
  * REST controller for managing product reviews in the admin.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class ReviewController
 {
@@ -41,7 +41,7 @@ class ReviewController
     /**
      * Create the controller with the review services.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param ReviewService      $review_service Reads reviews.
      * @param ReviewReplyService $reply_service  Changes and removes replies.
@@ -57,7 +57,7 @@ class ReviewController
      *
      * Without a `status` filter every status except spam is listed. The `counts` do not change with the filters.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param AdminReviewListRequest $request The filters, search, sort and page.
      * @return \Kirki\Ecommerce\Framework\Http\JsonResponse The paginated reviews with `counts`.
@@ -78,7 +78,7 @@ class ReviewController
     /**
      * Return the rating summary of the whole store with the work counters.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param Request $request The request.
      * @return \Kirki\Ecommerce\Framework\Http\JsonResponse The summary, `pending_count` and `needs_reply_count`.
@@ -94,7 +94,7 @@ class ReviewController
     /**
      * Return one review with its replies.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param Request $request The request; the route `id` is the review ID.
      * @return \Kirki\Ecommerce\Framework\Http\JsonResponse The review.
@@ -112,7 +112,7 @@ class ReviewController
     /**
      * Set the status of one review.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param ReviewStatusRequest      $request The new status; the route `id` is the review ID.
      * @param ChangeReviewStatusAction $action  Saves the status.
@@ -133,7 +133,7 @@ class ReviewController
     /**
      * Apply one action to a list of reviews in one step.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param ReviewBulkRequest $request The action and the review IDs.
      * @param BulkReviewAction  $action  Applies the action.
@@ -154,7 +154,7 @@ class ReviewController
     /**
      * Delete one review of any status, with its replies.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param Request            $request The request; the route `id` is the review ID.
      * @param DeleteReviewAction $action  Deletes the review.
@@ -173,7 +173,7 @@ class ReviewController
     /**
      * Add a store reply to a review.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param ReviewReplyRequest      $request The reply text; the route `id` is the review ID.
      * @param CreateReviewReplyAction $action  Stores the reply.
@@ -194,7 +194,7 @@ class ReviewController
     /**
      * Change the text of a reply.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param ReviewReplyRequest $request The reply text; the route `id` is the review ID and `reply_id` the reply ID.
      * @return \Kirki\Ecommerce\Framework\Http\JsonResponse The reply.
@@ -214,7 +214,7 @@ class ReviewController
     /**
      * Delete a reply. The other replies of the review stay.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param Request $request The request; the route `id` is the review ID and `reply_id` the reply ID.
      * @return \Kirki\Ecommerce\Framework\Http\JsonResponse Success response.

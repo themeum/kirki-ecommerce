@@ -21,7 +21,7 @@ class ReviewEndToEndTest extends RestTestCase
      *
      * @param int $product_id Product ID.
      * @return array<string, mixed> The `data` part of the response.
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function public_list(int $product_id): array
     {
@@ -33,7 +33,7 @@ class ReviewEndToEndTest extends RestTestCase
      *
      * @param int $product_id Product ID.
      * @return array<string, mixed> The `data` part of the response.
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function eligibility(int $product_id): array
     {
@@ -44,7 +44,7 @@ class ReviewEndToEndTest extends RestTestCase
      * Run the whole review flow through the API and check every status code and number.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_full_review_flow(): void
     {

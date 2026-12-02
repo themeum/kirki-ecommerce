@@ -7,14 +7,14 @@ defined('ABSPATH') || exit;
 /**
  * API resource for the rating summary of the whole store, with the work counters (admin).
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class AdminReviewSummaryResource extends ReviewSummaryResource
 {
     /**
      * Convert the summary to an array, with the `pending_count` and `needs_reply_count` counters.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return array<string, mixed> The summary data.
      */

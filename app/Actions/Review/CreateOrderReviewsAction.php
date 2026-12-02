@@ -23,7 +23,7 @@ use function Kirki\Ecommerce\Framework\throw_if;
 /**
  * Writes reviews for several products of one order of the logged-in customer, all or none.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class CreateOrderReviewsAction
 {
@@ -36,7 +36,7 @@ class CreateOrderReviewsAction
     /**
      * Set up the action.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param CreateReviewAction $create_review_action Writes each review with the single-review rules.
      * @param OrderService       $order_service        Finds the order and the order item of each entry.
@@ -53,7 +53,7 @@ class CreateOrderReviewsAction
      * Each entry is checked with the same rules as a single review. When one entry fails, nothing is stored.
      * The created hooks fire after the transaction commits.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int               $user_id  WordPress user ID of the logged-in customer.
      * @param int               $order_id Order ID.
@@ -99,7 +99,7 @@ class CreateOrderReviewsAction
     /**
      * Find an order that belongs to the customer linked to the user.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int $user_id  WordPress user ID.
      * @param int $order_id Order ID.
@@ -123,7 +123,7 @@ class CreateOrderReviewsAction
     /**
      * Check whether the order counts as a delivered purchase.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param Order $order The order.
      * @return bool
@@ -139,7 +139,7 @@ class CreateOrderReviewsAction
      *
      * `user_id` and `order_item_id` are always set here, never taken from the request.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int             $user_id            WordPress user ID.
      * @param Order           $order              The order.

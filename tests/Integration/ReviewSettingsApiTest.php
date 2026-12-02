@@ -14,7 +14,7 @@ class ReviewSettingsApiTest extends RestTestCase
      *
      * @param array<string, mixed> $overrides Keys to change.
      * @return array<string, mixed>
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function product_payload(array $overrides = []): array
     {
@@ -34,7 +34,7 @@ class ReviewSettingsApiTest extends RestTestCase
      * Review settings read their defaults when the store never saved them.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_review_settings_have_defaults(): void
     {
@@ -48,7 +48,7 @@ class ReviewSettingsApiTest extends RestTestCase
      * Valid review settings are stored and read back.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_valid_review_settings_are_saved(): void
     {
@@ -70,7 +70,7 @@ class ReviewSettingsApiTest extends RestTestCase
      * An unknown permission value is refused and the stored value stays.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_unknown_review_permission_returns_422_and_keeps_value(): void
     {
@@ -91,7 +91,7 @@ class ReviewSettingsApiTest extends RestTestCase
      * An unknown moderation value is refused.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_unknown_review_moderation_returns_422(): void
     {
@@ -106,7 +106,7 @@ class ReviewSettingsApiTest extends RestTestCase
      * The existing review switches keep their meaning and stored values.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_existing_review_switches_are_unchanged(): void
     {

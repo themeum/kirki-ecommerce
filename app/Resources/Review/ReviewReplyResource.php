@@ -12,14 +12,14 @@ use Kirki\Ecommerce\Framework\Resource;
  *
  * The author is the store name. The administrator who wrote the reply is never shown.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class ReviewReplyResource extends Resource
 {
     /**
      * Convert the reply to an array.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return array<string, mixed>
      */

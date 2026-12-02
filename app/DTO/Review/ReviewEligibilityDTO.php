@@ -10,7 +10,7 @@ use Kirki\Ecommerce\Framework\DTO;
 /**
  * Answer to "can this visitor review this product?".
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class ReviewEligibilityDTO extends DTO
 {

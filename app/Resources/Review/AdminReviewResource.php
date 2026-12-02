@@ -12,14 +12,14 @@ use Kirki\Ecommerce\Framework\Resource;
  * It is the only review resource that shows the author email. Load the `product` relation and the
  * `replies_count` aggregate before using it on a list, and the `replies` relation to show the replies.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class AdminReviewResource extends Resource
 {
     /**
      * Convert the review to an array.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return array<string, mixed>
      */

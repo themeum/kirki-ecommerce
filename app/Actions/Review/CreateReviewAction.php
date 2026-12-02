@@ -19,7 +19,7 @@ use function Kirki\Ecommerce\Framework\user;
 /**
  * Writes one product review after the visitor passes the eligibility rule.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class CreateReviewAction
 {
@@ -32,7 +32,7 @@ class CreateReviewAction
     /**
      * Set up the action.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param ReviewEligibilityService $eligibility_service Decides who may review.
      * @param ReviewService            $review_service      Stores the review.
@@ -46,7 +46,7 @@ class CreateReviewAction
     /**
      * Write a review for a product and fire the created hook.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param CreateReviewDTO $dto Review data.
      * @return Review
@@ -68,7 +68,7 @@ class CreateReviewAction
      * delivered purchase of the product. A caller that writes several reviews in one transaction fires the
      * hook itself after the commit.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param CreateReviewDTO $dto Review data.
      * @return Review
@@ -97,7 +97,7 @@ class CreateReviewAction
     /**
      * Fill the author name and email: from the account for a user, from the request for a guest.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param CreateReviewDTO $dto Review data being completed.
      * @return void

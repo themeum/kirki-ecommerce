@@ -14,7 +14,7 @@ use Kirki\Ecommerce\Framework\Wordpress\ActionHook;
 /**
  * Lets the author of a review change its rating, title and text.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class UpdateReviewAction
 {
@@ -24,7 +24,7 @@ class UpdateReviewAction
     /**
      * Set up the action.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param ReviewService $review_service Stores the change.
      */
@@ -38,7 +38,7 @@ class UpdateReviewAction
      *
      * The status hook fires when the change sends the review back to pending.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int             $review_id Review ID.
      * @param int             $user_id   WordPress user ID of the author.

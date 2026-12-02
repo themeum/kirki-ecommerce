@@ -11,14 +11,14 @@ use Kirki\Ecommerce\Framework\Sanitizer;
 /**
  * Validates and sanitizes the filters, search, sort and page of the admin review list.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class AdminReviewListRequest extends Request
 {
     /**
      * @inheritDoc
      *
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function rules()
     {
@@ -37,7 +37,7 @@ class AdminReviewListRequest extends Request
     /**
      * @inheritDoc
      *
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function filters()
     {

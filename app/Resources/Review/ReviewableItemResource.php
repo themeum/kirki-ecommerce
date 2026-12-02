@@ -10,14 +10,14 @@ use Kirki\Ecommerce\Framework\Supports\MediaAttachment;
 /**
  * API resource for a delivered order item that waits for a review.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class ReviewableItemResource extends Resource
 {
     /**
      * Convert the entry to an array.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return array<string, mixed>
      */

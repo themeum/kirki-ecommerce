@@ -163,7 +163,7 @@ class OrderService
     /**
      * Find the item of an order for a product.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int $order_id   Order ID.
      * @param int $product_id Product ID.

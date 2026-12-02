@@ -27,7 +27,7 @@ use function Kirki\Ecommerce\Framework\throw_if;
  *
  * Every endpoint that creates a review asks this service, so the eligibility answer and a submit never disagree.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class ReviewEligibilityService
 {
@@ -37,7 +37,7 @@ class ReviewEligibilityService
      * The checks run in this order: reviews are on, the product is published, the permission needs a login,
      * the user has no review yet, and the permission needs a delivered purchase.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int $product_id Product ID.
      * @param int $user_id    WordPress user ID; 0 for a guest.
@@ -87,7 +87,7 @@ class ReviewEligibilityService
     /**
      * Stop with the status of the reason when the visitor cannot review.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param ReviewEligibilityDTO $result The answer from check().
      * @return void
@@ -112,7 +112,7 @@ class ReviewEligibilityService
      * The order must be delivered and its payment must not be failed or refunded. The most recently
      * delivered matching item wins.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int $product_id Product ID.
      * @param int $user_id    WordPress user ID.
@@ -139,7 +139,7 @@ class ReviewEligibilityService
      * Each product appears once, with its most recent delivery. Products that are not published and
      * products the user already reviewed are left out. The list is empty when reviews are off.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int $user_id WordPress user ID.
      * @param int $limit   Largest number of entries to return.
@@ -210,7 +210,7 @@ class ReviewEligibilityService
      *
      * An order counts when it is delivered and its payment is not failed or refunded.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int $user_id WordPress user ID.
      * @return QueryBuilder
@@ -228,7 +228,7 @@ class ReviewEligibilityService
     /**
      * Fill an answer that refuses the review for a reason.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param ReviewEligibilityDTO $result The answer being built.
      * @param string               $reason One of ReviewIneligibleReason.
@@ -245,7 +245,7 @@ class ReviewEligibilityService
     /**
      * Check whether reviews are turned on.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return bool
      */
@@ -257,7 +257,7 @@ class ReviewEligibilityService
     /**
      * Get the permission setting, or the strictest value when the stored one is not a known value.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return string One of ReviewPermission.
      */

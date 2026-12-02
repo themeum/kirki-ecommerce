@@ -21,7 +21,7 @@ class ReviewReplyApiTest extends RestTestCase
      * Calls recorded by the reply hook listener.
      *
      * @var array<int, array>
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected $reply_hook_calls = [];
 
@@ -29,7 +29,7 @@ class ReviewReplyApiTest extends RestTestCase
      * Turn reviews on and listen to the reply hook.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function setUp(): void
     {
@@ -47,7 +47,7 @@ class ReviewReplyApiTest extends RestTestCase
      * Create a published product and return its ID.
      *
      * @return int
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function published_product(): int
     {
@@ -59,7 +59,7 @@ class ReviewReplyApiTest extends RestTestCase
      *
      * @param int $product_id Product ID.
      * @return array<string, mixed> The `data` part of the response.
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function public_list(int $product_id): array
     {
@@ -75,7 +75,7 @@ class ReviewReplyApiTest extends RestTestCase
      * An administrator adds a reply, and the hook fires once with the reply and the review.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_admin_adds_a_reply(): void
     {
@@ -95,7 +95,7 @@ class ReviewReplyApiTest extends RestTestCase
      * A review can hold more than one reply.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_a_review_can_hold_several_replies(): void
     {
@@ -111,7 +111,7 @@ class ReviewReplyApiTest extends RestTestCase
      * An empty, too long or missing text answers 422 and stores nothing.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_invalid_reply_text_answers_422(): void
     {
@@ -130,7 +130,7 @@ class ReviewReplyApiTest extends RestTestCase
      * A reply to a missing review answers 404.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_reply_to_a_missing_review_answers_404(): void
     {
@@ -142,7 +142,7 @@ class ReviewReplyApiTest extends RestTestCase
      * A guest gets 401 and a customer gets 403 on every reply route, and nothing is stored.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_reply_routes_are_for_administrators_only(): void
     {
@@ -173,7 +173,7 @@ class ReviewReplyApiTest extends RestTestCase
      * Editing and deleting one reply leaves the other replies of the review.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_edit_and_delete_one_reply(): void
     {
@@ -197,7 +197,7 @@ class ReviewReplyApiTest extends RestTestCase
      * A reply of another review, or a missing reply, answers 404.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_reply_of_another_review_answers_404(): void
     {
@@ -216,7 +216,7 @@ class ReviewReplyApiTest extends RestTestCase
      * A reply shows in the public list, oldest first, with the store name and no administrator data.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_public_replies_are_oldest_first_with_the_store_name(): void
     {
@@ -244,7 +244,7 @@ class ReviewReplyApiTest extends RestTestCase
      * A reply under a review that is not approved is not public.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_reply_under_a_hidden_review_is_not_public(): void
     {
@@ -266,7 +266,7 @@ class ReviewReplyApiTest extends RestTestCase
      * The replies of a whole page load with one query.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_replies_of_a_page_load_with_one_query(): void
     {
@@ -300,7 +300,7 @@ class ReviewReplyApiTest extends RestTestCase
      * Deleting a review deletes its replies, and deleting the administrator keeps the reply.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_replies_follow_the_review_and_the_admin(): void
     {

@@ -11,14 +11,14 @@ use Kirki\Ecommerce\Framework\Sanitizer;
 /**
  * Validates and sanitizes an administrator's status change of one review.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class ReviewStatusRequest extends Request
 {
     /**
      * @inheritDoc
      *
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function rules()
     {
@@ -30,7 +30,7 @@ class ReviewStatusRequest extends Request
     /**
      * @inheritDoc
      *
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function filters()
     {

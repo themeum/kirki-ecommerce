@@ -10,7 +10,7 @@ use Kirki\Ecommerce\Framework\Http\Response;
 /**
  * Reasons a visitor cannot review a product, each with the HTTP status a refused submit answers.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 final class ReviewIneligibleReason
 {
@@ -25,7 +25,7 @@ final class ReviewIneligibleReason
     /**
      * Get the HTTP status a refused submit answers for each reason.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return array<string, int>
      */
@@ -43,7 +43,7 @@ final class ReviewIneligibleReason
     /**
      * Get the message shown to the visitor for each reason.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return array<string, string>
      */

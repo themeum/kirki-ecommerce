@@ -10,7 +10,7 @@ use Kirki\Ecommerce\Framework\Resource;
 /**
  * API resource for the admin review list: one paginated list of reviews with the status counts.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class AdminReviewListResource extends Resource
 {
@@ -20,7 +20,7 @@ class AdminReviewListResource extends Resource
     /**
      * Create the resource.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param Paginator          $paginator One page of reviews, with their product and reply count loaded.
      * @param array<string, int> $counts    Review count by status, from ReviewService::status_counts().
@@ -35,7 +35,7 @@ class AdminReviewListResource extends Resource
     /**
      * Convert the page to an array, with the status counts.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return array<string, mixed> The `reviews` (a paginated list) and `counts`.
      */

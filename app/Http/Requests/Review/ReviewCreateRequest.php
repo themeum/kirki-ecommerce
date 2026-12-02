@@ -15,14 +15,14 @@ use function Kirki\Ecommerce\Framework\user;
  * A guest must send a name and an email. A logged-in user's name and email come from the account.
  * The `hp_url` field is a honeypot that real visitors never fill.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class ReviewCreateRequest extends Request
 {
     /**
      * @inheritDoc
      *
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function rules()
     {
@@ -42,7 +42,7 @@ class ReviewCreateRequest extends Request
     /**
      * @inheritDoc
      *
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function filters()
     {

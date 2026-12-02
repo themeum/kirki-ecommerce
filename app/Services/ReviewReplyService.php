@@ -15,7 +15,7 @@ use function Kirki\Ecommerce\Framework\throw_if;
  *
  * This service only talks to the database. The action that calls it fires the developer hook.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class ReviewReplyService
 {
@@ -24,7 +24,7 @@ class ReviewReplyService
      *
      * A reply of another review answers the same 404 as a missing one.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int $review_id Review ID.
      * @param int $reply_id  Reply ID.
@@ -43,7 +43,7 @@ class ReviewReplyService
     /**
      * Store a reply to a review.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int    $review_id Review ID of the review that is answered.
      * @param int    $user_id   WordPress user ID of the administrator who writes the reply.
@@ -62,7 +62,7 @@ class ReviewReplyService
     /**
      * Change the text of a reply.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int    $review_id Review ID.
      * @param int    $reply_id  Reply ID.
@@ -82,7 +82,7 @@ class ReviewReplyService
     /**
      * Delete a reply. The other replies of the review stay.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int $review_id Review ID.
      * @param int $reply_id  Reply ID.

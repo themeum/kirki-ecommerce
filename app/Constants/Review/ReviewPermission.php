@@ -9,7 +9,7 @@ use Kirki\Ecommerce\Framework\Concerns\HasConstants;
 /**
  * Who may write a product review, as set in the product settings.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 final class ReviewPermission
 {

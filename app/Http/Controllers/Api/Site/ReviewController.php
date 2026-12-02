@@ -6,7 +6,7 @@
  * @package Kirki\Ecommerce\App\Http\Controllers\Api\Site
  * @author Themeum <support@themeum.com>
  * @link https://themeum.com
- * @since 1.0.3
+ * @since 1.0.4
  */
 
 namespace Kirki\Ecommerce\App\Http\Controllers\Api\Site;
@@ -45,7 +45,7 @@ use function Kirki\Ecommerce\Framework\user;
 /**
  * REST controller for product reviews on the storefront and in the customer account.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class ReviewController
 {
@@ -58,7 +58,7 @@ class ReviewController
     /**
      * Create the controller with the review services.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param ReviewService            $review_service      Reads and writes reviews.
      * @param ReviewEligibilityService $eligibility_service Decides who may review.
@@ -75,7 +75,7 @@ class ReviewController
      * The route `id` is the product ID. When reviews are off the list is empty, the summary is zero, and the
      * `is_enabled_reviews` flag tells the storefront. A missing or unpublished product answers 404.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param ReviewListRequest $request         The list filters.
      * @param ProductService    $product_service Finds the published product.
@@ -111,7 +111,7 @@ class ReviewController
     /**
      * Tell the current visitor whether they can review a product.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param Request $request The request; the route `id` is the product ID.
      * @return \Kirki\Ecommerce\Framework\Http\JsonResponse The eligibility answer.
@@ -131,7 +131,7 @@ class ReviewController
      *
      * A filled honeypot field stores nothing and answers like a success, so a bot learns nothing.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param ReviewCreateRequest $request The review.
      * @param CreateReviewAction  $action  Writes the review.
@@ -165,7 +165,7 @@ class ReviewController
     /**
      * Submit reviews for several products of one order of the logged-in customer, all or none.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param OrderReviewsCreateRequest $request The entries; the route `id` is the order ID.
      * @param CreateOrderReviewsAction  $action  Writes the reviews.
@@ -190,7 +190,7 @@ class ReviewController
     /**
      * List the delivered items of the logged-in customer that wait for a review.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param Request $request The request.
      * @return \Kirki\Ecommerce\Framework\Http\JsonResponse The entries, empty when reviews are off.
@@ -208,7 +208,7 @@ class ReviewController
     /**
      * Change the rating, title and text of the logged-in user's own review.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param ReviewUpdateRequest $request The new values; the route `id` is the review ID.
      * @param UpdateReviewAction  $action  Saves the change.
@@ -227,7 +227,7 @@ class ReviewController
     /**
      * Delete the logged-in user's own review.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param Request            $request The request; the route `id` is the review ID.
      * @param DeleteReviewAction $action  Deletes the review.

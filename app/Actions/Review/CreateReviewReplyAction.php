@@ -14,7 +14,7 @@ use Kirki\Ecommerce\Framework\Wordpress\ActionHook;
 /**
  * Lets an administrator answer a review.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class CreateReviewReplyAction
 {
@@ -27,7 +27,7 @@ class CreateReviewReplyAction
     /**
      * Set up the action.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param ReviewService      $review_service Finds the review.
      * @param ReviewReplyService $reply_service  Stores the reply.
@@ -41,7 +41,7 @@ class CreateReviewReplyAction
     /**
      * Store a reply to a review and fire the reply hook.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param int    $review_id Review ID.
      * @param int    $user_id   WordPress user ID of the administrator.

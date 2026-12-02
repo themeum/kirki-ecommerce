@@ -11,14 +11,14 @@ use Kirki\Ecommerce\Framework\Resource;
  *
  * The numbers come from ReviewService::summary(), so every screen shows the same values.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class ReviewSummaryResource extends Resource
 {
     /**
      * Convert the summary to an array.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return array<string, mixed>
      */

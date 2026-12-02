@@ -15,7 +15,7 @@ use Kirki\Ecommerce\Framework\Supports\Facades\Schema;
  * guest review has no user, and both links become NULL when the user or the order item is deleted. The
  * author email is stored lower-cased and is never returned by a storefront endpoint.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class CreateReviewsTable implements Migration
 {
@@ -25,7 +25,7 @@ class CreateReviewsTable implements Migration
     /**
      * Create the kirki_ecommerce_reviews table.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return void
      */
@@ -73,7 +73,7 @@ class CreateReviewsTable implements Migration
     /**
      * Drop the kirki_ecommerce_reviews table.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return void
      */

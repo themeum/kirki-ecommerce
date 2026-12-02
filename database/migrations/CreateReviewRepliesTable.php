@@ -14,7 +14,7 @@ use Kirki\Ecommerce\Framework\Supports\Facades\Schema;
  * A reply is deleted with its review. It keeps living when the administrator who wrote it is deleted, and
  * its user link becomes NULL. A review can have more than one reply.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class CreateReviewRepliesTable implements Migration
 {
@@ -24,7 +24,7 @@ class CreateReviewRepliesTable implements Migration
     /**
      * Create the kirki_ecommerce_review_replies table.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return void
      */
@@ -52,7 +52,7 @@ class CreateReviewRepliesTable implements Migration
     /**
      * Drop the kirki_ecommerce_review_replies table.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @return void
      */

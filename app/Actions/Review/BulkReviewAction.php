@@ -15,7 +15,7 @@ use Throwable;
 /**
  * Applies one action to a list of reviews in one transaction.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class BulkReviewAction
 {
@@ -25,7 +25,7 @@ class BulkReviewAction
     /**
      * Set up the action.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param ReviewService $review_service Stores the changes.
      */
@@ -40,7 +40,7 @@ class BulkReviewAction
      * An ID that matches no review is ignored. All changes are saved together, or none when a database error
      * stops the action. The developer hooks fire after the changes are saved.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param string $action One of ReviewBulkAction.
      * @param int[]  $ids    Review IDs.
@@ -90,7 +90,7 @@ class BulkReviewAction
      *
      * `unapprove` sets pending.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param string $action One of ReviewBulkAction except delete.
      * @return string One of ReviewStatus.

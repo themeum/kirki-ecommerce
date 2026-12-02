@@ -1,6 +1,6 @@
 # Tasks
 
-Conventions for every task: PHP 7.4, `snake_case`, `protected` (no `private`), `static::`, a docblock with `@since 1.0.3` on every class and method, `defined('ABSPATH') || exit;`, `Sanitizer` for input, hooks only through `FilterHook`/`ActionHook`, and `themeum/framework` classes (`Request`, `Cache`, `Http`, `File`) before native WordPress or PHP calls. "Verify checks" means: `composer phpcs:wporg && composer phpcs:docblocks && composer phpcs:hooks`, the PHP test command named in the task, and `npm run typecheck && npm test` in `resources/app/` (no JavaScript changes are expected, so it must stay green).
+Conventions for every task: PHP 7.4, `snake_case`, `protected` (no `private`), `static::`, a docblock with `@since 1.0.4` on every class and method, `defined('ABSPATH') || exit;`, `Sanitizer` for input, hooks only through `FilterHook`/`ActionHook`, and `themeum/framework` classes (`Request`, `Cache`, `Http`, `File`) before native WordPress or PHP calls. "Verify checks" means: `composer phpcs:wporg && composer phpcs:docblocks && composer phpcs:hooks`, the PHP test command named in the task, and `npm run typecheck && npm test` in `resources/app/` (no JavaScript changes are expected, so it must stay green).
 
 ## 1. Constants and settings
 
@@ -15,7 +15,7 @@ Conventions for every task: PHP 7.4, `snake_case`, `protected` (no `private`), `
 
 - [x] 2.1 Add `CreateReviewsTable` with the columns, the two unique keys, the four indexes and the three foreign keys from `design.md`, every key named by the `{type}_kecom_{table}_{columns}` scheme, and verify with a migration test that a fresh run creates the table and `down()` drops it.
 - [x] 2.2 Add `CreateReviewRepliesTable` with its foreign keys and verify cascade delete from a review and `user_id` set to null when the admin is deleted.
-- [x] 2.3 Register both migrations in `config/migrations.php` after `AddIsCombinableToCouponsTable` under a `// Since v1.0.3` comment, and verify the migrator runs them once on an upgrade and on a fresh install.
+- [x] 2.3 Register both migrations in `config/migrations.php` after `AddMethodToOrderCouponsTable` under a `// Since v1.0.4` comment, and verify the migrator runs them once on an upgrade and on a fresh install.
 - [x] 2.4 Add the `Review` and `ReviewReply` models (`$fillable`, `$casts`, relations to product, user, order item, replies) and `Product::approved_reviews()`, and verify with a test that `with_count('approved_reviews')` and `with_avg('approved_reviews', 'rating')` return the right values and ignore `pending` and `spam` rows.
 - [x] 2.5 Add a test that the unique keys refuse a second review for the same product and user, and for the same product and lower-cased email, at the database level.
 - [x] 2.6 Add the database section of `docs/reviews.md` (columns, statuses, what is deleted with what) and verify it against the migrations.
@@ -95,7 +95,7 @@ Conventions for every task: PHP 7.4, `snake_case`, `protected` (no `private`), `
 - [x] 10.7 Run the verify checks for this group (`composer test`, `composer phpcs:wporg`, `composer phpcs:hooks`).
 
 - [x] 10.8 Rename the list methods to the project pattern: the admin list `admin_paginated()` becomes `paginated()` (as in the other services), and the public list `paginated()` becomes `paginated_for_product()` (as `paginated_for_order()`), and verify with a search that no old call is left and the review tests pass.
-- [x] 10.9 Move the published-product lookup from `ReviewService::find_published_product()` to `ProductService::find_published_or_fail()` (a product rule, new public method, `@since 1.0.3`), call it from the site controller, remove the unused imports, and verify the 404 test for a missing or unpublished product still passes.
+- [x] 10.9 Move the published-product lookup from `ReviewService::find_published_product()` to `ProductService::find_published_or_fail()` (a product rule, new public method, `@since 1.0.4`), call it from the site controller, remove the unused imports, and verify the 404 test for a missing or unpublished product still passes.
 - [x] 10.10 Make the write methods of `ReviewService` follow the other services: `update(UpdateReviewDTO $dto)` (the DTO carries the review ID, set by the Action), `set_status(int $id, string $status)` and `delete(int $id)` find the review themselves; the Actions keep the owner check and the hook data. Verify with the review tests, including the failed bulk test.
 - [x] 10.11 Pass the entries of `CreateOrderReviewsAction` as `CreateReviewDTO[]` (built with `CreateReviewDTO::from_list()` in the controller); the action sets `user_id` and `order_item_id` on each entry and never takes them from the request. Verify with the order review tests.
 - [x] 10.12 Change `ReviewReplyService::create()` to take the review ID (`create(int $review_id, int $user_id, string $content)`), like `update()` and `delete()` in the same service; the Action still loads the review for the 404 and the hook. Verify with the reply tests.

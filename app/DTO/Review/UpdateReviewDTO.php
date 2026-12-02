@@ -9,7 +9,7 @@ use Kirki\Ecommerce\Framework\DTO;
 /**
  * Data object for an author's change to their own review.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class UpdateReviewDTO extends DTO
 {

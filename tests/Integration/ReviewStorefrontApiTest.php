@@ -23,7 +23,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * Turn reviews on with open permission and automatic approval, and act as a guest.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function setUp(): void
     {
@@ -37,7 +37,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * Create a published product and return its ID.
      *
      * @return int
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function published_product(): int
     {
@@ -49,7 +49,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      *
      * @param string $status Product status.
      * @return int
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function product_with_status(string $status): int
     {
@@ -65,7 +65,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * Log in as a new shopper.
      *
      * @return int User ID.
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function login_as_shopper(): int
     {
@@ -80,7 +80,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      *
      * @param array<string, mixed> $overrides Values to change.
      * @return array<string, mixed>
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function guest_body(array $overrides = []): array
     {
@@ -99,7 +99,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * @param int                  $product_id Product ID.
      * @param array<string, mixed> $params     Query parameters.
      * @return array<string, mixed> The `data` part of the response.
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function list_reviews(int $product_id, array $params = []): array
     {
@@ -110,7 +110,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * The list holds approved reviews only, with pagination, summary and flags.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_list_returns_approved_reviews_with_summary(): void
     {
@@ -136,7 +136,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * No public review output carries the author email or a status.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_public_output_has_no_email_and_no_admin_data(): void
     {
@@ -165,7 +165,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * The rating and verified filters narrow the list, and the summary ignores them.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_filters_narrow_the_list_but_not_the_summary(): void
     {
@@ -187,7 +187,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * Sorting by rating puts the best first and breaks ties with the newest review.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_sort_by_rating_breaks_ties_by_newest(): void
     {
@@ -207,7 +207,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * An unknown sort field or direction falls back to newest first, with no error.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_unknown_sort_falls_back_to_newest_first(): void
     {
@@ -225,7 +225,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * The page size has a default of 10 and a maximum of 50; a larger value answers 422.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_page_size_default_and_custom(): void
     {
@@ -242,7 +242,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * The list answers 404 for a missing or unpublished product.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_list_of_unavailable_product_answers_404(): void
     {
@@ -256,7 +256,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * With reviews off the list is empty, the summary is zero and the flag says so.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_list_is_empty_when_reviews_are_off(): void
     {
@@ -277,7 +277,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * The number of queries for a page of reviews with replies does not grow with the page.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_query_count_does_not_grow_with_the_page(): void
     {
@@ -307,7 +307,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      *
      * @param callable $callback Code to run.
      * @return int
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function count_review_queries(callable $callback): int
     {
@@ -333,7 +333,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * The eligibility endpoint answers for a guest under open permission.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_eligibility_for_a_guest(): void
     {
@@ -356,7 +356,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * A guest review is stored, its response shows the status, and it has no email.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_guest_can_submit_a_review(): void
     {
@@ -374,7 +374,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * Manual moderation stores the review as pending and says it waits for approval.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_manual_moderation_response_says_waiting(): void
     {
@@ -392,7 +392,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * Every text and number limit answers 422 and stores nothing.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_submit_limits_answer_422(): void
     {
@@ -426,7 +426,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * The limits at the edge are accepted, and a rating needs no text.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_submit_limits_accept_the_edge_values(): void
     {
@@ -446,7 +446,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * A filled honeypot stores nothing and the response looks like a success.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_honeypot_stores_nothing_and_looks_like_success(): void
     {
@@ -461,7 +461,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * A refused submit answers the status of its reason.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_refused_submit_answers_the_status_of_the_reason(): void
     {
@@ -486,7 +486,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * A second review of one product by one user or one email answers 409.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_second_review_answers_409(): void
     {
@@ -502,7 +502,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * A logged-in verified buyer's review is verified and uses the account name.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_logged_in_buyer_review_is_verified(): void
     {
@@ -520,7 +520,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * Submitting is rate limited per visitor.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_submit_is_rate_limited(): void
     {
@@ -538,7 +538,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * The account routes answer 401 to a guest.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_account_routes_need_a_login(): void
     {
@@ -552,7 +552,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * Two items of one order are reviewed in one request, and an invalid entry stores none.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_order_bulk_is_all_or_none(): void
     {
@@ -578,7 +578,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * Delivered items that wait for a review are listed for the customer.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_reviewable_items_lists_delivered_products(): void
     {
@@ -598,7 +598,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * An author edits and deletes their own review, and another user gets 404.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_author_edits_and_deletes_own_review(): void
     {

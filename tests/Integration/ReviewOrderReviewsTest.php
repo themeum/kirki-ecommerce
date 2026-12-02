@@ -30,7 +30,7 @@ class ReviewOrderReviewsTest extends RestTestCase
      * Created-hook calls recorded for the current test.
      *
      * @var array<int, array>
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected $created_calls = [];
 
@@ -38,7 +38,7 @@ class ReviewOrderReviewsTest extends RestTestCase
      * Turn reviews on and listen to the created hook.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function setUp(): void
     {
@@ -56,7 +56,7 @@ class ReviewOrderReviewsTest extends RestTestCase
      * Create a published product and return its ID.
      *
      * @return int
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function published_product(): int
     {
@@ -69,7 +69,7 @@ class ReviewOrderReviewsTest extends RestTestCase
      * @param int                  $product_id Product ID.
      * @param array<string, mixed> $overrides  Values to change.
      * @return CreateReviewDTO
-     * @since 1.0.3
+     * @since 1.0.4
      */
     protected function entry(int $product_id, array $overrides = []): CreateReviewDTO
     {
@@ -85,7 +85,7 @@ class ReviewOrderReviewsTest extends RestTestCase
      * Two delivered items are reviewed, each linked to its own order item and verified.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_two_items_are_reviewed_and_verified(): void
     {
@@ -108,7 +108,7 @@ class ReviewOrderReviewsTest extends RestTestCase
      * An entry whose product is not in the order stops the whole request and stores nothing.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_product_not_in_the_order_stores_nothing(): void
     {
@@ -131,7 +131,7 @@ class ReviewOrderReviewsTest extends RestTestCase
      * An order of another customer answers 404.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_another_customers_order_answers_404(): void
     {
@@ -153,7 +153,7 @@ class ReviewOrderReviewsTest extends RestTestCase
      * A product already reviewed refuses the whole request with 409.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_already_reviewed_product_stores_nothing(): void
     {
@@ -176,7 +176,7 @@ class ReviewOrderReviewsTest extends RestTestCase
      * The same product twice in one request is refused with 409 and stores nothing.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_same_product_twice_stores_nothing(): void
     {
@@ -198,7 +198,7 @@ class ReviewOrderReviewsTest extends RestTestCase
      * A request with no entries answers 422.
      *
      * @return void
-     * @since 1.0.3
+     * @since 1.0.4
      */
     public function test_empty_request_answers_422(): void
     {
