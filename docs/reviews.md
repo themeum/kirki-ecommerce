@@ -5,7 +5,9 @@ merchant approves reviews, answers them, and sees the ratings of the whole
 store. Only **approved** reviews are public and counted in ratings.
 
 This page describes the backend and its REST API. The storefront and admin
-screens read this API.
+screens read this API. The Bruno requests for every route, with tests, are in
+`docs/ecommerce/reviews/`. See [`docs/ecommerce/README.md`](ecommerce/README.md)
+to run them.
 
 - [1. Quick start](#1-quick-start)
 - [2. Settings](#2-settings)

@@ -1,0 +1,201 @@
+info:
+  name: submit order reviews
+  type: http
+  seq: 2
+  tags:
+    - reviews
+
+http:
+  method: POST
+  url: "{{baseUrl}}/account/orders/{{review_order_id}}/reviews"
+  body:
+    type: json
+    data: |-
+      {
+        "reviews": [
+          {
+            "product_id": {{review_order_product_id}},
+            "rating": 5,
+            "title": "Bruno order review test",
+            "content": "Arrived on time and exactly as described."
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        // Needs a delivered order that waits for a review. Skip the request when the user has none.
+        if (!bru.getVar('review_order_id')) {
+          bru.runner.skipRequest();
+        }
+    - type: after-response
+      code: |-
+        if (res.status === 201 && res.body.data && res.body.data[0]) {
+          bru.setVar('review_id_3', res.body.data[0].id);
+        }
+    - type: tests
+      code: |-
+        test('stores a verified review for the product of the order', function () {
+          expect(res.status).to.equal(201);
+          expect(res.body.data).to.have.lengthOf(1);
+          expect(res.body.data[0].product_id).to.equal(Number(bru.getVar('review_order_product_id')));
+          expect(res.body.data[0].is_verified).to.equal(true);
+          expect(res.body.data[0].status).to.equal('pending');
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 201 Response
+    description: "Success - The stored reviews. A delivered order makes them verified"
+    request:
+      url: "{{baseUrl}}/account/orders/25758/reviews"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "reviews": [
+              {
+                "product_id": 18,
+                "rating": 5,
+                "title": "Warm and cozy",
+                "content": "Fits well and the knit is thick and soft."
+              }
+            ]
+          }
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": [
+              {
+                "id": 2,
+                "product_id": 18,
+                "rating": 5,
+                "title": "Warm and cozy",
+                "content": "Fits well and the knit is thick and soft.",
+                "is_verified": true,
+                "status": "pending",
+                "created_at": "2026-12-02T07:38:37.303894Z",
+                "updated_at": "2026-12-02T07:38:37.303894Z"
+              }
+            ],
+            "message": "Thank you. Your review is waiting for approval.",
+            "success": true
+          }
+  - name: 404 Response (product)
+    description: "Failure - A product is not in the order. Nothing is stored"
+    request:
+      url: "{{baseUrl}}/account/orders/25758/reviews"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "reviews": [
+              {
+                "product_id": 32,
+                "rating": 5,
+                "content": "This product is not in the order."
+              }
+            ]
+          }
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "This product is not in the order.",
+            "success": false
+          }
+  - name: 404 Response (order)
+    description: "Failure - The order does not exist or belongs to another customer"
+    request:
+      url: "{{baseUrl}}/account/orders/999999999/reviews"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "reviews": [
+              {
+                "product_id": 18,
+                "rating": 5,
+                "content": "Arrived on time and exactly as described."
+              }
+            ]
+          }
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Order not found.",
+            "success": false
+          }
+  - name: 422 Response
+    description: "Failure - The list of reviews is empty"
+    request:
+      url: "{{baseUrl}}/account/orders/25758/reviews"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "reviews": []
+          }
+    response:
+      status: 422
+      statusText: Unprocessable Entity
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Validation failed!",
+            "errors": {
+              "reviews": [
+                "The  field is required.",
+                "The field  must have at least 1 items."
+              ]
+            },
+            "success": false
+          }
+
+docs: |-
+  ## Submit Order Reviews
+
+  Submits reviews for several products of one order of the logged-in customer. The rules are the same as for one review. It is all or nothing: if one entry is refused, no review is stored.
+
+  - `reviews` is a list of entries with `product_id`, `rating`, `title` and `content`.
+  - A product that is not in the order, or an order of another customer, answers 404.
+  - The reviews are verified when the order is delivered and its payment is not `failed` or `refunded`.
+  - The created action fires for each review after all of them are stored.
+  - The request is skipped when **reviewable items** found no delivered order that waits for a review. It saves the review ID in the run variable `review_id_3`.

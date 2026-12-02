@@ -1,0 +1,98 @@
+info:
+  name: update reply
+  type: http
+  seq: 2
+  tags:
+    - reviews
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/reviews/{{review_id}}/replies/{{reply_id}}"
+  body:
+    type: json
+    data: |-
+      {
+        "content": "Thanks a lot, we are glad you like it."
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('changes the text of the reply', function () {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.id).to.equal(Number(bru.getVar('reply_id')));
+          expect(res.body.data.content).to.equal('Thanks a lot, we are glad you like it.');
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: "Success - Returns the reply"
+    request:
+      url: "{{baseUrl}}/reviews/1/replies/1"
+      method: PUT
+      body:
+        type: json
+        data: |-
+          {
+            "content": "Thanks a lot, we are glad you like it."
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "id": 1,
+              "review_id": 1,
+              "content": "Thanks a lot, we are glad you like it.",
+              "user_id": 1,
+              "author_name": "admin",
+              "created_at": "2026-12-02T07:37:54.678298Z",
+              "updated_at": "2026-12-02T07:37:54.774225Z"
+            },
+            "message": "Reply updated successfully.",
+            "success": true
+          }
+  - name: 404 Response
+    description: "Failure - The reply does not exist, or belongs to another review"
+    request:
+      url: "{{baseUrl}}/reviews/2/replies/1"
+      method: PUT
+      body:
+        type: json
+        data: |-
+          {
+            "content": "Thanks a lot, we are glad you like it."
+          }
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Reply not found.",
+            "success": false
+          }
+
+docs: |-
+  ## Update Reply
+
+  Changes the text of one reply. The other replies of the review stay. A reply that does not exist, or that belongs to another review, answers 404.

@@ -1,0 +1,64 @@
+info:
+  name: update own review (not found)
+  type: http
+  seq: 7
+  tags:
+    - reviews
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/account/reviews/999999999"
+  body:
+    type: json
+    data: |-
+      {
+        "rating": 3
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('a review that does not exist, or is not the user\'s, answers 404', function () {
+          expect(res.status).to.equal(404);
+          expect(res.body.message).to.equal('Review not found.');
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 404 Response
+    description: "Failure - The review does not exist or belongs to another user"
+    request:
+      url: "{{baseUrl}}/account/reviews/999999999"
+      method: PUT
+      body:
+        type: json
+        data: |-
+          {
+            "rating": 3
+          }
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Review not found.",
+            "success": false
+          }
+
+docs: |-
+  ## Update Own Review (Not Found)
+
+  Edits a review that does not exist. The review of another user gives the same answer.
