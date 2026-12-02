@@ -94,8 +94,8 @@ export const applySettingsStyles = (container) => {
 	}
 
 	const position = settings.position || {};
-	const positionX = POSITIONS_X.includes(position.x) ? position.x : 'right';
-	const positionY = POSITIONS_Y.includes(position.y) ? position.y : 'top';
+	const positionX = POSITIONS_X.includes(position.x) ? position.x : 'center';
+	const positionY = POSITIONS_Y.includes(position.y) ? position.y : 'center';
 
 	container.dataset.positionX = positionX;
 	container.dataset.positionY = positionY;
