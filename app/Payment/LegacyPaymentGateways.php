@@ -21,6 +21,7 @@ class LegacyPaymentGateways
     public const NEW_PREFIX = 'kirki-ecommerce-';
 
     public const SLUGS = [
+        'kirki-amazon-pay',
         'kirki-authorizenet',
         'kirki-bkash',
         'kirki-eway',
@@ -74,7 +75,7 @@ class LegacyPaymentGateways
     /**
      * Get the old gateway plugins that are installed.
      *
-     * Checks only the 16 known plugin files, so it is cheap enough for every admin page.
+     * Checks only the 17 known plugin files, so it is cheap enough for every admin page.
      *
      * @since 1.0.3
      *

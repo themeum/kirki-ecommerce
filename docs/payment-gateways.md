@@ -37,11 +37,26 @@ npm run s3:up                     # starts a local S3 (RustFS) with the public b
 npm run publish:payments -- --full # builds every gateway and uploads it
 ```
 
-The store reads the real bucket by default. To read the local S3, define
-`KIRKI_ECOMMERCE_PAYMENT_CATALOG_URL` in `wp-config.php` as
-`http://host.docker.internal:9000/kirki-payments` (the dev WordPress runs in
-Docker, where `localhost` is the container itself). Open
+The store reads the real bucket by default. To make the Docker dev store read
+the local S3, run one command:
+
+```bash
+npm run payments:local
+```
+
+It starts the local S3, uploads every gateway (`--full`), sets
+`KIRKI_ECOMMERCE_PAYMENT_CATALOG_URL=http://host.docker.internal:9000/kirki-payments`
+in `.env` (the dev WordPress runs in Docker, where `localhost` is the container
+itself), restarts the stack with `bin/dev-up`, and clears the cached catalog. It
+always uploads to the local S3, even when `.env` holds a real bucket. Then open
 **Settings → Payments → Payment Gateways** and press **Add**.
+
+To go back to the real bucket, run `npm run payments:cloud`. It empties
+`KIRKI_ECOMMERCE_PAYMENT_CATALOG_URL` in `.env`, restarts the stack, and clears
+the cached catalog. The local S3 keeps running; stop it with `npm run s3:down`.
+
+On a WordPress outside Docker, define `KIRKI_ECOMMERCE_PAYMENT_CATALOG_URL` in
+`wp-config.php` yourself.
 
 `npm run s3:down` stops the local S3. Its console is at `http://localhost:9001`
 (user and password: `minioadmin`). Set `S3_PORT` and `S3_CONSOLE_PORT` to change
@@ -404,8 +419,8 @@ Gateways released before Kirki eCommerce 1.0.3 used the slug `kirki-<name>`
 provider `id` and the settings key did not change (`stripe`), so saved settings
 and orders still match.
 
-The 16 old slugs are a fixed list in `App\Payment\LegacyPaymentGateways`:
-`kirki-authorizenet`, `kirki-bkash`, `kirki-eway`, `kirki-klarna`,
+The 17 old slugs are a fixed list in `App\Payment\LegacyPaymentGateways`:
+`kirki-amazon-pay`, `kirki-authorizenet`, `kirki-bkash`, `kirki-eway`, `kirki-klarna`,
 `kirki-mollie`, `kirki-payfast`, `kirki-paymongo`, `kirki-paystack`,
 `kirki-payu`, `kirki-quickpay`, `kirki-razorpay`, `kirki-redsys`,
 `kirki-square`, `kirki-sslcommerz`, `kirki-stripe` and `kirki-twocheckout`.
@@ -418,8 +433,8 @@ No other plugin is changed. Remove the class in 2.0.0.
 2. If the old plugin was active, the store replaces the old basename with the
    new one in `active_plugins`. The new code loads from the next request. It
    never loads in the same request as the old code. On multisite, a
-   network-active old gateway is not moved yet: the store does not change it,
-   and the gateway keeps the "Update" button and the notice.
+   network-active old gateway gets the same swap in `active_sitewide_plugins`,
+   so the new gateway stays network-active.
 3. The store deletes the old folder.
 
 If a step fails, the old gateway stays installed with the same active state,

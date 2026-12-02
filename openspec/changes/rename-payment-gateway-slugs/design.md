@@ -30,7 +30,7 @@ See proposal.md (Why). The current state that shapes the approach:
 
 ### 1. One class for the legacy mapping: `App\Payment\LegacyPaymentGateways`
 
-It holds the `SLUGS` constant (16 old slugs) and small static helpers:
+It holds the `SLUGS` constant (17 old slugs: the 16 catalog gateways and Amazon Pay, released in 1.0.3) and small static helpers:
 
 - `old_slug(string $new_slug): ?string`: gives `kirki-<x>` for `kirki-ecommerce-<x>` only when `kirki-<x>` is in `SLUGS`.
 - `installed(): array<string, string>`: old basename => plugin name, for each `<old>/<old>.php` that exists. It uses `file_exists()` on 16 paths and reads the header only for the files it finds. Thus the admin notice does not scan all plugins on each admin page.
@@ -53,7 +53,7 @@ When both the old and the new basename are installed (a partial move), the state
 - `update_plugin()`: when the state `is_legacy`, call `move_plugin()` instead of `install_package()`. It then returns `find_or_fail($id)`, which is still the old provider instance in this request.
 - `move_legacy_plugins()` (public): flush the catalog, then for each legacy state call `move_plugin()` in a `try/catch (Exception)`. A failure skips that gateway. This method never throws.
 
-**Correction during implementation (user decision):** the move ships single-site first. `move_plugin()` stops before any change when the old plugin is active but not in `active_plugins` (that is, network-active), so the gateway stays a legacy install with the "Update" button and the notice. The `active_sitewide_plugins` swap comes with the framework site-option methods (task 4.9). Until then the `1.0.3` callback does not move network-active gateways on multisite.
+**Correction during implementation (user decision):** the move ships single-site first. `move_plugin()` stops before any change when the old plugin is active but not in `active_plugins` (that is, network-active), so the gateway stays a legacy install with the "Update" button and the notice. The `active_sitewide_plugins` swap comes with the framework site-option methods (task 4.9). Until then the `1.0.3` callback does not move network-active gateways on multisite. — Done in task 4.9 with themeum/framework 3.4.0 (`Option::get_site()` / `Option::set_site()`): the guard is gone, and a network-active gateway moves with the same key order and activation time.
 
 ### 4. Activate by swapping the basename, not by `activate_plugin()`
 
@@ -66,6 +66,8 @@ Alternative: `Extension::deactivate()` + `Extension::activate()`. Rejected becau
 ### 5. The automatic attempt is the `1.0.3` version-update callback
 
 `'1.0.3' => function () { (new OnlinePaymentService())->move_legacy_plugins(); }`. The callback never throws, so it runs once. A store where it fails gets the Payments-page "Update" button and the admin notice.
+
+A fresh install runs every version callback one time, so this callback must be cheap when there is nothing to move. `move_legacy_plugins()` first calls `LegacyPaymentGateways::installed()`, which checks only the 17 known plugin files on disk. When none exists, it returns before the catalog flush and the S3 request. Only stores that have an old gateway read the catalog.
 
 It runs without a capability check, as WordPress auto-updates do: it takes no input, it installs only checksum-checked catalog packages, and a check could use up the single attempt in a request from a non-admin user.
 
@@ -91,7 +93,7 @@ The four order resources wrap the stored icon in `LegacyPaymentGateways::icon_ur
 
 ## Risks / Trade-offs
 
-- [Framework gap] `Option` has no site-option methods, so `active_sitewide_plugins` needs `get_site_option()` / `update_site_option()`. CLAUDE.md §2a says: do not work around the framework → decision: the user adds site-option support to `themeum/framework` first. The multisite swap waits for that framework version. Do not use a native call.
+- [Framework gap] `Option` has no site-option methods, so `active_sitewide_plugins` needs `get_site_option()` / `update_site_option()`. CLAUDE.md §2a says: do not work around the framework → decision: the user adds site-option support to `themeum/framework` first. The multisite swap waits for that framework version. Do not use a native call. — Resolved: themeum/framework 3.4.0 adds `Option::get_site()` / `Option::set_site()`. `composer.lock` pins 3.4.1.
 - [Timeout] A slow download can hit the PHP time limit during `admin_init`. A fatal timeout is not caught, so the version key is not recorded and the next admin request tries again → each try finishes at least the gateways before the slow one. The moved gateways are no longer legacy, so the tries stop.
 - [Race] Two admin requests can run the `1.0.3` callback at the same time → both install the same package with overwrite. The basename swap is the same in both. `Extension::remove()` of an already-deleted folder fails inside the `try/catch`. The end state is correct.
 - [Silent delete failure] `delete_plugins()` returns `null` (not a `WP_Error`) when it has no filesystem access, so `Extension::remove()` reports success → the old folder stays inactive and is still a legacy install, so the notice and the "Update" button stay until a move deletes it.

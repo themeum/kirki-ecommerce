@@ -775,7 +775,7 @@ class ConcurrencySafetyTest extends RestTestCase
     protected function amazon_pay_provider()
     {
         foreach (['AmazonpayConstant', 'AmazonpayRejectedException', 'AmazonpayUnknownResultException', 'AmazonpaySigner', 'AmazonpayClient', 'AmazonpayTransactionBuilder', 'AmazonpayNotificationVerifier', 'AmazonpayPaymentCheckJob', 'AmazonpayRefundCheckJob', 'Amazonpay'] as $class) {
-            require_once dirname(__DIR__, 2) . '/payments/kirki-amazon-pay/src/' . $class . '.php';
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-amazon-pay/src/' . $class . '.php';
         }
 
         return new class extends Amazonpay {

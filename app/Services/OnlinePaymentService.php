@@ -11,6 +11,7 @@ use Kirki\Ecommerce\Framework\Exceptions\HttpException;
 use Kirki\Ecommerce\Framework\Exceptions\NotFoundException;
 use Kirki\Ecommerce\Framework\Http\Response;
 use Kirki\Ecommerce\Framework\Wordpress\Extension;
+use Kirki\Ecommerce\App\Payment\LegacyPaymentGateways;
 use Kirki\Ecommerce\App\Payment\PaymentGatewayCatalog;
 use Kirki\Ecommerce\App\Payment\PaymentGatewayUpdates;
 use Kirki\Ecommerce\App\Payment\PaymentProvider;
@@ -174,7 +175,8 @@ class OnlinePaymentService
      * Move every gateway that is still installed under its old `kirki-<x>` slug.
      *
      * A failure skips that gateway only. The Payments page and the admin
-     * notice stay as the fallback for it.
+     * notice stay as the fallback for it. A store with no old gateway file
+     * returns before the catalog request, so a fresh install stays fast.
      *
      * @since 1.0.3
      *
@@ -182,6 +184,10 @@ class OnlinePaymentService
      */
     public function move_legacy_plugins()
     {
+        if (!LegacyPaymentGateways::installed()) {
+            return;
+        }
+
         $this->catalog->flush();
 
         foreach ($this->updates->states() as $state) {
@@ -201,16 +207,17 @@ class OnlinePaymentService
      * Replace an old-slug gateway plugin with the new-slug catalog package.
      *
      * The new plugin is installed inactive. When the old plugin was active, the
-     * new basename takes its place in `active_plugins`, so the new code loads
-     * from the next request and never runs next to the old code. Then the old
-     * plugin is deleted. A failure before the swap leaves the old plugin as it was.
+     * new basename takes its place in `active_plugins` (site) and in
+     * `active_sitewide_plugins` (network), so the new code loads from the next
+     * request and never runs next to the old code. Then the old plugin is
+     * deleted. A failure before the swap leaves the old plugin as it was.
      *
      * @since 1.0.3
      *
      * @param array<string, string> $gateway    Catalog entry of the new slug.
      * @param string                $old_plugin Basename of the old plugin, e.g. "kirki-stripe/kirki-stripe.php".
      * @return void
-     * @throws Exception When the package is untrusted, the old plugin is network-active, or a step fails.
+     * @throws Exception When the package is untrusted or a step fails.
      */
     protected function move_plugin(array $gateway, string $old_plugin)
     {
@@ -221,22 +228,27 @@ class OnlinePaymentService
             Response::BAD_REQUEST
         );
 
+        $new_plugin = PaymentGatewayUpdates::plugin_basename($gateway['slug']);
         $active_plugins = (array) Option::get('active_plugins', [], false);
         $position = array_search($old_plugin, $active_plugins, true);
-
-        // shortcut: network-active gateways stay on the old slug until themeum/framework can write site options (task 4.9).
-        throw_if(
-            $position === false && Extension::is_active($old_plugin),
-            __('A network-active payment method cannot be moved yet.', 'kirki-ecommerce'),
-            Exception::class,
-            Response::BAD_REQUEST
-        );
+        $network_plugins = (array) Option::get_site('active_sitewide_plugins', [], false);
 
         $this->install_package($gateway['download_url'], false);
 
         if ($position !== false) {
-            $active_plugins[$position] = PaymentGatewayUpdates::plugin_basename($gateway['slug']);
+            $active_plugins[$position] = $new_plugin;
             Option::set('active_plugins', array_values(array_unique($active_plugins)), null, false);
+        }
+
+        if (isset($network_plugins[$old_plugin])) {
+            $moved = [];
+
+            // Keep the key order and the activation time of the old entry.
+            foreach ($network_plugins as $plugin => $activated_at) {
+                $moved[$plugin === $old_plugin ? $new_plugin : $plugin] = $activated_at;
+            }
+
+            Option::set_site('active_sitewide_plugins', $moved, false);
         }
 
         Extension::remove($old_plugin);

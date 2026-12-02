@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Switch the payment gateway catalog that the Docker dev store reads.
+#
+#   bin/payments-catalog local   Start the local S3, build and upload every
+#                                gateway to it, and read it.
+#   bin/payments-catalog cloud   Read the real bucket again.
+#
+# Both save KIRKI_ECOMMERCE_PAYMENT_CATALOG_URL in .env, restart the stack so
+# PHP reads it, and clear the cached catalog.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+MODE="${1:-}"
+
+if [ "$MODE" != local ] && [ "$MODE" != cloud ]; then
+	echo "Usage: bin/payments-catalog local|cloud" >&2
+	exit 1
+fi
+
+[ -f .env ] || cp .env.example .env
+
+env_get() {
+	grep -E "^$1=" .env | tail -n1 | cut -d= -f2- || true
+}
+
+env_set() {
+	if grep -qE "^$1=" .env; then
+		local tmp
+		tmp="$(mktemp)"
+		sed "s|^$1=.*|$1=$2|" .env >"$tmp"
+		cat "$tmp" >.env
+		rm -f "$tmp"
+	else
+		# .env may not end with a newline.
+		[ -z "$(tail -c1 .env)" ] || printf '\n' >>.env
+		printf '%s=%s\n' "$1" "$2" >>.env
+	fi
+}
+
+S3_PORT="$(env_get S3_PORT)"
+S3_PORT="${S3_PORT:-9000}"
+BUCKET=kirki-payments
+
+if [ "$MODE" = local ]; then
+	npm run s3:up
+
+	# Shell values win over .env, so this always publishes to the local S3, even
+	# when .env holds the settings of a real bucket.
+	S3_ENDPOINT="http://localhost:${S3_PORT}" \
+		S3_BUCKET="$BUCKET" \
+		S3_PREFIX='' \
+		BASE_URL="http://host.docker.internal:${S3_PORT}/${BUCKET}" \
+		ICON_BASE_URL="http://localhost:${S3_PORT}/${BUCKET}" \
+		AWS_ACCESS_KEY_ID=minioadmin \
+		AWS_SECRET_ACCESS_KEY=minioadmin \
+		AWS_DEFAULT_REGION=us-east-1 \
+		npm run publish:payments -- --full
+
+	env_set KIRKI_ECOMMERCE_PAYMENT_CATALOG_URL "http://host.docker.internal:${S3_PORT}/${BUCKET}"
+else
+	# Empty means the default (real bucket) URL in kirki-ecommerce.php.
+	env_set KIRKI_ECOMMERCE_PAYMENT_CATALOG_URL ''
+fi
+
+bash bin/dev-up
+
+# The catalog cache serves a stale copy for up to 7 days, so drop it.
+docker compose --profile tools run --rm wpcli eval \
+	'(new \Kirki\Ecommerce\App\Payment\PaymentGatewayCatalog())->flush();'
+
+echo
+echo "The store now reads the ${MODE} catalog. Open Settings -> Payments -> Payment Gateways."

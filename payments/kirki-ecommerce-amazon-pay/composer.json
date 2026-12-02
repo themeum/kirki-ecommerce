@@ -1,5 +1,5 @@
 {
-    "name": "kirki-apps/kirki-amazon-pay",
+    "name": "kirki-apps/kirki-ecommerce-amazon-pay",
     "autoload": {
         "psr-4": {
             "Kirki\\Ecommerce\\Payments\\": "src/"

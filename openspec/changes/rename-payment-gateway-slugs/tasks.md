@@ -7,7 +7,7 @@
 - [x] 1.5 Update the test paths that `require` gateway sources: `tests/Unit/Payment/{Bkash,Sslcommerz,GatewayCurrencySupport}Test.php`, `tests/Integration/{ConcurrencySafety,EscapedOutput}Test.php`.
 - [x] 1.6 Verify: `git grep -nE "kirki_(authorizenet|bkash|eway|klarna|mollie|payfast|paymongo|paystack|payu|quickpay|razorpay|redsys|square|sslcommerz|stripe|twocheckout)_" -- payments ':!**/vendor/**'` is empty; `bash kirki-ecommerce-test unit`; `npm run typecheck && npm test` (from resources/app/).
 
-- [ ] 1.7 After the user syncs local `dev` with `origin/dev`: rename the unreleased `payments/kirki-amazon-pay/` to `kirki-ecommerce-amazon-pay/` in the same way (folder, main file, header, function prefix, composer name). Do not add it to the old-slug list, because it was never published. Update its test paths, `docs/amazon-pay.md` and `docs/payments.md`, then run the same checks as 1.6.
+- [x] 1.7 Rename `payments/kirki-amazon-pay/` to `kirki-ecommerce-amazon-pay/` in the same way (folder, main file, header, function prefix, composer name, version 1.0.1). Amazon Pay was released in 1.0.3 on `origin/main`, so add `kirki-amazon-pay` to the old-slug list (17 slugs). Keep the refund key seed `'kirki-amazon-pay|'` unchanged (see 1.4). Update its test paths and `docs/amazon-pay.md`.
 
 ## 2. Build and dev scripts
 
@@ -19,8 +19,8 @@
 
 ## 3. Framework site options (blocking)
 
-- [ ] 3.1 STOP: ask the user for the `themeum/framework` version that adds site-option support (`get_site_option` / `update_site_option`), and its method names. Do not continue to 4.3 until that version is installed with `composer install` and re-scoped.
-- [ ] 3.2 Verify: the new methods exist under `vendor/libraries/framework/src/`; `npm run typecheck && npm test` (from resources/app/).
+- [x] 3.1 STOP: ask the user for the `themeum/framework` version that adds site-option support (`get_site_option` / `update_site_option`), and its method names. Do not continue to 4.3 until that version is installed with `composer install` and re-scoped. — Note: 3.4.0 adds `Option::get_site()`, `Option::set_site()` and `Option::delete_site()`. `composer.lock` pins 3.4.1.
+- [x] 3.2 Verify: the new methods exist under `vendor/libraries/framework/src/`; `npm run typecheck && npm test` (from resources/app/).
 
 ## 4. Core: legacy mapping and move
 
@@ -31,7 +31,8 @@
 - [x] 4.5 `config/version-updates.php`: add `'1.0.3' => function () { (new OnlinePaymentService())->move_legacy_plugins(); }`.
 - [x] 4.6 Tests in `tests/Integration/PaymentGatewayUpdatesTest.php` (change the fixtures to `kirki-ecommerce-payfast`): an old install is an update whatever its version; old + new installed is still legacy; an unrelated `kirki-pro` is ignored; a blocked requirement blocks the move; the transient filter skips legacy states.
 - [x] 4.7 Tests for the move (new `tests/Integration/PaymentGatewaySlugMigrationTest.php`, with a catalog stub and a stubbed package install): an active old gateway → the new basename is at the same position in `active_plugins` and the old one is gone; an inactive old gateway → the new one is installed but not active; a failed install leaves `active_plugins` and the old folder unchanged; one failure does not stop the next gateway; `move_legacy_plugins()` does not throw when the catalog fails; network-active on multisite (skip when not multisite). — Note: the network-active test asserts "not moved yet" until 4.9; an untrusted-package test was added. The install is stubbed in the test service.
-- [ ] 4.9 After 3.1: in `move_plugin()`, replace the network-active guard with the swap of the basename key in `active_sitewide_plugins` (framework site-option methods). Change the network-active test to expect the new key and the deleted old folder.
+- [x] 4.9 After 3.1: in `move_plugin()`, replace the network-active guard with the swap of the basename key in `active_sitewide_plugins` (framework site-option methods). Change the network-active test to expect the new key and the deleted old folder. — Note: the test runs only with `WP_MULTISITE=1`; `bash kirki-ecommerce-test` does not set it, so it skips there.
+- [x] 4.10 `move_legacy_plugins()`: return before the catalog flush when `LegacyPaymentGateways::installed()` is empty (design Decision 5). A fresh install, or a store with no old gateway, then makes no catalog request in the version update. Add a test to `tests/Integration/PaymentGatewaySlugMigrationTest.php`: with no old gateway file installed, `move_legacy_plugins()` does not read the catalog stub. Verify: `bash kirki-ecommerce-test integration --filter='PaymentGatewaySlugMigration'`; phpcs on `app/Services/OnlinePaymentService.php`.
 - [ ] 4.8 Verify: `bash kirki-ecommerce-test integration --filter='PaymentGateway'`; phpcs (`phpcs-wporg.xml.dist`, and the RequiredDocblock sniff) on the changed PHP files; `npm run typecheck && npm test` (from resources/app/).
 
 ## 5. Admin notice and order icons

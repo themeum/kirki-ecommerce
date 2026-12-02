@@ -12,6 +12,9 @@ class PaymentGatewaySlugMigrationTest extends WP_UnitTestCase
 {
     protected const SLUGS = ['kirki-stripe', 'kirki-bkash', 'kirki-ecommerce-stripe', 'kirki-ecommerce-bkash'];
 
+    /** @var PaymentGatewayCatalog The catalog stub of the last service(); its `reads` counts all() and flush() calls. */
+    protected $catalog;
+
     protected function tearDown(): void
     {
         foreach (static::SLUGS as $slug) {
@@ -61,6 +64,7 @@ class PaymentGatewaySlugMigrationTest extends WP_UnitTestCase
     protected function service(array $gateways, array $failing = [], bool $catalog_fails = false): OnlinePaymentService
     {
         $catalog = new class ($gateways, $catalog_fails) extends PaymentGatewayCatalog {
+            public $reads = 0;
             protected $gateways;
             protected $fail;
 
@@ -72,6 +76,8 @@ class PaymentGatewaySlugMigrationTest extends WP_UnitTestCase
 
             public function all()
             {
+                $this->reads++;
+
                 if ($this->fail) {
                     throw new Exception('down');
                 }
@@ -81,8 +87,11 @@ class PaymentGatewaySlugMigrationTest extends WP_UnitTestCase
 
             public function flush()
             {
+                $this->reads++;
             }
         };
+
+        $this->catalog = $catalog;
 
         return new class ($catalog, $failing) extends OnlinePaymentService {
             protected $failing;
@@ -173,7 +182,16 @@ class PaymentGatewaySlugMigrationTest extends WP_UnitTestCase
         $this->assertFileExists(WP_PLUGIN_DIR . '/kirki-stripe/kirki-stripe.php');
     }
 
-    public function test_a_network_active_old_gateway_is_not_moved_yet(): void
+    public function test_no_old_gateway_means_no_catalog_request(): void
+    {
+        $this->add_plugin('kirki-ecommerce-stripe');
+
+        $this->move($this->service([$this->gateway('stripe')]));
+
+        $this->assertSame(0, $this->catalog->reads);
+    }
+
+    public function test_a_network_active_old_gateway_is_moved_and_stays_network_active(): void
     {
         if (!is_multisite()) {
             $this->markTestSkipped('Needs multisite.');
@@ -181,12 +199,16 @@ class PaymentGatewaySlugMigrationTest extends WP_UnitTestCase
 
         $this->add_plugin('kirki-stripe');
         Option::set('active_plugins', [], null, false);
-        update_site_option('active_sitewide_plugins', ['kirki-stripe/kirki-stripe.php' => time()]);
+        update_site_option('active_sitewide_plugins', ['a/a.php' => 1, 'kirki-stripe/kirki-stripe.php' => 2, 'z/z.php' => 3]);
 
         $this->move($this->service([$this->gateway('stripe')]));
 
-        $this->assertArrayHasKey('kirki-stripe/kirki-stripe.php', get_site_option('active_sitewide_plugins'));
-        $this->assertFileExists(WP_PLUGIN_DIR . '/kirki-stripe/kirki-stripe.php');
-        $this->assertDirectoryDoesNotExist(WP_PLUGIN_DIR . '/kirki-ecommerce-stripe');
+        $this->assertSame(
+            ['a/a.php' => 1, 'kirki-ecommerce-stripe/kirki-ecommerce-stripe.php' => 2, 'z/z.php' => 3],
+            get_site_option('active_sitewide_plugins')
+        );
+        $this->assertSame([], get_option('active_plugins'));
+        $this->assertFileExists(WP_PLUGIN_DIR . '/kirki-ecommerce-stripe/kirki-ecommerce-stripe.php');
+        $this->assertDirectoryDoesNotExist(WP_PLUGIN_DIR . '/kirki-stripe');
     }
 }

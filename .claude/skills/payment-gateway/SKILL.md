@@ -23,7 +23,7 @@ gateways:
 ## The reference gateways
 
 Copy **only** `payments/kirki-sslcommerz/`, `payments/kirki-bkash/` and
-`payments/kirki-amazon-pay/`, and their tests in `tests/Unit/Payment/`. They
+`payments/kirki-ecommerce-amazon-pay/`, and their tests in `tests/Unit/Payment/`. They
 follow every rule in `lifecycle.md`. Amazon Pay is the model for signed API
 requests (RSA-PSS without a library), a checkout that the gateway's script
 starts, AWS SNS notifications, and a PEM key in a settings field.
