@@ -8,11 +8,11 @@
  * - remove-from-cart: DELETE /cart/items/{id}
  *
  * After a change the line dispatches CART_EVENTS.UPDATE (bubbling), detail { cartItemId, quantity },
- * and the cart it sits in reloads: a global asset through openGlobalAsset() on the same cart page,
+ * and the cart it sits in refreshes: a global asset on the same cart page,
  * a cart wrapper instance on the page in cartWrapper.js.
  */
 import { CART_EVENTS } from '../../customEvents';
-import { ASSET_ATTRIBUTE, openGlobalAsset } from '../globalAssets/globalAssets';
+import { ASSET_ATTRIBUTE, refreshGlobalAsset } from '../globalAssets/globalAssets';
 
 const LINE_SELECTOR = '[kirki-ecom-item="cart"][data-cart-item-id]';
 const BUTTON_SELECTOR = [
@@ -96,8 +96,9 @@ const handleClick = async (event) => {
 	const asset = line.closest(`[${ASSET_ATTRIBUTE}]`);
 	if (asset) {
 		const cartPage = line.closest('[kirki-ecom-wrapper="cart-wrapper"]')?.dataset.cartPage;
-		openGlobalAsset(asset.getAttribute(ASSET_ATTRIBUTE), { cartPage });
+		await refreshGlobalAsset(asset, { cartPage });
 	}
+	line.removeAttribute('aria-busy');
 };
 
 document.addEventListener('click', handleClick);

@@ -1,6 +1,7 @@
 /** Loads a global asset's live HTML from the server and puts it in its container. */
 import kirkiPreview from '../../kirki';
-import { playEnterAnimation } from './styles/globalAssetStyles';
+
+const pendingLoads = new WeakMap();
 
 /**
  * @param {string} assetId
@@ -41,21 +42,24 @@ const fetchGlobalAsset = async (assetId, { productId, variantId, cartPage }) => 
 };
 
 /**
- * Replaces the asset's content with the live version, starts Kirki's scripts inside it, then plays
- * its entrance animation — only now, on the content that is actually staying, not the loading
- * placeholder showAsset briefly revealed.
+ * Replaces the asset's content with the live version and starts Kirki's scripts inside it.
  *
  * @param {HTMLElement} container
  * @param {string} assetId
  * @param {object} context { productId, variantId, cartPage }, see fetchGlobalAsset().
+ * @param {Function} isCurrent Whether the asset is still in the same open session.
  */
-export const loadGlobalAsset = async (container, assetId, context) => {
+export const loadGlobalAsset = async (container, assetId, context, isCurrent) => {
+	const request = {};
+	pendingLoads.set(container, request);
 	try {
-		container.innerHTML = await fetchGlobalAsset(assetId, context);
+		const html = await fetchGlobalAsset(assetId, context);
+		if (pendingLoads.get(container) !== request || !isCurrent() || !html.trim()) {
+			return;
+		}
+		container.innerHTML = html;
 		kirkiPreview?.initPreviewScripts?.(container);
 	} catch (error) {
 		console.error(error);
-	} finally {
-		playEnterAnimation(container);
 	}
 };

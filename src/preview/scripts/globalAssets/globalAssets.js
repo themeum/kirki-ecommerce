@@ -30,7 +30,14 @@ import { GLOBAL_ASSET_EVENTS } from '../../customEvents';
 import { loadGlobalAsset } from './loadGlobalAsset';
 import { getDismissSeconds } from './settings';
 import { openAssets, startDismissTimer, stopDismissTimer } from './openAssets';
-import { applySettingsStyles, hideAsset, setDismissProgress, setLoading, showAsset } from './styles/globalAssetStyles';
+import {
+	applySettingsStyles,
+	hideAsset,
+	playEnterAnimation,
+	setDismissProgress,
+	setLoading,
+	showAsset,
+} from './styles/globalAssetStyles';
 
 export const ASSET_ATTRIBUTE = 'kirki-ecom-global-asset';
 
@@ -62,7 +69,8 @@ export const openGlobalAsset = async (assetId, context = {}) => {
 
 	stopDismissTimer(assetId);
 	openAssets.delete(assetId);
-	openAssets.set(assetId, { trigger: context.trigger || null, timer: null });
+	const openAsset = { trigger: context.trigger || null, timer: null };
+	openAssets.set(assetId, openAsset);
 
 	// if multiple assets are open, keep the latest, close others
 	openAssets.forEach((_asset, openId) => {
@@ -74,13 +82,27 @@ export const openGlobalAsset = async (assetId, context = {}) => {
 	container.dispatchEvent(new CustomEvent(GLOBAL_ASSET_EVENTS.OPEN, { bubbles: true, detail: { assetId } }));
 
 	setLoading(container, true);
-	await loadGlobalAsset(container, assetId, context);
+	const isCurrent = () => openAssets.get(assetId) === openAsset;
+	await loadGlobalAsset(container, assetId, context, isCurrent);
+	if (!isCurrent()) {
+		return;
+	}
 	setLoading(container, false);
 	applySettingsStyles(container);
+	playEnterAnimation(container);
 
 	const seconds = getDismissSeconds(container);
 	setDismissProgress(container, seconds);
 	startDismissTimer(assetId, seconds, () => closeGlobalAsset(assetId, { animate: true }));
+};
+
+/** Update an open cart while keeping its current content visible during the request. */
+export const refreshGlobalAsset = async (container, context) => {
+	const assetId = container.getAttribute(ASSET_ATTRIBUTE);
+	const openAsset = openAssets.get(assetId);
+	if (openAsset) {
+		await loadGlobalAsset(container, assetId, context, () => openAssets.get(assetId) === openAsset);
+	}
 };
 
 /**
