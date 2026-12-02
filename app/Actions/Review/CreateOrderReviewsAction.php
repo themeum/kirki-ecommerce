@@ -9,8 +9,8 @@ use Kirki\Ecommerce\App\Constants\Order\FulfillmentStatus;
 use Kirki\Ecommerce\App\Constants\Order\PaymentStatus;
 use Kirki\Ecommerce\App\DTO\Review\CreateReviewDTO;
 use Kirki\Ecommerce\App\Models\Order;
-use Kirki\Ecommerce\App\Models\OrderItem;
 use Kirki\Ecommerce\App\Models\Review;
+use Kirki\Ecommerce\App\Services\OrderService;
 use Kirki\Ecommerce\Framework\Exceptions\HttpException;
 use Kirki\Ecommerce\Framework\Exceptions\NotFoundException;
 use Kirki\Ecommerce\Framework\Http\Response;
@@ -30,16 +30,21 @@ class CreateOrderReviewsAction
     /** @var CreateReviewAction */
     protected $create_review_action;
 
+    /** @var OrderService */
+    protected $order_service;
+
     /**
      * Set up the action.
      *
      * @since 1.0.3
      *
      * @param CreateReviewAction $create_review_action Writes each review with the single-review rules.
+     * @param OrderService       $order_service        Finds the order and the order item of each entry.
      */
-    public function __construct(CreateReviewAction $create_review_action)
+    public function __construct(CreateReviewAction $create_review_action, OrderService $order_service)
     {
         $this->create_review_action = $create_review_action;
+        $this->order_service = $order_service;
     }
 
     /**
@@ -103,10 +108,10 @@ class CreateOrderReviewsAction
      */
     protected function find_order(int $user_id, int $order_id)
     {
-        $order = Order::with('customer')->where('id', $order_id)->first();
+        $order = $this->order_service->find_order_or_fail($order_id);
 
         throw_if(
-            !$order || !$order->customer || (int) $order->customer->user_id !== $user_id || $user_id <= 0,
+            !$order->customer || (int) $order->customer->user_id !== $user_id || $user_id <= 0,
             __('Order not found.', 'kirki-ecommerce'),
             NotFoundException::class,
             Response::NOT_FOUND
@@ -145,7 +150,7 @@ class CreateOrderReviewsAction
      */
     protected function prepare_entry(int $user_id, Order $order, CreateReviewDTO $entry, bool $is_verifying_order)
     {
-        $item = OrderItem::where(['order_id' => $order->id, 'product_id' => (int) $entry->product_id])->first();
+        $item = $this->order_service->find_order_item_by_product((int) $order->id, (int) $entry->product_id);
 
         throw_if(!$item, __('This product is not in the order.', 'kirki-ecommerce'), NotFoundException::class, Response::NOT_FOUND);
 

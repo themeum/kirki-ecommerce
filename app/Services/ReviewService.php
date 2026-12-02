@@ -15,6 +15,7 @@ use Kirki\Ecommerce\App\DTO\Review\UpdateReviewDTO;
 use Kirki\Ecommerce\App\Models\Review;
 use Kirki\Ecommerce\App\Supports\Facades\Settings;
 use Kirki\Ecommerce\App\Supports\ListPaginator;
+use Kirki\Ecommerce\Framework\Collections\Collection;
 use Kirki\Ecommerce\Framework\Database\Query\Paginator;
 use Kirki\Ecommerce\Framework\Database\Query\QueryBuilder;
 use Kirki\Ecommerce\Framework\Exceptions\HttpException;
@@ -262,29 +263,9 @@ class ReviewService
     }
 
     /**
-     * Load the approved review count and average rating into a product query.
-     *
-     * This adds two select subqueries, so a page of products needs no extra query. It does nothing when
-     * reviews are off, so a store with reviews off pays nothing.
-     *
-     * @since 1.0.3
-     *
-     * @param QueryBuilder $query A product query.
-     * @return QueryBuilder
-     */
-    public function with_ratings(QueryBuilder $query)
-    {
-        if (!$this->is_enabled()) {
-            return $query;
-        }
-
-        return $query->with_count('approved_reviews')->with_avg('approved_reviews', 'rating');
-    }
-
-    /**
      * Get the rating fields of a product response: `review_count` and `rating_average`.
      *
-     * The values come from the aggregates that with_ratings() loaded. Reviews off give 0 and null. When
+     * The values come from the aggregates that ProductService::paginated() loads. Reviews off give 0 and null. When
      * the aggregates were not loaded, the values are 0 and null, unless `$allow_lookup` is true: then they
      * are read with one summary query, which is right for one product and wrong for a list.
      *
@@ -327,7 +308,7 @@ class ReviewService
      *
      * @return bool
      */
-    protected function is_enabled()
+    public function is_enabled()
     {
         return (bool) Settings::get('product.is_enabled_reviews', false);
     }
@@ -364,6 +345,21 @@ class ReviewService
         throw_if(!$review, __('Review not found.', 'kirki-ecommerce'), NotFoundException::class, Response::NOT_FOUND);
 
         return $review;
+    }
+
+    /**
+     * Find the reviews that match a list of IDs.
+     *
+     * An ID that matches no review is left out.
+     *
+     * @since 1.0.3
+     *
+     * @param int[] $ids Review IDs.
+     * @return Collection Collection of Review models.
+     */
+    public function find_many(array $ids)
+    {
+        return Review::where_in('id', array_values(array_unique(array_map('intval', $ids))))->get();
     }
 
     /**

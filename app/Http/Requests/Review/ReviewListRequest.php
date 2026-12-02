@@ -27,7 +27,7 @@ class ReviewListRequest extends Request
             'sort_by' => 'nullable|string',
             'sort_order' => 'nullable|string',
             'page' => 'nullable|integer|min:1',
-            'limit' => 'nullable|integer|min:1|max:50',
+            'limit' => 'nullable|integer|min:1',
         ];
     }
 

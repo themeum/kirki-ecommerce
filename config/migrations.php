@@ -47,12 +47,9 @@ use Kirki\Ecommerce\Database\Migrations\CreateJobsTable;
 use Kirki\Ecommerce\Database\Migrations\CreateFailedJobsTable;
 use Kirki\Ecommerce\Database\Migrations\DropProductSchemasTable;
 use Kirki\Ecommerce\Database\Migrations\AddIsCombinableToCouponsTable;
-<<<<<<< Updated upstream
 use Kirki\Ecommerce\Database\Migrations\AddMethodToOrderCouponsTable;
-=======
 use Kirki\Ecommerce\Database\Migrations\CreateReviewsTable;
 use Kirki\Ecommerce\Database\Migrations\CreateReviewRepliesTable;
->>>>>>> Stashed changes
 
 return [
     CreateLanguagesTable::class,
@@ -104,10 +101,7 @@ return [
 
     // Since v1.0.3
     AddIsCombinableToCouponsTable::class,
-<<<<<<< Updated upstream
     AddMethodToOrderCouponsTable::class,
-=======
     CreateReviewsTable::class,
     CreateReviewRepliesTable::class,
->>>>>>> Stashed changes
 ];

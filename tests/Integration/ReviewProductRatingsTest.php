@@ -6,12 +6,9 @@ use Kirki\Ecommerce\App\Constants\Product\ProductStatus;
 use Kirki\Ecommerce\App\Constants\Review\ReviewStatus;
 use Kirki\Ecommerce\App\Models\Product;
 use Kirki\Ecommerce\App\Resources\Product\ProductResource;
-use Kirki\Ecommerce\App\Services\ReviewService;
 use Kirki\Ecommerce\Tests\Support\CreatesReviewFixtures;
 use Kirki\Ecommerce\Tests\Support\CreatesTestProducts;
 use Kirki\Ecommerce\Tests\Support\RestTestCase;
-
-use function Kirki\Ecommerce\Framework\app;
 
 class ReviewProductRatingsTest extends RestTestCase
 {
@@ -210,7 +207,7 @@ class ReviewProductRatingsTest extends RestTestCase
 
         $query = Product::with(['brand', 'categories', 'tags', 'collections', 'attributes', 'attribute_values', 'variants.attribute_values', 'media'])
             ->where('id', $product_id);
-        $product = app(ReviewService::class)->with_ratings($query)->first();
+        $product = $query->with_count('approved_reviews')->with_avg('approved_reviews', 'rating')->first();
 
         $data = ProductResource::make($product);
 

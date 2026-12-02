@@ -32,7 +32,7 @@ class ReviewResource extends Resource
             'author_name' => $this->author_name,
             'is_verified' => (bool) $this->is_verified,
             'created_at' => $this->created_at,
-            'replies' => $this->replies ? ReviewReplyResource::collection($this->replies->all()) : [],
+            'replies' => $this->replies ? ReviewReplyResource::collection($this->replies) : [],
         ];
     }
 }

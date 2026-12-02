@@ -89,8 +89,8 @@ class ProductService
     {
         $query = $this->list_query();
 
-        if ($with_ratings) {
-            app(ReviewService::class)->with_ratings($query);
+        if ($with_ratings && app(ReviewService::class)->is_enabled()) {
+            $query->with_count('approved_reviews')->with_avg('approved_reviews', 'rating');
         }
 
         $page = $this->apply_filters($query, $filters)->paginate($filters->limit ?? Pagination::LIMIT, $filters->page ?? 1);

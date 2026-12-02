@@ -56,7 +56,7 @@ class AdminReviewResource extends Resource
         ];
 
         if ($has_replies_loaded) {
-            $data['replies'] = AdminReviewReplyResource::collection($this->replies->all());
+            $data['replies'] = AdminReviewReplyResource::collection($this->replies);
         }
 
         return $data;

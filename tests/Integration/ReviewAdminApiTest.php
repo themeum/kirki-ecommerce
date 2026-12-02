@@ -177,15 +177,15 @@ class ReviewAdminApiTest extends RestTestCase
      * @return void
      * @since 1.0.3
      */
-    public function test_page_size_default_and_maximum(): void
+    public function test_page_size_default_and_custom(): void
     {
         $product_id = $this->published_product();
         $this->make_review($product_id);
 
         $this->assertSame(10, (int) $this->admin_list()['reviews']['per_page']);
-        $this->assertSame(100, (int) $this->admin_list(['limit' => 100])['reviews']['per_page']);
+        $this->assertSame(500, (int) $this->admin_list(['limit' => 500])['reviews']['per_page']);
         $this->assertSame(5, (int) $this->admin_list(['limit' => 5])['reviews']['per_page']);
-        $this->assert_validation_error($this->request('GET', 'reviews', ['limit' => 101]));
+        $this->assert_validation_error($this->request('GET', 'reviews', ['limit' => 0]));
     }
 
     /**

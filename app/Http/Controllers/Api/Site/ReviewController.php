@@ -141,10 +141,10 @@ class ReviewController
     {
         $payload = CreateReviewDTO::from_request($request);
 
-        if ('' !== trim((string) $request->string('hp_url', ''))) {
+        if (trim((string) $request->string('hp_url', '')) !== '') {
             return response()->json([
                 'data' => ['status' => ReviewStatus::PENDING],
-                'message' => $this->submitted_message(ReviewStatus::PENDING),
+                'message' => __('Thank you. Your review is waiting for approval.', 'kirki-ecommerce'),
             ], Response::CREATED);
         }
 
@@ -156,7 +156,9 @@ class ReviewController
 
         return response()->json([
             'data' => OwnReviewResource::make($review),
-            'message' => $this->submitted_message($review->status),
+            'message' => $review->status === ReviewStatus::APPROVED
+                ? __('Thank you. Your review is published.', 'kirki-ecommerce')
+                : __('Thank you. Your review is waiting for approval.', 'kirki-ecommerce'),
         ], Response::CREATED);
     }
 
@@ -179,7 +181,9 @@ class ReviewController
 
         return response()->json([
             'data' => OwnReviewResource::collection($reviews),
-            'message' => $this->submitted_message($status),
+            'message' => $status === ReviewStatus::APPROVED
+                ? __('Thank you. Your review is published.', 'kirki-ecommerce')
+                : __('Thank you. Your review is waiting for approval.', 'kirki-ecommerce'),
         ], Response::CREATED);
     }
 
@@ -237,20 +241,5 @@ class ReviewController
             'data' => true,
             'message' => __('Review deleted successfully.', 'kirki-ecommerce'),
         ]);
-    }
-
-    /**
-     * Get the message for a submitted review: published at once, or waiting for approval.
-     *
-     * @since 1.0.3
-     *
-     * @param string $status Status of the new review.
-     * @return string
-     */
-    protected function submitted_message(string $status)
-    {
-        return ReviewStatus::APPROVED === $status
-            ? __('Thank you. Your review is published.', 'kirki-ecommerce')
-            : __('Thank you. Your review is waiting for approval.', 'kirki-ecommerce');
     }
 }

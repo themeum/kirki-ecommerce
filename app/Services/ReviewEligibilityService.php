@@ -10,6 +10,7 @@ use Kirki\Ecommerce\App\Constants\Product\ProductStatus;
 use Kirki\Ecommerce\App\Constants\Review\ReviewIneligibleReason;
 use Kirki\Ecommerce\App\Constants\Review\ReviewPermission;
 use Kirki\Ecommerce\App\DTO\Review\ReviewEligibilityDTO;
+use Kirki\Ecommerce\App\Models\Order;
 use Kirki\Ecommerce\App\Models\OrderItem;
 use Kirki\Ecommerce\App\Models\Product;
 use Kirki\Ecommerce\App\Models\Review;
@@ -123,9 +124,13 @@ class ReviewEligibilityService
             return null;
         }
 
-        return $this->delivered_items_query($user_id)
-            ->where('kirki_ecommerce_order_items.product_id', $product_id)
+        $order = $this->delivered_orders_query($user_id)
+            ->with_where_has('items', function ($items) use ($product_id) {
+                $items->where('product_id', $product_id)->order_by('id', 'desc');
+            })
             ->first();
+
+        return $order ? $order->items->first() : null;
     }
 
     /**
@@ -146,29 +151,23 @@ class ReviewEligibilityService
             return collection([]);
         }
 
-        $reviewed_product_ids = Review::where('user_id', $user_id)->pluck('product_id')->all();
+        $reviewed_product_ids = array_map('intval', Review::where('user_id', $user_id)->pluck('product_id')->all());
 
-        $query = $this->delivered_items_query($user_id)
-            ->select([
-                'kirki_ecommerce_order_items.id',
-                'kirki_ecommerce_order_items.order_id',
-                'kirki_ecommerce_order_items.product_id',
-                'kirki_ecommerce_orders.order_number',
-                'kirki_ecommerce_orders.delivered_at',
-            ])
-            ->where_not_null('kirki_ecommerce_order_items.product_id');
-
-        if (!empty($reviewed_product_ids)) {
-            $query->where_not_in('kirki_ecommerce_order_items.product_id', $reviewed_product_ids);
-        }
+        $orders = $this->delivered_orders_query($user_id)
+            ->with(['items' => function ($items) {
+                $items->where_not_null('product_id')->order_by('id', 'desc');
+            }])
+            ->get();
 
         $latest = [];
 
-        foreach ($query->get() as $item) {
-            $product_id = (int) $item->product_id;
+        foreach ($orders as $order) {
+            foreach ($order->items as $item) {
+                $product_id = (int) $item->product_id;
 
-            if (!isset($latest[$product_id])) {
-                $latest[$product_id] = $item;
+                if (!isset($latest[$product_id]) && !in_array($product_id, $reviewed_product_ids, true)) {
+                    $latest[$product_id] = ['order' => $order, 'item' => $item];
+                }
             }
         }
 
@@ -185,16 +184,16 @@ class ReviewEligibilityService
 
         $entries = [];
 
-        foreach ($latest as $product_id => $item) {
+        foreach ($latest as $product_id => $match) {
             if (!isset($products[$product_id])) {
                 continue;
             }
 
             $entries[] = [
-                'order_id' => (int) $item->order_id,
-                'order_number' => $item->order_number,
-                'order_item_id' => (int) $item->id,
-                'delivered_at' => $item->delivered_at,
+                'order_id' => (int) $match['order']->id,
+                'order_number' => $match['order']->order_number,
+                'order_item_id' => (int) $match['item']->id,
+                'delivered_at' => $match['order']->delivered_at,
                 'product' => $products[$product_id],
             ];
 
@@ -207,24 +206,23 @@ class ReviewEligibilityService
     }
 
     /**
-     * Build the query for a user's items from delivered orders, most recent delivery first.
+     * Build the query for a user's delivered orders, most recent delivery first.
+     *
+     * An order counts when it is delivered and its payment is not failed or refunded.
      *
      * @since 1.0.3
      *
      * @param int $user_id WordPress user ID.
      * @return QueryBuilder
      */
-    protected function delivered_items_query(int $user_id)
+    protected function delivered_orders_query(int $user_id)
     {
-        return OrderItem::query()
-            ->select(['kirki_ecommerce_order_items.*'])
-            ->join('kirki_ecommerce_orders', 'kirki_ecommerce_orders.id', '=', 'kirki_ecommerce_order_items.order_id')
-            ->join('kirki_ecommerce_customers', 'kirki_ecommerce_customers.id', '=', 'kirki_ecommerce_orders.customer_id')
-            ->where('kirki_ecommerce_customers.user_id', $user_id)
-            ->where('kirki_ecommerce_orders.fulfillment_status', FulfillmentStatus::DELIVERED)
-            ->where_not_in('kirki_ecommerce_orders.payment_status', [PaymentStatus::FAILED, PaymentStatus::REFUNDED])
-            ->order_by('kirki_ecommerce_orders.delivered_at', 'desc')
-            ->order_by('kirki_ecommerce_order_items.id', 'desc');
+        return Order::query()
+            ->where('fulfillment_status', FulfillmentStatus::DELIVERED)
+            ->where_not_in('payment_status', [PaymentStatus::FAILED, PaymentStatus::REFUNDED])
+            ->where_has('customer', fn($customers) => $customers->where('user_id', $user_id))
+            ->order_by('delivered_at', 'desc')
+            ->order_by('id', 'desc');
     }
 
     /**

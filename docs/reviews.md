@@ -198,7 +198,7 @@ A guest on a logged-in route gets **401**.
 | `sort_by`    | `created_at` (default) or `rating`. Any other value gives the default.                   |
 | `sort_order` | `asc` or `desc` (default). Any other value gives the default.                            |
 | `page`       | Page number, from 1.                                                                     |
-| `limit`      | Page size. Default 10, maximum 50; a larger value answers **422**.                       |
+| `limit`      | Page size. Default 10, no maximum.                                                       |
 
 Reviews with the same sort value are listed newest first. `data` holds:
 
@@ -322,7 +322,7 @@ paths `/reviews/summary` and `/reviews/bulk` are matched before `/reviews/{id}`.
 | `sort_by`    | `created_at` (default) or `rating`. Another value gives the default.                                 |
 | `sort_order` | `asc` or `desc` (default). Another value gives the default.                                          |
 | `page`       | Page number, from 1.                                                                                 |
-| `limit`      | Page size. Default 10, maximum 100; a larger value answers **422**.                                  |
+| `limit`      | Page size. Default 10, no maximum.                                                                   |
 
 The filters and the search combine. Reviews with an equal sort value are listed
 newest first. `data` has two keys. `reviews` is the usual paginated list (`results`, `total`,

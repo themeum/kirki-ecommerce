@@ -227,15 +227,15 @@ class ReviewStorefrontApiTest extends RestTestCase
      * @return void
      * @since 1.0.3
      */
-    public function test_page_size_default_and_maximum(): void
+    public function test_page_size_default_and_custom(): void
     {
         $product_id = $this->published_product();
         $this->make_review($product_id);
 
         $this->assertSame(10, (int) $this->list_reviews($product_id)['reviews']['per_page']);
-        $this->assertSame(50, (int) $this->list_reviews($product_id, ['limit' => 50])['reviews']['per_page']);
+        $this->assertSame(500, (int) $this->list_reviews($product_id, ['limit' => 500])['reviews']['per_page']);
         $this->assertSame(5, (int) $this->list_reviews($product_id, ['limit' => 5])['reviews']['per_page']);
-        $this->assert_validation_error($this->request('GET', "products/{$product_id}/reviews", ['limit' => 51]));
+        $this->assert_validation_error($this->request('GET', "products/{$product_id}/reviews", ['limit' => 0]));
     }
 
     /**

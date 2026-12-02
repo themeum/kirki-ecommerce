@@ -19,9 +19,6 @@ use function Kirki\Ecommerce\Framework\user;
  */
 class ReviewCreateRequest extends Request
 {
-    /** Longest email a review can hold, so the unique key on the email column fits any database. */
-    const EMAIL_MAX_LENGTH = 191;
-
     /**
      * @inheritDoc
      *
@@ -36,7 +33,8 @@ class ReviewCreateRequest extends Request
             'title' => 'nullable|string|max:150',
             'content' => 'nullable|string|min:20|max:1500',
             'author_name' => $guest_rule . '|string|max:255',
-            'author_email' => $guest_rule . '|email|max:' . static::EMAIL_MAX_LENGTH,
+            'author_email' => $guest_rule . '|email|max:191',
+            // Honeypot: the field only passes validation here, the controller drops a filled one.
             'hp_url' => 'nullable|string|max:255',
         ];
     }

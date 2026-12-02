@@ -7,7 +7,6 @@ defined('ABSPATH') || exit;
 use Kirki\Ecommerce\App\Constants\Hooks\DevHookNames;
 use Kirki\Ecommerce\App\Constants\Review\ReviewBulkAction;
 use Kirki\Ecommerce\App\Constants\Review\ReviewStatus;
-use Kirki\Ecommerce\App\Models\Review;
 use Kirki\Ecommerce\App\Services\ReviewService;
 use Kirki\Ecommerce\Framework\Supports\Facades\DB;
 use Kirki\Ecommerce\Framework\Wordpress\ActionHook;
@@ -50,7 +49,7 @@ class BulkReviewAction
      */
     public function execute(string $action, array $ids)
     {
-        $reviews = Review::where_in('id', array_values(array_unique(array_map('intval', $ids))))->get();
+        $reviews = $this->review_service->find_many($ids);
         $changes = [];
 
         DB::begin_transaction();
