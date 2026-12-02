@@ -16,6 +16,8 @@ window.kirki.RegisterElement(EcomItems);
 window.kirki.RegisterElement(EcomMeta);
 window.kirki.RegisterElement(EcomWrapper);
 
+// Storefront and Cart are utility pages. Product details is a template (TemplateInclude.php picks it by
+// its condition), so it gets the template's item selector (the product to preview) and SEO settings.
 window.kirki.addNewCustomPageType({
 	type: 'kirki-ecommerce',
 	title: 'Ecommerce',
@@ -62,7 +64,8 @@ window.kirki.addNewCustomPageType({
 				{
 					type: 'kirki_ecommerce_product_details',
 					title: 'Details',
-					kirkiType: 'utility',
+					kirkiType: 'template',
+					conditions: [{ type: 'kirki_ecommerce_products', where: 'single', visibility: 'show' }],
 					hasTemplate: true,
 					templates: [
 						{

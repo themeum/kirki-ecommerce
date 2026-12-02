@@ -23,9 +23,18 @@ class Hooks {
 		// Editor and frontend scripts.
 		add_action( 'wp_enqueue_scripts', array( $asset, 'enqueue' ), 1 );
 
-		// Store pages (product index, product details, cart) render their utility page.
-		add_filter( 'template_include', array( $template_include, 'may_be_change_template' ), 99999 );
+		// Store pages (product index, product details, cart) render their Kirki page: after
+		// kirki-ecommerce picks its view (10), before Kirki picks the header and footer (9999).
+		add_filter( 'template_include', array( $template_include, 'may_be_change_template' ), 9990 );
 		add_filter( 'kirki_utility_page_type_constant', array( $template_include, 'add_utility_page_type_constant' ) );
+		// Products for the editor's item selector of the product details template.
+		add_filter( 'kirki_template_condition_items', array( $template_include, 'condition_items' ), 10, 4 );
+		// Its SEO: the picked product's values in the editor's preview, the product's title by default.
+		add_filter( 'kirki_template_seo_post_data', array( $template_include, 'seo_post_data' ), 10, 3 );
+		add_filter( 'kirki_page_seo_settings', array( $template_include, 'default_seo_settings' ), 10, 2 );
+		add_filter( 'document_title_parts', array( $template_include, 'default_document_title' ), 11 );
+		// The editor's URL of the store pages (publish popover).
+		add_filter( 'kirki_page_preview_url', array( $template_include, 'preview_url' ), 10, 2 );
 
 		// kirki-ecommerce assets in Kirki's library.
 		add_filter( 'kirki_library_asset_sources', array( $library_provider, 'register_source' ), 10, 2 );
