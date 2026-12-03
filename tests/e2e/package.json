@@ -1,0 +1,19 @@
+{
+  "name": "kirki-ecommerce-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:merchant": "playwright test --project=setup --project=merchant-dashboard",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed --project=setup --project=merchant-dashboard",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit",
+    "install:browsers": "playwright install chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "@types/node": "^22.15.0",
+    "typescript": "^5.7.0"
+  }
+}
