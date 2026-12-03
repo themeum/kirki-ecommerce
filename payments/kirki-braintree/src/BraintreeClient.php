@@ -241,6 +241,7 @@ class BraintreeClient
             $response = Http::with_headers([
                 BraintreeConstant::HEADER_AUTHORIZATION => 'Basic ' . base64_encode($this->public_key . ':' . $this->private_key),
                 BraintreeConstant::HEADER_VERSION => BraintreeConstant::API_VERSION,
+                BraintreeConstant::HEADER_USER_AGENT => BraintreeConstant::USER_AGENT,
             ])
                 ->timeout(BraintreeConstant::TIMEOUT_SECONDS)
                 ->with_body($body, BraintreeConstant::CONTENT_TYPE)

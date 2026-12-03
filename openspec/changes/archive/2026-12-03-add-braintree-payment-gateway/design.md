@@ -532,6 +532,13 @@ None that change the specs or tasks. The docs-silent items are sandbox checks in
 
 ## Corrections during implementation
 
+- **Every GraphQL request sends its own User-Agent (Decisions 2 and 6).** Sandbox checks showed
+  `SERVICE_AVAILABILITY` "Request timed out" errors from `createClientToken` and from card charges.
+  The same request from `curl` worked. The cause is the default WordPress User-Agent
+  (`WordPress/x; <site URL>`): with any other User-Agent the request succeeds. `BraintreeClient::send()`
+  now sends `Kirki Braintree/<version>`. The add-on needs no Merchant ID setting and no call to the
+  XML gateway API.
+
 - **The vault call has no idempotency key (Decisions 5 and 11).** The schema's
   `VaultUsBankAccountInput` has no `apiRequestKey`. The ACH path vaults without a key. A repeat of a
   used nonce is refused by Braintree, and the charge keeps the attempt's key, so the account is

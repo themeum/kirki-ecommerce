@@ -104,6 +104,13 @@ class BraintreeClientTest extends TestCase
         $this->assertSame(BraintreeConstant::API_VERSION, $this->http_calls[0]['headers']['Braintree-Version']);
     }
 
+    public function test_user_agent_header_is_not_the_wordpress_default(): void
+    {
+        $this->make_client()->get_node('id-1');
+
+        $this->assertSame(BraintreeConstant::USER_AGENT, $this->http_calls[0]['headers']['User-Agent']);
+    }
+
     public function test_content_type_goes_through_with_body_and_not_through_with_headers(): void
     {
         $this->make_client()->get_node('id-1');
