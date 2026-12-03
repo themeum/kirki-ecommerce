@@ -125,7 +125,7 @@ that is maintained (Stripe); otherwise write the thin client.
  * Plugin URI:        https://kirki.com/
  * Description:       <Name> payment gateway for Kirki eCommerce.
  * Version:           1.0.0
- * Order:             <next free multiple of 10; highest today is 120>
+ * Order:             <next free multiple of 10; highest today is 140>
  * Author:            Kirki
  * Author URI:        https://kirki.com/
  * License:           GPL-2.0-or-later
@@ -164,6 +164,7 @@ Confirmation methods (one or more):
 |---|---|---|
 | Server query/validate API | Trust only this answer | SSLCommerz `validate()`, bKash `query_payment()` |
 | Signed webhook (HMAC) | Verify the signature on the raw body with `hash_equals`, then still match amount and currency | Stripe (`Webhook::constructEvent`), Razorpay |
+| HMAC over a manifest, not the body | Build the documented manifest from query values and headers, `hash_hmac` + `hash_equals`; with a query API, a bad signature only logs and the query decides | Mercado Pago (`MercadopagoSignature`) |
 | IPN/ITN with a signature | Verify, then confirm with the query API if one exists | PayFast, SSLCommerz IPN |
 | No webhook | Browser return + `PaymentCheckJob` polling | bKash |
 | AWS SNS notification (no state inside) | Verify the SNS signature (`SigningCertURL` on `sns.<region>.amazonaws.com`, SHA1/SHA256), then read the object with the API | Amazon Pay (`AmazonpayNotificationVerifier`) |
@@ -175,6 +176,21 @@ Other patterns in the repo:
 
 - **OAuth-style access token** that expires: cache it with `Cache`, renew under
   `Cache::lock()`, key it by environment + account (`BkashClient::get_token()`).
+- **One currency fixed by the account country** and no documented account
+  API: a `select` setting for the country, `supported_currencies()` returns its
+  one currency (`[]` with no country), and `pay()` compares the country that the
+  create answer reports (`site_id`) before it redirects
+  (`Mercadopago::pay()`).
+- **No sandbox host**: when test and live use one host and the credential
+  prefix does not tell the mode, add no Sandbox Mode switch (it would change
+  nothing). Say in the field description which credential tests, and store the
+  gateway's live/test flag in the metadata (Mercado Pago `live_mode`).
+- **Dotted query keys**: PHP turns `?data.id=1` into `$_GET['data_id']`. Read
+  `Superglobals::query('data_id')`, with the JSON body as a fallback.
+- **Search by our reference**: when the store does not know the gateway's
+  payment id until the return, the check job searches by the attempt
+  reference (`MercadopagoClient::search_payments()`), and checks the echoed
+  reference on each result.
 - **Currencies from the merchant account**: read once, cache 12 h, cache a
   failure 5 min, return `[]` on failure (`Authorizenet::supported_currencies()`).
 - **Webhook registered by API** when settings are saved: override
@@ -235,7 +251,7 @@ and its workaround here and in `lifecycle.md`.
 | 3 | `format_amount()` always gives 2 decimals. Wrong for JPY (0) and KWD/BHD/OMR (3) | `PaymentProvider::format_amount()` | Use the currency's own scale (`lifecycle.md` section 2) |
 | 4 | No authorize-then-capture in core. No capture on shipment | core order flow | Use sale / auto-capture. If the gateway only authorizes, capture right after the confirmed authorization, inside the settlement path |
 | 5 | Only 4 admin field types. No multi-line field | React field renderer | A PEM private key: use a `password` field and rebuild the PEM (section 3, Amazon Pay). Any other multi-line value (certificate chain, config block): stop and ask |
-| 6 | Only bKash, SSLCommerz and Amazon Pay check amount and currency, lock the order, and have tests | older add-ons | Copy only bKash, SSLCommerz and Amazon Pay |
+| 6 | Only bKash, SSLCommerz, Amazon Pay and Mercado Pago check amount and currency, lock the order, and have tests | older add-ons | Copy only bKash, SSLCommerz, Amazon Pay and Mercado Pago |
 | 7 | Razorpay returns `false` (HTTP 400) for events it does not handle, so Razorpay sends them again and again | `Razorpay::webhook()` | Return `true` for an event you do not handle |
 | 8 | Older headers say "for Kirki ecommerce" | add-on `Description` headers | New headers say "for Kirki eCommerce" |
 | 9 | No saved cards, subscriptions or recurring charges in core | core | Out of scope; say so in the gateway doc |
