@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Editor page (?action=kirki): assets/js/editor.min.js.
  * Canvas iframe (?action=kirki&load_for=kirki-iframe): nothing.
- * Every other page: assets/js/preview.min.js and assets/css/preview.min.css.
+ * Every other page where Kirki loads its frontend script: assets/js/preview.min.js and assets/css/preview.min.css.
  * Both scripts get window.wp_kirki_ecommerce.
  */
 class Asset {
@@ -68,6 +68,11 @@ class Asset {
 	}
 
 	private function enqueue_preview() {
+		// The preview scripts run on top of Kirki's frontend script, which loads only on Kirki pages.
+		if ( ! wp_script_is( 'kirki', 'enqueued' ) ) {
+			return;
+		}
+
 		wp_enqueue_script( 'kirki-ecommerce-elements-preview', KIRKI_ECOM_ELEMENTS_URL . 'assets/js/preview.min.js', array( 'kirki' ), KIRKI_VERSION, true );
 		// Frontend CSS of the preview scripts (src/preview/styles/main.scss), present after a build.
 		if ( file_exists( KIRKI_ECOM_ELEMENTS_PATH . 'assets/css/preview.min.css' ) ) {
