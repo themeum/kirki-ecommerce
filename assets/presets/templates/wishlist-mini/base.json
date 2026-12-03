@@ -97,18 +97,64 @@
 		"k-wmn00006": {
 			"visibility": true,
 			"collapse": false,
-			"name": "kirki-ecom-meta",
+			"name": "div",
+			"title": "Frame",
+			"properties": {
+				"tag": "span"
+			},
+			"className": "",
+			"source": "kirki",
+			"children": ["k-wmcnt001", "k-wmcnt002", "k-wmcnt003"],
+			"id": "k-wmn00006",
+			"parentId": "k-wmn00004",
+			"styleIds": ["k-amn00006"],
+			"customTitle": "Count"
+		},
+		"k-wmcnt001": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["(2)"],
+				"contents": ["("]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-wmcnt001",
+			"parentId": "k-wmn00006",
+			"styleIds": []
+		},
+		"k-wmcnt002": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Meta",
+			"properties": {
+				"tag": "span",
+				"contents": ["2"],
 				"type": "wishlist-count"
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"id": "k-wmn00006",
-			"parentId": "k-wmn00004",
-			"styleIds": ["k-amn00006"]
+			"id": "k-wmcnt002",
+			"parentId": "k-wmn00006",
+			"styleIds": []
+		},
+		"k-wmcnt003": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": [")"]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-wmcnt003",
+			"parentId": "k-wmn00006",
+			"styleIds": []
 		},
 		"k-wmn00007": {
 			"visibility": true,
