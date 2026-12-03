@@ -53,9 +53,28 @@ class LibraryAssetController {
 		}
 
 		return array(
-			'version' => $manifest['version'] ?? '0.1.0',
-			'assets'  => $assets,
+			'version'   => $manifest['version'] ?? '0.1.0',
+			'assets'    => $assets,
+			'variables' => $this->variable_catalog(),
 		);
+	}
+
+	/**
+	 * Flatten the grouped authoring file into the provider payload. Kirki core validates each variable.
+	 *
+	 * @return array
+	 */
+	private function variable_catalog() {
+		$groups    = $this->read_json_file( 'variables/variables.json' )['variables'] ?? array();
+		$variables = array();
+
+		foreach ( (array) $groups as $type => $group ) {
+			foreach ( (array) $group as $variable ) {
+				$variables[] = array_merge( (array) $variable, array( 'type' => $type ) );
+			}
+		}
+
+		return $variables;
 	}
 
 	/** @return array */

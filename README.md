@@ -180,3 +180,28 @@ The reference selects an accepted template; it does not store a copy of the temp
 2. Add or update its entry in `assets/presets/index.json`.
 3. Increase the asset `version` when the provider should offer an update. Preserve existing asset and variant IDs so accepted assets update in place.
 4. Rebuild the corresponding editor or preview bundle only when its source files change. Then sync and apply the library update in Kirki to see a changed accepted template.
+
+## Provider variables
+
+The ecommerce variable catalog is `assets/presets/variables/variables.json`. Its `variables` object groups entries under `color`, `size`, `text-style`, and `font-family`. The group sets the type, so an entry has no `type` field. The provider endpoint flattens the groups into one list, and Kirki imports it on source sync.
+
+Each entry needs an `id` starting with `kirki-ecom-`, a `title`, and a `value.default`. The ID is also the CSS name: `kirki-ecom-color-action-primary` is used as `var(--kirki-ecom-color-action-primary)`.
+
+Every variable comes from the design team's Figma exports; add nothing of our own. Colors are the 67 tokens of the color tokens file (`Colors_tokens.Default.tokens.json`), in its order; sizes come from the Sizes collection. There are no text styles or fonts. IDs follow the Figma path (`Texts & Icon/Primary/Primary` => `kirki-ecom-color-text-primary`, `Radius/M` => `kirki-ecom-radius-m`). Titles are the Figma name with a one-word category (`Text Primary`, `Action Primary`, `Border Primary`, `Space 4`, `Radius M`), so no two look the same in the editor's flat list. The alpha surfaces add `Alpha` (`Surface Alpha 2`). Figma aliases are resolved to their final value, because a Kirki variable cannot point at another one. Translucent colors are written as `rgba()`, as the editor saves them.
+
+### Changing the catalog
+
+Sync only looks at IDs: an ID the site does not have is added, an ID it has is never touched.
+
+- **Add:** use a new ID. It appears on a site after the next sync.
+- **Change a value or title:** only new sites (and sites where the user deleted it) get the change. Sites that already have the ID keep their value. To ship a new value everywhere, use a new ID.
+- **Do not remove or rename an ID.** Templates and pages may use it. A removed ID stays on existing sites with its last value; new sites never get it.
+- **Never change the type of an ID.** Sites that already have it keep it in the old type group.
+
+If the file is missing or is not valid JSON, no variables are sent: assets still sync and **no error is shown**. If the file is readable but one entry is invalid (ID, title, type, or value), the whole source sync fails, assets included.
+
+Kirki syncs a source automatically only the first time (or when the accepted assets table is empty). A site that has already synced receives catalog changes only after `POST /kirki/v1/library-assets/sync` with `library=ecommerce`. Reload an open editor to see them.
+
+### User changes
+
+Once a variable is on a site it belongs to the user: edits to its title or values are never overwritten by a sync. If the user deletes it, the next sync adds it back with the catalog value.
