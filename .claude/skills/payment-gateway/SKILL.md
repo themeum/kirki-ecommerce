@@ -81,8 +81,8 @@ one hand:
   detail.
 - **Browser script** (one agent, the strongest model): hand it the exact config
   contract (the PHP class that builds it), the downloaded vendor script files to
-  verify every API name, and the hard rules (ES5, `textContent`, no form in the
-  markup). It must report what it could not verify; those become sandbox checks.
+  verify every API name, and the hard rules (ES2017 at most with `const`/`let`
+  and arrow functions and no `var`, `textContent`, no form in the markup). It must report what it could not verify; those become sandbox checks.
 - **Tests** (one agent per test file, Sonnet for small pure classes such as a
   client or verifier, the strongest model for the provider suite): name the
   harness to copy (`AmazonpayTest::make_provider()`), the cases from `tasks.md`,
@@ -109,6 +109,17 @@ one hand:
 - User-facing text says "Kirki eCommerce", never "Kirki" alone, for the core
   plugin. The add-on's own name ("Kirki Paytm") is fine.
 - No Yoda conditions.
+- Add-on browser scripts (`assets/*.js`) are not built, so they ship as
+  written. Write them in ES2017 at most: `const`/`let` (never `var`), arrow
+  functions, no optional chaining or `??`. This is safe because the storefront
+  bundle (`resources/site`, Vite 6, no `build.target`) already compiles to ES2020
+  and needs a modern browser anyway. Keep the one IIFE with `'use strict'`.
+- Send your own `User-Agent` (`Kirki <Name>/<version>`) on every gateway API
+  request. Braintree answers the default WordPress User-Agent with a
+  `SERVICE_AVAILABILITY` "Request timed out" error, while the same request works
+  from `curl`. If a request works in `curl` and times out in the container, test
+  the User-Agent first, and record the cause in `design.md` before you build a
+  workaround such as another API or an SDK.
 - Never log or show a secret, a full request URL with credentials, or a card
   or wallet number.
 

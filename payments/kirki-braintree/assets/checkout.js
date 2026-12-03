@@ -7,24 +7,25 @@
  * in a form that is built only at that moment: the storefront submits every form that is in the
  * gateway markup, so the markup and the dialog never hold a form.
  *
- * Plain ES5: no build step. Never log a nonce, card data or bank data.
+ * Plain browser JavaScript, ES2017 at most (const, let, arrow functions): no build step, so use
+ * no syntax that is newer, such as optional chaining. Never log a nonce, card data or bank data.
  */
 (function () {
     'use strict';
 
-    var SETUP_TIMEOUT_MS = 30000;
-    var APPLE_PAY_VERSION = 3;
-    var PAYPAL_BUTTON_HEIGHT = 44;
-    var WALLETS = ['applePay', 'googlePay', 'paypal', 'payLater', 'venmo'];
-    var SECTIONS = ['card', 'bank', 'ach'];
-    var SECTION_LABELS = { card: 'card', bank: 'bank', ach: 'usBankAccount' };
-    var CARD_FIELDS = [
+    const SETUP_TIMEOUT_MS = 30000;
+    const APPLE_PAY_VERSION = 3;
+    const PAYPAL_BUTTON_HEIGHT = 44;
+    const WALLETS = ['applePay', 'googlePay', 'paypal', 'payLater', 'venmo'];
+    const SECTIONS = ['card', 'bank', 'ach'];
+    const SECTION_LABELS = { card: 'card', bank: 'bank', ach: 'usBankAccount' };
+    const CARD_FIELDS = [
         ['number', 'cardNumber'],
         ['expirationDate', 'expirationDate'],
         ['cvv', 'cvv'],
         ['cardholderName', 'cardholderName']
     ];
-    var HOSTED_FIELD_STYLES = {
+    const HOSTED_FIELD_STYLES = {
         input: {
             'font-size': '16px',
             'font-family': '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
@@ -32,24 +33,24 @@
         },
         '.invalid': { color: '#b42318' }
     };
-    var FIELDS_INVALID_CODES = ['HOSTED_FIELDS_FIELDS_EMPTY', 'HOSTED_FIELDS_FIELDS_INVALID'];
-    var VENMO_CANCEL_CODES = [
+    const FIELDS_INVALID_CODES = ['HOSTED_FIELDS_FIELDS_EMPTY', 'HOSTED_FIELDS_FIELDS_INVALID'];
+    const VENMO_CANCEL_CODES = [
         'VENMO_CANCELED',
         'VENMO_APP_CANCELED',
         'VENMO_CUSTOMER_CANCELED',
         'VENMO_DESKTOP_CANCELED',
         'VENMO_MOBILE_POLLING_TOKENIZATION_CANCELED'
     ];
-    var LOCAL_CANCEL_CODES = ['LOCAL_PAYMENT_CANCELED', 'LOCAL_PAYMENT_WINDOW_CLOSED'];
-    var LOCAL_POPUP_BLOCKED_CODE = 'LOCAL_PAYMENT_WINDOW_OPEN_FAILED';
-    var GOOGLE_PAY_CANCEL_CODE = 'CANCELED';
+    const LOCAL_CANCEL_CODES = ['LOCAL_PAYMENT_CANCELED', 'LOCAL_PAYMENT_WINDOW_CLOSED'];
+    const LOCAL_POPUP_BLOCKED_CODE = 'LOCAL_PAYMENT_WINDOW_OPEN_FAILED';
+    const GOOGLE_PAY_CANCEL_CODE = 'CANCELED';
 
-    var loadedScripts = {};
+    const loadedScripts = {};
 
     /* Helpers ------------------------------------------------------------------------------- */
 
     function createElement(tag, className, text) {
-        var element = document.createElement(tag);
+        const element = document.createElement(tag);
 
         if (className) {
             element.className = className;
@@ -62,7 +63,7 @@
     }
 
     function createButton(className, text) {
-        var button = createElement('button', className, text);
+        const button = createElement('button', className, text);
 
         button.type = 'button';
 
@@ -79,10 +80,10 @@
     }
 
     function withoutEmpty(source) {
-        var result = {};
-        var object = asObject(source);
+        const result = {};
+        const object = asObject(source);
 
-        Object.keys(object).forEach(function (key) {
+        Object.keys(object).forEach((key) => {
             if (isFilled(object[key])) {
                 result[key] = object[key];
             }
@@ -97,7 +98,7 @@
 
     /** A function replacement, so a "$1" in a price such as "$10.50" is not read as a pattern. */
     function format(template, value) {
-        return String(template).replace(/%(1\$)?s/, function () {
+        return String(template).replace(/%(1\$)?s/, () => {
             return value;
         });
     }
@@ -119,15 +120,15 @@
     }
 
     function withTimeout(promise, milliseconds) {
-        return new Promise(function (resolve, reject) {
-            var timer = setTimeout(function () {
+        return new Promise((resolve, reject) => {
+            const timer = setTimeout(() => {
                 reject({ code: 'KECOM_SETUP_TIMEOUT', message: 'Setup took too long.' });
             }, milliseconds);
 
-            promise.then(function (value) {
+            promise.then((value) => {
                 clearTimeout(timer);
                 resolve(value);
-            }, function (error) {
+            }, (error) => {
                 clearTimeout(timer);
                 reject(error);
             });
@@ -136,7 +137,7 @@
 
     /** Run a setup step; a failure or a timeout only hides that method. */
     function guard(context, start) {
-        var promise;
+        let promise;
 
         try {
             promise = Promise.resolve(start());
@@ -144,24 +145,24 @@
             promise = Promise.reject(error);
         }
 
-        return withTimeout(promise, SETUP_TIMEOUT_MS).catch(function (error) {
+        return withTimeout(promise, SETUP_TIMEOUT_MS).catch((error) => {
             logWarning(context, error);
         });
     }
 
     function loadScript(script) {
         if (!loadedScripts[script.url]) {
-            loadedScripts[script.url] = new Promise(function (resolve, reject) {
-                var element = document.createElement('script');
+            loadedScripts[script.url] = new Promise((resolve, reject) => {
+                const element = document.createElement('script');
 
                 if (script.integrity) {
                     element.setAttribute('integrity', script.integrity);
                     element.setAttribute('crossorigin', 'anonymous');
                 }
-                element.onload = function () {
+                element.onload = () => {
                     resolve();
                 };
-                element.onerror = function () {
+                element.onerror = () => {
                     reject({ code: 'KECOM_SCRIPT_LOAD_FAILED', message: script.url });
                 };
                 element.src = script.url;
@@ -173,8 +174,8 @@
     }
 
     function loadScripts(ctx, names) {
-        return Promise.all(names.map(function (name) {
-            var script = ctx.config.scripts && ctx.config.scripts[name];
+        return Promise.all(names.map((name) => {
+            const script = ctx.config.scripts && ctx.config.scripts[name];
 
             return script ? loadScript(script) : Promise.reject({ code: 'KECOM_SCRIPT_MISSING', message: name });
         }));
@@ -183,22 +184,22 @@
     /* Dialog -------------------------------------------------------------------------------- */
 
     function buildDialog(ctx) {
-        var config = ctx.config;
-        var i18n = ctx.i18n;
-        var root = document.getElementById(config.rootId);
-        var titleId = config.rootId + '-title';
-        var overlay = createElement('div', 'kecom-braintree__overlay');
-        var panel = createElement('div', 'kecom-braintree__panel');
-        var title = createElement('h2', 'kecom-braintree__title', i18n.title);
-        var total = createElement('p', 'kecom-braintree__total');
-        var status = createElement('p', 'kecom-braintree__status');
-        var alert = createElement('div', 'kecom-braintree__alert');
-        var methods = createElement('div', 'kecom-braintree__methods kecom-braintree__methods--loading');
-        var walletList = createElement('div', 'kecom-braintree__wallets');
-        var separator = createElement('p', 'kecom-braintree__separator', i18n.or);
-        var chooser = createElement('div', 'kecom-braintree__chooser');
-        var cancel = createButton('kecom-braintree__cancel', i18n.cancel);
-        var ui = {
+        const config = ctx.config;
+        const i18n = ctx.i18n;
+        let root = document.getElementById(config.rootId);
+        const titleId = config.rootId + '-title';
+        const overlay = createElement('div', 'kecom-braintree__overlay');
+        const panel = createElement('div', 'kecom-braintree__panel');
+        const title = createElement('h2', 'kecom-braintree__title', i18n.title);
+        const total = createElement('p', 'kecom-braintree__total');
+        const status = createElement('p', 'kecom-braintree__status');
+        const alert = createElement('div', 'kecom-braintree__alert');
+        const methods = createElement('div', 'kecom-braintree__methods kecom-braintree__methods--loading');
+        const walletList = createElement('div', 'kecom-braintree__wallets');
+        const separator = createElement('p', 'kecom-braintree__separator', i18n.or);
+        const chooser = createElement('div', 'kecom-braintree__chooser');
+        const cancel = createButton('kecom-braintree__cancel', i18n.cancel);
+        const ui = {
             root: root,
             panel: panel,
             status: status,
@@ -236,7 +237,7 @@
         chooser.setAttribute('role', 'group');
         chooser.setAttribute('aria-label', i18n.chooseBank);
 
-        WALLETS.forEach(function (key) {
+        WALLETS.forEach((key) => {
             ui.wallets[key] = createElement('div', 'kecom-braintree__wallet kecom-braintree__wallet--' + key);
             walletList.appendChild(ui.wallets[key]);
         });
@@ -245,12 +246,12 @@
         methods.appendChild(separator);
         methods.appendChild(chooser);
 
-        SECTIONS.forEach(function (key) {
+        SECTIONS.forEach((key) => {
             ui.sections[key] = createElement('div', 'kecom-braintree__section kecom-braintree__section--' + key);
             methods.appendChild(ui.sections[key]);
         });
 
-        cancel.addEventListener('click', function () {
+        cancel.addEventListener('click', () => {
             window.location.href = config.cancelUrl;
         });
 
@@ -261,11 +262,11 @@
         panel.appendChild(methods);
         panel.appendChild(cancel);
 
-        overlay.appendChild(createFocusSentinel(function () {
+        overlay.appendChild(createFocusSentinel(() => {
             focusLast(ui);
         }));
         overlay.appendChild(panel);
-        overlay.appendChild(createFocusSentinel(function () {
+        overlay.appendChild(createFocusSentinel(() => {
             panel.focus();
         }));
 
@@ -283,7 +284,7 @@
      * not handled on purpose, so the shopper does not cancel the payment by accident.
      */
     function createFocusSentinel(onFocus) {
-        var sentinel = createElement('span', 'kecom-braintree__sentinel');
+        const sentinel = createElement('span', 'kecom-braintree__sentinel');
 
         sentinel.tabIndex = 0;
         sentinel.addEventListener('focus', onFocus);
@@ -313,9 +314,9 @@
     }
 
     function setControlsDisabled(ctx, disabled) {
-        var controls = ctx.ui.methods.querySelectorAll('button, input, select');
+        const controls = ctx.ui.methods.querySelectorAll('button, input, select');
 
-        Array.prototype.forEach.call(controls, function (control) {
+        Array.prototype.forEach.call(controls, (control) => {
             control.disabled = disabled;
         });
         ctx.ui.root.classList.toggle('kecom-braintree--busy', disabled);
@@ -354,9 +355,9 @@
 
     /** End a flow once, for flows whose provider can report more than one end. */
     function createFlowEnd(ctx) {
-        var ended = false;
+        let ended = false;
 
-        return function (message, error) {
+        return (message, error) => {
             if (!ended) {
                 ended = true;
                 endFlowWithError(ctx, message, error);
@@ -373,7 +374,7 @@
     /* Submit -------------------------------------------------------------------------------- */
 
     function addHiddenField(form, name, value) {
-        var input = document.createElement('input');
+        const input = document.createElement('input');
 
         input.type = 'hidden';
         input.name = name;
@@ -383,8 +384,7 @@
 
     /** Post the nonce to the charge URL. Runs once; every later call does nothing. */
     function submitNonce(ctx, method, nonce) {
-        var config = ctx.config;
-        var form;
+        const config = ctx.config;
 
         if (ctx.submitted) {
             return;
@@ -398,7 +398,7 @@
         showError(ctx, '');
         showStatus(ctx, ctx.i18n.processing);
 
-        form = document.createElement('form');
+        const form = document.createElement('form');
         form.method = 'post';
         form.action = config.chargeUrl;
         form.hidden = true;
@@ -417,9 +417,9 @@
             return null;
         }
 
-        return loadScripts(ctx, ['three-d-secure']).then(function () {
+        return loadScripts(ctx, ['three-d-secure']).then(() => {
             return window.braintree.threeDSecure.create({ client: ctx.client, version: 2 });
-        }).then(function (instance) {
+        }).then((instance) => {
             ctx.threeDSecure = instance;
         });
     }
@@ -429,18 +429,17 @@
      * message when the bank could not verify the card and liability could have shifted.
      */
     function verifyWithThreeDSecure(ctx, payload) {
-        var data = asObject(ctx.config.threeDSecure);
-        var billingAddress = withoutEmpty(data.billingAddress);
-        var options;
+        const data = asObject(ctx.config.threeDSecure);
+        const billingAddress = withoutEmpty(data.billingAddress);
 
         if (!ctx.threeDSecure) {
             return payload;
         }
 
-        options = {
+        const options = {
             amount: ctx.config.amount,
             nonce: payload.nonce,
-            onLookupComplete: function (lookup, next) {
+            onLookupComplete: (lookup, next) => {
                 next();
             }
         };
@@ -458,13 +457,13 @@
             options.billingAddress = billingAddress;
         }
 
-        return ctx.threeDSecure.verifyCard(options).then(function (result) {
+        return ctx.threeDSecure.verifyCard(options).then((result) => {
             if (result.liabilityShiftPossible && !result.liabilityShifted) {
                 throw paymentError(ctx.i18n.threeDSecureFailed, { code: 'KECOM_LIABILITY_NOT_SHIFTED' });
             }
 
             return result;
-        }, function (error) {
+        }, (error) => {
             throw paymentError(ctx.i18n.threeDSecureFailed, error);
         });
     }
@@ -472,9 +471,9 @@
     /* Data collector ------------------------------------------------------------------------ */
 
     function setUpDataCollector(ctx) {
-        return loadScripts(ctx, ['data-collector']).then(function () {
+        return loadScripts(ctx, ['data-collector']).then(() => {
             return window.braintree.dataCollector.create({ client: ctx.client });
-        }).then(function (instance) {
+        }).then((instance) => {
             ctx.deviceData = instance.deviceData || '';
         });
     }
@@ -482,18 +481,18 @@
     /* Card ---------------------------------------------------------------------------------- */
 
     function setUpCard(ctx) {
-        var section = ctx.ui.sections.card;
-        var grid = createElement('div', 'kecom-braintree__fields');
-        var containers = {};
-        var fields = {};
-        var button = createButton('kecom-braintree__pay', format(ctx.i18n.pay, ctx.config.amountDisplay));
+        const section = ctx.ui.sections.card;
+        const grid = createElement('div', 'kecom-braintree__fields');
+        const containers = {};
+        const fields = {};
+        const button = createButton('kecom-braintree__pay', format(ctx.i18n.pay, ctx.config.amountDisplay));
 
-        CARD_FIELDS.forEach(function (item) {
-            var key = item[0];
-            var id = ctx.config.rootId + '-card-' + key;
-            var field = createElement('div', 'kecom-braintree__field kecom-braintree__field--' + key);
-            var label = createElement('label', 'kecom-braintree__label', ctx.i18n[item[1]]);
-            var container = createElement('div', 'kecom-braintree__hosted-field');
+        CARD_FIELDS.forEach((item) => {
+            const key = item[0];
+            const id = ctx.config.rootId + '-card-' + key;
+            const field = createElement('div', 'kecom-braintree__field kecom-braintree__field--' + key);
+            const label = createElement('label', 'kecom-braintree__label', ctx.i18n[item[1]]);
+            const container = createElement('div', 'kecom-braintree__hosted-field');
 
             label.htmlFor = id;
             container.id = id;
@@ -507,15 +506,15 @@
         section.appendChild(grid);
         section.appendChild(button);
 
-        return loadScripts(ctx, ['hosted-fields']).then(function () {
+        return loadScripts(ctx, ['hosted-fields']).then(() => {
             return window.braintree.hostedFields.create({ client: ctx.client, fields: fields, styles: HOSTED_FIELD_STYLES });
-        }).then(function (hostedFields) {
-            hostedFields.on('validityChange', function (event) {
-                var state = event.fields[event.emittedBy];
+        }).then((hostedFields) => {
+            hostedFields.on('validityChange', (event) => {
+                const state = event.fields[event.emittedBy];
 
                 containers[event.emittedBy].classList.toggle('kecom-braintree__hosted-field--invalid', !state.isValid && !state.isPotentiallyValid);
             });
-            button.addEventListener('click', function () {
+            button.addEventListener('click', () => {
                 payWithCard(ctx, hostedFields);
             });
             ctx.available.card = true;
@@ -527,15 +526,15 @@
             return;
         }
 
-        hostedFields.tokenize().then(function (payload) {
+        hostedFields.tokenize().then((payload) => {
             return verifyWithThreeDSecure(ctx, payload);
-        }, function (error) {
-            var invalid = FIELDS_INVALID_CODES.indexOf(errorCode(error)) !== -1;
+        }, (error) => {
+            const invalid = FIELDS_INVALID_CODES.indexOf(errorCode(error)) !== -1;
 
             throw paymentError(invalid ? ctx.i18n.fieldsInvalid : ctx.i18n.paymentFailed, error);
-        }).then(function (payload) {
+        }).then((payload) => {
             submitNonce(ctx, ctx.config.methods.card, payload.nonce);
-        }).catch(function (error) {
+        }).catch((error) => {
             failFlow(ctx, error, ctx.i18n.paymentFailed);
         });
     }
@@ -543,37 +542,37 @@
     /* PayPal and Pay Later ------------------------------------------------------------------ */
 
     function setUpPayPal(ctx) {
-        var checkout;
+        let checkout;
 
         if (!ctx.gateway.paypalEnabled) {
             return null;
         }
 
-        return loadScripts(ctx, ['paypal-checkout']).then(function () {
+        return loadScripts(ctx, ['paypal-checkout']).then(() => {
             return window.braintree.paypalCheckout.create({ client: ctx.client });
-        }).then(function (instance) {
+        }).then((instance) => {
             checkout = instance;
 
             return instance.loadPayPalSDK({ currency: ctx.config.currency, intent: 'capture', 'enable-funding': 'paylater' });
-        }).then(function () {
+        }).then(() => {
             return renderPayPalButton(ctx, checkout, window.paypal.FUNDING.PAYPAL, 'paypal');
-        }).then(function (shown) {
+        }).then((shown) => {
             if (!shown) {
                 return null;
             }
 
             // Pay Later is optional: its failure must not hide PayPal.
-            return Promise.resolve().then(function () {
+            return Promise.resolve().then(() => {
                 return renderPayPalButton(ctx, checkout, window.paypal.FUNDING.PAYLATER, 'payLater');
-            }).catch(function (error) {
+            }).catch((error) => {
                 logWarning('pay-later', error);
             });
         });
     }
 
     function payPalPaymentOptions(ctx) {
-        var config = ctx.config;
-        var options = { flow: 'checkout', amount: config.amount, currency: config.currency, intent: 'capture' };
+        const config = ctx.config;
+        const options = { flow: 'checkout', amount: config.amount, currency: config.currency, intent: 'capture' };
 
         if (config.paypalShippingAddress) {
             options.enableShippingAddress = true;
@@ -586,33 +585,32 @@
 
     /** Render one PayPal button. Resolves with false when PayPal says it is not eligible. */
     function renderPayPalButton(ctx, checkout, fundingSource, key) {
-        var button;
 
         // Without a funding source, paypal.Buttons renders every button.
         if (!fundingSource) {
             return Promise.resolve(false);
         }
 
-        button = window.paypal.Buttons({
+        const button = window.paypal.Buttons({
             fundingSource: fundingSource,
             style: { height: PAYPAL_BUTTON_HEIGHT },
-            onClick: function (data, actions) {
+            onClick: (data, actions) => {
                 return beginFlow(ctx) ? actions.resolve() : actions.reject();
             },
-            createOrder: function () {
+            createOrder: () => {
                 return checkout.createPayment(payPalPaymentOptions(ctx));
             },
-            onApprove: function (data) {
-                return checkout.tokenizePayment(data).then(function (payload) {
+            onApprove: (data) => {
+                return checkout.tokenizePayment(data).then((payload) => {
                     submitNonce(ctx, ctx.config.methods.paypal, payload.nonce);
-                }).catch(function (error) {
+                }).catch((error) => {
                     failFlow(ctx, error, ctx.i18n.paymentFailed);
                 });
             },
-            onCancel: function () {
+            onCancel: () => {
                 endFlowWithError(ctx, ctx.i18n.paymentCancelled);
             },
-            onError: function (error) {
+            onError: (error) => {
                 endFlowWithError(ctx, ctx.i18n.paymentFailed, error);
             }
         });
@@ -621,7 +619,7 @@
             return Promise.resolve(false);
         }
 
-        return button.render(ctx.ui.wallets[key]).then(function () {
+        return button.render(ctx.ui.wallets[key]).then(() => {
             ctx.available[key] = true;
 
             return true;
@@ -635,7 +633,7 @@
             return null;
         }
 
-        return loadScripts(ctx, ['venmo']).then(function () {
+        return loadScripts(ctx, ['venmo']).then(() => {
             return window.braintree.venmo.create({
                 client: ctx.client,
                 allowDesktop: true,
@@ -643,12 +641,11 @@
                 mobileWebFallBack: true,
                 paymentMethodUsage: 'single_use'
             });
-        }).then(function (venmo) {
-            var button;
+        }).then((venmo) => {
 
             // The shopper came back from the Venmo app to this tab: finish that payment.
             if (venmo.hasTokenizationResult()) {
-                ctx.onReady = function () {
+                ctx.onReady = () => {
                     payWithVenmo(ctx, venmo);
                 };
             }
@@ -657,8 +654,8 @@
                 return;
             }
 
-            button = createButton('kecom-braintree__wallet-button kecom-braintree__wallet-button--venmo', 'Venmo');
-            button.addEventListener('click', function () {
+            const button = createButton('kecom-braintree__wallet-button kecom-braintree__wallet-button--venmo', 'Venmo');
+            button.addEventListener('click', () => {
                 payWithVenmo(ctx, venmo);
             });
             ctx.ui.wallets.venmo.appendChild(button);
@@ -671,10 +668,10 @@
             return;
         }
 
-        venmo.tokenize().then(function (payload) {
+        venmo.tokenize().then((payload) => {
             submitNonce(ctx, ctx.config.methods.venmo, payload.nonce);
-        }).catch(function (error) {
-            var cancelled = VENMO_CANCEL_CODES.indexOf(errorCode(error)) !== -1;
+        }).catch((error) => {
+            const cancelled = VENMO_CANCEL_CODES.indexOf(errorCode(error)) !== -1;
 
             endFlowWithError(ctx, cancelled ? ctx.i18n.paymentCancelled : ctx.i18n.paymentFailed, error);
         });
@@ -702,14 +699,14 @@
             return null;
         }
 
-        return loadScripts(ctx, ['apple-pay']).then(function () {
+        return loadScripts(ctx, ['apple-pay']).then(() => {
             return window.braintree.applePay.create({ client: ctx.client });
-        }).then(function (applePay) {
-            var button = createButton('kecom-braintree__apple-pay');
+        }).then((applePay) => {
+            const button = createButton('kecom-braintree__apple-pay');
 
             button.setAttribute('aria-label', 'Apple Pay');
             button.appendChild(createElement('span', 'kecom-braintree__apple-pay-text', 'Apple Pay'));
-            button.addEventListener('click', function () {
+            button.addEventListener('click', () => {
                 payWithApplePay(ctx, applePay);
             });
             ctx.ui.wallets.applePay.appendChild(button);
@@ -719,15 +716,14 @@
 
     /** Apple requires the session to be created and begun synchronously in the click. */
     function payWithApplePay(ctx, applePay) {
-        var config = ctx.config;
-        var end;
-        var session;
+        const config = ctx.config;
+        let session;
 
         if (!beginFlow(ctx)) {
             return;
         }
 
-        end = createFlowEnd(ctx);
+        const end = createFlowEnd(ctx);
 
         try {
             session = new window.ApplePaySession(APPLE_PAY_VERSION, applePay.createPaymentRequest({
@@ -740,26 +736,26 @@
             return;
         }
 
-        session.onvalidatemerchant = function (event) {
-            applePay.performValidation({ validationURL: event.validationURL, displayName: walletLabel(ctx) }).then(function (merchantSession) {
+        session.onvalidatemerchant = (event) => {
+            applePay.performValidation({ validationURL: event.validationURL, displayName: walletLabel(ctx) }).then((merchantSession) => {
                 session.completeMerchantValidation(merchantSession);
-            }).catch(function (error) {
+            }).catch((error) => {
                 end(ctx.i18n.paymentFailed, error);
                 session.abort();
             });
         };
 
-        session.onpaymentauthorized = function (event) {
-            applePay.tokenize({ token: event.payment.token }).then(function (payload) {
+        session.onpaymentauthorized = (event) => {
+            applePay.tokenize({ token: event.payment.token }).then((payload) => {
                 session.completePayment(window.ApplePaySession.STATUS_SUCCESS);
                 submitNonce(ctx, config.methods.applePay, payload.nonce);
-            }).catch(function (error) {
+            }).catch((error) => {
                 session.completePayment(window.ApplePaySession.STATUS_FAILURE);
                 end(ctx.i18n.paymentFailed, error);
             });
         };
 
-        session.oncancel = function () {
+        session.oncancel = () => {
             end(ctx.i18n.paymentCancelled);
         };
 
@@ -769,21 +765,21 @@
     /* Google Pay ---------------------------------------------------------------------------- */
 
     function setUpGooglePay(ctx) {
-        var config = ctx.config;
-        var googlePayment;
+        const config = ctx.config;
+        let googlePayment;
 
         if (!ctx.gateway.androidPay || (config.environment !== 'sandbox' && !config.googleMerchantId)) {
             return null;
         }
 
-        return loadScripts(ctx, ['google-payment', 'google-pay']).then(function () {
+        return loadScripts(ctx, ['google-payment', 'google-pay']).then(() => {
             return window.braintree.googlePayment.create({
                 client: ctx.client,
                 googlePayVersion: 2,
                 googleMerchantId: config.googleMerchantId || undefined
             });
-        }).then(function (instance) {
-            var paymentsClient = new window.google.payments.api.PaymentsClient({
+        }).then((instance) => {
+            const paymentsClient = new window.google.payments.api.PaymentsClient({
                 environment: config.environment === 'sandbox' ? 'TEST' : 'PRODUCTION'
             });
 
@@ -794,14 +790,14 @@
                 apiVersionMinor: 0,
                 allowedPaymentMethods: googlePayment.createPaymentDataRequest().allowedPaymentMethods,
                 existingPaymentMethodRequired: true
-            }).then(function (response) {
+            }).then((response) => {
                 if (!response.result) {
                     return;
                 }
 
                 ctx.ui.wallets.googlePay.appendChild(paymentsClient.createButton({
                     buttonSizeMode: 'fill',
-                    onClick: function () {
+                    onClick: () => {
                         payWithGooglePay(ctx, googlePayment, paymentsClient);
                     }
                 }));
@@ -811,29 +807,28 @@
     }
 
     function payWithGooglePay(ctx, googlePayment, paymentsClient) {
-        var config = ctx.config;
-        var request;
+        const config = ctx.config;
 
         if (!beginFlow(ctx)) {
             return;
         }
 
-        request = googlePayment.createPaymentDataRequest({
+        const request = googlePayment.createPaymentDataRequest({
             transactionInfo: { currencyCode: config.currency, totalPriceStatus: 'FINAL', totalPrice: config.amount }
         });
 
-        paymentsClient.loadPaymentData(request).then(function (paymentData) {
+        paymentsClient.loadPaymentData(request).then((paymentData) => {
             return googlePayment.parseResponse(paymentData);
-        }).then(function (payload) {
+        }).then((payload) => {
             // A card that is not network tokenized (PAN_ONLY) can still take 3D Secure.
             if (payload.details && payload.details.isNetworkTokenized === false) {
                 return verifyWithThreeDSecure(ctx, payload);
             }
 
             return payload;
-        }).then(function (payload) {
+        }).then((payload) => {
             submitNonce(ctx, config.methods.googlePay, payload.nonce);
-        }).catch(function (error) {
+        }).catch((error) => {
             if (error && error.statusCode === GOOGLE_PAY_CANCEL_CODE) {
                 endFlowWithError(ctx, ctx.i18n.paymentCancelled);
 
@@ -847,35 +842,35 @@
     /* Local methods (Bank) ------------------------------------------------------------------ */
 
     function localMethodsForCustomer(config) {
-        var country = String(asObject(asObject(config.localPayment).address).countryCode || '').toUpperCase();
+        const country = String(asObject(asObject(config.localPayment).address).countryCode || '').toUpperCase();
 
         if (!country || !Array.isArray(config.localMethods)) {
             return [];
         }
 
-        return config.localMethods.filter(function (method) {
+        return config.localMethods.filter((method) => {
             return Array.isArray(method.countries) && method.countries.indexOf(country) !== -1;
         });
     }
 
     function setUpLocalMethods(ctx) {
-        var methods = localMethodsForCustomer(ctx.config);
+        const methods = localMethodsForCustomer(ctx.config);
 
         if (ctx.gateway.paypalEnabled !== true || !methods.length) {
             return null;
         }
 
-        return loadScripts(ctx, ['local-payment']).then(function () {
+        return loadScripts(ctx, ['local-payment']).then(() => {
             return window.braintree.localPayment.create({ client: ctx.client });
-        }).then(function (localPayment) {
-            var section = ctx.ui.sections.bank;
-            var list = createElement('div', 'kecom-braintree__bank-list');
+        }).then((localPayment) => {
+            const section = ctx.ui.sections.bank;
+            const list = createElement('div', 'kecom-braintree__bank-list');
 
             section.appendChild(createElement('p', 'kecom-braintree__hint', ctx.i18n.chooseBank));
-            methods.forEach(function (method) {
-                var button = createButton('kecom-braintree__bank-button', method.label);
+            methods.forEach((method) => {
+                const button = createButton('kecom-braintree__bank-button', method.label);
 
-                button.addEventListener('click', function () {
+                button.addEventListener('click', () => {
                     payWithLocalMethod(ctx, localPayment, method);
                 });
                 list.appendChild(button);
@@ -887,41 +882,39 @@
 
     /** Tell the store the payment ID before the bank opens. Resolves with true or false. */
     function registerLocalPayment(ctx, paymentId) {
-        var config = ctx.config;
-        var body = new FormData();
+        const config = ctx.config;
+        const body = new FormData();
 
         body.append(config.fields.attempt, config.attempt);
         body.append(config.fields.paymentId, paymentId);
 
-        return fetch(config.localStartUrl, { method: 'POST', credentials: 'same-origin', body: body }).then(function (response) {
+        return fetch(config.localStartUrl, { method: 'POST', credentials: 'same-origin', body: body }).then((response) => {
             return response.ok;
-        }, function () {
+        }, () => {
             return false;
         });
     }
 
     /** startPayment opens the pop-up, so it runs synchronously in the click. */
     function payWithLocalMethod(ctx, localPayment, method) {
-        var config = ctx.config;
-        var data = asObject(config.localPayment);
-        var address = withoutEmpty(data.address);
-        var end;
-        var options;
+        const config = ctx.config;
+        const data = asObject(config.localPayment);
+        const address = withoutEmpty(data.address);
 
         if (!beginFlow(ctx)) {
             return;
         }
 
         end = createFlowEnd(ctx);
-        options = {
+        const options = {
             paymentType: method.type,
             amount: config.amount,
             currencyCode: config.currency,
             givenName: data.givenName || '',
             surname: data.surname || '',
             fallback: { url: config.localFallbackUrl, buttonText: ctx.i18n.returnToStore },
-            onPaymentStart: function (paymentData, start) {
-                return registerLocalPayment(ctx, paymentData.paymentId).then(function (registered) {
+            onPaymentStart: (paymentData, start) => {
+                return registerLocalPayment(ctx, paymentData.paymentId).then((registered) => {
                     if (registered) {
                         start();
 
@@ -944,10 +937,10 @@
             options.address = address;
         }
 
-        localPayment.startPayment(options).then(function (payload) {
+        localPayment.startPayment(options).then((payload) => {
             submitNonce(ctx, config.methods.local, payload.nonce);
-        }).catch(function (error) {
-            var code = errorCode(error);
+        }).catch((error) => {
+            const code = errorCode(error);
 
             if (LOCAL_CANCEL_CODES.indexOf(code) !== -1) {
                 end(ctx.i18n.paymentCancelled, error);
@@ -962,8 +955,8 @@
     /* US bank account (ACH) ----------------------------------------------------------------- */
 
     function addField(ctx, parent, name, labelText, control) {
-        var field = createElement('div', 'kecom-braintree__field kecom-braintree__field--' + name);
-        var label = createElement('label', 'kecom-braintree__label', labelText);
+        const field = createElement('div', 'kecom-braintree__field kecom-braintree__field--' + name);
+        const label = createElement('label', 'kecom-braintree__label', labelText);
 
         control.id = ctx.config.rootId + '-ach-' + name;
         label.htmlFor = control.id;
@@ -975,7 +968,7 @@
     }
 
     function addInput(ctx, parent, name, labelText, value, numeric) {
-        var input = createElement('input', 'kecom-braintree__input');
+        const input = createElement('input', 'kecom-braintree__input');
 
         input.type = 'text';
         input.value = value || '';
@@ -988,10 +981,10 @@
     }
 
     function addSelect(ctx, parent, name, labelText, options) {
-        var select = createElement('select', 'kecom-braintree__input');
+        const select = createElement('select', 'kecom-braintree__input');
 
-        options.forEach(function (option) {
-            var element = createElement('option', '', option[1]);
+        options.forEach((option) => {
+            const element = createElement('option', '', option[1]);
 
             element.value = option[0];
             select.appendChild(element);
@@ -1005,23 +998,23 @@
             return null;
         }
 
-        return loadScripts(ctx, ['us-bank-account']).then(function () {
+        return loadScripts(ctx, ['us-bank-account']).then(() => {
             return window.braintree.usBankAccount.create({ client: ctx.client });
-        }).then(function (usBankAccount) {
+        }).then((usBankAccount) => {
             buildAchForm(ctx, usBankAccount);
             ctx.available.ach = true;
         });
     }
 
     function buildAchForm(ctx, usBankAccount) {
-        var i18n = ctx.i18n;
-        var ach = ctx.config.ach;
-        var holder = asObject(ach.accountHolder);
-        var section = ctx.ui.sections.ach;
-        var personal = createElement('div', 'kecom-braintree__fields');
-        var business = createElement('div', 'kecom-braintree__fields');
-        var button = createButton('kecom-braintree__pay', ach.buttonLabel);
-        var inputs = {};
+        const i18n = ctx.i18n;
+        const ach = ctx.config.ach;
+        const holder = asObject(ach.accountHolder);
+        const section = ctx.ui.sections.ach;
+        const personal = createElement('div', 'kecom-braintree__fields');
+        const business = createElement('div', 'kecom-braintree__fields');
+        const button = createButton('kecom-braintree__pay', ach.buttonLabel);
+        const inputs = {};
 
         inputs.routingNumber = addInput(ctx, section, 'routing-number', i18n.routingNumber, '', true);
         inputs.routingNumber.maxLength = 9;
@@ -1034,11 +1027,11 @@
         inputs.businessName = addInput(ctx, business, 'business-name', i18n.businessName, '');
         business.hidden = true;
 
-        inputs.ownershipType.addEventListener('change', function () {
+        inputs.ownershipType.addEventListener('change', () => {
             business.hidden = inputs.ownershipType.value !== 'business';
             personal.hidden = !business.hidden;
         });
-        button.addEventListener('click', function () {
+        button.addEventListener('click', () => {
             payWithBankAccount(ctx, usBankAccount, inputs);
         });
 
@@ -1060,13 +1053,13 @@
 
     /** Read and check the bank fields. Returns null when a field is not valid. */
     function readBankDetails(ctx, inputs) {
-        var routingNumber = inputs.routingNumber.value.replace(/\s+/g, '');
-        var accountNumber = inputs.accountNumber.value.replace(/\s+/g, '');
-        var ownershipType = inputs.ownershipType.value;
-        var billingAddress = withoutEmpty(asObject(ctx.config.ach.accountHolder).billingAddress);
-        var names = ownershipType === 'business' ? ['businessName'] : ['firstName', 'lastName'];
-        var invalid = false;
-        var details = {
+        const routingNumber = inputs.routingNumber.value.replace(/\s+/g, '');
+        const accountNumber = inputs.accountNumber.value.replace(/\s+/g, '');
+        const ownershipType = inputs.ownershipType.value;
+        const billingAddress = withoutEmpty(asObject(ctx.config.ach.accountHolder).billingAddress);
+        const names = ownershipType === 'business' ? ['businessName'] : ['firstName', 'lastName'];
+        let invalid = false;
+        const details = {
             routingNumber: routingNumber,
             accountNumber: accountNumber,
             accountType: inputs.accountType.value,
@@ -1075,7 +1068,7 @@
 
         invalid = markInvalid(inputs.routingNumber, !/^\d{9}$/.test(routingNumber)) || invalid;
         invalid = markInvalid(inputs.accountNumber, !/^\d{1,17}$/.test(accountNumber)) || invalid;
-        names.forEach(function (name) {
+        names.forEach((name) => {
             details[name] = inputs[name].value.trim();
             invalid = markInvalid(inputs[name], details[name] === '') || invalid;
         });
@@ -1088,13 +1081,12 @@
     }
 
     function payWithBankAccount(ctx, usBankAccount, inputs) {
-        var details;
 
         if (ctx.busy || ctx.submitted) {
             return;
         }
 
-        details = readBankDetails(ctx, inputs);
+        const details = readBankDetails(ctx, inputs);
         if (!details) {
             showError(ctx, ctx.i18n.bankFieldsInvalid);
 
@@ -1102,9 +1094,9 @@
         }
 
         beginFlow(ctx);
-        usBankAccount.tokenize({ bankDetails: details, mandateText: ctx.config.ach.mandateText }).then(function (payload) {
+        usBankAccount.tokenize({ bankDetails: details, mandateText: ctx.config.ach.mandateText }).then((payload) => {
             submitNonce(ctx, ctx.config.methods.ach, payload.nonce);
-        }).catch(function (error) {
+        }).catch((error) => {
             failFlow(ctx, error, ctx.i18n.paymentFailed);
         });
     }
@@ -1112,17 +1104,17 @@
     /* Layout -------------------------------------------------------------------------------- */
 
     function selectSection(ctx, selected) {
-        Object.keys(ctx.ui.chooserButtons).forEach(function (key) {
+        Object.keys(ctx.ui.chooserButtons).forEach((key) => {
             ctx.ui.chooserButtons[key].setAttribute('aria-pressed', key === selected ? 'true' : 'false');
             ctx.ui.sections[key].hidden = key !== selected;
         });
     }
 
     function buildChooser(ctx, sections) {
-        sections.forEach(function (key) {
-            var button = createButton('kecom-braintree__choice', ctx.i18n[SECTION_LABELS[key]]);
+        sections.forEach((key) => {
+            const button = createButton('kecom-braintree__choice', ctx.i18n[SECTION_LABELS[key]]);
 
-            button.addEventListener('click', function () {
+            button.addEventListener('click', () => {
                 selectSection(ctx, key);
             });
             ctx.ui.chooserButtons[key] = button;
@@ -1141,15 +1133,15 @@
 
     /** Show the methods that set up, in the fixed order, and remove the rest. */
     function showAvailableMethods(ctx) {
-        var ui = ctx.ui;
-        var wallets = WALLETS.filter(function (key) {
+        const ui = ctx.ui;
+        const wallets = WALLETS.filter((key) => {
             return ctx.available[key];
         });
-        var sections = SECTIONS.filter(function (key) {
+        const sections = SECTIONS.filter((key) => {
             return ctx.available[key];
         });
 
-        WALLETS.concat(SECTIONS).forEach(function (key) {
+        WALLETS.concat(SECTIONS).forEach((key) => {
             if (!ctx.available[key]) {
                 removeElement(ui.wallets[key] || ui.sections[key]);
             }
@@ -1185,42 +1177,42 @@
 
     function setUpMethods(ctx) {
         return Promise.all([
-            guard('data-collector', function () {
+            guard('data-collector', () => {
                 return setUpDataCollector(ctx);
             }),
-            guard('three-d-secure', function () {
+            guard('three-d-secure', () => {
                 return setUpThreeDSecure(ctx);
             }),
-            guard('apple-pay', function () {
+            guard('apple-pay', () => {
                 return setUpApplePay(ctx);
             }),
-            guard('google-pay', function () {
+            guard('google-pay', () => {
                 return setUpGooglePay(ctx);
             }),
-            guard('paypal', function () {
+            guard('paypal', () => {
                 return setUpPayPal(ctx);
             }),
-            guard('venmo', function () {
+            guard('venmo', () => {
                 return setUpVenmo(ctx);
             }),
-            guard('hosted-fields', function () {
+            guard('hosted-fields', () => {
                 return setUpCard(ctx);
             }),
-            guard('local-payment', function () {
+            guard('local-payment', () => {
                 return setUpLocalMethods(ctx);
             }),
-            guard('us-bank-account', function () {
+            guard('us-bank-account', () => {
                 return setUpAch(ctx);
             })
-        ]).then(function () {
+        ]).then(() => {
             showAvailableMethods(ctx);
         });
     }
 
     /* Entry point --------------------------------------------------------------------------- */
 
-    window.kirkiBraintreeCheckout = function (config) {
-        var ctx = {
+    window.kirkiBraintreeCheckout = (config) => {
+        const ctx = {
             config: config,
             i18n: config.i18n || {},
             ui: null,
@@ -1244,12 +1236,12 @@
             return;
         }
 
-        window.braintree.client.create({ authorization: config.clientToken }).then(function (client) {
+        window.braintree.client.create({ authorization: config.clientToken }).then((client) => {
             ctx.client = client;
             ctx.gateway = client.getConfiguration().gatewayConfiguration || {};
 
             return setUpMethods(ctx);
-        }).catch(function (error) {
+        }).catch((error) => {
             logWarning('client', error);
             showSetupError(ctx);
         });
