@@ -179,7 +179,7 @@ class OnlinePaymentService
      * request and never runs next to the old code. Then the old plugin is
      * deleted. A failure before the swap leaves the old plugin as it was.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param array<string, string> $gateway    Catalog entry of the new slug.
      * @param string                $old_plugin Basename of the old plugin, e.g. "kirki-stripe/kirki-stripe.php".

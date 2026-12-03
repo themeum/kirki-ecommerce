@@ -11,7 +11,7 @@ defined('ABSPATH') || exit;
  * working until the owner moves it with "Update" in the Payments settings.
  * Remove this class in 2.0.0.
  *
- * @since 1.0.3
+ * @since 1.0.4
  */
 class LegacyPaymentGateways
 {
@@ -42,7 +42,7 @@ class LegacyPaymentGateways
     /**
      * Get the old slug of a new gateway slug.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param string $new_slug Gateway slug, e.g. "kirki-ecommerce-stripe".
      * @return string|null The released old slug, or null when the gateway never had one.
@@ -61,7 +61,7 @@ class LegacyPaymentGateways
     /**
      * Get the new slug of an old gateway slug.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param string $old_slug Released old slug, e.g. "kirki-stripe".
      * @return string
@@ -77,7 +77,7 @@ class LegacyPaymentGateways
      * Orders keep the icon URL from checkout time. When it points into an old
      * gateway folder, that folder no longer exists after the move.
      *
-     * @since 1.0.3
+     * @since 1.0.4
      *
      * @param string|null $url Stored icon URL.
      * @return string|null The URL in the new folder, or the URL unchanged.

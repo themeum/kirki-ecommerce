@@ -129,7 +129,7 @@ const SortablePaymentMethod = (props: SortablePaymentMethodProps) => {
               loading={isUpdating}
               data-slot="payment-method-update"
               cssOverride={{
-                padding: '0 8px',
+                padding: `0px ${theme.spacing[2]}`,
                 maxHeight: '24px',
                 ...theme.typography.micro(),
               }}

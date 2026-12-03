@@ -24,11 +24,11 @@
 
 ## 4. Core: legacy mapping and move
 
-- [x] 4.1 Add `app/Payment/LegacyPaymentGateways.php` (`@since 1.0.3`): `SLUGS` (16 old slugs), `old_slug()`, `installed()`, `icon_url()` as design Decision 1 describes. Add a docblock note that the class goes in 2.0.0.
+- [x] 4.1 Add `app/Payment/LegacyPaymentGateways.php` (`@since 1.0.4`): `SLUGS` (16 old slugs), `old_slug()`, `installed()`, `icon_url()` as design Decision 1 describes. Add a docblock note that the class goes in 2.0.0.
 - [x] 4.2 `PaymentGatewayUpdates::state()`: add the legacy branch and the `is_legacy` key (design Decision 2). Update its `@return` docblock.
 - [x] 4.3 `OnlinePaymentService`: add `$activate` to `install_package()`, add `move_plugin()` (install inactive → swap the basename in `active_plugins` with `Option::get/set(..., false)` and in `active_sitewide_plugins` with the framework site-option methods → `Extension::remove()`), make `update_plugin()` call it for legacy states, and add `move_legacy_plugins()` (catalog flush, per-gateway `try/catch`, never throws). — Note (user decision): single-site only for now. A network-active old gateway is skipped before any change (it stays a legacy install with the fallback); the `active_sitewide_plugins` swap is task 4.9.
 - [x] 4.4 `InjectPaymentGatewayUpdates::handle()`: skip states with `is_legacy`.
-- [x] 4.5 `config/version-updates.php`: add `'1.0.3' => function () { (new OnlinePaymentService())->move_legacy_plugins(); }`.
+- [x] 4.5 `config/version-updates.php`: add `'1.0.4' => function () { (new OnlinePaymentService())->move_legacy_plugins(); }`.
 - [x] 4.6 Tests in `tests/Integration/PaymentGatewayUpdatesTest.php` (change the fixtures to `kirki-ecommerce-payfast`): an old install is an update whatever its version; old + new installed is still legacy; an unrelated `kirki-pro` is ignored; a blocked requirement blocks the move; the transient filter skips legacy states.
 - [x] 4.7 Tests for the move (new `tests/Integration/PaymentGatewaySlugMigrationTest.php`, with a catalog stub and a stubbed package install): an active old gateway → the new basename is at the same position in `active_plugins` and the old one is gone; an inactive old gateway → the new one is installed but not active; a failed install leaves `active_plugins` and the old folder unchanged; one failure does not stop the next gateway; `move_legacy_plugins()` does not throw when the catalog fails; network-active on multisite (skip when not multisite). — Note: the network-active test asserts "not moved yet" until 4.9; an untrusted-package test was added. The install is stubbed in the test service.
 - [x] 4.9 After 3.1: in `move_plugin()`, replace the network-active guard with the swap of the basename key in `active_sitewide_plugins` (framework site-option methods). Change the network-active test to expect the new key and the deleted old folder. — Note: the test runs only with `WP_MULTISITE=1`; `bash kirki-ecommerce-test` does not set it, so it skips there.
@@ -45,7 +45,7 @@
 
 ## 6. Docs
 
-- [x] 6.1 `docs/payment-gateways.md`: change the paths and slugs to `kirki-ecommerce-*`, and add a numbered section "Slug rename (1.0.3)" that covers the old slugs, the move steps, the fallback, the notice, the icon rewrite, the release order (catalog first, then core), and that WordPress's own updater does not move old gateways.
+- [x] 6.1 `docs/payment-gateways.md`: change the paths and slugs to `kirki-ecommerce-*`, and add a numbered section "Slug rename (1.0.4)" that covers the old slugs, the move steps, the fallback, the notice, the icon rewrite, the release order (catalog first, then core), and that WordPress's own updater does not move old gateways.
 - [x] 6.2 `README.md` (`cd payments/kirki-ecommerce-stripe`), `.claude/skills/payment-gateway/{SKILL,architecture,definition-of-done,lifecycle}.md` (`payments/kirki-ecommerce-<slug>/`, `kirki-ecommerce-<slug>.php`, id = slug without `kirki-ecommerce-`, function prefix `kirki_ecommerce_<slug>_`), and the icon examples in `docs/ecommerce/orders/*.yml`.
 - [x] 6.3 Verify: `git grep -nE "payments/kirki-[a-z]" -- . ':!openspec/changes/archive' ':!openspec/specs' ':!.review' ':!**/vendor/**'` shows only `kirki-ecommerce-*` paths (and `kirki-paddle`); `npm run typecheck && npm test` (from resources/app/). — Note: the grep also matches `tests/Unit/Payment/PaymentGatewayCatalogTest.php` (`kirki-payments/kirki-stripe/logo.svg`, a bucket URL fixture, not a `payments/` folder) and history text in this change. The skill header example now says `Kirki eCommerce <Name>`.
 

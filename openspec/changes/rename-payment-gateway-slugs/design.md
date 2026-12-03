@@ -53,7 +53,7 @@ When both the old and the new basename are installed (a partial move), the state
 - `update_plugin()`: when the state `is_legacy`, call `move_plugin()` instead of `install_package()`. It then returns `find_or_fail($id)`, which is still the old provider instance in this request.
 - **Correction (user decision):** there is no `move_legacy_plugins()`. Only `update_plugin()` calls `move_plugin()` (see Decision 5).
 
-**Correction during implementation (user decision):** the move ships single-site first. `move_plugin()` stops before any change when the old plugin is active but not in `active_plugins` (that is, network-active), so the gateway stays a legacy install with the "Update" button and the notice. The `active_sitewide_plugins` swap comes with the framework site-option methods (task 4.9). Until then the `1.0.3` callback does not move network-active gateways on multisite. — Done in task 4.9 with themeum/framework 3.4.0 (`Option::get_site()` / `Option::set_site()`): the guard is gone, and a network-active gateway moves with the same key order and activation time.
+**Correction during implementation (user decision):** the move ships single-site first. `move_plugin()` stops before any change when the old plugin is active but not in `active_plugins` (that is, network-active), so the gateway stays a legacy install with the "Update" button and the notice. The `active_sitewide_plugins` swap comes with the framework site-option methods (task 4.9). Until then the `1.0.4` callback does not move network-active gateways on multisite. — Done in task 4.9 with themeum/framework 3.4.0 (`Option::get_site()` / `Option::set_site()`): the guard is gone, and a network-active gateway moves with the same key order and activation time.
 
 ### 4. Activate by swapping the basename, not by `activate_plugin()`
 
@@ -105,4 +105,4 @@ The four order resources wrap the stored icon in `LegacyPaymentGateways::icon_ur
 2. Publish the catalog with `--full`. The old-slug entries leave the catalog, and their zips stay in the bucket.
 3. Release Kirki eCommerce 1.0.4. Each store owner moves each old gateway with "Update" on the Payments page.
 
-Rollback: if 1.0.3 is rolled back to 1.0.2, the moved gateways keep working (1.0.2 finds them by their new catalog slug). The old slugs cannot come back without a reinstall. Releasing core before the catalog is safe: the catalog then has no new-slug entries, so the Payments page offers no move until the new catalog is published.
+Rollback: if 1.0.4 is rolled back to 1.0.3, the moved gateways keep working (1.0.3 finds them by their new catalog slug). The old slugs cannot come back without a reinstall. Releasing core before the catalog is safe: the catalog then has no new-slug entries, so the Payments page offers no move until the new catalog is published.
