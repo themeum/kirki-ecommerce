@@ -105,43 +105,16 @@ class TemplateInclude {
 	}
 
 	/**
-	 * A product details template without a saved SEO title shows the product's title as its SEO title in
-	 * the editor (kirki_page_seo_settings, PageSettings::get_page_settings_data()); saving the settings keeps
-	 * it. The frontend falls back to the product's title the same way (default_document_title()).
-	 *
-	 * @param array|string $seo_settings Saved SEO settings, '' when none.
-	 * @param \WP_Post     $post
-	 * @return array|string
-	 */
-	public function default_seo_settings( $seo_settings, $post ) {
-		$conditions = get_post_meta( $post->ID, 'kirki_template_conditions', true );
-		if ( ! empty( $seo_settings['seoSettings']['seoTitleTag']['value'] ) || ! self::is_product_details( (array) ( $conditions[0] ?? array() ) ) ) {
-			return $seo_settings;
-		}
-
-		$seo_settings = is_array( $seo_settings ) ? $seo_settings : array();
-
-		$seo_settings['seoSettings']['seoTitleTag']['value'] = array(
-			array(
-				'type'  => 'kirki_ecommerce_product',
-				'value' => 'title',
-			),
-		);
-
-		return $seo_settings;
-	}
-
-	/**
-	 * A product details page without an SEO title (e.g. a template made before the default, or a cleared
-	 * title) is titled with its product. Runs after Kirki's SEO title (PluginInitEvents, 10).
+	 * A product details page whose template has no SEO title (a cleared title; new templates get the
+	 * product's SEO from seoSettings in Ecommerce/src/main.js) is titled with the product's SEO title. Runs after Kirki's SEO title (PluginInitEvents, 10).
 	 *
 	 * @param array $parts document_title_parts.
 	 * @return array
 	 */
 	public function default_document_title( $parts ) {
 		$product = get_query_var( 'kirki_ecommerce_product' );
-		if ( empty( $parts['title'] ) && is_array( $product ) && ! empty( $product['title'] ) ) {
-			$parts['title'] = $product['title'];
+		if ( empty( $parts['title'] ) && is_array( $product ) && ! empty( $product['seo_title'] ) ) {
+			$parts['title'] = $product['seo_title'];
 		}
 
 		return $parts;

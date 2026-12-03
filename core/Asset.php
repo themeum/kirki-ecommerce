@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Editor page (?action=kirki): assets/js/editor.min.js.
  * Canvas iframe (?action=kirki&load_for=kirki-iframe): nothing.
- * Every other page: assets/js/preview.min.js and assets/css/preview.min.css.
+ * Every other page where Kirki loads its frontend script: assets/js/preview.min.js and assets/css/preview.min.css.
  * Both scripts get window.wp_kirki_ecommerce.
  */
 class Asset {

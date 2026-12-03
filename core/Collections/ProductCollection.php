@@ -57,8 +57,15 @@ class ProductCollection extends CollectionSource {
 			array( 'id' => 'status', 'title' => __( 'Status', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'created_at', 'title' => __( 'Created at', 'kirki' ), 'type' => 'text' ),
 			array( 'id' => 'updated_at', 'title' => __( 'Updated at', 'kirki' ), 'type' => 'text' ),
+			// The product's SEO from the plugin (ProductResource::seo()), for the product details template's SEO settings.
+			array( 'id' => 'seo_title', 'title' => __( 'SEO title', 'kirki' ), 'type' => 'text' ),
+			array( 'id' => 'seo_description', 'title' => __( 'SEO description', 'kirki' ), 'type' => 'text' ),
+			array( 'id' => 'seo_keywords', 'title' => __( 'SEO keywords', 'kirki' ), 'type' => 'text' ),
+			array( 'id' => 'og_title', 'title' => __( 'Open Graph title', 'kirki' ), 'type' => 'text' ),
+			array( 'id' => 'og_description', 'title' => __( 'Open Graph description', 'kirki' ), 'type' => 'text' ),
+			array( 'id' => 'og_image', 'title' => __( 'Open Graph image', 'kirki' ), 'type' => 'image' ),
 		);
-	}
+	} 
 
 	/**
 	 * One entry per filter wrapper. Attributes become a color swatch filter (type 'color')

@@ -29,9 +29,8 @@ class Hooks {
 		add_filter( 'kirki_utility_page_type_constant', array( $template_include, 'add_utility_page_type_constant' ) );
 		// Products for the editor's item selector of the product details template.
 		add_filter( 'kirki_template_condition_items', array( $template_include, 'condition_items' ), 10, 4 );
-		// Its SEO: the picked product's values in the editor's preview, the product's title by default.
+		// Its SEO: the picked product's values in the editor's preview, the product's SEO title by default.
 		add_filter( 'kirki_template_seo_post_data', array( $template_include, 'seo_post_data' ), 10, 3 );
-		add_filter( 'kirki_page_seo_settings', array( $template_include, 'default_seo_settings' ), 10, 2 );
 		add_filter( 'document_title_parts', array( $template_include, 'default_document_title' ), 11 );
 		// The editor's URL of the store pages (publish popover).
 		add_filter( 'kirki_page_preview_url', array( $template_include, 'preview_url' ), 10, 2 );

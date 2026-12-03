@@ -66,6 +66,26 @@ window.kirki.addNewCustomPageType({
 					title: 'Details',
 					kirkiType: 'template',
 					conditions: [{ type: 'kirki_ecommerce_products', where: 'single', visibility: 'show' }],
+					// Saved as the page's SEO settings when it is created, in the structure the page settings save
+					// (PageService::save()). Each value is a field of the product (ProductCollection::fields()).
+					seoSettings: {
+						seoSettings: {
+							seoTitleTag: { value: [{ type: 'kirki_ecommerce_product', value: 'seo_title' }] },
+							seoMetaDesc: { value: [{ type: 'kirki_ecommerce_product', value: 'seo_description' }] },
+						},
+						openGraph: {
+							openGraphImage: { value: [{ type: 'kirki_ecommerce_product', value: 'og_image' }] },
+							openGraphImageType: { value: 'og_image' },
+							openGraphTitle: {
+								sameAsSeoTitle: false,
+								value: [{ type: 'kirki_ecommerce_product', value: 'og_title' }],
+							},
+							openGraphDesc: {
+								sameAsSeoMeta: false,
+								value: [{ type: 'kirki_ecommerce_product', value: 'og_description' }],
+							},
+						},
+					},
 					hasTemplate: true,
 					templates: [
 						{
