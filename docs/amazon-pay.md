@@ -1,6 +1,6 @@
 # Amazon Pay Payments
 
-The `kirki-amazon-pay` plugin takes payments through the Amazon Pay API v2 hosted checkout. The
+The `kirki-ecommerce-amazon-pay` plugin takes payments through the Amazon Pay API v2 hosted checkout. The
 shopper pays on the Amazon Pay page with the payment method in their Amazon account, and then
 returns to the store. The store marks an order paid only when Amazon Pay reports a captured charge,
 and the amount, the currency, the order reference, and a private attempt token match the order.

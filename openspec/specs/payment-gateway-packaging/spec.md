@@ -89,7 +89,7 @@ The build command SHALL write `gateways/payments`, a JSON list of every
 gateway in `payments/`, built or kept, with `id`, `slug`, `name`,
 `description`, `version`, `requires_kirki_ecommerce`, `requires_wp`, `requires_php`,
 `icon_url`, `download_url`, `sha256` and `source_sha256`. `download_url` SHALL
-start with the `BASE_URL` value and `icon_url` with the `ICON_BASE_URL` value.
+start with the `PAYMENT_BASE_URL` value and `icon_url` with the `PAYMENT_ICON_BASE_URL` value.
 The list SHALL be sorted by `order` (lowest first), then by name A to Z, with
 gateways without `order` last. A gateway in the live catalog that has no
 folder in `payments/` SHALL NOT be in the new catalog, and the command SHALL
@@ -153,7 +153,7 @@ public-read bucket, started and stopped with npm scripts.
 ### Requirement: Build is incremental and driven by the version
 
 Without `--full`, the build command SHALL read the live catalog from
-`{ICON_BASE_URL}/payments`. For each gateway in `payments/`, it SHALL build
+`{PAYMENT_ICON_BASE_URL}/payments`. For each gateway in `payments/`, it SHALL build
 the gateway when the live catalog has no entry with its slug, or when the
 plugin `Version` header differs from the live `version`. For each other
 gateway it SHALL keep the live `sha256` and `source_sha256`, write no
@@ -163,7 +163,7 @@ sort order SHALL come from the source plugin header.
 The command SHALL fail with a clear message, and SHALL tell the maintainer to
 use `--full`, when the live catalog cannot be loaded, when a kept entry has no
 `slug` or `source_sha256`, or when a kept `download_url` does not start with
-`BASE_URL`.
+`PAYMENT_BASE_URL`.
 
 #### Scenario: One gateway changed
 

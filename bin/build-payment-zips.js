@@ -22,7 +22,7 @@ const ROOT = path.resolve(__dirname, '..');
 const PAYMENTS_DIR = path.join(ROOT, 'payments');
 const OUTPUT_DIR = path.join(ROOT, 'gateways');
 const CATALOG_FILE = path.join(OUTPUT_DIR, 'payments');
-const SLUG_PREFIX = 'kirki-';
+const SLUG_PREFIX = 'kirki-ecommerce-';
 const STAGING_EXCLUDES = ['vendor', 'node_modules', '.git', '.DS_Store'];
 const ZIP_EXCLUDES = ['*.DS_Store', '*/composer.lock', '*/.git/*'];
 
