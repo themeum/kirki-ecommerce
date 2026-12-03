@@ -81,7 +81,7 @@ gateways/
 ### Which gateways are built
 
 Without a flag, the build is **incremental**. It downloads the live catalog
-from `{ICON_BASE_URL}/payments` and builds a gateway only when:
+from `{PAYMENT_ICON_BASE_URL}/payments` and builds a gateway only when:
 
 - the live catalog has no entry for its slug (a new gateway), or
 - its `Version` header is different from the live `version`.
@@ -99,11 +99,11 @@ The build stops, writes nothing, and tells you to use `--full` when:
 - it cannot load the live catalog,
 - a live entry has no `slug` or no `source_sha256` (a catalog from before
   incremental builds), or
-- a kept `download_url` does not match the current `BASE_URL`.
+- a kept `download_url` does not match the current `PAYMENT_BASE_URL`.
 
 `npm run build:payments:full` builds every gateway and ignores the live
 catalog. Use it for the first release after this feature, after you change
-`BASE_URL`, or for a new bucket.
+`PAYMENT_BASE_URL`, or for a new bucket.
 
 **A change needs a version bump.** The build hashes the source of each gateway
 (`source_sha256`, without `vendor/`, `node_modules/`, `.git` and `.DS_Store`).
@@ -143,15 +143,15 @@ Two environment values set the URLs written into the catalog:
 
 | Value | Used by | Default (local S3) |
 |-------|---------|--------------------|
-| `BASE_URL` | The store (PHP). Catalog, details and zip downloads. | `http://host.docker.internal:9000/kirki-payments` |
-| `ICON_BASE_URL` | The browser (logos), and the build (live catalog). | `http://localhost:9000/kirki-payments` |
+| `PAYMENT_BASE_URL` | The store (PHP). Catalog, details and zip downloads. | `http://host.docker.internal:9000/kirki-payments` (port from `S3_PORT`) |
+| `PAYMENT_ICON_BASE_URL` | The browser (logos), and the build (live catalog). | `http://localhost:9000/kirki-payments` (port from `S3_PORT`) |
 
 On a real bucket both values are the public bucket URL. The build reads the
-live catalog from `ICON_BASE_URL`, because `BASE_URL` can be a Docker-only host
+live catalog from `PAYMENT_ICON_BASE_URL`, because `PAYMENT_BASE_URL` can be a Docker-only host
 that your machine cannot reach.
 
 The scripts read these values from the `.env` file in the repo root. Copy the
-payment block from `.env.example` (`S3_*`, `AWS_*`, `BASE_URL`, `ICON_BASE_URL`).
+payment block from `.env.example` (`S3_*`, `AWS_*`, `PAYMENT_BASE_URL`, `PAYMENT_ICON_BASE_URL`).
 A value that you set in the shell wins over the file. Without any value, the
 scripts use the local S3 defaults.
 
@@ -229,18 +229,18 @@ It never deletes objects.
 
 | Value | Meaning | Default |
 |-------|---------|---------|
-| `S3_ENDPOINT` | S3 endpoint URL. Set it to an empty string for AWS S3. | `http://localhost:9000` (local S3) |
+| `S3_ENDPOINT` | S3 endpoint URL. Set it to an empty string for AWS S3. | `http://localhost:9000` (local S3, port from `S3_PORT`) |
 | `S3_BUCKET` | Bucket name. | `kirki-payments` |
-| `S3_PREFIX` | Folder inside the bucket, for example `gateways`. `BASE_URL` and `ICON_BASE_URL` must end with the same folder. | empty (bucket root) |
+| `S3_PREFIX` | Folder inside the bucket, for example `gateways`. `PAYMENT_BASE_URL` and `PAYMENT_ICON_BASE_URL` must end with the same folder. | empty (bucket root) |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Credentials. | `minioadmin` for the local S3 only |
 
-For a real bucket, also set `BASE_URL` and `ICON_BASE_URL`. The command stops if
+For a real bucket, also set `PAYMENT_BASE_URL` and `PAYMENT_ICON_BASE_URL`. The command stops if
 you point it at another endpoint without them, so it cannot publish a catalog
 with local URLs. Put the values in `.env`, or set them for one run:
 
 ```bash
 S3_ENDPOINT= S3_BUCKET=my-bucket \
-BASE_URL=https://my-bucket.s3.amazonaws.com ICON_BASE_URL=https://my-bucket.s3.amazonaws.com \
+PAYMENT_BASE_URL=https://my-bucket.s3.amazonaws.com PAYMENT_ICON_BASE_URL=https://my-bucket.s3.amazonaws.com \
 npm run publish:payments
 ```
 
@@ -259,8 +259,8 @@ CDNs do this), because the hash would not match.
 2. Increase its `Version` header, for example `1.0.0` to `1.0.1`.
 3. Add a `## 1.0.1` section to its `CHANGELOG.md`.
 4. If the new code needs a newer core, set `Requires Kirki eCommerce:` to that version.
-5. Run `npm run build:payments` with the production `BASE_URL` and
-   `ICON_BASE_URL`. Check that it lists only the gateways you changed and
+5. Run `npm run build:payments` with the production `PAYMENT_BASE_URL` and
+   `PAYMENT_ICON_BASE_URL`. Check that it lists only the gateways you changed and
    prints no "source changed" warning.
 6. Upload the printed folders, then `gateways/payments` last (section 4).
 

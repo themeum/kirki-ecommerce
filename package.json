@@ -15,7 +15,6 @@
     "s3:down": "docker compose -f docker-compose.payments.yml down",
     "payments:local": "bash bin/payments-catalog local",
     "payments:cloud": "bash bin/payments-catalog cloud",
-    "make:payment-loader-plugin": "bash dev-tools/load-kirki-payment-gateways/build.sh",
     "search:index": "npm run search:index --prefix resources/app",
     "test:app": "npm run test --prefix resources/app",
     "test:php": "composer test:docker",

@@ -10,8 +10,6 @@ const {
   readBaseUrls,
   readGatewayHeader,
   sourceSha256,
-  DEFAULT_BASE_URL,
-  DEFAULT_ICON_BASE_URL,
 } = require('../lib/payment-catalog');
 
 const urls = { baseUrl: 'http://api.test/bucket/', iconBaseUrl: 'http://icons.test/bucket' };
@@ -236,7 +234,7 @@ describe('planBuild', () => {
     assert.throws(() => planBuild([gateway('kirki-ecommerce-a', '1.0.0')], live, urls), /--full/);
   });
 
-  it('asks for --full when a kept download_url is not under BASE_URL', () => {
+  it('asks for --full when a kept download_url is not under PAYMENT_BASE_URL', () => {
     const live = [{ ...liveEntry('kirki-ecommerce-a', '1.0.0'), download_url: 'http://other.test/kirki-ecommerce-a/kirki-ecommerce-a-1.0.0.zip' }];
 
     assert.throws(() => planBuild([gateway('kirki-ecommerce-a', '1.0.0')], live, urls), /--full/);
@@ -292,12 +290,22 @@ describe('sourceSha256', () => {
 });
 
 describe('readBaseUrls', () => {
-  it('uses the local MinIO values by default', () => {
-    assert.deepStrictEqual(readBaseUrls({}), { baseUrl: DEFAULT_BASE_URL, iconBaseUrl: DEFAULT_ICON_BASE_URL });
+  it('uses the local S3 on port 9000 by default', () => {
+    assert.deepStrictEqual(readBaseUrls({}), {
+      baseUrl: 'http://host.docker.internal:9000/kirki-payments',
+      iconBaseUrl: 'http://localhost:9000/kirki-payments',
+    });
+  });
+
+  it('uses S3_PORT for the local S3 defaults', () => {
+    assert.deepStrictEqual(readBaseUrls({ S3_PORT: '9100' }), {
+      baseUrl: 'http://host.docker.internal:9100/kirki-payments',
+      iconBaseUrl: 'http://localhost:9100/kirki-payments',
+    });
   });
 
   it('reads the env values and trims trailing slashes', () => {
-    const env = { BASE_URL: 'https://cdn.example.com/p/', ICON_BASE_URL: 'https://cdn.example.com/p//' };
+    const env = { PAYMENT_BASE_URL: 'https://cdn.example.com/p/', PAYMENT_ICON_BASE_URL: 'https://cdn.example.com/p//' };
 
     assert.deepStrictEqual(readBaseUrls(env), {
       baseUrl: 'https://cdn.example.com/p',
