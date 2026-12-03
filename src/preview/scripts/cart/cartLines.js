@@ -70,11 +70,18 @@ const handleClick = async (event) => {
 	const target = event.target;
 	const button = target instanceof Element ? target.closest(BUTTON_SELECTOR) : null;
 	const line = button?.closest(LINE_SELECTOR);
-	if (!line || line.getAttribute('aria-busy') === 'true') {
+	if (!line) {
 		return;
 	}
 
 	event.preventDefault();
+
+	if (
+		line.getAttribute('aria-busy') === 'true' ||
+		line.closest('[kirki-ecom-instance="cart-wrapper"][aria-busy="true"]')
+	) {
+		return;
+	}
 
 	const { cartItemId } = line.dataset;
 	const quantity = nextQuantity(line, button.getAttribute('kirki-ecom-action'));
@@ -91,7 +98,8 @@ const handleClick = async (event) => {
 		return;
 	}
 
-	line.dispatchEvent(new CustomEvent(CART_EVENTS.UPDATE, { bubbles: true, detail: { cartItemId, quantity } }));
+	const updateTarget = line.isConnected ? line : document;
+	updateTarget.dispatchEvent(new CustomEvent(CART_EVENTS.UPDATE, { bubbles: true, detail: { cartItemId, quantity } }));
 
 	const asset = line.closest(`[${ASSET_ATTRIBUTE}]`);
 	if (asset) {

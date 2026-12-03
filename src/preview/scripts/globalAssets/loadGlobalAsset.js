@@ -1,7 +1,5 @@
 /** Loads a global asset's live HTML from the server and puts it in its container. */
-import kirkiPreview from '../../kirki';
-
-const pendingLoads = new WeakMap();
+import { refreshContent } from '../refreshContent';
 
 /**
  * @param {string} assetId
@@ -49,17 +47,5 @@ const fetchGlobalAsset = async (assetId, { productId, variantId, cartPage }) => 
  * @param {object} context { productId, variantId, cartPage }, see fetchGlobalAsset().
  * @param {Function} isCurrent Whether the asset is still in the same open session.
  */
-export const loadGlobalAsset = async (container, assetId, context, isCurrent) => {
-	const request = {};
-	pendingLoads.set(container, request);
-	try {
-		const html = await fetchGlobalAsset(assetId, context);
-		if (pendingLoads.get(container) !== request || !isCurrent() || !html.trim()) {
-			return;
-		}
-		container.innerHTML = html;
-		kirkiPreview?.initPreviewScripts?.(container);
-	} catch (error) {
-		console.error(error);
-	}
-};
+export const loadGlobalAsset = (container, assetId, context, isCurrent) =>
+	refreshContent(container, { load: () => fetchGlobalAsset(assetId, context), isCurrent });
