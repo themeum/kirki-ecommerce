@@ -1,12 +1,12 @@
 ---
 name: payment-gateway
-description: Add a new online payment gateway add-on to Kirki eCommerce (payments/kirki-<slug>/), or change an existing one, following the bKash/SSLCommerz standard. Holds the full architecture, payment lifecycle, gateway research questions and Definition of Done, so no session needs to re-scan the gateways. Use whenever the user asks to add, integrate, support, build, or plan a payment gateway / payment method / PSP (Stripe, Adyen, Paytm, Alipay, Flutterwave, Mercado Pago, any provider), asks how payments work in this plugin, or works inside payments/kirki-*.
+description: Add a new online payment gateway add-on to Kirki eCommerce (payments/kirki-ecommerce-<slug>/), or change an existing one, following the bKash/SSLCommerz standard. Holds the full architecture, payment lifecycle, gateway research questions and Definition of Done, so no session needs to re-scan the gateways. Use whenever the user asks to add, integrate, support, build, or plan a payment gateway / payment method / PSP (Stripe, Adyen, Paytm, Alipay, Flutterwave, Mercado Pago, any provider), asks how payments work in this plugin, or works inside payments/kirki-ecommerce-*.
 ---
 
 # Payment gateway
 
 Kirki eCommerce takes online payments through **gateway add-ons**: one small
-WordPress plugin per gateway in `payments/kirki-<slug>/`. Each add-on extends the
+WordPress plugin per gateway in `payments/kirki-ecommerce-<slug>/`. Each add-on extends the
 core `PaymentProvider` class and registers itself through a filter. The store
 installs add-ons from a remote catalog (S3).
 
@@ -22,7 +22,7 @@ gateways:
 
 ## The reference gateways
 
-Copy **only** `payments/kirki-sslcommerz/`, `payments/kirki-bkash/` and
+Copy **only** `payments/kirki-ecommerce-sslcommerz/`, `payments/kirki-ecommerce-bkash/` and
 `payments/kirki-ecommerce-amazon-pay/`, and their tests in `tests/Unit/Payment/`. They
 follow every rule in `lifecycle.md`. Amazon Pay is the model for signed API
 requests (RSA-PSS without a library), a checkout that the gateway's script
@@ -72,7 +72,12 @@ SDK), never to copy their settlement or refund code.
   `Superglobals`, queue jobs. No `wp_remote_*`, no transients, no `$_POST`.
 - Gateway plugins call `add_action`/`add_filter` natively. They act as third
   parties, so the core `FilterHook` rule does not apply to them
-  (`.claude/rules/php-standards.md`).
+  (`.claude/rules/php-standards.md`). Do not use `FilterHook::` or
+  `ActionHook::`. They first shipped in Kirki eCommerce 1.0.3. Stores on
+  1.0.0–1.0.2 can install a gateway from the same catalog, and they would get
+  a "Class not found" fatal error. Also, the top-level `plugins_loaded` hook
+  runs before `kirki-ecommerce/` loads. Change this only after the gateways
+  require Kirki eCommerce 1.0.3 or later.
 - User-facing text says "Kirki eCommerce", never "Kirki" alone, for the core
   plugin. The add-on's own name ("Kirki Paytm") is fine.
 - No Yoda conditions.

@@ -1,6 +1,6 @@
 ## Purpose
 
-Moves payment gateway add-ons that a store installed under an old `kirki-<x>` slug to the new `kirki-ecommerce-<x>` slug, without turning the gateway off or losing its settings.
+Moves payment gateway add-ons that a store installed under an old `kirki-<x>` slug to the new `kirki-ecommerce-<x>` slug, without turning the gateway off or losing its settings. The move starts only when the owner presses "Update" in the Payments settings.
 
 ## ADDED Requirements
 
@@ -44,7 +44,7 @@ To move an old gateway, the system SHALL get the new-slug package from the catal
 
 ### Requirement: A failed move keeps the old gateway working
 
-When a step of the move fails (the catalog cannot load, the catalog has no entry for the gateway, the download fails, the checksum does not match, or the plugin files cannot be written), the system SHALL stop the move of that gateway. The old gateway SHALL stay installed with the same active state. A failure for one gateway SHALL NOT stop the move of the other gateways. A gateway that is only partly moved SHALL still count as an old gateway, so a later move can finish it.
+When a step of the move fails (the catalog cannot load, the catalog has no entry for the gateway, the download fails, the checksum does not match, or the plugin files cannot be written), the system SHALL stop the move of that gateway. The old gateway SHALL stay installed with the same active state. A gateway that is only partly moved SHALL still count as an old gateway, so a later move can finish it.
 
 #### Scenario: Host needs FTP credentials
 
@@ -61,19 +61,24 @@ When a step of the move fails (the catalog cannot load, the catalog has no entry
 - **WHEN** the new plugin is installed and active but the old folder cannot be deleted
 - **THEN** the old plugin is not active, and a later move deletes the old folder
 
-### Requirement: Gateways are moved after the core update
+### Requirement: Old gateways keep working until the owner moves them
 
-When Kirki eCommerce runs its version-update tasks for version 1.0.3, the system SHALL try once to move every old gateway that is installed. A failure SHALL NOT show an error page and SHALL NOT stop the admin request. The system SHALL NOT try again automatically after this one attempt.
+The core update SHALL NOT move, change or delete an old gateway, and its version-update tasks SHALL NOT request the catalog for it. An active old gateway SHALL keep working at checkout and keep its settings. The system SHALL move an old gateway only when an admin presses "Update" for it in the Payments settings. The system SHALL NOT show an admin notice for old gateways.
 
-#### Scenario: Core update on a store with old gateways
+#### Scenario: Core update on a store with an old gateway
 
-- **WHEN** a store with `kirki-stripe` (active) and `kirki-bkash` (inactive) updates Kirki eCommerce to 1.0.3 and an admin page loads
-- **THEN** both gateways are moved, and `kirki-ecommerce-stripe` is active
+- **WHEN** a store with `kirki-stripe` (active) updates Kirki eCommerce to 1.0.4 and an admin page loads
+- **THEN** `kirki-stripe` is still installed and active, checkout offers Stripe with the same settings, no catalog request is made, and no admin notice shows
 
-#### Scenario: Move fails during the core update
+#### Scenario: Owner moves the gateway
 
-- **WHEN** the move fails during the version-update tasks
-- **THEN** the admin page loads as usual, and the old gateway still shows an update on the Payments page
+- **WHEN** the admin presses "Update" for Stripe in the Payments settings
+- **THEN** the system moves `kirki-stripe` to `kirki-ecommerce-stripe`
+
+#### Scenario: Inactive old gateway
+
+- **WHEN** `kirki-bkash` is installed but not active
+- **THEN** the Payments settings show no "Update" for bKash, and `kirki-bkash` stays installed until the owner activates it and presses "Update"
 
 ### Requirement: Old orders keep their gateway icon
 
@@ -93,22 +98,3 @@ Orders store the gateway icon URL from the time of checkout. When an order API r
 
 - **WHEN** an order stores an icon that is not under an old-slug folder
 - **THEN** the response returns it as stored
-
-### Requirement: Admin notice for old gateways
-
-While one or more old gateways are installed, the system SHALL show an admin notice on wp-admin pages to users who can install plugins. The notice SHALL name each old gateway, SHALL say that the gateway needs an update to keep getting updates, SHALL link to the Kirki eCommerce Payments settings page, and SHALL tell the owner to activate an inactive old gateway first, because the Payments settings list only active gateways. The notice SHALL NOT show when no old gateway is installed.
-
-#### Scenario: Old gateway left
-
-- **WHEN** `kirki-stripe` is still installed and an administrator opens wp-admin
-- **THEN** a notice names Stripe, links to the Payments settings page, and says to activate an inactive gateway first
-
-#### Scenario: All gateways moved
-
-- **WHEN** no old gateway is installed
-- **THEN** no notice shows
-
-#### Scenario: User without the capability
-
-- **WHEN** a user who cannot install plugins opens wp-admin
-- **THEN** no notice shows

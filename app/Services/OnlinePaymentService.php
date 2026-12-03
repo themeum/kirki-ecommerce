@@ -11,7 +11,6 @@ use Kirki\Ecommerce\Framework\Exceptions\HttpException;
 use Kirki\Ecommerce\Framework\Exceptions\NotFoundException;
 use Kirki\Ecommerce\Framework\Http\Response;
 use Kirki\Ecommerce\Framework\Wordpress\Extension;
-use Kirki\Ecommerce\App\Payment\LegacyPaymentGateways;
 use Kirki\Ecommerce\App\Payment\PaymentGatewayCatalog;
 use Kirki\Ecommerce\App\Payment\PaymentGatewayUpdates;
 use Kirki\Ecommerce\App\Payment\PaymentProvider;
@@ -169,38 +168,6 @@ class OnlinePaymentService
         Payment::init_registry();
 
         return $this->find_or_fail($id);
-    }
-
-    /**
-     * Move every gateway that is still installed under its old `kirki-<x>` slug.
-     *
-     * A failure skips that gateway only. The Payments page and the admin
-     * notice stay as the fallback for it. A store with no old gateway file
-     * returns before the catalog request, so a fresh install stays fast.
-     *
-     * @since 1.0.3
-     *
-     * @return void
-     */
-    public function move_legacy_plugins()
-    {
-        if (!LegacyPaymentGateways::installed()) {
-            return;
-        }
-
-        $this->catalog->flush();
-
-        foreach ($this->updates->states() as $state) {
-            if (!$state['is_legacy'] || !$state['update_available']) {
-                continue;
-            }
-
-            try {
-                $this->move_plugin($state['gateway'], $state['plugin']);
-            } catch (Exception $exception) {
-                continue;
-            }
-        }
     }
 
     /**

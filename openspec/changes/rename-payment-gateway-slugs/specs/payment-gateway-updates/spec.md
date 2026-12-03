@@ -132,3 +132,73 @@ the provider as the request found it.
 
 - **WHEN** a request includes a `download_url` field
 - **THEN** the field is ignored and the catalog URL is used
+
+### Requirement: Payments settings show gateway updates
+
+The available-gateways dialog SHALL show an "Update Available" badge, in place
+of the "Added" badge, for each installed gateway with an offered update, and a
+small secondary "Update" button on the right of that row. Pressing it SHALL call
+the update endpoint. During the request the "Update" button SHALL show a spinner
+at its center in place of its label and SHALL keep its size and position, and the
+other "Add" and "Update" buttons SHALL be disabled until the request ends. After
+success the row SHALL show only "Added", and the payment lists SHALL refresh. On
+failure the system SHALL show the error message. For a blocked update the dialog
+SHALL show the "Update Available" badge and, in place of the button, an info icon
+whose tooltip shows the reason. Each installed gateway row in the Payments list
+SHALL show a small secondary "Update now" button next to the gateway name when
+an update is offered, and no badge. Pressing it SHALL call the update endpoint
+directly, without opening the dialog. During the request that button SHALL show
+a spinner at its center and keep its size and position. After success the
+payment lists SHALL refresh, and on failure the system SHALL show the error
+message. A blocked update SHALL show no button and no badge in the Payments
+list. The dialog shows the reason.
+
+#### Scenario: Update button
+
+- **WHEN** the dialog lists an installed gateway with an offered update
+- **THEN** the row shows the "Update Available" badge and an "Update" button, and no "Added" badge
+
+#### Scenario: Update in progress
+
+- **WHEN** the admin presses "Update"
+- **THEN** the "Update" button shows a spinner at its center and keeps its size and position
+
+#### Scenario: Update succeeds
+
+- **WHEN** the admin presses "Update" and the request succeeds
+- **THEN** the button goes away, the row shows "Added", and the lists refresh
+
+#### Scenario: Update fails
+
+- **WHEN** the request fails
+- **THEN** the error message shows and the "Update" button shows again
+
+#### Scenario: Requirement not met
+
+- **WHEN** the update is blocked by `requires_kirki_ecommerce`
+- **THEN** the row shows "Update Available" and an info icon whose tooltip shows
+  the reason, which names the required version and what to do, and no "Update" button
+
+#### Scenario: Update button on the installed list
+
+- **WHEN** an installed gateway has an offered update
+- **THEN** its row in the Payments list shows an "Update now" button next to the
+  gateway name, and pressing the button updates the gateway without opening the dialog
+
+#### Scenario: Update from the installed list in progress
+
+- **WHEN** the admin presses "Update now" in a Payments list row
+- **THEN** that button shows a spinner at its center and keeps its size and position,
+  and after success the lists refresh
+
+#### Scenario: Old-slug gateway from the installed list
+
+- **WHEN** `kirki-stripe` is installed and active and the admin presses "Update now" in its
+  Payments list row
+- **THEN** the system moves it to `kirki-ecommerce-stripe`, as the
+  `payment-gateway-slug-migration` capability describes
+
+#### Scenario: Blocked update on the installed list
+
+- **WHEN** an installed gateway has a newer version, but a requirement blocks the update
+- **THEN** its row in the Payments list shows no "Update now" button and no badge

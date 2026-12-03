@@ -12,9 +12,6 @@ class PaymentGatewaySlugMigrationTest extends WP_UnitTestCase
 {
     protected const SLUGS = ['kirki-stripe', 'kirki-bkash', 'kirki-ecommerce-stripe', 'kirki-ecommerce-bkash'];
 
-    /** @var PaymentGatewayCatalog The catalog stub of the last service(); its `reads` counts all() and flush() calls. */
-    protected $catalog;
-
     protected function tearDown(): void
     {
         foreach (static::SLUGS as $slug) {
@@ -59,39 +56,29 @@ class PaymentGatewaySlugMigrationTest extends WP_UnitTestCase
     /**
      * A service whose catalog is fixed and whose install writes the plugin file without a download.
      *
+     * The dummy plugin files register no provider, so `find_or_fail()` finds nothing to check.
+     *
      * @param string[] $failing Download URLs whose install fails.
      */
-    protected function service(array $gateways, array $failing = [], bool $catalog_fails = false): OnlinePaymentService
+    protected function service(array $gateways, array $failing = []): OnlinePaymentService
     {
-        $catalog = new class ($gateways, $catalog_fails) extends PaymentGatewayCatalog {
-            public $reads = 0;
+        $catalog = new class ($gateways) extends PaymentGatewayCatalog {
             protected $gateways;
-            protected $fail;
 
-            public function __construct(array $gateways, bool $fail)
+            public function __construct(array $gateways)
             {
                 $this->gateways = $gateways;
-                $this->fail = $fail;
             }
 
             public function all()
             {
-                $this->reads++;
-
-                if ($this->fail) {
-                    throw new Exception('down');
-                }
-
                 return $this->gateways;
             }
 
             public function flush()
             {
-                $this->reads++;
             }
         };
-
-        $this->catalog = $catalog;
 
         return new class ($catalog, $failing) extends OnlinePaymentService {
             protected $failing;
@@ -100,6 +87,11 @@ class PaymentGatewaySlugMigrationTest extends WP_UnitTestCase
             {
                 parent::__construct($catalog);
                 $this->failing = $failing;
+            }
+
+            public function find_or_fail(string $id)
+            {
+                return null;
             }
 
             protected function install_package(string $download_url, bool $activate = true)
@@ -116,11 +108,18 @@ class PaymentGatewaySlugMigrationTest extends WP_UnitTestCase
         };
     }
 
-    protected function move(OnlinePaymentService $service): void
+    /**
+     * Press "Update" for a gateway, as the Payments settings do.
+     */
+    protected function move(OnlinePaymentService $service, string $id): void
     {
         ob_start();
-        $service->move_legacy_plugins();
-        ob_end_clean();
+
+        try {
+            $service->update_plugin($id);
+        } finally {
+            ob_end_clean();
+        }
     }
 
     public function test_an_active_old_gateway_is_replaced_at_the_same_position(): void
@@ -128,7 +127,7 @@ class PaymentGatewaySlugMigrationTest extends WP_UnitTestCase
         $this->add_plugin('kirki-stripe');
         Option::set('active_plugins', ['a/a.php', 'kirki-stripe/kirki-stripe.php', 'z/z.php'], null, false);
 
-        $this->move($this->service([$this->gateway('stripe')]));
+        $this->move($this->service([$this->gateway('stripe')]), 'stripe');
 
         $this->assertSame(['a/a.php', 'kirki-ecommerce-stripe/kirki-ecommerce-stripe.php', 'z/z.php'], get_option('active_plugins'));
         $this->assertFileExists(WP_PLUGIN_DIR . '/kirki-ecommerce-stripe/kirki-ecommerce-stripe.php');
@@ -140,26 +139,28 @@ class PaymentGatewaySlugMigrationTest extends WP_UnitTestCase
         $this->add_plugin('kirki-bkash');
         Option::set('active_plugins', ['a/a.php'], null, false);
 
-        $this->move($this->service([$this->gateway('bkash')]));
+        $this->move($this->service([$this->gateway('bkash')]), 'bkash');
 
         $this->assertSame(['a/a.php'], get_option('active_plugins'));
         $this->assertFileExists(WP_PLUGIN_DIR . '/kirki-ecommerce-bkash/kirki-ecommerce-bkash.php');
         $this->assertDirectoryDoesNotExist(WP_PLUGIN_DIR . '/kirki-bkash');
     }
 
-    public function test_a_failed_install_keeps_the_old_gateway_and_the_next_one_still_moves(): void
+    public function test_a_failed_install_keeps_the_old_gateway(): void
     {
         $this->add_plugin('kirki-stripe');
-        $this->add_plugin('kirki-bkash');
         Option::set('active_plugins', ['kirki-stripe/kirki-stripe.php'], null, false);
         $stripe = $this->gateway('stripe');
 
-        $this->move($this->service([$stripe, $this->gateway('bkash')], [$stripe['download_url']]));
+        try {
+            $this->move($this->service([$stripe], [$stripe['download_url']]), 'stripe');
+            $this->fail('The failed install must throw.');
+        } catch (Exception $exception) {
+            $this->assertSame('install failed', $exception->getMessage());
+        }
 
         $this->assertSame(['kirki-stripe/kirki-stripe.php'], get_option('active_plugins'));
         $this->assertFileExists(WP_PLUGIN_DIR . '/kirki-stripe/kirki-stripe.php');
-        $this->assertFileExists(WP_PLUGIN_DIR . '/kirki-ecommerce-bkash/kirki-ecommerce-bkash.php');
-        $this->assertDirectoryDoesNotExist(WP_PLUGIN_DIR . '/kirki-bkash');
     }
 
     public function test_an_untrusted_package_is_not_moved(): void
@@ -167,28 +168,37 @@ class PaymentGatewaySlugMigrationTest extends WP_UnitTestCase
         $this->add_plugin('kirki-stripe');
         $stripe = array_merge($this->gateway('stripe'), ['download_url' => 'https://evil.example.com/kirki-ecommerce-stripe/x.zip']);
 
-        $this->move($this->service([$stripe]));
+        try {
+            $this->move($this->service([$stripe]), 'stripe');
+            $this->fail('An untrusted package must throw.');
+        } catch (Exception $exception) {
+            $this->assertStringContainsString('trusted source', $exception->getMessage());
+        }
 
         $this->assertFileExists(WP_PLUGIN_DIR . '/kirki-stripe/kirki-stripe.php');
         $this->assertDirectoryDoesNotExist(WP_PLUGIN_DIR . '/kirki-ecommerce-stripe');
     }
 
-    public function test_a_catalog_failure_does_not_throw(): void
+    public function test_the_version_update_leaves_an_old_gateway_alone(): void
     {
         $this->add_plugin('kirki-stripe');
+        Option::set('active_plugins', ['kirki-stripe/kirki-stripe.php'], null, false);
+        $requests = 0;
+        $count = function ($response) use (&$requests) {
+            $requests++;
 
-        $this->move($this->service([], [], true));
+            return $response;
+        };
+        add_filter('pre_http_request', $count);
 
+        $callbacks = require dirname(__DIR__, 2) . '/config/version-updates.php';
+        $callbacks['1.0.4']();
+
+        remove_filter('pre_http_request', $count);
+        $this->assertSame(0, $requests);
+        $this->assertSame(['kirki-stripe/kirki-stripe.php'], get_option('active_plugins'));
         $this->assertFileExists(WP_PLUGIN_DIR . '/kirki-stripe/kirki-stripe.php');
-    }
-
-    public function test_no_old_gateway_means_no_catalog_request(): void
-    {
-        $this->add_plugin('kirki-ecommerce-stripe');
-
-        $this->move($this->service([$this->gateway('stripe')]));
-
-        $this->assertSame(0, $this->catalog->reads);
+        $this->assertDirectoryDoesNotExist(WP_PLUGIN_DIR . '/kirki-ecommerce-stripe');
     }
 
     public function test_a_network_active_old_gateway_is_moved_and_stays_network_active(): void
@@ -201,7 +211,7 @@ class PaymentGatewaySlugMigrationTest extends WP_UnitTestCase
         Option::set('active_plugins', [], null, false);
         update_site_option('active_sitewide_plugins', ['a/a.php' => 1, 'kirki-stripe/kirki-stripe.php' => 2, 'z/z.php' => 3]);
 
-        $this->move($this->service([$this->gateway('stripe')]));
+        $this->move($this->service([$this->gateway('stripe')]), 'stripe');
 
         $this->assertSame(
             ['a/a.php' => 1, 'kirki-ecommerce-stripe/kirki-ecommerce-stripe.php' => 2, 'z/z.php' => 3],

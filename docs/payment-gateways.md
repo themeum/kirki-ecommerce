@@ -23,7 +23,7 @@ anything.
 - [7. How an install works](#7-how-an-install-works)
 - [8. How an update works](#8-how-an-update-works)
 - [9. Adding a new gateway](#9-adding-a-new-gateway)
-- [10. Slug rename (1.0.3)](#10-slug-rename-103)
+- [10. Slug rename (1.0.4)](#10-slug-rename-104)
 - [11. Where this differs from WordPress.org plugins](#11-where-this-differs-from-wordpressorg-plugins)
 
 ---
@@ -380,8 +380,10 @@ change. Downloads from other servers are not changed.
   the reason and what to do (for example "This update needs Kirki eCommerce
   1.1.0 or newer (you have 1.0.0). Update Kirki eCommerce first, then update
   this gateway.").
-- Each installed gateway row in the Payments list shows an **Update
-  available** badge. The badge opens the dialog.
+- Each installed gateway row in the Payments list with an offered update shows
+  an **Update now** button next to the gateway name. The button updates the
+  gateway without opening the dialog. A blocked update shows nothing in the
+  list; the dialog shows the reason.
 
 `POST /online-payments/update` takes only the gateway `id`. A `download_url`
 sent by the browser is ignored. It clears the list cache, then:
@@ -412,9 +414,9 @@ minutes, plus the `max-age=60` of the catalog object).
 
 ---
 
-## 10. Slug rename (1.0.3)
+## 10. Slug rename (1.0.4)
 
-Gateways released before Kirki eCommerce 1.0.3 used the slug `kirki-<name>`
+Gateways released before Kirki eCommerce 1.0.4 used the slug `kirki-<name>`
 (`kirki-stripe/kirki-stripe.php`). They now use `kirki-ecommerce-<name>`. The
 provider `id` and the settings key did not change (`stripe`), so saved settings
 and orders still match.
@@ -443,19 +445,20 @@ counts as old, so the next move finishes it.
 
 ### When it moves
 
-- **Automatically, once.** The `1.0.3` entry in `config/version-updates.php`
-  tries to move every old gateway on the first admin request after the core
-  update. A failure does not stop the request, and there is no retry.
-- **From the Payments settings.** An old gateway always shows **Update
-  Available**, whatever its version. **Update** runs the same move.
+- **Only from the Payments settings.** An old gateway always shows **Update
+  available**, whatever its version. **Update** runs the move. The button is in
+  the gateway's row of the Payments list and in the available-gateways popover.
+- **Not on the core update.** The core update does not move, change or delete an
+  old gateway, and it makes no catalog request for it. The old gateway keeps
+  working, with its settings, until the owner presses **Update**. Until then it
+  gets no gateway updates, because the catalog lists only the new slugs.
 - **Not from WordPress updates.** An old gateway never shows an update on the
   Plugins page or in auto-updates. The WordPress updater would delete the old
   folder and then fail to reactivate the plugin, so the gateway would turn off.
 
-While an old gateway is installed, users who can install plugins see an admin
-notice that names it and links to the Payments settings. The Payments settings
-list only active gateways, so an inactive old gateway whose automatic move
-failed must be activated first. The notice says so.
+There is no admin notice. The Payments settings list only active gateways, so an
+inactive old gateway shows no **Update**. Activate it first; it works as before,
+and **Update** shows.
 
 ### Order icons
 
@@ -465,9 +468,9 @@ such a URL with the new folder in its place. The stored order is not changed.
 
 ### Release order
 
-Publish the new-slug catalog first, then release core 1.0.3. If core comes
-first, its one automatic attempt finds no new slugs and moves nothing, and only
-the Payments settings path is left. Stores on core 1.0.2 or older show no update
+Publish the new-slug catalog first, then release core 1.0.4. If core comes
+first, the catalog has no new slugs yet, so the Payments settings offer no move
+until the new catalog is published. Stores on core 1.0.3 or older show no update
 for old gateways. Their gateways keep working, and a new install gets the new
 slug.
 

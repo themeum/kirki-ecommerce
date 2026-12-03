@@ -4,13 +4,12 @@ namespace Kirki\Ecommerce\App\Payment;
 
 defined('ABSPATH') || exit;
 
-use Kirki\Ecommerce\Framework\Supports\Facades\File;
-
 /**
  * Maps the released `kirki-<x>` gateway plugin slugs to their `kirki-ecommerce-<x>` slugs.
  *
- * Gateways released before 1.0.3 used the `kirki-` prefix. Stores that still
- * have such a plugin get it moved to the new slug. Remove this class in 2.0.0.
+ * Gateways released before 1.0.4 used the `kirki-` prefix. Such a plugin keeps
+ * working until the owner moves it with "Update" in the Payments settings.
+ * Remove this class in 2.0.0.
  *
  * @since 1.0.3
  */
@@ -70,35 +69,6 @@ class LegacyPaymentGateways
     public static function new_slug(string $old_slug)
     {
         return static::NEW_PREFIX . substr($old_slug, strlen(static::OLD_PREFIX));
-    }
-
-    /**
-     * Get the old gateway plugins that are installed.
-     *
-     * Checks only the 17 known plugin files, so it is cheap enough for every admin page.
-     *
-     * @since 1.0.3
-     *
-     * @return array<string, string> Plugin name keyed by plugin basename.
-     */
-    public static function installed()
-    {
-        $installed = [];
-
-        foreach (static::SLUGS as $slug) {
-            $basename = PaymentGatewayUpdates::plugin_basename($slug);
-            $file = WP_PLUGIN_DIR . '/' . $basename;
-
-            if (!File::is_file($file)) {
-                continue;
-            }
-
-            require_once ABSPATH . 'wp-admin/includes/plugin.php';
-
-            $installed[$basename] = get_plugin_data($file, false, false)['Name'] ?: $slug;
-        }
-
-        return $installed;
     }
 
     /**

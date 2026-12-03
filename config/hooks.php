@@ -21,7 +21,6 @@ use Kirki\Ecommerce\App\Wordpress\Hooks\Actions\RedirectToOnboarding;
 use Kirki\Ecommerce\App\Wordpress\Hooks\Actions\RemoveDeletedSitePageSetting;
 use Kirki\Ecommerce\App\Wordpress\Hooks\Actions\RemoveDuplicateSubmenu;
 use Kirki\Ecommerce\App\Wordpress\Hooks\Actions\SendCustomerNewAccountEmail;
-use Kirki\Ecommerce\App\Wordpress\Hooks\Actions\ShowLegacyPaymentGatewayNotice;
 use Kirki\Ecommerce\App\Wordpress\Hooks\Actions\SMTPConfig;
 use Kirki\Ecommerce\App\Wordpress\Hooks\Actions\SyncCustomerEmailFromWordPressUser;
 use Kirki\Ecommerce\App\Wordpress\Hooks\Filters\EnableShopPageExcerpt;
@@ -54,7 +53,6 @@ return [
         SendCustomerNewAccountEmail::class,
         RepairCurrencySyncSchedule::class,
         RemoveDeletedSitePageSetting::class,
-        ShowLegacyPaymentGatewayNotice::class,
     ],
     'filters' => [
         ReplaceSiteTitle::class,

@@ -33,7 +33,7 @@ See proposal.md (Why). The current state that shapes the approach:
 It holds the `SLUGS` constant (17 old slugs: the 16 catalog gateways and Amazon Pay, released in 1.0.3) and small static helpers:
 
 - `old_slug(string $new_slug): ?string`: gives `kirki-<x>` for `kirki-ecommerce-<x>` only when `kirki-<x>` is in `SLUGS`.
-- `installed(): array<string, string>`: old basename => plugin name, for each `<old>/<old>.php` that exists. It uses `file_exists()` on 16 paths and reads the header only for the files it finds. Thus the admin notice does not scan all plugins on each admin page.
+- `installed(): array<string, string>`: old basename => plugin name, for each `<old>/<old>.php` that exists. It uses `file_exists()` on 16 paths and reads the header only for the files it finds. Thus the admin notice does not scan all plugins on each admin page. — **Removed (user decision):** with no notice and no automatic move (Decisions 5 and 6), nothing calls it.
 - `icon_url(?string $url): ?string`: when `$url` starts with `plugins_url('<old>/')` for an old slug, it gives the URL with `plugins_url('<new>/')` in place. Otherwise it returns `$url` unchanged.
 
 Alternatives: a catalog `legacy_slugs` field (changes the catalog format and the build), or deriving the old slug from any `kirki-<x>` (can match an unrelated plugin). The user chose the fixed list.
@@ -51,7 +51,7 @@ When both the old and the new basename are installed (a partial move), the state
 - `install_package(string $download_url, bool $activate = true)`: the new optional parameter is passed to `Extension::install()`. It is a protected method, so the signature change is internal.
 - `move_plugin(array $gateway, string $old_plugin)` (protected): `install_package($gateway['download_url'], false)` → swap the basename in the active lists → `Extension::remove($old_plugin)`.
 - `update_plugin()`: when the state `is_legacy`, call `move_plugin()` instead of `install_package()`. It then returns `find_or_fail($id)`, which is still the old provider instance in this request.
-- `move_legacy_plugins()` (public): flush the catalog, then for each legacy state call `move_plugin()` in a `try/catch (Exception)`. A failure skips that gateway. This method never throws.
+- **Correction (user decision):** there is no `move_legacy_plugins()`. Only `update_plugin()` calls `move_plugin()` (see Decision 5).
 
 **Correction during implementation (user decision):** the move ships single-site first. `move_plugin()` stops before any change when the old plugin is active but not in `active_plugins` (that is, network-active), so the gateway stays a legacy install with the "Update" button and the notice. The `active_sitewide_plugins` swap comes with the framework site-option methods (task 4.9). Until then the `1.0.3` callback does not move network-active gateways on multisite. — Done in task 4.9 with themeum/framework 3.4.0 (`Option::get_site()` / `Option::set_site()`): the guard is gone, and a network-active gateway moves with the same key order and activation time.
 
@@ -63,23 +63,19 @@ The new gateways also get new function names (`kirki_ecommerce_<x>_*`) and a new
 
 Alternative: `Extension::deactivate()` + `Extension::activate()`. Rejected because of the same-request fatal error.
 
-### 5. The automatic attempt is the `1.0.3` version-update callback
+### 5. No automatic move (user decision)
 
-`'1.0.3' => function () { (new OnlinePaymentService())->move_legacy_plugins(); }`. The callback never throws, so it runs once. A store where it fails gets the Payments-page "Update" button and the admin notice.
+The old gateways keep working with this core, because the provider ID and the settings key did not change. Thus the move starts only when the owner presses "Update" on the Payments page. The core update does not move, change or delete an old gateway, and it makes no catalog request for it. The `'1.0.4'` key in `config/version-updates.php` stays, with an empty body, because the version-update manager needs each version key.
 
-A fresh install runs every version callback one time, so this callback must be cheap when there is nothing to move. `move_legacy_plugins()` first calls `LegacyPaymentGateways::installed()`, which checks only the 17 known plugin files on disk. When none exists, it returns before the catalog flush and the S3 request. Only stores that have an old gateway read the catalog.
+Earlier drafts had a one-time automatic move in the version-update callback. It was removed: it ran a slow download during `admin_init`, and it changed plugins that the owner did not ask to change.
 
-It runs without a capability check, as WordPress auto-updates do: it takes no input, it installs only checksum-checked catalog packages, and a check could use up the single attempt in a request from a non-admin user.
+Trade-off: an old gateway gets no more updates (the catalog lists only the new slugs) until the owner moves it.
 
-Alternatives: a cron job (fails on hosts that need FTP credentials, the same as here) or a retry on each admin load (repeats a slow download). The user chose one attempt plus the fallback.
+### 6. No admin notice (user decision)
 
-### 6. Admin notice
+There is no admin notice for old gateways. The Payments settings are the only place that offers the move: the row of the gateway in the Payments list and the available-gateways popover show "Update".
 
-A new action hook class `App\Wordpress\Hooks\Actions\ShowLegacyPaymentGatewayNotice` on `admin_notices` (add `WPHookNames::ADMIN_NOTICES`), registered in `config/hooks.php`. It returns early unless `current_user_can('install_plugins')` and `LegacyPaymentGateways::installed()` is not empty. It prints a `notice notice-warning` with the escaped plugin names and a link to `admin.php?page=kirki-ecommerce#/settings/payments`. It cannot be dismissed, because it goes away when the move is done.
-
-**Correction during implementation:** an inactive old gateway does not register its provider, so the Payments settings show no "Update" button for it. If its automatic move fails, the notice is the only path. The notice therefore also says "To move an inactive one, activate it first." (user decision; no new code path).
-
-**Correction during implementation:** `ADMIN_NOTICES` already exists in the framework `HookNames`, which `WPHookNames` extends, so no constant was added. `InjectPaymentGatewayUpdates` still removes any WordPress.org entry for an old-slug plugin before it skips it, so a WordPress.org plugin with the same slug cannot replace the gateway.
+Known limit: an inactive old gateway registers no provider, so the Payments settings show no "Update" for it. It stays installed and inactive. When the owner activates it, it works, and "Update" shows.
 
 ### 7. Order icon URLs are fixed at read time
 
@@ -91,12 +87,14 @@ The four order resources wrap the stored icon in `LegacyPaymentGateways::icon_ur
 - `bin/lib/payment-catalog.js`: `stripBrandPrefix` removes `^kirki(\s+ecommerce)?\s+` (case-insensitive).
 - `payments/gulpfile.js`: the `clean`, `copy` and `composerInstall` filters use `kirki-ecommerce-`. This also makes `clean` stop deleting unrelated `kirki-*` plugins in the dev plugins folder. Developers delete their old `kirki-*` copies once, by hand.
 
+### 9. "Update" button in the Payments list row
+
+`SortablePaymentMethod` gets the row status (`getGatewayRowStatus()`) of its gateway in place of `hasUpdate`. For `update-available` it shows a small secondary "Update now" button next to the gateway name, and no badge. The button calls `useUpdateOnlinePaymentPluginMutation` with the gateway id directly, and the popover does not open. During the request the button shows a spinner at its center and keeps its size. For `update-blocked` the row shows nothing; the popover shows the reason. `payment-methods.tsx` passes the status and the update handler. The popover keeps its own "Update" button.
+
 ## Risks / Trade-offs
 
 - [Framework gap] `Option` has no site-option methods, so `active_sitewide_plugins` needs `get_site_option()` / `update_site_option()`. CLAUDE.md §2a says: do not work around the framework → decision: the user adds site-option support to `themeum/framework` first. The multisite swap waits for that framework version. Do not use a native call. — Resolved: themeum/framework 3.4.0 adds `Option::get_site()` / `Option::set_site()`. `composer.lock` pins 3.4.1.
-- [Timeout] A slow download can hit the PHP time limit during `admin_init`. A fatal timeout is not caught, so the version key is not recorded and the next admin request tries again → each try finishes at least the gateways before the slow one. The moved gateways are no longer legacy, so the tries stop.
-- [Race] Two admin requests can run the `1.0.3` callback at the same time → both install the same package with overwrite. The basename swap is the same in both. `Extension::remove()` of an already-deleted folder fails inside the `try/catch`. The end state is correct.
-- [Silent delete failure] `delete_plugins()` returns `null` (not a `WP_Error`) when it has no filesystem access, so `Extension::remove()` reports success → the old folder stays inactive and is still a legacy install, so the notice and the "Update" button stay until a move deletes it.
+- [Silent delete failure] `delete_plugins()` returns `null` (not a `WP_Error`) when it has no filesystem access, so `Extension::remove()` reports success → the old folder stays inactive and is still a legacy install, so the "Update" button stays until a move deletes it.
 - [Response after a move] The update endpoint returns the old provider instance, because the new code loads only on the next request → the front end already refetches the lists after success.
 - [Third-party checks] Code that checks `is_plugin_active('kirki-stripe/kirki-stripe.php')` stops finding the gateway → no known consumer. Listed as BREAKING for add-ons in the proposal.
 - [Old cores] Stores on ≤ 1.0.2 get no more gateway updates until they update core → their gateways keep working. A new install on those cores gets the new slug and works.
@@ -105,6 +103,6 @@ The four order resources wrap the stored icon in `LegacyPaymentGateways::icon_ur
 
 1. Merge the gateway renames and the build changes. Bump each gateway's `Version` (patch) and add a `CHANGELOG.md` entry.
 2. Publish the catalog with `--full`. The old-slug entries leave the catalog, and their zips stay in the bucket.
-3. Release Kirki eCommerce 1.0.3. The `1.0.3` callback moves the gateways on the first admin request.
+3. Release Kirki eCommerce 1.0.4. Each store owner moves each old gateway with "Update" on the Payments page.
 
-Rollback: if 1.0.3 is rolled back to 1.0.2, the moved gateways keep working (1.0.2 finds them by their new catalog slug). The old slugs cannot come back without a reinstall. Releasing core before the catalog is safe: the callback finds no new-slug entries and moves nothing, but its single attempt is then used up, and only the fallback remains. So keep the order above.
+Rollback: if 1.0.3 is rolled back to 1.0.2, the moved gateways keep working (1.0.2 finds them by their new catalog slug). The old slugs cannot come back without a reinstall. Releasing core before the catalog is safe: the catalog then has no new-slug entries, so the Payments page offers no move until the new catalog is published.
