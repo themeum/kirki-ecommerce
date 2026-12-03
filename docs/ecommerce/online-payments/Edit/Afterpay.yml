@@ -1,0 +1,29 @@
+info:
+  name: Afterpay
+  type: http
+  seq: 14
+  tags:
+    - online-payments
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/online-payments/afterpay"
+  body:
+    type: json
+    data: |-
+      {
+        "data": {
+          "region": "AU",
+          "merchant_id": "<sandbox-merchant-id>",
+          "secret_key": "<sandbox-secret-key>",
+          "sandbox": true
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
