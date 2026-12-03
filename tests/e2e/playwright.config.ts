@@ -39,6 +39,16 @@ export default defineConfig({
         storageState: e2eEnv.adminAuthFile,
       },
     },
+    {
+      name: 'storefront',
+      testMatch: /storefront\/.*\.spec\.ts/,
+      dependencies: ['setup'],
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1440, height: 900 },
+        storageState: { cookies: [], origins: [] },
+      },
+    },
   ],
   ...(e2eEnv.skipWebServer
     ? {}

@@ -3,8 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "playwright test",
+    "test": "node scripts/run-storefront.mjs --all",
     "test:merchant": "playwright test --project=setup --project=merchant-dashboard",
+    "test:storefront": "node scripts/run-storefront.mjs",
+    "test:storefront:headed": "node scripts/run-storefront.mjs --headed",
     "test:ui": "playwright test --ui",
     "test:headed": "playwright test --headed --project=setup --project=merchant-dashboard",
     "report": "playwright show-report",

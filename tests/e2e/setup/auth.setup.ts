@@ -34,7 +34,10 @@ setup('authenticate WordPress admin', async ({ page, request }) => {
   await page.waitForURL(/\/wp-admin\//, { waitUntil: 'domcontentloaded', timeout: 30_000 });
 
   await page.goto(DASHBOARD_BASE_PATH, { waitUntil: 'domcontentloaded' });
-  await waitForDashboardReady(page);
+
+  if (!e2eEnv.skipWebServer) {
+    await waitForDashboardReady(page);
+  }
 
   const hasNonce = await page.evaluate(() => Boolean(window.kirki_ecommerce?.rest_nonce));
   expect(

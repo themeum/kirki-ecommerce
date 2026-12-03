@@ -77,4 +77,5 @@ export const e2eEnv = {
   viteUrl: `http://localhost:${vitePort}`,
   runOnboarding: readVar('E2E_RUN_ONBOARDING') === '1',
   skipWebServer: readVar('E2E_SKIP_WEBSERVER') === '1',
+  skipSiteBuild: readVar('E2E_SKIP_SITE_BUILD') === '1',
 } as const;

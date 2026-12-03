@@ -1,6 +1,7 @@
-import type { Page } from '@playwright/test';
+import type { Browser, BrowserContext, Page } from '@playwright/test';
 
 import { DASHBOARD_BASE_PATH, waitForDashboardReady } from './dashboard';
+import { e2eEnv } from './env';
 
 type ApiEnvelope<T> = {
   success?: boolean;
@@ -13,14 +14,98 @@ type CleanupEntry = {
   run: () => Promise<void>;
 };
 
+export type StorefrontPageEntry = {
+  id: number | null;
+  key: 'shop' | 'cart' | 'checkout' | 'account' | string;
+  name: string;
+  title: string;
+  slug: string | null;
+  url: string | null;
+  status: 'active' | 'inactive' | 'not-found';
+};
+
+export type CreatedProduct = {
+  id: number;
+  title: string;
+  slug: string;
+  name?: string;
+};
+
+export type CreatedCoupon = {
+  id: number;
+  title: string;
+  code: string;
+};
+
+export type CreatedOfflinePayment = {
+  id: string;
+  name: string;
+  is_enabled: boolean;
+  is_offline: boolean;
+};
+
+export type CreatedWpUser = {
+  id: number;
+  username: string;
+  email: string;
+  name: string;
+};
+
+export type AdminOrderSummary = {
+  id: number;
+  uuid: string;
+  order_number: string;
+  customer_id: number | null;
+  customer?: {
+    first_name?: string;
+    last_name?: string;
+    email?: string;
+    phone?: string;
+  };
+  is_guest?: boolean;
+  status?: string;
+  items?: Array<{
+    id?: number;
+    product_id?: number;
+    title?: string;
+    quantity?: number;
+  }>;
+};
+
+type WpApiClientOptions = {
+  initMode?: 'dashboard' | 'storefront';
+  ownedContext?: BrowserContext;
+};
+
 export class WpApiClient {
   private restUrlBase: string | null = null;
   private restNonce: string | null = null;
   private readonly cleanups: CleanupEntry[] = [];
+  private readonly initMode: 'dashboard' | 'storefront';
+  private readonly ownedContext?: BrowserContext;
 
-  constructor(private readonly page: Page) {}
+  constructor(
+    private readonly page: Page,
+    options: WpApiClientOptions = {},
+  ) {
+    this.initMode = options.initMode ?? 'dashboard';
+    this.ownedContext = options.ownedContext;
+  }
+
+  static async fromAdminContext(browser: Browser): Promise<WpApiClient> {
+    const context = await browser.newContext({
+      baseURL: e2eEnv.wpUrl,
+      storageState: e2eEnv.adminAuthFile,
+    });
+    const page = await context.newPage();
+    return new WpApiClient(page, { initMode: 'storefront', ownedContext: context });
+  }
 
   private async ensureAuthContext(): Promise<{ baseUrl: string; nonce: string }> {
+    if (this.restUrlBase && this.restNonce) {
+      return { baseUrl: this.restUrlBase, nonce: this.restNonce };
+    }
+
     const current = await this.page.evaluate(() => ({
       baseUrl: window.kirki_ecommerce?.rest_url_base ?? null,
       nonce: window.kirki_ecommerce?.rest_nonce ?? null,
@@ -32,25 +117,40 @@ export class WpApiClient {
       return { baseUrl: this.restUrlBase, nonce: this.restNonce };
     }
 
-    if (this.restUrlBase && this.restNonce) {
-      return { baseUrl: this.restUrlBase, nonce: this.restNonce };
+    if (this.initMode === 'storefront') {
+      await this.page.goto('/', { waitUntil: 'domcontentloaded' });
+    } else {
+      await this.page.goto(DASHBOARD_BASE_PATH, { waitUntil: 'domcontentloaded' });
+      await waitForDashboardReady(this.page);
     }
-
-    await this.page.goto(DASHBOARD_BASE_PATH, { waitUntil: 'domcontentloaded' });
-    await waitForDashboardReady(this.page);
 
     const loaded = await this.page.evaluate(() => ({
       baseUrl: window.kirki_ecommerce?.rest_url_base ?? null,
       nonce: window.kirki_ecommerce?.rest_nonce ?? null,
+      isLoggedIn: (window.kirki_ecommerce as { is_logged_in?: boolean } | undefined)?.is_logged_in,
     }));
 
     if (!loaded.baseUrl || !loaded.nonce) {
       throw new Error('Could not read rest_url_base or rest_nonce from window.kirki_ecommerce.');
     }
 
+    if (loaded.isLoggedIn === false) {
+      throw new Error(
+        'Admin authentication state is not logged in. Re-run the setup project to refresh tests/e2e/.auth/admin.json.',
+      );
+    }
+
     this.restUrlBase = loaded.baseUrl.replace(/\/+$/, '');
     this.restNonce = loaded.nonce;
     return { baseUrl: this.restUrlBase, nonce: this.restNonce };
+  }
+
+  private getWpV2BaseUrl(restUrlBase: string): string {
+    if (restUrlBase.includes('/kirki/ecommerce/v1')) {
+      return restUrlBase.replace(/\/kirki\/ecommerce\/v1\/?$/, '/wp/v2');
+    }
+
+    return `${e2eEnv.wpUrl}/wp-json/wp/v2`;
   }
 
   private async requestJson<T>(
@@ -95,6 +195,48 @@ export class WpApiClient {
     return json.data;
   }
 
+  private async requestWpV2<T>(
+    method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+    endpointPath: string,
+    options: {
+      params?: Record<string, string | number | boolean>;
+      data?: unknown;
+      allowNotFound?: boolean;
+    } = {},
+  ): Promise<T | null> {
+    const { baseUrl, nonce } = await this.ensureAuthContext();
+    const wpV2Base = this.getWpV2BaseUrl(baseUrl);
+    const normalizedPath = endpointPath.startsWith('/') ? endpointPath : `/${endpointPath}`;
+    const url = new URL(`${wpV2Base}${normalizedPath}`);
+
+    if (options.params) {
+      for (const [key, value] of Object.entries(options.params)) {
+        url.searchParams.set(key, String(value));
+      }
+    }
+
+    const response = await this.page.request.fetch(url.toString(), {
+      method,
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        'X-WP-Nonce': nonce,
+      },
+      ...(options.data !== undefined ? { data: options.data } : {}),
+    });
+
+    if (options.allowNotFound && response.status() === 404) {
+      return null;
+    }
+
+    if (!response.ok()) {
+      const body = await response.text();
+      throw new Error(`WP REST ${method} ${normalizedPath} failed (${response.status()}): ${body}`);
+    }
+
+    return (await response.json()) as T;
+  }
+
   registerCleanup(label: string, run: () => Promise<void>): void {
     this.cleanups.push({ label, run });
   }
@@ -122,6 +264,24 @@ export class WpApiClient {
     }
   }
 
+  async dispose(): Promise<void> {
+    let cleanupError: unknown;
+
+    try {
+      await this.runCleanups();
+    } catch (error) {
+      cleanupError = error;
+    } finally {
+      if (this.ownedContext) {
+        await this.ownedContext.close();
+      }
+    }
+
+    if (cleanupError) {
+      throw cleanupError;
+    }
+  }
+
   async get<T>(
     endpointPath: string,
     params?: Record<string, string | number | boolean>,
@@ -144,8 +304,8 @@ export class WpApiClient {
     await this.requestJson('DELETE', endpointPath, { allowNotFound });
   }
 
-  async createProduct(payload: Record<string, unknown>): Promise<{ id: number; name: string }> {
-    const created = await this.post<{ id: number; name: string }>('/products', payload);
+  async createProduct(payload: Record<string, unknown>): Promise<CreatedProduct> {
+    const created = await this.post<CreatedProduct>('/products', payload);
     this.registerCleanup(`delete product ${created.id}`, async () => {
       await this.delete(`/products/${created.id}`);
     });
@@ -175,12 +335,98 @@ export class WpApiClient {
     await this.delete(`/customers/${id}`);
   }
 
+  async createCoupon(payload: Record<string, unknown>): Promise<CreatedCoupon> {
+    const created = await this.post<CreatedCoupon>('/coupons', payload);
+    this.registerCleanup(`delete coupon ${created.id}`, async () => {
+      await this.delete(`/coupons/${created.id}`);
+    });
+    return created;
+  }
+
   async deleteCoupon(id: number | string): Promise<void> {
     await this.delete(`/coupons/${id}`);
   }
 
+  async createOfflinePayment(payload: {
+    name: string;
+    is_enabled?: boolean;
+    is_offline?: boolean;
+    instructions?: string;
+  }): Promise<CreatedOfflinePayment> {
+    const created = await this.post<CreatedOfflinePayment>('/offline-payments', {
+      is_enabled: true,
+      is_offline: true,
+      ...payload,
+    });
+    this.registerCleanup(`delete offline payment ${created.id}`, async () => {
+      await this.deleteOfflinePayment(created.id);
+    });
+    return created;
+  }
+
+  async deleteOfflinePayment(id: string): Promise<void> {
+    await this.delete(`/offline-payments/${id}`);
+  }
+
+  async listOrders(
+    params?: Record<string, string | number | boolean>,
+  ): Promise<AdminOrderSummary[]> {
+    const data = await this.get<
+      AdminOrderSummary[] | { results?: AdminOrderSummary[]; data?: AdminOrderSummary[] }
+    >('/orders', params);
+
+    if (Array.isArray(data)) {
+      return data;
+    }
+
+    return data.results ?? data.data ?? [];
+  }
+
+  async getOrder(id: number | string): Promise<AdminOrderSummary> {
+    return this.get<AdminOrderSummary>(`/orders/${id}`);
+  }
+
   async deleteOrder(id: number | string): Promise<void> {
     await this.delete(`/orders/${id}`);
+  }
+
+  async getStorefrontPages(): Promise<StorefrontPageEntry[]> {
+    const advance = await this.getSettings<{ pages?: StorefrontPageEntry[] }>('advance');
+    return advance.pages ?? [];
+  }
+
+  async createWpUser(payload: {
+    username: string;
+    email: string;
+    password: string;
+    first_name?: string;
+    last_name?: string;
+    name?: string;
+    roles?: string[];
+  }): Promise<CreatedWpUser> {
+    const created = await this.requestWpV2<CreatedWpUser>('POST', '/users', {
+      data: {
+        roles: ['subscriber'],
+        ...payload,
+      },
+    });
+
+    if (!created) {
+      throw new Error('WordPress user creation returned an empty response.');
+    }
+
+    this.registerCleanup(`delete wp user ${created.id}`, async () => {
+      await this.deleteWpUser(created.id);
+    });
+
+    return created;
+  }
+
+  async deleteWpUser(id: number | string): Promise<void> {
+    await this.requestWpV2('DELETE', `/users/${id}`, {
+      params: { force: true, reassign: 1 },
+      allowNotFound: true,
+    });
   }
 
   async getSettings<T extends Record<string, unknown>>(key: string): Promise<T> {
