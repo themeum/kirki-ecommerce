@@ -170,7 +170,9 @@ The reference selects an accepted template; it does not store a copy of the temp
 
 The ecommerce variable catalog is `assets/presets/variables/variables.json`. Its `variables` object groups entries under `color`, `size`, `text-style`, and `font-family`. The group sets the type, so an entry has no `type` field. The provider endpoint flattens the groups into one list, and Kirki imports it on source sync.
 
-Each entry needs an `id` starting with `kirki-ecom-`, a `title`, and a `value.default`. The ID is also the CSS name: `kirki-ecom-color-primary` is used as `var(--kirki-ecom-color-primary)`.
+Each entry needs an `id` starting with `kirki-ecom-`, a `title`, and a `value.default`. The ID is also the CSS name: `kirki-ecom-color-action-primary` is used as `var(--kirki-ecom-color-action-primary)`.
+
+Every variable comes from the design team's Figma exports; add nothing of our own. Colors are the 67 tokens of the color tokens file (`Colors_tokens.Default.tokens.json`), in its order; sizes come from the Sizes collection. There are no text styles or fonts. IDs follow the Figma path (`Texts & Icon/Primary/Primary` => `kirki-ecom-color-text-primary`, `Radius/M` => `kirki-ecom-radius-m`). Titles are the Figma name with a one-word category (`Text Primary`, `Action Primary`, `Border Primary`, `Space 4`, `Radius M`), so no two look the same in the editor's flat list. The alpha surfaces add `Alpha` (`Surface Alpha 2`). Figma aliases are resolved to their final value, because a Kirki variable cannot point at another one. Translucent colors are written as `rgba()`, as the editor saves them.
 
 ### Changing the catalog
 
