@@ -22,11 +22,14 @@ gateways:
 
 ## The reference gateways
 
-Copy **only** `payments/kirki-sslcommerz/`, `payments/kirki-bkash/` and
-`payments/kirki-amazon-pay/`, and their tests in `tests/Unit/Payment/`. They
-follow every rule in `lifecycle.md`. Amazon Pay is the model for signed API
-requests (RSA-PSS without a library), a checkout that the gateway's script
-starts, AWS SNS notifications, and a PEM key in a settings field.
+Copy **only** `payments/kirki-sslcommerz/`, `payments/kirki-bkash/`,
+`payments/kirki-amazon-pay/` and `payments/kirki-mercado-pago/`, and their
+tests in `tests/Unit/Payment/`. They follow every rule in `lifecycle.md`.
+Amazon Pay is the model for signed API requests (RSA-PSS without a library), a
+checkout that the gateway's script starts, AWS SNS notifications, and a PEM key
+in a settings field. Mercado Pago is the model for a Bearer-token JSON API, an
+HMAC-signed webhook that is only a hint, a payment search by our reference, an
+account-bound currency, and a hosted page where the shopper can retry.
 The other 14 add-ons are older and break some rules (see "Known gaps" in
 `architecture.md`). Read them only to see a pattern (signed form, JS widget,
 SDK), never to copy their settlement or refund code.

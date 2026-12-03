@@ -10,6 +10,13 @@ sandbox check tasks. Do not guess.
 - Which product do we integrate (hosted checkout, redirect API, drop-in
   widget, server-to-server)? Choose the one with a **hosted page**, so card
   data never touches the store. A server-side card API is out of scope.
+- Does the gateway have two products with one name (Mercado Pago "Checkout
+  Pro" with the Preferences API or with the Orders API)? Choose one, and check
+  the URL of every docs page that you quote.
+- Is there a separate sandbox host, or do test credentials work on the live
+  host? Does the credential prefix tell the mode?
+- Does test mode send webhooks? (Mercado Pago test payments send none; then the
+  return and the check job must settle every test payment.)
 - API version, and the sandbox and live base URLs.
 - Is there a maintained official PHP SDK on Packagist? If not, or if it is a
   sample app, write the thin client on `Http`.
@@ -27,6 +34,10 @@ sandbox check tasks. Do not guess.
 - Rate limits, IP allow-lists, and TLS rules.
 
 ## 2. Pattern (see `architecture.md` section 3)
+
+- Can the shopper try again on the gateway page after a rejection, or split a
+  purchase over two payments? Then one rejected or one partial payment is not
+  the final answer for the order.
 
 - A, B, C or D? What does the shopper see?
 - Does the payment need a server "execute" or "capture" after the shopper

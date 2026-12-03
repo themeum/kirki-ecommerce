@@ -32,6 +32,8 @@ use Kirki\Ecommerce\Framework\Exceptions\ValidationException;
 use Kirki\Ecommerce\Payments\Amazonpay;
 use Kirki\Ecommerce\Payments\AmazonpayClient;
 use Kirki\Ecommerce\Payments\AmazonpaySigner;
+use Kirki\Ecommerce\Payments\Mercadopago;
+use Kirki\Ecommerce\Payments\MercadopagoClient;
 use Kirki\Ecommerce\Payments\Bkash;
 use Kirki\Ecommerce\Payments\BkashRejectedException;
 use Kirki\Ecommerce\Payments\Sslcommerz;
@@ -824,6 +826,121 @@ class ConcurrencySafetyTest extends RestTestCase
             'statusDetails' => ['state' => 'Captured', 'reasonCode' => $reason_code],
             'releaseEnvironment' => 'Sandbox',
         ];
+    }
+
+    /**
+     * The real Mercado Pago provider registers under its own ID as an online provider.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_mercado_pago_provider_has_its_id(): void
+    {
+        $provider = $this->mercado_pago_provider();
+
+        $this->assertSame('mercado-pago', $provider->id());
+        $this->assertFalse($provider->is_offline());
+    }
+
+    /**
+     * Two Mercado Pago confirmations of one approved payment settle the order once.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_two_mercado_pago_settlements_of_one_payment_apply_once(): void
+    {
+        $id = $this->create_order()['id'];
+        OrderFacade::set_payment_metadata($id, wp_json_encode(['reference' => $id . '-a1b2c3d4e5f6']));
+        $order = Order::find($id);
+        $payment = [
+            'id' => 123456789,
+            'status' => 'approved',
+            'external_reference' => $id . '-a1b2c3d4e5f6',
+            'transaction_amount' => (float) number_format($order->invoiced_total / 100, 2, '.', ''),
+            'currency_id' => $order->currency_code,
+            'live_mode' => false,
+        ];
+        $provider = $this->mercado_pago_provider();
+
+        $this->assertSame('paid', $provider->settle($id, $payment));
+        $paid_at = Order::find($id)->paid_at;
+        $this->assertSame('already_paid', $provider->settle($id, $payment));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertEquals($paid_at, Order::find($id)->paid_at);
+        $this->assertSame('123456789', Order::find($id)->payment_transaction_id);
+        $this->assertSame($id . '-a1b2c3d4e5f6', Order::find($id)->payment_metadata['gateway']['reference']);
+        $this->assertSame('123456789', Order::find($id)->payment_metadata['gateway']['payment_id']);
+        $this->assertSame(1, $this->payment_completed_count($id));
+    }
+
+    /**
+     * An accepted Mercado Pago refund stays pending with its reference, and a check completes it.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_mercado_pago_refund_stays_pending_until_a_check_completes_it(): void
+    {
+        $id = $this->create_order()['id'];
+        $this->make_refundable($id);
+        OrderFacade::set_transaction_id($id, '123456789');
+        $order = Order::find($id);
+        $amount = $this->refundable_minor($id);
+        $provider = $this->mercado_pago_provider();
+
+        DB::begin_transaction();
+        $refund = $order->refunds()->create(['invoiced_amount' => $amount, 'reason' => 'Test', 'refund_type' => 'full', 'created_at' => Date::now()]);
+        $this->assertTrue($provider->refund($order, $refund));
+        DB::commit();
+
+        $stored = Order::find($id)->refunds->first();
+        $this->assertSame(RefundStatus::PENDING, $stored->status);
+        $this->assertSame('9001', $stored->refund_id);
+
+        $provider->run_refund_check($id, (int) $stored->id, 0);
+
+        $this->assertSame(RefundStatus::COMPLETED, Order::find($id)->refunds->first()->status);
+    }
+
+    /**
+     * Make a Mercado Pago provider that exposes its settlement path and answers refunds itself.
+     *
+     * @return Mercadopago
+     * @since 1.0.0
+     */
+    protected function mercado_pago_provider()
+    {
+        foreach (['MercadopagoConstant', 'MercadopagoRejectedException', 'MercadopagoUnknownResultException', 'MercadopagoClient', 'MercadopagoTransactionBuilder', 'MercadopagoSignature', 'MercadopagoPaymentCheckJob', 'MercadopagoRefundCheckJob', 'Mercadopago'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-mercado-pago/src/' . $class . '.php';
+        }
+
+        return new class extends Mercadopago {
+            public function settle(int $order_id, array $payment): string
+            {
+                return $this->apply_settlement($order_id, $payment);
+            }
+
+            protected function get_client(): MercadopagoClient
+            {
+                return new class('TOKEN') extends MercadopagoClient {
+                    public function create_refund(string $payment_id, ?string $amount, string $idempotency_key): array
+                    {
+                        return ['id' => 9001, 'status' => 'approved'];
+                    }
+
+                    public function get_refund(string $payment_id, string $refund_id): array
+                    {
+                        return ['id' => (int) $refund_id, 'status' => 'approved'];
+                    }
+                };
+            }
+
+            protected function dispatch_refund_check(int $order_id, int $refund_id, int $check, int $delay): void
+            {
+            }
+        };
     }
 
     /**
