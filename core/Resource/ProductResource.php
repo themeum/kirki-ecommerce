@@ -8,6 +8,7 @@ use Kirki\Ecommerce\App\Models\Product as ProductModel;
 use Kirki\Ecommerce\App\Resources\Product\ProductListWithVariantsResource;
 use Kirki\Ecommerce\App\Services\ProductService;
 use Kirki\Ecommerce\App\Supports\Currency;
+use Kirki\Ecommerce\App\Supports\ProductSeo;
 use Kirki\Ecommerce\Framework\Database\Query\QueryBuilder;
 
 use function Kirki\Ecommerce\Framework\app;
@@ -76,6 +77,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     ribbon: string,                 // e.g. 'New Arrival'
  *     ribbon_color: string,           // e.g. '#1F2937'
  *     description: string,            // plain text
+ *     seo_title: string,              // product editor > SEO, else the title
+ *     seo_description: string,        // else the short description (ProductSeo::resolve())
+ *     seo_keywords: string,           // comma separated, e.g. 'tote, cotton'
+ *     og_title: string,               // else the title
+ *     og_description: string,         // else the short description
+ *     og_image: string,               // URL; else the featured image
  *     category_title: string,         // the first category's name
  *     media: list<Image>,             // gallery images
  *     attributes: list<ProductAttribute>,
@@ -289,6 +296,7 @@ class ProductResource {
 		$item['display_sale_price_amount'] = self::price_amount( $item['display_sale_price'], $item['currency_symbol'] );
 
 		$item['description'] = $model ? wp_strip_all_tags( (string) $model->description ) : '';
+		$item                = array_merge( $item, self::seo( $item, $model ) );
 		// The product list and find() load the categories with the product.
 		$item['category_title'] = $model ? wp_strip_all_tags( (string) ( $model->categories->first()->name ?? '' ) ) : '';
 		$item['media']          = array();
@@ -326,6 +334,56 @@ class ProductResource {
 		$item['default_variant_id'] = (int) $item['selected_variant_id'];
 
 		return $item;
+	}
+
+	/**
+	 * The product's SEO values as the plugin saves them (product editor > SEO), with the plugin's own
+	 * fallbacks (ProductSeo::resolve()): an empty description uses the short description, an empty Open
+	 * Graph title the product's title, an empty Open Graph image the featured image. An empty SEO title
+	 * uses the product's title, like the plugin's ReplaceSiteTitle.
+	 *
+	 * @param array             $item  The product so far (title, image).
+	 * @param ProductModel|null $model
+	 * @return array{seo_title: string, seo_description: string, seo_keywords: string, og_title: string, og_description: string, og_image: string}
+	 */
+	private static function seo( array $item, $model ): array {
+		$seo = array(
+			'seo_title'       => $item['title'] ?? '',
+			'seo_description' => '',
+			'seo_keywords'    => '',
+			'og_title'        => $item['title'] ?? '',
+			'og_description'  => '',
+			'og_image'        => $item['image'] ?? '',
+		);
+		if ( ! $model || ! class_exists( ProductSeo::class ) ) {
+			return $seo;
+		}
+
+		$og_image = self::image( (int) $model->og_image );
+		$resolved = ProductSeo::resolve(
+			array(
+				'title'             => $item['title'] ?? '',
+				'short_description' => (string) $model->short_description,
+				'seo_description'   => (string) $model->seo_description,
+				'seo_keywords'      => (array) $model->seo_keywords,
+				'og_title'          => (string) $model->og_title,
+				'og_description'    => (string) $model->og_description,
+				'og_image'          => $og_image,
+				'media'             => $og_image ? array() : array( array( 'url' => $item['image'] ?? '' ) ),
+			),
+			array( 'fallback_image' => '' )
+		);
+
+		$seo_title = ProductSeo::plain_text( $model->seo_title );
+
+		return array(
+			'seo_title'       => '' !== $seo_title ? $seo_title : $seo['seo_title'],
+			'seo_description' => $resolved['description'],
+			'seo_keywords'    => implode( ', ', $resolved['keywords'] ),
+			'og_title'        => $resolved['og_title'],
+			'og_description'  => $resolved['og_description'],
+			'og_image'        => $resolved['image']['url'],
+		);
 	}
 
 	/**

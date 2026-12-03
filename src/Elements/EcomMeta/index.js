@@ -26,11 +26,15 @@ const PRODUCT_COLLECTIONS = ['kirki_ecommerce_products', 'kirki_ecommerce_wishli
 
 /**
  * Inside a product collection item, the product's value for this meta type, loaded like a bound field
- * (children only get the item's id). null while loading or outside a product collection.
+ * (children only get the item's id). On the product details template, outside a collection, the
+ * product picked in its item selector (templateEditContext). null while loading or without a product.
  */
-const useProductValue = ({ collectionItem, collectionProperties }, type) => {
+const useProductValue = (props, type) => {
+	const { collectionItem, collectionProperties } = props;
+	const templateItem = kirki.getDynamicContentInfo(props).templateEditContext;
 	const field = PRODUCT_FIELDS[type];
-	const itemId = PRODUCT_COLLECTIONS.includes(collectionProperties?.collectionType) ? collectionItem?.id : null;
+	let itemId = PRODUCT_COLLECTIONS.includes(collectionProperties?.collectionType) ? collectionItem?.id : null;
+	if (!collectionItem && templateItem?.collectionType === 'kirki_ecommerce_products') itemId = templateItem.id;
 	const [value, setValue] = kirki.hooks.useState(null);
 
 	kirki.hooks.useEffect(() => {
