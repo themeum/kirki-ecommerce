@@ -94,11 +94,7 @@ const SortablePaymentMethod = (props: SortablePaymentMethodProps) => {
       ref={setNodeRef}
       id={String(method.id)}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      cssOverride={mergeCss(
-        styles.row,
-        canUpdate && styles.withUpdate,
-        isDragging && styles.placeholder,
-      )}
+      cssOverride={mergeCss(styles.row, isDragging && styles.placeholder)}
     >
       <StackedItemMedia cssOverride={styles.media}>
         <span data-slot="payment-method-icon" css={scoped(styles.layer)}>
@@ -210,6 +206,9 @@ const styles = defineStyles({
     cursor: 'pointer',
   },
   row: {
+    '& button[data-slot="payment-method-update"]': {
+      width: 'auto',
+    },
     '& [data-slot="payment-method-handle"]': {
       opacity: 0,
     },
@@ -232,16 +231,6 @@ const styles = defineStyles({
         opacity: 1,
         pointerEvents: 'auto',
       },
-    },
-  },
-  withUpdate: {
-    '& [data-action-group="true"]': {
-      position: 'static',
-      transform: 'none',
-      marginRight: theme.spacing[2],
-    },
-    '& button[data-slot="payment-method-update"]': {
-      width: 'auto',
     },
   },
   placeholder: {

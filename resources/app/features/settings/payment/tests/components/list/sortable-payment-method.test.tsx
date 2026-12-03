@@ -47,14 +47,12 @@ describe('SortablePaymentMethod update', () => {
     expect(onUpdate).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the action group in the layout so it does not cover the Update button', () => {
+  it('keeps the natural width of the Update now button', () => {
     renderRow({ updateStatus: 'update-available' });
 
-    const actionGroup = document.querySelector<HTMLElement>('[data-action-group="true"]')!;
-    const updateButton = screen.getByRole('button', { name: 'Update Stripe' });
-
-    expect(getComputedStyle(actionGroup).position).toBe('static');
-    expect(getComputedStyle(updateButton).width).toBe('auto');
+    expect(getComputedStyle(screen.getByRole('button', { name: 'Update Stripe' })).width).toBe(
+      'auto',
+    );
   });
 
   it('shows the button as busy during the update', () => {
