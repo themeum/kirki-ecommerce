@@ -30,9 +30,20 @@ export default defineConfig({
       testMatch: /setup\/.*\.setup\.ts/,
     },
     {
+      name: 'merchant-onboarding',
+      testMatch: /merchant\/onboarding\.spec\.ts/,
+      dependencies: ['setup'],
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1440, height: 900 },
+        storageState: e2eEnv.adminAuthFile,
+      },
+    },
+    {
       name: 'merchant-dashboard',
       testMatch: /merchant\/.*\.spec\.ts/,
-      dependencies: ['setup'],
+      testIgnore: /merchant\/onboarding\.spec\.ts/,
+      dependencies: ['merchant-onboarding'],
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1440, height: 900 },
@@ -42,7 +53,7 @@ export default defineConfig({
     {
       name: 'storefront',
       testMatch: /storefront\/.*\.spec\.ts/,
-      dependencies: ['setup'],
+      dependencies: isCI ? ['setup', 'merchant-onboarding'] : ['setup'],
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1440, height: 900 },

@@ -4,11 +4,11 @@
   "type": "module",
   "scripts": {
     "test": "node scripts/run-storefront.mjs --all",
-    "test:merchant": "playwright test --project=setup --project=merchant-dashboard",
+    "test:merchant": "playwright test --project=setup --project=merchant-onboarding --project=merchant-dashboard",
     "test:storefront": "node scripts/run-storefront.mjs",
     "test:storefront:headed": "node scripts/run-storefront.mjs --headed",
     "test:ui": "playwright test --ui",
-    "test:headed": "playwright test --headed --project=setup --project=merchant-dashboard",
+    "test:headed": "playwright test --headed --project=setup --project=merchant-onboarding --project=merchant-dashboard",
     "report": "playwright show-report",
     "typecheck": "tsc --noEmit",
     "install:browsers": "playwright install chromium"

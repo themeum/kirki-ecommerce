@@ -14,7 +14,8 @@ the shopper-facing storefront.
 - [5. Onboarding spec behavior](#5-onboarding-spec-behavior)
 - [6. Storefront architecture and sessions](#6-storefront-architecture-and-sessions)
 - [7. Writing a new E2E spec](#7-writing-a-new-e2e-spec)
-- [8. Scope and current limitations](#8-scope-and-current-limitations)
+- [8. GitHub Actions CI](#8-github-actions-ci)
+- [9. Scope and current limitations](#9-scope-and-current-limitations)
 
 ---
 
@@ -105,8 +106,8 @@ tests/e2e/
 
 | Command | Purpose |
 |---|---|
-| `npm run test:e2e` | Build storefront assets and run all Playwright projects (`setup`, `merchant-dashboard`, `storefront`) |
-| `npm run test:e2e:merchant` | Run `setup` and `merchant-dashboard` projects |
+| `npm run test:e2e` | Build storefront assets and run all Playwright projects (`setup`, `merchant-onboarding`, `merchant-dashboard`, `storefront`) |
+| `npm run test:e2e:merchant` | Run `setup`, `merchant-onboarding`, and `merchant-dashboard` projects |
 | `npm run test:e2e:storefront` | Build `resources/site/` and run `setup` and `storefront` projects (skips `dev:app`) |
 | `npm run test:e2e:storefront:headed` | Run storefront tests in a visible Chromium window |
 | `npm run test:e2e:ui` | Open Playwright UI Mode for interactive debugging |
@@ -239,14 +240,56 @@ Guidelines:
 
 ---
 
-## 8. Scope and current limitations
+## 8. GitHub Actions CI
+
+`.github/workflows/tests.yml` defines an `e2e-tests` job that runs on pushes and
+non-draft pull requests targeting `main` and `dev` (`timeout-minutes: 25`).
+
+### Execution flow
+
+1. Installs PHP 7.4 Composer dependencies (`vendor/`) and Node 20 npm packages
+   (`resources/app/`, `resources/site/`, `tests/e2e/`).
+2. Restores `~/.cache/ms-playwright` keyed on `tests/e2e/package-lock.json`,
+   always installs Chromium Linux shared libraries (`playwright install-deps chromium`),
+   and installs Chromium when the cache misses.
+3. Builds `docker/php/Dockerfile` with Docker Buildx GitHub Actions cache
+   (`COMPOSE_PROJECT_NAME=kirki-e2e`, tag `kirki-e2e-php:latest`), starts
+   `mariadb`, `php`, and `nginx` (skipping `phpmyadmin`), runs `wordpress-init`
+   synchronously to install WordPress and activate Kirki eCommerce, and waits
+   for `http://localhost:20100/wp-login.php`.
+4. Runs `npm run test:e2e`, which builds `resources/site/`, starts
+   `npm run dev:app` via Playwright `webServer`, and executes projects in
+   dependency order:
+
+```text
+setup --> merchant-onboarding --> merchant-dashboard
+                              --> storefront (depends on merchant-onboarding in CI)
+```
+
+Because `merchant-onboarding` runs ahead of feature specs, a fresh CI database
+completes the onboarding wizard first so store pages and shipping zones exist
+for every remaining merchant and storefront spec. Local `npm run test:e2e:storefront`
+depends only on `setup`, so storefront-only runs continue to skip `dev:app`.
+
+### Artifacts and teardown
+
+- **`playwright-report`** (uploaded on every run, 7-day retention): HTML report
+  from `tests/e2e/playwright-report/`.
+- **`playwright-failure-artifacts`** (uploaded on failure, 7-day retention):
+  screenshots/traces from `tests/e2e/test-results/` plus `wordpress-debug.log`
+  when present.
+- **Teardown:** `docker compose down -v` always runs at the end of the job.
+
+---
+
+## 9. Scope and current limitations
 
 - **Desktop Chromium only:** Both `merchant-dashboard` and `storefront` target
   Chromium at `1440x900`. Firefox, WebKit, and mobile viewports are not enabled
   yet.
-- **Local-first CI posture:** `playwright.config.ts` includes CI-aware retries,
-  `forbidOnly`, and GitHub reporting, but `.github/workflows/tests.yml` does
-  not yet run Playwright in CI.
+- **Development mode merchant bundle in CI:** CI runs with
+  `KIRKI_ECOMMERCE_MODE = 'development'` and Playwright's Vite dev server
+  (`npm run dev:app`) so no bootstrap PHP changes are needed.
 - **Offline payments only:** Storefront checkout specs use seeded offline
   payment methods (`/offline-payments`). Third-party online payment gateways
   requiring external sandbox credentials are out of scope.
