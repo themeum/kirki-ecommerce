@@ -1,0 +1,74 @@
+[
+	{
+		"id": "page",
+		"label": "element-group",
+		"title": "Shop Page",
+		"elements": [
+			{
+				"id": "shop-page",
+				"label": "element",
+				"title": "Shop Page",
+				"elementUrl": "/page/elements/shop-page.json",
+				"previewImage": "/page/elements/shop-page.webp",
+				"keywords": ["shop", "products", "filter", "sort", "category", "price", "color", "brand"]
+			}
+		],
+		"keywords": ["shop", "filter", "sort"]
+	},
+	{
+		"id": "panel",
+		"label": "element-group",
+		"title": "Filter Panel",
+		"elements": [
+			{
+				"id": "filter-panel",
+				"label": "element",
+				"title": "Filter Panel",
+				"elementUrl": "/panel/elements/filter-panel.json",
+				"previewImage": "/panel/elements/filter-panel.webp",
+				"keywords": ["panel", "filters", "apply", "drawer", "popover"]
+			},
+			{
+				"id": "apply-button",
+				"label": "element",
+				"title": "Apply Button",
+				"elementUrl": "/panel/elements/apply-button.json",
+				"previewImage": "/panel/elements/apply-button.webp",
+				"keywords": ["apply", "results", "count"]
+			},
+			{
+				"id": "clear-all",
+				"label": "element",
+				"title": "Clear All",
+				"elementUrl": "/panel/elements/clear-all.json",
+				"previewImage": "/panel/elements/clear-all.webp",
+				"keywords": ["clear", "reset"]
+			},
+			{
+				"id": "active-filters",
+				"label": "element",
+				"title": "Active Filters",
+				"elementUrl": "/panel/elements/active-filters.json",
+				"previewImage": "/panel/elements/active-filters.webp",
+				"keywords": ["chips", "active", "selected"]
+			},
+			{
+				"id": "filter-count",
+				"label": "element",
+				"title": "Filters Button",
+				"elementUrl": "/panel/elements/filter-count.json",
+				"previewImage": "/panel/elements/filter-count.webp",
+				"keywords": ["toggle", "count", "filters"]
+			},
+			{
+				"id": "selected-count",
+				"label": "element",
+				"title": "Selected Count",
+				"elementUrl": "/panel/elements/selected-count.json",
+				"previewImage": "/panel/elements/selected-count.webp",
+				"keywords": ["count", "selected", "tab"]
+			}
+		],
+		"keywords": ["filter", "panel", "apply", "chips"]
+	}
+]

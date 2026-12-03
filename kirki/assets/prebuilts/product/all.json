@@ -1,0 +1,42 @@
+[
+	{
+		"id": "listing",
+		"label": "element-group",
+		"title": "Listing",
+		"elements": [
+			{
+				"id": "product-card",
+				"label": "element",
+				"title": "Product Card",
+				"elementUrl": "/listing/elements/product-card.json",
+				"previewImage": "/listing/elements/product-card.webp",
+				"keywords": ["product", "card", "listing"]
+			},
+			{
+				"id": "product-details",
+				"label": "element",
+				"title": "Product Details",
+				"elementUrl": "/listing/elements/product-details.json",
+				"previewImage": "/listing/elements/product-details.webp",
+				"keywords": ["product", "details"]
+			},
+			{
+				"id": "related-products",
+				"label": "element",
+				"title": "Related Products",
+				"elementUrl": "/listing/elements/related-products.json",
+				"previewImage": "/listing/elements/related-products.webp",
+				"keywords": ["product", "related", "collection"]
+			},
+			{
+				"id": "currency",
+				"label": "element",
+				"title": "Currency",
+				"elementUrl": "/listing/elements/currency.json",
+				"previewImage": "/listing/elements/currency.webp",
+				"keywords": ["product", "currency", "dropdown", "switcher"]
+			}
+		],
+		"keywords": ["product", "details"]
+	}
+]

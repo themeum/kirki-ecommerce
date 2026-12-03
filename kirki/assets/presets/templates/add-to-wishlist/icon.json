@@ -1,0 +1,363 @@
+{
+	"root": "k-v6r8m2qs",
+	"blocks": {
+		"k-v6r8m2qs": {
+			"visibility": true,
+			"collapse": false,
+			"name": "states",
+			"title": "States",
+			"properties": {
+				"tag": "div",
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "add-to-wishlist"
+			},
+			"className": "",
+			"children": ["k-8j7stkz8", "k-i6o2oarw", "k-nt64en94"],
+			"id": "k-v6r8m2qs",
+			"parentId": "body",
+			"styleIds": ["k-w8p4z2ra"],
+			"customTitle": "Add to wishlist states"
+		},
+		"k-8j7stkz8": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-action",
+			"title": "Button",
+			"properties": {
+				"tag": "button",
+				"type": "add-to-wishlist",
+				"state": "add-to-wishlist",
+				"settings": {
+					"success": "wishlist-success-toast",
+					"fail": "wishlist-fail-toast"
+				}
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"children": ["k-lg9s02a9"],
+			"id": "k-8j7stkz8",
+			"parentId": "k-v6r8m2qs",
+			"styleIds": ["k-209tyqvg"],
+			"template_mounted": true,
+			"customTitle": "Add to wishlist",
+			"hide": false
+		},
+		"k-lg9s02a9": {
+			"visibility": true,
+			"collapse": false,
+			"name": "svg",
+			"title": "Vector",
+			"properties": {
+				"tag": "svg",
+				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\">\n<path d=\"M12.6673 9.33333C13.6607 8.36 14.6673 7.19333 14.6673 5.66667C14.6673 4.69421 14.281 3.76158 13.5934 3.07394C12.9057 2.38631 11.9731 2 11.0007 2C9.82732 2 9.00065 2.33333 8.00065 3.33333C7.00065 2.33333 6.17398 2 5.00065 2C4.02819 2 3.09556 2.38631 2.40793 3.07394C1.72029 3.76158 1.33398 4.69421 1.33398 5.66667C1.33398 7.2 2.33398 8.36667 3.33398 9.33333L8.00065 14L12.6673 9.33333Z\" stroke-opacity=\"0.72\"/>\n</svg>",
+				"name": "Vector",
+				"attributes": {
+					"stroke-width": "1.3",
+					"stroke-linecap": "round",
+					"stroke-linejoin": "round",
+					"fill": "none",
+					"stroke": "currentColor",
+					"stroke-dasharray": "0"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-lg9s02a9",
+			"parentId": "k-8j7stkz8",
+			"styleIds": ["k-v9og9705"],
+			"customTitle": "Heart icon"
+		},
+		"k-i6o2oarw": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-action",
+			"title": "Button",
+			"properties": {
+				"tag": "button",
+				"type": "remove-from-wishlist",
+				"state": "remove-from-wishlist"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"children": ["k-h02hwtbi"],
+			"id": "k-i6o2oarw",
+			"parentId": "k-v6r8m2qs",
+			"styleIds": ["k-70u1woqw"],
+			"template_mounted": true,
+			"customTitle": "Wishlisted",
+			"hide": false
+		},
+		"k-h02hwtbi": {
+			"visibility": true,
+			"collapse": false,
+			"name": "svg",
+			"title": "Vector",
+			"properties": {
+				"tag": "svg",
+				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\">\n<path d=\"M12.6673 9.33333C13.6607 8.36 14.6673 7.19333 14.6673 5.66667C14.6673 4.69421 14.281 3.76158 13.5934 3.07394C12.9057 2.38631 11.9731 2 11.0007 2C9.82732 2 9.00065 2.33333 8.00065 3.33333C7.00065 2.33333 6.17398 2 5.00065 2C4.02819 2 3.09556 2.38631 2.40793 3.07394C1.72029 3.76158 1.33398 4.69421 1.33398 5.66667C1.33398 7.2 2.33398 8.36667 3.33398 9.33333L8.00065 14L12.6673 9.33333Z\" stroke-opacity=\"0.72\"/>\n</svg>",
+				"name": "Vector",
+				"attributes": {
+					"stroke-width": "1.3",
+					"stroke-linecap": "round",
+					"stroke-linejoin": "round",
+					"fill": "none",
+					"stroke": "black",
+					"stroke-dasharray": "0"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-h02hwtbi",
+			"parentId": "k-i6o2oarw",
+			"styleIds": ["k-yw0zh768"],
+			"customTitle": "Filled heart icon"
+		},
+		"k-nt64en94": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-action",
+			"title": "Button",
+			"properties": {
+				"tag": "button",
+				"type": "loading",
+				"state": "loading",
+				"attributes": {
+					"aria-label": "Adding to wishlist"
+				},
+				"interactions": {
+					"elementAsTrigger": {
+						"scroll-into-ele": {
+							"preset": [
+								{
+									"data": {
+										"k-nt64en94": []
+									},
+									"deviceAndClassList": {
+										"classList": [],
+										"devices": [],
+										"applyToClass": false
+									},
+									"name": "",
+									"active": true,
+									"maxTime": 0,
+									"livePreviewOn": false,
+									"scrollArea": "viewport",
+									"repeat": 1
+								}
+							],
+							"textAnimation": [
+								{
+									"data": {
+										"k-nt64en94": []
+									},
+									"deviceAndClassList": {
+										"classList": [],
+										"devices": [],
+										"applyToClass": false
+									},
+									"name": "",
+									"active": true,
+									"maxTime": 0,
+									"livePreviewOn": false,
+									"scrollArea": "viewport",
+									"repeat": 1
+								}
+							],
+							"custom": [
+								{
+									"data": {
+										"k-mqy87jev": [
+											{
+												"active": true,
+												"duration": 1000,
+												"start": {
+													"x": {
+														"value": "auto",
+														"unit": "auto"
+													},
+													"y": {
+														"value": "auto",
+														"unit": "auto"
+													},
+													"z": {
+														"value": "auto",
+														"unit": "auto"
+													}
+												},
+												"end": {
+													"x": {
+														"value": "auto",
+														"unit": "auto"
+													},
+													"y": {
+														"value": "auto",
+														"unit": "auto"
+													},
+													"z": {
+														"value": 360,
+														"unit": "deg"
+													}
+												},
+												"easing": "linear",
+												"delay": 0,
+												"property": "rotate"
+											}
+										]
+									},
+									"deviceAndClassList": {
+										"classList": [],
+										"devices": [],
+										"applyToClass": false
+									},
+									"name": "Response",
+									"active": true,
+									"maxTime": 1000,
+									"livePreviewOn": false,
+									"scrollArea": "viewport",
+									"repeat": "infinite"
+								}
+							]
+						},
+						"scroll-out-ele": {
+							"preset": [
+								{
+									"data": {
+										"k-nt64en94": []
+									},
+									"deviceAndClassList": {
+										"classList": [],
+										"devices": [],
+										"applyToClass": false
+									},
+									"name": "",
+									"active": true,
+									"maxTime": 0,
+									"livePreviewOn": false,
+									"scrollArea": "viewport",
+									"repeat": 1
+								}
+							],
+							"textAnimation": [
+								{
+									"data": {
+										"k-nt64en94": []
+									},
+									"deviceAndClassList": {
+										"classList": [],
+										"devices": [],
+										"applyToClass": false
+									},
+									"name": "",
+									"active": true,
+									"maxTime": 0,
+									"livePreviewOn": false,
+									"scrollArea": "viewport",
+									"repeat": 1
+								}
+							],
+							"custom": []
+						}
+					}
+				}
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"children": ["k-mqy87jev"],
+			"id": "k-nt64en94",
+			"parentId": "k-v6r8m2qs",
+			"styleIds": ["k-rbb28mgs"],
+			"template_mounted": true,
+			"customTitle": "Loading",
+			"hide": false
+		},
+		"k-mqy87jev": {
+			"visibility": true,
+			"collapse": false,
+			"name": "svg",
+			"title": "Vector",
+			"properties": {
+				"tag": "svg",
+				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 18 18\">\n<path d=\"M15.75 8.99943C15.7505 10.4256 15.2993 11.8154 14.4611 12.9692C13.6228 14.1231 12.4406 14.9818 11.0841 15.4221C9.72761 15.8625 8.26647 15.8619 6.91033 15.4203C5.55419 14.9788 4.37275 14.1191 3.53551 12.9645C2.69826 11.8099 2.24824 10.4198 2.25001 8.99361C2.25177 7.56741 2.70523 6.17841 3.54533 5.0259C4.38542 3.87338 5.56899 3.01658 6.92621 2.57841C8.28344 2.14024 9.74457 2.14322 11.1 2.58693\"/>\n</svg>",
+				"name": "Vector",
+				"attributes": {
+					"stroke-width": "2",
+					"stroke-linecap": "round",
+					"stroke-linejoin": "round",
+					"fill": "none",
+					"stroke": "currentColor",
+					"stroke-dasharray": "0"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-mqy87jev",
+			"parentId": "k-nt64en94",
+			"styleIds": ["k-6hgnonuy"],
+			"customTitle": "Loading icon"
+		}
+	},
+	"styles": {
+		"k-w8p4z2ra": {
+			"id": "k-w8p4z2ra",
+			"type": "class",
+			"name": "k w8p4z2ra",
+			"variant": {
+				"md": "height:max-content;width:max-content;position:relative;"
+			}
+		},
+		"k-209tyqvg": {
+			"id": "k-209tyqvg",
+			"type": "class",
+			"name": "k 6otwze8m",
+			"variant": {
+				"md": "background-color:rgba(255, 255, 255, 1);color:rgba(99, 99, 99, 1);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:100px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:pointer;width:36px;flex-shrink:1;height:36px;box-shadow: rgba(0, 0, 0, 0.05) 0px 2px 8px 0px;transition-property:background-color,color,box-shadow;transition-duration:300ms,300ms,300ms;transition-delay:0ms,0ms,0ms;transition-timing-function:ease,ease,cubic-bezier(0.25, 0.1, 0.25, 1);padding:0px;margin:0px;border-width:0px;border-style:none;",
+				"md_hover": "background-color:rgba(242, 242, 245, 1.00);color:rgba(99, 99, 99, 1.00);margin:0px;",
+				"md_active": "background-color:rgba(242, 242, 245, 1.00);color:rgba(99, 99, 99, 1.00);"
+			}
+		},
+		"k-v9og9705": {
+			"id": "k-v9og9705",
+			"type": "class",
+			"name": "k ozx2v88l",
+			"variant": {
+				"md": "min-width:0.0001px;min-height:0.0001px;width:18px;height:18px;overflow:visible;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;margin:2px 0px 0px 0px;"
+			}
+		},
+		"k-70u1woqw": {
+			"id": "k-70u1woqw",
+			"type": "class",
+			"name": "k wwflghad",
+			"variant": {
+				"md": "background-color:rgba(255, 255, 255, 1);color:rgba(247, 247, 247, 1.00);font-size:16px;font-weight:500;font-family:Inter;line-height:1.4em;border-radius:100px;letter-spacing:-0.02em;display:flex;align-items:center;justify-content:center;column-gap:8px;text-decoration:none;font-style:normal;cursor:pointer;width:36px;flex-shrink:1;height:36px;box-shadow:rgba(0, 0, 0, 0.05) 0px 2px 8px 0px;transition-property:background-color,color,box-shadow;transition-duration:300ms,300ms,300ms;transition-delay:0ms,0ms,0ms;transition-timing-function:ease,ease,cubic-bezier(0.25, 0.1, 0.25, 1);padding:0px;margin:0px;border-width:0px;border-style:none;",
+				"md_hover": "background-color:rgba(242, 242, 245, 1.00);"
+			},
+			"isGlobalStyle": false
+		},
+		"k-yw0zh768": {
+			"id": "k-yw0zh768",
+			"type": "class",
+			"name": "k z80itm78",
+			"variant": {
+				"md": "min-width:0.0001px;min-height:0.0001px;width:18px;height:18px;overflow:visible;flex-shrink:0;fill:rgba(22, 123, 255, 1.00);stroke:rgba(22, 123, 255, 1.00);stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;margin:2px 0px 0px 0px;"
+			}
+		},
+		"k-rbb28mgs": {
+			"id": "k-rbb28mgs",
+			"type": "class",
+			"name": "k pgcmn8ns",
+			"variant": {
+				"md": "background-color:rgba(255, 255, 255, 1);color:rgba(99, 99, 99, 1);border-radius:100px;display:flex;align-items:center;justify-content:center;cursor:default;width:36px;height:36px;flex-shrink:1;box-shadow:rgba(0, 0, 0, 0.05) 0px 2px 8px 0px;padding:0px;margin:0px;border-width:0px;border-style:none;"
+			}
+		},
+		"k-6hgnonuy": {
+			"id": "k-6hgnonuy",
+			"type": "class",
+			"name": "k 6hgnonuy",
+			"variant": {
+				"md": "min-width:0.0001px;min-height:8px;width:18px;height:18px;overflow:visible;flex-shrink:0;"
+			}
+		}
+	},
+	"customFonts": []
+}

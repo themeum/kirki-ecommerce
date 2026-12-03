@@ -1,0 +1,43 @@
+import React from 'react';
+import { DISMISS_OPTIONS } from './utils';
+import { EcommerceIcon } from '../../../EcommerceIcons/EcommerceIcon';
+
+const { kirki } = window;
+const { Label, Wrapper, Select, ToggleButton, Flex } = kirki.molecules;
+const { __ } = window.wp.i18n;
+
+const MiniCartSettings = ({ settings = {}, onChange }) => {
+	const { dismiss = 'manual', closeOnClickOutside = false } = settings;
+
+	return (
+		<Wrapper>
+			<Label
+				name={window.wp.i18n.__('Mini cart', 'kirki')}
+				icon={<EcommerceIcon />}
+				size="large"
+				style={{ padding: '8px 0', gap: '6px' }}
+			/>
+			<Wrapper>
+				<Wrapper type="l-s">
+					<Label name={window.wp.i18n.__('Dismiss', 'kirki')} />
+					<Select
+						options={DISMISS_OPTIONS}
+						value={dismiss}
+						onChange={(_, value) => onChange({ dismiss: value })}
+						size="sm"
+					/>
+				</Wrapper>
+				<Flex align="center" justify="between">
+					<Label name={window.wp.i18n.__('Close when click outside', 'kirki')} />
+					<ToggleButton
+						name="closeOnClickOutside"
+						defaultChecked={closeOnClickOutside}
+						onToggleChange={(value) => onChange({ closeOnClickOutside: value })}
+					/>
+				</Flex>
+			</Wrapper>
+		</Wrapper>
+	);
+};
+
+export default MiniCartSettings;
