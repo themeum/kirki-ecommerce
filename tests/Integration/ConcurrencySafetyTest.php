@@ -32,6 +32,8 @@ use Kirki\Ecommerce\Framework\Exceptions\ValidationException;
 use Kirki\Ecommerce\Payments\Amazonpay;
 use Kirki\Ecommerce\Payments\AmazonpayClient;
 use Kirki\Ecommerce\Payments\AmazonpaySigner;
+use Kirki\Ecommerce\Payments\Braintree;
+use Kirki\Ecommerce\Payments\BraintreeClient;
 use Kirki\Ecommerce\Payments\Bkash;
 use Kirki\Ecommerce\Payments\BkashRejectedException;
 use Kirki\Ecommerce\Payments\Sslcommerz;
@@ -823,6 +825,166 @@ class ConcurrencySafetyTest extends RestTestCase
             'captureAmount' => ['amount' => number_format($order->invoiced_total / 100, 2, '.', ''), 'currencyCode' => $order->currency_code],
             'statusDetails' => ['state' => 'Captured', 'reasonCode' => $reason_code],
             'releaseEnvironment' => 'Sandbox',
+        ];
+    }
+
+    /**
+     * The real Braintree provider registers under its own ID as an online provider.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_braintree_provider_has_its_id(): void
+    {
+        $provider = $this->braintree_provider();
+
+        $this->assertSame('braintree', $provider->id());
+        $this->assertFalse($provider->is_offline());
+    }
+
+    /**
+     * Two Braintree confirmations of one captured transaction settle the order once.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_two_braintree_settlements_of_one_transaction_apply_once(): void
+    {
+        $id = $this->create_order()['id'];
+        OrderFacade::set_payment_metadata($id, wp_json_encode(['attempt' => $id . '-a1b2c3d4e5f6']));
+        $transaction = $this->braintree_transaction($id, 'APPROVE');
+        $provider = $this->braintree_provider();
+
+        $this->assertSame('paid', $provider->settle($id, $transaction));
+        $paid_at = Order::find($id)->paid_at;
+        $this->assertSame('already_paid', $provider->settle($id, $transaction));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertEquals($paid_at, Order::find($id)->paid_at);
+        $this->assertSame('dHJhbnNhY3Rpb25fMQ', Order::find($id)->payment_transaction_id);
+        $this->assertSame($id . '-a1b2c3d4e5f6', Order::find($id)->payment_metadata['gateway']['attempt']);
+        $this->assertSame('dHJhbnNhY3Rpb25fMQ', Order::find($id)->payment_metadata['gateway']['transaction_id']);
+        $this->assertSame(1, $this->payment_completed_count($id));
+    }
+
+    /**
+     * A Braintree transaction under fraud review ends paid and on hold, from a pending and from a failed order.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_reviewed_braintree_transaction_ends_paid_and_on_hold(): void
+    {
+        $pending = $this->create_order()['id'];
+        $failed = $this->create_order()['id'];
+        OrderFacade::mark_payment_as_failed($failed);
+
+        foreach ([$pending, $failed] as $id) {
+            $this->assertSame('paid', $this->braintree_provider()->settle($id, $this->braintree_transaction($id, 'REVIEW')));
+            $this->assertSame(OrderStatus::ON_HOLD_PAID, Order::find($id)->order_status);
+        }
+    }
+
+    /**
+     * An accepted Braintree refund stays pending with its reference, and a check completes it.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_braintree_refund_stays_pending_until_a_check_completes_it(): void
+    {
+        $id = $this->create_order()['id'];
+        $this->make_refundable($id);
+        $order = Order::find($id);
+        $order->payment_transaction_id = 'dHJhbnNhY3Rpb25fMQ';
+        $amount = $this->refundable_minor($id);
+        $provider = $this->braintree_provider();
+
+        DB::begin_transaction();
+        $refund = $order->refunds()->create(['invoiced_amount' => $amount, 'reason' => 'Test', 'refund_type' => 'full', 'created_at' => Date::now()]);
+        $this->assertTrue($provider->refund($order, $refund));
+        DB::commit();
+
+        $stored = Order::find($id)->refunds->first();
+        $this->assertSame(RefundStatus::PENDING, $stored->status);
+        $this->assertSame('cmVmdW5kXzE', $stored->refund_id);
+
+        $provider->run_refund_check($id, (int) $stored->id, 0);
+
+        $stored = Order::find($id)->refunds->first();
+        $this->assertSame(RefundStatus::COMPLETED, $stored->status);
+        $this->assertSame('cmVmdW5kXzE', $stored->refund_id);
+    }
+
+    /**
+     * Make a Braintree provider that exposes its settlement path and answers refunds itself.
+     *
+     * @return Braintree
+     * @since 1.0.0
+     */
+    protected function braintree_provider()
+    {
+        foreach (['BraintreeConstant', 'BraintreeQuery', 'BraintreeRejectedException', 'BraintreeUnknownResultException', 'BraintreeClient', 'BraintreeTransactionBuilder', 'BraintreeCheckout', 'BraintreeWebhookVerifier', 'BraintreePaymentCheckJob', 'BraintreeRefundCheckJob', 'Braintree'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-braintree/src/' . $class . '.php';
+        }
+
+        return new class extends Braintree {
+            public function settle(int $order_id, array $transaction): string
+            {
+                return $this->apply_settlement($order_id, $transaction);
+            }
+
+            protected function get_client(): BraintreeClient
+            {
+                return new class('PK', 'SK', true) extends BraintreeClient {
+                    public function reverse_transaction(array $input): array
+                    {
+                        return ['__typename' => 'Refund', 'id' => 'cmVmdW5kXzE', 'status' => 'SUBMITTED_FOR_SETTLEMENT'];
+                    }
+
+                    public function refund_transaction(array $input): array
+                    {
+                        return ['id' => 'cmVmdW5kXzE', 'status' => 'SUBMITTED_FOR_SETTLEMENT'];
+                    }
+
+                    protected function send(string $document, array $variables = []): array
+                    {
+                        throw new \RuntimeException('The test client makes no HTTP call.');
+                    }
+
+                    public function get_node(string $id): ?array
+                    {
+                        return ['__typename' => 'Refund', 'id' => $id, 'status' => 'SETTLED'];
+                    }
+                };
+            }
+
+            protected function dispatch_refund_check(int $order_id, int $refund_id, int $check, int $delay): void
+            {
+            }
+        };
+    }
+
+    /**
+     * Make a Braintree captured transaction that matches an order.
+     *
+     * @param int    $order_id      Order ID.
+     * @param string $risk_decision The Braintree risk decision.
+     * @return array<string, mixed>
+     * @since 1.0.0
+     */
+    protected function braintree_transaction(int $order_id, string $risk_decision): array
+    {
+        $order = Order::find($order_id);
+
+        return [
+            'id' => 'dHJhbnNhY3Rpb25fMQ',
+            'legacyId' => 'abc123',
+            'status' => 'SUBMITTED_FOR_SETTLEMENT',
+            'orderId' => $order_id . '-a1b2c3d4e5f6',
+            'amount' => ['value' => number_format($order->invoiced_total / 100, 2, '.', ''), 'currencyCode' => $order->currency_code],
+            'riskData' => ['decision' => $risk_decision],
+            'paymentMethodSnapshot' => ['__typename' => 'CreditCardTransactionDetails', 'creditCard' => ['brandCode' => 'VISA', 'last4' => '1111']],
         ];
     }
 

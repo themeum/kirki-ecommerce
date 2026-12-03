@@ -158,7 +158,12 @@ A lost return and a lost webhook must not lose a payment.
   with `Payment::get_provider('<id>')`, checks `instanceof`, and calls
   `run_payment_check()`.
 - Delays: `PAYMENT_CHECK_DELAYS_SECONDS = [300, 600, 2700, 18000, 64800]`
-  (5 min, 15 min, 1 h, 6 h, 24 h after start).
+  (5 min, 15 min, 1 h, 6 h, 24 h after start). Each delay counts from the
+  check before. A method that settles days later (bank debit, local bank
+  method) uses longer delays, for example 1 h, 6 h, 1 d, 2 d, 4 d, 7 d.
+- When the store itself makes the charge call (pattern B or D+), schedule
+  check #0 **before** the call, so a process that dies during the call still
+  gets a check. A check that finds no transaction never fails the order.
 - A check stops when the order is settled or the attempt is not the stored
   one (log `critical` if that older attempt succeeded). After the last check,
   log a warning.

@@ -224,12 +224,17 @@ to read the reason. A badge does not stop you from enabling the method.
 | PayPal | The 24 codes in the PayPal currency reference |
 | Authorize.net | The currencies on your merchant account |
 | Amazon Pay | USD in the US region, JPY in the JP region, and AUD, GBP, DKK, EUR, HKD, JPY, NZD, NOK, ZAR, SEK, CHF, USD in the UK and EU regions |
+| Braintree | The currencies of the active merchant accounts on your Braintree account |
 | Other gateways | No declaration |
 
 The PayPal list is an upper limit. Your PayPal account can accept fewer currencies.
 
 The Authorize.net list is kept for 12 hours, so an account change can take that long to
 show. If the lookup fails, the store allows the gateway and tries again after 5 minutes.
+
+The Braintree list works the same way: it is kept for 12 hours, and a failed lookup allows the
+gateway and tries again after 5 minutes. Braintree has one currency per merchant account, so add a
+merchant account in the Braintree Control Panel for each currency that you sell in.
 
 **Limit.** Other gateways have limits that depend on the merchant account, so the store
 does not know them. They always show at checkout. If such a gateway rejects the currency,
