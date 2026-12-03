@@ -174,10 +174,12 @@ Each entry needs an `id` starting with `kirki-ecom-`, a `title`, and a `value.de
 
 ### Changing the catalog
 
+Sync only looks at IDs: an ID the site does not have is added, an ID it has is never touched.
+
 - **Add:** use a new ID. It appears on a site after the next sync.
-- **Change a value or title:** keep the ID. Sites get the new one unless their user has changed it.
-- **Do not remove or rename an ID.** See "Deletion" below.
-- **Never change the type of an ID.** The whole ecommerce source stops syncing, assets included, on sites that already have it.
+- **Change a value or title:** only new sites (and sites where the user deleted it) get the change. Sites that already have the ID keep their value. To ship a new value everywhere, use a new ID.
+- **Do not remove or rename an ID.** Templates and pages may use it. A removed ID stays on existing sites with its last value; new sites never get it.
+- **Never change the type of an ID.** Sites that already have it keep it in the old type group.
 
 If the file is missing or is not valid JSON, no variables are sent: assets still sync and **no error is shown**. If the file is readable but one entry is invalid (ID, title, type, or value), the whole source sync fails, assets included.
 
@@ -185,11 +187,4 @@ Kirki syncs a source automatically only the first time (or when the accepted ass
 
 ### User changes
 
-A user's change wins over the provider's. This is decided separately for the title and for each mode value, and a mode value is always kept or replaced whole. Values are compared as stored, not by appearance: the color picker saves `#facc15` as `rgba(250, 204, 21, 1.00)`, so picking the same color again counts as a change.
-
-### Deletion
-
-Provider variables should not be deleted, from the catalog or in the editor, because templates and published pages may use them. **This is a rule, not yet enforced by code.** What happens if it is broken:
-
-- Removed from the catalog: existing sites keep the variable with its last value and it stops updating. New sites never get it.
-- Deleted by a user: it stays deleted through saves and later syncs, and anything using it loses that style. A new variable gets a different ID, so it does not reconnect.
+Once a variable is on a site it belongs to the user: edits to its title or values are never overwritten by a sync. If the user deletes it, the next sync adds it back with the catalog value.
