@@ -925,7 +925,7 @@ class ConcurrencySafetyTest extends RestTestCase
     protected function braintree_provider()
     {
         foreach (['BraintreeConstant', 'BraintreeQuery', 'BraintreeRejectedException', 'BraintreeUnknownResultException', 'BraintreeClient', 'BraintreeTransactionBuilder', 'BraintreeCheckout', 'BraintreeWebhookVerifier', 'BraintreePaymentCheckJob', 'BraintreeRefundCheckJob', 'Braintree'] as $class) {
-            require_once dirname(__DIR__, 2) . '/payments/kirki-braintree/src/' . $class . '.php';
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-braintree/src/' . $class . '.php';
         }
 
         return new class extends Braintree {

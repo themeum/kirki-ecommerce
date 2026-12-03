@@ -7,7 +7,7 @@ use Kirki\Ecommerce\Payments\BraintreeWebhookVerifier;
 use Kirki\Ecommerce\Tests\Unit\TestCase;
 
 foreach (['BraintreeConstant', 'BraintreeWebhookVerifier'] as $braintree_class) {
-    require_once dirname(__DIR__, 3) . '/payments/kirki-braintree/src/' . $braintree_class . '.php';
+    require_once dirname(__DIR__, 3) . '/payments/kirki-ecommerce-braintree/src/' . $braintree_class . '.php';
 }
 
 class BraintreeWebhookVerifierTest extends TestCase

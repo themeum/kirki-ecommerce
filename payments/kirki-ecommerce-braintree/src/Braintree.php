@@ -587,7 +587,7 @@ class Braintree extends PaymentProvider
      */
     protected function asset_url(string $file): string
     {
-        $plugin_file = dirname(__DIR__) . '/kirki-braintree.php';
+        $plugin_file = dirname(__DIR__) . '/kirki-ecommerce-braintree.php';
         $path = dirname(__DIR__) . '/assets/' . $file;
 
         return add_query_arg('ver', file_exists($path) ? (string) filemtime($path) : '1', plugins_url('assets/' . $file, $plugin_file));

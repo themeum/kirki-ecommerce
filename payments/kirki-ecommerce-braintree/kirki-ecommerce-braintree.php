@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Plugin Name:       Kirki Braintree
+ * Plugin Name:       Kirki eCommerce Braintree
  * Plugin URI:        https://kirki.com/
  * Description:       Braintree payment gateway for Kirki eCommerce.
  * Version:           1.0.0

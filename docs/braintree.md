@@ -1,6 +1,6 @@
 # Braintree Payments
 
-The `kirki-braintree` plugin takes payments through the Braintree GraphQL API and the Braintree
+The `kirki-ecommerce-braintree` plugin takes payments through the Braintree GraphQL API and the Braintree
 JavaScript SDK. After the shopper places the order, a payment dialog shows each Braintree payment
 method that your Braintree account has turned on and that works for the shopper: cards, PayPal,
 Pay Later, Venmo, Apple Pay, Google Pay, local bank methods, and ACH bank debit. The store marks an
@@ -298,7 +298,7 @@ Braintree sends no webhook for it.
 |---|---|
 | "Braintree credentials are missing." | Both keys are saved. |
 | "Braintree is not available in XXX. Accepts: …" | Your Braintree account has no active merchant account in that currency. Add one in the Control Panel. The list updates within 12 hours. |
-| A `SERVICE_AVAILABILITY` "Request timed out" error on every request | Braintree refuses the default WordPress User-Agent. The add-on sends its own `Kirki Braintree/<version>` User-Agent. Check that no filter or plugin replaces it. |
+| A `SERVICE_AVAILABILITY` "Request timed out" error on every request | Braintree refuses the default WordPress User-Agent. The add-on sends its own `Kirki eCommerce Braintree/<version>` User-Agent. Check that no filter or plugin replaces it. |
 | An `AUTHENTICATION` error in the log | The keys are wrong, or they are for the other environment. Check **Sandbox Mode**. |
 | A method is not in the dialog | Turn it on in the Control Panel. Check the currency and country rules in [section 3](#3-requirements-and-limits). Apple Pay shows only in Safari with a card in Wallet. Google Pay on a live store needs the Google merchant ID. The browser console shows why a method did not load. |
 | "The payment form could not load." | The browser could not load the Braintree scripts. Check that no ad blocker or content security policy blocks `js.braintreegateway.com`. |

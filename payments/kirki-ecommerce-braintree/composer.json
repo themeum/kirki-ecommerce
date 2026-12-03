@@ -1,5 +1,5 @@
 {
-    "name": "kirki-apps/kirki-braintree",
+    "name": "kirki-apps/kirki-ecommerce-braintree",
     "autoload": {
         "psr-4": {
             "Kirki\\Ecommerce\\Payments\\": "src/"

@@ -27,7 +27,7 @@ Copy **only** `payments/kirki-sslcommerz/`, `payments/kirki-bkash/` and
 follow every rule in `lifecycle.md`. Amazon Pay is the model for signed API
 requests (RSA-PSS without a library), a checkout that the gateway's script
 starts, AWS SNS notifications, and a PEM key in a settings field.
-`payments/kirki-braintree/` is the model for pattern D+ (payment fields and
+`payments/kirki-ecommerce-braintree/` is the model for pattern D+ (payment fields and
 wallets in the page, a server charge of a nonce), a GraphQL API, several
 methods in one dialog, delayed settlement and form-posted XML webhooks. Its
 sandbox checks are still open, so check `design.md` "Corrections during

@@ -21,13 +21,13 @@ use Kirki\Ecommerce\Payments\BraintreeConstant;
 use Kirki\Ecommerce\Tests\Unit\TestCase;
 
 foreach (['BraintreeConstant', 'BraintreeQuery', 'BraintreeRejectedException', 'BraintreeUnknownResultException', 'BraintreeClient', 'BraintreeTransactionBuilder', 'BraintreeCheckout', 'BraintreeWebhookVerifier', 'BraintreePaymentCheckJob', 'BraintreeRefundCheckJob', 'Braintree'] as $braintree_class) {
-    require_once dirname(__DIR__, 3) . '/payments/kirki-braintree/src/' . $braintree_class . '.php';
+    require_once dirname(__DIR__, 3) . '/payments/kirki-ecommerce-braintree/src/' . $braintree_class . '.php';
 }
 
 class BraintreeTest extends TestCase
 {
     const WEBHOOK_URL = 'https://shop.test/wp-json/kirki/payment/webhook/braintree';
-    const ASSET_BASE_URL = 'https://shop.test/wp-content/plugins/kirki-braintree/assets/';
+    const ASSET_BASE_URL = 'https://shop.test/wp-content/plugins/kirki-ecommerce-braintree/assets/';
     const UUID = 'uuid-1';
     const ATTEMPT = '7-a1b2c3d4e5f6';
     const OTHER_ATTEMPT = '7-ffffffffffff';

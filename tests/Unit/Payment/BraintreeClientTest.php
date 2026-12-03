@@ -12,7 +12,7 @@ use Kirki\Ecommerce\Payments\BraintreeUnknownResultException;
 use Kirki\Ecommerce\Tests\Unit\TestCase;
 
 foreach (['BraintreeConstant', 'BraintreeQuery', 'BraintreeRejectedException', 'BraintreeUnknownResultException', 'BraintreeClient'] as $braintree_class) {
-    require_once dirname(__DIR__, 3) . '/payments/kirki-braintree/src/' . $braintree_class . '.php';
+    require_once dirname(__DIR__, 3) . '/payments/kirki-ecommerce-braintree/src/' . $braintree_class . '.php';
 }
 
 class BraintreeClientTest extends TestCase

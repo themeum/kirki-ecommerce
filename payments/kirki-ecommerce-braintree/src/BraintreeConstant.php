@@ -27,7 +27,7 @@ class BraintreeConstant
      * The User-Agent of every API request. Braintree answers a request that has the default
      * WordPress User-Agent with a SERVICE_AVAILABILITY timeout error, so the add-on sends its own.
      */
-    const USER_AGENT = 'Kirki Braintree/1.0.0';
+    const USER_AGENT = 'Kirki eCommerce Braintree/1.0.0';
     const SUCCESS_STATUS = 200;
 
     /**
