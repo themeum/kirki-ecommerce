@@ -169,7 +169,7 @@ class Afterpay extends PaymentProvider
             $order = $uuid === '' ? null : OrderManager::find_by_uuid($uuid);
 
             if (!$order || $order->payment_provider !== $this->id()) {
-                Log::warning('Afterpay return names no Afterpay order of this store.');
+                Log::warning('Request payload does not match an Afterpay order.');
 
                 return redirect(home_url(), 303);
             }
