@@ -45,19 +45,19 @@ class BraintreeConstant
     const GOOGLE_PAY_SCRIPT_URL = 'https://pay.google.com/gp/p/js/pay.js';
 
     /**
-     * Subresource integrity hashes of the pinned braintree-web component files.
+     * The braintree-web component files of the pinned version, without the .min.js suffix.
      */
-    const SCRIPT_INTEGRITY = [
-        'client' => 'sha384-3/7aAk7+TMUXNBFwQWWT8DOOXV1YYmhdCdd5+rJ4hs/2ICrMKhrlvXP81i+5B6s1',
-        'hosted-fields' => 'sha384-FMBqa3D/HmPDJO5UbjrSvOsC23ear20P19x/h26TjT9optpaP3X7FX0E6bpkZsfJ',
-        'data-collector' => 'sha384-Cv4BCFHvCWL5s7eFL5Pw3UKeVm4HKecPLbfj1SsT6Ue3QXznPYV951hkrtBb7PHf',
-        'three-d-secure' => 'sha384-Y+xqz9SNs1fTts69SRWrSUN1wqRctHh+22J4IEyPBP8xPYqhE0PUNCtS/UaVgYeN',
-        'paypal-checkout' => 'sha384-Hxp9YJ6wtCSOHYlRRW2zl2lWBUZk+Jy2fYx3OHryaiHyS5E+kVlRLhaD6RzKTUjj',
-        'venmo' => 'sha384-3iJIHyLvPe8NI2MER201xAEuRuShVnqMseAk11aWPlTYURihrUopaOHMR9kqQd0a',
-        'apple-pay' => 'sha384-Ayv+vseF6tvAeNvPt5INTGhrBv66/sYjYTLxlQeXRcuxk/44DAnqdrOUa2hWwpXv',
-        'google-payment' => 'sha384-4pv5vJS2D4BkhureJbp3+F5pddBmWIvEwYhCLIBd/h+gYQWL0AWov6gfFnK+5ZT7',
-        'local-payment' => 'sha384-xMYeapXns8VBR+jq/+yRS9v3OCEMd+oKhiVf9aYf08Xi0vVkIDmnekY7JSIyU947',
-        'us-bank-account' => 'sha384-OMvskDva6yLJf4UVziqTRFyHlo2sbx+PesAB7JwmZXQWjVNUb5sZ1L8VbbblSZOV',
+    const SCRIPT_COMPONENTS = [
+        'client',
+        'hosted-fields',
+        'data-collector',
+        'three-d-secure',
+        'paypal-checkout',
+        'venmo',
+        'apple-pay',
+        'google-payment',
+        'local-payment',
+        'us-bank-account',
     ];
 
     const RETURN_ARGUMENT = 'braintree_return';

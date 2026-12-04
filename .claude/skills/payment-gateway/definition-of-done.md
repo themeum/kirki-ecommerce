@@ -45,8 +45,7 @@ Test environment traps:
 
 - [ ] For a GraphQL API: download the official schema and check every document
       against it before the client tests
-- [ ] For gateway scripts: pin the version, compute the SRI hashes, and keep
-      them in the constants class
+- [ ] For gateway scripts: pin the version and keep it in the constants class
 
 ## 2. Client
 

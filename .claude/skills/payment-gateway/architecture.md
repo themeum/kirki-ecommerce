@@ -222,17 +222,15 @@ Other patterns in the repo:
   that moment (`assets/checkout.js` in Braintree).
 - **Payment dialog built by an add-on script (pattern D+)**: the PHP markup is
   an empty root element, a `<link>` to `assets/checkout.css`, the gateway's
-  first script (with SRI), `assets/checkout.js` (`plugins_url()`, `?ver=` from
+  first script, `assets/checkout.js` (`plugins_url()`, `?ver=` from
   the file time), and one inline call with a JSON config. The script builds the
   DOM with `textContent` from the config, so no order value is parsed as HTML,
   and it loads only the component scripts that the account allows, in
-  parallel, with the SRI hashes from the config (`BraintreeCheckout`). The
+  parallel, with the URLs from the config (`BraintreeCheckout`). The
   build zip ships everything in the add-on folder except `vendor/`.
-- **Pin and hash the gateway's scripts**: download each pinned file, compute
-  `sha384` (`openssl dgst -sha384 -binary f | openssl base64 -A`), keep the
-  hashes in the constants class, and check the CDN sends
-  `access-control-allow-origin` (SRI needs CORS). Scripts that the vendor does
-  not version (PayPal SDK, Google `pay.js`) load without SRI.
+- **Pin the gateway's scripts**: use the vendor's versioned URL and keep the
+  version in the constants class. Do not add SRI hashes: no other gateway here
+  uses them, and a vendor file change would break checkout.
 - **GraphQL APIs**: errors come with HTTP 200 in `errors[].extensions.errorClass`.
   Map each class to rejected (no change) or unknown, and treat any other HTTP
   status as unknown. A document must not define a fragment that it does not

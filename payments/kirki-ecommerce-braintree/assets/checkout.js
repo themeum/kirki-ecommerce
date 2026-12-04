@@ -154,11 +154,6 @@
         if (!loadedScripts[script.url]) {
             loadedScripts[script.url] = new Promise((resolve, reject) => {
                 const element = document.createElement('script');
-
-                if (script.integrity) {
-                    element.setAttribute('integrity', script.integrity);
-                    element.setAttribute('crossorigin', 'anonymous');
-                }
                 element.onload = () => {
                     resolve();
                 };

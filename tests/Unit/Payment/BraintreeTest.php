@@ -373,14 +373,14 @@ class BraintreeTest extends TestCase
         $this->assertSame('', $this->gateway_data()['merchant_account_id']);
     }
 
-    public function test_pay_returns_the_client_script_with_sri_and_the_add_on_files_without_a_form(): void
+    public function test_pay_returns_the_client_script_and_the_add_on_files_without_a_form(): void
     {
         $this->answer_pay_calls();
 
         $action = $this->make_provider()->pay($this->order);
 
         $this->assertSame(PaymentActionType::HTML, $action->type);
-        $this->assertStringContainsString('<script src="https://js.braintreegateway.com/web/3.148.0/js/client.min.js" integrity="' . BraintreeConstant::SCRIPT_INTEGRITY['client'] . '" crossorigin="anonymous"></script>', $action->value);
+        $this->assertStringContainsString('<script src="https://js.braintreegateway.com/web/3.148.0/js/client.min.js"></script>', $action->value);
         $this->assertStringContainsString('<script src="' . self::ASSET_BASE_URL . 'checkout.js?ver=1"></script>', $action->value);
         $this->assertStringContainsString('<link rel="stylesheet" href="' . self::ASSET_BASE_URL . 'checkout.css?ver=1">', $action->value);
         $this->assertStringContainsString('<script>kirkiBraintreeCheckout(', $action->value);
@@ -404,18 +404,17 @@ class BraintreeTest extends TestCase
         $this->assertSame(self::FAILED_URL, $config['cancelUrl']);
     }
 
-    public function test_pay_config_lists_every_component_script_with_its_integrity(): void
+    public function test_pay_config_lists_every_component_script_with_its_url(): void
     {
         $this->answer_pay_calls();
 
         $scripts = $this->checkout_config($this->make_provider()->pay($this->order)->value)['scripts'];
 
-        foreach (BraintreeConstant::SCRIPT_INTEGRITY as $component => $integrity) {
-            $this->assertStringStartsWith('sha384-', $integrity);
-            $this->assertSame(['url' => 'https://js.braintreegateway.com/web/3.148.0/js/' . $component . '.min.js', 'integrity' => $integrity], $scripts[$component]);
+        foreach (BraintreeConstant::SCRIPT_COMPONENTS as $component) {
+            $this->assertSame(['url' => 'https://js.braintreegateway.com/web/3.148.0/js/' . $component . '.min.js'], $scripts[$component]);
         }
 
-        $this->assertSame(['url' => 'https://pay.google.com/gp/p/js/pay.js', 'integrity' => ''], $scripts['google-pay']);
+        $this->assertSame(['url' => 'https://pay.google.com/gp/p/js/pay.js'], $scripts['google-pay']);
     }
 
     public function test_pay_config_offers_only_the_local_methods_of_the_order_currency(): void

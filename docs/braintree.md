@@ -120,7 +120,7 @@ declined by the processor, and 3000.00 to 3000.99 fails.
   once with a network check.
 - **Venmo.** US dollars only.
 - **Scripts on the checkout page.** The dialog loads the Braintree scripts from
-  `js.braintreegateway.com` (a fixed version, checked with subresource integrity). PayPal loads its
+  `js.braintreegateway.com` (a fixed version). PayPal loads its
   own script from `www.paypal.com`, and Google Pay from `pay.google.com`. A content security policy
   on your site must allow these hosts.
 - **HTTPS.** Use HTTPS on a live store. Apple Pay and Google Pay need it.

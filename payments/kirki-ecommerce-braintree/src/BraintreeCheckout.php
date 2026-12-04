@@ -59,13 +59,12 @@ class BraintreeCheckout
         return sprintf(
             '<link rel="stylesheet" href="%1$s">'
             . '<div id="%2$s" class="kecom-braintree" hidden></div>'
-            . '<script src="%3$s" integrity="%4$s" crossorigin="anonymous"></script>'
-            . '<script src="%5$s"></script>'
-            . '<script>%6$s(%7$s);</script>',
+            . '<script src="%3$s"></script>'
+            . '<script src="%4$s"></script>'
+            . '<script>%5$s(%6$s);</script>',
             esc_url($style_url),
             esc_attr(static::ROOT_ID),
             esc_url(BraintreeConstant::SCRIPT_BASE_URL . 'client.min.js'),
-            esc_attr(BraintreeConstant::SCRIPT_INTEGRITY['client']),
             esc_url($script_url),
             static::SCRIPT_FUNCTION,
             wp_json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
@@ -144,7 +143,7 @@ class BraintreeCheckout
     }
 
     /**
-     * Get the URL and the integrity hash of each Braintree component script.
+     * Get the URL of each Braintree component script.
      *
      * @return array<string, array<string, string>>
      */
@@ -152,14 +151,11 @@ class BraintreeCheckout
     {
         $scripts = [];
 
-        foreach (BraintreeConstant::SCRIPT_INTEGRITY as $component => $integrity) {
-            $scripts[$component] = [
-                'url' => BraintreeConstant::SCRIPT_BASE_URL . $component . '.min.js',
-                'integrity' => $integrity,
-            ];
+        foreach (BraintreeConstant::SCRIPT_COMPONENTS as $component) {
+            $scripts[$component] = ['url' => BraintreeConstant::SCRIPT_BASE_URL . $component . '.min.js'];
         }
 
-        $scripts['google-pay'] = ['url' => BraintreeConstant::GOOGLE_PAY_SCRIPT_URL, 'integrity' => ''];
+        $scripts['google-pay'] = ['url' => BraintreeConstant::GOOGLE_PAY_SCRIPT_URL];
 
         return $scripts;
     }
