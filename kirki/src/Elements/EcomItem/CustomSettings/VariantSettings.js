@@ -17,7 +17,7 @@ const VariantSettings = () => {
 	return (
 		<>
 			<Flex align="center" justify="between">
-				<Label name={__('Current variant label', 'kirki')} />
+				<Label name={__('Current variant label', 'kirki-ecommerce')} />
 				<ToggleButton
 					name="currentVariantLabel"
 					defaultChecked={currentVariantLabel}
@@ -25,7 +25,7 @@ const VariantSettings = () => {
 				/>
 			</Flex>
 			<Flex align="center" justify="between">
-				<Label name={__('Hide when unavailable', 'kirki')} />
+				<Label name={__('Hide when unavailable', 'kirki-ecommerce')} />
 				<ToggleButton
 					name="hideUnavailable"
 					defaultChecked={hideUnavailable}

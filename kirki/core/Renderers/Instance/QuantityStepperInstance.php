@@ -58,11 +58,11 @@ class QuantityStepperInstance extends EcomInstance {
 	/** Why a cart line's product can not be ordered, '' when it can. */
 	public static function unavailable_message( array $product ): string {
 		if ( isset( $product['is_available'] ) && ! $product['is_available'] ) {
-			return __( 'No longer available', 'kirki' );
+			return __( 'No longer available', 'kirki-ecommerce' );
 		}
 
 		if ( isset( $product['in_stock'] ) && ! $product['in_stock'] ) {
-			return __( 'Out of stock', 'kirki' );
+			return __( 'Out of stock', 'kirki-ecommerce' );
 		}
 
 		return '';

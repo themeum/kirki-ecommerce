@@ -7,7 +7,7 @@ use Kirki\EcommerceElements\Renderers\Items\Base\FilterItems;
 use Kirki\EcommerceElements\Renderers\Items\ItemsFactory;
 use Kirki\EcommerceElements\Renderers\Wrapper\FilterWrapper;
 use WP_Error;
-use WP_REST_Request;
+use Kirki\Ecommerce\Framework\Http\Request;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -28,11 +28,11 @@ class FilterController {
 	 * showEmpty ('true' from the editor canvas: keep options without products),
 	 * picked (filter-chips: the picked values as JSON, {"color": ["2"]}).
 	 *
-	 * @param WP_REST_Request $request
+	 * @param Request $request
 	 * @return array|WP_Error ['html' => string, 'hasMore' => bool]
 	 */
-	public function render( WP_REST_Request $request ) {
-		return $this->render_list( $request->get_params() );
+	public function render( Request $request ) {
+		return $this->render_list( $request->all() );
 	}
 
 	/**
@@ -42,16 +42,16 @@ class FilterController {
 	 *
 	 * Query: filter[<key>]=1,2 as in the page URL, q (the page's search).
 	 *
-	 * @param WP_REST_Request $request
+	 * @param Request $request
 	 * @return array ['count' => int]
 	 */
-	public function count( WP_REST_Request $request ) {
-		$filters = $request->get_param( 'filter' );
+	public function count( Request $request ) {
+		$filters = $request->get( 'filter' );
 
 		return array(
 			'count' => ( new ProductCollection() )->count(
 				FilterItems::picked( is_array( $filters ) ? $filters : array() ),
-				sanitize_text_field( (string) $request->get_param( 'q' ) )
+				sanitize_text_field( (string) $request->get( 'q' ) )
 			),
 		);
 	}
@@ -60,13 +60,13 @@ class FilterController {
 	 * POST /filters/render-batch: several option lists in one request (every filter and sort on
 	 * the page, or every page of one list). Body: {items: [{id, ...the params of render()}]}.
 	 *
-	 * @param WP_REST_Request $request
+	 * @param Request $request
 	 * @return array|WP_Error [{id, data}], data ['html', 'hasMore'] or null for an item that fails.
 	 */
-	public function render_batch( WP_REST_Request $request ) {
-		$items = $request->get_param( 'items' );
+	public function render_batch( Request $request ) {
+		$items = $request->get( 'items' );
 		if ( ! is_array( $items ) || count( $items ) > self::MAX_BATCH ) {
-			return new WP_Error( 'kirki_ecommerce_invalid_filter_batch', __( 'Invalid filter batch.', 'kirki' ), array( 'status' => 400 ) );
+			return new WP_Error( 'kirki_ecommerce_invalid_filter_batch', __( 'Invalid filter batch.', 'kirki-ecommerce' ), array( 'status' => 400 ) );
 		}
 
 		$results = array();
@@ -97,7 +97,7 @@ class FilterController {
 		);
 
 		if ( ! $items instanceof FilterItems || '' === (string) ( $params['assetId'] ?? '' ) ) {
-			return new WP_Error( 'kirki_ecommerce_invalid_filter', __( 'Unknown filter.', 'kirki' ), array( 'status' => 400 ) );
+			return new WP_Error( 'kirki_ecommerce_invalid_filter', __( 'Unknown filter.', 'kirki-ecommerce' ), array( 'status' => 400 ) );
 		}
 
 		// Wrappers from imported templates (e.g. the shop page) have no key; use the same default as the frontend.

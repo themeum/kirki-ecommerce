@@ -7,8 +7,8 @@ use Kirki\EcommerceElements\GlobalAssets\GlobalAssetRenderer;
 use Kirki\EcommerceElements\Resource\CartResource;
 use Kirki\EcommerceElements\Resource\ProductResource;
 use Kirki\EcommerceElements\Resource\WishlistResource;
+use Kirki\Ecommerce\Framework\Http\Request;
 use WP_Error;
-use WP_REST_Request;
 use WP_REST_Response;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -33,15 +33,15 @@ class GlobalAssetController {
 	 *
 	 * @return WP_REST_Response|WP_Error {html: '<div ...>'}
 	 */
-	public function show( WP_REST_Request $request ) {
-		$asset_id = sanitize_key( (string) $request->get_param( 'asset' ) );
+	public function show( Request $request ) {
+		$asset_id = sanitize_key( (string) $request->route( 'asset' ) );
 		if ( ! GlobalAssetRegistry::has( $asset_id ) ) {
-			return new WP_Error( 'kirki_ecommerce_unknown_global_asset', __( 'Unknown global asset.', 'kirki' ), array( 'status' => 404 ) );
+			return new WP_Error( 'kirki_ecommerce_unknown_global_asset', __( 'Unknown global asset.', 'kirki-ecommerce' ), array( 'status' => 404 ) );
 		}
 
 		$options = array( 'assetState' => 'default' );
 
-		$variant_id = (int) $request->get_param( 'variant_id' );
+		$variant_id = (int) $request->get( 'variant_id' );
 
 		// Only the floating cart shows free shipping (its free-shipping instance).
 		$with_free_shipping = 'floating-cart' === $asset_id;
@@ -65,7 +65,7 @@ class GlobalAssetController {
 			$options['kirki_ecommerce_wishlist'] = $wishlist;
 		}
 
-		$product = ProductResource::find( (int) $request->get_param( 'product_id' ) );
+		$product = ProductResource::find( (int) $request->get( 'product_id' ) );
 		if ( $product ) {
 			$options['kirki_ecommerce_product'] = $product;
 		}
@@ -92,12 +92,12 @@ class GlobalAssetController {
 		return array();
 	}
 
-	private function cart_token( WP_REST_Request $request ): string {
+	private function cart_token( Request $request ): string {
 		$header = CartResource::token_header();
 		if ( '' === $header ) {
 			return '';
 		}
 
-		return sanitize_text_field( (string) $request->get_header( $header ) );
+		return sanitize_text_field( (string) $request->header( $header ) );
 	}
 }

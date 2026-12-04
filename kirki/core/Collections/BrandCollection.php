@@ -20,11 +20,11 @@ class BrandCollection extends CollectionSource {
 	}
 
 	public function title() {
-		return __( 'Brands', 'kirki' );
+		return __( 'Brands', 'kirki-ecommerce' );
 	}
 
 	public function group() {
-		return __( 'Ecommerce', 'kirki' );
+		return __( 'Ecommerce', 'kirki-ecommerce' );
 	}
 
 	public function is_available() {
@@ -33,11 +33,11 @@ class BrandCollection extends CollectionSource {
 
 	public function fields() {
 		return array(
-			array( 'id' => 'title', 'title' => __( 'Name', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'slug', 'title' => __( 'Slug', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'description', 'title' => __( 'Description', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'logo', 'title' => __( 'Logo', 'kirki' ), 'type' => 'image' ),
-			array( 'id' => 'count', 'title' => __( 'Product count', 'kirki' ), 'type' => 'number' ),
+			array( 'id' => 'title', 'title' => __( 'Name', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'slug', 'title' => __( 'Slug', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'description', 'title' => __( 'Description', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'logo', 'title' => __( 'Logo', 'kirki-ecommerce' ), 'type' => 'image' ),
+			array( 'id' => 'count', 'title' => __( 'Product count', 'kirki-ecommerce' ), 'type' => 'number' ),
 		);
 	}
 

@@ -84,7 +84,7 @@ For the variant assets in Library Edit, `EcomItem/index.js` hides a saved `disab
 
 ### Public-page PHP
 
-Kirki's `includes/Frontend/Preview/Preview.php::recGenHTML()` visits the saved blocks. For a block with `source: "KirkiEcommerce"`, it calls the filter registered in `Ecommerce/core/Hooks.php`, which reaches `core/ElementGenerator.php`. That generator dispatches by the block's `name`:
+Kirki's `includes/Frontend/Preview/Preview.php::recGenHTML()` visits the saved blocks. For a block with `source: "KirkiEcommerce"`, it calls the filter registered in `kirki/core/KirkiCore.php`, which reaches `core/ElementGenerator.php`. That generator dispatches by the block's `name`:
 
 ```text
 kirki-ecom-item    → ItemFactory    → class selected by properties.type

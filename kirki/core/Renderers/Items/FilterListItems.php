@@ -17,8 +17,8 @@ class FilterListItems extends FilterItems {
 	protected function options( array $filter ): array {
 		if ( 'stock' === $filter['key'] ) {
 			return array(
-				array( 'id' => 'in_stock', 'title' => __( 'In stock', 'kirki' ) ),
-				array( 'id' => 'out_of_stock', 'title' => __( 'Out of stock', 'kirki' ) ),
+				array( 'id' => 'in_stock', 'title' => __( 'In stock', 'kirki-ecommerce' ) ),
+				array( 'id' => 'out_of_stock', 'title' => __( 'Out of stock', 'kirki-ecommerce' ) ),
 			);
 		}
 

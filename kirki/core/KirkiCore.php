@@ -1,5 +1,5 @@
 <?php
-/** Every WordPress / Kirki hook of the ecommerce module. */
+/** Boots the Kirki builder module: its constants and every WordPress / Kirki hook. */
 namespace Kirki\EcommerceElements;
 
 use Kirki\EcommerceElements\Collections\CollectionRegistry;
@@ -11,10 +11,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Only connects hooks to the classes that handle them, so this is the one place to see what the
- * module hooks into. REST routes are in routes/api.php.
+ * module hooks into. REST routes are in kirki/routes/api.php, loaded by the plugin's router
+ * (bootstrap/app.php).
  */
-class Hooks {
-	public static function register() {
+class KirkiCore {
+	/**
+	 * Called by kirki-ecommerce.php on plugins_loaded, only when Kirki is active.
+	 */
+	public static function bootstrap() {
+		define( 'KIRKI_ECOM_ELEMENTS_PATH', KIRKI_ECOMMERCE_PLUGIN_PATH . 'kirki/' );
+		define( 'KIRKI_ECOM_ELEMENTS_URL', KIRKI_ECOMMERCE_PLUGIN_URL . 'kirki/' );
+		define( 'KIRKI_ECOM_ELEMENTS_REST_NAMESPACE', 'kirki/ecommerce/v1' );
+
 		$asset               = new Asset();
 		$template_include    = new TemplateInclude();
 		$library_provider    = new LibraryProvider();

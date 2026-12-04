@@ -38,8 +38,8 @@ const notifyOptionList = (wrapperId) => {
 };
 
 const OVERFLOW_OPTIONS = [
-	{ title: __('Load more', 'kirki'), value: 'load_more' },
-	{ title: __('Infinite scroll', 'kirki'), value: 'infinite_scroll' },
+	{ title: __('Load more', 'kirki-ecommerce'), value: 'load_more' },
+	{ title: __('Infinite scroll', 'kirki-ecommerce'), value: 'infinite_scroll' },
 ];
 
 let productFilters = null;
@@ -179,7 +179,7 @@ const FilterSettings = () => {
 		<>
 			{type !== 'sort' && (
 				<Wrapper type="l-s">
-					<Label name={__('By', 'kirki')} />
+					<Label name={__('By', 'kirki-ecommerce')} />
 					<Select
 						name="by"
 						value={filterKey}
@@ -198,7 +198,7 @@ const FilterSettings = () => {
 			{isPaged && (
 				<>
 					<Wrapper type="l-s">
-						<Label name={__('Overflow', 'kirki')} />
+						<Label name={__('Overflow', 'kirki-ecommerce')} />
 						<Select
 							name="overflow"
 							value={settings.overflow || 'load_more'}
@@ -208,7 +208,7 @@ const FilterSettings = () => {
 					</Wrapper>
 
 					<Wrapper type="l-s">
-						<Label name={__('Limit', 'kirki')} />
+						<Label name={__('Limit', 'kirki-ecommerce')} />
 						<Flex align="center" gap={8}>
 							<InputNumber
 								value={settings.limitEnabled ? settings.limit || '' : ''}
@@ -231,7 +231,7 @@ const FilterSettings = () => {
 
 			{type === 'filter-category' && (
 				<Flex align="center" justify="between">
-					<Label name={__('Accordion', 'kirki')} />
+					<Label name={__('Accordion', 'kirki-ecommerce')} />
 					<ToggleButton
 						key={`${elementId}-accordion`}
 						defaultChecked={settings.accordion !== false}

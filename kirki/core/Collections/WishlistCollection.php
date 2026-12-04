@@ -24,7 +24,7 @@ class WishlistCollection extends ProductCollection {
 	}
 
 	public function title() {
-		return __( 'Wishlist', 'kirki' );
+		return __( 'Wishlist', 'kirki-ecommerce' );
 	}
 
 	public function is_listed() {

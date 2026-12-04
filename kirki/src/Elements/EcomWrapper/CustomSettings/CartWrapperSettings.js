@@ -58,18 +58,18 @@ const CartWrapperSettings = () => {
 			/>
 
 			<Wrapper type="l-s">
-				<Label name={__('Limit', 'kirki')} />
+				<Label name={__('Limit', 'kirki-ecommerce')} />
 				<InputNumber value={limit} step={1} hasUnit={false} onChange={(value) => update({ limit: value })} />
 			</Wrapper>
 
 			<Wrapper type="l-s" ref={paginationAnchorRef}>
-				<Label name={__('Pagination', 'kirki')} />
+				<Label name={__('Pagination', 'kirki-ecommerce')} />
 				{!hasPagination ? (
 					<Button
 						secondary
 						styleItemBtn
 						fullWidth
-						text={__('Add pagination', 'kirki')}
+						text={__('Add pagination', 'kirki-ecommerce')}
 						leftIcon={<PaginationIcon />}
 						rightIcon={<AddNormal />}
 						onClick={addPagination}
@@ -126,14 +126,14 @@ const CartWrapperSettings = () => {
 				size="default"
 				header={
 					<>
-						<Label name={__('Pagination', 'kirki')} size="large" />
+						<Label name={__('Pagination', 'kirki-ecommerce')} size="large" />
 						<Button icon={<CloseIcon />} onClick={closePaginationPopover} />
 					</>
 				}
 			>
 				<div style={{ padding: '0 16px 16px' }}>
 					<Wrapper type="l-s">
-						<Label name={__('Type', 'kirki')} />
+						<Label name={__('Type', 'kirki-ecommerce')} />
 						<Select
 							secondary
 							value={pagination}

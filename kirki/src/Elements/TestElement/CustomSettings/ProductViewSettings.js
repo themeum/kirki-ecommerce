@@ -6,14 +6,14 @@ const { Button, Label, Wrapper, Select, Popover, PopoverOptionItem } = kirki.mol
 const { useState } = kirki.hooks;
 const { __ } = window.wp.i18n;
 
-const CONTENT_OPTIONS = [{ value: 'all-products', title: __('All products', 'kirki') }];
+const CONTENT_OPTIONS = [{ value: 'all-products', title: __('All products', 'kirki-ecommerce') }];
 
-const TOGGLE_OPTIONS = [{ value: 'grid-list', title: __('Grid & list', 'kirki') }];
+const TOGGLE_OPTIONS = [{ value: 'grid-list', title: __('Grid & list', 'kirki-ecommerce') }];
 const HIDE_OPTIONS = [
-	{ value: 'none', title: __('None', 'kirki') },
-	{ value: 'from-mobile', title: __('From mobile', 'kirki') },
-	{ value: 'from-tablet', title: __('From tablet', 'kirki') },
-	{ value: 'from-desktop', title: __('From desktop', 'kirki') },
+	{ value: 'none', title: __('None', 'kirki-ecommerce') },
+	{ value: 'from-mobile', title: __('From mobile', 'kirki-ecommerce') },
+	{ value: 'from-tablet', title: __('From tablet', 'kirki-ecommerce') },
+	{ value: 'from-desktop', title: __('From desktop', 'kirki-ecommerce') },
 ];
 
 const ProductViewSettings = () => {
@@ -68,7 +68,7 @@ const ProductViewSettings = () => {
 				</div>
 			</Popover>
 			<Wrapper type="l-s">
-				<Label name={window.wp.i18n.__('Toggle', 'kirki')} />
+				<Label name={window.wp.i18n.__('Toggle', 'kirki-ecommerce')} />
 				<Select
 					options={TOGGLE_OPTIONS}
 					value={settings.toggle ?? 'grid-list'}
@@ -77,7 +77,7 @@ const ProductViewSettings = () => {
 				/>
 			</Wrapper>
 			<Wrapper type="l-s">
-				<Label name={window.wp.i18n.__('Hide', 'kirki')} />
+				<Label name={window.wp.i18n.__('Hide', 'kirki-ecommerce')} />
 				<Select options={HIDE_OPTIONS} value={settings.hide ?? 'none'} onChange={handleHideChange} size="sm" />
 			</Wrapper>
 		</Wrapper>

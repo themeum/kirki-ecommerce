@@ -9,8 +9,8 @@ const { useState } = kirki.hooks;
 const { __ } = window.wp.i18n;
 
 const SHOW_OPTIONS = [
-	{ value: 'none', title: __('None', 'kirki'), icon: <RemoveIcon /> },
-	{ value: 'review-form', title: __('Review form', 'kirki'), icon: <EcommerceIcon /> },
+	{ value: 'none', title: __('None', 'kirki-ecommerce'), icon: <RemoveIcon /> },
+	{ value: 'review-form', title: __('Review form', 'kirki-ecommerce'), icon: <EcommerceIcon /> },
 ];
 
 const SubmitReviewSettings = () => {
@@ -33,7 +33,7 @@ const SubmitReviewSettings = () => {
 	return (
 		<Wrapper>
 			<Wrapper type="l-s">
-				<Label name={window.wp.i18n.__('Show', 'kirki')} />
+				<Label name={window.wp.i18n.__('Show', 'kirki-ecommerce')} />
 				<Wrapper type="s-i">
 					<Button
 						cmsConnected={selected.value !== 'none'}
@@ -48,7 +48,7 @@ const SubmitReviewSettings = () => {
 					/>
 					<Button
 						icon={<EditOptionIcon />}
-						title={__('Edit review form', 'kirki')}
+						title={__('Edit review form', 'kirki-ecommerce')}
 						disabled={selected.value === 'none'}
 						onClick={handleEditClick}
 					/>

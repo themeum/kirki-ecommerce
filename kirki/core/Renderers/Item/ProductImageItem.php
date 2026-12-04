@@ -62,7 +62,7 @@ class ProductImageItem extends EcomItem {
 		$tags->set_attribute( 'role', 'button' );
 		$tags->set_attribute( 'tabindex', '0' );
 		/* translators: %d: position of the image in the product gallery. */
-		$tags->set_attribute( 'aria-label', sprintf( __( 'Show product image %d', 'kirki' ), $index + 1 ) );
+		$tags->set_attribute( 'aria-label', sprintf( __( 'Show product image %d', 'kirki-ecommerce' ), $index + 1 ) );
 		$tags->set_attribute( 'aria-pressed', $options[ self::IMAGE ]['selected'] ? 'true' : 'false' );
 		$tags->set_attribute( 'data-ecom-media-id', (string) $image['id'] );
 		$tags->set_attribute( 'data-ecom-image-url', esc_url_raw( (string) $image['url'] ) );

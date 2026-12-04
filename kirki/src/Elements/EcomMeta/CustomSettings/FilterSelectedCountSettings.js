@@ -28,11 +28,11 @@ const FilterSelectedCountSettings = () => {
 
 	return (
 		<Wrapper type="l-s">
-			<Label name={__('Filter', 'kirki')} />
+			<Label name={__('Filter', 'kirki-ecommerce')} />
 			<Select
 				value={key}
 				options={[
-					{ value: '', title: __('Select a filter', 'kirki') },
+					{ value: '', title: __('Select a filter', 'kirki-ecommerce') },
 					...filters.map((filter) => ({ value: filter.id, title: filter.title })),
 				]}
 				onChange={(_event, value) => {

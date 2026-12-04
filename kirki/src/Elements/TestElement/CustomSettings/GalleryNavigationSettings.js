@@ -38,7 +38,7 @@ const GalleryNavigationSettings = ({ type, settings = {}, onChange }) => {
 
 			{type === 'indicator' ? (
 				<Wrapper type="l-s">
-					<Label name={__('Position', 'kirki')} />
+					<Label name={__('Position', 'kirki-ecommerce')} />
 					<Select
 						name="indicatorPosition"
 						value={settings.indicatorPosition || 'center-bottom'}
@@ -48,7 +48,7 @@ const GalleryNavigationSettings = ({ type, settings = {}, onChange }) => {
 				</Wrapper>
 			) : (
 				<Flex align="center" justify="between">
-					<Label name={__('Hide at Each End', 'kirki')} />
+					<Label name={__('Hide at Each End', 'kirki-ecommerce')} />
 					<ToggleButton
 						name="hideArrowsAtEnds"
 						defaultChecked={settings.hideArrowsAtEnds}

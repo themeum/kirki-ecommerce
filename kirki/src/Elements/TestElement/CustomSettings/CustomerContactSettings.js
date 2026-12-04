@@ -5,8 +5,8 @@ const { Wrapper, Label, Tabs, Tab } = kirki.molecules;
 const { __ } = window.wp.i18n;
 
 const STATE_TABS = [
-	{ value: 'default', label: __('Default', 'kirki') },
-	{ value: 'logged-in', label: __('Logged-in', 'kirki') },
+	{ value: 'default', label: __('Default', 'kirki-ecommerce') },
+	{ value: 'logged-in', label: __('Logged-in', 'kirki-ecommerce') },
 ];
 
 const CustomerContactSettings = () => {
@@ -21,7 +21,7 @@ const CustomerContactSettings = () => {
 
 	return (
 		<Wrapper type="l-s">
-			<Label name={window.wp.i18n.__('State', 'kirki')} />
+			<Label name={window.wp.i18n.__('State', 'kirki-ecommerce')} />
 			<Tabs
 				value={Math.max(0, STATE_TABS.findIndex((tab) => tab.value === settings.state))}
 				onChange={handleStateChange}

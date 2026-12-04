@@ -33,7 +33,7 @@ const QuickViewSettings = () => {
 		try {
 			await openEcommerceLibraryAssetEdit(assetId);
 		} catch (error) {
-			kirki.showToastMessage('error', error.message || __('Unable to open the library asset.', 'kirki'));
+			kirki.showToastMessage('error', error.message || __('Unable to open the library asset.', 'kirki-ecommerce'));
 		}
 	};
 
@@ -56,7 +56,7 @@ const QuickViewSettings = () => {
 					{
 						<Button
 							icon={<EditOptionIcon />}
-							title={__('Edit response component', 'kirki')}
+							title={__('Edit response component', 'kirki-ecommerce')}
 							disabled={!settings.overlay}
 							onClick={() => editResponse(settings.overlay)}
 						/>

@@ -11,7 +11,7 @@ const { __ } = window.wp.i18n;
 const VIEW_CART_SHOW_OPTIONS = [
 	{
 		value: 'kirki-ecom-floating-cart',
-		title: __('Floating Cart', 'kirki'),
+		title: __('Floating Cart', 'kirki-ecommerce'),
 		icon: <InstanceIcon />,
 	},
 ];

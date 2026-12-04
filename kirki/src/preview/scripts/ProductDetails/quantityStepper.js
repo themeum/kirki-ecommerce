@@ -56,7 +56,7 @@ const showQuantity = (states, requested, variant) => {
 		const message = state.querySelector('[data-ecom-stock-count]');
 		if (message && exceeded) {
 			message.textContent = window.wp.i18n.sprintf(
-				window.wp.i18n._n('Only %d pc available', 'Only %d pcs available', stock, 'kirki'),
+				window.wp.i18n._n('Only %d pc available', 'Only %d pcs available', stock, 'kirki-ecommerce'),
 				stock,
 			);
 		}

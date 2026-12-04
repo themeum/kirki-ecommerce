@@ -20,7 +20,7 @@ const FloatingCartSettings = ({ settings = {}, onChange, position, onPositionCha
 			<PositionSettings position={position} onChange={onPositionChange} />
 			<Wrapper>
 				<Wrapper type="l-s">
-					<Label name={window.wp.i18n.__('Dismiss', 'kirki')} />
+					<Label name={window.wp.i18n.__('Dismiss', 'kirki-ecommerce')} />
 					<Select
 						options={DISMISS_OPTIONS}
 						value={dismiss}
@@ -29,7 +29,7 @@ const FloatingCartSettings = ({ settings = {}, onChange, position, onPositionCha
 					/>
 				</Wrapper>
 				<Flex align="center" justify="between">
-					<Label name={window.wp.i18n.__('Close when click outside', 'kirki')} />
+					<Label name={window.wp.i18n.__('Close when click outside', 'kirki-ecommerce')} />
 					<ToggleButton
 						name="closeOnClickOutside"
 						defaultChecked={closeOnClickOutside}
@@ -37,7 +37,7 @@ const FloatingCartSettings = ({ settings = {}, onChange, position, onPositionCha
 					/>
 				</Flex>
 				<Flex align="center" justify="between">
-					<Label name={window.wp.i18n.__('Close button', 'kirki')} />
+					<Label name={window.wp.i18n.__('Close button', 'kirki-ecommerce')} />
 					<ToggleButton
 						name="closeButton"
 						defaultChecked={closeButton}
@@ -45,7 +45,7 @@ const FloatingCartSettings = ({ settings = {}, onChange, position, onPositionCha
 					/>
 				</Flex>
 				<Flex align="center" justify="between">
-					<Label name={window.wp.i18n.__('Overlay background', 'kirki')} />
+					<Label name={window.wp.i18n.__('Overlay background', 'kirki-ecommerce')} />
 					<ToggleButton
 						name="overlayBackground"
 						defaultChecked={overlayBackground}

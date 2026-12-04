@@ -17,11 +17,11 @@ class SortItems extends FilterItems {
 	/** Sort options, the first one is the default order of a product collection. */
 	public static function sorts(): array {
 		return array(
-			array( 'id' => 'newest', 'title' => __( 'Newest', 'kirki' ) ),
-			array( 'id' => 'oldest', 'title' => __( 'Oldest', 'kirki' ) ),
-			array( 'id' => 'low_to_high', 'title' => __( 'Price: low to high', 'kirki' ) ),
-			array( 'id' => 'high_to_low', 'title' => __( 'Price: high to low', 'kirki' ) ),
-			array( 'id' => 'title', 'title' => __( 'Name', 'kirki' ) ),
+			array( 'id' => 'newest', 'title' => __( 'Newest', 'kirki-ecommerce' ) ),
+			array( 'id' => 'oldest', 'title' => __( 'Oldest', 'kirki-ecommerce' ) ),
+			array( 'id' => 'low_to_high', 'title' => __( 'Price: low to high', 'kirki-ecommerce' ) ),
+			array( 'id' => 'high_to_low', 'title' => __( 'Price: high to low', 'kirki-ecommerce' ) ),
+			array( 'id' => 'title', 'title' => __( 'Name', 'kirki-ecommerce' ) ),
 		);
 	}
 }

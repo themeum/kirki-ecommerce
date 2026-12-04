@@ -6,18 +6,18 @@ const { Button, Label, Wrapper, Select, Popover, PopoverOptionItem } = kirki.mol
 const { useState } = kirki.hooks;
 const { __ } = window.wp.i18n;
 
-const CONTENT_OPTIONS = [{ value: 'all-products', title: __('All products', 'kirki') }];
+const CONTENT_OPTIONS = [{ value: 'all-products', title: __('All products', 'kirki-ecommerce') }];
 
 const TOGGLE_OPTIONS = [
-	{ value: '1-grid-list', title: __('1 Grid + list', 'kirki') },
-	{ value: '2-grids-list', title: __('2 Grids + list', 'kirki') },
-	{ value: '3-grids-list', title: __('3 Grids + list', 'kirki') },
+	{ value: '1-grid-list', title: __('1 Grid + list', 'kirki-ecommerce') },
+	{ value: '2-grids-list', title: __('2 Grids + list', 'kirki-ecommerce') },
+	{ value: '3-grids-list', title: __('3 Grids + list', 'kirki-ecommerce') },
 ];
 const HIDE_OPTIONS = [
-	{ value: 'none', title: __('None', 'kirki') },
-	{ value: 'from-mobile', title: __('From mobile', 'kirki') },
-	{ value: 'from-tablet', title: __('From tablet', 'kirki') },
-	{ value: 'from-desktop', title: __('From desktop', 'kirki') },
+	{ value: 'none', title: __('None', 'kirki-ecommerce') },
+	{ value: 'from-mobile', title: __('From mobile', 'kirki-ecommerce') },
+	{ value: 'from-tablet', title: __('From tablet', 'kirki-ecommerce') },
+	{ value: 'from-desktop', title: __('From desktop', 'kirki-ecommerce') },
 ];
 
 const ProductViewSettings = () => {
@@ -70,7 +70,7 @@ const ProductViewSettings = () => {
 				))}
 			</Popover>
 			<Wrapper type="l-s">
-				<Label name={window.wp.i18n.__('Toggle', 'kirki')} />
+				<Label name={window.wp.i18n.__('Toggle', 'kirki-ecommerce')} />
 				<Select
 					options={TOGGLE_OPTIONS}
 					value={settings.toggle ?? '1-grid-list'}
@@ -79,7 +79,7 @@ const ProductViewSettings = () => {
 				/>
 			</Wrapper>
 			<Wrapper type="l-s">
-				<Label name={window.wp.i18n.__('Hide', 'kirki')} />
+				<Label name={window.wp.i18n.__('Hide', 'kirki-ecommerce')} />
 				<Select options={HIDE_OPTIONS} value={settings.hide ?? 'none'} onChange={handleHideChange} size="sm" />
 			</Wrapper>
 		</Wrapper>

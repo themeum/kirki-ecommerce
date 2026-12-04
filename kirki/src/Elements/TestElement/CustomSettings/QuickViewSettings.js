@@ -45,7 +45,7 @@ const QuickViewSettings = ({ assetId }) => {
 					/>
 					<Button
 						icon={<EditOptionIcon />}
-						title={__('Edit overlay settings', 'kirki')}
+						title={__('Edit overlay settings', 'kirki-ecommerce')}
 						onClick={() => setOverlaySettingsOpen(true)}
 					/>
 				</Flex>

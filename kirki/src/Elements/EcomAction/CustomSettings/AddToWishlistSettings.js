@@ -42,7 +42,7 @@ const AddToWishlistSettings = () => {
 		try {
 			await openEcommerceLibraryAssetEdit(assetId);
 		} catch (error) {
-			kirki.showToastMessage('error', error.message || __('Unable to open the library asset.', 'kirki'));
+			kirki.showToastMessage('error', error.message || __('Unable to open the library asset.', 'kirki-ecommerce'));
 		}
 	};
 

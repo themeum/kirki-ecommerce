@@ -12,7 +12,7 @@ const { Dots14Icon, Arrow14Icon, ChevronDownIcon8, CloseIcon } = kirki.icons;
 const { __ } = window.wp.i18n;
 const { useState } = kirki.hooks;
 
-const CONTENT_OPTIONS = [{ value: 'product-images', title: __('Product images', 'kirki') }];
+const CONTENT_OPTIONS = [{ value: 'product-images', title: __('Product images', 'kirki-ecommerce') }];
 
 const GallerySettings = () => {
 	const [openPopover, setOpenPopover] = useState(false);
@@ -52,7 +52,7 @@ const GallerySettings = () => {
 				onClick={(event) => setOpenPopover({ key: 'content', anchor: event.currentTarget })}
 			/>
 			<Wrapper type="l-s">
-				<Label name={__('Type', 'kirki')} />
+				<Label name={__('Type', 'kirki-ecommerce')} />
 				<Select
 					secondary
 					value={type}
@@ -66,7 +66,7 @@ const GallerySettings = () => {
 			{type === 'slider' && (
 				<>
 					<Wrapper type="l-s">
-						<Label name={__('Strip type', 'kirki')} />
+						<Label name={__('Strip type', 'kirki-ecommerce')} />
 						<Select
 							secondary
 							value={stripType}
@@ -78,7 +78,7 @@ const GallerySettings = () => {
 						/>
 					</Wrapper>
 					<Wrapper type="l-s">
-						<Label name={window.wp.i18n.__('Indicators', 'kirki')} />
+						<Label name={window.wp.i18n.__('Indicators', 'kirki-ecommerce')} />
 
 						<Button
 							secondary
@@ -91,7 +91,7 @@ const GallerySettings = () => {
 					</Wrapper>
 
 					<Wrapper type="l-s">
-						<Label name={window.wp.i18n.__('Arrows', 'kirki')} />
+						<Label name={window.wp.i18n.__('Arrows', 'kirki-ecommerce')} />
 
 						<Button
 							secondary
@@ -106,7 +106,7 @@ const GallerySettings = () => {
 			)}
 
 			<Wrapper type="l-s">
-				<Label name={__('Magnifier', 'kirki')} />
+				<Label name={__('Magnifier', 'kirki-ecommerce')} />
 				<Flex align="center" gap={6}>
 					{/* The zoom type only applies while the magnifier is on. */}
 					<Select
@@ -128,7 +128,7 @@ const GallerySettings = () => {
 
 			{/* Set aside for now.
 			<Wrapper type="l-s">
-				<Label name={window.wp.i18n.__('State', 'kirki')} />
+				<Label name={window.wp.i18n.__('State', 'kirki-ecommerce')} />
 				<Tabs
 					value={STATE_TABS.findIndex((tab) => tab.value === state) || 0}
 					onChange={(_ev, index) => update({ state: STATE_TABS[index].value })}
@@ -142,7 +142,7 @@ const GallerySettings = () => {
 			</Wrapper>
 
 			<Flex align="center" justify="between">
-				<Label name={__('Always sync to variant', 'kirki')} />
+				<Label name={__('Always sync to variant', 'kirki-ecommerce')} />
 				<ToggleButton defaultChecked={syncToVariant} onToggleChange={(value) => update({ syncToVariant: value })} />
 			</Flex>
 			*/}

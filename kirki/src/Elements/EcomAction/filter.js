@@ -22,7 +22,7 @@
 /** @type {FilterAction} */
 const filterAction = {
 	type: 'filter',
-	title: window.wp.i18n.__('Filter', 'kirki'),
+	title: window.wp.i18n.__('Filter', 'kirki-ecommerce'),
 	properties: {
 		tag: 'input',
 		type: 'filter',

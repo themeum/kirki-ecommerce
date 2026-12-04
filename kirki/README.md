@@ -1,15 +1,17 @@
 # Ecommerce
 
-`Ecommerce/` is the ecommerce module. It registers Builder elements and Insert-panel content, supplies product/category/brand collections, provides editable ecommerce library assets, and renders those elements on the frontend. `index.php` is its PHP entry point; the module uses its own `Kirki\EcommerceElements\` autoloader because it can ship outside Kirki.
+`kirki/` is the Kirki builder module of Kirki eCommerce. It registers Builder elements and Insert-panel content, supplies product/category/brand collections, provides editable ecommerce library assets, and renders those elements on the frontend. `kirki-ecommerce.php` calls `KirkiCore::bootstrap()` (`kirki/core/KirkiCore.php`) on `plugins_loaded` when Kirki is active; it defines the module constants and registers every hook. The REST routes (`kirki/routes/api.php`) use the plugin's router and are loaded by `bootstrap/app.php`; `Kirki\EcommerceElements\` classes load through this plugin's Composer autoloader (PSR-4 `kirki/core/`).
 
 For a code-level walkthrough of every ecommerce node and library Instance in the Product Details prebuilt, including canvas rendering, PHP data filling, and browser interactions, see [`docs/product-details.md`](docs/product-details.md).
 
 ## Directory map
 
 ```text
-Ecommerce/
-  index.php                         Element hooks, collections, assets, library provider
+kirki/
+  routes/api.php                    REST routes (kirki/ecommerce/v1), loaded by the plugin's router
   conf.js                           Insert-panel prebuilt URL from localized PHP data
+  docs/ecommerce-module.md          How the module works (agent and developer reference)
+  docs/kirki-core.md                What the module uses from Kirki core
   docs/product-details.md           Product Details prebuilt code walkthrough
   assets/
     prebuilts/
@@ -23,12 +25,10 @@ Ecommerce/
     js/editor.min.js                Built editor bundle
     js/preview.min.js               Built frontend bundle
   core/
-    Autoloader.php                  PSR-4 loader: Kirki\EcommerceElements\X\Y => core/X/Y.php
-    Hooks.php                       Every add_action / add_filter of the module
+    KirkiCore.php                   bootstrap(): module constants and every add_action / add_filter
     Asset.php                       Editor and preview scripts (wp_kirki_ecommerce), is_editor()
     LibraryProvider.php             Registers the kirki-ecommerce library source
     TemplateInclude.php             Store pages render their utility page; page type constants
-    Http/Route.php                  Small Laravel-style router over register_rest_route
     Http/Controllers/               FilterController, GlobalAssetController, LibraryAssetController
     GlobalAssets/                   Global asset registry and renderer
     ElementGenerator.php            Dispatches ecommerce source elements
@@ -74,7 +74,7 @@ The Builder bundles `src/main.js` to `assets/js/editor.min.js` and `src/preview/
 
 ## Insert panel and collections
 
-`src/InsertPanel/index.js` calls `window.kirki.addEcommerceCategory()`. The eCommerce section has **Product**, **Search, filter & sorting**, and **Cart & Checkout**. Each reads the `all.json` of its folder in `assets/prebuilts/`: Product (`product/`: Product Card, Product Details, Currency), Search, filter & sorting (`filters/`: Shop Page) and Cart & Checkout (`cart/`: Cart Page). The Shop Page is a product collection (Product Card items, numeric pagination) with a sort dropdown and the category, price, list, color and brand filters, all linked to it by `collectionFilter.collectionId`. A filter's heading (`data-filter-collapse`) folds it and the sort button (`data-filter-dropdown`) opens its option list, both in `filter.js` (plain divs, so the editor shows the real options); a color or list filter without a key uses the store's first attribute of that kind (`FilterWrapper::default_key()`), and its heading is the `filter-name` meta. The sort button shows the `sort-label` meta. The single filter and sort presets that core's collection "Filter & sort" inserts live in `assets/presets/templates/collection-filters/` (registered in `assets/presets/index.json` as hidden assets `collection-<type>`). `index.php` exposes the prebuilt base URL to the editor as `window.wp_kirki_ecommerce.ecommerceAssetBaseUrl/prebuilts`.
+`src/InsertPanel/index.js` calls `window.kirki.addEcommerceCategory()`. The eCommerce section has **Product**, **Search, filter & sorting**, and **Cart & Checkout**. Each reads the `all.json` of its folder in `assets/prebuilts/`: Product (`product/`: Product Card, Product Details, Currency), Search, filter & sorting (`filters/`: Shop Page) and Cart & Checkout (`cart/`: Cart Page). The Shop Page is a product collection (Product Card items, numeric pagination) with a sort dropdown and the category, price, list, color and brand filters, all linked to it by `collectionFilter.collectionId`. A filter's heading (`data-filter-collapse`) folds it and the sort button (`data-filter-dropdown`) opens its option list, both in `filter.js` (plain divs, so the editor shows the real options); a color or list filter without a key uses the store's first attribute of that kind (`FilterWrapper::default_key()`), and its heading is the `filter-name` meta. The sort button shows the `sort-label` meta. The single filter and sort presets that core's collection "Filter & sort" inserts live in `assets/presets/templates/collection-filters/` (registered in `assets/presets/index.json` as hidden assets `collection-<type>`). `core/Asset.php` exposes the prebuilt base URL to the editor as `window.wp_kirki_ecommerce.ecommerceAssetBaseUrl/prebuilts`.
 
 These Insert-panel prebuilts are separate from the accepted library assets in `assets/presets/`. Product, category, and brand collection sources are registered through `kirki_collection_sources`. Product collections support category and brand filters; the filter script updates the linked collection and URL when a checkbox changes.
 
@@ -86,7 +86,7 @@ On the storefront, selecting a currency sets the `kecom_currency` cookie and rel
 
 ## Library provider and preset catalog
 
-`Provider` in `index.php` registers source `kirki-ecommerce` for library `ecommerce` and serves `GET /wp-json/kirki/ecommerce/v1/builder-assets`. It reads `assets/presets/index.json` and returns one record per variant. Kirki groups those records into assets, stores accepted versions, and supplies their templates to instances and Library Edit.
+`core/LibraryProvider.php` registers source `kirki-ecommerce` for library `ecommerce`; `LibraryAssetController` serves `GET /wp-json/kirki/ecommerce/v1/builder-assets`. It reads `assets/presets/index.json` and returns one record per variant. Kirki groups those records into assets, stores accepted versions, and supplies their templates to instances and Library Edit.
 
 The catalog is organized as follows. Names in parentheses describe template files; stable variant IDs can differ. Each asset has a `base.json` template unless another file is shown.
 

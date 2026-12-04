@@ -17,19 +17,19 @@ const { __ } = window.wp.i18n;
  * Gallery indicator and arrow lists
  */
 export const INDICATOR_NAMES = {
-	none: __('None', 'kirki'),
-	round: __('Round', 'kirki'),
-	longRectangle: __('Long Rectangle', 'kirki'),
-	counter: __('Counter', 'kirki'),
+	none: __('None', 'kirki-ecommerce'),
+	round: __('Round', 'kirki-ecommerce'),
+	longRectangle: __('Long Rectangle', 'kirki-ecommerce'),
+	counter: __('Counter', 'kirki-ecommerce'),
 };
 
 export const ARROW_NAMES = {
-	none: __('None', 'kirki'),
-	chevron: __('Chevron', 'kirki'),
-	arrows: __('Arrows', 'kirki'),
-	longArrows: __('Long Arrows', 'kirki'),
-	roundChevron: __('Round Chevron', 'kirki'),
-	text: __('Text', 'kirki'),
+	none: __('None', 'kirki-ecommerce'),
+	chevron: __('Chevron', 'kirki-ecommerce'),
+	arrows: __('Arrows', 'kirki-ecommerce'),
+	longArrows: __('Long Arrows', 'kirki-ecommerce'),
+	roundChevron: __('Round Chevron', 'kirki-ecommerce'),
+	text: __('Text', 'kirki-ecommerce'),
 };
 
 export const INDICATOR_ICONS = [
@@ -79,20 +79,20 @@ export const indicatorPositionAttributes = (position) => {
 };
 
 export const INDICATOR_POSITIONS = [
-	{ value: 'left-top', title: __('Top-left', 'kirki') },
-	{ value: 'center-top', title: __('Top-center', 'kirki') },
-	{ value: 'right-top', title: __('Top-right', 'kirki') },
-	{ value: 'left-center', title: __('Left-center', 'kirki') },
-	{ value: 'center-center', title: __('Center-center', 'kirki') },
-	{ value: 'right-center', title: __('Right-center', 'kirki') },
-	{ value: 'left-bottom', title: __('Bottom-left', 'kirki') },
-	{ value: 'center-bottom', title: __('Bottom-center', 'kirki') },
-	{ value: 'right-bottom', title: __('Bottom-right', 'kirki') },
+	{ value: 'left-top', title: __('Top-left', 'kirki-ecommerce') },
+	{ value: 'center-top', title: __('Top-center', 'kirki-ecommerce') },
+	{ value: 'right-top', title: __('Top-right', 'kirki-ecommerce') },
+	{ value: 'left-center', title: __('Left-center', 'kirki-ecommerce') },
+	{ value: 'center-center', title: __('Center-center', 'kirki-ecommerce') },
+	{ value: 'right-center', title: __('Right-center', 'kirki-ecommerce') },
+	{ value: 'left-bottom', title: __('Bottom-left', 'kirki-ecommerce') },
+	{ value: 'center-bottom', title: __('Bottom-center', 'kirki-ecommerce') },
+	{ value: 'right-bottom', title: __('Bottom-right', 'kirki-ecommerce') },
 ];
 
 export const GALLERY_NAV_TYPES = {
 	indicator: {
-		title: __('Indicators', 'kirki'),
+		title: __('Indicators', 'kirki-ecommerce'),
 		icons: INDICATOR_ICONS,
 		names: INDICATOR_NAMES,
 		settingKey: 'indicatorIconName',
@@ -101,7 +101,7 @@ export const GALLERY_NAV_TYPES = {
 		itemClassName: 'kirki-indicators-icon',
 	},
 	arrow: {
-		title: __('Arrows', 'kirki'),
+		title: __('Arrows', 'kirki-ecommerce'),
 		icons: ARROW_ICONS,
 		names: ARROW_NAMES,
 		settingKey: 'arrowIconName',
@@ -118,23 +118,23 @@ export const STATE_TABS = [
 ];
 
 export const MAGNIFIER_OPTIONS = [
-	{ value: 'window-zoom', title: __('Window zoom', 'kirki') },
-	{ value: 'pinch-zoom', title: __('Pinch zoom', 'kirki') },
+	{ value: 'window-zoom', title: __('Window zoom', 'kirki-ecommerce') },
+	{ value: 'pinch-zoom', title: __('Pinch zoom', 'kirki-ecommerce') },
 ];
 
 export const TYPE_OPTIONS = [
-	{ value: 'slider', title: __('Slider', 'kirki') },
-	{ value: 'stacked', title: __('Stacked', 'kirki') },
-	{ value: 'grid', title: __('Grid', 'kirki') },
+	{ value: 'slider', title: __('Slider', 'kirki-ecommerce') },
+	{ value: 'stacked', title: __('Stacked', 'kirki-ecommerce') },
+	{ value: 'grid', title: __('Grid', 'kirki-ecommerce') },
 ];
 
 export const galleryShowsImageList = (settings = {}) => (settings.stripType || '') !== 'none';
 
 export const STRIP_TYPE_OPTIONS = [
-	{ value: 'none', title: __('None', 'kirki') },
-	{ value: 'left', title: __('Left', 'kirki') },
-	{ value: 'right', title: __('Right', 'kirki') },
-	{ value: 'bottom', title: __('Bottom', 'kirki') },
+	{ value: 'none', title: __('None', 'kirki-ecommerce') },
+	{ value: 'left', title: __('Left', 'kirki-ecommerce') },
+	{ value: 'right', title: __('Right', 'kirki-ecommerce') },
+	{ value: 'bottom', title: __('Bottom', 'kirki-ecommerce') },
 ];
 
 export const GALLERY_CHROME_DEFAULTS = {

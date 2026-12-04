@@ -5,9 +5,9 @@ const { Label, Wrapper, Tabs, Tab, Button } = kirki.molecules;
 const { ReplaceIcon } = kirki.icons;
 const { __ } = window.wp.i18n;
 const RATING_TABS = [
-	{ value: 'preview', label: __('Preview', 'kirki') },
-	{ value: 'active', label: __('Active', 'kirki') },
-	{ value: 'inactive', label: __('Inactive', 'kirki') },
+	{ value: 'preview', label: __('Preview', 'kirki-ecommerce') },
+	{ value: 'active', label: __('Active', 'kirki-ecommerce') },
+	{ value: 'inactive', label: __('Inactive', 'kirki-ecommerce') },
 ];
 const RatingStars = () => {
 	const elementId = kirki.getSelectedElementId();
@@ -19,7 +19,7 @@ const RatingStars = () => {
 	return (
 		<Wrapper>
 			<Wrapper type="l-s">
-				<Label name={window.wp.i18n.__('State', 'kirki')} />
+				<Label name={window.wp.i18n.__('State', 'kirki-ecommerce')} />
 				<Tabs
 					value={Math.max(0, RATING_TABS.findIndex((tab) => tab.value === settings.state))}
 					onChange={(_ev, index) => update({ state: RATING_TABS[index].value })}
@@ -34,7 +34,7 @@ const RatingStars = () => {
 			<Button
 				secondary
 				fullWidth
-				text={window.wp.i18n.__('Replace icon', 'kirki')}
+				text={window.wp.i18n.__('Replace icon', 'kirki-ecommerce')}
 				rightIcon={<ReplaceIcon />}
 				onClick={() => console.log('Replace rating star icon')}
 			/>

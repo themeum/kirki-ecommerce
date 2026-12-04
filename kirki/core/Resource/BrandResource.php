@@ -2,7 +2,11 @@
 /** Product brands from the kirki-ecommerce plugin. */
 namespace Kirki\EcommerceElements\Resource;
 
-use Kirki\Ecommerce\App\Models\Brand as BrandModel;
+use Kirki\Ecommerce\App\DTO\ListFilterDTO;
+use Kirki\Ecommerce\App\Services\BrandService;
+use Kirki\Ecommerce\Framework\Exceptions\NotFoundException;
+
+use function Kirki\Ecommerce\Framework\app;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -22,12 +26,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class BrandResource {
 	/**
-	 * True when the ecommerce plugin and its Brand model are loaded.
+	 * True when the ecommerce plugin and its BrandService are loaded.
 	 *
 	 * @return bool
 	 */
 	public static function is_available(): bool {
-		return defined( 'KIRKI_ECOMMERCE_VERSION' ) && class_exists( BrandModel::class );
+		return defined( 'KIRKI_ECOMMERCE_VERSION' ) && class_exists( BrandService::class );
 	}
 
 	/**
@@ -39,15 +43,18 @@ class BrandResource {
 	 * @return array{0: list<Brand>, 1: int} The page's brands and the total of all pages.
 	 */
 	public static function paginate( string $search, int $page, int $limit ): array {
-		$brands = BrandModel::with_count( 'products' )->where( 'is_active', 1 );
+		$filters = self::filters(
+			array(
+				'search' => '' !== $search ? $search : null,
+				'page'   => $page,
+				'limit'  => $limit,
+			)
+		);
+		$result  = app( BrandService::class )->paginated( $filters );
 
-		if ( '' !== $search ) {
-			$brands->where( 'name', 'like', '%' . $search . '%' );
-		}
-
-		$result = $brands->order_by( 'name' )->paginate( $limit, $page )->to_array();
-
-		return array( array_map( array( self::class, 'to_array' ), $result['results'] ), $result['total'] );
+		// ponytail: inactive brands are dropped after paging (BrandService has no active filter), so a page
+		// can be short and the total counts them. Add an active filter to BrandService if stores use it.
+		return array( self::active_arrays( $result->items() ), $result->total() );
 	}
 
 	/**
@@ -56,13 +63,11 @@ class BrandResource {
 	 * @return list<Brand> [] without the plugin.
 	 */
 	public static function all(): array {
-		if ( ! class_exists( BrandModel::class ) ) {
+		if ( ! class_exists( BrandService::class ) ) {
 			return array();
 		}
 
-		$rows = BrandModel::with_count( 'products' )->where( 'is_active', 1 )->order_by( 'name' )->get()->to_array();
-
-		return array_map( array( self::class, 'to_array' ), $rows );
+		return self::active_arrays( app( BrandService::class )->all( self::filters( array() ) )->all() );
 	}
 
 	/**
@@ -70,9 +75,48 @@ class BrandResource {
 	 * @return Brand|null null when it does not exist.
 	 */
 	public static function find( int $id ): ?array {
-		$brand = BrandModel::with_count( 'products' )->find( $id );
+		try {
+			$brand = app( BrandService::class )->find( $id );
+		} catch ( NotFoundException $exception ) {
+			return null;
+		}
 
-		return $brand ? self::to_array( $brand->to_array() ) : null;
+		return self::to_array( $brand->to_array() );
+	}
+
+	/**
+	 * BrandService list filters, sorted by name.
+	 *
+	 * @param array $filters ListFilterDTO fields.
+	 * @return ListFilterDTO
+	 */
+	private static function filters( array $filters ): ListFilterDTO {
+		return ListFilterDTO::from_array(
+			array_merge(
+				array(
+					'sort_by'    => 'name',
+					'sort_order' => 'asc',
+				),
+				$filters
+			)
+		);
+	}
+
+	/**
+	 * The active brands of a model list, as arrays.
+	 *
+	 * @param iterable $brands Brand models.
+	 * @return list<Brand>
+	 */
+	private static function active_arrays( $brands ): array {
+		$arrays = array();
+		foreach ( $brands as $brand ) {
+			if ( ! empty( $brand['is_active'] ) ) {
+				$arrays[] = self::to_array( $brand );
+			}
+		}
+
+		return $arrays;
 	}
 
 	/**

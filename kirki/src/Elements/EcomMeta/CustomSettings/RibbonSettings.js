@@ -7,7 +7,7 @@ const { ChevronDownIcon8 } = kirki.icons;
 const { useState } = kirki.hooks;
 const { __ } = window.wp.i18n;
 
-const CONTENT_OPTIONS = [{ value: 'product-ribbon', title: __('Product ribbon', 'kirki') }];
+const CONTENT_OPTIONS = [{ value: 'product-ribbon', title: __('Product ribbon', 'kirki-ecommerce') }];
 
 const RibbonSettings = () => {
 	const [anchorEl, setAnchorEl] = useState(null);
@@ -28,14 +28,14 @@ const RibbonSettings = () => {
 	return (
 		<Wrapper>
 			<Wrapper type="l-s">
-				<Label name={window.wp.i18n.__('Content', 'kirki')} />
+				<Label name={window.wp.i18n.__('Content', 'kirki-ecommerce')} />
 				<Button
 					cmsConnected
 					fullWidth
 					styleItemBtn
 					leftIcon={<EcommerceIcon />}
 					rightIcon={<ChevronDownIcon8 />}
-					text={selected?.title || __('Select content', 'kirki')}
+					text={selected?.title || __('Select content', 'kirki-ecommerce')}
 					active={Boolean(anchorEl)}
 					onClick={handlePopoverOpen}
 				/>

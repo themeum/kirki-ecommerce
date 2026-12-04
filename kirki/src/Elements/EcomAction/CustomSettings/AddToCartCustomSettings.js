@@ -10,58 +10,58 @@ const { useState } = kirki.hooks;
 const { __ } = window.wp.i18n;
 
 const SUCCESS_RESPONSE_TYPES = [
-	{ value: 'none', title: __('None', 'kirki'), icon: <RemoveIcon /> },
+	{ value: 'none', title: __('None', 'kirki-ecommerce'), icon: <RemoveIcon /> },
 	{
 		value: 'floating-cart',
-		title: __('Floating Cart', 'kirki'),
+		title: __('Floating Cart', 'kirki-ecommerce'),
 		icon: <InstanceIcon />,
 	},
 	{
 		value: 'mini-cart-overlay',
-		title: __('Mini Cart Overlay', 'kirki'),
+		title: __('Mini Cart Overlay', 'kirki-ecommerce'),
 		icon: <InstanceIcon />,
 	},
 	{
 		value: 'cart-success-toast',
-		title: __('Toast (Cart success)', 'kirki'),
+		title: __('Toast (Cart success)', 'kirki-ecommerce'),
 		icon: <InstanceIcon />,
 	},
 	{
 		value: 'cart-success-banner',
-		title: __('Banner (Cart success)', 'kirki'),
+		title: __('Banner (Cart success)', 'kirki-ecommerce'),
 		icon: <InstanceIcon />,
 	},
 	// {
 	// 	value: 'cart-success-response',
-	// 	title: __('In Button Response', 'kirki'),
+	// 	title: __('In Button Response', 'kirki-ecommerce'),
 	// 	icon: <InstanceIcon />,
 	// 	disabled: true,
 	// },
 ];
 
 const FAIL_RESPONSE_TYPES = [
-	{ value: 'none', title: __('None', 'kirki'), icon: <RemoveIcon /> },
+	{ value: 'none', title: __('None', 'kirki-ecommerce'), icon: <RemoveIcon /> },
 	{
 		value: 'cart-fail-toast',
-		title: __('Toast (Cart fail)', 'kirki'),
+		title: __('Toast (Cart fail)', 'kirki-ecommerce'),
 		icon: <InstanceIcon />,
 	},
 	{
 		value: 'cart-fail-banner',
-		title: __('Banner (Cart fail)', 'kirki'),
+		title: __('Banner (Cart fail)', 'kirki-ecommerce'),
 		icon: <InstanceIcon />,
 	},
 	// {
 	// 	value: 'cart-fail-response',
-	// 	title: __('In Button Response', 'kirki'),
+	// 	title: __('In Button Response', 'kirki-ecommerce'),
 	// 	icon: <InstanceIcon />,
 	// 	disabled: true,
 	// },
 ];
 
 const RESPONSE_TYPES = [
-	{ group: 'success', label: __('Success', 'kirki'), options: SUCCESS_RESPONSE_TYPES },
-	{ group: 'fail', label: __('Fail', 'kirki'), options: FAIL_RESPONSE_TYPES },
+	{ group: 'success', label: __('Success', 'kirki-ecommerce'), options: SUCCESS_RESPONSE_TYPES },
+	{ group: 'fail', label: __('Fail', 'kirki-ecommerce'), options: FAIL_RESPONSE_TYPES },
 ];
 
 const AddToCartCustomSettings = () => {
@@ -81,7 +81,7 @@ const AddToCartCustomSettings = () => {
 		try {
 			await openEcommerceLibraryAssetEdit(assetId);
 		} catch (error) {
-			kirki.showToastMessage('error', error.message || __('Unable to open the library asset.', 'kirki'));
+			kirki.showToastMessage('error', error.message || __('Unable to open the library asset.', 'kirki-ecommerce'));
 		}
 	};
 
@@ -109,7 +109,7 @@ const AddToCartCustomSettings = () => {
 								{selected.value !== 'none' && (
 									<Button
 										icon={<EditOptionIcon />}
-										title={__('Edit response component', 'kirki')}
+										title={__('Edit response component', 'kirki-ecommerce')}
 										disabled={selected.disabled}
 										onClick={() => editResponse(selected.value)}
 									/>
