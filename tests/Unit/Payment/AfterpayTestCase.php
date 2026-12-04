@@ -422,11 +422,6 @@ abstract class AfterpayTestCase extends TestCase
                 return $this->display_title();
             }
 
-            public function brand_icon_for(string $url): string
-            {
-                return $this->brand_icon($url);
-            }
-
             protected function dispatch_payment_check(int $order_id, string $token, int $check, int $delay): void
             {
                 if ($this->test->dispatch_fails) {

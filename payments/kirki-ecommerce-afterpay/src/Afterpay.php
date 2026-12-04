@@ -33,7 +33,7 @@ use function Kirki\Ecommerce\Framework\throw_anyway;
 defined('ABSPATH') || exit;
 
 /**
- * Afterpay and Clearpay payment gateway, using the Afterpay Online API version 2 and the Immediate
+ * Afterpay and Cash App Afterpay payment gateway, using the Afterpay Online API version 2 and the Immediate
  * Payment Flow.
  *
  * The customer return and a scheduled check are only hints. An order becomes paid only after
@@ -48,8 +48,8 @@ class Afterpay extends PaymentProvider
     {
         $this->id = 'afterpay';
         $this->settings_key = 'afterpay';
-        $this->title = AfterpayConstant::TITLE_ANY_REGION;
-        $this->description = __('Afterpay, Clearpay and Cash App Afterpay Payment Gateway', 'kirki-ecommerce-afterpay');
+        $this->title = AfterpayConstant::BRAND_AFTERPAY;
+        $this->description = __('Afterpay and Cash App Afterpay Payment Gateway', 'kirki-ecommerce-afterpay');
         $this->icon = $this->icon_url('afterpay');
         $this->is_offline = false;
         $this->is_available = true;
@@ -58,7 +58,6 @@ class Afterpay extends PaymentProvider
         parent::__construct();
 
         $this->title = $this->display_title();
-        $this->icon = $this->brand_icon((string) $this->icon);
     }
 
     /**
@@ -324,10 +323,9 @@ class Afterpay extends PaymentProvider
                     ['label' => __('Australia (Afterpay, AUD)', 'kirki-ecommerce-afterpay'), 'value' => AfterpayConstant::REGION_AU],
                     ['label' => __('New Zealand (Afterpay, NZD)', 'kirki-ecommerce-afterpay'), 'value' => AfterpayConstant::REGION_NZ],
                     ['label' => __('Canada (Afterpay, CAD)', 'kirki-ecommerce-afterpay'), 'value' => AfterpayConstant::REGION_CA],
-                    ['label' => __('United Kingdom (Clearpay, GBP)', 'kirki-ecommerce-afterpay'), 'value' => AfterpayConstant::REGION_GB],
                     ['label' => __('United States (Cash App Afterpay, USD)', 'kirki-ecommerce-afterpay'), 'value' => AfterpayConstant::REGION_US],
                 ],
-                'description' => __('The country of your Afterpay, Clearpay or Cash App Afterpay merchant account. It sets the currency and the name that shoppers see.', 'kirki-ecommerce-afterpay'),
+                'description' => __('The country of your Afterpay or Cash App Afterpay merchant account. It sets the currency and the name that shoppers see.', 'kirki-ecommerce-afterpay'),
             ],
             [
                 'name' => 'merchant_id',
@@ -335,7 +333,7 @@ class Afterpay extends PaymentProvider
                 'placeholder' => __('Enter your Afterpay Merchant ID', 'kirki-ecommerce-afterpay'),
                 'type' => 'text',
                 'required' => true,
-                'description' => __('Your Afterpay, Clearpay or Cash App Afterpay account manager gives you the Merchant ID and the Secret Key. Sandbox and live credentials are different.', 'kirki-ecommerce-afterpay'),
+                'description' => __('Your Afterpay or Cash App Afterpay account manager gives you the Merchant ID and the Secret Key. Sandbox and live credentials are different.', 'kirki-ecommerce-afterpay'),
             ],
             [
                 'name' => 'secret_key',
@@ -689,7 +687,7 @@ class Afterpay extends PaymentProvider
     }
 
     /**
-     * Get the brand name that the shopper sees: Clearpay in the United Kingdom, Cash App Afterpay in the United States, otherwise Afterpay.
+     * Get the brand name that the shopper sees: Cash App Afterpay in the United States, otherwise Afterpay.
      *
      * @return string
      */
@@ -701,34 +699,14 @@ class Afterpay extends PaymentProvider
     }
 
     /**
-     * Get the title that the settings list and the checkout show: both names when no region is selected,
-     * otherwise the brand of the selected region.
+     * Get the title that the settings list and the checkout show: the brand of the selected region,
+     * or Afterpay when no region is selected.
      *
      * @return string
      */
     protected function display_title(): string
     {
-        return $this->region() === '' ? AfterpayConstant::TITLE_ANY_REGION : $this->brand();
-    }
-
-    /**
-     * Get the icon of the brand. The Clearpay region uses the Clearpay logo when the plugin has it,
-     * and no icon otherwise, so a UK shopper never sees the Afterpay mark.
-     *
-     * @param string $logo_url The URL of the Afterpay logo, or empty.
-     * @return string
-     */
-    protected function brand_icon(string $logo_url): string
-    {
-        if ($this->brand() !== AfterpayConstant::BRAND_CLEARPAY) {
-            return $logo_url;
-        }
-
-        if ($logo_url === '' || !file_exists(dirname(__DIR__) . '/assets/' . AfterpayConstant::CLEARPAY_LOGO_FILE)) {
-            return '';
-        }
-
-        return substr($logo_url, 0, -strlen(AfterpayConstant::LOGO_FILE)) . AfterpayConstant::CLEARPAY_LOGO_FILE;
+        return $this->brand();
     }
 
     /**

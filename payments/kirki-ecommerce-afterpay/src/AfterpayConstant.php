@@ -5,7 +5,7 @@ namespace Kirki\Ecommerce\Payments;
 defined('ABSPATH') || exit;
 
 /**
- * Constants for the Afterpay Online API, version 2. Clearpay is the same API in the United Kingdom.
+ * Constants for the Afterpay Online API, version 2.
  */
 class AfterpayConstant
 {
@@ -29,13 +29,10 @@ class AfterpayConstant
     const REGION_AU = 'AU';
     const REGION_NZ = 'NZ';
     const REGION_CA = 'CA';
-    const REGION_GB = 'GB';
     const REGION_US = 'US';
 
     const BRAND_AFTERPAY = 'Afterpay';
-    const BRAND_CLEARPAY = 'Clearpay';
     const BRAND_CASH_APP_AFTERPAY = 'Cash App Afterpay';
-    const TITLE_ANY_REGION = 'Afterpay / Clearpay';
 
     /**
      * The currency and the brand name of each region.
@@ -44,12 +41,8 @@ class AfterpayConstant
         self::REGION_AU => ['currency' => 'AUD', 'brand' => self::BRAND_AFTERPAY],
         self::REGION_NZ => ['currency' => 'NZD', 'brand' => self::BRAND_AFTERPAY],
         self::REGION_CA => ['currency' => 'CAD', 'brand' => self::BRAND_AFTERPAY],
-        self::REGION_GB => ['currency' => 'GBP', 'brand' => self::BRAND_CLEARPAY],
         self::REGION_US => ['currency' => 'USD', 'brand' => self::BRAND_CASH_APP_AFTERPAY],
     ];
-
-    const LOGO_FILE = 'logo.svg';
-    const CLEARPAY_LOGO_FILE = 'clearpay.svg';
 
     const CONTENT_TYPE = 'application/json';
 

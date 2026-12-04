@@ -1,10 +1,13 @@
-# Afterpay, Clearpay and Cash App Afterpay Payments
+# Afterpay and Cash App Afterpay Payments
 
-The `kirki-afterpay` plugin takes payments through the Afterpay Online API v2. In the United Kingdom
-the same product is called Clearpay, and in the United States it is called Cash App Afterpay. The shopper approves a plan of four payments on the Afterpay
-(or Clearpay) page, and then returns to the store. The store marks an order paid only when Afterpay
-reports an approved payment for the checkout token that the order stores, with the order amount and
-currency.
+The `kirki-ecommerce-afterpay` plugin takes payments through the Afterpay Online API v2 in
+Australia, New Zealand, Canada and the United States. In the United States the product is called
+Cash App Afterpay. The shopper approves a plan of four payments on the Afterpay page, and then
+returns to the store. The store marks an order paid only when Afterpay reports an approved payment
+for the checkout token that the order stores, with the order amount and currency.
+
+United Kingdom merchants use Clearpay. Clearpay is a separate plugin, `kirki-ecommerce-clearpay`.
+See [Clearpay Payments](clearpay.md).
 
 - [1. Quick start](#1-quick-start)
 - [2. Settings](#2-settings)
@@ -18,10 +21,10 @@ currency.
 
 ## 1. Quick start
 
-1. Apply for a merchant account at Afterpay (Australia, New Zealand, Canada), Clearpay (United
-   Kingdom), or Cash App Afterpay (United States). Afterpay checks if your business and your goods are eligible. See
+1. Apply for a merchant account at Afterpay (Australia, New Zealand, Canada) or Cash App Afterpay
+   (United States). Afterpay checks if your business and your goods are eligible. See
    [section 3](#3-requirements-and-limits).
-2. Ask your Afterpay or Clearpay account manager for **sandbox** credentials: a Merchant ID and a
+2. Ask your Afterpay account manager for **sandbox** credentials: a Merchant ID and a
    Secret Key. The developer portal does not give them.
 3. Install and activate the plugin. Add it from **Settings → Payments → Payment Gateways**.
 4. Open Afterpay in **Settings → Payments**. Select the Region, and enter the Merchant ID and the
@@ -39,7 +42,7 @@ currency.
 
 | Setting | Description |
 |---|---|
-| Region | The country of your merchant account: Australia, New Zealand, Canada, United Kingdom, or United States. It sets the accepted currency and the name that shoppers see ("Clearpay" in the United Kingdom, "Cash App Afterpay" in the United States, "Afterpay" in the other regions). There is no default: until you select a Region, the store accepts all five currencies and shows the name "Afterpay / Clearpay". |
+| Region | The country of your merchant account: Australia, New Zealand, Canada, or United States. It sets the accepted currency and the name that shoppers see ("Cash App Afterpay" in the United States, "Afterpay" in the other regions). There is no United Kingdom Region: use the Clearpay plugin. There is no default: until you select a Region, the store accepts AUD, NZD, CAD and USD, and shows the name "Afterpay". |
 | Merchant ID | The ID of your merchant account. Your account manager gives it to you. |
 | Secret Key | The secret of your merchant account. The field hides the saved value. The store keeps every character of the key. |
 | Sandbox Mode | On: the sandbox host. Off: the live host. If it has no saved value, the store uses the sandbox. Sandbox and live credentials are different. |
@@ -76,23 +79,22 @@ Use this data only with **Sandbox Mode** on. No real money moves.
   | Australia | Afterpay | AUD |
   | New Zealand | Afterpay | NZD |
   | Canada | Afterpay | CAD |
-  | United Kingdom | Clearpay | GBP |
   | United States | Cash App Afterpay | USD |
 
-  Checkout shows the gateway only when the order currency is the Region currency. Until you select a Region, it accepts AUD, NZD, CAD, GBP and USD.
+  Checkout shows the gateway only when the order currency is the Region currency. Until you select a Region, it accepts AUD, NZD, CAD and USD. It never accepts GBP: United Kingdom stores use the [Clearpay plugin](clearpay.md).
 - **Hosts.** The store calls `global-api-sandbox.afterpay.com` in sandbox mode and
-  `global-api.afterpay.com` in live mode, for all five regions (the Afterpay docs list no separate US host). Your server must reach the host on
+  `global-api.afterpay.com` in live mode, for all four regions (the Afterpay docs list no separate US host). Your server must reach the host on
   port 443.
 - **Amount limits.** Afterpay sets a minimum and a maximum order total for each merchant. The store
   reads them from Afterpay, and keeps them for a day (five minutes after an error). An order outside
   the limits does not start a checkout, and the store writes the reason to the log. When the store
   cannot read the limits, Afterpay decides when it creates the checkout.
-- **Amounts.** Afterpay takes amounts with two decimals. All five currencies have two decimals.
+- **Amounts.** Afterpay takes amounts with two decimals. All four currencies have two decimals.
 - **Order data.** The store sends the shopper email (required), name, and phone, the billing and
   shipping address when it is complete, up to 100 items with their unit price, and the shipping
   amount. An address with no name, line 1, city, state, postcode, or country is not sent.
 - **United States.** US merchants select the United States Region. The store then shows "Cash App Afterpay" and accepts USD. It uses the same API, hosts, and Basic authentication as the other regions. A US merchant may have Pay Monthly enabled; this plugin does not support the Pay Monthly flow.
-- **Merchant rules.** Afterpay and Clearpay apply the
+- **Merchant rules.** Afterpay applies the
   [Afterpay Group Global Merchant Scheme Rules](https://www.clearpay.co.uk/en-GB/for-retailers/merchant-scheme-rules).
   Read them before you apply. Some examples:
   - Some goods need written approval, for example donations, gift cards, pre-orders,
@@ -111,7 +113,7 @@ Use this data only with **Sandbox Mode** on. No real money moves.
    the amount limits.
 2. The store asks Afterpay to create a checkout. Afterpay returns a checkout token and a checkout
    page URL. The store keeps the token, the amount, the currency, and the start time on the order.
-3. The store sends the shopper to the Afterpay (or Clearpay) page. The shopper signs in or signs
+3. The store sends the shopper to the Afterpay page. The shopper signs in or signs
    up, and approves the plan.
 4. Afterpay sends the shopper back to the store with the token. The store finds the order and
    checks that the token is the token that the order keeps. A return with another token makes no
@@ -207,7 +209,7 @@ earlier refunds on the order, the refund amount, and the current hour in UTC. Th
 |---|---|
 | "Afterpay credentials are missing." | The Merchant ID and the Secret Key are both saved. |
 | "Afterpay did not accept the Merchant ID and Secret Key for …" | Use sandbox credentials with **Sandbox Mode** on, and live credentials with it off. Check both values with your account manager. |
-| "This Afterpay account uses XXX. Select the matching region." | Select the Region of your merchant account. |
+| "This Afterpay account uses XXX. Select the matching region." | Select the Region of your merchant account. A GBP account is a Clearpay account: use the [Clearpay plugin](clearpay.md). |
 | "Afterpay is not available in XXX. Accepts: …" | The store currency is not the Region currency. Change the Region or the store currency. |
 | "Afterpay accepts orders from … to …" in the log | The order total is outside your merchant limits. Afterpay sets them. |
 | `unsupported_payment_type` in the log | The order total is outside the limits. The store could not read the limits before the checkout. |
@@ -228,7 +230,9 @@ the Secret Key or an authorization header.
 
 This list compares with the official Afterpay Gateway for WooCommerce.
 
-- **No on-site messaging.** The store does not show the Afterpay or Clearpay instalment message on
+- **No United Kingdom.** The official plugin covers Clearpay too. Here, Clearpay is a separate
+  plugin. See [Clearpay Payments](clearpay.md).
+- **No on-site messaging.** The store does not show the Afterpay instalment message on
   the product, cart, or checkout pages. Afterpay can ask for it during certification.
 - **No Express Checkout.** The shopper starts Afterpay at checkout only, and gives the shipping
   address in the store.
@@ -247,8 +251,6 @@ This list compares with the official Afterpay Gateway for WooCommerce.
   items until a sandbox test confirms them:
   - The US live host, the format of the state in a US address, and any required Cash App Afterpay
     messaging are not in the docs that were read. A US sandbox test confirms them.
-  - The Clearpay sandbox uses the global host. One Clearpay page names
-    `api.sandbox.clearpay.co.uk` instead.
   - Afterpay accepts items and a shipping amount that do not add up to the order total (for example
     with a discount).
   - The payment lists its refunds with their `refundId` and `requestId`.

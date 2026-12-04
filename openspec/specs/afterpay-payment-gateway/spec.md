@@ -2,22 +2,30 @@
 
 ## Purpose
 
-Defines how a store takes and refunds Afterpay (Australia, New Zealand, Canada) and Clearpay
-(United Kingdom) payments through the Afterpay hosted checkout, so that an order becomes paid only
-when Afterpay confirms an approved, captured payment that matches the order.
+Defines how a store takes and refunds Afterpay (Australia, New Zealand, Canada) and Cash App
+Afterpay (United States) payments through the Afterpay hosted checkout, so that an order becomes
+paid only when Afterpay confirms an approved, captured payment that matches the order. Clearpay
+(United Kingdom) is a separate add-on, defined in `clearpay-payment-gateway`.
 ## Requirements
 ### Requirement: Merchant configures Afterpay credentials, region and environment
 
 The system SHALL provide an online payment provider with the id `afterpay`. Its settings SHALL be the
-Region (Australia, New Zealand, Canada, United Kingdom or United States), Merchant ID, Secret Key, and
-a Sandbox Mode flag. There SHALL be no default Region. A missing Sandbox Mode value SHALL
-be treated as enabled, so that no live call occurs before the merchant turns it off.
+Region (Australia, New Zealand, Canada or United States), Merchant ID, Secret Key, and a Sandbox Mode
+flag. The Region SHALL NOT offer the United Kingdom. There SHALL be no default Region. A missing
+Sandbox Mode value SHALL be treated as enabled, so that no live call occurs before the merchant turns
+it off.
 
 #### Scenario: Provider is registered
 
 - **WHEN** the Afterpay plugin is active
 - **THEN** the store's provider registry resolves the id `afterpay`
 - **AND** the provider reports `is_offline` as `false`
+
+#### Scenario: United Kingdom is not a Region
+
+- **WHEN** the merchant saves the Afterpay settings with the Region `GB`
+- **THEN** the save fails with a validation error that names the Region field
+- **AND** the previously saved settings do not change
 
 #### Scenario: Sandbox Mode has no saved value
 
@@ -35,19 +43,26 @@ be treated as enabled, so that no live call occurs before the merchant turns it 
 - **WHEN** a customer starts a payment and the Merchant ID or the Secret Key is empty
 - **THEN** the payment does not start, no call goes to Afterpay, and the reason is logged
 
+#### Scenario: Clearpay plugin is active at the same time
+
+- **WHEN** the Afterpay plugin and the Clearpay plugin are both active
+- **THEN** each provider reads and saves only its own settings
+- **AND** a customer return to one provider changes no order that the other provider started
+
 ### Requirement: Region sets the currency and the brand name
 
 The system SHALL accept only the currency of the selected Region: AUD for Australia, NZD for New
-Zealand, CAD for Canada, GBP for the United Kingdom, and USD for the United States. When no Region is
-selected, the system SHALL accept all five currencies. The provider title that the shopper sees SHALL
-be "Clearpay" for the United Kingdom, "Cash App Afterpay" for the United States, "Afterpay" for
-Australia, New Zealand and Canada, and "Afterpay / Clearpay" when no Region is selected.
+Zealand, CAD for Canada, and USD for the United States. When no Region is selected, the system SHALL
+accept AUD, NZD, CAD and USD. The system SHALL NOT accept GBP. The provider title that the shopper
+sees SHALL be "Cash App Afterpay" for the United States, and "Afterpay" for Australia, New Zealand,
+Canada, and when no Region is selected. The provider SHALL NOT show the name or the logo of Clearpay.
 
 #### Scenario: UK region
 
-- **WHEN** the Region is United Kingdom
-- **THEN** the supported currencies are exactly `GBP`
-- **AND** the provider title is "Clearpay"
+- **WHEN** the saved Region value is `GB`
+- **THEN** the provider acts as if no Region is selected
+- **AND** the supported currencies do not include `GBP`
+- **AND** the provider title is "Afterpay"
 
 #### Scenario: US region
 
@@ -55,15 +70,26 @@ Australia, New Zealand and Canada, and "Afterpay / Clearpay" when no Region is s
 - **THEN** the supported currencies are exactly `USD`
 - **AND** the provider title is "Cash App Afterpay"
 
+#### Scenario: Australia region
+
+- **WHEN** the Region is Australia
+- **THEN** the supported currencies are exactly `AUD`
+- **AND** the provider title is "Afterpay"
+
 #### Scenario: No Region selected
 
 - **WHEN** no Region is saved
-- **THEN** the supported currencies are `AUD`, `NZD`, `CAD`, `GBP` and `USD`
-- **AND** the provider title is "Afterpay / Clearpay"
+- **THEN** the supported currencies are `AUD`, `NZD`, `CAD` and `USD`
+- **AND** the provider title is "Afterpay"
 
 #### Scenario: Order in another currency
 
 - **WHEN** a customer starts a payment for an order whose currency is not the Region currency
+- **THEN** the payment does not start and no call goes to Afterpay
+
+#### Scenario: GBP order with no Region
+
+- **WHEN** no Region is saved and a customer starts a payment for a GBP order
 - **THEN** the payment does not start and no call goes to Afterpay
 
 ### Requirement: Credentials are checked when the settings are saved
@@ -238,8 +264,8 @@ SHALL then be completed.
 
 #### Scenario: Partial refund
 
-- **WHEN** the admin refunds 10.00 of a 50.00 GBP Clearpay order
-- **THEN** Afterpay receives a refund of `"10.00"` GBP for the Afterpay order ID
+- **WHEN** the admin refunds 10.00 of a 50.00 AUD Afterpay order
+- **THEN** Afterpay receives a refund of `"10.00"` AUD for the Afterpay order ID
 - **AND** the local refund stays pending until the refund check completes it
 
 #### Scenario: Amount above the remaining amount

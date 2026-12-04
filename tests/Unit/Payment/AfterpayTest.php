@@ -45,7 +45,6 @@ class AfterpayTest extends AfterpayTestCase
             'AU' => ['AU', 'AUD', 'Afterpay'],
             'NZ' => ['NZ', 'NZD', 'Afterpay'],
             'CA' => ['CA', 'CAD', 'Afterpay'],
-            'GB' => ['GB', 'GBP', 'Clearpay'],
             'US' => ['US', 'USD', 'Cash App Afterpay'],
         ];
     }
@@ -63,29 +62,25 @@ class AfterpayTest extends AfterpayTestCase
         unset($settings['region']);
         $provider = $this->make_provider($settings);
 
-        $this->assertSame(['AUD', 'NZD', 'CAD', 'GBP', 'USD'], $provider->supported_currencies());
+        $this->assertSame(['AUD', 'NZD', 'CAD', 'USD'], $provider->supported_currencies());
         $this->assertSame('Afterpay', $provider->brand_name());
-        $this->assertSame('Afterpay / Clearpay', $provider->title_name());
+        $this->assertSame('Afterpay', $provider->title_name());
     }
 
     public function test_an_unknown_region_counts_as_no_region(): void
     {
         $provider = $this->make_provider(array_merge($this->settings(), ['region' => 'FR']));
 
-        $this->assertSame(['AUD', 'NZD', 'CAD', 'GBP', 'USD'], $provider->supported_currencies());
+        $this->assertSame(['AUD', 'NZD', 'CAD', 'USD'], $provider->supported_currencies());
         $this->assertSame('Afterpay', $provider->brand_name());
     }
 
-    public function test_clearpay_region_never_shows_the_afterpay_logo(): void
+    public function test_a_saved_gb_region_counts_as_no_region(): void
     {
-        $logo = 'https://shop.test/wp-content/plugins/kirki-ecommerce-afterpay/assets/logo.svg';
-        $has_clearpay_logo = file_exists(dirname(__DIR__, 3) . '/payments/kirki-ecommerce-afterpay/assets/clearpay.svg');
+        $provider = $this->make_provider(array_merge($this->settings(), ['region' => 'GB']));
 
-        $this->assertSame($logo, $this->make_provider()->brand_icon_for($logo));
-        $this->assertSame(
-            $has_clearpay_logo ? 'https://shop.test/wp-content/plugins/kirki-ecommerce-afterpay/assets/clearpay.svg' : '',
-            $this->make_provider(array_merge($this->settings(), ['region' => 'GB']))->brand_icon_for($logo)
-        );
+        $this->assertSame(['AUD', 'NZD', 'CAD', 'USD'], $provider->supported_currencies());
+        $this->assertSame('Afterpay', $provider->title_name());
     }
 
     public function test_missing_sandbox_value_uses_the_sandbox_host(): void
@@ -118,7 +113,7 @@ class AfterpayTest extends AfterpayTestCase
 
         $this->assertSame(['region', 'merchant_id', 'secret_key', 'sandbox'], array_keys($fields));
         $this->assertSame('select', $fields['region']['type']);
-        $this->assertSame(['AU', 'NZ', 'CA', 'GB', 'US'], array_column($fields['region']['options'], 'value'));
+        $this->assertSame(['AU', 'NZ', 'CA', 'US'], array_column($fields['region']['options'], 'value'));
         $this->assertSame('password', $fields['secret_key']['type']);
         $this->assertSame('checkbox', $fields['sandbox']['type']);
     }
@@ -144,6 +139,18 @@ class AfterpayTest extends AfterpayTestCase
 
         $this->expectException(ValidationException::class);
         $this->call($provider, 'validate_settings', [['region' => 'FR']]);
+    }
+
+    public function test_gb_region_stops_the_save_on_the_region(): void
+    {
+        try {
+            $this->call($this->make_provider(), 'validate_settings', [['region' => 'GB']]);
+            $this->fail('A GB region must not save.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('region', $e->get_errors());
+        }
+
+        $this->assertSame([], $this->http_calls);
     }
 
     // Credential check on save.
@@ -343,7 +350,7 @@ class AfterpayTest extends AfterpayTestCase
 
     public function region_orders(): array
     {
-        return [['AU', 'AUD'], ['NZ', 'NZD'], ['CA', 'CAD'], ['GB', 'GBP'], ['US', 'USD']];
+        return [['AU', 'AUD'], ['NZ', 'NZD'], ['CA', 'CAD'], ['US', 'USD']];
     }
 
     public function test_builder_adds_shipping_contact_and_items(): void
@@ -410,6 +417,16 @@ class AfterpayTest extends AfterpayTestCase
         $this->order->currency_code = 'USD';
 
         $this->assert_pay_fails($this->make_provider(), 'USD');
+        $this->assertSame([], $this->http_calls);
+    }
+
+    public function test_pay_stops_for_a_gbp_order_with_no_region(): void
+    {
+        $settings = $this->settings();
+        unset($settings['region']);
+        $this->order->currency_code = 'GBP';
+
+        $this->assert_pay_fails($this->make_provider($settings), 'GBP');
         $this->assertSame([], $this->http_calls);
     }
 
