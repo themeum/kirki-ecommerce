@@ -202,7 +202,7 @@ class EscapedOutputTest extends WP_UnitTestCase
      */
     public function test_twocheckout_prints_the_read_receipt_unchanged(): void
     {
-        $file = dirname(__DIR__, 2) . '/payments/kirki-twocheckout/src/Twocheckout.php';
+        $file = dirname(__DIR__, 2) . '/payments/kirki-ecommerce-twocheckout/src/Twocheckout.php';
 
         if (!file_exists($file)) {
             $this->markTestSkipped('The 2Checkout add-on is not in this package.');
