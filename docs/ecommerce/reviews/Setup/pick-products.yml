@@ -1,0 +1,48 @@
+info:
+  name: pick products
+  type: http
+  seq: 3
+  tags:
+    - reviews
+
+http:
+  method: GET
+  url: "{{baseUrl}}/products?status=published&limit=2"
+  params:
+    - name: status
+      value: "published"
+      type: query
+    - name: limit
+      value: "2"
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        // The run reviews these two products.
+        const products = (res.body && res.body.data && res.body.data.results) || [];
+        if (products.length >= 2) {
+          bru.setVar('review_product_id', products[0].id);
+          bru.setVar('review_product_id_2', products[1].id);
+        }
+    - type: tests
+      code: |-
+        test('the store has two published products to review', function () {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.results.length).to.be.at.least(2);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  ## Pick Products
+
+  Finds two published products and saves their IDs in the run variables `review_product_id` and `review_product_id_2`.
+  The run needs a store with at least two published products. Use the sample data when the store is empty.

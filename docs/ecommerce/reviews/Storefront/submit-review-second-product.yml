@@ -1,0 +1,85 @@
+info:
+  name: submit review (second product)
+  type: http
+  seq: 8
+  tags:
+    - reviews
+
+http:
+  method: POST
+  url: "{{baseUrl}}/products/{{review_product_id_2}}/reviews"
+  body:
+    type: json
+    data: |-
+      {
+        "rating": 4,
+        "title": "Bruno review test B",
+        "content": "Good quality for the price. I would buy it again."
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201 && res.body.data && res.body.data.id) {
+          bru.setVar('review_id_2', res.body.data.id);
+        }
+    - type: tests
+      code: |-
+        test('stores a review of the second product', function () {
+          expect(res.status).to.equal(201);
+          expect(res.body.data.product_id).to.equal(Number(bru.getVar('review_product_id_2')));
+          expect(res.body.data.rating).to.equal(4);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 201 Response
+    description: "Success - The review is stored"
+    request:
+      url: "{{baseUrl}}/products/31/reviews"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "rating": 4,
+            "title": "Bruno review test B",
+            "content": "Good quality for the price. I would buy it again."
+          }
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "id": 2,
+              "product_id": 31,
+              "rating": 4,
+              "title": "Bruno review test B",
+              "content": "Good quality for the price. I would buy it again.",
+              "is_verified": false,
+              "status": "pending",
+              "created_at": "2026-12-02T07:37:39.769558Z",
+              "updated_at": "2026-12-02T07:37:39.769558Z"
+            },
+            "message": "Thank you. Your review is waiting for approval.",
+            "success": true
+          }
+
+docs: |-
+  ## Submit Review (Second Product)
+
+  Submits a review for the second product. The **Account** folder edits and deletes this review. The request saves its ID in the run variable `review_id_2`.

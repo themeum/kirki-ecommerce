@@ -1,0 +1,73 @@
+info:
+  name: eligibility (after submit)
+  type: http
+  seq: 7
+  tags:
+    - reviews
+
+http:
+  method: GET
+  url: "{{baseUrl}}/products/{{review_product_id}}/reviews/eligibility"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('the user has a review now, so they cannot review again', function () {
+          expect(res.status).to.equal(200);
+          const data = res.body.data;
+          expect(data.can_review).to.equal(false);
+          expect(data.reason).to.equal('already_reviewed');
+          expect(data.own_review.id).to.equal(Number(bru.getVar('review_id')));
+          expect(data.own_review.status).to.equal('pending');
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: "Success - The user has a review of this product"
+    request:
+      url: "{{baseUrl}}/products/32/reviews/eligibility"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "can_review": false,
+              "reason": "already_reviewed",
+              "would_be_verified": false,
+              "requires_guest_fields": false,
+              "own_review": {
+                "id": 1,
+                "product_id": 32,
+                "rating": 5,
+                "title": "Great scarf",
+                "content": "Soft, warm and well made. I wear it every day.",
+                "is_verified": false,
+                "status": "pending",
+                "created_at": "2026-12-02T07:37:39.769558Z",
+                "updated_at": "2026-12-02T07:37:39.769558Z"
+              }
+            },
+            "message": "Review eligibility retrieved successfully.",
+            "success": true
+          }
+
+docs: |-
+  ## Review Eligibility (After Submit)
+
+  The same route as **eligibility**, sent after **submit review**. The answer is `already_reviewed`, and `own_review` holds the stored review.

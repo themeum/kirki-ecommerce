@@ -178,6 +178,35 @@ Request URLs look like:
 
 ---
 
+## Optional: run the Reviews tests from the command line
+
+The **Reviews** folder is one run. Its requests have tests, and they use the
+variables of earlier requests, so run the whole folder in order. Use the
+[Bruno CLI](https://docs.usebruno.com/bru-cli/overview):
+
+```bash
+cd docs/ecommerce
+npx @usebruno/cli@4.4.0 run reviews -r --env kirki-ecommerce-env
+```
+
+- The CLI reads the same `docs/ecommerce/.env` as the app. If a plain password
+  answers `401`, make an Application Password for the user and put it in
+  `auth_password`.
+- The site needs at least two published products. Use the sample data when the
+  store is empty.
+- The run reads the product settings first and writes them back in its last
+  request. A run that stops in the middle can leave reviews on, with
+  `review_permission` set to `logged_in`, and the test reviews in the list. Delete
+  the reviews named "Bruno review test" and set the settings back by hand.
+- Submitting a review allows 5 requests per minute for each visitor, and the run
+  sends 4. Wait one minute before you run it again, or the submit requests
+  answer `429`.
+- Three requests need a delivered order of the user that waits for a review.
+  They are skipped when the user has none. The logged-in user in `.env` is the
+  customer, so link that user to a customer with a delivered order to run them.
+
+---
+
 ## Optional: custom remote / staging
 
 Point `.env` at another site:

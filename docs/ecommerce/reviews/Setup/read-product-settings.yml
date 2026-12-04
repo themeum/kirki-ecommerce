@@ -1,0 +1,96 @@
+info:
+  name: read product settings
+  type: http
+  seq: 1
+  tags:
+    - reviews
+
+http:
+  method: GET
+  url: "{{baseUrl}}/settings/product"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        // Keep the original product settings, so the last request of this folder can restore them.
+        if (res.status === 200) {
+          bru.setVar('review_original_settings', JSON.stringify(res.body.data));
+        }
+    - type: tests
+      code: |-
+        test('returns the product settings with the review keys', function () {
+          expect(res.status).to.equal(200);
+          expect(res.body.data).to.have.property('is_enabled_reviews');
+          expect(res.body.data).to.have.property('review_permission');
+          expect(res.body.data).to.have.property('review_moderation');
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: "Success - Returns the product settings, including the review settings"
+    request:
+      url: "{{baseUrl}}/settings/product"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "shop_page": null,
+              "weight_unit": "kg",
+              "dimension_unit": "m",
+              "display_layout": null,
+              "is_enabled_reviews": true,
+              "is_enabled_star_ratings": true,
+              "review_permission": "verified_buyers",
+              "review_moderation": "manual",
+              "is_unit_price_visible": true,
+              "low_stock_threshold": 0
+            },
+            "message": "Settings retrieved successfully.",
+            "success": true
+          }
+  - name: 401 Response
+    description: "Failure - Not logged in"
+    request:
+      url: "{{baseUrl}}/settings/product"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "code": "rest_forbidden",
+            "message": "You have to be logged in.",
+            "data": {
+              "status": 401
+            }
+          }
+
+docs: |-
+  ## Read Product Settings
+
+  Reads the product settings group. This is the first request of the **Reviews** run.
+
+  - The response is saved in the run variable `review_original_settings`.
+  - The last request of the run (**Cleanup / restore settings**) writes it back.
