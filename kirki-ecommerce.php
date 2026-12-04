@@ -18,6 +18,7 @@
 
 defined('ABSPATH') || exit;
 
+use Kirki\Ecommerce\App\Constants\Hooks\DevHookNames;
 use Kirki\Ecommerce\App\KirkiEcommerce;
 use Kirki\Ecommerce\Framework\Wordpress\ActionHook;
 use Kirki\Ecommerce\Framework\Wordpress\FilterHook;
