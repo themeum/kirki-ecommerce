@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite build --watch --mode editor & vite build --watch --mode preview & sass --watch --no-source-map ../../kirki/src/preview/styles/main.scss ../assets/css/kirki-preview.min.css",
+    "dev": "vite build --watch --mode editor & vite build --watch --mode preview & sass --watch --no-source-map ../../kirki/src/preview/styles/main.scss ../../assets/css/kirki-preview.min.css",
     "build": "vite build --mode editor && vite build --mode preview && npm run build:css",
-    "build:css": "sass --no-source-map --style=compressed ../../kirki/src/preview/styles/main.scss ../assets/css/kirki-preview.min.css"
+    "build:css": "sass --no-source-map --style=compressed ../../kirki/src/preview/styles/main.scss ../../assets/css/kirki-preview.min.css"
   },
   "devDependencies": {
     "sass": "^1.101.0",

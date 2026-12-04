@@ -9,10 +9,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Editor page (?action=kirki): resources/assets/js/kirki-editor.min.js.
+ * Editor page (?action=kirki): assets/js/kirki-editor.min.js.
  * Canvas iframe (?action=kirki&load_for=kirki-iframe): nothing.
- * Every other page where Kirki loads its frontend script: resources/assets/js/kirki-preview.min.js and
- * resources/assets/css/kirki-preview.min.css. All three are built by resources/kirki.
+ * Every other page where Kirki loads its frontend script: assets/js/kirki-preview.min.js and
+ * assets/css/kirki-preview.min.css. All three are built by resources/kirki.
  * Both scripts get window.wp_kirki_ecommerce.
  */
 class Asset {
@@ -44,7 +44,7 @@ class Asset {
 
 	private function enqueue_editor() {
 		$currencies = CurrencyResource::all() ?? array();
-		wp_enqueue_script( 'kirki-ecommerce-elements-editor', KIRKI_ECOMMERCE_PLUGIN_URL . 'resources/assets/js/kirki-editor.min.js', array( 'kirki-editor' ), KIRKI_ECOMMERCE_VERSION, true );
+		wp_enqueue_script( 'kirki-ecommerce-elements-editor', KIRKI_ECOMMERCE_ASSETS_URL . '/js/kirki-editor.min.js', array( 'kirki-editor' ), KIRKI_ECOMMERCE_VERSION, true );
 		wp_set_script_translations( 'kirki-ecommerce-elements-editor', 'kirki-ecommerce', KIRKI_ECOMMERCE_PLUGIN_PATH . 'languages' );
 		wp_localize_script(
 			'kirki-ecommerce-elements-editor',
@@ -75,11 +75,11 @@ class Asset {
 			return;
 		}
 
-		wp_enqueue_script( 'kirki-ecommerce-elements-preview', KIRKI_ECOMMERCE_PLUGIN_URL . 'resources/assets/js/kirki-preview.min.js', array( 'kirki' ), KIRKI_ECOMMERCE_VERSION, true );
+		wp_enqueue_script( 'kirki-ecommerce-elements-preview', KIRKI_ECOMMERCE_ASSETS_URL . '/js/kirki-preview.min.js', array( 'kirki' ), KIRKI_ECOMMERCE_VERSION, true );
 		wp_set_script_translations( 'kirki-ecommerce-elements-preview', 'kirki-ecommerce', KIRKI_ECOMMERCE_PLUGIN_PATH . 'languages' );
 		// Frontend CSS of the preview scripts (src/preview/styles/main.scss), present after a build.
-		if ( file_exists( KIRKI_ECOMMERCE_PLUGIN_PATH . 'resources/assets/css/kirki-preview.min.css' ) ) {
-			wp_enqueue_style( 'kirki-ecommerce-elements-preview', KIRKI_ECOMMERCE_PLUGIN_URL . 'resources/assets/css/kirki-preview.min.css', array(), KIRKI_ECOMMERCE_VERSION );
+		if ( file_exists( KIRKI_ECOMMERCE_ASSETS_PATH . '/css/kirki-preview.min.css' ) ) {
+			wp_enqueue_style( 'kirki-ecommerce-elements-preview', KIRKI_ECOMMERCE_ASSETS_URL . '/css/kirki-preview.min.css', array(), KIRKI_ECOMMERCE_VERSION );
 		}
 		wp_localize_script(
 			'kirki-ecommerce-elements-preview',

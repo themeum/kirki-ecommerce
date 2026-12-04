@@ -60,9 +60,6 @@ REQUIRED_PATHS=(
   "assets"
   "resources/views"
   "kirki"
-  "resources/assets/js/kirki-editor.min.js"
-  "resources/assets/js/kirki-preview.min.js"
-  "resources/assets/css/kirki-preview.min.css"
 )
 
 OPTIONAL_PATHS=(
@@ -199,7 +196,7 @@ find "$STAGE_DIR" -depth \( -name "__MACOSX" -o -iname "Thumbs.db" -o -iname "de
   -o -name "*.swp" -o -name "*~" -o -name "*.bak" -o -name "*.orig" -o -name "*.log" \
   -o -iname "README.md" -o -iname "CHANGELOG.md" \) -exec rm -rf {} +
 # Vite HMR helper: development only.
-rm -f "$STAGE_DIR/resources/assets/js/kirki-ecommerce-vite-refresh.js"
+rm -rf "$STAGE_DIR/resources/assets"
 # Kirki builder module: ship its built assets, not its sources.
 rm -rf "$STAGE_DIR/kirki/src" "$STAGE_DIR/kirki/docs"
 # Preset data and sample product images: the plugin reads them from S3, and

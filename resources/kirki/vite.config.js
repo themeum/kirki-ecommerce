@@ -4,7 +4,7 @@ import { defineConfig } from 'vite';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const KIRKI_DIR = path.resolve(__dirname, '../../kirki');
-const OUT_DIR = path.resolve(__dirname, '../assets');
+const OUT_DIR = path.resolve(__dirname, '../../assets');
 
 // Builds the Kirki builder module (kirki/). One entry per mode: the scripts are loaded as
 // classic scripts (kirki/core/Asset.php), so they must be IIFE, and Rollup cannot write IIFE
@@ -30,7 +30,7 @@ export default defineConfig(({ mode }) => {
     esbuild: { loader: 'jsx', include: /kirki\/src\/.*\.js$/, exclude: [] },
     build: {
       outDir: OUT_DIR,
-      // resources/assets also holds the committed Vite refresh helper.
+      // assets/ also holds the resources/app and resources/site builds, icons and images.
       emptyOutDir: false,
       // Same as resources/site: keep the i18n calls readable for `wp i18n make-pot`.
       minify: 'terser',
