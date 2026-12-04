@@ -10,7 +10,7 @@ use Kirki\Ecommerce\Framework\Concerns\Dispatchable;
 /**
  * Event for an order that has been cancelled.
  *
- * Dispatched once the cancel transition is applied, whether the order or only its fulfillment was cancelled.
+ * Dispatched once the cancel transition is applied, when the order is cancelled.
  *
  * @since 1.0.0
  */
