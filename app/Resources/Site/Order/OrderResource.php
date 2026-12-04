@@ -17,6 +17,7 @@ use Kirki\Ecommerce\App\Payment\Facades\Payment;
 use Kirki\Ecommerce\App\Resources\Site\Customer\CustomerResource;
 use Kirki\Ecommerce\App\Services\CountryService;
 use Kirki\Ecommerce\App\Supports\Url;
+use Kirki\Ecommerce\App\Payment\LegacyPaymentGateways;
 use Kirki\Ecommerce\Framework\Resource;
 use Kirki\Ecommerce\Framework\Supports\MediaAttachment;
 
@@ -116,7 +117,7 @@ class OrderResource extends Resource
 
             'payment_provider' => $this->payment_provider,
             'payment_provider_name' => $this->payment_metadata['payment_provider']['name'] ?? null,
-            'payment_provider_icon' => $this->payment_metadata['payment_provider']['icon'] ?? null,
+            'payment_provider_icon' => LegacyPaymentGateways::icon_url($this->payment_metadata['payment_provider']['icon'] ?? null),
             'payment_provider_is_offline' => $this->payment_metadata['payment_provider']['is_offline'] ?? null,
             'payment_status' => $this->payment_status,
             'shipping_method' => $this->shipping_method,
@@ -239,6 +240,7 @@ class OrderResource extends Resource
 
             $applied[] = array_merge([
                 'code' => $order_coupon->code,
+                'method' => $order_coupon->method ?? CouponMethod::CODE,
                 'title' => $order_coupon->title,
                 'invoiced_discount_amount_money_object' => Money::prepare_amount_object_from_minor($item_discount->invoiced_discount_amount, $this->currency_code),
             ], $this->format_coupon_snapshot_fields($order_coupon));

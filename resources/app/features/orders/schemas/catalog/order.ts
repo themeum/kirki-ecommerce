@@ -4,6 +4,7 @@ import {
   CouponDiscountTargetSchema,
   CouponDiscountTypeSchema,
   CouponDiscountValueTypeSchema,
+  CouponMethodSchema,
 } from '@/features/coupons';
 import { ShippingMethodTypeSchema } from '@/features/settings/shipping/schemas/forms/shipping-method-form';
 import { MoneyObjectSchema } from '@/schemas/shared/api';
@@ -152,6 +153,7 @@ export const OrderCouponSchema = z.object({
   id: z.number(),
   coupon_id: z.number().nullish(),
   code: z.string(),
+  method: CouponMethodSchema.nullish(),
   title: z.string().nullish(),
   discount_type: CouponDiscountTypeSchema,
   discount_target: CouponDiscountTargetSchema.nullish(),
@@ -181,6 +183,7 @@ export type OrderAppliedProductCoupon = z.infer<typeof OrderAppliedProductCoupon
 
 export const OrderCalculationCouponSchema = z.object({
   code: z.string(),
+  method: CouponMethodSchema.nullish(),
   title: z.string().nullish(),
   discount_type: CouponDiscountTypeSchema,
   discount_target: CouponDiscountTargetSchema.nullish(),
@@ -313,6 +316,8 @@ export const OrderSchema = z.object({
 
   tax_lines: z.array(OrderTaxLineSchema).default([]),
   coupons: z.array(OrderCouponSchema).default([]),
+  applied_coupons: z.array(OrderCouponSchema).default([]),
+  order_targeted_coupons: z.array(OrderCouponSchema).default([]),
 
   items_count: z.number(),
   items: z.array(OrderLineItemSchema).default([]),
@@ -397,6 +402,8 @@ export const OrderCalculationSchema = z.object({
 
   tax_lines: z.array(OrderCalculationTaxLineSchema).default([]),
   coupons: z.array(OrderCalculationCouponSchema).default([]),
+  applied_coupons: z.array(OrderCalculationCouponSchema).default([]),
+  order_targeted_coupons: z.array(OrderCalculationCouponSchema).default([]),
 
   items_count: z.number(),
   items: z.array(OrderCalculationItemSchema).default([]),

@@ -36,6 +36,13 @@ class CreateOrderPayloadDTO extends DTO
      */
     public $coupon_codes = [];
 
+    /**
+     * Codes of automatic coupons that the admin removed from a manual order.
+     *
+     * @var string[]
+     */
+    public $excluded_coupon_codes = [];
+
     /** @var string|null */
     public $shipping_method;
 

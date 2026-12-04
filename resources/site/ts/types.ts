@@ -1,5 +1,6 @@
 // Shared TypeScript interfaces for the site bundle
 
+import type { ThemeCart } from './api/theme-cart';
 import type { AddressItem } from './components/account-addresses';
 
 export type ShippingMethod = {
@@ -80,6 +81,8 @@ declare global {
       };
     };
     Alpine: any;
+    /** Cart API for themes. See docs/storefront-extension-points.md. */
+    kecomCart: ThemeCart;
   }
 }
 
@@ -148,6 +151,7 @@ export type MoneyObject = {
 
 export type CartCoupon = {
   code: string;
+  method?: 'code' | 'automatic';
   title: string;
   discount_type?: string;
   discount_target?: string;
@@ -174,6 +178,8 @@ export type CartPricing = {
   display_total_money_object: MoneyObject;
   tax_lines: TaxLine[];
   coupons: CartCoupon[];
+  applied_coupons: CartCoupon[];
+  order_targeted_coupons: CartCoupon[];
 };
 
 export type Cart = {

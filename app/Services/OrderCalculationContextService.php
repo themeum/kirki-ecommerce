@@ -88,6 +88,7 @@ class OrderCalculationContextService
         $context->shipping_address = $input->get_address('shipping');
         $context->billing_address = $input->get_address('billing');
         $context->coupon_codes = $input->coupon_codes;
+        $context->excluded_coupon_codes = $input->excluded_coupon_codes;
         $context->shipping_method_id = $input->shipping_method;
         $context->items = $this->build_items($input->items, $order);
         $context->stored = $order ? $this->stored_terms_service->build($order, $context) : null;

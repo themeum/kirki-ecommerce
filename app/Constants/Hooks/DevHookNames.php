@@ -23,7 +23,7 @@ class DevHookNames
     public const PRODUCT_SEO_DATA = 'kirki_ecommerce_product_seo_data';
     public const PRODUCT_JSON_LD = 'kirki_ecommerce_product_json_ld';
     public const TEMPLATE_OVERRIDE = 'kirki_ecommerce_template_override';
-    public const SHOP_PER_PAGE_LIMIT = 'kirki_ecommerce_shop_per_page_limit';
+    public const SHOP_PER_PAGE = 'kirki_ecommerce_shop_per_page';
     public const REVIEW_CREATED = 'kirki_ecommerce_review_created';
     public const REVIEW_STATUS_CHANGED = 'kirki_ecommerce_review_status_changed';
     public const REVIEW_DELETED = 'kirki_ecommerce_review_deleted';

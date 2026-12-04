@@ -124,16 +124,16 @@
         },
         {
             "name": "themeum/framework",
-            "version": "3.3.5",
+            "version": "3.4.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/themeum/framework.git",
-                "reference": "36fddd73bc1bc1d9302d52dfc341f2769fc494f6"
+                "reference": "f02812750be00f537da171c04e49b5d814bda85b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/themeum/framework/zipball/36fddd73bc1bc1d9302d52dfc341f2769fc494f6",
-                "reference": "36fddd73bc1bc1d9302d52dfc341f2769fc494f6",
+                "url": "https://api.github.com/repos/themeum/framework/zipball/f02812750be00f537da171c04e49b5d814bda85b",
+                "reference": "f02812750be00f537da171c04e49b5d814bda85b",
                 "shasum": ""
             },
             "require": {
@@ -220,10 +220,10 @@
                 "wordpress"
             ],
             "support": {
-                "source": "https://github.com/themeum/framework/tree/v3.3.5",
+                "source": "https://github.com/themeum/framework/tree/v3.4.1",
                 "issues": "https://github.com/themeum/framework/issues"
             },
-            "time": "2026-11-25T10:07:42+00:00"
+            "time": "2026-12-01T12:26:22+00:00"
         }
     ],
     "packages-dev": [

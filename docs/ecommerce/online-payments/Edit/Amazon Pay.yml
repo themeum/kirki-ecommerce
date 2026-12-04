@@ -1,0 +1,31 @@
+info:
+  name: Amazon Pay
+  type: http
+  seq: 13
+  tags:
+    - online-payments
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/online-payments/amazon-pay"
+  body:
+    type: json
+    data: |-
+      {
+        "data": {
+          "region": "us",
+          "merchant_id": "your-sandbox-merchant-id",
+          "store_id": "amzn1.application-oa2-client.your-store-id",
+          "public_key_id": "SANDBOX-your-public-key-id",
+          "private_key": "-----BEGIN PRIVATE KEY-----your-key-----END PRIVATE KEY-----",
+          "sandbox": true
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

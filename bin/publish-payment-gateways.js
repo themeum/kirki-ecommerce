@@ -9,7 +9,7 @@ loadEnv();
 
 const ROOT = path.resolve(__dirname, '..');
 const GATEWAYS_DIR = path.join(ROOT, 'gateways');
-const LOCAL_ENDPOINT = 'http://localhost:9000';
+const LOCAL_ENDPOINT = `http://localhost:${process.env.S3_PORT || 9000}`;
 
 // Without S3_ENDPOINT the script targets the local MinIO container.
 // An empty S3_ENDPOINT targets real AWS S3.
@@ -20,8 +20,8 @@ const prefix = (process.env.S3_PREFIX || '').replace(/^\/+|\/+$/g, '');
 const target = `s3://${bucket}/${prefix ? `${prefix}/` : ''}`;
 const isLocal = endpoint === LOCAL_ENDPOINT;
 
-if (!isLocal && !(process.env.BASE_URL && process.env.ICON_BASE_URL)) {
-  console.error('Set BASE_URL and ICON_BASE_URL to the public bucket URL. The catalog would list local URLs.');
+if (!isLocal && !(process.env.PAYMENT_BASE_URL && process.env.PAYMENT_ICON_BASE_URL)) {
+  console.error('Set PAYMENT_BASE_URL and PAYMENT_ICON_BASE_URL to the public bucket URL. The catalog would list local URLs.');
   process.exit(1);
 }
 

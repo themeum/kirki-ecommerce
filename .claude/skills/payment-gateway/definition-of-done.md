@@ -1,0 +1,119 @@
+# Definition of Done
+
+Use these groups as the task groups in `tasks.md`. The model is
+`openspec/changes/archive/2026-11-09-add-sslcommerz-payment-gateway/tasks.md`.
+Each group ends with its verification task:
+
+```
+bash kirki-ecommerce-test unit --filter=<Name>Test
+cd resources/app && npm run typecheck && npm test
+```
+
+The test runner uses Docker on PHP 7.4.
+
+Test environment traps:
+
+- The Unit suite loads only the WordPress function stubs in
+  `tests/Support/StubsWordPressFunctions.php`. A new WordPress function in the
+  gateway needs a stub there (`if (!function_exists(...))`), or use a PHP
+  native function. `new <Name>()` does not run in Unit tests (`icon_url()`
+  needs `wp_normalize_path`); build the provider as in `AmazonpayTest::make_provider()`
+  and test the real constructor in `tests/Integration/ConcurrencySafetyTest.php`.
+  `Sanitizer::BOOL` needs `rest_sanitize_boolean`, which the Unit suite lacks.
+- The Integration suite needs `bash kirki-ecommerce-test install` once, and the
+  `kirki_ecommerce_test` database, which the installer does not create:
+  `docker compose exec -T mariadb mariadb -uroot -proot -e "CREATE DATABASE IF NOT EXISTS kirki_ecommerce_test; GRANT ALL PRIVILEGES ON kirki_ecommerce_test.* TO 'wordpress'@'%';"`.
+- A new worktree has no `node_modules`: run `npm ci` in `resources/app/` before
+  `npm run typecheck`.
+
+## 1. Skeleton
+
+- [ ] `payments/kirki-ecommerce-<slug>/kirki-ecommerce-<slug>.php` with the full header
+      (`architecture.md` section 2), next free `Order`, and the registration function
+- [ ] `composer.json` with the PSR-4 map (`require` only for an official SDK)
+- [ ] `assets/logo.svg` from the user. If it is missing, leave this task open and say so
+- [ ] `CHANGELOG.md` with `## 1.0.0` and `- First release.`
+- [ ] `src/<Name>Constant.php`: hosts, paths, statuses, field limits,
+      `TIMEOUT_SECONDS`, `DEFAULT_EXCEPTION_CODE = 0`, outcomes, check delays
+- [ ] `src/<Name>.php`: id, admin fields, `sanitize_settings`, `validate_settings`,
+      `supported_currencies`, `get_client()` that checks credentials
+- [ ] Test: id, online, currencies, missing `sandbox` = sandbox host
+
+## 2. Client
+
+- [ ] `<Name>Client` on `Http`, with timeout; Rejected/Unknown exceptions
+- [ ] Test each response class: success, final error, 5xx, timeout, non-JSON
+- [ ] Test: no secret and no credentialed URL in any message or log
+
+## 3. Starting a payment
+
+- [ ] `<Name>TransactionBuilder`: amount at currency scale, field fallbacks, cuts
+- [ ] `pay()` per `lifecycle.md` section 3
+- [ ] Test: payload with and without shipping, JPY-style 0-decimal and
+      3-decimal amounts (or the currency block), attempt id format, return
+      URLs, missing credentials, disabled gateway, rejected create, logged error
+
+## 4. Confirmation and settlement
+
+- [ ] Order lookup from the attempt id, with `hash_equals`
+- [ ] Confirm + locked settlement per `lifecycle.md` section 5
+- [ ] Test: match, wrong amount, wrong currency, foreign attempt id, repeat,
+      second payment on a settled order, cancelled order, refunded order,
+      metadata merge, `set_transaction_id` called, risk flag
+- [ ] Add a case to `tests/Integration/ConcurrencySafetyTest.php`: two
+      confirmations settle one payment once
+
+## 5. Return, webhook, failure
+
+- [ ] `webhook()`, `handle_return()`, signature check, failure path
+- [ ] Test: success, fail, cancel, unknown attempt (no HTTP call), forged
+      failure on a paid order, unknown result goes to the success page,
+      ignored webhook event returns true, bad signature
+
+## 6. Check job
+
+- [ ] `<Name>PaymentCheckJob` + `run_payment_check()`
+- [ ] Test: settled order makes no call, late success, older attempt, all
+      delays, last check, queue error does not stop `pay()`
+
+## 7. Refunds
+
+- [ ] `refund()` per `lifecycle.md` section 8 (or the "not supported" throw)
+- [ ] `<Name>RefundCheckJob` if refunds finish later
+- [ ] Test: full, partial, rejected, unknown, missing transaction id,
+      same reference on a repeat, check job outcomes
+
+## 8. Docs, API examples, standards
+
+- [ ] `docs/<slug>.md` in the structure of `docs/sslcommerz.md`: table of
+      contents, 1. Quick start, 2. Settings (+ sandbox test data),
+      3. Requirements and limits, 4. Payment flow, 5. Refunds,
+      6. Troubleshooting, and last "Where this differs from the official
+      <Name> plugin" (be honest about every gap)
+- [ ] Bruno files: `docs/ecommerce/online-payments/Install/<Name>.yml`,
+      `Edit/<Name>.yml`, `Set Enabled/<Name>.yml`, copied from the bKash files,
+      placeholder sandbox values only
+- [ ] `docs/payments.md` section 6 table: add a row if the gateway declares currencies
+- [ ] phpcs: `phpcs-wporg.xml.dist` excludes `payments/*`, so run phpcs with a
+      temporary copy of the config without that exclude, inside the php
+      container and with the ABSPATH prepend, or phpcs exits silently with no
+      output: `php -d auto_prepend_file=bootstrap/abspath.php vendor/bin/phpcs
+      --standard=<copy> --report=json payments/kirki-ecommerce-<slug>`. Check that the
+      report lists every file. Fix all findings; an `ExceptionNotEscaped`
+      finding takes a justified `phpcs:ignore`, not `esc_html__()`. Delete the copy
+- [ ] `openspec validate add-<slug>-payment-gateway --strict`
+- [ ] Full `bash kirki-ecommerce-test unit`, then `npm run typecheck && npm test`
+
+## 9. Sandbox checks (manual, with the user's sandbox credentials)
+
+- [ ] Success, failure, cancel, and session expiry in a browser
+- [ ] One real webhook through a tunnel (`KECOM_WEBHOOK_BASE_URL` in dev mode)
+- [ ] Full and partial refund
+- [ ] Every "docs silent" question from research: record the answer as a
+      "Correction during implementation" note in `design.md`
+- [ ] Update this skill with anything new (SKILL.md "Keep this skill current")
+
+## Release (only when the user asks)
+
+`npm run build:payments`, check it lists only the new gateway, then
+`npm run publish:payments`. See `docs/payment-gateways.md`.

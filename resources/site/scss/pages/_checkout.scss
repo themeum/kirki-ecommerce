@@ -309,16 +309,29 @@
     gap: $spacing-4;
   }
 
+  .kecom-discount-rows {
+    border-bottom: 1px solid $border-default;
+    padding-bottom: $spacing-6;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-4;
+  }
+
+  .kecom-discount-label {
+    display: inline-flex;
+    align-items: center;
+    gap: $spacing-3;
+  }
+
+  .kecom-discount-badge {
+    border-radius: $radius-full;
+    padding: $spacing-0 $spacing-4;
+  }
+
   .kecom-summary-row {
     display: flex;
     justify-content: space-between;
     @include typography(base, normal, $text-secondary);
-
-    &.kecom-discount-row {
-      padding-bottom: $spacing-6;
-      margin-bottom: $spacing-2;
-      border-bottom: 1px solid $border-default;
-    }
 
     &.kecom-total-row {
       font-weight: 700;

@@ -29,9 +29,10 @@ $email = $customer['email'] ?? '';
 
 $pricing = isset($order['pricing']) ? $order['pricing'] : null;
 $subtotal = $pricing['invoiced_items_subtotal_money_object'] ?? null;
-$discount = $pricing['invoiced_order_discount_money_object'] ?? null;
 $order_total = $pricing['invoiced_order_total_money_object'] ?? null;
-$coupons = $pricing['coupons'] ?? [];
+$discount_coupons = array_filter($pricing['order_targeted_coupons'] ?? [], function ($coupon) {
+    return ($coupon['discount_type'] ?? '') !== 'free-shipping';
+});
 $shipping = $pricing['invoiced_shipping_amount_money_object'] ?? null;
 $total = $pricing['invoiced_total_money_object'] ?? null;
 $tax_lines = $pricing['tax_lines'] ?? [];
@@ -274,25 +275,22 @@ $billing_state = array_find($billing_country['states'] ?? [], fn($item) => $item
                 <?php endif; ?>
                 <!-- Summary Totals Breakdown -->
                 <div class="kecom-order-pricing-breakdown" x-bind:class="expanded && !isAtBottom ? 'expanded' : ''">
-                    <?php if (! empty($coupons)) : ?>
-                        <div class="kecom-applied-coupons">
-                            <?php foreach ($coupons as $coupon) : ?>
-                                <div class="kecom-tag">
-                                    <span class="kecom-tag-icon"><?php Icon::render('tag'); ?></span>
-                                    <span class="kecom-tag-text"><?php echo esc_html($coupon['code'] ?? ''); ?></span>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php endif; ?>
                     <div class="kecom-pricing-row">
                         <span class="kecom-pricing-label"><?php esc_html_e('Subtotal', 'kirki-ecommerce'); ?></span>
                         <span class="kecom-pricing-value"><?php echo esc_html($subtotal->display ?? ''); ?></span>
                     </div>
-                    <?php if ($discount->raw > 0) : ?>
-                        <div class="kecom-pricing-row kecom-discount-pricing-row">
-                            <span class="kecom-pricing-label"><?php esc_html_e('Discount', 'kirki-ecommerce'); ?></span>
-                            <span class="kecom-pricing-value"><?php echo '-' . esc_html($discount->display ?? ''); ?></span>
-                        </div>
+                    <?php if (! empty($discount_coupons)) : ?>
+                        <?php foreach ($discount_coupons as $discount_coupon) : ?>
+                            <div class="kecom-pricing-row kecom-discount-pricing-row">
+                                <span class="kecom-pricing-label">
+                                    <?php
+                                    /* translators: %s: coupon title or code */
+                                    echo esc_html(sprintf(__('Discount (%s)', 'kirki-ecommerce'), !empty($discount_coupon['title']) ? $discount_coupon['title'] : ($discount_coupon['code'] ?? '')));
+                                    ?>
+                                </span>
+                                <span class="kecom-pricing-value"><?php echo '-' . esc_html($discount_coupon['invoiced_discount_amount_money_object']->display ?? ''); ?></span>
+                            </div>
+                        <?php endforeach; ?>
 
                         <div class="kecom-pricing-row">
                             <span class="kecom-pricing-label"><?php esc_html_e('Total', 'kirki-ecommerce'); ?></span>

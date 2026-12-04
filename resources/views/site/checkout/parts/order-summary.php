@@ -19,11 +19,20 @@ defined('ABSPATH') || exit;
         <span><?php esc_html_e('Subtotal', 'kirki-ecommerce'); ?></span>
         <span class="kecom-summary-value" x-text="cartData.pricing?.display_items_subtotal_money_object?.display"></span>
     </div>
-    <div class="kecom-summary-row kecom-discount-row" x-show="discount !== null">
-        <span><?php esc_html_e('Discount', 'kirki-ecommerce'); ?></span>
-        <span class="kecom-summary-value" x-text="'-' + discount"></span>
+    <div class="kecom-discount-rows">
+        <template x-for="discountCoupon in discountCoupons" x-bind:key="discountCoupon.code">
+            <div class="kecom-summary-row">
+                <span class="kecom-discount-label">
+                    <span><?php esc_html_e('Discount', 'kirki-ecommerce'); ?></span>
+                    <span class="kecom-discount-separator">&middot;</span>
+                    <span x-text="couponValueLabel(discountCoupon)"></span>
+                    <span class="kecom-badge kecom-badge-muted kecom-badge-sm kecom-discount-badge" x-show="discountCoupon.method === 'automatic'"><?php esc_html_e('Automatic', 'kirki-ecommerce'); ?></span>
+                </span>
+                <span class="kecom-summary-value" x-text="'-' + (discountCoupon.display_discount_amount_money_object?.display ?? '')"></span>
+            </div>
+        </template>
     </div>
-    <div class="kecom-summary-row" x-show="discount !== null">
+    <div class="kecom-summary-row" x-show="discountCoupons.length > 0">
         <span><?php esc_html_e('Total', 'kirki-ecommerce'); ?></span>
         <span class="kecom-summary-value" x-text="cartData.pricing?.display_order_total_money_object?.display"></span>
     </div>

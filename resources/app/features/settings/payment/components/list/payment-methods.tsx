@@ -26,11 +26,12 @@ import ActionGroup from '@/components/ui/action-group';
 import Button from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import Flex from '@/components/ui/flex';
+import { Popover, PopoverTrigger } from '@/components/ui/popover';
 import { StackedItems } from '@/components/ui/stacked-items';
 import Text from '@/components/ui/text';
 import OfflinePaymentPopup from '@/features/settings/payment/components/dialogs/offline-payment-dialog';
-import OnlinePaymentPopup from '@/features/settings/payment/components/dialogs/online-payment-dialog';
 import OnlinePaymentEditPopup from '@/features/settings/payment/components/dialogs/online-payment-edit-dialog';
+import OnlinePaymentPopup from '@/features/settings/payment/components/dialogs/online-payment-popover';
 import PaymentMethodDragOverlay from '@/features/settings/payment/components/list/payment-method-drag-overlay';
 import SortablePaymentMethod from '@/features/settings/payment/components/list/sortable-payment-method';
 import type {
@@ -46,8 +47,9 @@ import {
   useSetEnabledOfflinePaymentMutation,
   useSetEnabledOnlinePaymentMutation,
   useUninstallOnlinePaymentMutation,
+  useUpdateOnlinePaymentPluginMutation,
 } from '@/features/settings/payment/services/payment';
-import { getGatewayIdsWithUpdate } from '@/features/settings/payment/utils/payment-method-rows';
+import { getGatewayRowStatus } from '@/features/settings/payment/utils/payment-method-rows';
 import { useConfirmDelete } from '@/hooks';
 import { getPortalContainer } from '@/libs/portal-container';
 import { cardStyles } from '@/theme/card-styles';
@@ -70,10 +72,21 @@ const PaymentMethods = (props: PaymentMethodsProps) => {
   const { mutate: deleteOfflinePayment } = useDeleteOfflinePaymentMutation();
   const { mutate: setEnabledOnlinePayment } = useSetEnabledOnlinePaymentMutation();
   const { mutate: uninstallOnlinePayment } = useUninstallOnlinePaymentMutation();
+  const {
+    mutate: updateOnlinePaymentPlugin,
+    isPending: isUpdatingPlugin,
+    variables: updatingPlugin,
+  } = useUpdateOnlinePaymentPluginMutation();
   const { mutate: reorderPaymentMethods } = useReorderPaymentMethodsMutation();
   const { confirmDelete, deleteConfirmation } = useConfirmDelete();
   const { data: installableOnlinePayments = [] } = useInstallableOnlinePaymentsQuery();
-  const updatableOnlineIds = getGatewayIdsWithUpdate(installableOnlinePayments);
+  const getUpdateStatus = (method: PaymentMethod) => {
+    const gateway = method.is_offline
+      ? undefined
+      : installableOnlinePayments.find((item) => item.id === method.id);
+
+    return gateway ? getGatewayRowStatus(gateway) : undefined;
+  };
 
   const [orderedMethods, setOrderedMethods] = useState<PaymentMethod[]>(paymentMethods);
   const listRef = useRef<HTMLDivElement>(null);
@@ -214,14 +227,20 @@ const PaymentMethods = (props: PaymentMethodsProps) => {
                 </Text>
               </Flex>
               <ActionGroup>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setIsOnlineInstallDialogOpen(true)}
+                <Popover
+                  open={isOnlineInstallDialogOpen}
+                  onOpenChange={setIsOnlineInstallDialogOpen}
                 >
-                  <PlusIcon />
-                  {__('Add', 'kirki-ecommerce')}
-                </Button>
+                  <PopoverTrigger asChild>
+                    <Button variant="secondary" size="sm">
+                      <PlusIcon />
+                      {__('Add', 'kirki-ecommerce')}
+                    </Button>
+                  </PopoverTrigger>
+                  {isOnlineInstallDialogOpen && (
+                    <OnlinePaymentPopup onClose={() => setIsOnlineInstallDialogOpen(false)} />
+                  )}
+                </Popover>
               </ActionGroup>
             </Flex>
 
@@ -246,8 +265,9 @@ const PaymentMethods = (props: PaymentMethodsProps) => {
                         onEdit={(editedMethod) => void handleEdit(editedMethod)}
                         onDelete={handleDelete}
                         onToggle={handleToggle}
-                        hasUpdate={!method.is_offline && updatableOnlineIds.has(method.id)}
-                        onUpdate={() => setIsOnlineInstallDialogOpen(true)}
+                        updateStatus={getUpdateStatus(method)}
+                        isUpdating={isUpdatingPlugin && updatingPlugin?.id === method.id}
+                        onUpdate={() => updateOnlinePaymentPlugin({ id: method.id })}
                       />
                     ))}
                   </SortableContext>
@@ -270,13 +290,6 @@ const PaymentMethods = (props: PaymentMethodsProps) => {
         editingMethod={editingOfflineMethod}
         setEditingMethod={setEditingOfflineMethod}
       />
-
-      {isOnlineInstallDialogOpen && (
-        <OnlinePaymentPopup
-          openPopup={isOnlineInstallDialogOpen}
-          setOpenPopup={setIsOnlineInstallDialogOpen}
-        />
-      )}
 
       <OnlinePaymentEditPopup
         editedItem={editingOnlineMethod}

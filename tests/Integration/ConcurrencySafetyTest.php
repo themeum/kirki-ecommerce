@@ -29,6 +29,9 @@ use Kirki\Ecommerce\App\Supports\OrderNumberGenerator;
 use Kirki\Ecommerce\Framework\Supports\Facades\Date;
 use Kirki\Ecommerce\Framework\Supports\Facades\DB;
 use Kirki\Ecommerce\Framework\Exceptions\ValidationException;
+use Kirki\Ecommerce\Payments\Amazonpay;
+use Kirki\Ecommerce\Payments\AmazonpayClient;
+use Kirki\Ecommerce\Payments\AmazonpaySigner;
 use Kirki\Ecommerce\Payments\Bkash;
 use Kirki\Ecommerce\Payments\BkashRejectedException;
 use Kirki\Ecommerce\Payments\Sslcommerz;
@@ -522,7 +525,7 @@ class ConcurrencySafetyTest extends RestTestCase
     protected function bkash_provider()
     {
         foreach (['BkashConstant', 'BkashRejectedException', 'BkashUnknownResultException', 'BkashClient', 'BkashTransactionBuilder', 'BkashPaymentCheckJob', 'Bkash'] as $class) {
-            require_once dirname(__DIR__, 2) . '/payments/kirki-bkash/src/' . $class . '.php';
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-bkash/src/' . $class . '.php';
         }
 
         return new class extends Bkash {
@@ -623,7 +626,7 @@ class ConcurrencySafetyTest extends RestTestCase
     protected function sslcommerz_provider()
     {
         foreach (['SslcommerzConstant', 'SslcommerzRejectedException', 'SslcommerzUnknownResultException', 'SslcommerzClient', 'SslcommerzTransactionBuilder', 'SslcommerzPaymentCheckJob', 'SslcommerzRefundCheckJob', 'Sslcommerz'] as $class) {
-            require_once dirname(__DIR__, 2) . '/payments/kirki-sslcommerz/src/' . $class . '.php';
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-sslcommerz/src/' . $class . '.php';
         }
 
         return new class extends Sslcommerz {
@@ -672,6 +675,154 @@ class ConcurrencySafetyTest extends RestTestCase
             'currency_type' => $order->currency_code,
             'risk_level' => $risk_level,
             'risk_title' => 'Title',
+        ];
+    }
+
+    /**
+     * The real Amazon Pay provider registers under its own ID as an online provider.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_amazon_pay_provider_has_its_id(): void
+    {
+        $provider = $this->amazon_pay_provider();
+
+        $this->assertSame('amazon-pay', $provider->id());
+        $this->assertFalse($provider->is_offline());
+    }
+
+    /**
+     * Two Amazon Pay confirmations of one captured charge settle the order once.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_two_amazon_pay_settlements_of_one_charge_apply_once(): void
+    {
+        $id = $this->create_order()['id'];
+        OrderFacade::set_payment_metadata($id, wp_json_encode(['attempt' => 'ATTEMPT-1']));
+        $charge = $this->amazon_pay_charge($id, null);
+        $provider = $this->amazon_pay_provider();
+
+        $this->assertSame('paid', $provider->settle($id, $charge));
+        $paid_at = Order::find($id)->paid_at;
+        $this->assertSame('already_paid', $provider->settle($id, $charge));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertEquals($paid_at, Order::find($id)->paid_at);
+        $this->assertSame('C-1', Order::find($id)->payment_transaction_id);
+        $this->assertSame('ATTEMPT-1', Order::find($id)->payment_metadata['gateway']['attempt']);
+        $this->assertSame('C-1', Order::find($id)->payment_metadata['gateway']['chargeId']);
+        $this->assertSame(1, $this->payment_completed_count($id));
+    }
+
+    /**
+     * An Amazon Pay charge flagged as atypical ends paid and on hold, from a pending and from a failed order.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_atypical_amazon_pay_charge_ends_paid_and_on_hold(): void
+    {
+        $pending = $this->create_order()['id'];
+        $failed = $this->create_order()['id'];
+        OrderFacade::mark_payment_as_failed($failed);
+
+        foreach ([$pending, $failed] as $id) {
+            $this->assertSame('paid', $this->amazon_pay_provider()->settle($id, $this->amazon_pay_charge($id, 'StopShipmentAtypicalAuth')));
+            $this->assertSame(OrderStatus::ON_HOLD_PAID, Order::find($id)->order_status);
+        }
+    }
+
+    /**
+     * An accepted Amazon Pay refund stays pending with its reference, and a check completes it.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_amazon_pay_refund_stays_pending_until_a_check_completes_it(): void
+    {
+        $id = $this->create_order()['id'];
+        $this->make_refundable($id);
+        $order = Order::find($id);
+        $order->payment_transaction_id = 'C-1';
+        $amount = $this->refundable_minor($id);
+        $provider = $this->amazon_pay_provider();
+
+        DB::begin_transaction();
+        $refund = $order->refunds()->create(['invoiced_amount' => $amount, 'reason' => 'Test', 'refund_type' => 'full', 'created_at' => Date::now()]);
+        $this->assertTrue($provider->refund($order, $refund));
+        DB::commit();
+
+        $stored = Order::find($id)->refunds->first();
+        $this->assertSame(RefundStatus::PENDING, $stored->status);
+        $this->assertSame('R-1', $stored->refund_id);
+
+        $provider->run_refund_check($id, (int) $stored->id, 0);
+
+        $stored = Order::find($id)->refunds->first();
+        $this->assertSame(RefundStatus::COMPLETED, $stored->status);
+        $this->assertSame('R-1', $stored->refund_id);
+    }
+
+    /**
+     * Make an Amazon Pay provider that exposes its settlement path and answers refunds itself.
+     *
+     * @return Amazonpay
+     * @since 1.0.0
+     */
+    protected function amazon_pay_provider()
+    {
+        foreach (['AmazonpayConstant', 'AmazonpayRejectedException', 'AmazonpayUnknownResultException', 'AmazonpaySigner', 'AmazonpayClient', 'AmazonpayTransactionBuilder', 'AmazonpayNotificationVerifier', 'AmazonpayPaymentCheckJob', 'AmazonpayRefundCheckJob', 'Amazonpay'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-amazon-pay/src/' . $class . '.php';
+        }
+
+        return new class extends Amazonpay {
+            public function settle(int $order_id, array $charge): string
+            {
+                return $this->apply_settlement($order_id, 'S-1', $charge);
+            }
+
+            protected function get_client(): AmazonpayClient
+            {
+                return new class(new AmazonpaySigner('PK', ''), 'us', true, 'PK') extends AmazonpayClient {
+                    public function create_refund(array $payload, string $idempotency_key): array
+                    {
+                        return ['refundId' => 'R-1', 'statusDetails' => ['state' => 'RefundInitiated']];
+                    }
+
+                    public function get_refund(string $refund_id): array
+                    {
+                        return ['refundId' => $refund_id, 'statusDetails' => ['state' => 'Refunded']];
+                    }
+                };
+            }
+
+            protected function dispatch_refund_check(int $order_id, int $refund_id, int $check, int $delay): void
+            {
+            }
+        };
+    }
+
+    /**
+     * Make an Amazon Pay captured charge that matches an order.
+     *
+     * @param int         $order_id    Order ID.
+     * @param string|null $reason_code The charge reason code.
+     * @return array<string, mixed>
+     * @since 1.0.0
+     */
+    protected function amazon_pay_charge(int $order_id, ?string $reason_code): array
+    {
+        $order = Order::find($order_id);
+
+        return [
+            'chargeId' => 'C-1',
+            'chargePermissionId' => 'P-1',
+            'captureAmount' => ['amount' => number_format($order->invoiced_total / 100, 2, '.', ''), 'currencyCode' => $order->currency_code],
+            'statusDetails' => ['state' => 'Captured', 'reasonCode' => $reason_code],
+            'releaseEnvironment' => 'Sandbox',
         ];
     }
 

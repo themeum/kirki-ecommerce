@@ -28,16 +28,18 @@ type PaymentSummaryCardProps = PaymentSummary & {
 };
 
 const getCouponLabel = (coupon: PaymentSummaryCoupon) => {
+  const title = coupon.method === 'code' ? coupon.code : (coupon.title ?? coupon.code);
+
   if (coupon.discount_value_type === 'percentage' && isDefined(coupon.discount_amount_percentage)) {
     return sprintf(
       /* translators: %1$s: coupon code, %2$s: discount percentage */
       __('%1$s (%2$s%% off)', 'kirki-ecommerce'),
-      coupon.code,
+      title,
       coupon.discount_amount_percentage,
     );
   }
 
-  return coupon.title ?? coupon.code;
+  return title;
 };
 
 const PaymentSummaryCard = ({
