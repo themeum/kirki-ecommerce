@@ -101,7 +101,7 @@ class PerformOrderAction
                     OrderManager::mark_as_on_hold($order->id);
                     break;
                 case OrderAction::CANCEL_FULFILLMENT:
-                    OrderManager::cancel_fulfillment($order->id, $dto->reason);
+                    OrderManager::cancel_fulfillment($order->id);
                     break;
                 case OrderAction::CANCEL_ORDER:
                     OrderManager::mark_as_cancel($order->id, $dto->reason);

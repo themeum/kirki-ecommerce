@@ -441,7 +441,7 @@ Other actions in the **Take an Action** card:
 |---|---|
 | **Mark as paid** | Use this when you receive a payment outside the store, for example cash or bank transfer. Choose the payment method, then click **Mark as paid**. |
 | **On hold** / **Resume fulfillment** | Pause an order, then continue it later. |
-| **Cancel fulfillment** | Stop fulfilling the order. A paid order that is processing goes back to unfulfilled. Other orders are cancelled. |
+| **Cancel fulfillment** | Stop fulfilling the order. The order goes back to unfulfilled and stays open. The payment status does not change. |
 | **Cancel order** | Cancel the whole order. |
 | **Add tracking** | Add a tracking number (see below). |
 | **Resend order email** | Send the order confirmation email to the customer again. |

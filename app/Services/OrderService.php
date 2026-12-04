@@ -33,7 +33,6 @@ use Kirki\Ecommerce\Framework\Exceptions\NotFoundException;
 use Kirki\Ecommerce\Framework\Exceptions\ValidationException;
 use Kirki\Ecommerce\Framework\Http\Response;
 use Kirki\Ecommerce\Framework\Supports\Facades\DB;
-use Throwable;
 
 use function Kirki\Ecommerce\App\customer;
 use function Kirki\Ecommerce\Framework\app;
@@ -446,11 +445,37 @@ class OrderService
      * @param int[] $ids Order IDs, at least one.
      * @return void
      */
-    protected function lock_orders(array $ids)
+    public function lock_orders(array $ids)
     {
         $placeholders = implode(',', array_fill(0, count($ids), '%d'));
 
         DB::select('SELECT id FROM ' . DB::get_table_prefix() . (new Order())->get_table() . ' WHERE id IN (' . $placeholders . ') FOR UPDATE', array_values($ids));
+    }
+
+    /**
+     * Get orders with what they reserve: their items and coupons.
+     *
+     * @since 1.0.4
+     *
+     * @param int[] $ids Order IDs.
+     * @return Collection<Order>
+     */
+    public function get_orders_with_reservations(array $ids)
+    {
+        return Order::with('items', 'order_coupons')->where_in('id', $ids)->get();
+    }
+
+    /**
+     * Get the IDs of all orders matching the filters.
+     *
+     * @since 1.0.4
+     *
+     * @param OrderListFilterDTO $filters Search, status and date filters selecting the orders.
+     * @return int[]
+     */
+    public function get_order_ids(OrderListFilterDTO $filters)
+    {
+        return $this->list_query($filters)->pluck('id')->all();
     }
 
     /**
@@ -481,8 +506,6 @@ class OrderService
     /**
      * Delete an order by ID.
      *
-     * An open order gives back its reserved stock and coupon usage first.
-     *
      * @since 1.0.0
      *
      * @param int $id Order ID.
@@ -490,7 +513,7 @@ class OrderService
      */
     public function delete_order($id)
     {
-        return $this->delete_and_settle([(int) $id]);
+        return (bool) Order::query()->where('id', $id)->delete();
     }
 
     /**
@@ -524,7 +547,7 @@ class OrderService
     {
         throw_if(empty($ids), __('No orders selected.', 'kirki-ecommerce'), NotFoundException::class, Response::NOT_FOUND);
 
-        $is_deleted = $this->delete_and_settle($ids);
+        $is_deleted = (bool) Order::where_in('id', $ids)->delete();
 
         throw_if(!$is_deleted, __('Orders could not be deleted.', 'kirki-ecommerce'), NotFoundException::class, Response::NOT_FOUND);
 
@@ -541,87 +564,7 @@ class OrderService
      */
     public function delete_all(OrderListFilterDTO $filters)
     {
-        return $this->delete_and_settle($this->list_query($filters)->get()->pluck('id')->all());
-    }
-
-    /**
-     * Delete orders after settling what each one still reserves.
-     *
-     * @since 1.0.4
-     *
-     * @param int[] $ids IDs of the orders to delete.
-     * @return bool True when rows were deleted.
-     * @throws Throwable When settling or deleting fails; the transaction is rolled back.
-     */
-    protected function delete_and_settle(array $ids)
-    {
-        if (empty($ids)) {
-            return false;
-        }
-
-        DB::begin_transaction();
-
-        try {
-            // Wait for any action on these orders already running, then read them as they are now.
-            $this->lock_orders($ids);
-
-            Order::with('items', 'order_coupons')
-                ->where_in('id', $ids)
-                ->get()
-                ->each(function ($order) {
-                    $this->settle_reservations($order);
-                });
-
-            $is_deleted = (bool) Order::where_in('id', $ids)->delete();
-
-            DB::commit();
-        } catch (Throwable $e) {
-            DB::rollback();
-            throw $e;
-        }
-
-        return $is_deleted;
-    }
-
-    /**
-     * Settle the stock and coupon usage an order still holds, before it is deleted.
-     *
-     * Goods still in the store go back on sale and the coupon usage is given back.
-     * Goods that were shipped or delivered only lose their reservation. A cancelled,
-     * returned or completed order holds nothing, and neither does an order migrated
-     * from WooCommerce.
-     *
-     * @since 1.0.4
-     *
-     * @param Order $order Order about to be deleted.
-     * @return void
-     */
-    protected function settle_reservations(Order $order)
-    {
-        $is_migrated = ($order->payment_metadata['source'] ?? null) === 'woocommerce'
-            || ($order->shipping_metadata['source'] ?? null) === 'woocommerce';
-        $is_completed = $order->fulfillment_status === FulfillmentStatus::DELIVERED && $order->payment_status === PaymentStatus::PAID;
-
-        if ($is_migrated || $is_completed || in_array($order->fulfillment_status, [FulfillmentStatus::CANCELLED, FulfillmentStatus::RETURNED], true)) {
-            return;
-        }
-
-        $inventory_service = app()->make(InventoryService::class);
-
-        if (in_array($order->fulfillment_status, [FulfillmentStatus::SHIPPED, FulfillmentStatus::DELIVERED], true)) {
-            $inventory_service->confirm_all_reserved_stock($order);
-            return;
-        }
-
-        $inventory_service->release_all_reserved_stock($order);
-
-        $coupon_service = app()->make(CouponService::class);
-
-        foreach ($order->order_coupons as $order_coupon) {
-            if (empty($order_coupon->usage_reversed_at) && !empty($order_coupon->coupon_id)) {
-                $coupon_service->release_usage($order_coupon->coupon_id);
-            }
-        }
+        return (bool) $this->list_query($filters)->delete();
     }
 
     /**

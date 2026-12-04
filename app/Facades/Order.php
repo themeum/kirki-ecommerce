@@ -15,7 +15,7 @@ use Kirki\Ecommerce\App\Managers\OrderManager;
  * @method static \Kirki\Ecommerce\App\Models\Order create(\Kirki\Ecommerce\App\DTO\Order\CreateOrderPayloadDTO $dto)
  * @method static \Kirki\Ecommerce\App\Models\Order update(\Kirki\Ecommerce\App\DTO\Order\UpdateOrderPayloadDTO $dto)
  * @method static bool mark_as_cancel(int $id, string|null $reason = null)
- * @method static bool cancel_fulfillment(int $id, string|null $reason = null)
+ * @method static bool cancel_fulfillment(int $id)
  * @method static bool mark_as_unfulfilled(int $id)
  * @method static bool mark_as_processing(int $id)
  * @method static bool mark_as_on_hold(int $id)

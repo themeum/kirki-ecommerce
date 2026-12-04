@@ -1472,53 +1472,67 @@ class OrderApiTest extends RestTestCase
     }
 
     /**
-     * Cancelling the fulfillment of a paid order that is processing only stops
-     * the processing: the order stays open and keeps its reserved stock.
+     * Cancelling the fulfillment sends the order back to unfulfilled: it stays
+     * open, keeps its payment status and keeps its reserved stock.
      *
+     * @dataProvider cancel_fulfillment_states
+     *
+     * @param string $from           Order status before the action.
+     * @param string $payment_status Payment status before and after the action.
+     * @param string $to             Expected order status.
      * @return void
      * @since 1.0.4
      */
-    public function test_cancel_fulfillment_on_paid_processing_order_keeps_the_order_open(): void
+    public function test_cancel_fulfillment_keeps_the_order_open(string $from, string $payment_status, string $to): void
     {
         Variant::query()->where('id', $this->variant_id)->update(['track_inventory' => true, 'available_quantity' => 10, 'committed_quantity' => 0]);
         $this->order_id = $this->create_order()['id'];
         $committed = Variant::find($this->variant_id)->committed_quantity;
         $this->assertGreaterThan(0, $committed);
         Order::find($this->order_id)->update([
-            'order_status' => OrderStatus::PAID_UNFULFILLED,
-            'payment_status' => PaymentStatus::PAID,
+            'order_status' => $from,
+            'payment_status' => $payment_status,
         ]);
 
-        foreach (['mark-as-processing', 'cancel-fulfillment'] as $action) {
-            $this->assert_api_success($this->request('PATCH', 'orders/' . $this->order_id . '/action', ['action' => $action]));
-        }
+        $this->assert_api_success($this->request('PATCH', 'orders/' . $this->order_id . '/action', ['action' => 'cancel-fulfillment']));
 
         $order = Order::find($this->order_id);
 
-        $this->assertSame(OrderStatus::PAID_UNFULFILLED, $order->order_status);
+        $this->assertSame($to, $order->order_status);
         $this->assertSame(FulfillmentStatus::UNFULFILLED, $order->fulfillment_status);
+        $this->assertSame($payment_status, $order->payment_status);
         $this->assertEmpty($order->cancelled_at);
         $this->assertSame($committed, Variant::find($this->variant_id)->committed_quantity);
     }
 
     /**
-     * Cancelling the fulfillment of an unpaid order that is processing cancels
-     * the order and releases its reserved stock.
+     * Order states that allow cancelling the fulfillment.
+     *
+     * @return array<string, string[]>
+     * @since 1.0.4
+     */
+    public function cancel_fulfillment_states(): array
+    {
+        return [
+            'unpaid processing' => [OrderStatus::UNPAID_PROCESSING, PaymentStatus::UNPAID, OrderStatus::PENDING],
+            'paid processing'   => [OrderStatus::PAID_PROCESSING, PaymentStatus::PAID, OrderStatus::PAID_UNFULFILLED],
+            'on hold paid'      => [OrderStatus::ON_HOLD_PAID, PaymentStatus::PAID, OrderStatus::PAID_UNFULFILLED],
+            'failed processing' => [OrderStatus::FAILED_PROCESSING, PaymentStatus::FAILED, OrderStatus::FAILED_UNFULFILLED],
+        ];
+    }
+
+    /**
+     * A direct call on a state without the transition changes nothing.
      *
      * @return void
      * @since 1.0.4
      */
-    public function test_cancel_fulfillment_on_unpaid_processing_order_cancels_the_order(): void
+    public function test_cancel_fulfillment_is_refused_when_the_state_does_not_allow_it(): void
     {
-        Variant::query()->where('id', $this->variant_id)->update(['track_inventory' => true, 'available_quantity' => 10, 'committed_quantity' => 0]);
         $this->order_id = $this->create_order()['id'];
 
-        foreach (['mark-as-processing', 'cancel-fulfillment'] as $action) {
-            $this->assert_api_success($this->request('PATCH', 'orders/' . $this->order_id . '/action', ['action' => $action]));
-        }
-
-        $this->assertSame(OrderStatus::UNPAID_CANCELLED, Order::find($this->order_id)->order_status);
-        $this->assertSame(0, Variant::find($this->variant_id)->committed_quantity);
+        $this->assertFalse(OrderManager::cancel_fulfillment($this->order_id));
+        $this->assertSame(OrderStatus::PENDING, Order::find($this->order_id)->order_status);
     }
 
     /**
@@ -1604,12 +1618,102 @@ class OrderApiTest extends RestTestCase
     public function test_delete_shipped_order_does_not_restock(): void
     {
         $this->track_variant_stock();
+        $ids = [$this->create_order()['id'], $this->create_order()['id']];
+
+        foreach ($ids as $id) {
+            $this->assert_api_success($this->request('PATCH', 'orders/' . $id . '/action', ['action' => 'mark-as-shipped']));
+        }
+
+        $this->assert_api_success($this->request('POST', 'orders/bulk', ['action' => 'delete', 'ids' => $ids]));
+
+        $this->assert_variant_stock(8, 0);
+    }
+
+    /**
+     * Deleting orders that share several variants gives each variant back its
+     * own total, and leaves an untracked variant alone.
+     *
+     * @return void
+     * @since 1.0.4
+     */
+    public function test_delete_orders_returns_the_total_of_each_variant(): void
+    {
+        $this->track_variant_stock();
+        $second_id = $this->default_variant_id($this->create_product());
+        $untracked_id = $this->default_variant_id($this->create_product());
+        Variant::query()->where('id', $second_id)->update(['track_inventory' => true, 'available_quantity' => 10, 'committed_quantity' => 0]);
+        Variant::query()->where('id', $untracked_id)->update(['track_inventory' => false, 'available_quantity' => 10, 'committed_quantity' => 5]);
+        $items = [
+            ['variant_id' => $this->variant_id, 'quantity' => 1],
+            ['variant_id' => $second_id, 'quantity' => 2],
+            ['variant_id' => $untracked_id, 'quantity' => 1],
+        ];
+        $ids = [$this->create_order(['items' => $items])['id'], $this->create_order(['items' => $items])['id']];
+        $this->assert_variant_stock(8, 2);
+
+        $this->assert_api_success($this->request('POST', 'orders/bulk', ['action' => 'delete', 'ids' => $ids]));
+
+        $this->assert_variant_stock(10, 0);
+        $second = Variant::find($second_id);
+        $this->assertSame([10, 0], [$second->available_quantity, $second->committed_quantity]);
+        $untracked = Variant::find($untracked_id);
+        $this->assertSame([10, 5], [$untracked->available_quantity, $untracked->committed_quantity]);
+    }
+
+    /**
+     * Deleting orders gives each coupon back one usage per deleted order, and
+     * keeps the usage of the orders that stay.
+     *
+     * @return void
+     * @since 1.0.4
+     */
+    public function test_delete_orders_returns_the_usage_of_each_coupon(): void
+    {
+        $coupons = [];
+
+        foreach (['SHARED', 'SINGLE'] as $prefix) {
+            $coupons[] = Coupon::create([
+                'title' => $prefix,
+                'code' => $prefix . strtoupper(wp_generate_password(6, false)),
+                'discount_type' => DiscountType::AMOUNT_OFF,
+                'discount_target' => DiscountTarget::ORDER,
+                'discount_value_type' => DiscountValueType::PERCENTAGE,
+                'discount_amount_percentage' => 10,
+                'eligible_item_type' => EligibleItemType::ALL_PRODUCTS,
+                'is_active' => true,
+            ]);
+        }
+
+        [$shared, $single] = $coupons;
+        $ids = [];
+
+        foreach ([$shared, $shared, $single] as $coupon) {
+            $ids[] = $this->create_order(['coupon_codes' => [$coupon->code]])['id'];
+        }
+
+        $this->create_order(['coupon_codes' => [$shared->code]]);
+        $this->assertSame(3, (int) Coupon::find($shared->id)->current_usage_count);
+
+        $this->assert_api_success($this->request('POST', 'orders/bulk', ['action' => 'delete', 'ids' => $ids]));
+
+        $this->assertSame(1, (int) Coupon::find($shared->id)->current_usage_count);
+        $this->assertSame(0, (int) Coupon::find($single->id)->current_usage_count);
+    }
+
+    /**
+     * Deleting through the order facade gives back the reserved stock too.
+     *
+     * @return void
+     * @since 1.0.4
+     */
+    public function test_facade_delete_returns_reserved_stock(): void
+    {
+        $this->track_variant_stock();
         $this->order_id = $this->create_order()['id'];
-        $this->assert_api_success($this->request('PATCH', 'orders/' . $this->order_id . '/action', ['action' => 'mark-as-shipped']));
 
-        $this->assert_api_success($this->request('DELETE', 'orders/' . $this->order_id));
+        $this->assertTrue(OrderManager::delete($this->order_id));
 
-        $this->assert_variant_stock(9, 0);
+        $this->assert_variant_stock(10, 0);
     }
 
     /**
