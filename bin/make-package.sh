@@ -59,6 +59,10 @@ REQUIRED_PATHS=(
   "vendor"
   "assets"
   "resources/views"
+  "kirki"
+  "resources/assets/js/kirki-editor.min.js"
+  "resources/assets/js/kirki-preview.min.js"
+  "resources/assets/css/kirki-preview.min.css"
 )
 
 OPTIONAL_PATHS=(
@@ -142,6 +146,7 @@ rm -rf "$ROOT_DIR/assets/js" "$ROOT_DIR/assets/css" "$ROOT_DIR/assets/manifest.j
 
 build_frontend "resources/app"
 build_frontend "resources/site"
+build_frontend "resources/kirki"
 
 echo "==> Installing PHP dependencies"
 # Install from the committed composer.lock only, so the package ships the
@@ -194,7 +199,9 @@ find "$STAGE_DIR" -depth \( -name "__MACOSX" -o -iname "Thumbs.db" -o -iname "de
   -o -name "*.swp" -o -name "*~" -o -name "*.bak" -o -name "*.orig" -o -name "*.log" \
   -o -iname "README.md" -o -iname "CHANGELOG.md" \) -exec rm -rf {} +
 # Vite HMR helper: development only.
-rm -rf "$STAGE_DIR/resources/assets"
+rm -f "$STAGE_DIR/resources/assets/js/kirki-ecommerce-vite-refresh.js"
+# Kirki builder module: ship its built assets, not its sources.
+rm -rf "$STAGE_DIR/kirki/src" "$STAGE_DIR/kirki/docs"
 # Preset data and sample product images: the plugin reads them from S3, and
 # `npm run publish:presets` uploads them from here.
 rm -rf "$STAGE_DIR/resources/data/preconfigured-data"

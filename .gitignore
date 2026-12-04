@@ -45,6 +45,11 @@ assets/css
 assets/js
 assets/manifest.json
 
+# Vite build output (resources/kirki npm run build)
+resources/assets/js/kirki-editor.min.js
+resources/assets/js/kirki-preview.min.js
+resources/assets/css/kirki-preview.min.css
+
 # Settings search index (resources/app npm run search:index)
 resources/app/features/settings/search/settings-search-index.json
 
