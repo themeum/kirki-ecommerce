@@ -1,15 +1,29 @@
 import { expect, test as base } from '@playwright/test';
 
+import { startPageCoverage, stopAndCollectPageCoverage } from './coverage';
 import { DashboardHelper } from './dashboard';
 import { WpApiClient } from './wp-api';
 
 type E2EFixtures = {
+  coverageCollector: void;
   dashboard: DashboardHelper;
   wpApi: WpApiClient;
   uniqueId: string;
 };
 
 export const test = base.extend<E2EFixtures>({
+  coverageCollector: [
+    async ({ page }, use) => {
+      const started = await startPageCoverage(page);
+
+      try {
+        await use();
+      } finally {
+        await stopAndCollectPageCoverage(page, started);
+      }
+    },
+    { auto: true },
+  ],
   dashboard: async ({ page }, use, testInfo) => {
     const helper = new DashboardHelper(page);
     await use(helper);

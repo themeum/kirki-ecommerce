@@ -13,7 +13,6 @@ const MERCHANT_ROUTES = [
   '/categories',
   '/brands',
   '/customers',
-  '/customers/groups',
   '/settings/general',
   '/settings/products',
   '/settings/payments',

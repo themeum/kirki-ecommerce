@@ -1,5 +1,6 @@
 import { type Browser, type BrowserContext, expect, type Page } from '@playwright/test';
 
+import { startPageCoverage, stopAndCollectPageCoverage } from './coverage';
 import { e2eEnv } from './env';
 import { StorefrontHelper } from './storefront';
 import type { WpApiClient } from './wp-api';
@@ -58,6 +59,7 @@ export const createCustomerSession = async (
   });
 
   const page = await context.newPage();
+  const coverageStarted = await startPageCoverage(page);
   const loginUrl = `${e2eEnv.wpUrl}/wp-login.php`;
 
   await page.goto(loginUrl, { waitUntil: 'load' });
@@ -93,6 +95,7 @@ export const createCustomerSession = async (
           storefront.assertNoRuntimeErrors();
         }
       } finally {
+        await stopAndCollectPageCoverage(page, coverageStarted);
         storefront.dispose();
         await context.close();
       }

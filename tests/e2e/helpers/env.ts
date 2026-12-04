@@ -70,6 +70,7 @@ export const e2eEnv = {
   repoRoot,
   e2eRoot,
   adminAuthFile: path.join(e2eRoot, '.auth', 'admin.json'),
+  coverageDir: path.join(e2eRoot, 'coverage-report'),
   wpUrl: rawWpUrl.replace(/\/+$/, ''),
   adminUser: readVar('E2E_WP_ADMIN_USER', 'WP_ADMIN_USER') ?? 'admin',
   adminPassword: readVar('E2E_WP_ADMIN_PASSWORD', 'WP_ADMIN_PASSWORD') ?? 'demo',
@@ -78,4 +79,5 @@ export const e2eEnv = {
   runOnboarding: readVar('E2E_RUN_ONBOARDING') === '1',
   skipWebServer: readVar('E2E_SKIP_WEBSERVER') === '1',
   skipSiteBuild: readVar('E2E_SKIP_SITE_BUILD') === '1',
+  coverageEnabled: readVar('E2E_COVERAGE') === '1',
 } as const;

@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node scripts/run-storefront.mjs --all",
+    "test:coverage": "node scripts/run-storefront.mjs --all --coverage",
     "test:merchant": "playwright test --project=setup --project=merchant-onboarding --project=merchant-dashboard",
     "test:merchant:headed": "playwright test --headed --project=setup --project=merchant-onboarding --project=merchant-dashboard",
     "test:storefront": "node scripts/run-storefront.mjs",
@@ -17,6 +18,7 @@
   "devDependencies": {
     "@playwright/test": "^1.52.0",
     "@types/node": "^22.15.0",
+    "monocart-coverage-reports": "^3.3.1",
     "typescript": "^5.7.0"
   }
 }

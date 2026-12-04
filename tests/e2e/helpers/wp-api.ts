@@ -51,6 +51,20 @@ export type CreatedWpUser = {
   name: string;
 };
 
+export type CreatedWpPage = {
+  id: number;
+  slug: string;
+  link: string;
+  status: string;
+};
+
+export type CreatedEntity = {
+  id: number;
+  name?: string;
+  title?: string;
+  slug?: string;
+};
+
 export type AdminOrderSummary = {
   id: number;
   uuid: string;
@@ -300,6 +314,11 @@ export class WpApiClient {
     return result as T;
   }
 
+  async patch<T>(endpointPath: string, data?: unknown): Promise<T> {
+    const result = await this.requestJson<T>('PATCH', endpointPath, { data });
+    return result as T;
+  }
+
   async delete(endpointPath: string, allowNotFound = true): Promise<void> {
     await this.requestJson('DELETE', endpointPath, { allowNotFound });
   }
@@ -314,6 +333,109 @@ export class WpApiClient {
 
   async deleteProduct(id: number | string): Promise<void> {
     await this.delete(`/products/${id}`);
+  }
+
+  async createCategory(payload: Record<string, unknown>): Promise<CreatedEntity> {
+    const created = await this.post<CreatedEntity>('/categories', payload);
+    this.registerCleanup(`delete category ${created.id}`, async () => {
+      await this.delete(`/categories/${created.id}`);
+    });
+    return created;
+  }
+
+  async createTag(payload: Record<string, unknown>): Promise<CreatedEntity> {
+    const created = await this.post<CreatedEntity>('/tags', payload);
+    this.registerCleanup(`delete tag ${created.id}`, async () => {
+      await this.delete(`/tags/${created.id}`);
+    });
+    return created;
+  }
+
+  async createCollection(payload: Record<string, unknown>): Promise<CreatedEntity> {
+    const created = await this.post<CreatedEntity>('/collections', payload);
+    this.registerCleanup(`delete collection ${created.id}`, async () => {
+      await this.delete(`/collections/${created.id}`);
+    });
+    return created;
+  }
+
+  async createBrand(payload: Record<string, unknown>): Promise<CreatedEntity> {
+    const created = await this.post<CreatedEntity>('/brands', payload);
+    this.registerCleanup(`delete brand ${created.id}`, async () => {
+      await this.delete(`/brands/${created.id}`);
+    });
+    return created;
+  }
+
+  async createAttribute(payload: Record<string, unknown>): Promise<CreatedEntity> {
+    const created = await this.post<CreatedEntity>('/attributes', payload);
+    this.registerCleanup(`delete attribute ${created.id}`, async () => {
+      await this.delete(`/attributes/${created.id}`);
+    });
+    return created;
+  }
+
+  async createShippingProfile(payload: Record<string, unknown>): Promise<CreatedEntity> {
+    const created = await this.post<CreatedEntity>('/shipping-profiles', payload);
+    this.registerCleanup(`delete shipping profile ${created.id}`, async () => {
+      await this.delete(`/shipping-profiles/${created.id}`);
+    });
+    return created;
+  }
+
+  async createTaxProfile(payload: Record<string, unknown>): Promise<CreatedEntity> {
+    const created = await this.post<CreatedEntity>('/tax-profiles', payload);
+    this.registerCleanup(`delete tax profile ${created.id}`, async () => {
+      await this.delete(`/tax-profiles/${created.id}`);
+    });
+    return created;
+  }
+
+  async createCurrency(payload: Record<string, unknown>): Promise<CreatedEntity> {
+    const created = await this.post<CreatedEntity>('/currencies', payload);
+    this.registerCleanup(`delete currency ${created.id}`, async () => {
+      await this.delete(`/currencies/${created.id}`);
+    });
+    return created;
+  }
+
+  async createOrder(payload: Record<string, unknown>): Promise<AdminOrderSummary> {
+    const created = await this.post<AdminOrderSummary>('/orders', payload);
+    this.registerCleanup(`delete order ${created.id}`, async () => {
+      await this.delete(`/orders/${created.id}`);
+    });
+    return created;
+  }
+
+  async createWpPage(payload: {
+    title: string;
+    content: string;
+    status?: 'publish' | 'draft';
+    slug?: string;
+  }): Promise<CreatedWpPage> {
+    const created = await this.requestWpV2<CreatedWpPage>('POST', '/pages', {
+      data: {
+        status: 'publish',
+        ...payload,
+      },
+    });
+
+    if (!created) {
+      throw new Error('WordPress page creation returned an empty response.');
+    }
+
+    this.registerCleanup(`delete wp page ${created.id}`, async () => {
+      await this.deleteWpPage(created.id);
+    });
+
+    return created;
+  }
+
+  async deleteWpPage(id: number | string): Promise<void> {
+    await this.requestWpV2('DELETE', `/pages/${id}`, {
+      params: { force: true },
+      allowNotFound: true,
+    });
   }
 
   async createCustomer(

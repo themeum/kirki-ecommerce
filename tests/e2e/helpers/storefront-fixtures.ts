@@ -1,10 +1,12 @@
 import { expect, test as base } from '@playwright/test';
 
+import { startPageCoverage, stopAndCollectPageCoverage } from './coverage';
 import { createCustomerSession, type CustomerSession } from './customer';
 import { StorefrontHelper } from './storefront';
 import { WpApiClient } from './wp-api';
 
 type StorefrontFixtures = {
+  coverageCollector: void;
   adminApi: WpApiClient;
   storefront: StorefrontHelper;
   customerSession: CustomerSession;
@@ -12,6 +14,18 @@ type StorefrontFixtures = {
 };
 
 export const test = base.extend<StorefrontFixtures>({
+  coverageCollector: [
+    async ({ page }, use) => {
+      const started = await startPageCoverage(page);
+
+      try {
+        await use();
+      } finally {
+        await stopAndCollectPageCoverage(page, started);
+      }
+    },
+    { auto: true },
+  ],
   adminApi: async ({ browser }, use) => {
     const client = await WpApiClient.fromAdminContext(browser);
 

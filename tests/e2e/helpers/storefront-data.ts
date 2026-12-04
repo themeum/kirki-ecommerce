@@ -322,3 +322,67 @@ export const fillCheckoutShippingDetails = async (
     await phoneInput.fill(details.phone);
   }
 };
+
+export const seedManualOrder = async (
+  wpApi: WpApiClient,
+  options: {
+    productId: number;
+    variantId: number;
+    customerId: number;
+    firstName: string;
+    lastName: string;
+    email: string;
+    destination: StoreDestination;
+    quantity?: number;
+  },
+): Promise<{ id: number; uuid: string; order_number: string }> => {
+  const shippingFields = {
+    shipping_first_name: options.firstName,
+    shipping_last_name: options.lastName,
+    shipping_email: options.email,
+    shipping_phone: '+15551112222',
+    shipping_country: options.destination.country,
+    ...(options.destination.stateId ? { shipping_state: options.destination.stateId } : {}),
+    shipping_city: options.destination.city,
+    shipping_address_line1: '100 Manual Order Ln',
+    shipping_postal_code: options.destination.postalCode,
+  };
+
+  const calculation = await wpApi.post<{
+    available_shipping_methods?: Array<{ id: string | number }>;
+  }>('/calculate/order', {
+    items: [
+      {
+        product_id: options.productId,
+        variant_id: options.variantId,
+        quantity: options.quantity ?? 1,
+      },
+    ],
+    customer_id: options.customerId,
+    ...shippingFields,
+    is_billing_same_as_shipping: true,
+  });
+
+  const shippingMethodId = calculation.available_shipping_methods?.[0]?.id;
+  if (!shippingMethodId) {
+    throw new Error('POST /calculate/order returned no available_shipping_methods for store destination.');
+  }
+
+  return wpApi.createOrder({
+    is_manual: true,
+    customer_id: options.customerId,
+    customer_first_name: options.firstName,
+    customer_last_name: options.lastName,
+    customer_email: options.email,
+    items: [
+      {
+        product_id: options.productId,
+        variant_id: options.variantId,
+        quantity: options.quantity ?? 1,
+      },
+    ],
+    shipping_method: String(shippingMethodId),
+    ...shippingFields,
+    is_billing_same_as_shipping: true,
+  });
+};

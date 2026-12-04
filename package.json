@@ -21,6 +21,7 @@
     "test:php:integration": "bash kirki-ecommerce-test integration",
     "test": "npm run test:php && npm run test:app",
     "test:e2e": "npm run test --prefix tests/e2e",
+    "test:e2e:coverage": "npm run test:coverage --prefix tests/e2e",
     "test:e2e:merchant": "npm run test:merchant --prefix tests/e2e",
     "test:e2e:merchant:headed": "npm run test:merchant:headed --prefix tests/e2e",
     "test:e2e:storefront": "npm run test:storefront --prefix tests/e2e",
