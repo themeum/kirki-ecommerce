@@ -13,7 +13,7 @@ class ClearpayConstant
      * The add-on version, sent in the User-Agent header. Keep it equal to the plugin header.
      */
     const PLUGIN_VERSION = '1.0.0';
-    const PLUGIN_NAME = 'KirkiClearpay';
+    const PLUGIN_NAME = 'Kirki eCommerce Clearpay';
     const PLATFORM_NAME = 'Kirki eCommerce';
 
     const SANDBOX_BASE_URL = 'https://global-api-sandbox.afterpay.com';

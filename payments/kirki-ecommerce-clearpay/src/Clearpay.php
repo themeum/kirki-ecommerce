@@ -125,20 +125,13 @@ class Clearpay extends PaymentProvider
     }
 
     /**
-     * Handle a POST to the webhook URL. Clearpay sends no webhooks, so only a return that arrives
-     * as a POST does anything.
+     * Reject a POST to the webhook URL. Clearpay sends no payment webhooks.
      *
-     * @return bool Always true: nothing that Clearpay can send again needs a retry.
+     * @return bool Always false.
      */
     public function webhook()
     {
-        $return_type = (string) Superglobals::query(ClearpayConstant::RETURN_ARGUMENT, '');
-
-        if ($return_type !== '') {
-            $this->handle_browser_return($return_type, array_merge(Superglobals::query(), Superglobals::post()))->send();
-        }
-
-        return true;
+        return false;
     }
 
     /**
