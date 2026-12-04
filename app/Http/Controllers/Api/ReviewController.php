@@ -101,7 +101,7 @@ class ReviewController
      */
     public function show(Request $request)
     {
-        $review = $this->review_service->find_with_replies($request->int('id'));
+        $review = $this->review_service->find_with_replies_or_fail($request->int('id'));
 
         return response()->json([
             'data' => AdminReviewResource::make($review),
@@ -125,7 +125,7 @@ class ReviewController
         $action->execute($request->int('id'), $validated['status']);
 
         return response()->json([
-            'data' => AdminReviewResource::make($this->review_service->find_with_replies($request->int('id'))),
+            'data' => AdminReviewResource::make($this->review_service->find_with_replies_or_fail($request->int('id'))),
             'message' => __('Review status updated successfully.', 'kirki-ecommerce'),
         ]);
     }

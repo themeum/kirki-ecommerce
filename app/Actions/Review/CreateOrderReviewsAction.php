@@ -6,7 +6,6 @@ defined('ABSPATH') || exit;
 
 use Kirki\Ecommerce\App\Constants\Hooks\DevHookNames;
 use Kirki\Ecommerce\App\Constants\Order\FulfillmentStatus;
-use Kirki\Ecommerce\App\Constants\Order\PaymentStatus;
 use Kirki\Ecommerce\App\DTO\Review\CreateReviewDTO;
 use Kirki\Ecommerce\App\Models\Order;
 use Kirki\Ecommerce\App\Models\Review;
@@ -69,7 +68,7 @@ class CreateOrderReviewsAction
         throw_if(empty($entries), __('Send at least one review.', 'kirki-ecommerce'), HttpException::class, Response::UNPROCESSABLE_ENTITY);
 
         $order = $this->find_order($user_id, $order_id);
-        $is_verifying_order = $this->is_delivered_and_paid($order);
+        $is_verifying_order = $this->is_delivered($order);
 
         DB::begin_transaction();
 
@@ -128,10 +127,9 @@ class CreateOrderReviewsAction
      * @param Order $order The order.
      * @return bool
      */
-    protected function is_delivered_and_paid(Order $order)
+    protected function is_delivered(Order $order)
     {
-        return $order->fulfillment_status === FulfillmentStatus::DELIVERED
-            && !in_array($order->payment_status, [PaymentStatus::FAILED, PaymentStatus::REFUNDED], true);
+        return $order->fulfillment_status === FulfillmentStatus::DELIVERED;
     }
 
     /**

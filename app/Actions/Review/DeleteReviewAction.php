@@ -48,8 +48,8 @@ class DeleteReviewAction
     public function execute(int $review_id, ?int $user_id = null)
     {
         $review = $user_id === null
-            ? $this->review_service->find($review_id)
-            : $this->review_service->find_owned($review_id, $user_id);
+            ? $this->review_service->find_or_fail($review_id)
+            : $this->review_service->find_owned_or_fail($review_id, $user_id);
 
         $this->review_service->delete($review->id);
 

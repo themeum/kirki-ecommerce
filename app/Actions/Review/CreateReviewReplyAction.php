@@ -51,7 +51,7 @@ class CreateReviewReplyAction
      */
     public function execute(int $review_id, int $user_id, string $content)
     {
-        $review = $this->review_service->find($review_id);
+        $review = $this->review_service->find_or_fail($review_id);
         $reply = $this->reply_service->create($review->id, $user_id, $content);
 
         ActionHook::fire(DevHookNames::REVIEW_REPLY_CREATED, $reply, $review);

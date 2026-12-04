@@ -48,7 +48,7 @@ class UpdateReviewAction
      */
     public function execute(int $review_id, int $user_id, UpdateReviewDTO $dto)
     {
-        $review = $this->review_service->find_owned($review_id, $user_id);
+        $review = $this->review_service->find_owned_or_fail($review_id, $user_id);
         $previous_status = $review->status;
 
         $dto->id = $review->id;

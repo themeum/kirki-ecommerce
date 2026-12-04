@@ -196,6 +196,6 @@ docs: |-
 
   - `reviews` is a list of entries with `product_id`, `rating`, `title` and `content`.
   - A product that is not in the order, or an order of another customer, answers 404.
-  - The reviews are verified when the order is delivered and its payment is not `failed` or `refunded`.
+  - The reviews are verified when the order is delivered. The payment status does not matter.
   - The created action fires for each review after all of them are stored.
   - The request is skipped when **reviewable items** found no delivered order that waits for a review. It saves the review ID in the run variable `review_id_3`.

@@ -5,7 +5,6 @@ namespace Kirki\Ecommerce\App\Services;
 defined('ABSPATH') || exit;
 
 use Kirki\Ecommerce\App\Constants\Order\FulfillmentStatus;
-use Kirki\Ecommerce\App\Constants\Order\PaymentStatus;
 use Kirki\Ecommerce\App\Constants\Product\ProductStatus;
 use Kirki\Ecommerce\App\Constants\Review\ReviewIneligibleReason;
 use Kirki\Ecommerce\App\Constants\Review\ReviewPermission;
@@ -109,8 +108,8 @@ class ReviewEligibilityService
     /**
      * Find the delivered order item that makes a user a verified buyer of a product.
      *
-     * The order must be delivered and its payment must not be failed or refunded. The most recently
-     * delivered matching item wins.
+     * The order must be delivered, whatever its payment status. The most recently delivered matching
+     * item wins.
      *
      * @since 1.0.4
      *
@@ -208,7 +207,7 @@ class ReviewEligibilityService
     /**
      * Build the query for a user's delivered orders, most recent delivery first.
      *
-     * An order counts when it is delivered and its payment is not failed or refunded.
+     * An order counts when it is delivered. The payment status does not matter.
      *
      * @since 1.0.4
      *
@@ -219,7 +218,6 @@ class ReviewEligibilityService
     {
         return Order::query()
             ->where('fulfillment_status', FulfillmentStatus::DELIVERED)
-            ->where_not_in('payment_status', [PaymentStatus::FAILED, PaymentStatus::REFUNDED])
             ->where_has('customer', fn($customers) => $customers->where('user_id', $user_id))
             ->order_by('delivered_at', 'desc')
             ->order_by('id', 'desc');

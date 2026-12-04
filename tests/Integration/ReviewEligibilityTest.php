@@ -192,20 +192,20 @@ class ReviewEligibilityTest extends RestTestCase
     }
 
     /**
-     * Failed and refunded payments do not make a verified buyer.
+     * A delivered order makes a verified buyer, even when its payment failed or was refunded.
      *
      * @return void
      * @since 1.0.4
      */
-    public function test_failed_or_refunded_payment_is_not_enough(): void
+    public function test_payment_status_does_not_matter_after_delivery(): void
     {
         $this->configure_reviews(['review_permission' => 'verified_buyers']);
         $product_id = $this->published_product();
         $user_id = $this->create_shopper();
-        $this->create_order_for_user($user_id, [$product_id], ['payment_status' => PaymentStatus::FAILED]);
         $this->create_order_for_user($user_id, [$product_id], ['payment_status' => PaymentStatus::REFUNDED]);
 
-        $this->assertNull($this->service()->find_verified_order_item($product_id, $user_id));
+        $this->assertNotNull($this->service()->find_verified_order_item($product_id, $user_id));
+        $this->assertTrue($this->service()->check($product_id, $user_id)->can_review);
     }
 
     /**

@@ -4,6 +4,7 @@ namespace Kirki\Ecommerce\Tests\Integration;
 
 use Kirki\Ecommerce\App\Actions\Review\CreateOrderReviewsAction;
 use Kirki\Ecommerce\App\Constants\Hooks\DevHookNames;
+use Kirki\Ecommerce\App\Constants\Order\PaymentStatus;
 use Kirki\Ecommerce\App\Constants\Product\ProductStatus;
 use Kirki\Ecommerce\App\DTO\Review\CreateReviewDTO;
 use Kirki\Ecommerce\App\Models\Review;
@@ -102,6 +103,24 @@ class ReviewOrderReviewsTest extends RestTestCase
         $this->assertTrue($reviews[1]->is_verified);
         $this->assertCount(2, $this->created_calls);
         $this->assertSame(2, Review::where('user_id', $user_id)->count());
+    }
+
+    /**
+     * A delivered order verifies the review, even when its payment was refunded.
+     *
+     * @return void
+     * @since 1.0.4
+     */
+    public function test_refunded_delivered_order_still_verifies(): void
+    {
+        $product_id = $this->published_product();
+        $user_id = $this->create_shopper();
+        $order = $this->create_order_for_user($user_id, [$product_id], ['payment_status' => PaymentStatus::REFUNDED]);
+
+        $reviews = app(CreateOrderReviewsAction::class)->execute($user_id, $order->id, [$this->entry($product_id)]);
+
+        $this->assertTrue($reviews[0]->is_verified);
+        $this->assertSame((int) $this->order_item_of($order, $product_id)->id, $reviews[0]->order_item_id);
     }
 
     /**

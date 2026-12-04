@@ -328,7 +328,7 @@ class ReviewService
      * @return Review
      * @throws NotFoundException When the review does not exist.
      */
-    public function find(int $id)
+    public function find_or_fail(int $id)
     {
         $review = Review::find($id);
 
@@ -361,7 +361,7 @@ class ReviewService
      * @return Review
      * @throws NotFoundException When the review does not exist.
      */
-    public function find_with_replies(int $id)
+    public function find_with_replies_or_fail(int $id)
     {
         $review = Review::query()
             ->with('product')
@@ -388,7 +388,7 @@ class ReviewService
      * @return Review
      * @throws NotFoundException When the review does not exist or belongs to someone else.
      */
-    public function find_owned(int $id, int $user_id)
+    public function find_owned_or_fail(int $id, int $user_id)
     {
         $review = $user_id > 0 ? Review::where(['id' => $id, 'user_id' => $user_id])->first() : null;
 
@@ -458,7 +458,7 @@ class ReviewService
      */
     public function update(UpdateReviewDTO $dto)
     {
-        $review = $this->find($dto->id);
+        $review = $this->find_or_fail($dto->id);
 
         $values = [
             'rating' => (int) $dto->rating,
@@ -487,7 +487,7 @@ class ReviewService
      */
     public function set_status(int $id, string $status)
     {
-        $review = $this->find($id);
+        $review = $this->find_or_fail($id);
 
         if ($review->status !== $status) {
             $review->update(['status' => $status]);
@@ -507,7 +507,7 @@ class ReviewService
      */
     public function delete(int $id)
     {
-        $this->find($id)->delete();
+        $this->find_or_fail($id)->delete();
 
         return true;
     }

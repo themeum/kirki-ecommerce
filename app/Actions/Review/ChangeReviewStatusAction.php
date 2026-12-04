@@ -46,7 +46,7 @@ class ChangeReviewStatusAction
      */
     public function execute(int $review_id, string $status)
     {
-        $review = $this->review_service->find($review_id);
+        $review = $this->review_service->find_or_fail($review_id);
         $previous_status = $review->status;
 
         $review = $this->review_service->set_status($review->id, $status);

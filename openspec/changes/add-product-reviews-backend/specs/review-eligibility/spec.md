@@ -38,11 +38,15 @@ The system SHALL check the `review_permission` setting on every endpoint that cr
 - **THEN** the system stores the review with the verified flag off
 
 ### Requirement: A verified buyer has a delivered order for the product
-The system SHALL treat a logged-in user as a verified buyer of a product when an order of that user's customer record has an item for that product, the order's fulfillment status is `delivered`, and the order's payment status is neither `failed` nor `refunded`. A guest SHALL NOT be a verified buyer. The system SHALL store the verified flag and the matching order item on the review when it is created, and SHALL use the most recently delivered matching order item.
+The system SHALL treat a logged-in user as a verified buyer of a product when an order of that user's customer record has an item for that product, and the order's fulfillment status is `delivered`. The order's payment status SHALL NOT change the result. A guest SHALL NOT be a verified buyer. The system SHALL store the verified flag and the matching order item on the review when it is created, and SHALL use the most recently delivered matching order item.
 
 #### Scenario: Buyer with a delivered order
 - **WHEN** a logged-in user with a delivered, paid order for a product submits a review
 - **THEN** the review is stored with the verified flag on and linked to that order item
+
+#### Scenario: Delivered order that was refunded
+- **WHEN** the user's delivered order for the product has the payment status `refunded`
+- **THEN** the user is still a verified buyer of that product
 
 #### Scenario: Order not delivered yet
 - **WHEN** the user's only order for the product is shipped but not delivered

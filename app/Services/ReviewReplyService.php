@@ -31,7 +31,7 @@ class ReviewReplyService
      * @return ReviewReply
      * @throws NotFoundException When the reply does not exist or belongs to another review.
      */
-    protected function find(int $review_id, int $reply_id)
+    protected function find_or_fail(int $review_id, int $reply_id)
     {
         $reply = ReviewReply::where(['id' => $reply_id, 'review_id' => $review_id])->first();
 
@@ -72,7 +72,7 @@ class ReviewReplyService
      */
     public function update(int $review_id, int $reply_id, string $content)
     {
-        $reply = $this->find($review_id, $reply_id);
+        $reply = $this->find_or_fail($review_id, $reply_id);
 
         $reply->update(['content' => trim($content)]);
 
@@ -91,6 +91,6 @@ class ReviewReplyService
      */
     public function delete(int $review_id, int $reply_id)
     {
-        $this->find($review_id, $reply_id)->delete();
+        $this->find_or_fail($review_id, $reply_id)->delete();
     }
 }

@@ -112,7 +112,7 @@ An unknown stored `review_permission` is treated as `verified_buyers`.
 
 **Verified buyer.** A logged-in user is a verified buyer of a product when an
 order of their customer record has an item for that product, the order is
-**delivered**, and its payment is not `failed` or `refunded`. A guest is never a
+**delivered**. The payment status does not matter. A guest is never a
 verified buyer. A guest order that is merged into the account at login counts.
 When a review is written, `is_verified` and `order_item_id` are saved from the
 most recently delivered matching item. A logged-in buyer gets the badge under
@@ -431,8 +431,7 @@ Do not expect parity with WooCommerce reviews. These are the gaps:
 
 - **No photos and no helpful votes.** A review holds a rating, a title and text.
 - **Verified means delivered.** WooCommerce marks a review verified when the
-  order has the product. Here the order must be **delivered** and not failed or
-  refunded.
+  order has the product. Here the order must be **delivered**.
 - **One review per shopper and product.** WooCommerce lets one customer write
   several reviews of one product. Here a second review answers 409, by account
   and by email.

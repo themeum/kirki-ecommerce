@@ -101,6 +101,11 @@ Conventions for every task: PHP 7.4, `snake_case`, `protected` (no `private`), `
 - [x] 10.12 Change `ReviewReplyService::create()` to take the review ID (`create(int $review_id, int $user_id, string $content)`), like `update()` and `delete()` in the same service; the Action still loads the review for the 404 and the hook. Verify with the reply tests.
 - [x] 10.13 Split `CreateReviewAction` into `create()` (no hook) and `execute()` (create plus the created hook), remove `fire_created()` and the `$fire_hook` flag, and let `CreateOrderReviewsAction` call `create()` and fire `REVIEW_CREATED` itself after the commit. Verify with the write and order review tests, including that no hook fires on a rollback.
 
+## 11. PR 504 review feedback
+
+- [x] 11.1 Make a delivered order verify a buyer whatever its payment status, in `CreateOrderReviewsAction::is_delivered()` and `ReviewEligibilityService::delivered_orders_query()` (replaces the payment rule of 3.2), and verify with a refunded-order test on both paths.
+- [x] 11.2 Rename the review lookups that throw to `*_or_fail` (`ReviewService::find_or_fail()`, `find_owned_or_fail()`, `find_with_replies_or_fail()`, `ReviewReplyService::find_or_fail()`), and verify with a search that no old call is left.
+
 ## Workflow follow-up
 
 - Ask the owner to run `/opsx:apply` by hand; do not apply this change automatically.
