@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class ProductViewToggleAction extends EcomAction {
 	protected function decorate( WP_HTML_Tag_Processor $tags, array $options ) {
 		if ( ! $tags->get_attribute( 'aria-label' ) ) {
-			$tags->set_attribute( 'aria-label', __( 'Product view toggle', 'kirki' ) );
+			$tags->set_attribute( 'aria-label', __( 'Product view toggle', 'kirki-ecommerce' ) );
 		}
 	}
 }

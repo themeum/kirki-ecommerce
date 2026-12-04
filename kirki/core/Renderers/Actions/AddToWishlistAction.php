@@ -25,7 +25,7 @@ class AddToWishlistAction extends EcomAction {
 
 	protected function decorate( WP_HTML_Tag_Processor $tags, array $options ) {
 		if ( ! $tags->get_attribute( 'aria-label' ) ) {
-			$label = 'remove-from-wishlist' === $this->type ? __( 'Remove from wishlist', 'kirki' ) : __( 'Add to wishlist', 'kirki' );
+			$label = 'remove-from-wishlist' === $this->type ? __( 'Remove from wishlist', 'kirki-ecommerce' ) : __( 'Add to wishlist', 'kirki-ecommerce' );
 			$tags->set_attribute( 'aria-label', $label );
 		}
 

@@ -7,7 +7,7 @@ const { ChevronDownIcon8 } = kirki.icons;
 const { useState } = kirki.hooks;
 const { __ } = window.wp.i18n;
 
-const CONTENT_OPTIONS = [{ value: 'product-review', title: __('Product Review', 'kirki') }];
+const CONTENT_OPTIONS = [{ value: 'product-review', title: __('Product Review', 'kirki-ecommerce') }];
 
 const ReviewItemSettings = () => {
 	const [anchorEl, setAnchorEl] = useState(null);
@@ -30,7 +30,7 @@ const ReviewItemSettings = () => {
 	return (
 		<Wrapper>
 			<Wrapper type="l-s">
-				<Label name={window.wp.i18n.__('Content', 'kirki')} />
+				<Label name={window.wp.i18n.__('Content', 'kirki-ecommerce')} />
 				<Button
 					cmsConnected
 					fullWidth
@@ -43,7 +43,7 @@ const ReviewItemSettings = () => {
 				/>
 			</Wrapper>
 			<Flex align="center" justify="between">
-				<Label name={window.wp.i18n.__('Verified badge', 'kirki')} />
+				<Label name={window.wp.i18n.__('Verified badge', 'kirki-ecommerce')} />
 				<ToggleButton name="verifiedBadge" defaultChecked={verifiedBadge} onToggleChange={handleToggleChange} />
 			</Flex>
 			<Popover

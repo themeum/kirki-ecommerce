@@ -13,7 +13,7 @@ const BannerToastSettings = ({ settings = {}, onChange, position, onPositionChan
 			<PositionSettings position={position} onChange={onPositionChange} />
 			<Wrapper>
 				<Wrapper type="l-s">
-					<Label name={window.wp.i18n.__('Dismiss', 'kirki')} />
+					<Label name={window.wp.i18n.__('Dismiss', 'kirki-ecommerce')} />
 					<Select
 						options={DISMISS_OPTIONS}
 						value={dismiss}

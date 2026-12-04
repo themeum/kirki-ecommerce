@@ -2,37 +2,37 @@ import React from 'react';
 const { __ } = window.wp.i18n;
 
 export const ANIMATION_OPTIONS = [
-	{ value: 'slide-left-in-out', title: __('Slide left (In-out)', 'kirki') },
-	{ value: 'slide-right-in-out', title: __('Slide right (In-out)', 'kirki') },
-	{ value: 'slide-up', title: __('Slide up', 'kirki') },
-	{ value: 'slide-down', title: __('Slide down', 'kirki') },
-	{ value: 'fade', title: __('Fade', 'kirki') },
-	{ value: 'zoom-in', title: __('Zoom in', 'kirki') },
-	{ value: 'none', title: __('None', 'kirki') },
+	{ value: 'slide-left-in-out', title: __('Slide left (In-out)', 'kirki-ecommerce') },
+	{ value: 'slide-right-in-out', title: __('Slide right (In-out)', 'kirki-ecommerce') },
+	{ value: 'slide-up', title: __('Slide up', 'kirki-ecommerce') },
+	{ value: 'slide-down', title: __('Slide down', 'kirki-ecommerce') },
+	{ value: 'fade', title: __('Fade', 'kirki-ecommerce') },
+	{ value: 'zoom-in', title: __('Zoom in', 'kirki-ecommerce') },
+	{ value: 'none', title: __('None', 'kirki-ecommerce') },
 ];
 
 export const DISMISS_OPTIONS = [
-	{ value: 'manual', title: __('Manual', 'kirki') },
-	{ value: 'after-3-seconds', title: __('After 3 seconds', 'kirki') },
-	{ value: 'after-5-seconds', title: __('After 5 seconds', 'kirki') },
-	{ value: 'after-8-seconds', title: __('After 8 seconds', 'kirki') },
-	{ value: 'on-click-outside', title: __('On click outside', 'kirki') },
+	{ value: 'manual', title: __('Manual', 'kirki-ecommerce') },
+	{ value: 'after-3-seconds', title: __('After 3 seconds', 'kirki-ecommerce') },
+	{ value: 'after-5-seconds', title: __('After 5 seconds', 'kirki-ecommerce') },
+	{ value: 'after-8-seconds', title: __('After 8 seconds', 'kirki-ecommerce') },
+	{ value: 'on-click-outside', title: __('On click outside', 'kirki-ecommerce') },
 ];
 
 /**
  * Cart wrapper lists
  */
-export const CART_CONTENT_OPTIONS = [{ value: 'carts', title: __('Cart items', 'kirki') }];
+export const CART_CONTENT_OPTIONS = [{ value: 'carts', title: __('Cart items', 'kirki-ecommerce') }];
 
 export const CART_STATE_TABS = [
-	{ value: 'added', label: __('Added', 'kirki') },
-	{ value: 'empty', label: __('Empty', 'kirki') },
-	{ value: 'loading', label: __('Loading', 'kirki') },
+	{ value: 'added', label: __('Added', 'kirki-ecommerce') },
+	{ value: 'empty', label: __('Empty', 'kirki-ecommerce') },
+	{ value: 'loading', label: __('Loading', 'kirki-ecommerce') },
 ];
 
 export const CART_PAGINATION_OPTIONS = [
-	{ value: 'load-more', title: __('Load more', 'kirki') },
-	{ value: 'infinite-load', title: __('Infinite loading', 'kirki') },
+	{ value: 'load-more', title: __('Load more', 'kirki-ecommerce') },
+	{ value: 'infinite-load', title: __('Infinite loading', 'kirki-ecommerce') },
 ];
 
 export const CART_PAGINATION_DEFAULT = CART_PAGINATION_OPTIONS[0].value;
@@ -117,7 +117,7 @@ export const toggleOverlay = (wrapperId, enabled) => {
 
 		kirki.addElement({
 			name: 'kirki-ecom-meta',
-			title: __('Overlay', 'kirki'),
+			title: __('Overlay', 'kirki-ecommerce'),
 			parentId: wrapperId,
 			index: 0,
 			properties: { tag: 'div', type: 'overlay', contents: [''], manualDelete: false },

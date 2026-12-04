@@ -50,7 +50,7 @@ const RelatedProductsSettings = () => {
 	return (
 		<>
 			<Wrapper type="l-s">
-				<Label name={__('Products', 'kirki')} />
+				<Label name={__('Products', 'kirki-ecommerce')} />
 				<InputNumber
 					value={dynamicContent.items || 4}
 					min="1"
@@ -62,7 +62,7 @@ const RelatedProductsSettings = () => {
 			</Wrapper>
 
 			<Flex align="center" justify="between">
-				<Label name={__('Current product', 'kirki')} />
+				<Label name={__('Current product', 'kirki-ecommerce')} />
 				<ToggleButton
 					key={`${collection.id}-inherit`}
 					defaultChecked={Boolean(dynamicContent.inherit)}

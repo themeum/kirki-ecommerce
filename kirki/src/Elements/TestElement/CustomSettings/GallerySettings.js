@@ -15,23 +15,23 @@ const STATE_TABS = [
 ];
 
 const MAGNIFIER_OPTIONS = [
-	{ value: 'window-zoom', title: __('Window zoom', 'kirki') },
-	{ value: 'pinch-zoom', title: __('Pinch zoom', 'kirki') },
+	{ value: 'window-zoom', title: __('Window zoom', 'kirki-ecommerce') },
+	{ value: 'pinch-zoom', title: __('Pinch zoom', 'kirki-ecommerce') },
 ];
 
 const TYPE_OPTIONS = [
-	{ value: 'slider', title: __('Slider', 'kirki') },
-	{ value: 'stacked', title: __('Stacked', 'kirki') },
-	{ value: 'grid', title: __('Grid', 'kirki') },
+	{ value: 'slider', title: __('Slider', 'kirki-ecommerce') },
+	{ value: 'stacked', title: __('Stacked', 'kirki-ecommerce') },
+	{ value: 'grid', title: __('Grid', 'kirki-ecommerce') },
 ];
 
 const STRIP_TYPE_OPTIONS = [
-	{ value: 'left', title: __('Left', 'kirki') },
-	{ value: 'right', title: __('Right', 'kirki') },
-	{ value: 'bottom', title: __('Bottom', 'kirki') },
+	{ value: 'left', title: __('Left', 'kirki-ecommerce') },
+	{ value: 'right', title: __('Right', 'kirki-ecommerce') },
+	{ value: 'bottom', title: __('Bottom', 'kirki-ecommerce') },
 ];
 
-const CONTENT_OPTIONS = [{ value: 'product-images', title: __('Product images', 'kirki') }];
+const CONTENT_OPTIONS = [{ value: 'product-images', title: __('Product images', 'kirki-ecommerce') }];
 
 const GallerySettings = () => {
 	const [openPopover, setOpenPopover] = useState(false);
@@ -71,7 +71,7 @@ const GallerySettings = () => {
 				onClick={(event) => setOpenPopover({ key: 'content', anchor: event.currentTarget })}
 			/>
 			<Wrapper type="l-s">
-				<Label name={__('Type', 'kirki')} />
+				<Label name={__('Type', 'kirki-ecommerce')} />
 				<Select
 					secondary
 					value={type}
@@ -82,7 +82,7 @@ const GallerySettings = () => {
 				/>
 			</Wrapper>
 			<Wrapper type="l-s">
-				<Label name={__('Strip type', 'kirki')} />
+				<Label name={__('Strip type', 'kirki-ecommerce')} />
 				<Select
 					secondary
 					value={stripType}
@@ -93,7 +93,7 @@ const GallerySettings = () => {
 				/>
 			</Wrapper>
 			<Wrapper type="l-s">
-				<Label name={window.wp.i18n.__('Indicators', 'kirki')} />
+				<Label name={window.wp.i18n.__('Indicators', 'kirki-ecommerce')} />
 
 				<Button
 					secondary
@@ -106,7 +106,7 @@ const GallerySettings = () => {
 			</Wrapper>
 
 			<Wrapper type="l-s">
-				<Label name={window.wp.i18n.__('Arrows', 'kirki')} />
+				<Label name={window.wp.i18n.__('Arrows', 'kirki-ecommerce')} />
 
 				<Button
 					secondary
@@ -119,7 +119,7 @@ const GallerySettings = () => {
 			</Wrapper>
 
 			<Wrapper type="l-s">
-				<Label name={__('Magnifier', 'kirki')} />
+				<Label name={__('Magnifier', 'kirki-ecommerce')} />
 				<Flex align="center" gap={6}>
 					{/* The zoom type only applies while the magnifier is on. */}
 					<Select
@@ -136,7 +136,7 @@ const GallerySettings = () => {
 			</Wrapper>
 
 			<Wrapper type="l-s">
-				<Label name={window.wp.i18n.__('State', 'kirki')} />
+				<Label name={window.wp.i18n.__('State', 'kirki-ecommerce')} />
 				<Tabs
 					value={STATE_TABS.findIndex((tab) => tab.value === state) || 0}
 					onChange={(_ev, index) => update({ state: STATE_TABS[index].value })}
@@ -150,7 +150,7 @@ const GallerySettings = () => {
 			</Wrapper>
 
 			<Flex align="center" justify="between">
-				<Label name={__('Always sync to variant', 'kirki')} />
+				<Label name={__('Always sync to variant', 'kirki-ecommerce')} />
 				<ToggleButton defaultChecked={syncToVariant} onToggleChange={(value) => update({ syncToVariant: value })} />
 			</Flex>
 			<Popover

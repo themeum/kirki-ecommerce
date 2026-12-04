@@ -5,9 +5,9 @@ const { Flex, Label, Wrapper, ToggleButton, Tabs, Tab } = kirki.molecules;
 const { __ } = window.wp.i18n;
 
 const STATES = [
-	{ value: 'default', label: __('Default', 'kirki') },
-	{ value: 'active', label: __('Active', 'kirki') },
-	{ value: 'disabled', label: __('Disabled', 'kirki') },
+	{ value: 'default', label: __('Default', 'kirki-ecommerce') },
+	{ value: 'active', label: __('Active', 'kirki-ecommerce') },
+	{ value: 'disabled', label: __('Disabled', 'kirki-ecommerce') },
 ];
 
 const VariantItemSettings = () => {
@@ -22,7 +22,7 @@ const VariantItemSettings = () => {
 	return (
 		<>
 			<Wrapper type="l-s">
-				<Label name={__('State', 'kirki')} />
+				<Label name={__('State', 'kirki-ecommerce')} />
 				<Tabs
 					value={Math.max(
 						0,
@@ -38,7 +38,7 @@ const VariantItemSettings = () => {
 				</Tabs>
 			</Wrapper>
 			<Flex align="center" justify="between">
-				<Label name={__('Variant name', 'kirki')} />
+				<Label name={__('Variant name', 'kirki-ecommerce')} />
 				<ToggleButton
 					name="variantName"
 					defaultChecked={settings?.variantName}

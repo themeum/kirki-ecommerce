@@ -5,8 +5,8 @@ const { Label, Wrapper, Select } = kirki.molecules;
 const { __ } = window.wp.i18n;
 
 const TYPE_OPTIONS = [
-	{ value: 'percentage', title: __('Percentage', 'kirki') },
-	{ value: 'numbers', title: __('Numbers', 'kirki') },
+	{ value: 'percentage', title: __('Percentage', 'kirki-ecommerce') },
+	{ value: 'numbers', title: __('Numbers', 'kirki-ecommerce') },
 ];
 
 const RatingBreakdown = () => {
@@ -23,7 +23,7 @@ const RatingBreakdown = () => {
 	return (
 		<Wrapper>
 			<Wrapper type="l-s">
-				<Label name={window.wp.i18n.__('Type', 'kirki')} />
+				<Label name={window.wp.i18n.__('Type', 'kirki-ecommerce')} />
 				<Select
 					options={TYPE_OPTIONS}
 					value={selected.value}

@@ -18,7 +18,7 @@ const VariantItemSettings = () => {
 	return (
 		<Wrapper>
 			<Wrapper type="l-s">
-				<Label name={window.wp.i18n.__('State', 'kirki')} />
+				<Label name={window.wp.i18n.__('State', 'kirki-ecommerce')} />
 				<Tabs
 					value={STATE_TABS.findIndex((tab) => tab.value === settings?.state) || 0}
 					onChange={(_ev, index) => update({ state: STATE_TABS[index].value })}
@@ -31,7 +31,7 @@ const VariantItemSettings = () => {
 				</Tabs>
 			</Wrapper>
 			<Flex align="center" justify="between">
-				<Label name={window.wp.i18n.__('Variant name', 'kirki')} />
+				<Label name={window.wp.i18n.__('Variant name', 'kirki-ecommerce')} />
 				<ToggleButton
 					name="variantName"
 					defaultChecked={settings.variantName}

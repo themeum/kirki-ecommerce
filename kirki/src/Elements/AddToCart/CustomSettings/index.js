@@ -7,12 +7,12 @@ const { useState } = kirki.hooks;
 const { __ } = window.wp.i18n;
 
 const VARIANTS = [
-	{ value: 'default', title: __('Default', 'kirki') },
-	{ value: 'buy-now', title: __('Buy now', 'kirki') },
+	{ value: 'default', title: __('Default', 'kirki-ecommerce') },
+	{ value: 'buy-now', title: __('Buy now', 'kirki-ecommerce') },
 ];
 const RESPONSE_TYPES = [
-	{ value: 'toast', title: __('Toast', 'kirki') },
-	{ value: 'cart-overlay', title: __('Cart overlay', 'kirki') },
+	{ value: 'toast', title: __('Toast', 'kirki-ecommerce') },
+	{ value: 'cart-overlay', title: __('Cart overlay', 'kirki-ecommerce') },
 ];
 
 const CustomSettings = () => {
@@ -47,7 +47,7 @@ const CustomSettings = () => {
 							/>
 							<Button
 								icon={<RemoveIcon />}
-								title={__('Remove response', 'kirki')}
+								title={__('Remove response', 'kirki-ecommerce')}
 								onClick={() => {
 									update({ [key]: responses.filter((_, itemIndex) => itemIndex !== index) });
 									closePopover();
@@ -62,7 +62,7 @@ const CustomSettings = () => {
 							fullWidth
 							style={{ flex: 1 }}
 							leftIcon={<AddNormal />}
-							text={__('Add response', 'kirki')}
+							text={__('Add response', 'kirki-ecommerce')}
 							onClick={(event) => setPopover({ kind: 'add', group: key, anchor: event.currentTarget })}
 						/>
 						<span aria-hidden="true" style={{ width: 24, flexShrink: 0 }} />
@@ -75,7 +75,7 @@ const CustomSettings = () => {
 	return (
 		<Wrapper>
 			<Wrapper type="l-s">
-				<Label name={__('Variant', 'kirki')} />
+				<Label name={__('Variant', 'kirki-ecommerce')} />
 				<Select
 					name="variant"
 					value={settings.variant || 'default'}
@@ -84,13 +84,13 @@ const CustomSettings = () => {
 				/>
 			</Wrapper>
 			<Wrapper type="l-s">
-				<Label name={__('State', 'kirki')} />
+				<Label name={__('State', 'kirki-ecommerce')} />
 				<span style={{ color: 'var(--kirki-purple-100)' }}>
-					{settings.state === 'out-of-stock' ? __('Out of stock', 'kirki') : __('Stock in', 'kirki')}
+					{settings.state === 'out-of-stock' ? __('Out of stock', 'kirki-ecommerce') : __('Stock in', 'kirki-ecommerce')}
 				</span>
 			</Wrapper>
-			{renderResponses('success', __('Success', 'kirki'))}
-			{renderResponses('fail', __('Fail', 'kirki'))}
+			{renderResponses('success', __('Success', 'kirki-ecommerce'))}
+			{renderResponses('fail', __('Fail', 'kirki-ecommerce'))}
 			<Popover
 				open={Boolean(popover)}
 				onClose={closePopover}
@@ -103,7 +103,7 @@ const CustomSettings = () => {
 				header={
 					<Flex justify="between" align="center" style={{ padding: '8px 12px' }}>
 						<Label
-							name={popover?.kind === 'response' ? responseTitle(popover.response) : __('Add response', 'kirki')}
+							name={popover?.kind === 'response' ? responseTitle(popover.response) : __('Add response', 'kirki-ecommerce')}
 							size="large"
 						/>
 						<Button icon={<CloseIcon />} onClick={closePopover} />
@@ -132,7 +132,7 @@ const CustomSettings = () => {
 					</div>
 				) : (
 					<div style={{ padding: '8px 12px 16px' }}>
-						<Label name={__('Response settings will be available later.', 'kirki')} />
+						<Label name={__('Response settings will be available later.', 'kirki-ecommerce')} />
 					</div>
 				)}
 			</Popover>

@@ -22,11 +22,11 @@ class ProductCollection extends CollectionSource {
 	}
 
 	public function title() {
-		return __( 'Products', 'kirki' );
+		return __( 'Products', 'kirki-ecommerce' );
 	}
 
 	public function group() {
-		return __( 'Ecommerce', 'kirki' );
+		return __( 'Ecommerce', 'kirki-ecommerce' );
 	}
 
 	public function is_available() {
@@ -35,35 +35,35 @@ class ProductCollection extends CollectionSource {
 
 	public function fields() {
 		return array(
-			array( 'id' => 'image', 'title' => __( 'Image', 'kirki' ), 'type' => 'image' ),
-			array( 'id' => 'title', 'title' => __( 'Title', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'ribbon', 'title' => __( 'Ribbon', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'ribbon_color', 'title' => __( 'Ribbon color', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'description', 'title' => __( 'Description', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'category_title', 'title' => __( 'Category', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'slug', 'title' => __( 'Slug', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'sku', 'title' => __( 'SKU', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'display_price', 'title' => __( 'Price', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'display_price_amount', 'title' => __( 'Price amount', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'currency_symbol', 'title' => __( 'Currency symbol', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'display_sale_price', 'title' => __( 'Sale price', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'display_sale_price_amount', 'title' => __( 'Sale price amount', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'base_price', 'title' => __( 'Base price', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'base_sale_price', 'title' => __( 'Base sale price', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'currency', 'title' => __( 'Currency', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'inventory', 'title' => __( 'Inventory', 'kirki' ), 'type' => 'number' ),
-			array( 'id' => 'availability_label', 'title' => __( 'Availability', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'availability_status', 'title' => __( 'Availability status', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'status', 'title' => __( 'Status', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'created_at', 'title' => __( 'Created at', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'updated_at', 'title' => __( 'Updated at', 'kirki' ), 'type' => 'text' ),
+			array( 'id' => 'image', 'title' => __( 'Image', 'kirki-ecommerce' ), 'type' => 'image' ),
+			array( 'id' => 'title', 'title' => __( 'Title', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'ribbon', 'title' => __( 'Ribbon', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'ribbon_color', 'title' => __( 'Ribbon color', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'description', 'title' => __( 'Description', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'category_title', 'title' => __( 'Category', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'slug', 'title' => __( 'Slug', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'sku', 'title' => __( 'SKU', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'display_price', 'title' => __( 'Price', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'display_price_amount', 'title' => __( 'Price amount', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'currency_symbol', 'title' => __( 'Currency symbol', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'display_sale_price', 'title' => __( 'Sale price', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'display_sale_price_amount', 'title' => __( 'Sale price amount', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'base_price', 'title' => __( 'Base price', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'base_sale_price', 'title' => __( 'Base sale price', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'currency', 'title' => __( 'Currency', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'inventory', 'title' => __( 'Inventory', 'kirki-ecommerce' ), 'type' => 'number' ),
+			array( 'id' => 'availability_label', 'title' => __( 'Availability', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'availability_status', 'title' => __( 'Availability status', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'status', 'title' => __( 'Status', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'created_at', 'title' => __( 'Created at', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'updated_at', 'title' => __( 'Updated at', 'kirki-ecommerce' ), 'type' => 'text' ),
 			// The product's SEO from the plugin (ProductResource::seo()), for the product details template's SEO settings.
-			array( 'id' => 'seo_title', 'title' => __( 'SEO title', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'seo_description', 'title' => __( 'SEO description', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'seo_keywords', 'title' => __( 'SEO keywords', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'og_title', 'title' => __( 'Open Graph title', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'og_description', 'title' => __( 'Open Graph description', 'kirki' ), 'type' => 'text' ),
-			array( 'id' => 'og_image', 'title' => __( 'Open Graph image', 'kirki' ), 'type' => 'image' ),
+			array( 'id' => 'seo_title', 'title' => __( 'SEO title', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'seo_description', 'title' => __( 'SEO description', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'seo_keywords', 'title' => __( 'SEO keywords', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'og_title', 'title' => __( 'Open Graph title', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'og_description', 'title' => __( 'Open Graph description', 'kirki-ecommerce' ), 'type' => 'text' ),
+			array( 'id' => 'og_image', 'title' => __( 'Open Graph image', 'kirki-ecommerce' ), 'type' => 'image' ),
 		);
 	} 
 
@@ -73,9 +73,9 @@ class ProductCollection extends CollectionSource {
 	 */
 	public function filters() {
 		$filters = array(
-			$this->filter_option( 'category', __( 'Category', 'kirki' ), 'filter-category' ),
-			$this->filter_option( 'brand', __( 'Brand', 'kirki' ), 'filter-brand' ),
-			$this->filter_option( 'price', __( 'Price', 'kirki' ), 'filter-price' ),
+			$this->filter_option( 'category', __( 'Category', 'kirki-ecommerce' ), 'filter-category' ),
+			$this->filter_option( 'brand', __( 'Brand', 'kirki-ecommerce' ), 'filter-brand' ),
+			$this->filter_option( 'price', __( 'Price', 'kirki-ecommerce' ), 'filter-price' ),
 		);
 
 		// Attributes used by a published product come first. A wrapper without a key (shop page
@@ -94,13 +94,13 @@ class ProductCollection extends CollectionSource {
 			$filters[] = $this->filter_option( $attribute['slug'], $attribute['name'], $type );
 		}
 
-		$filters[] = $this->filter_option( 'stock', __( 'Stock', 'kirki' ), 'filter-list' );
+		$filters[] = $this->filter_option( 'stock', __( 'Stock', 'kirki-ecommerce' ), 'filter-list' );
 
 		return $filters;
 	}
 
 	public function sorts() {
-		return array( $this->filter_option( 'sort', __( 'Sort', 'kirki' ), 'sort' ) );
+		return array( $this->filter_option( 'sort', __( 'Sort', 'kirki-ecommerce' ), 'sort' ) );
 	}
 
 	/**

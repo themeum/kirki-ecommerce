@@ -26,6 +26,6 @@ class PriceHandleAction extends EcomAction {
 		$tags->set_attribute( 'max', (string) $range['max'] );
 		$tags->set_attribute( 'step', '1' );
 		$tags->set_attribute( 'value', (string) $range['value'][ $is_min ? 0 : 1 ] );
-		$tags->set_attribute( 'aria-label', $is_min ? __( 'Minimum price', 'kirki' ) : __( 'Maximum price', 'kirki' ) );
+		$tags->set_attribute( 'aria-label', $is_min ? __( 'Minimum price', 'kirki-ecommerce' ) : __( 'Maximum price', 'kirki-ecommerce' ) );
 	}
 }

@@ -22,7 +22,7 @@ const ProductSettings = () => {
 	return (
 		<Wrapper>
 			<Wrapper type="l-s">
-				<Label name={window.wp.i18n.__('Content', 'kirki')} />
+				<Label name={window.wp.i18n.__('Content', 'kirki-ecommerce')} />
 				<Button
 					ref={anchorEl}
 					cmsConnected

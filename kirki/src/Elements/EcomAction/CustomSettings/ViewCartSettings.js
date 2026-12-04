@@ -11,7 +11,7 @@ const { __ } = window.wp.i18n;
 const VIEW_CART_SHOW_OPTIONS = [
 	{
 		value: 'mini-cart-overlay',
-		title: __('Mini Cart', 'kirki'),
+		title: __('Mini Cart', 'kirki-ecommerce'),
 		icon: <InstanceIcon />,
 	},
 ];
@@ -30,7 +30,7 @@ const ViewCartSettings = () => {
 		try {
 			await openEcommerceLibraryAssetEdit(assetId);
 		} catch (error) {
-			kirki.showToastMessage('error', error.message || __('Unable to open the library asset.', 'kirki'));
+			kirki.showToastMessage('error', error.message || __('Unable to open the library asset.', 'kirki-ecommerce'));
 		}
 	};
 

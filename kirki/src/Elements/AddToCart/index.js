@@ -11,10 +11,10 @@ const AddToCart = ({ elementId, className, elementRef, properties, renderChildre
 	const { __ } = window.wp.i18n;
 	const label =
 		state === 'out-of-stock'
-			? __('Out of stock', 'kirki')
+			? __('Out of stock', 'kirki-ecommerce')
 			: variant === 'buy-now'
-			? __('Buy now', 'kirki')
-			: __('Add to cart', 'kirki');
+			? __('Buy now', 'kirki-ecommerce')
+			: __('Add to cart', 'kirki-ecommerce');
 	return (
 		<button
 			{...kirki.getAllAttributes(element)}

@@ -5,19 +5,19 @@ const { Wrapper, Label, Select, Tabs, Tab } = kirki.molecules;
 const { __ } = window.wp.i18n;
 
 const AFTER_ACTION_OPTIONS = [
-	{ value: 'show-notification', title: __('Show notification', 'kirki') },
+	{ value: 'show-notification', title: __('Show notification', 'kirki-ecommerce') },
 ];
 const STATES = [
-	{ value: 'none', label: __('Default', 'kirki') },
-	{ value: 'success', label: __('Success', 'kirki') },
-	{ value: 'fail', label: __('Fail', 'kirki') },
+	{ value: 'none', label: __('Default', 'kirki-ecommerce') },
+	{ value: 'success', label: __('Success', 'kirki-ecommerce') },
+	{ value: 'fail', label: __('Fail', 'kirki-ecommerce') },
 ];
 
 const SubmitReviewFormSettings = ({ settings = {}, onChange }) => {
 	return (
 		<Wrapper>
 			<Wrapper type="l-s">
-				<Label name={__('After action', 'kirki')} />
+				<Label name={__('After action', 'kirki-ecommerce')} />
 				<Select
 					name="after-action"
 					value={settings.onSubmit?.type || 'show-notification'}
@@ -27,7 +27,7 @@ const SubmitReviewFormSettings = ({ settings = {}, onChange }) => {
 				/>
 			</Wrapper>
 			<Wrapper type="l-s">
-				<Label name={__('State', 'kirki')} />
+				<Label name={__('State', 'kirki-ecommerce')} />
 				<Tabs
 					value={Math.max(0, STATES.findIndex((state) => state.value === settings.state))}
 					onChange={(_event, index) => onChange({ state: STATES[index].value })}

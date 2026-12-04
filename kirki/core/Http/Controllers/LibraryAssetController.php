@@ -2,6 +2,8 @@
 /** Serves the ecommerce library asset catalog to Kirki's library sync. */
 namespace Kirki\EcommerceElements\Http\Controllers;
 
+use Kirki\Ecommerce\Framework\Http\Request;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -18,9 +20,10 @@ class LibraryAssetController {
 	 * GET /builder-assets: one record per variant of every asset in assets/presets/index.json.
 	 * Variants with a missing or unsafe template path are skipped.
 	 *
+	 * @param Request $request Unused; the plugin's router passes one to every action.
 	 * @return array
 	 */
-	public function catalog() {
+	public function catalog( Request $request ) {
 		$manifest = $this->read_json_file( 'index.json' );
 		$assets   = array();
 

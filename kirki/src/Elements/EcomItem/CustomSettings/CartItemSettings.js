@@ -7,7 +7,7 @@ const { ChevronDownIcon8 } = kirki.icons;
 const { useState } = kirki.hooks;
 const { __ } = window.wp.i18n;
 
-const CONTENT_OPTIONS = [{ value: 'product', title: __('Product', 'kirki') }];
+const CONTENT_OPTIONS = [{ value: 'product', title: __('Product', 'kirki-ecommerce') }];
 
 const CartItemSettings = () => {
 	const [anchorEl, setAnchorEl] = useState(null);
@@ -30,7 +30,7 @@ const CartItemSettings = () => {
 	return (
 		<Wrapper>
 			<Wrapper type="l-s">
-				<Label name={window.wp.i18n.__('Content', 'kirki')} />
+				<Label name={window.wp.i18n.__('Content', 'kirki-ecommerce')} />
 				<Button
 					cmsConnected
 					fullWidth
@@ -43,7 +43,7 @@ const CartItemSettings = () => {
 				/>
 			</Wrapper>
 			<Flex align="center" justify="between">
-				<Label name={window.wp.i18n.__('Remove button', 'kirki')} />
+				<Label name={window.wp.i18n.__('Remove button', 'kirki-ecommerce')} />
 				<ToggleButton name="removeButton" defaultChecked={removeButton} onToggleChange={handleToggleChange} />
 			</Flex>
 			<Popover

@@ -15,7 +15,7 @@ const MiniCartSettings = ({ settings = {}, onChange, position, onPositionChange 
 			<PositionSettings position={position} onChange={onPositionChange} />
 			<Wrapper>
 				<Wrapper type="l-s">
-					<Label name={window.wp.i18n.__('Dismiss', 'kirki')} />
+					<Label name={window.wp.i18n.__('Dismiss', 'kirki-ecommerce')} />
 					<Select
 						options={DISMISS_OPTIONS}
 						value={dismiss}
@@ -24,7 +24,7 @@ const MiniCartSettings = ({ settings = {}, onChange, position, onPositionChange 
 					/>
 				</Wrapper>
 				<Flex align="center" justify="between">
-					<Label name={window.wp.i18n.__('Close when click outside', 'kirki')} />
+					<Label name={window.wp.i18n.__('Close when click outside', 'kirki-ecommerce')} />
 					<ToggleButton
 						name="closeOnClickOutside"
 						defaultChecked={closeOnClickOutside}

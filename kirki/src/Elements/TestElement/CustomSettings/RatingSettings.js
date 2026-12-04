@@ -15,7 +15,7 @@ const RatingSettings = () => {
 	return (
 		<Wrapper>
 			<Flex align="center" justify="between">
-				<Label name={window.wp.i18n.__('Rating count', 'kirki')} />
+				<Label name={window.wp.i18n.__('Rating count', 'kirki-ecommerce')} />
 				<ToggleButton
 					name="ratingCount"
 					defaultChecked={ratingCount}
@@ -23,7 +23,7 @@ const RatingSettings = () => {
 				/>
 			</Flex>
 			<Flex align="center" justify="between">
-				<Label name={window.wp.i18n.__('Stars', 'kirki')} />
+				<Label name={window.wp.i18n.__('Stars', 'kirki-ecommerce')} />
 				<ToggleButton name="stars" defaultChecked={stars} onToggleChange={(value) => onChange({ stars: value })} />
 			</Flex>
 		</Wrapper>

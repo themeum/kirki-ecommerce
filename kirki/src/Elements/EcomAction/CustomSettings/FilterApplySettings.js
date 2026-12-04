@@ -6,8 +6,8 @@ const { useState } = kirki.hooks;
 const { __ } = window.wp.i18n;
 
 const STATES = [
-	{ value: 'default', label: __('Default', 'kirki') },
-	{ value: 'disabled', label: __('Disabled', 'kirki') },
+	{ value: 'default', label: __('Default', 'kirki-ecommerce') },
+	{ value: 'disabled', label: __('Disabled', 'kirki-ecommerce') },
 ];
 
 /**
@@ -25,12 +25,12 @@ const FilterApplySettings = () => {
 	const [state, setState] = useState(kirki.getCanvasElement(elementId)?.properties?.settings?.state || 'default');
 	const viewports = kirki.getViewPortList();
 	const options = [
-		{ value: '', title: __('None', 'kirki') },
-		{ value: 'md', title: __('All devices', 'kirki') },
+		{ value: '', title: __('None', 'kirki-ecommerce') },
+		{ value: 'md', title: __('All devices', 'kirki-ecommerce') },
 		...Object.keys(viewports)
 			.filter((id) => id !== 'md')
 			.sort((a, b) => viewports[b].value - viewports[a].value)
-			.map((id) => ({ value: id, title: `${viewports[id].title} ${__('and below', 'kirki')}` })),
+			.map((id) => ({ value: id, title: `${viewports[id].title} ${__('and below', 'kirki-ecommerce')}` })),
 	];
 
 	const updateSetting = (key, value) => {
@@ -41,7 +41,7 @@ const FilterApplySettings = () => {
 	return (
 		<Wrapper>
 			<Wrapper type="l-s">
-				<Label name={__('State', 'kirki')} />
+				<Label name={__('State', 'kirki-ecommerce')} />
 				<Tabs
 					value={Math.max(0, STATES.findIndex((item) => item.value === state))}
 					onChange={(_event, index) => {
@@ -57,7 +57,7 @@ const FilterApplySettings = () => {
 				</Tabs>
 			</Wrapper>
 			<Wrapper type="l-s">
-				<Label name={__('Show on', 'kirki')} />
+				<Label name={__('Show on', 'kirki-ecommerce')} />
 				<Select
 					value={applyOn}
 					options={options}

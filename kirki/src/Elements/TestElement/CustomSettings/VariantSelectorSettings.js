@@ -13,7 +13,7 @@ const VariantSelectorSettings = () => {
 	return (
 		<Wrapper>
 			<Flex align="center" justify="between">
-				<Label name={window.wp.i18n.__('Current variant label', 'kirki')} />
+				<Label name={window.wp.i18n.__('Current variant label', 'kirki-ecommerce')} />
 				<ToggleButton
 					name="currentVariantLabel"
 					defaultChecked={settings.currentVariantLabel}
@@ -21,7 +21,7 @@ const VariantSelectorSettings = () => {
 				/>
 			</Flex>
 			<Flex align="center" justify="between">
-				<Label name={window.wp.i18n.__('Hide when unavailable', 'kirki')} />
+				<Label name={window.wp.i18n.__('Hide when unavailable', 'kirki-ecommerce')} />
 				<ToggleButton
 					name="hideUnavailable"
 					defaultChecked={settings.hideUnavailable}

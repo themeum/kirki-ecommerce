@@ -25,7 +25,7 @@ class FilterPriceItems extends FilterItems {
 			array_merge(
 				array(
 					'id'    => 'price',
-					'title' => __( 'Price', 'kirki' ),
+					'title' => __( 'Price', 'kirki-ecommerce' ),
 				),
 				self::range( $filter['selected'] )
 			),

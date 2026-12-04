@@ -7,8 +7,8 @@ const { useState } = kirki.hooks;
 const { __ } = window.wp.i18n;
 // Dummy options
 const TYPE_OPTIONS = [
-	{ value: 'percentage', title: __('Percentage', 'kirki') },
-	{ value: 'count', title: __('Count', 'kirki') },
+	{ value: 'percentage', title: __('Percentage', 'kirki-ecommerce') },
+	{ value: 'count', title: __('Count', 'kirki-ecommerce') },
 ];
 
 const RatingBreakdown = () => {
@@ -21,7 +21,7 @@ const RatingBreakdown = () => {
 	return (
 		<Wrapper>
 			<Wrapper type="l-s">
-				<Label name={window.wp.i18n.__('Type', 'kirki')} />
+				<Label name={window.wp.i18n.__('Type', 'kirki-ecommerce')} />
 				<Button
 					secondary
 					fullWidth

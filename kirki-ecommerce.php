@@ -20,6 +20,7 @@ defined('ABSPATH') || exit;
 
 use Kirki\Ecommerce\App\KirkiEcommerce;
 use Kirki\Ecommerce\Framework\Wordpress\ActionHook;
+use Kirki\Ecommerce\Framework\Wordpress\Extension;
 use Kirki\Ecommerce\Framework\Wordpress\FilterHook;
 
 /**
@@ -93,6 +94,16 @@ defined('KIRKI_ECOMMERCE_PRESETS_URL')
     || define('KIRKI_ECOMMERCE_PRESETS_URL', 'https://kirki-ecommerce.s3.us-east-1.amazonaws.com/preconfigured-data');
 
 require_once KIRKI_ECOMMERCE_PLUGIN_PATH . 'vendor/autoload.php';
+
+// The Kirki builder module needs Kirki. Kirki loads after this plugin, so boot the module on plugins_loaded.
+ActionHook::add('plugins_loaded', 'kirki_ecommerce_load_kirki_module');
+
+function kirki_ecommerce_load_kirki_module()
+{
+    if (Extension::is_active('kirki/kirki.php')) {
+        \Kirki\EcommerceElements\KirkiCore::bootstrap();
+    }
+}
 
 // Register activation, deactivation, and uninstall hooks
 register_activation_hook(KIRKI_ECOMMERCE_PLUGIN_FILE, [KirkiEcommerce::class, 'handle_activation']);

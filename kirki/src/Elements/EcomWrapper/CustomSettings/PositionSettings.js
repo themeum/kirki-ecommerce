@@ -15,14 +15,14 @@ const {
 const { __ } = window.wp.i18n;
 
 const X_OPTIONS = [
-	{ value: 'left', title: __('Left', 'kirki') },
-	{ value: 'center', title: __('Center', 'kirki') },
-	{ value: 'right', title: __('Right', 'kirki') },
+	{ value: 'left', title: __('Left', 'kirki-ecommerce') },
+	{ value: 'center', title: __('Center', 'kirki-ecommerce') },
+	{ value: 'right', title: __('Right', 'kirki-ecommerce') },
 ];
 const Y_OPTIONS = [
-	{ value: 'top', title: __('Top', 'kirki') },
-	{ value: 'center', title: __('Center', 'kirki') },
-	{ value: 'bottom', title: __('Bottom', 'kirki') },
+	{ value: 'top', title: __('Top', 'kirki-ecommerce') },
+	{ value: 'center', title: __('Center', 'kirki-ecommerce') },
+	{ value: 'bottom', title: __('Bottom', 'kirki-ecommerce') },
 ];
 const OFFSET_UNITS = [
 	{ value: 'px', title: 'px' },
@@ -32,8 +32,8 @@ const OFFSET_UNITS = [
 ];
 const X_ICONS = { left: MarginLeftIcon, center: AlignCenterX, right: MarginRightIcon };
 const Y_ICONS = { top: MarginTopIcon, center: AlignCenterY, bottom: MarginBottomIcon };
-const X_TIPS = { left: __('Left', 'kirki'), center: __('Center X', 'kirki'), right: __('Right', 'kirki') };
-const Y_TIPS = { top: __('Top', 'kirki'), center: __('Center Y', 'kirki'), bottom: __('Bottom', 'kirki') };
+const X_TIPS = { left: __('Left', 'kirki-ecommerce'), center: __('Center X', 'kirki-ecommerce'), right: __('Right', 'kirki-ecommerce') };
+const Y_TIPS = { top: __('Top', 'kirki-ecommerce'), center: __('Center Y', 'kirki-ecommerce'), bottom: __('Bottom', 'kirki-ecommerce') };
 
 const PositionSettings = ({ position = {}, onChange }) => {
 	const { x = 'center', y = 'center', offsetX = { value: 0, unit: 'px' }, offsetY = { value: 0, unit: 'px' } } = position;
@@ -44,7 +44,7 @@ const PositionSettings = ({ position = {}, onChange }) => {
 
 	return (
 		<Wrapper type="l-s">
-			<Label name={__('Position', 'kirki')} />
+			<Label name={__('Position', 'kirki-ecommerce')} />
 			<Wrapper>
 				<Select
 					options={X_OPTIONS}
@@ -61,7 +61,7 @@ const PositionSettings = ({ position = {}, onChange }) => {
 					size="sm"
 				/>
 			</Wrapper>
-			<Label name={__('Offset', 'kirki')} />
+			<Label name={__('Offset', 'kirki-ecommerce')} />
 			<Flex gap={8}>
 				<div style={{ flex: 1, minWidth: 0 }}>
 					<InputNumber
