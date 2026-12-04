@@ -1472,6 +1472,56 @@ class OrderApiTest extends RestTestCase
     }
 
     /**
+     * Cancelling the fulfillment of a paid order that is processing only stops
+     * the processing: the order stays open and keeps its reserved stock.
+     *
+     * @return void
+     * @since 1.0.4
+     */
+    public function test_cancel_fulfillment_on_paid_processing_order_keeps_the_order_open(): void
+    {
+        Variant::query()->where('id', $this->variant_id)->update(['track_inventory' => true, 'available_quantity' => 10, 'committed_quantity' => 0]);
+        $this->order_id = $this->create_order()['id'];
+        $committed = Variant::find($this->variant_id)->committed_quantity;
+        $this->assertGreaterThan(0, $committed);
+        Order::find($this->order_id)->update([
+            'order_status' => OrderStatus::PAID_UNFULFILLED,
+            'payment_status' => PaymentStatus::PAID,
+        ]);
+
+        foreach (['mark-as-processing', 'cancel-fulfillment'] as $action) {
+            $this->assert_api_success($this->request('PATCH', 'orders/' . $this->order_id . '/action', ['action' => $action]));
+        }
+
+        $order = Order::find($this->order_id);
+
+        $this->assertSame(OrderStatus::PAID_UNFULFILLED, $order->order_status);
+        $this->assertSame(FulfillmentStatus::UNFULFILLED, $order->fulfillment_status);
+        $this->assertEmpty($order->cancelled_at);
+        $this->assertSame($committed, Variant::find($this->variant_id)->committed_quantity);
+    }
+
+    /**
+     * Cancelling the fulfillment of an unpaid order that is processing cancels
+     * the order and releases its reserved stock.
+     *
+     * @return void
+     * @since 1.0.4
+     */
+    public function test_cancel_fulfillment_on_unpaid_processing_order_cancels_the_order(): void
+    {
+        Variant::query()->where('id', $this->variant_id)->update(['track_inventory' => true, 'available_quantity' => 10, 'committed_quantity' => 0]);
+        $this->order_id = $this->create_order()['id'];
+
+        foreach (['mark-as-processing', 'cancel-fulfillment'] as $action) {
+            $this->assert_api_success($this->request('PATCH', 'orders/' . $this->order_id . '/action', ['action' => $action]));
+        }
+
+        $this->assertSame(OrderStatus::UNPAID_CANCELLED, Order::find($this->order_id)->order_status);
+        $this->assertSame(0, Variant::find($this->variant_id)->committed_quantity);
+    }
+
+    /**
      * Delete order removes record.
      *
      * @return void

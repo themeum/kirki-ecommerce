@@ -178,6 +178,31 @@ class OrderManager
     }
 
     /**
+     * Cancel the fulfillment of an order.
+     *
+     * A paid order that is processing goes back to unfulfilled: it stays open,
+     * keeps its reserved stock and coupon usage, and sends no email. From every
+     * other state, cancelling the fulfillment cancels the order.
+     *
+     * @since 1.0.4
+     *
+     * @param int         $id     Order ID.
+     * @param string|null $reason Cancellation reason, used only when the order is cancelled.
+     * @return bool True when the transition was applied.
+     */
+    public function cancel_fulfillment(int $id, $reason = null)
+    {
+        $order = $this->order_service->find_order_or_fail($id);
+        $target_status = OrderStatus::get_state($order->order_status)['transitions'][OrderAction::CANCEL_FULFILLMENT] ?? null;
+
+        if ($target_status === OrderStatus::PAID_UNFULFILLED) {
+            return $this->order_service->apply_order_action($id, $order->order_status, OrderAction::CANCEL_FULFILLMENT);
+        }
+
+        return $this->mark_as_cancel($id, $reason);
+    }
+
+    /**
      * Mark an order as processing, or resume fulfillment when it was on hold.
      *
      * @since 1.0.0
