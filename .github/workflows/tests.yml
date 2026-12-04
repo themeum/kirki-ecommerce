@@ -189,7 +189,7 @@ jobs:
     timeout-minutes: 25
 
     env:
-      COMPOSE_PROJECT_NAME: kirki-e2e
+      COMPOSE_PROJECT_NAME: kirki-ecommerce-e2e
       WP_URL: http://localhost:20100
       KECOM_WEBHOOK_BASE_URL: http://localhost:20100
       NGINX_HTTP_PORT: '20100'
@@ -253,7 +253,7 @@ jobs:
         with:
           context: .
           file: docker/php/Dockerfile
-          tags: kirki-e2e-php:latest
+          tags: kirki-ecommerce-e2e-php:latest
           load: true
           cache-from: type=gha
           cache-to: type=gha,mode=max

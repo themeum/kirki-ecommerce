@@ -107,11 +107,12 @@ tests/e2e/
 | Command | Purpose |
 |---|---|
 | `npm run test:e2e` | Build storefront assets and run all Playwright projects (`setup`, `merchant-onboarding`, `merchant-dashboard`, `storefront`) |
+| `npm run test:e2e:headed` | Build storefront assets and run all Playwright projects (merchant and storefront) in a visible Chromium window |
 | `npm run test:e2e:merchant` | Run `setup`, `merchant-onboarding`, and `merchant-dashboard` projects |
+| `npm run test:e2e:merchant:headed` | Run merchant dashboard tests in a visible Chromium window |
 | `npm run test:e2e:storefront` | Build `resources/site/` and run `setup` and `storefront` projects (skips `dev:app`) |
 | `npm run test:e2e:storefront:headed` | Run storefront tests in a visible Chromium window |
 | `npm run test:e2e:ui` | Open Playwright UI Mode for interactive debugging |
-| `npm run test:e2e:headed` | Run merchant dashboard tests in a visible Chromium window |
 | `npm run test:e2e:report` | Open the last generated HTML report |
 | `npm run typecheck --prefix tests/e2e` | Typecheck E2E helpers and specs |
 
@@ -253,7 +254,7 @@ non-draft pull requests targeting `main` and `dev` (`timeout-minutes: 25`).
    always installs Chromium Linux shared libraries (`playwright install-deps chromium`),
    and installs Chromium when the cache misses.
 3. Builds `docker/php/Dockerfile` with Docker Buildx GitHub Actions cache
-   (`COMPOSE_PROJECT_NAME=kirki-e2e`, tag `kirki-e2e-php:latest`), starts
+   (`COMPOSE_PROJECT_NAME=kirki-ecommerce-e2e`, tag `kirki-ecommerce-e2e-php:latest`), starts
    `mariadb`, `php`, and `nginx` (skipping `phpmyadmin`), runs `wordpress-init`
    synchronously to install WordPress and activate Kirki eCommerce, and waits
    for `http://localhost:20100/wp-login.php`.

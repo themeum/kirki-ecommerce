@@ -22,6 +22,7 @@
     "test": "npm run test:php && npm run test:app",
     "test:e2e": "npm run test --prefix tests/e2e",
     "test:e2e:merchant": "npm run test:merchant --prefix tests/e2e",
+    "test:e2e:merchant:headed": "npm run test:merchant:headed --prefix tests/e2e",
     "test:e2e:storefront": "npm run test:storefront --prefix tests/e2e",
     "test:e2e:storefront:headed": "npm run test:storefront:headed --prefix tests/e2e",
     "test:e2e:ui": "npm run test:ui --prefix tests/e2e",
