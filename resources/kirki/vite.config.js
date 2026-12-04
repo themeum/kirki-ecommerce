@@ -22,16 +22,16 @@ export default defineConfig(({ mode }) => {
 
   return {
     root: __dirname,
+    // The sources live in ../../kirki, outside this package: resolve react from this package's node_modules.
+    resolve: { dedupe: ['react', 'react-dom'] },
     // Not a library build, so Vite would leave this for React to read at runtime.
     define: { 'process.env.NODE_ENV': '"production"' },
-    // The module writes JSX in .js files.
-    esbuild: { loader: 'jsx', include: /kirki\/src\/.*\.js$/ },
+    // The module writes JSX in .js files. Vite's esbuild plugin skips .js unless exclude is set.
+    esbuild: { loader: 'jsx', include: /kirki\/src\/.*\.js$/, exclude: [] },
     build: {
       outDir: OUT_DIR,
       // resources/assets also holds the committed Vite refresh helper.
       emptyOutDir: false,
-      // The preview entry loads its scripts with require().
-      commonjsOptions: { include: [/node_modules/, /kirki\/src/], transformMixedEsModules: true },
       // Same as resources/site: keep the i18n calls readable for `wp i18n make-pot`.
       minify: 'terser',
       terserOptions: {
