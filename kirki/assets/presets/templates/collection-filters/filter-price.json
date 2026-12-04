@@ -1,0 +1,174 @@
+{
+	"root": "k-fuihvmu6",
+	"blocks": {
+		"k-2v9tcdo2": {
+			"id": "k-2v9tcdo2",
+			"name": "instance",
+			"title": "Instance",
+			"source": "KirkiEcommerce",
+			"children": [],
+			"collapse": false,
+			"parentId": "k-fzgm7n2x",
+			"styleIds": ["k-kcy1i0qo"],
+			"className": "",
+			"properties": {
+				"tag": "div",
+				"assetId": "filter-price-item",
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"attributes": {},
+				"assetVariantId": "base"
+			},
+			"visibility": true,
+			"customTitle": "filter-price-item"
+		},
+		"k-7dfrn16h": {
+			"id": "k-7dfrn16h",
+			"name": "div",
+			"title": "Heading",
+			"source": "kirki",
+			"children": ["k-9ilrk28j", "k-uzztpcqp"],
+			"collapse": false,
+			"parentId": "k-fuihvmu6",
+			"styleIds": ["k-hy1nsbs0"],
+			"className": "",
+			"properties": {
+				"tag": "div",
+				"attributes": {
+					"role": "button",
+					"tabindex": "0",
+					"data-filter-collapse": "true"
+				}
+			},
+			"visibility": true,
+			"customTitle": "Header"
+		},
+		"k-9ilrk28j": {
+			"id": "k-9ilrk28j",
+			"name": "text",
+			"title": "Text",
+			"source": "kirki",
+			"collapse": false,
+			"parentId": "k-7dfrn16h",
+			"styleIds": ["k-qwo5qxtp"],
+			"className": "",
+			"properties": {
+				"tag": "span",
+				"contents": ["Price Range"]
+			},
+			"visibility": true,
+			"customTitle": "Title"
+		},
+		"k-fuihvmu6": {
+			"id": "k-fuihvmu6",
+			"name": "kirki-ecom-wrapper",
+			"title": "Ecommerce wrapper",
+			"source": "KirkiEcommerce",
+			"children": ["k-7dfrn16h", "k-fzgm7n2x"],
+			"collapse": false,
+			"parentId": "body",
+			"styleIds": ["k-60ufpbms"],
+			"className": "",
+			"properties": {
+				"tag": "div",
+				"type": "filter-price",
+				"collectionFilter": {
+					"type": "filter",
+					"limit": "",
+					"overflow": "load_more",
+					"accordion": true,
+					"limitEnabled": false
+				}
+			},
+			"visibility": true,
+			"customTitle": "Price Range"
+		},
+		"k-fzgm7n2x": {
+			"id": "k-fzgm7n2x",
+			"name": "kirki-ecom-items",
+			"title": "Ecommerce items",
+			"source": "KirkiEcommerce",
+			"children": ["k-2v9tcdo2"],
+			"collapse": false,
+			"parentId": "k-fuihvmu6",
+			"styleIds": ["k-khab557i"],
+			"className": "",
+			"properties": {
+				"tag": "div",
+				"type": "filter-price"
+			},
+			"visibility": true
+		},
+		"k-uzztpcqp": {
+			"id": "k-uzztpcqp",
+			"name": "svg",
+			"title": "Svg",
+			"source": "kirki",
+			"collapse": false,
+			"parentId": "k-7dfrn16h",
+			"styleIds": ["k-yflohkj0"],
+			"className": "",
+			"properties": {
+				"tag": "svg",
+				"name": "Icon",
+				"attributes": {},
+				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\"><path d=\"M4 6l4 4 4-4\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+			},
+			"visibility": true,
+			"customTitle": "Chevron icon"
+		}
+	},
+	"fields": [],
+	"styles": {
+		"k-60ufpbms": {
+			"id": "k-60ufpbms",
+			"name": "k 60ufpbms",
+			"type": "class",
+			"variant": {
+				"md": "display:block;width:100%;box-sizing:border-box;border-bottom:1px solid #E4E3E9;padding:20px 0px 20px 0px;"
+			}
+		},
+		"k-hy1nsbs0": {
+			"id": "k-hy1nsbs0",
+			"name": "k hy1nsbs0",
+			"type": "class",
+			"variant": {
+				"md": "display:flex;align-items:center;justify-content:space-between;width:100%;cursor:pointer;user-select:none;margin:0px 0px 16px 0px;"
+			}
+		},
+		"k-kcy1i0qo": {
+			"id": "k-kcy1i0qo",
+			"name": "k kcy1i0qo",
+			"type": "class",
+			"variant": {
+				"md": "width:100%;"
+			}
+		},
+		"k-khab557i": {
+			"id": "k-khab557i",
+			"name": "k khab557i",
+			"type": "class",
+			"variant": {
+				"md": "display:flex;flex-direction:column;row-gap:10px;width:100%;margin:0px 0px 8px 0px;"
+			}
+		},
+		"k-qwo5qxtp": {
+			"id": "k-qwo5qxtp",
+			"name": "k qwo5qxtp",
+			"type": "class",
+			"variant": {
+				"md": "font-family:Inter;font-size:13px;line-height:20px;font-weight:600;color:rgba(51, 51, 51, 1.00);letter-spacing:-1%;"
+			}
+		},
+		"k-yflohkj0": {
+			"id": "k-yflohkj0",
+			"name": "k yflohkj0",
+			"type": "class",
+			"variant": {
+				"md": "display:flex;width:16px;height:16px;color:rgba(51, 51, 51, 1.00);"
+			}
+		}
+	},
+	"customFonts": [],
+	"componentBody": []
+}

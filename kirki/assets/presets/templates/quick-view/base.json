@@ -1,0 +1,120 @@
+{
+	"root": "k-qvb00001",
+	"blocks": {
+		"k-qvb00001": {
+			"visibility": true,
+			"collapse": false,
+			"name": "states",
+			"title": "States",
+			"properties": {
+				"tag": "div",
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "quick-view"
+			},
+			"className": "",
+			"children": ["k-qvb00002"],
+			"id": "k-qvb00001",
+			"parentId": "body",
+			"styleIds": ["k-qsb00001"],
+			"customTitle": "Quick view states"
+		},
+		"k-qvb00002": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-action",
+			"title": "Button",
+			"properties": {
+				"tag": "button",
+				"type": "quick-view",
+				"state": "default",
+				"settings": {
+					"overlay": "quick-view-side-panel"
+				}
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"children": ["k-qvb00003", "k-qvb00004"],
+			"id": "k-qvb00002",
+			"parentId": "k-qvb00001",
+			"styleIds": ["k-qsb00002"],
+			"template_mounted": true,
+			"customTitle": "Quick view"
+		},
+		"k-qvb00003": {
+			"visibility": true,
+			"collapse": false,
+			"name": "svg",
+			"title": "Vector",
+			"properties": {
+				"tag": "svg",
+				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M2.5 12s3.5-5.5 9.5-5.5 9.5 5.5 9.5 5.5-3.5 5.5-9.5 5.5S2.5 12 2.5 12Z\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"12\" r=\"2.7\" stroke=\"currentColor\" stroke-width=\"1.8\"/></svg>",
+				"name": "Eye",
+				"attributes": {}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-qvb00003",
+			"parentId": "k-qvb00002",
+			"styleIds": ["k-qsb00003"],
+			"customTitle": "Eye icon"
+		},
+		"k-qvb00004": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": ["Quick view"]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-qvb00004",
+			"parentId": "k-qvb00002",
+			"styleIds": ["k-qsb00004"],
+			"customTitle": "Label"
+		}
+	},
+	"styles": {
+		"k-qsb00001": {
+			"id": "k-qsb00001",
+			"type": "class",
+			"name": "k qsb00001",
+			"variant": {
+				"md": "display:flex;width:max-content;height:max-content;"
+			}
+		},
+		"k-qsb00002": {
+			"id": "k-qsb00002",
+			"type": "class",
+			"name": "k qsb00002",
+			"variant": {
+				"md": "display:flex;align-items:center;justify-content:center;column-gap:8px;width:max-content;height:40px;box-sizing:border-box;border-radius:8px;background-color:rgba(255, 255, 255, 1.00);color:rgba(0, 0, 0, 1.00);cursor:pointer;transition-property:background-color,box-shadow;transition-duration:300ms,300ms;transition-delay:0ms,0ms;transition-timing-function:ease,cubic-bezier(0.25, 0.1, 0.25, 1);row-gap:8px;box-shadow: rgba(0, 0, 0, 0.1) 0px 2px 8px 0px;padding:0px 16px 0px 16px;border-width:0px;",
+				"md_hover": "background-color:rgba(225, 225, 225, 1.00);",
+				"md_active": "background-color:rgba(235, 235, 235, 1.00);",
+				"md_focus": "box-shadow:0px 0px 0px 2px rgba(255, 255, 255, 1), 0px 0px 0px 4px rgba(22, 123, 255, 1);",
+				"md_disabled": "background-color:rgba(243, 243, 243, 1);color:rgba(176, 176, 176, 1);cursor:not-allowed;box-shadow:none;"
+			}
+		},
+		"k-qsb00003": {
+			"id": "k-qsb00003",
+			"type": "class",
+			"name": "k qsb00003",
+			"variant": {
+				"md": "width:18px;height:18px;flex-shrink:0;min-width:0.0001px;"
+			}
+		},
+		"k-qsb00004": {
+			"id": "k-qsb00004",
+			"type": "class",
+			"name": "k qsb00004",
+			"variant": {
+				"md": "font-family:Inter;font-size:14px;font-weight:500;line-height:20px;white-space:nowrap;width:max-content;height:max-content;letter-spacing:-0.2%;"
+			}
+		}
+	},
+	"customFonts": [],
+	"componentBody": [],
+	"fields": []
+}

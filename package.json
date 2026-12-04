@@ -2,7 +2,8 @@
   "scripts": {
     "dev:app": "npm run dev --prefix resources/app",
     "dev:site": "npm run dev --prefix resources/site",
-    "dev": "npm run dev:app & npm run dev:site",
+    "dev:kirki": "npm run dev --prefix resources/kirki",
+    "dev": "npm run dev:app & npm run dev:site & npm run dev:kirki",
     "make:package": "bash bin/make-package.sh",
     "make:pot": "bash bin/make-pot.sh",
     "build:payments": "node bin/build-payment-zips.js",

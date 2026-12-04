@@ -291,3 +291,17 @@ mention claude code.
 
 When using the /grill-me skill ask me questions one by one and use the graphical interface
 so that I can select my answer graphically. Always mention your recommendation while questioning.
+
+## 9. Kirki builder module (`kirki/`)
+
+`kirki/` connects this plugin to **Kirki**, the visual site builder (a different plugin, at `../kirki` on a dev
+machine). It adds the ecommerce Builder elements, collections, library presets and store page templates.
+This plugin owns and maintains the module. `kirki-ecommerce.php` loads it when Kirki is active.
+
+- Rules for the folder are in `.claude/rules/kirki-module.md`. They load when you work on files under `kirki/`.
+  Read that file first for any task that touches the module, the Builder, presets or store templates, even
+  before you open a `kirki/` file.
+- The module follows Kirki's code style. Sections 2, 2a and 3 of this file do not apply inside `kirki/`.
+- Module docs live in `kirki/docs/`, not in `docs/`: `ecommerce-module.md` (how the module works),
+  `kirki-core.md` (what it uses from Kirki), `product-details.md` (one prebuilt, node by node). Keep them in
+  the same change as the code.

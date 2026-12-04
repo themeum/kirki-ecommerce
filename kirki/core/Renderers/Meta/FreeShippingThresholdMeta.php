@@ -1,0 +1,18 @@
+<?php
+/** The cart subtotal that unlocks free shipping, e.g. "$100.00". */
+namespace Kirki\EcommerceElements\Renderers\Meta;
+
+use Kirki\EcommerceElements\Renderers\Meta\Base\EcomMeta;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** Reads kirki_ecommerce_cart.free_shipping (CartResource). Without it the designed text stays. */
+class FreeShippingThresholdMeta extends EcomMeta {
+	protected function value( array $options ): ?string {
+		$amount = $options['kirki_ecommerce_cart']['free_shipping']['display_threshold_money_object']['display'] ?? null;
+
+		return null !== $amount ? (string) $amount : null;
+	}
+}

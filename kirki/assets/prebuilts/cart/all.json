@@ -1,0 +1,18 @@
+[
+	{
+		"id": "page",
+		"label": "element-group",
+		"title": "Cart Page",
+		"elements": [
+			{
+				"id": "cart-page",
+				"label": "element",
+				"title": "Cart Page",
+				"elementUrl": "/page/elements/cart-page.json",
+				"previewImage": "/page/elements/cart-page.webp",
+				"keywords": ["cart", "page", "checkout", "totals"]
+			}
+		],
+		"keywords": ["cart", "page"]
+	}
+]
