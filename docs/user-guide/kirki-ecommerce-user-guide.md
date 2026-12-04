@@ -449,6 +449,10 @@ Other actions in the **Take an Action** card:
 
 The list shows only the actions that are possible for the current status.
 
+When you **delete** an order that is not yet shipped, its items go back into stock
+and its coupon use is given back. Deleting a shipped, delivered, cancelled or
+returned order does not add stock.
+
 ### Add a tracking number
 
 You can add tracking after you mark the order as **shipped**.
