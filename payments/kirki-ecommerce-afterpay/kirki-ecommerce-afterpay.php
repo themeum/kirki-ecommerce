@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Plugin Name:       Kirki Afterpay
+ * Plugin Name:       Kirki eCommerce Afterpay
  * Plugin URI:        https://kirki.com/
  * Description:       Afterpay and Cash App Afterpay payment gateway for Kirki eCommerce.
  * Version:           1.0.0

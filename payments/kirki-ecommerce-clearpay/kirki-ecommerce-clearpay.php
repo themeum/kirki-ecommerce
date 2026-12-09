@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Plugin Name:       Kirki Clearpay
+ * Plugin Name:       Kirki eCommerce Clearpay
  * Plugin URI:        https://kirki.com/
  * Description:       Clearpay payment gateway for Kirki eCommerce.
  * Version:           1.0.0
