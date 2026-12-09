@@ -17,14 +17,13 @@ use Kirki\Ecommerce\Framework\Exceptions\AuthorizationException;
 use Kirki\Ecommerce\Framework\Exceptions\NotFoundException;
 use Kirki\Ecommerce\Framework\Exceptions\ValidationException;
 use Kirki\Ecommerce\Framework\Http\Response;
-use Kirki\Ecommerce\Framework\Sanitizer;
+use Kirki\Ecommerce\Framework\Http\Superglobals;
 use Kirki\Ecommerce\Framework\Supports\Facades\Cookie as CookieFacade;
 use Kirki\Ecommerce\Framework\Supports\Facades\Date;
 use Kirki\Ecommerce\Framework\Supports\Facades\DB;
 
 use function Kirki\Ecommerce\App\base_currency;
 use function Kirki\Ecommerce\App\customer;
-use function Kirki\Ecommerce\Framework\request;
 use function Kirki\Ecommerce\Framework\throw_if;
 use function Kirki\Ecommerce\Framework\uuid;
 
@@ -489,7 +488,8 @@ class CartService
      */
     protected function get_cookie_cart_token(): ?string
     {
-        return Sanitizer::apply_rule(request()->cookie(CartConstants::COOKIE_TOKEN), Sanitizer::TEXT);
+        // Superglobals, not request(): outside a plugin route request() has no cookies.
+        return Superglobals::cookie(CartConstants::COOKIE_TOKEN);
     }
 
     /**

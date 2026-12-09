@@ -4,9 +4,12 @@ import { checkoutApi } from '../api/checkout';
 import type { CartCoupon, CartPricing, MoneyObject } from '../types';
 import { checkout, getDiscountCoupons } from './checkout';
 
-const { toastError } = vi.hoisted(() => ({ toastError: vi.fn() }));
+const { toastError, cartApiMock } = vi.hoisted(() => ({
+  toastError: vi.fn(),
+  cartApiMock: { update: vi.fn(), applyCoupon: vi.fn() },
+}));
 
-vi.mock('../api/cart', () => ({ buildCartApi: () => ({}) }));
+vi.mock('../api/cart', () => ({ buildCartApi: () => cartApiMock }));
 vi.mock('../api/checkout', () => ({ checkoutApi: { create: vi.fn() } }));
 vi.mock('../services/toast/runtime', () => ({
   toastManager: { success: vi.fn(), error: toastError },
@@ -202,5 +205,49 @@ describe('checkout taxLineLabel', () => {
 
   it('Tax line without a rate: shows the name only', () => {
     expect(checkout().taxLineLabel({ name: 'VAT', rate: 0 })).toBe('VAT');
+  });
+});
+
+describe('checkout cart write race', () => {
+  // A cart response the test resolves on demand, to control arrival order.
+  const deferredCart = (label: string) => {
+    let resolve!: () => void;
+    const promise = new Promise<{ data: Record<string, unknown> }>((done) => {
+      resolve = () => done({ data: { label, available_shipping_methods: [] } });
+    });
+    return { promise, resolve };
+  };
+
+  it('Older address update resolves last: keeps the newer cart', async () => {
+    const component = checkout();
+    const countryOnly = deferredCart('country');
+    const withState = deferredCart('state');
+    cartApiMock.update
+      .mockReturnValueOnce(countryOnly.promise)
+      .mockReturnValueOnce(withState.promise);
+
+    const first = component.updateCart();
+    const second = component.updateCart();
+    withState.resolve();
+    await second;
+    countryOnly.resolve();
+    await first;
+
+    expect(component.cartData).toMatchObject({ label: 'state' });
+  });
+
+  it('Address update resolves after a newer coupon apply: keeps the coupon cart', async () => {
+    const component = checkout();
+    const address = deferredCart('address');
+    cartApiMock.update.mockReturnValueOnce(address.promise);
+    cartApiMock.applyCoupon.mockResolvedValueOnce({ data: { label: 'coupon', pricing: {} } });
+
+    const update = component.updateCart();
+    component.couponCode = 'SAVE10';
+    await component.applyCoupon();
+    address.resolve();
+    await update;
+
+    expect(component.cartData).toMatchObject({ label: 'coupon' });
   });
 });

@@ -16,11 +16,6 @@ test.describe('Storefront known bugs (SQA expected-fail regressions)', () => {
     storefront,
     uniqueId,
   }) => {
-    test.fail(
-      true,
-      'Bug in resources/site/ts/components/checkout.ts: onShippingCountryChange and onShippingStateChange race PUT /cart without aborting or sequence-guarding stale responses.',
-    );
-
     await ensureGuestCheckoutEnabled(adminApi);
     await adminApi.snapshotSettings('shipping');
 

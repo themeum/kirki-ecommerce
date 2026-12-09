@@ -31,6 +31,8 @@ class Refund extends Model
     /** @inheritDoc */
     protected $casts = [
         'invoiced_amount' => 'integer',
+        'created_by' => 'integer',
+        'updated_by' => 'integer',
     ];
 
     /**

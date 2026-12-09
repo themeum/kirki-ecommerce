@@ -12,11 +12,6 @@ test.describe('Merchant known bugs (SQA expected-fail regressions)', () => {
     wpApi,
     uniqueId,
   }) => {
-    test.fail(
-      true,
-      'Bug in resources/app/features/products/services/product.ts: useDeleteProductMutation invalidates productKeys.details() before Edit Product unmounts, triggering a 404 GET /products/:id.',
-    );
-
     const product = await wpApi.createProduct(
       buildSimpleProductPayload(`E2E Delete Bug ${uniqueId}`, '19.00'),
     );
@@ -66,11 +61,6 @@ test.describe('Merchant known bugs (SQA expected-fail regressions)', () => {
     page,
     dashboard,
   }) => {
-    test.fail(
-      true,
-      'Bug in resources/app/features/coupons/components/fields/coupon-code-field.tsx: FieldLabel htmlFor="coupon-code" lacks matching id="coupon-code" on Input.',
-    );
-
     await dashboard.goto('/coupons/create');
     await expect(page.getByText('New Coupon')).toBeVisible();
 
@@ -89,11 +79,6 @@ test.describe('Merchant known bugs (SQA expected-fail regressions)', () => {
     wpApi,
     uniqueId,
   }) => {
-    test.fail(
-      true,
-      'Bug in OrderResource / OrderSchema: GET /orders/:id fails Zod API response validation ("API response validation failed") and renders "Something went wrong" after POST /orders/:id/refunds records a refund.',
-    );
-
     const product = await wpApi.createProduct(
       buildSimpleProductPayload(`E2E Refund Bug ${uniqueId}`, '40.00'),
     );

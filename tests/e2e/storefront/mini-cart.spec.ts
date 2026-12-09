@@ -93,11 +93,6 @@ test.describe('Storefront [kecom_mini_cart] shortcode', () => {
     storefront,
     uniqueId,
   }) => {
-    test.fail(
-      true,
-      'Bug in app/Services/CartService.php:492 (get_cookie_cart_token): calls request()->cookie() instead of Superglobals::cookie(), so on non-framework-routed WordPress pages [kecom_mini_cart] always renders 0 for guest shoppers.',
-    );
-
     const product = await adminApi.createProduct(
       buildSimpleProductPayload(`E2E Guest MiniCart ${uniqueId}`, '25.00'),
     );
