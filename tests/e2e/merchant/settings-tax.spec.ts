@@ -73,7 +73,12 @@ test.describe('Merchant tax settings and live storefront checkout calculation', 
       await searchInput.fill(countryName);
     }
 
-    await regionDialog.getByText(countryName, { exact: true }).first().click();
+    const countryCheckbox = regionDialog.locator(`#regions-dialog-country-${destination.country}`);
+    if ((await countryCheckbox.count()) > 0) {
+      await countryCheckbox.click();
+    } else {
+      await regionDialog.getByText(countryName).first().click();
+    }
 
     const addRegionRes = page.waitForResponse(
       (response) =>

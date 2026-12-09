@@ -51,7 +51,7 @@ test.describe('Merchant multi-currency settings and storefront currency switcher
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     await dialog.getByPlaceholder(/Search/i).fill(targetCode);
-    await dialog.getByText(targetCode, { exact: true }).first().click();
+    await dialog.getByRole('checkbox', { name: new RegExp(`\\b${targetCode}\\b`) }).first().click();
     await dialog.getByRole('button', { name: 'Next', exact: true }).click();
 
     const rateInput = dialog.getByLabel(`Exchange rate for ${targetCode}`);
