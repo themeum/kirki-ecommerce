@@ -10,13 +10,15 @@ BUILD_DIR="$ROOT_DIR/build"
 STAGE_DIR="$BUILD_DIR/$PLUGIN_SLUG"
 
 usage() {
-  echo "Usage: $0 [--version <x.y.z> [--keep-source]]" >&2
+  echo "Usage: $0 [--dev] [--version <x.y.z> [--keep-source]]" >&2
+  echo "  --dev              read the catalog URL from .env, not .env.production; name the zip <version>-dev" >&2
   echo "  --version <x.y.z>  write the version into kirki-ecommerce.php and readme.txt" >&2
   echo "  --keep-source      write it only into the staged build copy (used by deploy.yml)" >&2
 }
 
 NEW_VERSION=""
 KEEP_SOURCE=false
+DEV=false
 while [ $# -gt 0 ]; do
   case "$1" in
     --version)
@@ -30,6 +32,10 @@ while [ $# -gt 0 ]; do
       ;;
     --keep-source)
       KEEP_SOURCE=true
+      shift
+      ;;
+    --dev)
+      DEV=true
       shift
       ;;
     *)
@@ -48,6 +54,25 @@ fi
 
 if [ -n "$NEW_VERSION" ] && ! [[ "$NEW_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
   echo "Error: '$NEW_VERSION' is not a valid version (expected x.y.z or x.y.z-suffix, without 'v')." >&2
+  exit 1
+fi
+
+# The payment catalog URL the package reads: .env with --dev, else
+# .env.production only. A value set in the shell wins, as in the Node scripts.
+ENV_FILE=".env.production"
+[ "$DEV" = true ] && ENV_FILE=".env"
+if [ ! -f "$ROOT_DIR/$ENV_FILE" ]; then
+  echo "Error: $ENV_FILE not found in $ROOT_DIR." >&2
+  exit 1
+fi
+CATALOG_URL="${PAYMENT_BASE_URL:-$(grep -E '^PAYMENT_BASE_URL=' "$ROOT_DIR/$ENV_FILE" | tail -n1 | cut -d= -f2- || true)}"
+if [ -z "$CATALOG_URL" ]; then
+  echo "Error: set PAYMENT_BASE_URL in $ENV_FILE or in the shell." >&2
+  exit 1
+fi
+# Also keeps the value safe for the sed replacement below.
+if ! [[ "$CATALOG_URL" =~ ^https?://[A-Za-z0-9._:/-]+$ ]]; then
+  echo "Error: PAYMENT_BASE_URL '$CATALOG_URL' is not a valid URL (unquoted, http or https)." >&2
   exit 1
 fi
 
@@ -245,6 +270,15 @@ STAGED_ENTRY_FILE="$STAGE_DIR/kirki-ecommerce.php"
 sed -i.bak "s/define('KIRKI_ECOMMERCE_MODE', 'development');/define('KIRKI_ECOMMERCE_MODE', 'production');/" "$STAGED_ENTRY_FILE"
 rm -f "$STAGED_ENTRY_FILE.bak"
 
+echo "==> Setting payment catalog URL ($ENV_FILE): $CATALOG_URL"
+# Only the default changes: the defined() guard stays, so wp-config.php still wins.
+sed -i.bak -E "s#(define\('KIRKI_ECOMMERCE_PAYMENT_CATALOG_URL', ')[^']*('\))#\1$CATALOG_URL\2#" "$STAGED_ENTRY_FILE"
+rm -f "$STAGED_ENTRY_FILE.bak"
+if ! grep -qF "define('KIRKI_ECOMMERCE_PAYMENT_CATALOG_URL', '$CATALOG_URL')" "$STAGED_ENTRY_FILE"; then
+  echo "Error: could not set KIRKI_ECOMMERCE_PAYMENT_CATALOG_URL in $STAGED_ENTRY_FILE." >&2
+  exit 1
+fi
+
 if [ "$KEEP_SOURCE" = true ]; then
   echo "==> Setting version $NEW_VERSION in the staged copy only"
   set_version "$STAGE_DIR" "$NEW_VERSION"
@@ -260,6 +294,8 @@ fi
 
 echo "==> Creating zip (version $VERSION)"
 ZIP_NAME="$PLUGIN_SLUG-$VERSION.zip"
+# A -dev zip reads the local catalog, so its name keeps it off WordPress.org.
+[ "$DEV" = true ] && ZIP_NAME="$PLUGIN_SLUG-$VERSION-dev.zip"
 pushd "$BUILD_DIR" > /dev/null
 zip -rq "$ZIP_NAME" "$PLUGIN_SLUG"
 popd > /dev/null

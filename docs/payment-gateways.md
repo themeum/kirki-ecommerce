@@ -34,8 +34,11 @@ You need Docker and the [AWS CLI](https://aws.amazon.com/cli/) on your path.
 
 ```bash
 npm run s3:up                     # starts a local S3 (RustFS) with the public bucket "kirki-payments"
-npm run publish:payments -- --full # builds every gateway and uploads it
+npm run publish:payments -- --dev --full # builds every gateway and uploads it to the local S3
 ```
+
+`build:payments` and `publish:payments` target production by default. With
+`--dev` they target the local S3 (section 2, "Environments").
 
 The store reads the real bucket by default. To make the Docker dev store read
 the local S3, run one command:
@@ -150,10 +153,25 @@ On a real bucket both values are the public bucket URL. The build reads the
 live catalog from `PAYMENT_ICON_BASE_URL`, because `PAYMENT_BASE_URL` can be a Docker-only host
 that your machine cannot reach.
 
-The scripts read these values from the `.env` file in the repo root. Copy the
-payment block from `.env.example` (`S3_*`, `AWS_*`, `PAYMENT_BASE_URL`, `PAYMENT_ICON_BASE_URL`).
-A value that you set in the shell wins over the file. Without any value, the
-scripts use the local S3 defaults.
+### Environments
+
+| Run | Reads | Target |
+|-----|-------|--------|
+| Without `--dev` | `.env.production` only (committed) | The production bucket |
+| With `--dev` | `.env` | The values in `.env`, normally the local S3 |
+
+`.env.production` holds only public values: `S3_ENDPOINT` (empty, so AWS S3),
+`S3_BUCKET`, `S3_PREFIX`, `AWS_DEFAULT_REGION`, `PAYMENT_BASE_URL` and
+`PAYMENT_ICON_BASE_URL`. It never holds credentials. A production publish reads
+the AWS keys from the shell or the AWS CLI profile (`~/.aws/credentials`,
+`AWS_PROFILE`), never from `.env`.
+
+For `--dev`, copy the payment block from `.env.example` into `.env` (`S3_*`,
+`AWS_*`, `PAYMENT_BASE_URL`, `PAYMENT_ICON_BASE_URL`).
+
+In both modes a value that you set in the shell wins over the file. The command
+stops when the file is missing, or when `PAYMENT_BASE_URL` is set neither in the
+file nor in the shell.
 
 ---
 
@@ -234,18 +252,29 @@ It never deletes objects.
 | `S3_PREFIX` | Folder inside the bucket, for example `gateways`. `PAYMENT_BASE_URL` and `PAYMENT_ICON_BASE_URL` must end with the same folder. | empty (bucket root) |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Credentials. | `minioadmin` for the local S3 only |
 
-For a real bucket, also set `PAYMENT_BASE_URL` and `PAYMENT_ICON_BASE_URL`. The command stops if
-you point it at another endpoint without them, so it cannot publish a catalog
-with local URLs. Put the values in `.env`, or set them for one run:
+The defaults in the table apply when the selected env file does not set the
+value. To publish to production, run the command without `--dev`, with
+production AWS credentials:
 
 ```bash
-S3_ENDPOINT= S3_BUCKET=my-bucket \
+AWS_PROFILE=kirki-ecommerce npm run publish:payments -- --full
+```
+
+The script prints the target (`s3://<bucket>/<prefix>/` and the endpoint, or
+"AWS S3") before the first upload. To publish to another bucket, set the values
+for one run; they win over `.env.production`:
+
+```bash
+S3_BUCKET=my-bucket S3_PREFIX= \
 PAYMENT_BASE_URL=https://my-bucket.s3.amazonaws.com PAYMENT_ICON_BASE_URL=https://my-bucket.s3.amazonaws.com \
 npm run publish:payments
 ```
 
-An empty `S3_ENDPOINT` means AWS S3. Do not remove the line from `.env` to get
-this: with no value at all, the script uses the local S3.
+The command stops if you point it at another endpoint without
+`PAYMENT_BASE_URL` and `PAYMENT_ICON_BASE_URL`, so it cannot publish a catalog
+with local URLs. An empty `S3_ENDPOINT` means AWS S3. In `.env` (for `--dev`),
+do not remove the line to get this: with no value at all, the script uses the
+local S3.
 
 The bucket must allow public reads (`s3:GetObject` for everyone) and must not
 allow public writes. Do not turn on compression that changes zip bytes (some
@@ -259,8 +288,8 @@ CDNs do this), because the hash would not match.
 2. Increase its `Version` header, for example `1.0.0` to `1.0.1`.
 3. Add a `## 1.0.1` section to its `CHANGELOG.md`.
 4. If the new code needs a newer core, set `Requires Kirki eCommerce:` to that version.
-5. Run `npm run build:payments` with the production `PAYMENT_BASE_URL` and
-   `PAYMENT_ICON_BASE_URL`. Check that it lists only the gateways you changed and
+5. Run `npm run build:payments` (no `--dev`, so it reads the production URLs from
+   `.env.production`). Check that it lists only the gateways you changed and
    prints no "source changed" warning.
 6. Upload the printed folders, then `gateways/payments` last (section 4).
 
@@ -407,7 +436,7 @@ sent by the browser is ignored. It clears the list cache, then:
 2. Run `npm run build:payments`. The new gateway is built because the live
    catalog does not have it. The other gateways are kept.
 3. Upload `gateways/kirki-ecommerce-<name>/`, then `gateways/payments` last (section 4).
-   Or run `npm run publish:payments` with the values for your bucket.
+   Or run `npm run publish:payments` (production) with the AWS credentials.
 
 The gateway appears in the dialog when the store cache refreshes (up to 15
 minutes, plus the `max-age=60` of the catalog object).

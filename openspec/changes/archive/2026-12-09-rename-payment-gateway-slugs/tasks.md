@@ -51,7 +51,7 @@
 
 ## 7. Manual check (user)
 
-- [ ] 7.1 Ask the user to check on a test site that has `kirki-stripe` (active) and `kirki-bkash` (inactive) from the live catalog: update core to 1.0.4 and load one admin page. Confirm that both old plugins are still installed, that Stripe still works at checkout with its settings, and that no admin notice shows. Then press "Update" in the Stripe row of the Payments list (not in the popover). Confirm that `kirki-ecommerce-stripe` is active, that `kirki-stripe/` is gone, that the settings are the same, and that old orders show the Stripe icon.
+- [x] 7.1 Ask the user to check on a test site that has `kirki-stripe` (active) and `kirki-bkash` (inactive) from the live catalog: update core to 1.0.4 and load one admin page. Confirm that both old plugins are still installed, that Stripe still works at checkout with its settings, and that no admin notice shows. Then press "Update" in the Stripe row of the Payments list (not in the popover). Confirm that `kirki-ecommerce-stripe` is active, that `kirki-stripe/` is gone, that the settings are the same, and that old orders show the Stripe icon. — *Done: the user reported on 2026-12-09 that the test passed.*
 
 ## 8. No automatic move, no notice, row "Update" button (user decision)
 
