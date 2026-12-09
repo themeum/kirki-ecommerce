@@ -22,11 +22,14 @@ gateways:
 
 ## The reference gateways
 
-Copy **only** `payments/kirki-ecommerce-sslcommerz/`, `payments/kirki-ecommerce-bkash/` and
-`payments/kirki-ecommerce-amazon-pay/`, and their tests in `tests/Unit/Payment/`. They
-follow every rule in `lifecycle.md`. Amazon Pay is the model for signed API
+Copy **only** `payments/kirki-ecommerce-sslcommerz/`, `payments/kirki-ecommerce-bkash/`,
+`payments/kirki-ecommerce-amazon-pay/` and `payments/kirki-ecommerce-mercado-pago/`, and their
+tests in `tests/Unit/Payment/`. They follow every rule in `lifecycle.md`. Amazon Pay is the model for signed API
 requests (RSA-PSS without a library), a checkout that the gateway's script
-starts, AWS SNS notifications, and a PEM key in a settings field.
+starts, AWS SNS notifications, and a PEM key in a settings field. Mercado Pago
+is the model for a Bearer-token JSON API, an HMAC-signed webhook that is only a
+hint, a payment search by our reference, an account-bound currency, and a
+hosted page where the shopper can retry.
 `payments/kirki-ecommerce-braintree/` is the model for pattern D+ (payment fields and
 wallets in the page, a server charge of a nonce), a GraphQL API, several
 methods in one dialog, delayed settlement and form-posted XML webhooks. Its
