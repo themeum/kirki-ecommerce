@@ -107,9 +107,9 @@ Facts that shape the design:
 
 ### 1. Plugin identity
 
-Folder and slug `kirki-mercado-pago`, provider id and settings key `mercado-pago`, class prefix
+Folder and slug `kirki-ecommerce-mercado-pago`, provider id and settings key `mercado-pago`, class prefix
 `Mercadopago` (one capital, as `Sslcommerz` and `Amazonpay`), text domain
-`kirki-ecommerce-mercado-pago`, `Order: 140`, `Requires Kirki eCommerce: 1.0.1`, description
+`kirki-ecommerce-mercado-pago`, `Order: 170`, `Requires Kirki eCommerce: 1.0.1`, description
 "Mercado Pago payment gateway for Kirki eCommerce."
 
 Files: `Mercadopago`, `MercadopagoClient`, `MercadopagoTransactionBuilder`, `MercadopagoConstant`,

@@ -1,6 +1,6 @@
 # Mercado Pago Payments
 
-The `kirki-mercado-pago` plugin takes payments through Mercado Pago **Checkout Pro** (the
+The `kirki-ecommerce-mercado-pago` plugin takes payments through Mercado Pago **Checkout Pro** (the
 Preferences API). The store sends the shopper to the Mercado Pago page. The shopper pays there with
 a card, the Mercado Pago wallet, Pix, boleto, OXXO, or another method of the account country, and
 then returns to the store. Card data never touches the store. The store marks an order paid only

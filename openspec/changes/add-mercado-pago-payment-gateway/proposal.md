@@ -6,7 +6,7 @@ there cannot take local cards, Pix, boleto, or Mercado Pago wallet payments.
 
 ## What Changes
 
-- Add a new gateway plugin, `payments/kirki-mercado-pago`, on Mercado Pago **Checkout Pro**: the
+- Add a new gateway plugin, `payments/kirki-ecommerce-mercado-pago`, on Mercado Pago **Checkout Pro**: the
   store creates a payment preference, and the shopper pays on the Mercado Pago hosted page. Card
   data never touches the store.
 - Start a payment with no core change: `pay()` returns a `REDIRECT` action to the preference's
@@ -47,7 +47,7 @@ None. The gateway follows the existing `payment-processing-integrity`, `gateway-
 
 ## Impact
 
-- **New code:** `payments/kirki-mercado-pago/` (plugin file, `composer.json`, `CHANGELOG.md`,
+- **New code:** `payments/kirki-ecommerce-mercado-pago/` (plugin file, `composer.json`, `CHANGELOG.md`,
   `assets/logo.svg`, `src/`).
 - **Core code:** no change. The gateway uses the existing `PaymentProvider` contract, the
   `kirki_ecommerce_payment_providers` filter, the `payment/webhook/{provider_id}` routes, the

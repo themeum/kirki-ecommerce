@@ -19,7 +19,7 @@ use Kirki\Ecommerce\Payments\MercadopagoConstant;
 use Kirki\Ecommerce\Tests\Unit\TestCase;
 
 foreach (['MercadopagoConstant', 'MercadopagoRejectedException', 'MercadopagoUnknownResultException', 'MercadopagoClient', 'MercadopagoTransactionBuilder', 'MercadopagoSignature', 'MercadopagoPaymentCheckJob', 'MercadopagoRefundCheckJob', 'Mercadopago'] as $mercadopago_class) {
-    require_once dirname(__DIR__, 3) . '/payments/kirki-mercado-pago/src/' . $mercadopago_class . '.php';
+    require_once dirname(__DIR__, 3) . '/payments/kirki-ecommerce-mercado-pago/src/' . $mercadopago_class . '.php';
 }
 
 class MercadopagoTest extends TestCase

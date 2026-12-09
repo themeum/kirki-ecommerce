@@ -47,8 +47,9 @@ import {
   useSetEnabledOfflinePaymentMutation,
   useSetEnabledOnlinePaymentMutation,
   useUninstallOnlinePaymentMutation,
+  useUpdateOnlinePaymentPluginMutation,
 } from '@/features/settings/payment/services/payment';
-import { getGatewayIdsWithUpdate } from '@/features/settings/payment/utils/payment-method-rows';
+import { getGatewayRowStatus } from '@/features/settings/payment/utils/payment-method-rows';
 import { useConfirmDelete } from '@/hooks';
 import { getPortalContainer } from '@/libs/portal-container';
 import { cardStyles } from '@/theme/card-styles';
@@ -71,10 +72,21 @@ const PaymentMethods = (props: PaymentMethodsProps) => {
   const { mutate: deleteOfflinePayment } = useDeleteOfflinePaymentMutation();
   const { mutate: setEnabledOnlinePayment } = useSetEnabledOnlinePaymentMutation();
   const { mutate: uninstallOnlinePayment } = useUninstallOnlinePaymentMutation();
+  const {
+    mutate: updateOnlinePaymentPlugin,
+    isPending: isUpdatingPlugin,
+    variables: updatingPlugin,
+  } = useUpdateOnlinePaymentPluginMutation();
   const { mutate: reorderPaymentMethods } = useReorderPaymentMethodsMutation();
   const { confirmDelete, deleteConfirmation } = useConfirmDelete();
   const { data: installableOnlinePayments = [] } = useInstallableOnlinePaymentsQuery();
-  const updatableOnlineIds = getGatewayIdsWithUpdate(installableOnlinePayments);
+  const getUpdateStatus = (method: PaymentMethod) => {
+    const gateway = method.is_offline
+      ? undefined
+      : installableOnlinePayments.find((item) => item.id === method.id);
+
+    return gateway ? getGatewayRowStatus(gateway) : undefined;
+  };
 
   const [orderedMethods, setOrderedMethods] = useState<PaymentMethod[]>(paymentMethods);
   const listRef = useRef<HTMLDivElement>(null);
@@ -253,8 +265,9 @@ const PaymentMethods = (props: PaymentMethodsProps) => {
                         onEdit={(editedMethod) => void handleEdit(editedMethod)}
                         onDelete={handleDelete}
                         onToggle={handleToggle}
-                        hasUpdate={!method.is_offline && updatableOnlineIds.has(method.id)}
-                        onUpdate={() => setIsOnlineInstallDialogOpen(true)}
+                        updateStatus={getUpdateStatus(method)}
+                        isUpdating={isUpdatingPlugin && updatingPlugin?.id === method.id}
+                        onUpdate={() => updateOnlinePaymentPlugin({ id: method.id })}
                       />
                     ))}
                   </SortableContext>

@@ -5,6 +5,7 @@ namespace Kirki\Ecommerce\Tests\Integration;
 use Kirki\Ecommerce\App\Actions\Customer\CreateCustomerAction;
 use Kirki\Ecommerce\App\DTO\Customer\CreateCustomerDTO;
 use Kirki\Ecommerce\App\Services\CustomerService;
+use Kirki\Ecommerce\App\Wordpress\User;
 use Kirki\Ecommerce\Tests\Support\RestTestCase;
 
 use function Kirki\Ecommerce\Framework\app;
@@ -52,18 +53,23 @@ class CustomerWordPressUserSyncTest extends RestTestCase
     }
 
     /**
-     * A newly created WordPress user attaches to an existing customer with
-     * no linked WordPress user sharing its email.
+     * A newly created WordPress user does not attach to an existing customer
+     * that shares its email. The customer links only once the user verifies
+     * the email.
      *
      * @return void
      */
-    public function test_new_wordpress_user_attaches_to_matching_unlinked_customer(): void
+    public function test_new_wordpress_user_attaches_to_matching_unlinked_customer_only_after_verification(): void
     {
         $email = 'unlinked-' . wp_generate_password(8, false) . '@example.com';
         $customer = $this->create_unlinked_customer($email);
         $this->assertEmpty($customer->user_id);
 
         $new_user_id = static::factory()->user->create(['user_email' => $email]);
+
+        $this->assertEmpty($this->customer_service()->find($customer->id)->user_id);
+
+        (new User($new_user_id))->mark_email_as_verified();
 
         $refreshed = $this->customer_service()->find($customer->id);
         $this->assertSame($new_user_id, $refreshed->user_id);

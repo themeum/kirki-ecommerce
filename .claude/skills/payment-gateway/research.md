@@ -32,12 +32,23 @@ sandbox check tasks. Do not guess.
   (PKCS#1 or PKCS#8)? Do key IDs carry the environment (for example a
   `SANDBOX-` prefix)?
 - Rate limits, IP allow-lists, and TLS rules.
+- Is any client widget or SDK deprecated (Braintree Drop-in was)? Check the
+  dates before you choose one.
+- GraphQL: get the official schema file and check every field against it. Which
+  error classes mean "no change", and which leave the result unknown?
+- Idempotency: header or request field? Which calls have none?
 
 ## 2. Pattern (see `architecture.md` section 3)
 
 - Can the shopper try again on the gateway page after a rejection, or split a
   purchase over two payments? Then one rejected or one partial payment is not
   the final answer for the order.
+- Does one account offer several payment methods (wallets, local bank methods,
+  bank debit)? For each: how the merchant turns it on, how the browser can tell
+  it is on (client configuration flags) and works (browser checks), its
+  countries and currencies, and whether it settles at once or days later.
+- Does a method need a mandate text or a domain file (ACH mandate, Apple Pay
+  domain association)? Quote the exact text from the docs.
 
 - A, B, C or D? What does the shopper see?
 - Does the payment need a server "execute" or "capture" after the shopper
