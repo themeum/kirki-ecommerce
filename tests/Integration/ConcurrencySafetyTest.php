@@ -29,11 +29,13 @@ use Kirki\Ecommerce\App\Supports\OrderNumberGenerator;
 use Kirki\Ecommerce\Framework\Supports\Facades\Date;
 use Kirki\Ecommerce\Framework\Supports\Facades\DB;
 use Kirki\Ecommerce\Framework\Exceptions\ValidationException;
+use Kirki\Ecommerce\Payments\Afterpay;
 use Kirki\Ecommerce\Payments\Amazonpay;
 use Kirki\Ecommerce\Payments\AmazonpayClient;
 use Kirki\Ecommerce\Payments\AmazonpaySigner;
 use Kirki\Ecommerce\Payments\Bkash;
 use Kirki\Ecommerce\Payments\BkashRejectedException;
+use Kirki\Ecommerce\Payments\Clearpay;
 use Kirki\Ecommerce\Payments\Sslcommerz;
 use Kirki\Ecommerce\Payments\SslcommerzClient;
 use Kirki\Ecommerce\Framework\Supports\Facades\Option;
@@ -824,6 +826,168 @@ class ConcurrencySafetyTest extends RestTestCase
             'statusDetails' => ['state' => 'Captured', 'reasonCode' => $reason_code],
             'releaseEnvironment' => 'Sandbox',
         ];
+    }
+
+    /**
+     * The real Afterpay provider registers under its own ID as an online provider.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_afterpay_provider_has_its_id(): void
+    {
+        $provider = $this->afterpay_provider();
+
+        $this->assertSame('afterpay', $provider->id());
+        $this->assertFalse($provider->is_offline());
+        $this->assertSame('Afterpay', $provider->title());
+    }
+
+    /**
+     * Two Afterpay confirmations of one approved payment settle the order once.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_two_afterpay_settlements_of_one_payment_apply_once(): void
+    {
+        $id = $this->create_order()['id'];
+        OrderFacade::set_payment_metadata($id, wp_json_encode(['token' => 'TOKEN-1', 'started' => time()]));
+        $order = Order::find($id);
+        $payment = [
+            'id' => 'AP-1',
+            'token' => 'TOKEN-1',
+            'status' => 'APPROVED',
+            'paymentState' => 'CAPTURED',
+            'originalAmount' => ['amount' => number_format($order->invoiced_total / 100, 2, '.', ''), 'currency' => $order->currency_code],
+        ];
+        $provider = $this->afterpay_provider();
+
+        $this->assertSame('paid', $provider->settle($id, $payment));
+        $paid_at = Order::find($id)->paid_at;
+        $this->assertSame('already_paid', $provider->settle($id, $payment));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertEquals($paid_at, Order::find($id)->paid_at);
+        $this->assertSame('AP-1', Order::find($id)->payment_transaction_id);
+        $this->assertSame('TOKEN-1', Order::find($id)->payment_metadata['gateway']['token']);
+        $this->assertSame('CAPTURED', Order::find($id)->payment_metadata['gateway']['paymentState']);
+        $this->assertSame(1, $this->payment_completed_count($id));
+    }
+
+    /**
+     * Make an Afterpay provider that exposes its settlement path.
+     *
+     * @return Afterpay
+     * @since 1.0.0
+     */
+    protected function afterpay_provider()
+    {
+        foreach (['AfterpayConstant', 'AfterpayRejectedException', 'AfterpayUnknownResultException', 'AfterpayClient', 'AfterpayTransactionBuilder', 'AfterpayPaymentCheckJob', 'AfterpayRefundCheckJob', 'Afterpay'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-afterpay/src/' . $class . '.php';
+        }
+
+        return new class extends Afterpay {
+            public function settle(int $order_id, array $payment): string
+            {
+                return $this->apply_settlement($order_id, (string) $payment['token'], $payment);
+            }
+
+            public function settings_key(): string
+            {
+                return (string) $this->settings_key;
+            }
+        };
+    }
+
+    /**
+     * The real Clearpay provider registers under its own ID as an online provider.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_clearpay_provider_has_its_id(): void
+    {
+        $provider = $this->clearpay_provider();
+
+        $this->assertSame('clearpay', $provider->id());
+        $this->assertFalse($provider->is_offline());
+        $this->assertSame('Clearpay', $provider->title());
+        $this->assertSame(['GBP'], $provider->supported_currencies());
+    }
+
+    /**
+     * Two Clearpay confirmations of one approved payment settle the order once.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_two_clearpay_settlements_of_one_payment_apply_once(): void
+    {
+        $id = $this->create_order()['id'];
+        OrderFacade::set_payment_metadata($id, wp_json_encode(['token' => 'TOKEN-1', 'started' => time()]));
+        $order = Order::find($id);
+        $payment = [
+            'id' => 'CP-1',
+            'token' => 'TOKEN-1',
+            'status' => 'APPROVED',
+            'paymentState' => 'CAPTURED',
+            'originalAmount' => ['amount' => number_format($order->invoiced_total / 100, 2, '.', ''), 'currency' => $order->currency_code],
+        ];
+        $provider = $this->clearpay_provider();
+
+        $this->assertSame('paid', $provider->settle($id, $payment));
+        $paid_at = Order::find($id)->paid_at;
+        $this->assertSame('already_paid', $provider->settle($id, $payment));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertEquals($paid_at, Order::find($id)->paid_at);
+        $this->assertSame('CP-1', Order::find($id)->payment_transaction_id);
+        $this->assertSame(1, $this->payment_completed_count($id));
+    }
+
+    /**
+     * With both add-ons loaded, each provider has its own class and settings key.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_afterpay_and_clearpay_load_together_with_their_own_settings(): void
+    {
+        $afterpay = $this->afterpay_provider();
+        $clearpay = $this->clearpay_provider();
+
+        $this->assertInstanceOf(Afterpay::class, $afterpay);
+        $this->assertNotInstanceOf(Clearpay::class, $afterpay);
+        $this->assertInstanceOf(Clearpay::class, $clearpay);
+        $this->assertNotInstanceOf(Afterpay::class, $clearpay);
+        $this->assertSame('afterpay', $afterpay->settings_key());
+        $this->assertSame('clearpay', $clearpay->settings_key());
+    }
+
+    /**
+     * Make a Clearpay provider that exposes its settlement path.
+     *
+     * @return Clearpay
+     * @since 1.0.0
+     */
+    protected function clearpay_provider()
+    {
+        foreach (['ClearpayConstant', 'ClearpayRejectedException', 'ClearpayUnknownResultException', 'ClearpayClient', 'ClearpayTransactionBuilder', 'ClearpayPaymentCheckJob', 'ClearpayRefundCheckJob', 'Clearpay'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-clearpay/src/' . $class . '.php';
+        }
+
+        return new class extends Clearpay {
+            public function settle(int $order_id, array $payment): string
+            {
+                return $this->apply_settlement($order_id, (string) $payment['token'], $payment);
+            }
+
+            public function settings_key(): string
+            {
+                return (string) $this->settings_key;
+            }
+        };
     }
 
     /**
