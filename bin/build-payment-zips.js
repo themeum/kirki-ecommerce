@@ -5,7 +5,7 @@ const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const { loadEnv } = require('./lib/load-env');
+const { loadTargetEnv } = require('./lib/load-env');
 const {
   FULL_BUILD_HINT,
   buildCatalog,
@@ -16,7 +16,12 @@ const {
   zipFileName,
 } = require('./lib/payment-catalog');
 
-loadEnv();
+try {
+  loadTargetEnv(process.argv.includes('--dev'));
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
 
 const ROOT = path.resolve(__dirname, '..');
 const PAYMENTS_DIR = path.join(ROOT, 'payments');

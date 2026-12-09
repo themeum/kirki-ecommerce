@@ -2,10 +2,17 @@
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const { loadEnv } = require('./lib/load-env');
+const { loadTargetEnv } = require('./lib/load-env');
 const { DEFAULT_BUCKET } = require('./lib/payment-catalog');
 
-loadEnv();
+const dev = process.argv.includes('--dev');
+
+try {
+  loadTargetEnv(dev);
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
 
 const ROOT = path.resolve(__dirname, '..');
 const GATEWAYS_DIR = path.join(ROOT, 'gateways');
@@ -53,7 +60,13 @@ const aws = (...args) => {
 const main = () => {
   // The build writes only the gateways that changed, so only those are uploaded.
   // "--full" rebuilds and uploads all gateways.
-  run('node', [path.join(__dirname, 'build-payment-zips.js'), ...(process.argv.includes('--full') ? ['--full'] : [])]);
+  run('node', [
+    path.join(__dirname, 'build-payment-zips.js'),
+    ...(dev ? ['--dev'] : []),
+    ...(process.argv.includes('--full') ? ['--full'] : []),
+  ]);
+
+  console.log(`\nUploading to ${target} (${endpoint || 'AWS S3'})`);
 
   // Zips, logos and meta.json first. Nothing is deleted, so the zips of older versions stay.
   aws('cp', GATEWAYS_DIR, target, '--recursive', '--exclude', 'payments');
