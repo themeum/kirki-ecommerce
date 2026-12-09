@@ -51,8 +51,11 @@ import {
 } from '@/features/settings/payment/services/payment';
 import { getGatewayRowStatus } from '@/features/settings/payment/utils/payment-method-rows';
 import { useConfirmDelete } from '@/hooks';
+import { PaymentEmptyStateIcon } from '@/icons/empty-state';
 import { getPortalContainer } from '@/libs/portal-container';
+import { theme } from '@/theme';
 import { cardStyles } from '@/theme/card-styles';
+import { defineStyles, mergeCss } from '@/theme/mixins';
 import { __ } from '@/wpi18n';
 
 type PaymentMethodsProps = {
@@ -154,7 +157,7 @@ const PaymentMethods = (props: PaymentMethodsProps) => {
         title: __('Remove payment gateway?', 'kirki-ecommerce'),
         confirmText: __('Remove', 'kirki-ecommerce'),
         description: __(
-          'The gateway plugin will be deactivated and deleted. Customers will no longer be able to pay with it.',
+          'Customers will no longer be able to pay with this gateway at checkout. Its settings are saved, so you can add it back at any time with the Add button.',
           'kirki-ecommerce',
         ),
       },
@@ -244,6 +247,24 @@ const PaymentMethods = (props: PaymentMethodsProps) => {
               </ActionGroup>
             </Flex>
 
+            {orderedMethods.length === 0 && (
+              <Card data-search-skip="true" cssOverride={cardStyles.innerDarkCard} noShadow>
+                <CardContent
+                  cssOverride={mergeCss(cardStyles.innerDarkContent, styles.emptyContent)}
+                >
+                  <Flex direction="column" gap={2} align="center">
+                    <PaymentEmptyStateIcon />
+                    <Text variant="small" color="secondary">
+                      {__(
+                        'No payment methods yet. Add one so customers can pay at checkout.',
+                        'kirki-ecommerce',
+                      )}
+                    </Text>
+                  </Flex>
+                </CardContent>
+              </Card>
+            )}
+
             {orderedMethods.length > 0 && (
               <DndContext
                 sensors={sensors}
@@ -304,3 +325,7 @@ const PaymentMethods = (props: PaymentMethodsProps) => {
 PaymentMethods.displayName = 'PaymentMethods';
 
 export default PaymentMethods;
+
+const styles = defineStyles({
+  emptyContent: { padding: `${theme.spacing[9]} 0` },
+});
