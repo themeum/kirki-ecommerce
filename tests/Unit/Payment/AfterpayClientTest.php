@@ -65,7 +65,7 @@ class AfterpayClientTest extends AfterpayTestCase
         $this->call($this->make_provider(), 'amount_limits', []);
         $user_agent = $this->http_calls[0]['headers']['user-agent'];
 
-        $this->assertSame(sprintf('KirkiAfterpay/1.0.0 (Kirki eCommerce/1.0.3; PHP/%s; Merchant/600032000) %s', PHP_VERSION, home_url()), $user_agent);
+        $this->assertSame(sprintf('Kirki eCommerce Afterpay/1.0.0 (Kirki eCommerce/1.0.3; PHP/%s; Merchant/600032000) %s', PHP_VERSION, home_url()), $user_agent);
     }
 
     /**
