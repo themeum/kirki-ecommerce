@@ -655,7 +655,8 @@ class OrderService
     /**
      * Assign a user's matching guest orders to their customer account.
      *
-     * Creates the customer record if the user has none yet.
+     * Links an unlinked customer that has the user's email first, so it is reused instead of
+     * duplicated. Creates the customer record if the user has none yet.
      *
      * @since 1.0.0
      *
@@ -670,6 +671,8 @@ class OrderService
         }
 
         $customer_service = app(CustomerService::class);
+        $customer_service->attach_wordpress_user($user->get_email(), $user_id);
+
         $customer = $customer_service->find_by_user_id($user_id);
         if (!$customer) {
             $dto = new CreateCustomerDTO();
