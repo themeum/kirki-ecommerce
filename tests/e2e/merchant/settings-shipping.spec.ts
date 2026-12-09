@@ -52,11 +52,8 @@ test.describe('Merchant shipping settings and live storefront checkout rates', (
     }
 
     const countryCheckbox = regionDialog.locator(`#regions-dialog-country-${destination.country}`);
-    if ((await countryCheckbox.count()) > 0) {
-      await countryCheckbox.click();
-    } else {
-      await regionDialog.getByText(countryName, { exact: true }).first().click();
-    }
+    await expect(countryCheckbox).toBeVisible({ timeout: 15_000 });
+    await countryCheckbox.click();
 
     const saveZoneRes = page.waitForResponse(
       (response) =>

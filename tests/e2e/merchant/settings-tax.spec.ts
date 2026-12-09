@@ -6,7 +6,9 @@ import {
   buildSimpleProductPayload,
   ensureGuestCheckoutEnabled,
   fillCheckoutShippingDetails,
+  type GeneralSettingsSnapshot,
   resolveStoreDestination,
+  toGeneralSettingsPayload,
 } from '../helpers/storefront-data';
 
 type CountryEntry = { code: string; name: string };
@@ -23,7 +25,7 @@ test.describe('Merchant tax settings and live storefront checkout calculation', 
     test.setTimeout(120_000);
 
     await ensureGuestCheckoutEnabled(wpApi);
-    await wpApi.snapshotSettings<Record<string, unknown>>('general');
+    await wpApi.snapshotSettings<GeneralSettingsSnapshot>('general', toGeneralSettingsPayload);
     const taxSnapshot = await wpApi.snapshotSettings<Record<string, unknown>>('tax');
 
     const destination = await resolveStoreDestination(wpApi);
@@ -74,11 +76,8 @@ test.describe('Merchant tax settings and live storefront checkout calculation', 
     }
 
     const countryCheckbox = regionDialog.locator(`#regions-dialog-country-${destination.country}`);
-    if ((await countryCheckbox.count()) > 0) {
-      await countryCheckbox.click();
-    } else {
-      await regionDialog.getByText(countryName).first().click();
-    }
+    await expect(countryCheckbox).toBeVisible({ timeout: 15_000 });
+    await countryCheckbox.click();
 
     const addRegionRes = page.waitForResponse(
       (response) =>
