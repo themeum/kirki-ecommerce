@@ -114,6 +114,85 @@ class EmailVerificationTest extends RestTestCase
     }
 
     /**
+     * A token is accepted only for the address it was sent to, even when the
+     * email changes without the profile_update hook running (a direct write).
+     *
+     * @return void
+     * @since 1.0.4
+     */
+    public function test_token_is_rejected_when_the_email_changed_without_the_reset_hook(): void
+    {
+        $victim_email = $this->unique_email();
+        $user = $this->create_unverified_user($this->unique_email());
+        $victim_order = $this->create_guest_order($victim_email);
+
+        $token = $user->generate_verification_token();
+
+        global $wpdb;
+        $wpdb->update($wpdb->users, ['user_email' => $victim_email], ['ID' => $user->get_id()]);
+        clean_user_cache($user->get_id());
+        $user = new User($user->get_id());
+
+        $this->assertSame($victim_email, $user->get_email());
+        $this->assertFalse($user->verify_email_by_token($token));
+        $this->assertFalse($user->email_verified());
+        $this->assertEmpty(Order::find($victim_order->id)->customer_id);
+    }
+
+    /**
+     * A token that has no recorded address, such as a link sent before the
+     * address was recorded, is rejected.
+     *
+     * @return void
+     * @since 1.0.4
+     */
+    public function test_token_without_a_recorded_address_is_rejected(): void
+    {
+        $user = $this->create_unverified_user($this->unique_email());
+        $token = $user->generate_verification_token();
+
+        delete_user_meta($user->get_id(), User::META_EMAIL_VERIFICATION_EMAIL);
+
+        $this->assertFalse($user->verify_email_by_token($token));
+        $this->assertFalse($user->email_verified());
+    }
+
+    /**
+     * A change of letter case only does not break a valid link.
+     *
+     * @return void
+     * @since 1.0.4
+     */
+    public function test_token_still_verifies_when_only_the_letter_case_of_the_email_differs(): void
+    {
+        $user = $this->create_unverified_user($this->unique_email());
+        $token = $user->generate_verification_token();
+
+        update_user_meta($user->get_id(), User::META_EMAIL_VERIFICATION_EMAIL, strtoupper($user->get_email()));
+
+        $this->assertTrue($user->verify_email_by_token($token));
+    }
+
+    /**
+     * The recorded address is the email at the time the token was made, and it
+     * is deleted with the token.
+     *
+     * @return void
+     * @since 1.0.4
+     */
+    public function test_recorded_address_is_the_current_email_and_is_cleared_with_the_token(): void
+    {
+        $email = $this->unique_email();
+        $user = $this->create_unverified_user($email);
+
+        $user->generate_verification_token();
+        $this->assertSame($email, $user->get_email_verification_email());
+
+        $user->clear_email_verification_token();
+        $this->assertEmpty($user->get_email_verification_email());
+    }
+
+    /**
      * Build an email address that no other test has used.
      *
      * @return string

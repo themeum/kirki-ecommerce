@@ -72,3 +72,29 @@ When a user verifies their email and an existing customer with that email has no
 - **THEN** that customer is linked to the user
 - **AND** the guest orders are attached to that customer
 - **AND** no new customer is created
+
+### Requirement: A verification link verifies only the address it was sent to
+
+The store SHALL record the email address a verification link is sent to, and SHALL accept the link only while the account's email is that same address. The check SHALL NOT depend on any other step that runs when the email changes.
+
+#### Scenario: Account email differs from the address the link was sent to
+
+- **WHEN** a user opens a verification link and the account email is not the address the link was sent to
+- **THEN** the email is not verified
+- **AND** no guest orders are attached
+
+#### Scenario: Link sent before the address was recorded
+
+- **WHEN** a user opens a verification link that has no recorded address
+- **THEN** the email is not verified
+- **AND** the user can request a new link
+
+#### Scenario: Link for the current address
+
+- **WHEN** a user opens a link that was sent to the account's current email
+- **THEN** the email is verified
+
+#### Scenario: Case of the address
+
+- **WHEN** the account email differs from the recorded address only in letter case
+- **THEN** the link is accepted

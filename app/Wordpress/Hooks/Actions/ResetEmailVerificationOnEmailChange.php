@@ -67,7 +67,7 @@ class ResetEmailVerificationOnEmailChange extends BaseHook
 
         $user = user($user_id);
 
-        if (empty($user->get_id()) || $user->get_email() === $old_user_data->user_email) {
+        if (empty($user->get_id()) || ($user->get_email() === $old_user_data->user_email)) {
             return;
         }
 
