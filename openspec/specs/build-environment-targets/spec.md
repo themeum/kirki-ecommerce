@@ -28,6 +28,13 @@ credentials.
 - **WHEN** a maintainer reads `.env.production`
 - **THEN** it has no `AWS_ACCESS_KEY_ID` and no `AWS_SECRET_ACCESS_KEY`
 
+#### Scenario: Credentials added to the file
+
+- **WHEN** `.env.production` sets `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`
+  or `AWS_SESSION_TOKEN`, and a command runs without `--dev`
+- **THEN** the command stops with an error that names the file, before it
+  builds or uploads anything
+
 ### Requirement: Commands target production unless --dev is given
 
 The package, gateway build and gateway publish commands SHALL read their

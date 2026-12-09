@@ -164,7 +164,9 @@ that your machine cannot reach.
 `S3_BUCKET`, `S3_PREFIX`, `AWS_DEFAULT_REGION`, `PAYMENT_BASE_URL` and
 `PAYMENT_ICON_BASE_URL`. It never holds credentials. A production publish reads
 the AWS keys from the shell or the AWS CLI profile (`~/.aws/credentials`,
-`AWS_PROFILE`), never from `.env`.
+`AWS_PROFILE`), never from `.env`. The file is in a public repository, so every
+command without `--dev` stops when `.env.production` sets `AWS_ACCESS_KEY_ID`,
+`AWS_SECRET_ACCESS_KEY` or `AWS_SESSION_TOKEN`.
 
 For `--dev`, copy the payment block from `.env.example` into `.env` (`S3_*`,
 `AWS_*`, `PAYMENT_BASE_URL`, `PAYMENT_ICON_BASE_URL`).

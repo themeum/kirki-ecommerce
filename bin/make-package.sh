@@ -65,6 +65,11 @@ if [ ! -f "$ROOT_DIR/$ENV_FILE" ]; then
   echo "Error: $ENV_FILE not found in $ROOT_DIR." >&2
   exit 1
 fi
+# .env.production is committed to a public repo: fail before a key can be pushed.
+if [ "$DEV" = false ] && grep -qE '^[[:space:]]*(export[[:space:]]+)?AWS_(ACCESS_KEY_ID|SECRET_ACCESS_KEY|SESSION_TOKEN)[[:space:]]*=' "$ROOT_DIR/$ENV_FILE"; then
+  echo "Error: $ENV_FILE must not hold AWS credentials. Remove them and set them in the shell or the AWS CLI profile." >&2
+  exit 1
+fi
 CATALOG_URL="${PAYMENT_BASE_URL:-$(grep -E '^PAYMENT_BASE_URL=' "$ROOT_DIR/$ENV_FILE" | tail -n1 | cut -d= -f2- || true)}"
 if [ -z "$CATALOG_URL" ]; then
   echo "Error: set PAYMENT_BASE_URL in $ENV_FILE or in the shell." >&2

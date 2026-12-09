@@ -47,6 +47,18 @@ describe('loadTargetEnv', () => {
     assert.throws(() => loadTargetEnv(false, root), /\.env\.production not found/);
   });
 
+  it('throws when .env.production holds AWS credentials', () => {
+    for (const line of ['AWS_ACCESS_KEY_ID=AKIA', 'export AWS_SECRET_ACCESS_KEY=x', '  AWS_SESSION_TOKEN=x']) {
+      fs.writeFileSync(path.join(root, '.env.production'), `PAYMENT_BASE_URL=https://prod\n${line}\n`);
+      assert.throws(() => loadTargetEnv(false, root), /must not hold AWS credentials/);
+    }
+  });
+
+  it('allows AWS credentials in .env with --dev', () => {
+    fs.appendFileSync(path.join(root, '.env'), 'AWS_ACCESS_KEY_ID=minioadmin\n');
+    assert.doesNotThrow(() => loadTargetEnv(true, root));
+  });
+
   it('throws when PAYMENT_BASE_URL is not set', () => {
     fs.writeFileSync(path.join(root, '.env.production'), 'S3_BUCKET=prod-bucket\n');
     assert.throws(() => loadTargetEnv(false, root), /Set PAYMENT_BASE_URL in \.env\.production/);
