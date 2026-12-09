@@ -31,13 +31,21 @@ Test environment traps:
 - [ ] `payments/kirki-ecommerce-<slug>/kirki-ecommerce-<slug>.php` with the full header
       (`architecture.md` section 2), next free `Order`, and the registration function
 - [ ] `composer.json` with the PSR-4 map (`require` only for an official SDK)
-- [ ] `assets/logo.svg` from the user. If it is missing, leave this task open and say so
+- [ ] `assets/logo.svg` from the user. If it is missing, leave this task open and say so.
+      If the user asks you to find it: official sources only (brand page, the gateway's CDN, its
+      own WordPress.org plugin, its SDK repositories, its GitHub avatar). The admin shows it at
+      20×20, so prefer a square mark to a wide wordmark; crop margins at most, never redraw. Check it
+      has no script, event attribute or external reference, and render it at 20×20
 - [ ] `CHANGELOG.md` with `## 1.0.0` and `- First release.`
 - [ ] `src/<Name>Constant.php`: hosts, paths, statuses, field limits,
       `TIMEOUT_SECONDS`, `DEFAULT_EXCEPTION_CODE = 0`, outcomes, check delays
 - [ ] `src/<Name>.php`: id, admin fields, `sanitize_settings`, `validate_settings`,
       `supported_currencies`, `get_client()` that checks credentials
 - [ ] Test: id, online, currencies, missing `sandbox` = sandbox host
+
+- [ ] For a GraphQL API: download the official schema and check every document
+      against it before the client tests
+- [ ] For gateway scripts: pin the version and keep it in the constants class
 
 ## 2. Client
 
@@ -52,6 +60,10 @@ Test environment traps:
 - [ ] Test: payload with and without shipping, JPY-style 0-decimal and
       3-decimal amounts (or the currency block), attempt id format, return
       URLs, missing credentials, disabled gateway, rejected create, logged error
+
+- [ ] For an add-on browser script (`assets/*.js`): `node --check`, ES2017 at most (`const`/`let`, arrow functions, no `var`), no
+      `innerHTML` with data, no `<form>` in the PHP markup (test it), one global
+      function, strings from the config
 
 ## 4. Confirmation and settlement
 
@@ -112,6 +124,33 @@ Test environment traps:
 - [ ] Every "docs silent" question from research: record the answer as a
       "Correction during implementation" note in `design.md`
 - [ ] Update this skill with anything new (SKILL.md "Keep this skill current")
+
+### Cheap way to run the sandbox checks (Docker stack of the worktree)
+
+Do not rediscover this each time.
+
+- Call the gateway API with `curl` first, with the same headers as the client.
+  Then call it through the add-on in the container. If only the container fails,
+  compare headers (the `User-Agent` first).
+- `wp` is not in the `php` container. Use the tools container, whose entrypoint
+  already runs `wp`: `docker compose --profile tools run --rm -T wpcli <wp args>`.
+  For PHP, pass the code as one argument: `... wpcli eval "$(cat file.php)"`.
+- Install the add-on without a copy by symlinking the mounted folder, then
+  activate it: `docker compose --profile tools run --rm -T --entrypoint sh wpcli -c
+  'ln -sfn /var/www/html/wp-content/plugins/kirki-ecommerce/payments/kirki-<slug>
+  /var/www/html/wp-content/plugins/kirki-<slug> && wp --allow-root plugin activate
+  kirki-<slug>'`. Edits in `payments/` then show at once.
+- Save settings with `wp eval`: `$p = new Provider(); $p->save_settings([...]);
+  $p->set_is_enabled(true);`. Call protected methods with `ReflectionMethod`.
+  This tests the client, a token and a charge with a sandbox test nonce, with no
+  browser and no product.
+- Keep credentials in a file in the scratchpad, never in the repo, and delete the
+  file when you finish. Ask the user to rotate keys that they pasted in chat.
+- Unit tests: `bash kirki-ecommerce-test unit --filter <Name>`. On the host,
+  `vendor/bin/phpunit` prints nothing.
+- The store has no products or orders by default. A browser checkout needs a
+  product first, and the project forbids the browser unless the user allows it
+  (CLAUDE.md section 0). When allowed, run one flow and reuse it after each fix.
 
 ## Release (only when the user asks)
 
