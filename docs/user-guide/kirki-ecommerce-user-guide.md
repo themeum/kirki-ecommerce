@@ -441,13 +441,17 @@ Other actions in the **Take an Action** card:
 |---|---|
 | **Mark as paid** | Use this when you receive a payment outside the store, for example cash or bank transfer. Choose the payment method, then click **Mark as paid**. |
 | **On hold** / **Resume fulfillment** | Pause an order, then continue it later. |
-| **Cancel fulfillment** | Stop fulfilling the order. |
+| **Cancel fulfillment** | Stop fulfilling the order. The order goes back to unfulfilled and stays open. The payment status does not change. |
 | **Cancel order** | Cancel the whole order. |
 | **Add tracking** | Add a tracking number (see below). |
 | **Resend order email** | Send the order confirmation email to the customer again. |
 | **Archive order** | Move a finished order out of your main list. |
 
 The list shows only the actions that are possible for the current status.
+
+When you **delete** an order that is not yet shipped, its items go back into stock
+and its coupon use is given back. Deleting a shipped, delivered, cancelled or
+returned order does not add stock.
 
 ### Add a tracking number
 
