@@ -108,7 +108,7 @@ class MercadopagoTransactionBuilder
         ];
 
         // Mercado Pago drops an HTTP back URL, and then refuses auto_return with no success URL.
-        if (strpos($urls['success'], 'https://') === 0) {
+        if (stripos($urls['success'], 'https://') === 0) {
             $payload['auto_return'] = MercadopagoConstant::AUTO_RETURN_APPROVED;
         }
 

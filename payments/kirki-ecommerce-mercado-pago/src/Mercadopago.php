@@ -94,7 +94,7 @@ class Mercadopago extends PaymentProvider
             $response = $client->create_preference($payload, MercadopagoConstant::IDEMPOTENCY_PREFIX . $reference);
             $page_url = (string) ($response['init_point'] ?? '');
 
-            if (strpos($page_url, 'https://') !== 0) {
+            if (stripos($page_url, 'https://') !== 0) {
                 throw_anyway(__('Mercado Pago did not return a checkout page.', 'kirki-ecommerce-mercado-pago'));
             }
 
