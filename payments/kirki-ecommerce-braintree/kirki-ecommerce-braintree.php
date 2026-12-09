@@ -2,12 +2,11 @@
 
 /**
  * Plugin Name:       Kirki eCommerce Braintree
- * Plugin URI:        https://kirki.com/
  * Description:       Braintree payment gateway for Kirki eCommerce.
  * Version:           1.0.0
- * Order:             140
- * Author:            Kirki
- * Author URI:        https://kirki.com/
+ * Order:             160
+ * Author:            Themeum
+ * Author URI:        https://www.themeum.com
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       kirki-ecommerce-braintree

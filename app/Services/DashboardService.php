@@ -124,7 +124,7 @@ class DashboardService
                         ->map(fn($attribute_value) => $attribute_value->value ?? $attribute_value->color)
                         ->filter()
                         ->join(' / '),
-                    'image' => MediaAttachment::make($variant->media ?? $variant->product->media->first()->id ?? null),
+                    'image' => MediaAttachment::make($variant->media ?? $variant->product->media->first()->ID ?? null),
                     'available_quantity' => (int) $variant->available_quantity,
                 ];
             })->values()->all(),

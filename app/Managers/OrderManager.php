@@ -7,6 +7,7 @@ defined('ABSPATH') || exit;
 use Brick\Math\RoundingMode;
 use Kirki\Ecommerce\App\Actions\Order\CreateOrderAction;
 use Kirki\Ecommerce\App\Actions\Order\CreateRefundAction;
+use Kirki\Ecommerce\App\Actions\Order\DeleteOrderAction;
 use Kirki\Ecommerce\App\Actions\Order\UpdateOrderAction;
 use Kirki\Ecommerce\App\Actions\Order\UpdateRefundAction;
 use Kirki\Ecommerce\App\Constants\Order\FulfillmentStatus;
@@ -35,6 +36,8 @@ use Kirki\Ecommerce\App\Facades\Money;
 use Kirki\Ecommerce\App\Payment\Facades\Payment;
 use Kirki\Ecommerce\App\Services\CouponService;
 use Kirki\Ecommerce\Framework\Supports\Facades\Date;
+
+use function Kirki\Ecommerce\Framework\app;
 
 /**
  * Provides convenient methods for order operations.
@@ -175,6 +178,28 @@ class OrderManager
         }
 
         return $is_cancelled;
+    }
+
+    /**
+     * Cancel the fulfillment of an order.
+     *
+     * The order goes back to unfulfilled and keeps its payment status. It stays
+     * open, keeps its reserved stock and coupon usage, and sends no email.
+     *
+     * @since 1.0.4
+     *
+     * @param int $id Order ID.
+     * @return bool True when the transition was applied, false when the order's state does not allow it.
+     */
+    public function cancel_fulfillment(int $id)
+    {
+        $order = $this->order_service->find_order_or_fail($id);
+
+        if (empty(OrderStatus::get_state($order->order_status)['transitions'][OrderAction::CANCEL_FULFILLMENT])) {
+            return false;
+        }
+
+        return $this->order_service->apply_order_action($id, $order->order_status, OrderAction::CANCEL_FULFILLMENT);
     }
 
     /**
@@ -540,6 +565,8 @@ class OrderManager
     /**
      * Delete an order by ID.
      *
+     * An open order gives back its reserved stock and coupon usage first.
+     *
      * @since 1.0.0
      *
      * @param int $id Order ID.
@@ -547,7 +574,7 @@ class OrderManager
      */
     public function delete(int $id)
     {
-        return $this->order_service->delete_order($id);
+        return app()->make(DeleteOrderAction::class)->execute([$id], fn() => $this->order_service->delete_order($id));
     }
 
     /**

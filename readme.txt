@@ -4,7 +4,7 @@ Tags: ecommerce, e-commerce, online store, shopping cart, payments
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -350,6 +350,18 @@ PayPal is a trademark of PayPal, Inc. CurrencyApi and ExchangeRate-API are trade
 15. Monitor store performance with insights into sales, orders, revenue, and customer activity.
 
 == Changelog ==
+
+= 1.0.3 - Dec 01, 2026 =
+
+* New: Added Amazon Pay as a payment method.
+* New: Added support for automatically applying coupons to the cart and checkout without requiring a coupon code.
+* New: Added an option to prevent coupons from being combined with other coupons.
+* New: Added automatic coupon application to manually created orders, with the option to remove applied coupons.
+* Update: Displayed each discount on a separate line at checkout, in order details, and in email notifications.
+* Update: Redesigned admin notifications with countdown timers, Undo and Retry actions.
+* Update: Improved merchant notification messages with clearer and more relevant content.
+* Update: Refined dialog header spacing for a cleaner layout.
+* Fix: Fixed all known issues.
 
 = 1.0.2 - Nov 19, 2026 =
 

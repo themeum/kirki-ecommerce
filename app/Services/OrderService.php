@@ -434,7 +434,48 @@ class OrderService
      */
     public function lock_order(int $id)
     {
-        DB::select('SELECT id FROM ' . DB::get_table_prefix() . (new Order())->get_table() . ' WHERE id = %d FOR UPDATE', [$id]);
+        $this->lock_orders([$id]);
+    }
+
+    /**
+     * Lock several order rows until the current transaction ends.
+     *
+     * @since 1.0.4
+     *
+     * @param int[] $ids Order IDs, at least one.
+     * @return void
+     */
+    public function lock_orders(array $ids)
+    {
+        $placeholders = implode(',', array_fill(0, count($ids), '%d'));
+
+        DB::select('SELECT id FROM ' . DB::get_table_prefix() . (new Order())->get_table() . ' WHERE id IN (' . $placeholders . ') FOR UPDATE', array_values($ids));
+    }
+
+    /**
+     * Get orders with what they reserve: their items and coupons.
+     *
+     * @since 1.0.4
+     *
+     * @param int[] $ids Order IDs.
+     * @return Collection<Order>
+     */
+    public function get_orders_with_reservations(array $ids)
+    {
+        return Order::with('items', 'order_coupons')->where_in('id', $ids)->get();
+    }
+
+    /**
+     * Get the IDs of all orders matching the filters.
+     *
+     * @since 1.0.4
+     *
+     * @param OrderListFilterDTO $filters Search, status and date filters selecting the orders.
+     * @return int[]
+     */
+    public function get_order_ids(OrderListFilterDTO $filters)
+    {
+        return $this->list_query($filters)->pluck('id')->all();
     }
 
     /**
@@ -655,7 +696,8 @@ class OrderService
     /**
      * Assign a user's matching guest orders to their customer account.
      *
-     * Creates the customer record if the user has none yet.
+     * Links an unlinked customer that has the user's email first, so it is reused instead of
+     * duplicated. Creates the customer record if the user has none yet.
      *
      * @since 1.0.0
      *
@@ -670,6 +712,8 @@ class OrderService
         }
 
         $customer_service = app(CustomerService::class);
+        $customer_service->attach_wordpress_user($user->get_email(), $user_id);
+
         $customer = $customer_service->find_by_user_id($user_id);
         if (!$customer) {
             $dto = new CreateCustomerDTO();

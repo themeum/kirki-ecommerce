@@ -28,7 +28,7 @@ Test environment traps:
 
 ## 1. Skeleton
 
-- [ ] `payments/kirki-<slug>/kirki-<slug>.php` with the full header
+- [ ] `payments/kirki-ecommerce-<slug>/kirki-ecommerce-<slug>.php` with the full header
       (`architecture.md` section 2), next free `Order`, and the registration function
 - [ ] `composer.json` with the PSR-4 map (`require` only for an official SDK)
 - [ ] `assets/logo.svg` from the user. If it is missing, leave this task open and say so.
@@ -110,7 +110,7 @@ Test environment traps:
       temporary copy of the config without that exclude, inside the php
       container and with the ABSPATH prepend, or phpcs exits silently with no
       output: `php -d auto_prepend_file=bootstrap/abspath.php vendor/bin/phpcs
-      --standard=<copy> --report=json payments/kirki-<slug>`. Check that the
+      --standard=<copy> --report=json payments/kirki-ecommerce-<slug>`. Check that the
       report lists every file. Fix all findings; an `ExceptionNotEscaped`
       finding takes a justified `phpcs:ignore`, not `esc_html__()`. Delete the copy
 - [ ] `openspec validate add-<slug>-payment-gateway --strict`
