@@ -77,3 +77,17 @@ describe('SortablePaymentMethod update', () => {
     expect(screen.queryByRole('button', { name: 'Update Stripe' })).toBeNull();
   });
 });
+
+describe('SortablePaymentMethod delete', () => {
+  afterEach(cleanup);
+
+  it('shows the delete button on the PayPal row', () => {
+    const onDelete = vi.fn();
+    const paypal = { id: 'paypal', name: 'PayPal', is_offline: false, is_enabled: true };
+    renderRow({ method: paypal, onDelete });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete PayPal' }));
+
+    expect(onDelete).toHaveBeenCalledWith(paypal);
+  });
+});
