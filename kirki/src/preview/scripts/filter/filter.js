@@ -39,12 +39,13 @@
  *   price         the price slider
  */
 import './events/handleEvents';
-import { APPLY_SELECTOR, PANEL_SELECTOR, URL_PARAM, WRAPPER_SELECTOR } from './constants';
+import { APPLY_SELECTOR, DRAWER_TRIGGER_SELECTOR, PANEL_SELECTOR, URL_PARAM, WRAPPER_SELECTOR } from './constants';
 import { getCollections, getProductCollections, getTargetCollections } from './collections';
 import { getFilters, getFilterValues, getUrlValues, setFilterValues } from './store';
 import { getWrapperSelection } from './selection';
 import { writeSelection } from './sync';
 import { observeLastOption, rerenderOptions, syncLoadMore } from './options';
+import { initDrawerTriggers, syncDrawerTriggers } from './drawer';
 import { syncApplyButtons } from './panel';
 import { refreshApplyButtons, refreshSummaries } from './summary';
 
@@ -133,6 +134,11 @@ const initWrappersIn = (root) => {
 
 	const panels = [...(root.querySelectorAll?.(PANEL_SELECTOR) || [])];
 	if (root.matches?.(PANEL_SELECTOR)) panels.push(root);
+
+	const drawerContent = `${DRAWER_TRIGGER_SELECTOR}, ${PANEL_SELECTOR}, ${WRAPPER_SELECTOR}`;
+	if (root.matches?.(drawerContent) || root.querySelector?.(drawerContent)) {
+		initDrawerTriggers();
+	}
 	if (panels.length || root.querySelector?.(APPLY_SELECTOR) || root.matches?.(APPLY_SELECTOR)) {
 		syncApplyButtons();
 		refreshApplyButtons();
@@ -145,6 +151,7 @@ try {
 	initWrappersIn(document);
 	// ponytail: a draft left when the screen grows past the panel's breakpoint stays unapplied until the next change.
 	window.addEventListener('resize', syncApplyButtons);
+	window.addEventListener('resize', syncDrawerTriggers);
 
 	new MutationObserver((mutations) => {
 		mutations.forEach((mutation) => {

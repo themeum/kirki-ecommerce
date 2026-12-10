@@ -9,15 +9,23 @@
  * filters of its scope wait for it: picks in them stay a draft (the filters' own options show them), and
  * Apply applies them all at once. Otherwise every change applies at once.
  */
-import { APPLY_SELECTOR, PANEL_SELECTOR, WRAPPER_SELECTOR } from './constants';
+import {
+	APPLY_SELECTOR,
+	DRAWER_SCOPE_SELECTOR,
+	PANEL_SELECTOR,
+	WRAPPER_SELECTOR,
+} from './constants';
 import { getPicked } from './store';
 import { getWrapperSelection } from './selection';
 
 /**
  * @param {Element} element
- * @returns {HTMLElement|Document} The filter panel the element is in, or the page.
+ * @returns {HTMLElement|Document} The drawer or filter panel the element is in, or the page.
  */
-export const getScope = (element) => element.closest(PANEL_SELECTOR) || document;
+export const getScope = (element) =>
+	element.closest(DRAWER_SCOPE_SELECTOR) ||
+	element.closest(PANEL_SELECTOR) ||
+	document;
 
 /**
  * @param {HTMLElement|Document} scope
@@ -30,6 +38,8 @@ export const getScopeWrappers = (scope) => [...scope.querySelectorAll(WRAPPER_SE
  * @returns {boolean} Whether it shows on this screen width.
  */
 const isShown = (button) => {
+	const drawer = button.closest(DRAWER_SCOPE_SELECTOR);
+	if (drawer) return drawer.dataset.filterDrawerScope === 'view-result';
 	const applyOn = button.dataset.applyOn || '';
 	if (applyOn === 'md') return true;
 
@@ -43,6 +53,12 @@ const isShown = (button) => {
  *     its changes then wait for that button.
  */
 export const getWaitingScope = (element) => {
+	const drawer = element.closest(DRAWER_SCOPE_SELECTOR);
+	if (drawer) {
+		const applyButton = drawer.querySelector(APPLY_SELECTOR);
+		return applyButton && isShown(applyButton) ? drawer : null;
+	}
+
 	const button = [...document.querySelectorAll(APPLY_SELECTOR)].find(
 		(apply) => isShown(apply) && getScope(apply).contains(element),
 	);
@@ -58,6 +74,8 @@ export const getWaitingScope = (element) => {
 export const getDraftPicked = (scope) => {
 	const picked = getPicked();
 	getScopeWrappers(scope).forEach((wrapper) => {
+		if (scope === document && wrapper.closest(DRAWER_SCOPE_SELECTOR)) return;
+
 		const values = getWrapperSelection(wrapper);
 		if (values.length) {
 			picked[wrapper.dataset.filterKey] = values;

@@ -2,6 +2,7 @@
  * Buttons outside the filters' own options: Apply, Clear all and the remove button of a chip. Each works
  * on its scope (panel.js): its filter panel, or outside a panel the whole page.
  */
+import { DRAWER_SCOPE_SELECTOR } from './constants';
 import { applyFilters, applyValues, changeFilters } from './applyFilters';
 import { getProductCollections } from './collections';
 import { getFilters, getFilterValues } from './store';
@@ -16,8 +17,10 @@ import { writeSelection } from './sync';
  */
 export const applyPanel = (button) => {
 	if (button.hasAttribute('disabled')) return;
-	const wrappers = getScopeWrappers(getScope(button));
+	const scope = getScope(button);
+	const wrappers = getScopeWrappers(scope);
 	if (wrappers.length) applyFilters(wrappers);
+	if (scope.matches?.(DRAWER_SCOPE_SELECTOR)) scope.close();
 };
 
 /**
@@ -38,7 +41,11 @@ export const clearAll = (button) => {
 	if (scope !== document) {
 		const wrappers = getScopeWrappers(scope).filter((wrapper) => wrapper.dataset.filterKey !== 'sort');
 		wrappers.forEach((wrapper) => writeSelection(wrapper, []));
-		applyFilters(wrappers);
+		if (scope.matches(DRAWER_SCOPE_SELECTOR)) {
+			changeFilters(wrappers);
+		} else {
+			applyFilters(wrappers);
+		}
 		return;
 	}
 

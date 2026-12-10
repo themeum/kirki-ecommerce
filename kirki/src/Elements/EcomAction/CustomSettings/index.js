@@ -13,6 +13,7 @@ import QuantityInputSettings from './QuantityInputSettings';
 import FilterSettings from './FilterSettings';
 import CheckoutSettings from './CheckoutSettings';
 import FilterApplySettings from './FilterApplySettings';
+import FilterDrawerSettings from './FilterDrawerSettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
@@ -33,6 +34,7 @@ const ACTION_SETTINGS = {
 	'submit-review': { Component: SubmitReviewSettings },
 	'product-view-toggle': { Component: ProductViewSettings },
 	'filter-apply': { Component: FilterApplySettings },
+	'filter-button': { Component: FilterDrawerSettings },
 };
 
 const CustomSettings = () => {

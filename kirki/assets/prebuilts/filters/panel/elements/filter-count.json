@@ -3,16 +3,17 @@
 		"k-thjxjqi3": {
 			"visibility": true,
 			"collapse": false,
-			"name": "div",
+			"name": "kirki-ecom-action",
 			"title": "Filters button",
 			"properties": {
 				"tag": "button",
+				"type": "filter-button",
 				"attributes": {
 					"type": "button"
 				}
 			},
 			"className": "",
-			"source": "kirki",
+			"source": "KirkiEcommerce",
 			"id": "k-thjxjqi3",
 			"parentId": "body",
 			"styleIds": [

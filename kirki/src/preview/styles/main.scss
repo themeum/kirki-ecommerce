@@ -2,4 +2,6 @@
 // (build:css in resources/kirki/package.json, enqueued in kirki/core/Asset.php).
 // Each feature keeps its styles next to its script and is imported here.
 
+@use '../scripts/filter/drawer';
+
 @import '../scripts/globalAssets/styles/globalAssets';

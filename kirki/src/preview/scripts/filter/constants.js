@@ -8,6 +8,8 @@ export const COLLAPSE_SELECTOR = '[data-filter-collapse]';
 export const DROPDOWN_SELECTOR = '[data-filter-dropdown]';
 export const CHILDREN_SELECTOR = '[kirki-ecom-items="filter-children"]';
 export const PANEL_SELECTOR = '[kirki-ecom-wrapper="filter-panel"]';
+export const DRAWER_TRIGGER_SELECTOR = '[kirki-ecom-action="filter-button"][data-filter-show-on]';
+export const DRAWER_SCOPE_SELECTOR = '[data-filter-drawer-scope]';
 export const APPLY_SELECTOR = '[kirki-ecom-action="filter-apply"]';
 export const CLEAR_SELECTOR = '[kirki-ecom-action="filter-clear"]';
 export const CHIP_REMOVE_SELECTOR = '[kirki-ecom-action="filter-chip-remove"]';

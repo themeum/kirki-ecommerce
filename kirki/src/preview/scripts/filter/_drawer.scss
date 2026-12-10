@@ -1,0 +1,90 @@
+// Keep the source hidden in the page. A standalone panel becomes visible only inside the dialog.
+[data-filter-drawer-source]:not([data-filter-drawer-content]) {
+	display: none !important;
+}
+
+[kirki-ecom-action="filter-button"][data-filter-show-on]:not([data-filter-trigger-visible="true"]) {
+	display: none !important;
+}
+
+[kirki-ecom-action="filter-button"][data-filter-trigger-visible="true"] {
+	display: inline-flex !important;
+}
+
+.kirki-filter-drawer {
+	box-sizing: border-box;
+	position: fixed;
+	inset: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	max-height: none;
+	overflow: hidden;
+	background: transparent;
+
+	&::backdrop {
+		background: transparent;
+	}
+
+	// Older saved drawers can have the setting enabled before an Overlay meta was added.
+	&[data-overlay]:not(:has(> [kirki-ecom-meta="overlay"])) {
+		background: rgba(0, 0, 0, 0.6);
+	}
+
+	> [kirki-ecom-meta="overlay"] {
+		position: absolute !important;
+		inset: 0 !important;
+		width: 100% !important;
+		height: 100% !important;
+		z-index: 0 !important;
+	}
+
+	[data-filter-drawer-content] {
+		box-sizing: border-box;
+		display: block !important;
+		position: relative !important;
+		inset: auto !important;
+		transform: none;
+		translate: none !important;
+		width: min(100%, 340px) !important;
+		height: 100% !important;
+		visibility: visible !important;
+		overflow: auto;
+		background-color: white;
+		z-index: 1;
+
+		> [kirki-ecom-meta="overlay"] {
+			display: none !important;
+		}
+	}
+
+	&[data-position="right"] [data-filter-drawer-content] {
+		margin-left: auto;
+		margin-right: 0;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		&[open] [data-filter-drawer-content] {
+			animation: kirki-ecom-slide-from-left 240ms ease-out both;
+		}
+
+		&[open][data-position="right"] [data-filter-drawer-content] {
+			animation-name: kirki-ecom-slide-from-right;
+		}
+	}
+
+	&[data-close-button="false"] [data-ecom-close] {
+		display: none !important;
+	}
+}
+
+[data-filter-drawer-overlay]:not(.kirki-filter-drawer [data-filter-drawer-overlay]) {
+	display: none !important;
+}
+
+.kirki-filter-drawer-footer {
+	padding: 16px 24px 0;
+}

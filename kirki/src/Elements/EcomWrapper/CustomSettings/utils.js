@@ -48,6 +48,7 @@ export const getCartPaginationLabel = (paginationType) => {
 // Each panel keeps its visible content in a positioned child above this fixed backdrop.
 const OVERLAY_OPACITY = {
 	'floating-cart': 0.4,
+	'filter-drawer': 0.6,
 	'quick-view-popup': 0.5,
 	'quick-view-bottom-drawer': 0.4,
 	'login-prompt-overlay': 0.5,
@@ -79,6 +80,33 @@ const setContentPosition = (contentId, position, viewport) => {
 	return true;
 };
 
+const findOverlayMeta = (kirki, wrapper) =>
+	(wrapper.children || []).find((id) => {
+		const child = kirki.getCanvasElement(id);
+		return child?.name === 'kirki-ecom-meta' && child.properties?.type === 'overlay';
+	});
+
+export const toggleOverlayMeta = (wrapperId, enabled, { type, customAttributes } = {}) => {
+	const { kirki } = window;
+	const wrapper = kirki.getCanvasElement(wrapperId);
+	if (!wrapper) return;
+
+	const overlayId = findOverlayMeta(kirki, wrapper);
+	if (enabled && !overlayId) {
+		kirki.addElement({
+			name: 'kirki-ecom-meta',
+			title: __('Overlay', 'kirki-ecommerce'),
+			parentId: wrapperId,
+			index: 0,
+			properties: { tag: 'div', type: 'overlay', contents: [''], manualDelete: false, ...(customAttributes && { customAttributes }) },
+			changeSelectedElement: false,
+			styleVariant: { md: getOverlayStyle(type ?? wrapper.properties?.type) },
+		});
+	} else if (!enabled && overlayId) {
+		kirki.deleteElement({ elementId: overlayId, forceDelete: true, changeElementSelector: false });
+	}
+};
+
 /**
  * Adds or removes the overlay meta (kirki-ecom-meta type "overlay") inside a panel wrapper
  * (floating cart, quick view) when its overlayBackground setting changes. It is a real child,
@@ -93,7 +121,7 @@ export const toggleOverlay = (wrapperId, enabled) => {
 	if (!wrapper) {
 		return;
 	}
-	const overlayId = (wrapper.children || []).find((id) => kirki.getCanvasElement(id)?.properties?.type === 'overlay');
+	const overlayId = findOverlayMeta(kirki, wrapper);
 
 	if (enabled && !overlayId) {
 		const contentId = (wrapper.children || []).find((id) => kirki.getCanvasElement(id)?.name === 'div');
@@ -115,15 +143,7 @@ export const toggleOverlay = (wrapperId, enabled) => {
 		}
 		kirki.updateElementProperties(wrapperId, { overlayContentPosition: { contentId, positions } });
 
-		kirki.addElement({
-			name: 'kirki-ecom-meta',
-			title: __('Overlay', 'kirki-ecommerce'),
-			parentId: wrapperId,
-			index: 0,
-			properties: { tag: 'div', type: 'overlay', contents: [''], manualDelete: false },
-			changeSelectedElement: false,
-			styleVariant: { md: getOverlayStyle(wrapper.properties?.type) },
-		});
+		toggleOverlayMeta(wrapperId, true);
 	}
 
 	if (!enabled) {
@@ -139,8 +159,6 @@ export const toggleOverlay = (wrapperId, enabled) => {
 		if (previousPosition) {
 			kirki.updateElementProperties(wrapperId, { overlayContentPosition: null });
 		}
-		if (overlayId) {
-			kirki.deleteElement({ elementId: overlayId, forceDelete: true, changeElementSelector: false });
-		}
+		toggleOverlayMeta(wrapperId, false);
 	}
 };

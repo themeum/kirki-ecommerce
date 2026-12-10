@@ -1,5 +1,6 @@
 import React from 'react';
 import CustomSettings from './CustomSettings';
+import { getDrawerViewport, isDrawerVisibleOnCanvas } from './CustomSettings/filterDrawerViewport';
 import filterAction from './filter';
 import { removeHyphenAndCapitalize } from '../utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
@@ -7,6 +8,7 @@ import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 import { isArrowHidden } from '../EcomItems/CustomSettings/Gallery/galleryArrows';
 
 const { kirki } = window;
+const { __ } = window.wp.i18n;
 
 // Action types with their own defaults, one file each (properties.type -> definition).
 const ACTION_TYPES = {
@@ -23,13 +25,14 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 	}
 
 	const Tag = properties.tag || ACTION_TYPES[properties.type]?.properties.tag || 'button';
+	const attributes = kirki.getAllAttributes(element);
 
 	if (Tag === 'input') {
 		// The filter checkbox, or a price slider input (price-min / price-max). A void tag, so no children.
 		const isPriceInput = properties.type === 'price-min' || properties.type === 'price-max';
 		return (
 			<input
-				{...kirki.getAllAttributes(element)}
+				{...attributes}
 				type={isPriceInput ? 'range' : 'checkbox'}
 				className={className}
 				readOnly
@@ -38,12 +41,26 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 		);
 	}
 
+	const isFilterButton = properties.type === 'filter-button';
+	const setFilterButtonRef = (node) => {
+		if (typeof elementRef === 'function') elementRef(node);
+		else if (elementRef) elementRef.current = node;
+		if (!node) return;
+
+		// Each canvas can render a different device at the same time.
+		const viewports = kirki.getViewPortList();
+		const showOn = getDrawerViewport(properties, viewports);
+		const shown = isDrawerVisibleOnCanvas(node, showOn, viewports, kirki.getActiveViewportName());
+		node.style.setProperty('display', shown ? 'inline-flex' : 'none', 'important');
+	};
+
 	return (
 		<Tag
-			{...kirki.getAllAttributes(element)}
+			{...attributes}
 			type={Tag === 'button' ? 'button' : undefined}
+			disabled={isFilterButton && properties.settings?.enabled === false ? true : attributes?.disabled}
 			className={className}
-			ref={elementRef}
+			ref={isFilterButton ? setFilterButtonRef : elementRef}
 		>
 			{element?.children?.length ? renderChildren?.() : 'Hello world'}
 		</Tag>
@@ -65,6 +82,10 @@ const getTitle = (element) => {
 
 		case 'product-view-toggle':
 			elementName = 'Products view toggle';
+			break;
+
+		case 'filter-button':
+			elementName = __('Drawer settings', 'kirki-ecommerce');
 			break;
 
 		case 'submit-review':
