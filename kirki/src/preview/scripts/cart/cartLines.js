@@ -104,9 +104,10 @@ const saveLine = async (line, quantity) => {
 	line.removeAttribute('aria-busy');
 };
 
-const lineStates = (lineState) => {
-	const lineId = CSS.escape(lineState.dataset.ecomCartLine || '');
-	return [...lineState.parentElement.querySelectorAll(`${LINE_STATE_SELECTOR}[data-ecom-cart-line="${lineId}"]`)];
+/** Every state of every copy of the line on the page (the cart page, the mini cart, ...). */
+const lineStates = (cartItemId) => {
+	const lineId = CSS.escape(cartItemId || '');
+	return [...document.querySelectorAll(`${LINE_STATE_SELECTOR}[data-ecom-cart-line="${lineId}"]`)];
 };
 
 const showLineState = (states, value) => {
@@ -119,39 +120,54 @@ const showLineState = (states, value) => {
 	});
 };
 
+// A cart refresh renders a waiting line in its default state again, so show it as removing again.
+const refreshObserver = new MutationObserver(() => {
+	pendingRemovals.forEach((_, cartItemId) => showLineState(lineStates(cartItemId), REMOVING));
+});
+
+const forgetRemoval = (cartItemId) => {
+	pendingRemovals.delete(cartItemId);
+	if (pendingRemovals.size === 0) {
+		refreshObserver.disconnect();
+	}
+};
+
 const startRemoving = (line) => {
 	const lineState = line.closest(LINE_STATE_SELECTOR);
-	const states = lineState ? lineStates(lineState) : [];
-	const removing = states.find((state) => state.dataset.ecomStateValue === REMOVING);
-	if (!removing) {
+	const { cartItemId } = line.dataset;
+	const states = lineState ? lineStates(cartItemId) : [];
+	if (!states.some((state) => state.dataset.ecomStateValue === REMOVING)) {
 		return false;
 	}
 
-	const { cartItemId } = line.dataset;
 	showLineState(states, REMOVING);
 
+	const asset = line.closest(`[${ASSET_ATTRIBUTE}]`);
 	const timer = setTimeout(() => {
-		pendingRemovals.delete(cartItemId);
-		const removingLine = removing.querySelector(LINE_SELECTOR) || line;
-		saveLine(removingLine, 0);
+		forgetRemoval(cartItemId);
+		// The line may have been rendered again since the click: delete through its current copy in the same cart.
+		const removing = lineStates(cartItemId).find(
+			(state) => state.dataset.ecomStateValue === REMOVING && state.closest(`[${ASSET_ATTRIBUTE}]`) === asset,
+		);
+		saveLine(removing?.querySelector(LINE_SELECTOR) || line, 0);
 	}, REMOVE_DELAY);
 	pendingRemovals.set(cartItemId, { timer, activeState: lineState.dataset.ecomStateValue });
+	refreshObserver.observe(document.body, { childList: true, subtree: true });
 
 	return true;
 };
 
 /** @param {HTMLElement} undoButton */
 const undoRemoving = (undoButton) => {
-	const removing = undoButton.closest(LINE_STATE_SELECTOR);
-	const line = removing?.querySelector(LINE_SELECTOR);
-	const pending = line ? pendingRemovals.get(line.dataset.cartItemId) : null;
+	const cartItemId = undoButton.closest(LINE_STATE_SELECTOR)?.dataset.ecomCartLine;
+	const pending = pendingRemovals.get(cartItemId);
 	if (!pending) {
 		return;
 	}
 
 	clearTimeout(pending.timer);
-	pendingRemovals.delete(line.dataset.cartItemId);
-	showLineState(lineStates(removing), pending.activeState);
+	forgetRemoval(cartItemId);
+	showLineState(lineStates(cartItemId), pending.activeState);
 };
 
 const handleClick = async (event) => {
@@ -209,6 +225,7 @@ const flushPendingRemovals = () => {
 		updateLine(cartItemId, 0, true).catch((error) => console.error(error));
 	});
 	pendingRemovals.clear();
+	refreshObserver.disconnect();
 };
 
 document.addEventListener('click', handleClick);

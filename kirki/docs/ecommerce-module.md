@@ -260,7 +260,8 @@ Classes under `Kirki\EcommerceElements\` load through Kirki eCommerce's Composer
   item id). Without a cart it renders as designed. `cartLines.js`: an out-of-stock line accepts only
   `remove-from-cart`; `remove-from-cart` shows the `removing` state and deletes the line after 3 seconds unless
   `undo-remove-from-cart` is clicked (lines without a `removing` state are deleted at once; on `pagehide` the lines
-  still waiting are deleted with a `keepalive` request). The cart item's
+  still waiting are deleted with a `keepalive` request). Every copy of the line on the page shows the state, and a
+  cart refresh during the wait shows the line as `removing` again (a `MutationObserver` while lines wait). The cart item's
   "Remove button" setting (`settings.removeButton`, default on) is passed down as
   `kirki_ecommerce_cart_item_settings`; when it is off, `RemoveFromCartAction` (and the editor's `EcomAction`)
   render nothing.
