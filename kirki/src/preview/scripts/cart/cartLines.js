@@ -59,8 +59,9 @@ const nextQuantity = (line, action) => {
 /**
  * @param {string} cartItemId
  * @param {number} quantity 0 removes the line.
+ * @param {boolean} keepalive Let the request finish after the page unloads.
  */
-const updateLine = async (cartItemId, quantity) => {
+const updateLine = async (cartItemId, quantity, keepalive = false) => {
 	const { restUrl, nonce } = window.wp_kirki_ecommerce || {};
 
 	const headers = { 'Content-Type': 'application/json' };
@@ -68,7 +69,7 @@ const updateLine = async (cartItemId, quantity) => {
 		headers['X-WP-Nonce'] = nonce;
 	}
 
-	const request = { method: 'DELETE', credentials: 'same-origin', headers };
+	const request = { method: 'DELETE', credentials: 'same-origin', headers, keepalive };
 	if (quantity > 0) {
 		request.method = 'PUT';
 		request.body = JSON.stringify({ quantity });
@@ -201,4 +202,14 @@ const handleClick = async (event) => {
 	await saveLine(line, quantity);
 };
 
+// Leaving the page before REMOVE_DELAY still deletes the lines waiting in their removing state.
+const flushPendingRemovals = () => {
+	pendingRemovals.forEach(({ timer }, cartItemId) => {
+		clearTimeout(timer);
+		updateLine(cartItemId, 0, true).catch((error) => console.error(error));
+	});
+	pendingRemovals.clear();
+};
+
 document.addEventListener('click', handleClick);
+window.addEventListener('pagehide', flushPendingRemovals);
