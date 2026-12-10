@@ -15,3 +15,7 @@ export const CHIPS_SELECTOR = '[kirki-ecom-items="filter-chips"]';
 export const PRODUCTS_TYPE = 'kirki_ecommerce_products';
 export const URL_PARAM = 'filter';
 export const PRICE_DELAY = 300;
+export const SEARCH_SELECTOR = '[kirki-ecom-action="product-search"]';
+export const SEARCH_INPUT_SELECTOR = '[kirki-ecom-action="product-search-input"]';
+export const SEARCH_CLEAR_SELECTOR = '[kirki-ecom-action="product-search-clear"]';
+export const SEARCH_PARAM = 'q';

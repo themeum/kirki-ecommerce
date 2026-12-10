@@ -5,8 +5,10 @@ import { removeHyphenAndCapitalize } from '../utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 import { isArrowHidden } from '../EcomItems/CustomSettings/Gallery/galleryArrows';
+import { syncSearchLink } from './CustomSettings/ProductSearchSettings';
 
 const { kirki } = window;
+const { useEffect } = kirki.hooks;
 
 // Action types with their own defaults, one file each (properties.type -> definition).
 const ACTION_TYPES = {
@@ -17,12 +19,29 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 	const element = kirki.getCanvasElement(elementId);
 	const properties = element?.properties || {};
 
+	const searchCollectionId = properties.collectionFilter?.collectionId;
+	useEffect(() => {
+		if (properties.type === 'product-search') syncSearchLink(elementId);
+	}, [elementId, properties.type, searchCollectionId]);
+
 	// The gallery's arrows are set to 'none', so the button is not rendered
 	if (isArrowHidden(element)) {
 		return null;
 	}
 
 	const Tag = properties.tag || ACTION_TYPES[properties.type]?.properties.tag || 'button';
+
+	if (properties.type === 'product-search-input') {
+		return (
+			<input
+				{...kirki.getAllAttributes(element)}
+				type="search"
+				className={className}
+				readOnly
+				ref={elementRef}
+			/>
+		);
+	}
 
 	if (Tag === 'input') {
 		// The filter checkbox, or a price slider input (price-min / price-max). A void tag, so no children.
@@ -81,6 +100,18 @@ const getTitle = (element) => {
 
 		case 'quantity-input':
 			elementName = 'Quantity input';
+			break;
+
+		case 'product-search':
+			elementName = 'Product search';
+			break;
+
+		case 'product-search-input':
+			elementName = 'Search input';
+			break;
+
+		case 'product-search-clear':
+			elementName = 'Clear search';
 			break;
 
 		default:
