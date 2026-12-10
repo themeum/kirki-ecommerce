@@ -8,6 +8,7 @@ description: Generate the Kirki eCommerce release changelog from git and write i
 Write a plain-language changelog for the next Kirki eCommerce release and store
 it in `readme.txt`. The readers are store owners on WordPress.org, not
 developers, so every line must make sense to someone who never saw the code.
+The core principle: write what changed, not what the development team did.
 
 All paths are relative to the plugin root (the folder that holds
 `kirki-ecommerce.php` and `readme.txt`). Run git commands from there.
@@ -59,75 +60,129 @@ update, removed settings or features, changes to the data that search engines
 read, currency or compatibility limits, and email or checkout behaviour. A store
 owner needs to know about these, so describe them in plain words.
 
-**Leave out only developer-only work**, which has no effect on a running
-store: tests, CI and deploy workflows, WP-CLI or other developer commands,
-refactors and renames with no visible effect, `openspec/`, `dev-tools/`,
-`docker/`, internal docs, lint/format, and dependency bumps with no visible
-effect. If you are not sure whether a change reaches the store, keep it and
-mention it in your report.
+**Keep changes to the public extension API** that theme and add-on developers
+use: new, deprecated, or removed hooks, template overrides, and REST routes.
+
+**Leave out only internal work**, which has no effect on a running store or on
+developers who extend it: tests, CI and deploy workflows, WP-CLI or other
+developer commands, refactors and renames with no visible effect, `openspec/`,
+`dev-tools/`, `docker/`, internal docs, lint/format, and dependency bumps with
+no visible effect. If you are not sure whether a change reaches the store, keep
+it and mention it in your report.
 
 **One line per change.** Combine the commits of one change into one line (ten
-commits on the bKash gateway are one line), but never combine different
-changes into one line, even when they are similar. Two new gateways are two
+commits on the bKash gateway are one line), and never combine different
+significant changes, even when they are similar. Two new gateways are two
 lines; a faster dialog and a hidden tax field are two lines. A reader scans
-for the one change they care about, and a combined line hides it.
+for the one change they care about, and a combined line hides it. Only small
+related changes with the same purpose and the same effect on the store can
+share one line.
+
+**Only verified changes.** Every line names one specific change that you found
+in the commits or the diff. Never write a catch-all line such as "Various
+minor bugs", "Resolved all known issues", or "Overall improvements".
 
 ## 4. Write the entries
 
-The 1.0.1 entry in `readme.txt` is the style to follow. One line per change,
-in this exact form:
+One line per change, in this exact form:
 
 ```
-* New: Added bKash as a payment method.
-* New: Hid payment methods at checkout that cannot accept the customer’s currency.
-* Update: Redesigned the “Add a payment method” dialog with search and ready-made manual methods.
-* Update: Removed product schema profiles. All products now use the same search engine data, and saved profiles are deleted on update.
-* Update: Improved the speed of bulk updates for product variants.
-* Fix: Stopped tax from being charged on variants with “Charge tax” turned off.
-* Fix: Fixed product images not showing correctly on analytics page.
+* Breaking: PHP 8.2 or later is now required.
+* Security: Stronger permission checks for administrative actions.
+* New: Braintree payment integration.
+* Improvement: Faster bulk updates for product variants.
+* Improvement: Checkout now hides payment methods that cannot accept the customer's currency.
+* Improvement: The "Cancel fulfillment" action now marks orders as unfulfilled instead of canceled.
+* Improvement: Renamed payment method plugins with migration support via the "Update now" option in Payments settings.
+* Fix: Tax charged on variants with "Charge tax" turned off.
+* Fix: Missing product images on the analytics page.
+* Deprecated: Legacy template override filter. Use the new template override filter instead.
+* Removed: Product schema profiles. Saved profiles are deleted on update.
 ```
 
 These lines show the style only. Take every fact from the git history, never
 from these examples.
 
-- **Form** is `* <Type>: <Description>`. One space after the colon. No dash
-  between the type and the description.
-- **Type** is one of `New` (a feature that did not exist), `Update` (an
-  existing feature works better or differently, or was removed), `Fix`
-  (something was broken and now works). There is no other type; technical
-  changes go under one of these three. Order the list: all New, then all
-  Update, then all Fix. Inside a type, put the change most owners care about
-  first.
-- **Start with a past-tense verb** that says what the release did, as a
-  release note does. Do not write "Customers can now…", "X is faster", or
-  "X no longer…". Use the verb that fits the change:
-  - New: "Added …", or the action itself ("Hid …", "Showed …").
-  - Update: "Improved the speed of …", "Improved …", "Redesigned …",
-    "Changed X to …", "Made X …", "Hid …", "Removed …", "Added …" (for a
-    small addition to an existing feature).
-  - Fix: "Fixed X not showing correctly", "Fixed X not …", "Stopped X from …",
-    "Removed the wrong X from …".
-- **Description** is one short sentence, about 15 words or fewer. Say what was
-  added, changed, or fixed, and stop. A changelog line tells the reader *that*
-  something changed so they can decide if it matters to them; it is not
-  documentation. Leave out how to turn it on, where to find it, step-by-step
-  use, and side details. Use a second sentence only for something an owner
-  must know before they update, such as a removed feature or data that is
-  deleted on update.
-- **Be specific, not long.** Name the exact feature or thing that changed, so
-  the line is not vague: "Fixed the product selection dialog" says nothing;
-  "Improved the speed of the product selection dialog" names the change. If
-  the commits do not tell you what changed, read the diff, but put only the
-  result in the line.
-- **Typography:** use curly quotes for UI labels and apostrophes (“Charge
-  tax”, customer’s), like the 1.0.1 entry. End every line with a period.
-- **No code.** No code names (functions, classes, fields, tables, options,
-  hooks), file names or paths, commands, backticks, PR numbers, commit hashes,
-  or branch names. Technical words a store owner does not know (API, endpoint,
-  refactor, JSON-LD, migration) become plain words: "search engine data",
-  "deleted on update".
-- Payment gateways, shipping, tax, and similar features keep their real names
-  (PayPal, bKash, SSLCommerz, EU VAT), because owners search for those.
+### 4.1 Categories
+
+Use only these categories, and only the ones the release needs:
+
+| Category | Use for |
+|----------|---------|
+| `Breaking` | A change that is not backward compatible: a higher PHP, WordPress, or Kirki eCommerce requirement, or a change that breaks existing setups. |
+| `Security` | A security hardening or a vulnerability fix. |
+| `New` | A feature, function, or integration that did not exist. |
+| `Improvement` | An existing feature works better or differently: speed, behaviour, design, usability. |
+| `Fix` | Something was broken and now works. |
+| `Deprecated` | A feature, hook, or function that will be removed later. |
+| `Removed` | A feature, setting, or function that is no longer available. |
+
+Never use other prefixes such as `Update`, `Added`, `Enhanced`, `Bugfix`, or
+`Tweak`.
+
+**Order** the list: Breaking, Security, New, Improvement, Fix, Deprecated,
+Removed. Inside a category, put the change that affects the most stores first,
+and keep related lines together.
+
+### 4.2 How each category reads
+
+The category already says what kind of change it is, so the description does
+not repeat it. Do not start with "Added", "Improved", "Fixed", "Resolved an
+issue where", or similar words.
+
+- **New:** name the feature directly. "Braintree payment integration.",
+  "Custom email templates.", "Support for multiple currencies."
+- **Improvement:** name the better result or the new behaviour. "Faster
+  loading of the product editor.", "The built-in PayPal payment method can now
+  be removed.", "More accurate stock availability calculations."
+- **Fix:** name the wrong behaviour that is now gone. "Incorrect currency
+  formatting for negative amounts.", "Coupon discounts not being applied to
+  eligible orders."
+- **Security:** name the hardened area without details that help an attacker.
+  "Stronger permission checks for administrative actions."
+- **Breaking:** name the change, its effect, and what the owner must do.
+- **Deprecated:** name the deprecated item and its replacement, if there is one.
+- **Removed:** name what is gone, and what happens to its saved data.
+
+### 4.3 Writing rules
+
+- **Form** is `* <Category>: <Description>.` One space after the colon. No
+  bold, no dash between the category and the description. End every line with
+  a period. A line does not need to be a full sentence.
+- **Short.** Remove filler words and introductory phrases ("Resolved an issue
+  where", "Fixed a bug that caused", "We have added", "It is now possible to",
+  "In order to", "Successfully implemented"). A changelog line tells the reader
+  *that* something changed so they can decide if it matters to them; it is not
+  documentation. Leave out side details and step-by-step use.
+- **Customer outcome, not implementation.** "Faster checkout processing.", not
+  "Refactored the checkout API and optimized database queries."
+- **Specific.** Name the exact feature, screen, or behaviour. "Fix: Dashboard
+  issues." or "Improvement: Better user experience." say nothing; "Fix:
+  Missing product images in the low-stock list." names the change. If the
+  commits do not tell you what changed, read the diff, but put only the result
+  in the line.
+- **No unverified claims.** Do not write "significantly", "much faster", or
+  numbers, unless a commit or PR shows a measured result.
+- **Required actions.** When the owner must do something (run a migration,
+  change a setting, update a gateway), say what and where, for example: via the
+  "Update now" option in Payments settings. For a complex migration or a
+  Breaking change, add a link to the documentation if one exists.
+- **Terminology.** Use the exact feature names and UI labels from the plugin,
+  with consistent capital letters. Put a UI label, button, or action in
+  straight double quotes ("Charge tax", "Update now"). Do not invent another
+  name for an existing feature.
+- **Brand names.** Payment gateways, shipping, tax, and similar features keep
+  their real names and spelling (PayPal, Braintree, Afterpay, bKash,
+  SSLCommerz, EU VAT), because owners search for those.
+- **Tone.** Simple, neutral, professional American English. No marketing
+  words, emojis, or exclamation marks. No "we", "our", or "you" unless the line
+  is unclear without them.
+- **No code.** No code names (functions, classes, fields, tables, options),
+  file names or paths, commands, backticks, PR numbers, commit hashes, or
+  branch names. Technical words a store owner does not know (API, endpoint,
+  refactor, JSON-LD, migration table) become plain words: "search engine
+  data", "deleted on update". A developer-facing line (a hook in `New` or
+  `Deprecated`) describes the hook by what it does, not by its code name.
 - Call the plugin "Kirki eCommerce", never just "Kirki". "Kirki" is a
   different product.
 
@@ -148,9 +203,21 @@ Change nothing else in `readme.txt`. The script prints a warning when
 `Stable tag:` differs from the version; pass that warning on to the user but do
 not edit the tag.
 
-## 6. Report
+## 6. Check, then report
 
-Tell the user, briefly:
+Before you report, check every line against this list and fix what fails:
+
+- Correct category, and the list is in category order.
+- Short, with no words that repeat the category and no filler phrases.
+- One significant change per line.
+- Exact feature names, UI labels, and brand names.
+- The outcome for the store is clear.
+- Required actions are included.
+- No vague, catch-all, or unverified claims.
+- Same spelling, punctuation, and capital letters in all lines.
+- The version and date are correct.
+
+Then tell the user, briefly:
 
 - the base and target used, and the version
 - whether the entry was inserted or replaced

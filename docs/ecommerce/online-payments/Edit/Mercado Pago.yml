@@ -1,0 +1,28 @@
+info:
+  name: Mercado Pago
+  type: http
+  seq: 14
+  tags:
+    - online-payments
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/online-payments/mercado-pago"
+  body:
+    type: json
+    data: |-
+      {
+        "data": {
+          "access_token": "APP_USR-your-test-seller-access-token",
+          "country": "MLB",
+          "webhook_secret": "your-webhook-secret"
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

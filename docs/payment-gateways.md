@@ -342,14 +342,32 @@ sent by the browser is ignored.
 The hash comes from the same bucket as the zip. It catches a damaged or
 swapped file. It does not protect against someone who can write to the bucket.
 
+### Bundled gateways (PayPal)
+
+PayPal is part of Kirki eCommerce, not a catalog package.
+`GET /online-payments/installable` adds it at the top of the catalog list, with
+its local logo, `version` `""`, no update fields, and `is_installed` false only
+when the merchant removed it. A catalog entry with the id `paypal` is dropped.
+When the catalog cannot be loaded, the endpoint still fails, and PayPal is not
+returned alone.
+
+`POST /online-payments/install` with `id` `paypal` takes PayPal out of the
+`removed_providers` list of the `payment` settings option. It does not read the
+catalog and does not download anything. When PayPal is listed, it returns 409,
+the same as for any installed gateway.
+
 ### Removing a gateway
 
 `DELETE /online-payments/{id}` deactivates the gateway plugin and deletes its
 files. The settings dialog asks for confirmation first. The plugin is found from
 the file of the provider class, so only a gateway that lives in its own plugin
-folder can be removed. Built-in gateways (PayPal) return 400, and unknown ids
-return 404. The saved gateway settings stay in the database, so adding the
-gateway again restores them.
+folder can be removed this way. Unknown ids return 404. The saved gateway
+settings stay in the database, so adding the gateway again restores them.
+
+A bundled gateway (PayPal) has no plugin. `DELETE /online-payments/paypal` adds
+`paypal` to `removed_providers` and returns 200. PayPal is then not registered,
+so it is not in any list, not at checkout, and its webhook URL returns 404,
+until it is added again. A second `DELETE` returns 404.
 
 ---
 
@@ -533,5 +551,6 @@ slug.
 - **No admin-supplied URLs.** Only catalog entries can be installed or
   updated.
 - **No "Coming Soon".** A gateway that is not built and uploaded is not
-  listed. PayPal is built into the store, so it is not in the catalog.
+  listed. PayPal is built into the store, so it is not in the catalog. The
+  installable list adds it (section 7).
 - **Base URL is code.** There is no settings screen for the bucket address.

@@ -34,8 +34,6 @@ type SortablePaymentMethodProps = {
   onUpdate?: () => void;
 };
 
-const UNDELETABLE_METHOD_IDS: PaymentMethod['id'][] = ['paypal'];
-
 const getIconUrl = (icon: PaymentMethod['icon']) => {
   if (typeof icon !== 'string') {
     return null;
@@ -86,7 +84,6 @@ const SortablePaymentMethod = (props: SortablePaymentMethodProps) => {
   } = useSortable({ id: method.id });
 
   const name = method.name ?? '';
-  const isDeletable = !UNDELETABLE_METHOD_IDS.includes(method.id);
   const canUpdate = updateStatus === 'update-available';
 
   return (
@@ -155,20 +152,18 @@ const SortablePaymentMethod = (props: SortablePaymentMethodProps) => {
 
       <StackedItemActions>
         <ActionGroup gap={1}>
-          {isDeletable && (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={sprintf(
-                /* translators: %s: payment method name */
-                __('Delete %s', 'kirki-ecommerce'),
-                name,
-              )}
-              onClick={() => onDelete(method)}
-            >
-              <TrashIcon />
-            </Button>
-          )}
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={sprintf(
+              /* translators: %s: payment method name */
+              __('Delete %s', 'kirki-ecommerce'),
+              name,
+            )}
+            onClick={() => onDelete(method)}
+          >
+            <TrashIcon />
+          </Button>
           <Button
             variant="ghost"
             size="icon-sm"
