@@ -11,7 +11,7 @@ use Kirki\Ecommerce\Payments\AmazonpayUnknownResultException;
 use Kirki\Ecommerce\Tests\Unit\TestCase;
 
 foreach (['AmazonpayConstant', 'AmazonpayRejectedException', 'AmazonpayUnknownResultException', 'AmazonpaySigner', 'AmazonpayClient'] as $amazonpay_class) {
-    require_once dirname(__DIR__, 3) . '/payments/kirki-amazon-pay/src/' . $amazonpay_class . '.php';
+    require_once dirname(__DIR__, 3) . '/payments/kirki-ecommerce-amazon-pay/src/' . $amazonpay_class . '.php';
 }
 
 class AmazonpayClientTest extends TestCase

@@ -1,12 +1,12 @@
 ---
 name: payment-gateway
-description: Add a new online payment gateway add-on to Kirki eCommerce (payments/kirki-<slug>/), or change an existing one, following the bKash/SSLCommerz standard. Holds the full architecture, payment lifecycle, gateway research questions and Definition of Done, so no session needs to re-scan the gateways. Use whenever the user asks to add, integrate, support, build, or plan a payment gateway / payment method / PSP (Stripe, Adyen, Paytm, Alipay, Flutterwave, Mercado Pago, any provider), asks how payments work in this plugin, or works inside payments/kirki-*.
+description: Add a new online payment gateway add-on to Kirki eCommerce (payments/kirki-ecommerce-<slug>/), or change an existing one, following the bKash/SSLCommerz standard. Holds the full architecture, payment lifecycle, gateway research questions and Definition of Done, so no session needs to re-scan the gateways. Use whenever the user asks to add, integrate, support, build, or plan a payment gateway / payment method / PSP (Stripe, Adyen, Paytm, Alipay, Flutterwave, Mercado Pago, any provider), asks how payments work in this plugin, or works inside payments/kirki-ecommerce-*.
 ---
 
 # Payment gateway
 
 Kirki eCommerce takes online payments through **gateway add-ons**: one small
-WordPress plugin per gateway in `payments/kirki-<slug>/`. Each add-on extends the
+WordPress plugin per gateway in `payments/kirki-ecommerce-<slug>/`. Each add-on extends the
 core `PaymentProvider` class and registers itself through a filter. The store
 installs add-ons from a remote catalog (S3).
 
@@ -22,11 +22,19 @@ gateways:
 
 ## The reference gateways
 
-Copy **only** `payments/kirki-sslcommerz/`, `payments/kirki-bkash/` and
-`payments/kirki-amazon-pay/`, and their tests in `tests/Unit/Payment/`. They
-follow every rule in `lifecycle.md`. Amazon Pay is the model for signed API
+Copy **only** `payments/kirki-ecommerce-sslcommerz/`, `payments/kirki-ecommerce-bkash/`,
+`payments/kirki-ecommerce-amazon-pay/` and `payments/kirki-ecommerce-mercado-pago/`, and their
+tests in `tests/Unit/Payment/`. They follow every rule in `lifecycle.md`. Amazon Pay is the model for signed API
 requests (RSA-PSS without a library), a checkout that the gateway's script
-starts, AWS SNS notifications, and a PEM key in a settings field.
+starts, AWS SNS notifications, and a PEM key in a settings field. Mercado Pago
+is the model for a Bearer-token JSON API, an HMAC-signed webhook that is only a
+hint, a payment search by our reference, an account-bound currency, and a
+hosted page where the shopper can retry.
+`payments/kirki-ecommerce-braintree/` is the model for pattern D+ (payment fields and
+wallets in the page, a server charge of a nonce), a GraphQL API, several
+methods in one dialog, delayed settlement and form-posted XML webhooks. Its
+sandbox checks are still open, so check `design.md` "Corrections during
+implementation" of its change before you copy a detail.
 The other 14 add-ons are older and break some rules (see "Known gaps" in
 `architecture.md`). Read them only to see a pattern (signed form, JS widget,
 SDK), never to copy their settlement or refund code.
@@ -61,6 +69,34 @@ SDK), never to copy their settlement or refund code.
 6. **When you implement** (during `/opsx:apply`), follow `lifecycle.md` and
    tick `definition-of-done.md`.
 
+## Sub-agents
+
+A gateway is a lot of work, and much of it can run in parallel. Use sub-agents
+when the user allows it, and keep the parts that must agree with each other in
+one hand:
+
+- **Research** (one agent, a fast model such as Sonnet, in the background): give
+  it the questions of `research.md` and the official doc URLs. Require a link
+  for every fact and "docs silent" where the docs say nothing. Ask for a short
+  report, not page dumps. While it runs, read the reference gateway yourself.
+- **Design and core code** stay with you: constants, client, builder, provider,
+  and the OpenSpec artifacts. These parts must agree, and a hand-off loses
+  detail.
+- **Browser script** (one agent, the strongest model): hand it the exact config
+  contract (the PHP class that builds it), the downloaded vendor script files to
+  verify every API name, and the hard rules (ES2017 at most with `const`/`let`
+  and arrow functions and no `var`, `textContent`, no form in the markup). It must report what it could not verify; those become sandbox checks.
+- **Tests** (one agent per test file, Sonnet for small pure classes such as a
+  client or verifier, the strongest model for the provider suite): name the
+  harness to copy (`AmazonpayTest::make_provider()`), the cases from `tasks.md`,
+  and the files the agent may not touch. Allow a minimal production fix only
+  with a reason in the report; never a weaker test.
+- **Docs, API collection files, skill updates, integration cases**: do them
+  yourself while the agents run.
+- Give each agent its own files. Two agents never edit the same file. Read every
+  report, re-run the tests yourself, and record any design change in
+  `design.md` "Corrections during implementation".
+
 ## Hard rules
 
 - No core change in a gateway change. If the gateway needs one (a new field
@@ -72,10 +108,26 @@ SDK), never to copy their settlement or refund code.
   `Superglobals`, queue jobs. No `wp_remote_*`, no transients, no `$_POST`.
 - Gateway plugins call `add_action`/`add_filter` natively. They act as third
   parties, so the core `FilterHook` rule does not apply to them
-  (`.claude/rules/php-standards.md`).
+  (`.claude/rules/php-standards.md`). Do not use `FilterHook::` or
+  `ActionHook::`. They first shipped in Kirki eCommerce 1.0.3. Stores on
+  1.0.0–1.0.2 can install a gateway from the same catalog, and they would get
+  a "Class not found" fatal error. Also, the top-level `plugins_loaded` hook
+  runs before `kirki-ecommerce/` loads. Change this only after the gateways
+  require Kirki eCommerce 1.0.3 or later.
 - User-facing text says "Kirki eCommerce", never "Kirki" alone, for the core
   plugin. The add-on's own name ("Kirki Paytm") is fine.
 - No Yoda conditions.
+- Add-on browser scripts (`assets/*.js`) are not built, so they ship as
+  written. Write them in ES2017 at most: `const`/`let` (never `var`), arrow
+  functions, no optional chaining or `??`. This is safe because the storefront
+  bundle (`resources/site`, Vite 6, no `build.target`) already compiles to ES2020
+  and needs a modern browser anyway. Keep the one IIFE with `'use strict'`.
+- Send your own `User-Agent` (`Kirki <Name>/<version>`) on every gateway API
+  request. Braintree answers the default WordPress User-Agent with a
+  `SERVICE_AVAILABILITY` "Request timed out" error, while the same request works
+  from `curl`. If a request works in `curl` and times out in the container, test
+  the User-Agent first, and record the cause in `design.md` before you build a
+  workaround such as another API or an SDK.
 - Never log or show a secret, a full request URL with credentials, or a card
   or wallet number.
 

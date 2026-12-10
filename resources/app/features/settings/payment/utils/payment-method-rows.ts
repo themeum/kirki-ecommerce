@@ -20,16 +20,6 @@ const getGatewayRowStatus = (gateway: OnlinePayment): PaymentMethodRowStatus => 
 
 type GatewayId = string | number;
 
-const getGatewayIdsWithUpdate = (gateways: OnlinePayment[]): Set<GatewayId> =>
-  new Set(
-    gateways.flatMap((gateway) => {
-      const status = getGatewayRowStatus(gateway);
-      const hasUpdate = status === 'update-available' || status === 'update-blocked';
-
-      return hasUpdate && gateway.id !== undefined ? [gateway.id] : [];
-    }),
-  );
-
 const orderInstalledFirst = (gateways: OnlinePayment[]): GatewayId[] => {
   const idsOf = (installed: boolean) =>
     gateways.flatMap((gateway) =>
@@ -55,7 +45,6 @@ const filterRowsByName = <Row extends { name?: string | null }>(
 export {
   filterRowsByName,
   type GatewayId,
-  getGatewayIdsWithUpdate,
   getGatewayRowStatus,
   orderInstalledFirst,
   type PaymentMethodRowStatus,

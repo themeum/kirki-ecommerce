@@ -163,10 +163,25 @@ if (!function_exists('home_url')) {
 }
 
 if (!function_exists('add_query_arg')) {
-    function add_query_arg($args, $url = '')
+    function add_query_arg(...$arguments)
     {
+        // WordPress takes (array $args, $url) or (string $key, $value, $url).
+        $args = is_array($arguments[0]) ? $arguments[0] : [$arguments[0] => $arguments[1]];
+        $url = (string) (is_array($arguments[0]) ? ($arguments[1] ?? '') : ($arguments[2] ?? ''));
+
         return $url . (strpos($url, '?') === false ? '?' : '&') . http_build_query($args);
     }
+}
+
+if (!function_exists('esc_attr')) {
+    function esc_attr($text)
+    {
+        return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
+    }
+}
+
+if (!defined('HOUR_IN_SECONDS')) {
+    define('HOUR_IN_SECONDS', 3600);
 }
 
 if (!function_exists('get_bloginfo')) {

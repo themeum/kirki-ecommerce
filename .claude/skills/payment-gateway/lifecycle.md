@@ -148,6 +148,12 @@ success in the query -> settle; still pending -> unknown; final failure ->
 Without a query API, a cancel return changes nothing; the check job or the
 webhook decides later. The shopper goes to the failed page.
 
+When the shopper can try again on the gateway page after a rejection (Mercado
+Pago), one rejected payment is not final. Fail the order only from a failure
+return, and only when a search by the attempt reference finds no approved and
+no open payment (`Mercadopago::resolve_failure()`). A webhook or a check job
+never fails the order then.
+
 ## 7. Check jobs
 
 A lost return and a lost webhook must not lose a payment.
@@ -158,7 +164,15 @@ A lost return and a lost webhook must not lose a payment.
   with `Payment::get_provider('<id>')`, checks `instanceof`, and calls
   `run_payment_check()`.
 - Delays: `PAYMENT_CHECK_DELAYS_SECONDS = [300, 600, 2700, 18000, 64800]`
-  (5 min, 15 min, 1 h, 6 h, 24 h after start).
+  (5 min, 15 min, 1 h, 6 h, 24 h after start). Each delay counts from the
+  check before. A method that settles days later (bank debit, local bank
+  method) uses longer delays, for example 1 h, 6 h, 1 d, 2 d, 4 d, 7 d.
+  If the gateway has offline methods (boleto, OXXO, vouchers), set their expiry
+  in the create request and add checks past it (Mercado Pago: expiry 72 h, extra
+  checks at 48 h and 76 h). Do this also when test mode sends no webhooks.
+- When the store itself makes the charge call (pattern B or D+), schedule
+  check #0 **before** the call, so a process that dies during the call still
+  gets a check. A check that finds no transaction never fails the order.
 - A check stops when the order is settled or the attempt is not the stored
   one (log `critical` if that older attempt succeeded). After the last check,
   log a warning.
@@ -190,7 +204,9 @@ throw removes the row. The return value is ignored.
 - Amount: `$refund->invoiced_amount` (minor units, order currency), section 2.
 - Refund finishes later: store the gateway reference on the row
   (`$refund->update(['refund_id' => $ref])`), keep it `pending`, and schedule
-  `<Name>RefundCheckJob` (delays 1 h, 6 h, 24 h, 72 h, 168 h). Finish it with
+  `<Name>RefundCheckJob` (delays 1 h, 6 h, 24 h, 72 h, 168 h). If the gateway
+  usually answers a refund at once, add a first check after 1 minute, so the
+  admin does not see a pending refund for an hour (Mercado Pago). Finish it with
   `Order::update_refund(UpdateRefundPayloadDTO::from_array(array_merge($refund->to_array(), ['invoiced_amount' => $refund->invoiced_amount, 'status' => RefundStatus::COMPLETED])))`.
 - A refund webhook must not complete the same refund twice.
 
@@ -206,6 +222,7 @@ throw removes the row. The return value is ignored.
 - `validate_settings()`: `'sometimes|string'` / `'sometimes|boolean'`. Partial
   saves must work.
 - A missing `sandbox` value means sandbox. No live call happens before the
-  merchant turns it off.
+  merchant turns it off. Exception: a gateway with no sandbox host whose
+  credential alone selects the mode gets no switch (`architecture.md` section 3).
 - `supported_currencies()`: a fixed list when the gateway has one, `[]` when it
   depends on the account and no API tells you.
