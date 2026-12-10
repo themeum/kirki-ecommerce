@@ -154,6 +154,13 @@ return, and only when a search by the attempt reference finds no approved and
 no open payment (`Mercadopago::resolve_failure()`). A webhook or a check job
 never fails the order then.
 
+Exception: when the gateway has its own order with a final failed state (a
+Revolut order becomes `failed` when it expires, or `cancelled`), that state is
+not one rejected payment but the end of the checkout page. Then the return, a
+webhook or a check that reads it from the API may fail the store order under the
+lock, unless it is settled (`Revolut::confirm()`). Create the gateway order with
+an expiry shorter than the last check, so the checks see the final state.
+
 ## 7. Check jobs
 
 A lost return and a lost webhook must not lose a payment.

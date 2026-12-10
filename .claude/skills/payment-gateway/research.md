@@ -15,6 +15,12 @@ sandbox check tasks. Do not guess.
   the URL of every docs page that you quote.
 - Is there a separate sandbox host, or do test credentials work on the live
   host? Does the credential prefix tell the mode?
+- Can you read the docs at all? Some docs sites answer HTTP 403 to every
+  automated fetch (`developer.revolut.com`). Then look for the gateway's official
+  OpenAPI files (Revolut: `github.com/revolut-engineering/revolut-openapi`, read
+  with a small JSON script), and read the gateway's own WordPress.org plugin for
+  details such as the webhook signature. Mark the source of each fact, and make
+  every fact that you could not read in the docs a sandbox check.
 - Does test mode send webhooks? (Mercado Pago test payments send none; then the
   return and the check job must settle every test payment.)
 - API version, and the sandbox and live base URLs.
