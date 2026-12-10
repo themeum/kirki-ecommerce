@@ -220,199 +220,10 @@
 			"id": "k-mc000007",
 			"parentId": "k-o9e8975z",
 			"styleIds": ["k-ms000007"],
-			"children": ["k-mc000008"],
+			"children": ["k-mci00001"],
 			"customTitle": "Cart items"
 		},
-		"k-mc000008": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-item",
-			"title": "Cart item",
-			"properties": {
-				"tag": "div",
-				"type": "cart",
-				"settings": {
-					"content": "product",
-					"removeButton": false
-				}
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-mc000008",
-			"parentId": "k-mc000007",
-			"styleIds": ["k-ms000008"],
-			"children": ["k-mc000009", "k-mc000010"],
-			"customTitle": "Hand-Dyed Sweatshirt"
-		},
-		"k-mc000009": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Image",
-			"properties": {
-				"tag": "img",
-				"type": "product-image",
-				"attributes": {
-					"src": "https://d31d7414w5c76z.cloudfront.net/images/image.webp",
-					"alt": "Product placeholder image",
-					"loading": "lazy"
-				}
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-mc000009",
-			"parentId": "k-mc000008",
-			"styleIds": ["k-ms000009"]
-		},
-		"k-mc000010": {
-			"visibility": true,
-			"collapse": false,
-			"name": "div",
-			"title": "Frame",
-			"properties": {
-				"tag": "div"
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-mc000010",
-			"parentId": "k-mc000008",
-			"styleIds": ["k-ms000010"],
-			"children": ["k-mc000011", "k-mc000016"],
-			"customTitle": "Item details"
-		},
-		"k-mc000011": {
-			"visibility": true,
-			"collapse": false,
-			"name": "div",
-			"title": "Frame",
-			"properties": {
-				"tag": "div"
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-mc000011",
-			"parentId": "k-mc000010",
-			"styleIds": ["k-ms000011"],
-			"children": ["k-mc000012", "k-mc000015"],
-			"customTitle": "Product details"
-		},
-		"k-mc000012": {
-			"visibility": true,
-			"collapse": false,
-			"name": "div",
-			"title": "Frame",
-			"properties": {
-				"tag": "div"
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-mc000012",
-			"parentId": "k-mc000011",
-			"styleIds": ["k-ms000012"],
-			"children": ["k-mc000013", "k-93028c9c6a"],
-			"customTitle": "Product and price"
-		},
-		"k-mc000013": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Text",
-			"properties": {
-				"tag": "span",
-				"contents": ["Hand-Dyed Sweatshirt"],
-				"type": "product-title"
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-mc000013",
-			"parentId": "k-mc000012",
-			"styleIds": ["k-ms000013"]
-		},
-		"k-93028c9c6a": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-wrapper",
-			"title": "Cart item price",
-			"properties": {
-				"tag": "div",
-				"type": "price-with-currency"
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-93028c9c6a",
-			"parentId": "k-mc000012",
-			"styleIds": ["k-50d4e22a21"],
-			"customTitle": "Cart item price",
-			"children": ["k-90b7a36a2b", "k-mc000014"]
-		},
-		"k-90b7a36a2b": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Currency symbol",
-			"properties": {
-				"tag": "span",
-				"type": "currency-symbol",
-				"priceType": "cart-item-price-amount",
-				"contents": ["$"]
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-90b7a36a2b",
-			"parentId": "k-93028c9c6a",
-			"styleIds": ["k-1123f009a5"],
-			"customTitle": "Currency symbol"
-		},
-		"k-mc000014": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Cart item price",
-			"properties": {
-				"tag": "span",
-				"type": "cart-item-price-amount",
-				"contents": ["68.00"]
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-mc000014",
-			"parentId": "k-93028c9c6a",
-			"styleIds": ["k-ms000014"],
-			"customTitle": "Cart item price amount"
-		},
-		"k-mc000015": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Text",
-			"properties": {
-				"tag": "span",
-				"contents": ["Blue  |  L  |  Cotton"],
-				"type": "cart-item-variant"
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-mc000015",
-			"parentId": "k-mc000011",
-			"styleIds": ["k-ms000015"]
-		},
-		"k-mc000016": {
-			"visibility": true,
-			"collapse": false,
-			"name": "div",
-			"title": "Frame",
-			"properties": {
-				"tag": "div"
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-mc000016",
-			"parentId": "k-mc000010",
-			"styleIds": ["k-ms000016"],
-			"children": ["k-mc000017", "k-mc000023"],
-			"customTitle": "Quantity and remove"
-		},
-		"k-mc000017": {
+		"k-mci00001": {
 			"visibility": true,
 			"collapse": false,
 			"name": "instance",
@@ -422,51 +233,16 @@
 				"attributes": {},
 				"library": "ecommerce",
 				"sourceId": "kirki-ecommerce",
-				"assetId": "quantity-stepper",
-				"assetVariantId": "base"
+				"assetId": "cart-item",
+				"assetVariantId": "mini"
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
 			"children": [],
-			"id": "k-mc000017",
-			"parentId": "k-mc000016",
-			"styleIds": [],
-			"customTitle": "Quantity stepper"
-		},
-		"k-mc000023": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-action",
-			"title": "Remove from cart",
-			"properties": {
-				"tag": "button",
-				"type": "remove-from-cart"
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-mc000023",
-			"parentId": "k-mc000016",
-			"styleIds": ["k-ms000023"],
-			"children": ["k-mc000024"],
-			"customTitle": "Remove from cart",
-			"template_mounted": true
-		},
-		"k-mc000024": {
-			"visibility": true,
-			"collapse": false,
-			"name": "svg",
-			"title": "Vector",
-			"properties": {
-				"tag": "svg",
-				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M4.5 6h11M8 6V4.5h4V6m-6.5 0 .7 10h7.6l.7-10M8.5 9v4.5M11.5 9v4.5\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
-				"name": "Trash",
-				"attributes": {}
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-mc000024",
-			"parentId": "k-mc000023",
-			"styleIds": ["k-ms000024"]
+			"id": "k-mci00001",
+			"parentId": "k-mc000007",
+			"styleIds": ["k-mcis0001"],
+			"customTitle": "Cart item"
 		},
 		"k-mc000043": {
 			"visibility": true,
@@ -814,199 +590,10 @@
 			"id": "k-mc000061",
 			"parentId": "k-eb0kg0i3",
 			"styleIds": ["k-ms000061"],
-			"children": ["k-mc000062"],
+			"children": ["k-mci00002"],
 			"customTitle": "Cart items"
 		},
-		"k-mc000062": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-item",
-			"title": "Cart item",
-			"properties": {
-				"tag": "div",
-				"type": "cart",
-				"settings": {
-					"content": "product",
-					"removeButton": false
-				}
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-mc000062",
-			"parentId": "k-mc000061",
-			"styleIds": ["k-ms000062"],
-			"children": ["k-mc000063", "k-mc000064"],
-			"customTitle": "Hand-Dyed Sweatshirt"
-		},
-		"k-mc000063": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Image",
-			"properties": {
-				"tag": "img",
-				"type": "product-image",
-				"attributes": {
-					"src": "https://d31d7414w5c76z.cloudfront.net/images/image.webp",
-					"alt": "Product placeholder image",
-					"loading": "lazy"
-				}
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-mc000063",
-			"parentId": "k-mc000062",
-			"styleIds": ["k-ms000063"]
-		},
-		"k-mc000064": {
-			"visibility": true,
-			"collapse": false,
-			"name": "div",
-			"title": "Frame",
-			"properties": {
-				"tag": "div"
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-mc000064",
-			"parentId": "k-mc000062",
-			"styleIds": ["k-ms000064"],
-			"children": ["k-mc000065", "k-mc000070"],
-			"customTitle": "Item details"
-		},
-		"k-mc000065": {
-			"visibility": true,
-			"collapse": false,
-			"name": "div",
-			"title": "Frame",
-			"properties": {
-				"tag": "div"
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-mc000065",
-			"parentId": "k-mc000064",
-			"styleIds": ["k-ms000065"],
-			"children": ["k-mc000066", "k-mc000069"],
-			"customTitle": "Product details"
-		},
-		"k-mc000066": {
-			"visibility": true,
-			"collapse": false,
-			"name": "div",
-			"title": "Frame",
-			"properties": {
-				"tag": "div"
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-mc000066",
-			"parentId": "k-mc000065",
-			"styleIds": ["k-ms000066"],
-			"children": ["k-mc000067", "k-c788618240"],
-			"customTitle": "Product and price"
-		},
-		"k-mc000067": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Text",
-			"properties": {
-				"tag": "span",
-				"contents": ["Hand-Dyed Sweatshirt"],
-				"type": "product-title"
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-mc000067",
-			"parentId": "k-mc000066",
-			"styleIds": ["k-ms000067"]
-		},
-		"k-c788618240": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-wrapper",
-			"title": "Cart item price",
-			"properties": {
-				"tag": "div",
-				"type": "price-with-currency"
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-c788618240",
-			"parentId": "k-mc000066",
-			"styleIds": ["k-50d4e22a21"],
-			"customTitle": "Cart item price",
-			"children": ["k-c3d17948ab", "k-mc000068"]
-		},
-		"k-c3d17948ab": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Currency symbol",
-			"properties": {
-				"tag": "span",
-				"type": "currency-symbol",
-				"priceType": "cart-item-price-amount",
-				"contents": ["$"]
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-c3d17948ab",
-			"parentId": "k-c788618240",
-			"styleIds": ["k-7ee802b668"],
-			"customTitle": "Currency symbol"
-		},
-		"k-mc000068": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Cart item price",
-			"properties": {
-				"tag": "span",
-				"type": "cart-item-price-amount",
-				"contents": ["68.00"]
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-mc000068",
-			"parentId": "k-c788618240",
-			"styleIds": ["k-ms000068"],
-			"customTitle": "Cart item price amount"
-		},
-		"k-mc000069": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Text",
-			"properties": {
-				"tag": "span",
-				"contents": ["Blue  |  L  |  Cotton"],
-				"type": "cart-item-variant"
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-mc000069",
-			"parentId": "k-mc000065",
-			"styleIds": ["k-ms000069"]
-		},
-		"k-mc000070": {
-			"visibility": true,
-			"collapse": false,
-			"name": "div",
-			"title": "Frame",
-			"properties": {
-				"tag": "div"
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-mc000070",
-			"parentId": "k-mc000064",
-			"styleIds": ["k-ms000070"],
-			"children": ["k-mc000071", "k-mc000077"],
-			"customTitle": "Quantity and remove"
-		},
-		"k-mc000071": {
+		"k-mci00002": {
 			"visibility": true,
 			"collapse": false,
 			"name": "instance",
@@ -1016,51 +603,16 @@
 				"attributes": {},
 				"library": "ecommerce",
 				"sourceId": "kirki-ecommerce",
-				"assetId": "quantity-stepper",
-				"assetVariantId": "base"
+				"assetId": "cart-item",
+				"assetVariantId": "mini"
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
 			"children": [],
-			"id": "k-mc000071",
-			"parentId": "k-mc000070",
-			"styleIds": [],
-			"customTitle": "Quantity stepper"
-		},
-		"k-mc000077": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-action",
-			"title": "Remove from cart",
-			"properties": {
-				"tag": "button",
-				"type": "remove-from-cart"
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-mc000077",
-			"parentId": "k-mc000070",
-			"styleIds": ["k-ms000077"],
-			"children": ["k-mc000078"],
-			"customTitle": "Remove from cart",
-			"template_mounted": true
-		},
-		"k-mc000078": {
-			"visibility": true,
-			"collapse": false,
-			"name": "svg",
-			"title": "Vector",
-			"properties": {
-				"tag": "svg",
-				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M4.5 6h11M8 6V4.5h4V6m-6.5 0 .7 10h7.6l.7-10M8.5 9v4.5M11.5 9v4.5\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
-				"name": "Trash",
-				"attributes": {}
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-mc000078",
-			"parentId": "k-mc000077",
-			"styleIds": ["k-ms000078"]
+			"id": "k-mci00002",
+			"parentId": "k-mc000061",
+			"styleIds": ["k-mcis0001"],
+			"customTitle": "Cart item"
 		},
 		"k-mc000097": {
 			"visibility": true,
@@ -1583,28 +1135,12 @@
 		}
 	},
 	"styles": {
-		"k-1123f009a5": {
-			"id": "k-1123f009a5",
-			"type": "class",
-			"name": "k 1123f009a5",
-			"variant": {
-				"md": "font-family:Inter;font-size:16px;font-weight:600;line-height:22px;width:max-content;height:max-content;flex-shrink:0;"
-			}
-		},
 		"k-f148586e38": {
 			"id": "k-f148586e38",
 			"type": "class",
 			"name": "k f148586e38",
 			"variant": {
 				"md": "font-family:Inter;font-size:16px;font-weight:600;line-height:22px;width:max-content;height:max-content;"
-			}
-		},
-		"k-7ee802b668": {
-			"id": "k-7ee802b668",
-			"type": "class",
-			"name": "k 7ee802b668",
-			"variant": {
-				"md": "font-family:Inter;font-size:16px;font-weight:600;line-height:22px;width:max-content;height:max-content;flex-shrink:0;"
 			}
 		},
 		"k-f96adfc4f4": {
@@ -1711,92 +1247,12 @@
 				"md": "display:flex;flex-direction:column;width:100%;height:max-content;padding:0px 20px;box-sizing:border-box;"
 			}
 		},
-		"k-ms000008": {
-			"id": "k-ms000008",
+		"k-mcis0001": {
+			"id": "k-mcis0001",
 			"type": "class",
-			"name": "k ms000008",
+			"name": "k mcis0001",
 			"variant": {
-				"md": "display:flex;width:100%;height:max-content;column-gap:15px;padding:15px 0px;box-sizing:border-box;border-bottom:1px solid #e8e8e8;"
-			}
-		},
-		"k-ms000009": {
-			"id": "k-ms000009",
-			"type": "class",
-			"name": "k ms000009",
-			"variant": {
-				"md": "width:120px;height:120px;min-width:120px;object-fit:cover;border-radius:14px;background-color:#f1f1f1;flex-shrink:0;"
-			}
-		},
-		"k-ms000010": {
-			"id": "k-ms000010",
-			"type": "class",
-			"name": "k ms000010",
-			"variant": {
-				"md": "display:flex;flex-direction:column;justify-content:space-between;flex:1;min-width:0px;height:120px;"
-			}
-		},
-		"k-ms000011": {
-			"id": "k-ms000011",
-			"type": "class",
-			"name": "k ms000011",
-			"variant": {
-				"md": "display:flex;flex-direction:column;row-gap:7px;width:100%;height:max-content;"
-			}
-		},
-		"k-ms000012": {
-			"id": "k-ms000012",
-			"type": "class",
-			"name": "k ms000012",
-			"variant": {
-				"md": "display:flex;align-items:flex-start;justify-content:space-between;column-gap:12px;width:100%;height:max-content;"
-			}
-		},
-		"k-ms000013": {
-			"id": "k-ms000013",
-			"type": "class",
-			"name": "k ms000013",
-			"variant": {
-				"md": "font-family:Inter;font-size:16px;font-weight:600;line-height:22px;width:stretch;height:max-content;"
-			}
-		},
-		"k-ms000014": {
-			"id": "k-ms000014",
-			"type": "class",
-			"name": "k ms000014",
-			"variant": {
-				"md": "font-family:Inter;font-size:16px;font-weight:600;line-height:22px;width:max-content;height:max-content;flex-shrink:0;"
-			}
-		},
-		"k-ms000015": {
-			"id": "k-ms000015",
-			"type": "class",
-			"name": "k ms000015",
-			"variant": {
-				"md": "font-family:Inter;font-size:14px;line-height:20px;color:#555555;width:stretch;height:max-content;"
-			}
-		},
-		"k-ms000016": {
-			"id": "k-ms000016",
-			"type": "class",
-			"name": "k ms000016",
-			"variant": {
-				"md": "display:flex;align-items:center;justify-content:space-between;width:100%;height:40px;"
-			}
-		},
-		"k-ms000023": {
-			"id": "k-ms000023",
-			"type": "class",
-			"name": "k ms000023",
-			"variant": {
-				"md": "display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid #dedee3;border-radius:10px;background-color:#ffffff;color:#666666;cursor:pointer;"
-			}
-		},
-		"k-ms000024": {
-			"id": "k-ms000024",
-			"type": "class",
-			"name": "k ms000024",
-			"variant": {
-				"md": "width:18px;height:18px;flex-shrink:0;"
+				"md": "display:flex;flex-direction:column;width:100%;height:max-content;flex-shrink:0;"
 			}
 		},
 		"k-ms000043": {
@@ -1949,94 +1405,6 @@
 			"name": "k ms000061",
 			"variant": {
 				"md": "display:flex;flex-direction:column;width:100%;height:max-content;padding:0px 20px;box-sizing:border-box;"
-			}
-		},
-		"k-ms000062": {
-			"id": "k-ms000062",
-			"type": "class",
-			"name": "k ms000062",
-			"variant": {
-				"md": "display:flex;width:100%;height:max-content;column-gap:15px;padding:15px 0px;box-sizing:border-box;border-bottom:1px solid #e8e8e8;"
-			}
-		},
-		"k-ms000063": {
-			"id": "k-ms000063",
-			"type": "class",
-			"name": "k ms000063",
-			"variant": {
-				"md": "width:120px;height:120px;min-width:120px;object-fit:cover;border-radius:14px;background-color:#f1f1f1;flex-shrink:0;"
-			}
-		},
-		"k-ms000064": {
-			"id": "k-ms000064",
-			"type": "class",
-			"name": "k ms000064",
-			"variant": {
-				"md": "display:flex;flex-direction:column;justify-content:space-between;flex:1;min-width:0px;height:120px;"
-			}
-		},
-		"k-ms000065": {
-			"id": "k-ms000065",
-			"type": "class",
-			"name": "k ms000065",
-			"variant": {
-				"md": "display:flex;flex-direction:column;row-gap:7px;width:100%;height:max-content;"
-			}
-		},
-		"k-ms000066": {
-			"id": "k-ms000066",
-			"type": "class",
-			"name": "k ms000066",
-			"variant": {
-				"md": "display:flex;align-items:flex-start;justify-content:space-between;column-gap:12px;width:100%;height:max-content;"
-			}
-		},
-		"k-ms000067": {
-			"id": "k-ms000067",
-			"type": "class",
-			"name": "k ms000067",
-			"variant": {
-				"md": "font-family:Inter;font-size:16px;font-weight:600;line-height:22px;width:stretch;height:max-content;"
-			}
-		},
-		"k-ms000068": {
-			"id": "k-ms000068",
-			"type": "class",
-			"name": "k ms000068",
-			"variant": {
-				"md": "font-family:Inter;font-size:16px;font-weight:600;line-height:22px;width:max-content;height:max-content;flex-shrink:0;"
-			}
-		},
-		"k-ms000069": {
-			"id": "k-ms000069",
-			"type": "class",
-			"name": "k ms000069",
-			"variant": {
-				"md": "font-family:Inter;font-size:14px;line-height:20px;color:#555555;width:stretch;height:max-content;"
-			}
-		},
-		"k-ms000070": {
-			"id": "k-ms000070",
-			"type": "class",
-			"name": "k ms000070",
-			"variant": {
-				"md": "display:flex;align-items:center;justify-content:space-between;width:100%;height:40px;"
-			}
-		},
-		"k-ms000077": {
-			"id": "k-ms000077",
-			"type": "class",
-			"name": "k ms000077",
-			"variant": {
-				"md": "display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid #dedee3;border-radius:10px;background-color:#ffffff;color:#666666;cursor:pointer;"
-			}
-		},
-		"k-ms000078": {
-			"id": "k-ms000078",
-			"type": "class",
-			"name": "k ms000078",
-			"variant": {
-				"md": "width:18px;height:18px;flex-shrink:0;"
 			}
 		},
 		"k-ms000097": {

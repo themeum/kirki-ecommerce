@@ -276,6 +276,35 @@
 			"metadata": { "provider": "kirki-ecommerce", "element": "kirki-floating-cart" }
 		},
 		{
+			"id": "cart-item",
+			"version": "1.0.0",
+			"category": { "id": "cart", "title": "Cart", "order": 40 },
+			"title": "Cart item",
+			"type": "element",
+			"visibility": false,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/cart-item/base.json",
+					"isDefault": true
+				},
+				{
+					"title": "Mini",
+					"id": "mini",
+					"template": "templates/cart-item/mini.json",
+					"isDefault": false
+				},
+				{
+					"title": "Large",
+					"id": "large",
+					"template": "templates/cart-item/large.json",
+					"isDefault": false
+				}
+			],
+			"metadata": { "provider": "kirki-ecommerce", "element": "div" }
+		},
+		{
 			"id": "cart-wrapper",
 			"version": "1.0.9",
 			"category": { "id": "cart", "title": "Cart", "order": 40 },

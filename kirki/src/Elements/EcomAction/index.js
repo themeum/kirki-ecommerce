@@ -1,7 +1,7 @@
 import React from 'react';
 import CustomSettings from './CustomSettings';
 import filterAction from './filter';
-import { removeHyphenAndCapitalize } from '../utils';
+import { getCartItemSettings, removeHyphenAndCapitalize } from '../utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 import { isArrowHidden } from '../EcomItems/CustomSettings/Gallery/galleryArrows';
@@ -19,6 +19,11 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 
 	// The gallery's arrows are set to 'none', so the button is not rendered
 	if (isArrowHidden(element)) {
+		return null;
+	}
+
+	// The cart item's "Remove button" setting is off, so the button is not rendered (as on the frontend).
+	if (properties.type === 'remove-from-cart' && getCartItemSettings(element).removeButton === false) {
 		return null;
 	}
 

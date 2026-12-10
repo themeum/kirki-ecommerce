@@ -5,7 +5,9 @@
  *
  * - quantity-add / quantity-subtract: PUT /cart/items/{id} with the new quantity.
  *   Subtracting below 1 removes the line.
- * - remove-from-cart: DELETE /cart/items/{id}
+ * - remove-from-cart: DELETE /cart/items/{id}. A line of the cart item instance (CartItemInstance.php)
+ *   shows its removing state first, and is deleted after REMOVE_DELAY unless its undo button
+ *   (undo-remove-from-cart) is pressed. Lines without a removing state are deleted straight away.
  *
  * After a change the line dispatches CART_EVENTS.UPDATE (bubbling), detail { cartItemId, quantity },
  * and the cart it sits in refreshes: a global asset on the same cart page,
@@ -20,6 +22,13 @@ const BUTTON_SELECTOR = [
 	'[kirki-ecom-action="quantity-subtract"]',
 	'[kirki-ecom-action="remove-from-cart"]',
 ].join(', ');
+const UNDO_SELECTOR = '[kirki-ecom-action="undo-remove-from-cart"]';
+const LINE_STATE_SELECTOR = '[data-ecom-state="cart-item"]';
+const REMOVING = 'removing';
+const REMOVE_DELAY = 3000;
+
+// cartItemId => timer of a line waiting in its removing state.
+const pendingRemovals = new Map();
 
 /**
  * @param {HTMLElement} line
@@ -33,12 +42,17 @@ const nextQuantity = (line, action) => {
 		return 0;
 	}
 
+	const max = line.dataset.maxQuantity === '' ? Infinity : Number(line.dataset.maxQuantity);
+
+	// Above the stock left, the server rejects any quantity over it, so subtracting drops straight to it.
 	if (action === 'quantity-subtract') {
+		if (max >= 1 && quantity - 1 > max) {
+			return max;
+		}
 		return quantity - 1;
 	}
 
 	// At or above the most the shopper can order, adding keeps the quantity (never removes the line).
-	const max = line.dataset.maxQuantity === '' ? Infinity : Number(line.dataset.maxQuantity);
 	return Math.max(quantity, Math.min(quantity + 1, max));
 };
 
@@ -66,28 +80,8 @@ const updateLine = async (cartItemId, quantity) => {
 	}
 };
 
-const handleClick = async (event) => {
-	const target = event.target;
-	const button = target instanceof Element ? target.closest(BUTTON_SELECTOR) : null;
-	const line = button?.closest(LINE_SELECTOR);
-	if (!line) {
-		return;
-	}
-
-	event.preventDefault();
-
-	if (
-		line.getAttribute('aria-busy') === 'true' ||
-		line.closest('[kirki-ecom-instance="cart-wrapper"][aria-busy="true"]')
-	) {
-		return;
-	}
-
+const saveLine = async (line, quantity) => {
 	const { cartItemId } = line.dataset;
-	const quantity = nextQuantity(line, button.getAttribute('kirki-ecom-action'));
-	if (quantity === Number(line.dataset.quantity)) {
-		return;
-	}
 
 	line.setAttribute('aria-busy', 'true');
 	try {
@@ -107,6 +101,104 @@ const handleClick = async (event) => {
 		await refreshGlobalAsset(asset, { cartPage });
 	}
 	line.removeAttribute('aria-busy');
+};
+
+const lineStates = (lineState) => {
+	const lineId = CSS.escape(lineState.dataset.ecomCartLine || '');
+	return [...lineState.parentElement.querySelectorAll(`${LINE_STATE_SELECTOR}[data-ecom-cart-line="${lineId}"]`)];
+};
+
+const showLineState = (states, value) => {
+	states.forEach((state) => {
+		if (state.dataset.ecomStateValue === value) {
+			state.removeAttribute('data-element_hide');
+		} else {
+			state.setAttribute('data-element_hide', 'true');
+		}
+	});
+};
+
+const startRemoving = (line) => {
+	const lineState = line.closest(LINE_STATE_SELECTOR);
+	const states = lineState ? lineStates(lineState) : [];
+	const removing = states.find((state) => state.dataset.ecomStateValue === REMOVING);
+	if (!removing) {
+		return false;
+	}
+
+	const { cartItemId } = line.dataset;
+	showLineState(states, REMOVING);
+
+	const timer = setTimeout(() => {
+		pendingRemovals.delete(cartItemId);
+		const removingLine = removing.querySelector(LINE_SELECTOR) || line;
+		saveLine(removingLine, 0);
+	}, REMOVE_DELAY);
+	pendingRemovals.set(cartItemId, { timer, activeState: lineState.dataset.ecomStateValue });
+
+	return true;
+};
+
+/** @param {HTMLElement} undoButton */
+const undoRemoving = (undoButton) => {
+	const removing = undoButton.closest(LINE_STATE_SELECTOR);
+	const line = removing?.querySelector(LINE_SELECTOR);
+	const pending = line ? pendingRemovals.get(line.dataset.cartItemId) : null;
+	if (!pending) {
+		return;
+	}
+
+	clearTimeout(pending.timer);
+	pendingRemovals.delete(line.dataset.cartItemId);
+	showLineState(lineStates(removing), pending.activeState);
+};
+
+const handleClick = async (event) => {
+	const target = event.target;
+	if (!(target instanceof Element)) {
+		return;
+	}
+
+	const undoButton = target.closest(UNDO_SELECTOR);
+	if (undoButton) {
+		event.preventDefault();
+		undoRemoving(undoButton);
+		return;
+	}
+
+	const button = target.closest(BUTTON_SELECTOR);
+	const line = button?.closest(LINE_SELECTOR);
+	if (!line) {
+		return;
+	}
+
+	event.preventDefault();
+
+	if (
+		line.getAttribute('aria-busy') === 'true' ||
+		line.closest('[kirki-ecom-instance="cart-wrapper"][aria-busy="true"]')
+	) {
+		return;
+	}
+
+	const action = button.getAttribute('kirki-ecom-action');
+
+	// An out-of-stock line can only be removed.
+	const outOfStock = line.closest(`${LINE_STATE_SELECTOR}[data-ecom-state-value="out-of-stock"]`);
+	if (outOfStock && action !== 'remove-from-cart') {
+		return;
+	}
+
+	if (action === 'remove-from-cart' && startRemoving(line)) {
+		return;
+	}
+
+	const quantity = nextQuantity(line, action);
+	if (quantity === Number(line.dataset.quantity)) {
+		return;
+	}
+
+	await saveLine(line, quantity);
 };
 
 document.addEventListener('click', handleClick);

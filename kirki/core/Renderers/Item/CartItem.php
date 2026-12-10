@@ -22,13 +22,18 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Inside a cart wrapper (CartWrapper) only the lines of the pages shown render.
  */
 class CartItem extends EcomItem {
-	/** Render option: rendering one line of the loop, so the item renders itself. */
-	private const IN_LINE = 'ecom_cart_line';
+	/** Render option: rendering one line of the loop, so the item renders itself (also set by CartItemInstance). */
+	public const IN_LINE = 'ecom_cart_line';
 
 	public function render( array $props ): string {
-		$options = $props['options'] ?? array();
+		// For the elements inside, e.g. RemoveFromCartAction reads removeButton.
+		$settings = $this->element['properties']['settings'] ?? array();
 
-		$has_cart    = isset( $options['kirki_ecommerce_cart'] );
+		$props['options']['kirki_ecommerce_cart_item_settings'] = is_array( $settings ) ? $settings : array();
+
+		$options = $props['options'];
+
+		$has_cart   = isset( $options['kirki_ecommerce_cart'] );
 		$is_one_line = ! empty( $options[ self::IN_LINE ] );
 		if ( ! $has_cart || $is_one_line ) {
 			return parent::render( $props );
