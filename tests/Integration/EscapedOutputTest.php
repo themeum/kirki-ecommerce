@@ -77,7 +77,7 @@ class EscapedOutputTest extends WP_UnitTestCase
                 return 'escaped-output-test';
             }
 
-            public function webhook()
+            public function handle_webhook()
             {
                 return $this->success;
             }

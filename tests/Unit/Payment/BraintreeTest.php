@@ -1418,7 +1418,7 @@ class BraintreeTest extends TestCase
     {
         $_POST = ['foo' => 'bar'];
 
-        $this->assertTrue($this->make_provider()->webhook());
+        $this->assertTrue($this->make_provider()->handle_webhook());
 
         $this->assertSame([], $this->http_calls);
         $this->assertSame([], $this->order_calls);
@@ -1429,7 +1429,7 @@ class BraintreeTest extends TestCase
         $_GET = ['braintree_return' => 'local_start'];
         $_POST = $this->local_start_post();
 
-        $this->assertTrue($this->make_provider()->webhook());
+        $this->assertTrue($this->make_provider()->handle_webhook());
 
         $this->assertSame('lpm:' . self::PAYMENT_ID, $this->order->payment_transaction_id);
     }
@@ -1440,10 +1440,10 @@ class BraintreeTest extends TestCase
         $provider = $this->make_provider();
 
         $_POST = ['bt_signature' => $signature, 'bt_payload' => $payload];
-        $this->assertTrue($provider->webhook());
+        $this->assertTrue($provider->handle_webhook());
 
         $_POST = ['bt_signature' => self::PUBLIC_KEY . '|bad', 'bt_payload' => $payload];
-        $this->assertFalse($provider->webhook());
+        $this->assertFalse($provider->handle_webhook());
     }
 
     // Payment checks.

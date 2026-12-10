@@ -21,6 +21,13 @@ if (!function_exists('_e')) {
     }
 }
 
+if (!function_exists('_deprecated_function')) {
+    function _deprecated_function($function_name, $version, $replacement = '')
+    {
+        $GLOBALS['kirki_test_deprecated'][] = $function_name;
+    }
+}
+
 if (!function_exists('add_action')) {
     function add_action($hook_name, $callback, $priority = 10, $accepted_args = 1)
     {

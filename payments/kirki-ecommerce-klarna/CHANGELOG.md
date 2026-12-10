@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Webhook requests now go to `handle_webhook()`. The plugin still works with Kirki eCommerce 1.0.4.
+
 ## 1.0.1
 
 - Renamed the plugin slug to kirki-ecommerce-klarna. Kirki eCommerce moves an installed kirki-klarna plugin to the new slug.

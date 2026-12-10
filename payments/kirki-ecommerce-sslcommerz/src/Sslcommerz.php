@@ -96,6 +96,26 @@ class Sslcommerz extends PaymentProvider
     }
 
     /**
+     * @inheritDoc
+     */
+    public function has_webhook()
+    {
+        return false;
+    }
+
+    /**
+     * Handle a webhook under the method name that Kirki eCommerce 1.0.4 calls.
+     *
+     * @deprecated 1.0.5 Use handle_webhook().
+     *
+     * @return bool
+     */
+    public function webhook()
+    {
+        return $this->handle_webhook();
+    }
+
+    /**
      * Handle a POST to the webhook URL: a browser return or an IPN.
      *
      * A browser return ends here with a redirect, because the core route answers with JSON.
@@ -103,7 +123,7 @@ class Sslcommerz extends PaymentProvider
      * @return bool True if the IPN was processed.
      * @throws Exception If the store credentials are missing.
      */
-    public function webhook()
+    public function handle_webhook()
     {
         $return_type = (string) Superglobals::query(SslcommerzConstant::RETURN_ARGUMENT, '');
 

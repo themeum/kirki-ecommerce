@@ -438,16 +438,31 @@ class PayPal extends PaymentProvider
     /**
      * Handle a PayPal webhook event.
      *
+     * @since 1.0.0
+     * @deprecated 1.0.5 Use handle_webhook().
+     *
+     * @return bool
+     */
+    public function webhook()
+    {
+        _deprecated_function(__METHOD__, '1.0.5', 'handle_webhook()');
+
+        return $this->handle_webhook();
+    }
+
+    /**
+     * Handle a PayPal webhook event.
+     *
      * The event is verified with PayPal first and rejected, without touching any
      * order, when it cannot be verified. A verified CHECKOUT.ORDER.APPROVED,
      * PAYMENT.CAPTURE.COMPLETED or PAYMENT.CAPTURE.REFUNDED event is then
      * dispatched; other event types are ignored.
      *
-     * @since 1.0.0
+     * @since 1.0.5
      *
      * @return bool False when the payload is empty or invalid, PayPal does not verify it, or handling threw.
      */
-    public function webhook()
+    public function handle_webhook()
     {
         $payload = $this->get_request_body();
         $event = json_decode($payload, true);

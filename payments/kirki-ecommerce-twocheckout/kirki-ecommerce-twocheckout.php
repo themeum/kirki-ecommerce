@@ -3,7 +3,7 @@
 /**
  * Plugin Name:       Kirki eCommerce 2Checkout(Verifone)
  * Description:       2Checkout(Verifone) payment gateway for Kirki eCommerce.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Order:             70
  * Author:            Themeum
  * Author URI:        https://www.themeum.com

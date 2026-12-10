@@ -154,12 +154,24 @@ class Payfast extends PaymentProvider
     }
 
     /**
+     * Handle a webhook under the method name that Kirki eCommerce 1.0.4 calls.
+     *
+     * @deprecated 1.0.5 Use handle_webhook().
+     *
+     * @return bool
+     */
+    public function webhook()
+    {
+        return $this->handle_webhook();
+    }
+
+    /**
      * Handle a PayFast ITN callback.
      *
      * @return bool True if the notification was processed.
      * @throws Exception If the payload is invalid or the order lookup fails.
      */
-    public function webhook()
+    public function handle_webhook()
     {
         try {
             $payload = $this->verify_and_parse_notification();

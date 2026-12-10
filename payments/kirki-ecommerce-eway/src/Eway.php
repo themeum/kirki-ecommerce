@@ -75,11 +75,31 @@ class Eway extends PaymentProvider
     }
 
     /**
-     * Webhook handler.
+     * @inheritDoc
+     */
+    public function has_webhook()
+    {
+        return false;
+    }
+
+    /**
+     * Handle a webhook under the method name that Kirki eCommerce 1.0.4 calls.
+     *
+     * @deprecated 1.0.5 Use handle_webhook().
      *
      * @return bool
      */
     public function webhook()
+    {
+        return $this->handle_webhook();
+    }
+
+    /**
+     * Webhook handler.
+     *
+     * @return bool
+     */
+    public function handle_webhook()
     {
         return true;
     }

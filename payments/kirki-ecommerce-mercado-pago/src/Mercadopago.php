@@ -127,13 +127,25 @@ class Mercadopago extends PaymentProvider
     }
 
     /**
+     * Handle a webhook under the method name that Kirki eCommerce 1.0.4 calls.
+     *
+     * @deprecated 1.0.5 Use handle_webhook().
+     *
+     * @return bool
+     */
+    public function webhook()
+    {
+        return $this->handle_webhook();
+    }
+
+    /**
      * Handle a POST to the webhook URL: a webhook, or a return that arrives as a POST.
      *
      * @return bool True if the webhook was handled or ignored on purpose. False gives a client
      *              error, so Mercado Pago sends it again.
      * @throws Exception If the Access Token is missing.
      */
-    public function webhook()
+    public function handle_webhook()
     {
         $return_type = (string) Superglobals::query(MercadopagoConstant::RETURN_ARGUMENT, '');
 

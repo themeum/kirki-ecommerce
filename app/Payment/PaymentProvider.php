@@ -606,11 +606,14 @@ class PaymentProvider
      * The base implementation accepts everything.
      *
      * @since 1.0.0
+     * @deprecated 1.0.5 No replacement. Kirki eCommerce does not call this method.
      *
      * @return bool
      */
     public function validate_fields()
     {
+        _deprecated_function(__METHOD__, '1.0.5');
+
         return true;
     }
 
@@ -620,12 +623,13 @@ class PaymentProvider
      * Does nothing by default; override in your provider.
      *
      * @since 1.0.0
+     * @deprecated 1.0.5 No replacement. Kirki eCommerce does not call this method.
      *
      * @return void
      */
     public function payment_fields()
     {
-        // Implement this in your provider.
+        _deprecated_function(__METHOD__, '1.0.5');
     }
 
     /**
@@ -633,13 +637,68 @@ class PaymentProvider
      *
      * The base implementation reports success. A gateway that needs its own
      * response body, such as a signed receipt, prints it from inside this method
-     * and still returns the success flag.
+     * and still returns the success flag. A gateway that still overrides the
+     * deprecated webhook() has that method run instead.
+     *
+     * Do not call this base method from an override: it can call webhook(), which
+     * can call back into the override.
+     *
+     * @since 1.0.5
+     *
+     * @return bool
+     */
+    public function handle_webhook()
+    {
+        if (!$this->overrides_webhook()) {
+            return true;
+        }
+
+        _deprecated_function(esc_html(get_class($this) . '::webhook'), '1.0.5', 'handle_webhook()');
+
+        return $this->webhook();
+    }
+
+    /**
+     * Handle a webhook request sent by the payment gateway.
+     *
+     * Reports success when a subclass override calls it as its parent, and
+     * passes the request to handle_webhook() otherwise.
      *
      * @since 1.0.0
+     * @deprecated 1.0.5 Use handle_webhook().
      *
      * @return bool
      */
     public function webhook()
+    {
+        _deprecated_function(__METHOD__, '1.0.5', 'handle_webhook()');
+
+        return $this->overrides_webhook() ? true : $this->handle_webhook();
+    }
+
+    /**
+     * Check whether a subclass overrides the deprecated webhook() method.
+     *
+     * @since 1.0.5
+     *
+     * @return bool
+     */
+    protected function overrides_webhook()
+    {
+        return (new \ReflectionMethod($this, 'webhook'))->getDeclaringClass()->getName() !== __CLASS__;
+    }
+
+    /**
+     * Check whether the merchant can use the webhook URL of this provider.
+     *
+     * Override this with false when the gateway sends no webhook. The settings
+     * screen then hides the URL. The webhook endpoint keeps working.
+     *
+     * @since 1.0.5
+     *
+     * @return bool
+     */
+    public function has_webhook()
     {
         return true;
     }

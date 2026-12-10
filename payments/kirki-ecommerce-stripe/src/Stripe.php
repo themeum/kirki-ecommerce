@@ -196,11 +196,23 @@ class Stripe extends PaymentProvider
     }
 
     /**
-     * Handle webhook event.
+     * Handle a webhook under the method name that Kirki eCommerce 1.0.4 calls.
+     *
+     * @deprecated 1.0.5 Use handle_webhook().
      *
      * @return bool
      */
     public function webhook()
+    {
+        return $this->handle_webhook();
+    }
+
+    /**
+     * Handle webhook event.
+     *
+     * @return bool
+     */
+    public function handle_webhook()
     {
         $payload = @file_get_contents('php://input');
         $sig_header = Superglobals::server('HTTP_STRIPE_SIGNATURE');

@@ -123,12 +123,24 @@ class Amazonpay extends PaymentProvider
     }
 
     /**
+     * Handle a webhook under the method name that Kirki eCommerce 1.0.4 calls.
+     *
+     * @deprecated 1.0.5 Use handle_webhook().
+     *
+     * @return bool
+     */
+    public function webhook()
+    {
+        return $this->handle_webhook();
+    }
+
+    /**
      * Handle a POST to the webhook URL: a notification, or a return that arrives as a POST.
      *
      * @return bool True if the notification was handled or ignored on purpose. False gives a
      *              client error, so Amazon Pay sends it again.
      */
-    public function webhook()
+    public function handle_webhook()
     {
         $return_type = (string) Superglobals::query(AmazonpayConstant::RETURN_ARGUMENT, '');
 

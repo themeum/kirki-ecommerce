@@ -3,7 +3,7 @@
 /**
  * Plugin Name:       Kirki eCommerce AuthorizeNet
  * Description:       AuthorizeNet payment gateway for Kirki eCommerce.
- * Version:           1.0.2
+ * Version:           1.0.3
  * Order:             60
  * Author:            Themeum
  * Author URI:        https://www.themeum.com

@@ -7,10 +7,10 @@ exist any more, check the code and fix this file.
 
 | Part                | File                                                       | What it does                                                                                                                            |
 | ------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `PaymentProvider`   | `app/Payment/PaymentProvider.php`                          | Base class. Settings, admin fields, currencies, `pay()`, `refund()`, `webhook()`, `handle_return()`, `webhook_url()`, `format_amount()` |
+| `PaymentProvider`   | `app/Payment/PaymentProvider.php`                          | Base class. Settings, admin fields, currencies, `pay()`, `refund()`, `handle_webhook()`, `handle_return()`, `webhook_url()`, `has_webhook()`, `format_amount()` |
 | `PaymentManager`    | `app/Payment/PaymentManager.php`                           | Registry. Builds the list from offline methods + PayPal + the filter. `Payment::get_provider($id)`                                      |
 | `Payment` facade    | `app/Payment/Facades/Payment.php`                          | Static access to the manager                                                                                                            |
-| `WebhookController` | `app/Payment/WebhookController.php`                        | `POST /payment/webhook/{id}` -> `webhook()`; `GET /payment/webhook/{id}` -> `handle_return($request)`                                   |
+| `WebhookController` | `app/Payment/WebhookController.php`                        | `POST /payment/webhook/{id}` -> `handle_webhook()`; `GET /payment/webhook/{id}` -> `handle_return($request)`                                   |
 | `PaymentActionDTO`  | `app/DTO/Payment/PaymentActionDTO.php`                     | `{type, value}` that `pay()` returns                                                                                                    |
 | `PaymentActionType` | `app/Constants/Payment/PaymentActionType.php`              | `REDIRECT` (value = URL) or `HTML` (value = markup)                                                                                     |
 | `Order` facade      | `app/Facades/Order.php` -> `app/Managers/OrderManager.php` | The only way a gateway changes an order                                                                                                 |
@@ -29,7 +29,9 @@ sanitize_settings()     Sanitizer::make(...)              runs before validate
 validate_settings()     Validator::make(...)->validate()  all rules 'sometimes|...'
 supported_currencies()  ISO codes; [] = no restriction
 pay(Order)              -> PaymentActionDTO               runs once, on order placement
-webhook()               POST to webhook URL, no Request arg; return bool (false = 400)
+handle_webhook()        POST to webhook URL, no Request arg; return bool (false = 400)
+webhook()               deprecated; forwards to handle_webhook() for core 1.0.4
+has_webhook()           false hides the URL in the admin dialog; default true
 handle_return(Request)  GET to webhook URL; return RedirectResponse|null
 refund(Order, Refund)   throw to stop; return value is ignored by core
 webhook_events()        names shown in the admin dialog (Stripe only)
@@ -50,7 +52,8 @@ The React form (`resources/app/features/settings/payment/components/fields/dynam
 renders only `text`, `password`, `checkbox` (a switch) and `select`. Keys:
 `name`, `label`, `type`, `required`, `description` (info text), `placeholder`,
 `options` (`[{label, value}]`, for select). Any other type renders nothing.
-The edit dialog also shows `webhook_url`, so the merchant can copy it.
+The edit dialog also shows `webhook_url`, so the merchant can copy it, unless
+`has_webhook()` returns `false`.
 
 ### `Order` facade methods that gateways use
 
@@ -199,7 +202,7 @@ Other patterns in the repo:
 - **Idempotency key** on create: `'kirki-<slug>-' . $order->uuid` (Stripe, Klarna,
   PayMongo, Square).
 - **Return and IPN on one URL**: add a query argument to the return URLs
-  (`?sslcommerz_return=success|fail|cancel`). `webhook()` checks it and calls
+  (`?sslcommerz_return=success|fail|cancel`). `handle_webhook()` checks it and calls
   `->send()` on a 303 redirect for a browser POST return (`send()` ends the
   request). A GET return goes to `handle_return()`.
 - **Fee**: `Order::set_payment_provider_fee($id, Money::to_minor($fee, $code))`
@@ -291,6 +294,6 @@ and its workaround here and in `lifecycle.md`.
 | 4   | No authorize-then-capture in core. No capture on shipment                                                                            | core order flow                              | Use sale / auto-capture. If the gateway only authorizes, capture right after the confirmed authorization, inside the settlement path                              |
 | 5   | Only 4 admin field types. No multi-line field                                                                                        | React field renderer                         | A PEM private key: use a `password` field and rebuild the PEM (section 3, Amazon Pay). Any other multi-line value (certificate chain, config block): stop and ask |
 | 6   | Only bKash, SSLCommerz, Amazon Pay and Mercado Pago check amount and currency, lock the order, and have tests| older add-ons                                | Copy only bKash, SSLCommerz, Amazon Pay and Mercado Pago                                                                                                                        |
-| 7   | Razorpay returns `false` (HTTP 400) for events it does not handle, so Razorpay sends them again and again                            | `Razorpay::webhook()`                        | Return `true` for an event you do not handle                                                                                                                      |
+| 7   | Razorpay returns `false` (HTTP 400) for events it does not handle, so Razorpay sends them again and again                            | `Razorpay::handle_webhook()`                 | Return `true` for an event you do not handle                                                                                                                      |
 | 8   | Older headers say "for Kirki ecommerce"                                                                                              | add-on `Description` headers                 | New headers say "for Kirki eCommerce"                                                                                                                             |
 | 9   | No saved cards, subscriptions or recurring charges in core                                                                           | core                                         | Out of scope; say so in the gateway doc                                                                                                                           |

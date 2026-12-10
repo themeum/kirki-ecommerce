@@ -3,7 +3,7 @@
 /**
  * Plugin Name:       Kirki eCommerce PayFast
  * Description:       PayFast payment gateway for Kirki eCommerce.
- * Version:           1.0.2
+ * Version:           1.0.3
  * Order:             100
  * Author:            Themeum
  * Author URI:        https://www.themeum.com

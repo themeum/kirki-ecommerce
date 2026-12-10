@@ -14,7 +14,8 @@ checkout. Section 3 explains how that order is kept.
 - [4. The order API](#4-the-order-api)
 - [5. Methods added by other plugins](#5-methods-added-by-other-plugins)
 - [6. Currency support](#6-currency-support)
-- [7. Where this differs from WooCommerce](#7-where-this-differs-from-woocommerce)
+- [7. The webhook URL](#7-the-webhook-url)
+- [8. Where this differs from WooCommerce](#8-where-this-differs-from-woocommerce)
 
 ---
 
@@ -278,7 +279,46 @@ no longer starts a payment. Only the `POST /checkout` response includes the valu
 
 ---
 
-## 7. Where this differs from WooCommerce
+## 7. The webhook URL
+
+**Edit** on an online gateway shows the **Webhook URL** of that gateway. Some gateways
+send no webhook that you must set up, so their dialog does not show the URL: Afterpay,
+bKash, Clearpay, eWAY and SSLCommerz.
+
+### For gateway developers
+
+Override `has_webhook()` in your `PaymentProvider` and return `false` when the merchant
+has no use for the URL. The default is `true`. The method only hides the URL in the
+dialog. The endpoint still receives requests, so you can use it as the return URL of
+the customer.
+
+`GET /online-payments/{id}` returns the value as `has_webhook`.
+
+### Handling a webhook
+
+Override `handle_webhook()` to process a webhook. Return `true` when you handled it, and
+`false` to answer with an error. Do not call `parent::handle_webhook()`.
+
+`webhook()` is deprecated since 1.0.5 and stays until 2.0.0. A gateway that overrides
+only `webhook()` still works, and WordPress logs a deprecation notice.
+
+Kirki eCommerce 1.0.4 and earlier call only `webhook()`. If your gateway must also run
+there, keep this method. Without it, those versions report success and do not process
+the payment.
+
+```php
+public function webhook()
+{
+    return $this->handle_webhook();
+}
+```
+
+If you extend a gateway that is part of Kirki eCommerce, or one of its gateway plugins,
+override `handle_webhook()`. An override of `webhook()` alone does not run.
+
+---
+
+## 8. Where this differs from WooCommerce
 
 The page looks like WooCommerce's payment settings, but it does not match it
 one-to-one:

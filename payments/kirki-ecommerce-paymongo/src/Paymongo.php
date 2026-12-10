@@ -155,12 +155,24 @@ class Paymongo extends PaymentProvider
     }
 
     /**
+     * Handle a webhook under the method name that Kirki eCommerce 1.0.4 calls.
+     *
+     * @deprecated 1.0.5 Use handle_webhook().
+     *
+     * @return bool
+     */
+    public function webhook()
+    {
+        return $this->handle_webhook();
+    }
+
+    /**
      * Handle a PayMongo webhook notification.
      *
      * @return bool True if the notification was processed, false if ignored.
      * @throws Exception If the payload is missing, invalid, or the order lookup fails.
      */
-    public function webhook()
+    public function handle_webhook()
     {
         http_response_code(200);
 

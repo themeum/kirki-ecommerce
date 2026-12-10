@@ -871,6 +871,16 @@ class SslcommerzTest extends TestCase
         $_POST = $this->ipn();
         $this->respond(static::VALIDATION, 200, $this->valid_payment());
 
+        $this->assertTrue($this->make_provider()->handle_webhook());
+
+        $this->assertSame([[7]], $this->order_call_arguments('mark_payment_as_paid'));
+    }
+
+    public function test_webhook_under_the_old_method_name_processes_the_ipn(): void
+    {
+        $_POST = $this->ipn();
+        $this->respond(static::VALIDATION, 200, $this->valid_payment());
+
         $this->assertTrue($this->make_provider()->webhook());
 
         $this->assertSame([[7]], $this->order_call_arguments('mark_payment_as_paid'));

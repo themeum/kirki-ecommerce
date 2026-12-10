@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- Webhook requests now go to `handle_webhook()`. The plugin still works with Kirki eCommerce 1.0.4.
+
 ## 1.0.2
 
 - Renamed the plugin slug to kirki-ecommerce-paymongo. Kirki eCommerce moves an installed kirki-paymongo plugin to the new slug.

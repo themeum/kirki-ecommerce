@@ -143,6 +143,18 @@ class Twocheckout extends PaymentProvider
     }
 
     /**
+     * Handle a webhook under the method name that Kirki eCommerce 1.0.4 calls.
+     *
+     * @deprecated 1.0.5 Use handle_webhook().
+     *
+     * @return bool
+     */
+    public function webhook(): bool
+    {
+        return $this->handle_webhook();
+    }
+
+    /**
      * Handle a received 2Checkout IPN notification.
      *
      * 2Checkout requires a signed read receipt in the response body to
@@ -154,7 +166,7 @@ class Twocheckout extends PaymentProvider
      * @return bool
      * @throws Exception If the notification is invalid or processing fails.
      */
-    public function webhook(): bool
+    public function handle_webhook(): bool
     {
         $this->request = Request::capture();
 
