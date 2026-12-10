@@ -2,10 +2,12 @@
 
 namespace Kirki\Ecommerce\Tests\Integration;
 
+use Kirki\Ecommerce\App\Constants\Hooks\DevHookNames;
 use Kirki\Ecommerce\App\Constants\OptionKeys;
 use Kirki\Ecommerce\App\Payment\Facades\Payment;
 use Kirki\Ecommerce\App\Payment\PaymentManager;
 use Kirki\Ecommerce\App\Supports\Facades\Settings;
+use Kirki\Ecommerce\Tests\Support\RestrictedPaymentProvider;
 use Kirki\Ecommerce\Tests\Support\RestTestCase;
 
 class PaymentMethodApiTest extends RestTestCase
@@ -231,6 +233,42 @@ class PaymentMethodApiTest extends RestTestCase
         $checkout_ids = array_map(fn($provider) => $provider->id(), Payment::get_available_providers());
 
         $this->assertSame(['paypal', $cash], $checkout_ids);
+    }
+
+    /**
+     * A provider that is not listed is left out of both settings lists, and checkout still offers it.
+     *
+     * @return void
+     * @since 1.0.4
+     */
+    public function test_unlisted_provider_is_left_out_of_the_settings_lists_only(): void
+    {
+        $register = function ($providers) {
+            $providers[] = new class('unlisted', []) extends RestrictedPaymentProvider {
+                /** @inheritDoc */
+                public function is_listed()
+                {
+                    return false;
+                }
+            };
+
+            return $providers;
+        };
+
+        add_filter(DevHookNames::PAYMENT_PROVIDERS, $register);
+        $this->start_new_request();
+
+        $listed = $this->listed_ids();
+        $online = array_column($this->assert_api_success($this->request('GET', 'online-payments'))['data'], 'id');
+        $checkout = array_map(fn($provider) => $provider->id(), Payment::get_checkout_providers('USD'));
+
+        remove_filter(DevHookNames::PAYMENT_PROVIDERS, $register);
+
+        $this->assertContains('paypal', $listed);
+        $this->assertNotContains('unlisted', $listed);
+        $this->assertContains('paypal', $online);
+        $this->assertNotContains('unlisted', $online);
+        $this->assertContains('unlisted', $checkout);
     }
 
     /**

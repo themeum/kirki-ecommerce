@@ -223,6 +223,7 @@ to read the reason. A badge does not stop you from enabling the method.
 | PayMongo | PHP |
 | PayPal | The 24 codes in the PayPal currency reference |
 | Authorize.net | The currencies on your merchant account |
+| Omise | The card currencies on your Omise account |
 | Amazon Pay | USD in the US region, JPY in the JP region, and AUD, GBP, DKK, EUR, HKD, JPY, NZD, NOK, ZAR, SEK, CHF, USD in the UK and EU regions |
 | Afterpay | AUD in the Australia region, NZD in the New Zealand region, CAD in the Canada region, and USD in the United States region (Cash App Afterpay) |
 | Clearpay | GBP |
@@ -230,7 +231,7 @@ to read the reason. A badge does not stop you from enabling the method.
 
 The PayPal list is an upper limit. Your PayPal account can accept fewer currencies.
 
-The Authorize.net list is kept for 12 hours, so an account change can take that long to
+The Authorize.net and Omise lists are kept for 12 hours, so an account change can take that long to
 show. If the lookup fails, the store allows the gateway and tries again after 5 minutes.
 
 **Limit.** Other gateways have limits that depend on the merchant account, so the store

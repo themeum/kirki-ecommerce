@@ -20,6 +20,11 @@ Test environment traps:
   needs `wp_normalize_path`); build the provider as in `AmazonpayTest::make_provider()`
   and test the real constructor in `tests/Integration/ConcurrencySafetyTest.php`.
   `Sanitizer::BOOL` needs `rest_sanitize_boolean`, which the Unit suite lacks.
+- Do not name a provider helper after a `PaymentProvider` method (`return_url($order)`,
+  `webhook_url()`, `format_amount()`). The Unit suite hides the clash, because
+  its provider is a test subclass. The real class fails with a fatal "Declaration
+  ... should be compatible" error only in the Integration suite
+  (`test_<slug>_provider_has_its_id`). Run that test before you finish.
 - The Integration suite needs `bash kirki-ecommerce-test install` once, and the
   `kirki_ecommerce_test` database, which the installer does not create:
   `docker compose exec -T mariadb mariadb -uroot -proot -e "CREATE DATABASE IF NOT EXISTS kirki_ecommerce_test; GRANT ALL PRIVILEGES ON kirki_ecommerce_test.* TO 'wordpress'@'%';"`.
@@ -71,6 +76,10 @@ Test environment traps:
       ignored webhook event returns true, bad signature
 
 ## 6. Check job
+
+Do this group as the user chose in `SKILL.md` step 3. Webhook only: skip the
+job, write the webhook retry tests, and say in `tasks.md` that the user chose it.
+One delayed check: one job, one delay, no counter.
 
 - [ ] `<Name>PaymentCheckJob` + `run_payment_check()`
 - [ ] Test: settled order makes no call, late success, older attempt, all

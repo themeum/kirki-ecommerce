@@ -337,7 +337,7 @@ class OnlinePaymentService
     }
 
     /**
-     * Get all online payment providers.
+     * Get the online payment providers that the settings list.
      *
      * @since 1.0.0
      *
@@ -345,7 +345,7 @@ class OnlinePaymentService
      */
     public function get()
     {
-        return collection(Payment::get_online_providers());
+        return collection(Payment::get_online_providers())->filter(fn($provider) => $provider->is_listed())->values();
     }
 
     /**

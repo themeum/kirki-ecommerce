@@ -152,6 +152,24 @@ webhook decides later. The shopper goes to the failed page.
 
 A lost return and a lost webhook must not lose a payment.
 
+The user chooses the recovery method for each gateway (`SKILL.md` step 3). The
+rules below describe the default, scheduled checks. The other two choices:
+
+- **Webhook + one delayed check:** one job, `PAYMENT_CHECK_DELAY_SECONDS = 3600`,
+  no `check` counter. It runs the same query and settlement as a scheduled
+  check. If the order is still open, it logs a warning that names the gateway
+  dashboard, and it schedules nothing more.
+- **Webhook only:** no payment check job. Use it only when the user chose it
+  and the docs guarantee an event for every end state and a retry of failed
+  deliveries. `webhook()` then returns `false` when a retry can help (no
+  result from the query), so the gateway retries. Without the job, the return
+  that has no result (a timeout) still goes to the success page, and it logs
+  `critical` with the payment reference. Say in the gateway doc that a lost
+  event needs a manual fix.
+
+The refund check job (section 8) is a separate choice: keep it when a refund
+finishes later and the gateway sends no event for it.
+
 - `<Name>PaymentCheckJob implements ShouldQueue`, `use Queueable`, own
   `QUEUE` constant, public scalar properties (`order_id`, attempt id, `check`),
   `on_queue(static::QUEUE)` in the constructor. `handle()` gets the provider

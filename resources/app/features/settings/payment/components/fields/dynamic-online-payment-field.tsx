@@ -1,9 +1,12 @@
+import { useWatch } from 'react-hook-form';
+
 import PasswordField from '@/components/form/password-field';
 import SelectField from '@/components/form/select-field';
 import SwitchField from '@/components/form/switch-field';
 import TextField from '@/components/form/text-field';
 import Flex from '@/components/ui/flex';
 import type { OnlinePaymentFields } from '@/features/settings/payment/schemas/catalog/payment';
+import { isDefined } from '@/utils/object';
 
 type OnlinePaymentField = {
   name: string;
@@ -13,6 +16,7 @@ type OnlinePaymentField = {
   description?: string;
   placeholder?: string;
   default?: unknown;
+  show_if?: string;
   options?: {
     label: string;
     value: string;
@@ -71,11 +75,14 @@ function renderField(field: OnlinePaymentField, index: number) {
 }
 
 export const DynamicOnlinePaymentFields = ({ fields = [] }: DynamicOnlinePaymentFieldsProps) => {
+  const values: Record<string, unknown> = useWatch();
+  const visibleFields = (fields as OnlinePaymentField[]).filter(
+    (field) => !isDefined(field.show_if) || Boolean(values[field.show_if]),
+  );
+
   return (
     <Flex direction="column" gap={4}>
-      {fields.map((field, index) => {
-        return renderField(field as OnlinePaymentField, index);
-      })}
+      {visibleFields.map(renderField)}
     </Flex>
   );
 };
