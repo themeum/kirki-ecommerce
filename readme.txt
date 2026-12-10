@@ -351,6 +351,21 @@ PayPal is a trademark of PayPal, Inc. CurrencyApi and ExchangeRate-API are trade
 
 == Changelog ==
 
+= 1.0.4 - Dec 10, 2026 =
+
+* New: Added Braintree as a payment method.
+* New: Added Mercado Pago as a payment method.
+* New: Added Afterpay as a payment method.
+* New: Added Clearpay as a payment method.
+* Update: Updated the “Cancel fulfillment” action to mark orders as unfulfilled instead of canceled.
+* Update: The built-in PayPal payment method can now be removed.
+* Update: Renamed payment method plugins. Existing installations can be migrated using the “Update now” option in the Payments settings.
+* Fix: Resolved an issue where guest orders were assigned to newly registered accounts without email verification.
+* Fix: Resolved an issue where deleting orders did not restore reserved stock and coupon usage limits.
+* Fix: Corrected the currency formatting for negative amounts.
+* Fix: Resolved an issue where product images were missing from the low-stock list in the dashboard.
+* Fix: Resolved all other known issues.
+
 = 1.0.3 - Dec 01, 2026 =
 
 * New: Added Amazon Pay as a payment method.
