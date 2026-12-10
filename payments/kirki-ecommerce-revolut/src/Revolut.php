@@ -72,8 +72,9 @@ class Revolut extends PaymentProvider
      * Save the settings, and register the store webhook with Revolut when the key, the mode or the
      * webhook URL changed.
      *
-     * A merchant who created the webhook in Revolut Business enters its signing secret in the
-     * Webhook Secret field. Then the store registers nothing.
+     * The Webhook Secret field holds one value. A merchant who created the webhook in Revolut
+     * Business enters its signing secret there, and the store registers nothing. When the field is
+     * empty, the store registers the webhook and fills the field with the signing secret.
      *
      * @param array $settings
      * @return bool
@@ -84,18 +85,28 @@ class Revolut extends PaymentProvider
         $settings = array_diff_key($settings, array_flip(RevolutConstant::WEBHOOK_SETTING_KEYS));
         $sanitized = $this->sanitize_settings($settings);
         $secret_key = (string) ($sanitized['secret_key'] ?? '');
-        $manual_webhook_secret = (string) ($sanitized['webhook_secret'] ?? '');
+        $submitted_secret = (string) ($sanitized['webhook_secret'] ?? '');
+        $stored_secret = $this->signing_secret();
+        $stored_fingerprint = (string) ($this->settings['webhook_fingerprint'] ?? '');
 
-        if ($secret_key === '' || $manual_webhook_secret !== '') {
+        // A secret that the store registered comes back in the form unchanged. Any other value is manual.
+        $is_manual = $submitted_secret !== '' && !($stored_fingerprint !== '' && $submitted_secret === $stored_secret);
+
+        if ($secret_key === '' || $is_manual) {
             return parent::save_settings($settings);
         }
 
         $sandbox = (bool) ($sanitized['sandbox'] ?? true);
         $fingerprint = $this->webhook_fingerprint($secret_key, $sandbox);
-        $webhook = array_intersect_key($this->settings, array_flip(RevolutConstant::WEBHOOK_SETTING_KEYS));
 
-        if (($webhook['webhook_fingerprint'] ?? '') !== $fingerprint || empty($webhook['webhook_signing_secret'])) {
+        if ($stored_fingerprint !== $fingerprint || $stored_secret === '') {
             $webhook = $this->register_webhook($this->make_client($secret_key, $sandbox), $fingerprint);
+        } else {
+            $webhook = [
+                'webhook_id' => (string) ($this->settings['webhook_id'] ?? ''),
+                'webhook_secret' => $stored_secret,
+                'webhook_fingerprint' => $stored_fingerprint,
+            ];
         }
 
         return parent::save_settings(array_merge($settings, $webhook));
@@ -122,7 +133,7 @@ class Revolut extends PaymentProvider
                 'label' => __('Webhook Secret', 'kirki-ecommerce-revolut'),
                 'placeholder' => __('Leave empty to register the webhook automatically', 'kirki-ecommerce-revolut'),
                 'type' => 'password',
-                'description' => __('Optional. Leave it empty, and the store registers its webhook with Revolut when you save. To create the webhook yourself, add the webhook URL below in Revolut Business with the ORDER_COMPLETED, ORDER_CANCELLED and ORDER_FAILED events, and paste the signing secret here.', 'kirki-ecommerce-revolut'),
+                'description' => __('Optional. Leave it empty, and the store registers its webhook with Revolut when you save, and fills this field with the signing secret. To create the webhook yourself, add the webhook URL below in Revolut Business with the ORDER_COMPLETED, ORDER_CANCELLED and ORDER_FAILED events, and paste the signing secret here.', 'kirki-ecommerce-revolut'),
             ],
             [
                 'name' => 'sandbox',
@@ -264,7 +275,7 @@ class Revolut extends PaymentProvider
 
         return [
             'webhook_id' => $webhook_id,
-            'webhook_signing_secret' => $signing_secret,
+            'webhook_secret' => $signing_secret,
             'webhook_fingerprint' => $fingerprint,
         ];
     }
@@ -315,8 +326,6 @@ class Revolut extends PaymentProvider
             /* translators: %s: error message. */
             throw_anyway(sprintf(__('Revolut Payment Error: %s', 'kirki-ecommerce-revolut'), $e->getMessage()), Exception::class, RevolutConstant::DEFAULT_EXCEPTION_CODE, $e);
         }
-
-        $this->schedule_payment_check($order->id, $reference, $revolut_order_id, 0);
 
         return PaymentActionDTO::from_array([
             'type' => PaymentActionType::REDIRECT,
@@ -430,8 +439,14 @@ class Revolut extends PaymentProvider
 
         $this->check_signature($raw_body, $signature, $timestamp);
 
-        // Refund orders, other integrations and older attempts carry no reference of a current attempt.
-        $order = $this->find_order_for_reference($this->field($event, 'merchant_order_ext_ref'));
+        $reference = $this->field($event, 'merchant_order_ext_ref');
+
+        if (preg_match(RevolutConstant::REFUND_REFERENCE_PATTERN, $reference, $matches)) {
+            return $this->confirm_refund((int) $matches[1], $this->field($event, 'order_id'));
+        }
+
+        // Other integrations and older attempts carry no reference of a current attempt.
+        $order = $this->find_order_for_reference($reference);
 
         if (!$order) {
             return true;
@@ -446,6 +461,49 @@ class Revolut extends PaymentProvider
         }
 
         return $this->confirm_attempt($order) !== RevolutConstant::OUTCOME_UNKNOWN;
+    }
+
+    /**
+     * Complete or cancel a pending refund from a refund-order webhook. The webhook only names the
+     * refund order. The state comes from the Revolut API.
+     *
+     * @param int    $order_id        The store order ID from the refund reference.
+     * @param string $refund_order_id The Revolut ID of the refund order.
+     * @return bool False when the Revolut API gave no clear result, so Revolut sends the webhook again.
+     */
+    protected function confirm_refund(int $order_id, string $refund_order_id): bool
+    {
+        try {
+            $order = $this->order_service->find_order_or_fail($order_id);
+        } catch (Exception $e) {
+            return true;
+        }
+
+        if ($order->payment_provider !== $this->id() || !preg_match(RevolutConstant::UUID_PATTERN, $refund_order_id)) {
+            return true;
+        }
+
+        foreach ($order->refunds()->get() as $refund) {
+            if ($refund->status !== RefundStatus::PENDING || !hash_equals((string) $refund->refund_id, $refund_order_id)) {
+                continue;
+            }
+
+            try {
+                $refund_order = $this->get_client()->get_order($refund_order_id);
+            } catch (RevolutUnknownResultException $e) {
+                return false;
+            } catch (Exception $e) {
+                Log::warning(sprintf('Revolut refund %d of order %d cannot be read: %s', (int) $refund->id, $order_id, $e->getMessage()));
+
+                return true;
+            }
+
+            $this->apply_refund_state($order, $refund, $refund_order);
+
+            return true;
+        }
+
+        return true;
     }
 
     /**
@@ -470,22 +528,16 @@ class Revolut extends PaymentProvider
     }
 
     /**
-     * Get the webhook signing secret: the one that the merchant entered for a webhook created in
-     * Revolut Business, else the one of the webhook that the store registered.
+     * Get the webhook signing secret: the one that the merchant entered, or the one of the webhook
+     * that the store registered.
      *
      * @return string
      */
     protected function signing_secret(): string
     {
-        foreach (['webhook_secret', 'webhook_signing_secret'] as $name) {
-            $secret = $this->settings[$name] ?? '';
+        $secret = $this->settings['webhook_secret'] ?? '';
 
-            if (is_string($secret) && $secret !== '') {
-                return $secret;
-            }
-        }
-
-        return '';
+        return is_string($secret) ? $secret : '';
     }
 
     /**
@@ -876,126 +928,12 @@ class Revolut extends PaymentProvider
     }
 
     // -------------------------------------------------------------------------
-    // Scheduled payment checks
-    // -------------------------------------------------------------------------
-
-    /**
-     * Run one scheduled payment check, and schedule the next one if the payment is still open.
-     *
-     * @param int    $order_id
-     * @param string $reference        The attempt reference.
-     * @param string $revolut_order_id The Revolut order ID of the attempt.
-     * @param int    $check            The number of this check, from zero.
-     * @return void
-     */
-    public function run_payment_check(int $order_id, string $reference, string $revolut_order_id, int $check): void
-    {
-        if (!$this->check_payment($order_id, $reference, $revolut_order_id)) {
-            return;
-        }
-
-        $next_check = $check + 1;
-
-        if ($next_check >= count(RevolutConstant::PAYMENT_CHECK_DELAYS_SECONDS)) {
-            Log::warning(sprintf('Revolut order %s of order %d has no final state. The scheduled checks have ended.', $revolut_order_id, $order_id));
-
-            return;
-        }
-
-        $this->schedule_payment_check($order_id, $reference, $revolut_order_id, $next_check);
-    }
-
-    /**
-     * Check one attempt with the Revolut API.
-     *
-     * @param int    $order_id
-     * @param string $reference        The attempt reference.
-     * @param string $revolut_order_id The Revolut order ID of the attempt.
-     * @return bool True if the payment is still open.
-     */
-    protected function check_payment(int $order_id, string $reference, string $revolut_order_id): bool
-    {
-        try {
-            $order = $this->order_service->find_order_or_fail($order_id);
-        } catch (Exception $e) {
-            Log::warning(sprintf('Revolut scheduled check found no order %d.', $order_id));
-
-            return false;
-        }
-
-        if ($this->is_settled($order)) {
-            return false;
-        }
-
-        if (!hash_equals($this->stored_reference($order), $reference)) {
-            $this->report_older_attempt($order_id, $revolut_order_id);
-
-            return false;
-        }
-
-        return !in_array($this->confirm_attempt($order), RevolutConstant::FINAL_OUTCOMES, true);
-    }
-
-    /**
-     * Log a completed Revolut order of an older attempt, which the order no longer stores.
-     *
-     * @param int    $order_id
-     * @param string $revolut_order_id The Revolut order ID of the older attempt.
-     * @return void
-     */
-    protected function report_older_attempt(int $order_id, string $revolut_order_id): void
-    {
-        try {
-            $revolut_order = $this->get_client()->get_order($revolut_order_id);
-        } catch (Exception $e) {
-            return;
-        }
-
-        if ($this->field($revolut_order, 'state') === RevolutConstant::STATE_COMPLETED) {
-            Log::critical(sprintf('Revolut order %s of an older attempt of order %d is completed. Refund it in Revolut Business.', $revolut_order_id, $order_id));
-        }
-    }
-
-    /**
-     * Schedule a payment check. A queue error must not stop the payment, so it only writes a log entry.
-     *
-     * @param int    $order_id
-     * @param string $reference        The attempt reference.
-     * @param string $revolut_order_id The Revolut order ID of the attempt.
-     * @param int    $check            The number of the check, from zero.
-     * @return void
-     */
-    protected function schedule_payment_check(int $order_id, string $reference, string $revolut_order_id, int $check): void
-    {
-        try {
-            $this->dispatch_payment_check($order_id, $reference, $revolut_order_id, $check, RevolutConstant::PAYMENT_CHECK_DELAYS_SECONDS[$check]);
-        } catch (Throwable $e) {
-            Log::error(sprintf('Revolut could not schedule a check for order %d: %s', $order_id, $e->getMessage()));
-        }
-    }
-
-    /**
-     * Put a payment check on the queue.
-     *
-     * @param int    $order_id
-     * @param string $reference        The attempt reference.
-     * @param string $revolut_order_id The Revolut order ID of the attempt.
-     * @param int    $check            The number of the check, from zero.
-     * @param int    $delay            Seconds to wait.
-     * @return void
-     */
-    protected function dispatch_payment_check(int $order_id, string $reference, string $revolut_order_id, int $check, int $delay): void
-    {
-        RevolutPaymentCheckJob::dispatch($order_id, $reference, $revolut_order_id, $check)->delay($delay);
-    }
-
-    // -------------------------------------------------------------------------
     // Refunds
     // -------------------------------------------------------------------------
 
     /**
-     * Send a refund to Revolut. An accepted refund stays pending until a check completes it,
-     * because Revolut can take up to 2 days to finish a refund.
+     * Send a refund to Revolut. An accepted refund stays pending until the webhook of the refund
+     * order completes it, because Revolut can take up to 2 days to finish a refund.
      *
      * @param Order  $order
      * @param Refund $refund
@@ -1033,34 +971,8 @@ class Revolut extends PaymentProvider
         }
 
         $refund->update(['refund_id' => $refund_order_id]);
-        $this->schedule_refund_check($order->id, (int) $refund->id, 0);
 
         return true;
-    }
-
-    /**
-     * Run one scheduled refund check, and schedule the next one if the refund has no final state.
-     *
-     * @param int $order_id
-     * @param int $refund_id The ID of the refund row.
-     * @param int $check     The number of this check, from zero.
-     * @return void
-     */
-    public function run_refund_check(int $order_id, int $refund_id, int $check): void
-    {
-        if (!$this->check_refund($order_id, $refund_id)) {
-            return;
-        }
-
-        $next_check = $check + 1;
-
-        if ($next_check >= count(RevolutConstant::REFUND_CHECK_DELAYS_SECONDS)) {
-            Log::warning(sprintf('Revolut refund %d of order %d has no final state. Check it in Revolut Business.', $refund_id, $order_id));
-
-            return;
-        }
-
-        $this->schedule_refund_check($order_id, $refund_id, $next_check);
     }
 
     /**
@@ -1175,38 +1087,6 @@ class Revolut extends PaymentProvider
     }
 
     /**
-     * Check one refund, and update it if Revolut reports a final state.
-     *
-     * @param int $order_id
-     * @param int $refund_id The ID of the refund row.
-     * @return bool True if the refund still has no final state.
-     */
-    protected function check_refund(int $order_id, int $refund_id): bool
-    {
-        try {
-            $order = $this->order_service->find_order_or_fail($order_id);
-        } catch (Exception $e) {
-            return false;
-        }
-
-        $refund = OrderManager::get_refund($order, $refund_id);
-
-        if (!$refund || $refund->status !== RefundStatus::PENDING || empty($refund->refund_id)) {
-            return false;
-        }
-
-        try {
-            $refund_order = $this->get_client()->get_order((string) $refund->refund_id);
-        } catch (Exception $e) {
-            Log::warning(sprintf('Revolut refund check for refund %d has no result: %s', $refund_id, $e->getMessage()));
-
-            return true;
-        }
-
-        return !$this->apply_refund_state($order, $refund, $refund_order);
-    }
-
-    /**
      * Complete or cancel a pending refund from the state that Revolut reports.
      *
      * @param Order                $order
@@ -1255,37 +1135,6 @@ class Revolut extends PaymentProvider
     protected function unknown_refund_message(): string
     {
         return __('Revolut did not confirm the refund. Try again in the same hour: a repeat does not refund twice. After that, check Revolut Business first.', 'kirki-ecommerce-revolut');
-    }
-
-    /**
-     * Schedule a refund check. A queue error must not stop the refund, so it only writes a log entry.
-     *
-     * @param int $order_id
-     * @param int $refund_id The ID of the refund row.
-     * @param int $check     The number of the check, from zero.
-     * @return void
-     */
-    protected function schedule_refund_check(int $order_id, int $refund_id, int $check): void
-    {
-        try {
-            $this->dispatch_refund_check($order_id, $refund_id, $check, RevolutConstant::REFUND_CHECK_DELAYS_SECONDS[$check]);
-        } catch (Throwable $e) {
-            Log::error(sprintf('Revolut could not schedule a check for refund %d: %s', $refund_id, $e->getMessage()));
-        }
-    }
-
-    /**
-     * Put a refund check on the queue.
-     *
-     * @param int $order_id
-     * @param int $refund_id The ID of the refund row.
-     * @param int $check     The number of the check, from zero.
-     * @param int $delay     Seconds to wait.
-     * @return void
-     */
-    protected function dispatch_refund_check(int $order_id, int $refund_id, int $check, int $delay): void
-    {
-        RevolutRefundCheckJob::dispatch($order_id, $refund_id, $check)->delay($delay);
     }
 
     // -------------------------------------------------------------------------

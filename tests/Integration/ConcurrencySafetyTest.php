@@ -1320,16 +1320,17 @@ class ConcurrencySafetyTest extends RestTestCase
     }
 
     /**
-     * An accepted Revolut refund stays pending with its refund order ID, and a check completes it.
+     * An accepted Revolut refund stays pending with its refund order ID, and its webhook completes it.
      *
      * @return void
      * @since 1.0.0
      */
-    public function test_revolut_refund_stays_pending_until_a_check_completes_it(): void
+    public function test_revolut_refund_stays_pending_until_its_webhook_completes_it(): void
     {
         $id = $this->create_order()['id'];
         $this->make_refundable($id);
         OrderFacade::set_transaction_id($id, '6516e61c-d279-a454-a837-bc52ce55ed49');
+        Order::where('id', $id)->update(['payment_provider' => 'revolut']);
         $order = Order::find($id);
         $amount = $this->refundable_minor($id);
         $provider = $this->revolut_provider();
@@ -1343,7 +1344,8 @@ class ConcurrencySafetyTest extends RestTestCase
         $this->assertSame(RefundStatus::PENDING, $stored->status);
         $this->assertSame('6852e9a6-5cf0-ac65-8182-6a9c251011ce', $stored->refund_id);
 
-        $provider->run_refund_check($id, (int) $stored->id, 0);
+        $body = wp_json_encode(['event' => 'ORDER_COMPLETED', 'order_id' => $stored->refund_id, 'merchant_order_ext_ref' => $id . '-r-' . str_repeat('a', 24)]);
+        $this->assertTrue($provider->handle_notification($body, '', ''));
 
         $this->assertSame(RefundStatus::COMPLETED, Order::find($id)->refunds->first()->status);
     }
@@ -1356,7 +1358,7 @@ class ConcurrencySafetyTest extends RestTestCase
      */
     protected function revolut_provider()
     {
-        foreach (['RevolutConstant', 'RevolutRejectedException', 'RevolutUnknownResultException', 'RevolutClient', 'RevolutTransactionBuilder', 'RevolutPaymentCheckJob', 'RevolutRefundCheckJob', 'Revolut'] as $class) {
+        foreach (['RevolutConstant', 'RevolutRejectedException', 'RevolutUnknownResultException', 'RevolutClient', 'RevolutTransactionBuilder', 'Revolut'] as $class) {
             require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-revolut/src/' . $class . '.php';
         }
 
@@ -1379,10 +1381,6 @@ class ConcurrencySafetyTest extends RestTestCase
                         return ['id' => $order_id, 'type' => 'refund', 'state' => 'completed'];
                     }
                 };
-            }
-
-            protected function dispatch_refund_check(int $order_id, int $refund_id, int $check, int $delay): void
-            {
             }
         };
     }

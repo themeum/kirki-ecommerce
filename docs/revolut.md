@@ -43,15 +43,15 @@ order ID, the attempt reference, the amount and the currency match the order.
 |---|---|
 | Secret Key | The Merchant API secret key, from **Revolut Business → APIs → Merchant API**. The store keeps every character, and the field hides the saved value. |
 | Sandbox Mode | On: the store calls `sandbox-merchant.revolut.com` and needs a sandbox key. Off: the store calls `merchant.revolut.com` and needs a live key. A store that never saved this setting uses the sandbox. |
-| Webhook Secret | Optional. Leave it empty, and the store registers its webhook automatically. Enter the signing secret of a webhook that you created in Revolut Business, and the store registers nothing. See [section 6](#6-webhooks). |
+| Webhook Secret | Optional. Leave it empty, and the store registers its webhook automatically and fills this field with the signing secret. Enter the signing secret of a webhook that you created in Revolut Business, and the store registers nothing. See [section 6](#6-webhooks). |
 
 **Automatic webhook registration.** With an empty Webhook Secret, the store registers its webhook URL
-with Revolut by API when you save a secret key, and keeps the signing secret that Revolut sends back.
+with Revolut by API when you save a secret key, and saves the signing secret that Revolut sends back in the **Webhook Secret** field.
 It registers again only when the key, Sandbox Mode or the webhook URL changes. If Revolut refuses the
 registration, the settings are not saved and you see Revolut's reason. A wrong key therefore shows at
 once.
 
-The store keeps the registered webhook's ID, its signing secret and a fingerprint of the key in the
+The store keeps the registered webhook's ID and a fingerprint of the key in the
 gateway settings. The admin form never sends them.
 
 ---
@@ -79,8 +79,10 @@ gateway settings. The admin form never sends them.
 - **Shipping.** The store sends the shipping address when it has a street, a city, a postcode, a
   country and an email or phone. Otherwise it leaves the address out.
 - **Time limit.** An unpaid Revolut order expires 12 hours after the shopper places the order.
-- **Queue.** The scheduled checks use the WordPress queue. If the queue does not run, the checks do
-  not run.
+- **Webhook delivery.** The store has no scheduled checks. It depends on the return and the
+  webhook. Revolut sends a webhook again only 3 more times, 10 minutes apart, and only after an
+  HTTP 4xx answer or a timeout. If the store is down for longer, the webhook is lost. See
+  [section 6](#6-webhooks).
 
 ---
 
@@ -89,14 +91,14 @@ gateway settings. The admin form never sends them.
 1. The shopper places the order. The store makes an attempt reference (the order ID and a random
    part), creates a Revolut order with it, and stores the reference, the Revolut order ID, the
    amount and the currency on the order.
-2. The store sends the shopper to the Revolut checkout page, and schedules the first payment check.
+2. The store sends the shopper to the Revolut checkout page.
 3. The shopper pays. **Revolut sends the shopper back to the store only after a successful
    payment.** After a decline, the shopper stays on the Revolut page and can try another card.
 4. The store reads the Revolut order from the API. It checks the Revolut order ID, the order type,
    the reference, the amount and the currency. Then, under an order lock, it stores the Revolut
    order ID as the transaction ID, marks the order paid, and records the Revolut fee.
 
-The return, the webhook and the scheduled checks use the same confirmation. If two arrive at the
+The return and the webhook use the same confirmation. If two arrive at the
 same time, the order lock makes sure that the order is paid once.
 
 | Revolut order state | Order | Shopper page |
@@ -113,11 +115,11 @@ A fee in another currency is not recorded.
 
 A declined card changes nothing, because the shopper can try again on the same page. If the shopper
 leaves without paying, the Revolut order expires after 12 hours and becomes `failed`. Then the
-webhook or the next scheduled check marks the payment failed. **The customer gets the normal
+webhook (`ORDER_FAILED`) marks the payment failed. **The customer gets the normal
 "payment failed" email** and can pay again from the order page, which starts a new attempt.
 
 A payment of an older attempt (an earlier Revolut page that the shopper kept open) does not change
-the order. The scheduled checks of that attempt log a critical entry, so that you can refund it.
+the order. Refund it in Revolut Business if it was paid.
 
 ### Payments on hold
 
@@ -128,14 +130,14 @@ refund it in Revolut.
 ### Unclear results
 
 When the Revolut API times out or answers with a server error, the order does not change. The
-shopper goes to the success page, because the money may have moved. The scheduled checks continue.
+shopper goes to the success page, because the money may have moved. The webhook confirms the payment
+later, if Revolut sends it again.
 
 ### Lost return
 
-If the shopper closes the browser after the payment, the webhook or a scheduled check finds the
-payment. The checks read the Revolut order 5 minutes, 15 minutes, 1 hour, 6 hours and 24 hours after
-the payment starts. The 12-hour expiry comes before the last check, so the last check sees a final
-state.
+If the shopper closes the browser after the payment, the webhook finds the payment. If the webhook
+is lost too, the order stays unpaid although Revolut has the money. Check Revolut Business, and mark
+the order paid by hand.
 
 ---
 
@@ -145,11 +147,10 @@ Refund an order from the order page. The store sends the refund amount to Revolu
 
 - Full and partial refunds work, and you can make several partial refunds up to the order total.
 - Revolut can take **up to 2 days** to finish a refund. The refund stays **pending** when Revolut
-  accepts it. A refund check completes it 1 minute later, or later checks after 1 hour, 6 hours,
-  24 hours, 72 hours and 168 hours.
+  accepts it. The webhook of the refund order completes it.
 - A refund that Revolut declines at once (for example a declined card refund) stops with Revolut's
   reason, and the store keeps no refund. A refund that Revolut declines later is cancelled, with a
-  warning log.
+  warning log. If the refund webhook is lost, the refund stays pending. Check it in Revolut Business.
 
 **Repeat after an unclear result.** If Revolut does not answer clearly, you see "Revolut did not
 confirm the refund. Try again in the same hour". Each refund has an idempotency key from the order,
@@ -185,13 +186,17 @@ The store listens to three events:
 | Other events, and events of refund orders | No action |
 
 A webhook is only a hint: the store always reads the Revolut order from the API. The store checks
-the `Revolut-Signature` header with the Webhook Secret, or with the secret of the webhook that it
-registered. A webhook whose signature does not match is
+the `Revolut-Signature` header with the Webhook Secret. A webhook whose signature does not match is
 logged as a warning, and the API answer still decides. A forged webhook can only make the store read
 a Revolut order of your own account.
 
+A refund is an order of type `refund` in Revolut, and it sends the same events. The store finds the
+refund from the reference of the refund order, reads the refund order from the API, and completes
+or cancels the pending refund.
+
 The store answers every webhook that it handles or ignores with HTTP 200. It answers HTTP 400 only
-when the Revolut API gives no clear result, so Revolut can send the webhook again.
+when the Revolut API gives no clear result. Revolut then sends the webhook again 3 more times, 10
+minutes apart. After that, Revolut sends nothing.
 
 Revolut sends webhooks from these addresses. Allow them if your firewall filters requests:
 
@@ -211,7 +216,7 @@ Revolut sends webhooks from these addresses. Allow them if your firewall filters
 | "Revolut did not register the webhook" on save | The site has no public HTTPS URL, or the account already has 10 webhooks. Use a public URL (a tunnel in dev mode), delete unused webhooks in Revolut, or create the webhook by hand ([section 6](#6-webhooks)). |
 | Every webhook logs "has no valid signature" | The Webhook Secret does not belong to the webhook that calls the store. Copy the signing secret again from Revolut Business, or clear the field to use automatic registration. |
 | The payment does not start: currency not supported | Your Revolut account does not accept the order currency. Turn it on in Revolut Business, or sell in another currency. |
-| A paid order stays unpaid for a few minutes | The return and the webhook were lost. Wait for the next scheduled check, and check that the queue runs. |
+| A paid order stays unpaid | The return and the webhook were lost. Check the payment in Revolut Business, and mark the order paid by hand. |
 | An order is on hold after payment | The payment does not match the order. See [Payments on hold](#payments-on-hold). |
 | "Revolut did not confirm the refund" | See [section 5](#5-refunds). |
 
@@ -228,8 +233,9 @@ Revolut's own plugin for WooCommerce does more. This plugin has none of the foll
 - **No API keys with request signing.** Create the key without signing.
 - **No manual capture or pre-authorisation.** Every payment is captured at once.
 - **No saved cards, subscriptions, Fast checkout or Revolut Pay rewards.**
-- **No refund webhooks.** Scheduled checks complete refunds, so a refund can stay pending for up to
-  an hour after Revolut finishes it.
+- **No scheduled checks.** The store does not poll Revolut. A webhook that Revolut does not deliver
+  within its 3 retries (30 minutes) is lost. A payment or a refund then stays open until you fix
+  it by hand.
 - **Abandoned orders fail after 12 hours**, and the customer gets the "payment failed" email.
 - **Old webhooks stay on a previous account.** When you change the key or the mode, the store
   registers a new webhook on the new account. It does not delete the webhook on the old account.

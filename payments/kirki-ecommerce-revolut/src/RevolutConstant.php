@@ -52,6 +52,7 @@ class RevolutConstant
     const REFERENCE_PATTERN = '/^(\d+)-[a-f0-9]{12}$/';
     const REFUND_REFERENCE_INFIX = '-r-';
     const REFUND_HASH_LENGTH = 24;
+    const REFUND_REFERENCE_PATTERN = '/^(\d+)-r-[a-f0-9]{24}$/';
     const UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
 
     // Webhooks.
@@ -67,7 +68,7 @@ class RevolutConstant
     const SIGNATURE_ALGORITHM = 'sha256';
 
     /** Settings that the provider stores itself. The admin form never sends them. */
-    const WEBHOOK_SETTING_KEYS = ['webhook_id', 'webhook_signing_secret', 'webhook_fingerprint'];
+    const WEBHOOK_SETTING_KEYS = ['webhook_id', 'webhook_fingerprint'];
 
     // Orders and payments.
 
@@ -119,16 +120,6 @@ class RevolutConstant
     const OUTCOME_UNKNOWN = 'unknown';
     const OUTCOME_FAILED = 'failed';
 
-    /** Outcomes after which a payment check has nothing more to wait for. */
-    const FINAL_OUTCOMES = [
-        self::OUTCOME_PAID,
-        self::OUTCOME_ALREADY_PAID,
-        self::OUTCOME_HELD_CAPTURED,
-        self::OUTCOME_ORDER_CANCELLED,
-        self::OUTCOME_NOT_CONFIRMED,
-        self::OUTCOME_FAILED,
-    ];
-
     /**
      * Outcomes that send the customer to the success page. The money may have moved, and the
      * failed page offers a second payment.
@@ -140,15 +131,4 @@ class RevolutConstant
         self::OUTCOME_PENDING,
         self::OUTCOME_UNKNOWN,
     ];
-
-    // Scheduled checks.
-
-    /** 5 minutes, 15 minutes, 1 hour, 6 hours and 24 hours after the payment starts. */
-    const PAYMENT_CHECK_DELAYS_SECONDS = [300, 600, 2700, 18000, 64800];
-
-    /** 1 minute, then 1 hour, 6 hours, 24 hours, 72 hours and 168 hours. Refunds take up to 2 days. */
-    const REFUND_CHECK_DELAYS_SECONDS = [60, 3600, 18000, 64800, 172800, 345600];
-
-    const PAYMENT_CHECK_QUEUE = 'revolut-payment-checks';
-    const REFUND_CHECK_QUEUE = 'revolut-refund-checks';
 }

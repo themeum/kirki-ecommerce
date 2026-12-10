@@ -1,9 +1,11 @@
+# revolut-payment-gateway Specification
+
 ## Purpose
 
 Lets a Kirki eCommerce store take online payments through a Revolut Business merchant account on the
 Revolut hosted checkout page, and refund them from the store admin.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Merchant configures the Revolut secret key and mode
 The Revolut gateway SHALL register as an online payment provider with the id `revolut` and SHALL
@@ -24,23 +26,23 @@ Partial saves SHALL work.
 
 ### Requirement: Saving the settings registers the webhook
 When the merchant saves a secret key and leaves the Webhook Secret empty, the gateway SHALL register
-the store webhook URL with Revolut for that key and mode, and SHALL store the signing secret it
-gets. It SHALL register again only when the key, the mode or the webhook URL changes.
+the store webhook URL with Revolut for that key and mode, and SHALL save the signing secret it
+gets in the Webhook Secret field. It SHALL register again only when the key, the mode or the webhook URL changes.
 
 #### Scenario: First save
 - **WHEN** the merchant saves a valid secret key
-- **THEN** Revolut has one webhook for the store URL, and the gateway stores its signing secret
+- **THEN** Revolut has one webhook for the store URL, and the gateway fills the Webhook Secret field with its signing secret
 
 #### Scenario: Save with the same key
 - **WHEN** the merchant saves again with the same key, mode and store URL
-- **THEN** no webhook call is made and the stored signing secret stays
+- **THEN** no webhook call is made and the stored Webhook Secret stays
 
 #### Scenario: Revolut refuses the key
 - **WHEN** Revolut refuses the webhook registration or gives no clear answer
 - **THEN** the settings are not saved and the admin sees the reason
 
 #### Scenario: Webhook fields in the request
-- **WHEN** a settings request contains webhook id or signing secret values
+- **WHEN** a settings request contains webhook id or fingerprint values
 - **THEN** the gateway ignores them and keeps its own stored values
 
 ### Requirement: Merchant can create the webhook by hand
@@ -177,7 +179,7 @@ order failed or cancelled, the store SHALL mark the payment failed, unless the o
 
 #### Scenario: Abandoned checkout expires
 - **WHEN** the customer leaves the Revolut page and the Revolut order expires
-- **THEN** a webhook or a scheduled check marks the payment failed
+- **THEN** the `ORDER_FAILED` webhook marks the payment failed
 
 #### Scenario: Failure for a paid order
 - **WHEN** the Revolut API reports an older attempt failed for an order that is already paid
@@ -204,31 +206,15 @@ Events it does not handle SHALL be acknowledged.
 - **WHEN** the Revolut API times out while a webhook is handled
 - **THEN** the gateway answers with an error so that Revolut can send it again
 
-### Requirement: Scheduled checks find a lost payment
-After a payment starts, the gateway SHALL schedule checks at 5 minutes, 15 minutes, 1 hour, 6 hours
-and 24 hours. Each check SHALL confirm the latest attempt with the Revolut API, and SHALL stop when
-the order is settled or the attempt is not the latest.
-
-#### Scenario: Return and webhook are lost
-- **WHEN** the customer pays, closes the tab, and no webhook arrives
-- **THEN** a scheduled check marks the order paid
-
-#### Scenario: Older attempt was paid
-- **WHEN** a check runs for an older attempt whose Revolut order is completed
-- **THEN** the check changes no order and logs a critical entry to refund it
-
-#### Scenario: Queue is not available
-- **WHEN** the check cannot be scheduled
-- **THEN** the error is logged and the customer is still redirected to Revolut
-
-### Requirement: Refunds are sent to Revolut and completed by a check
+### Requirement: Refunds are sent to Revolut and completed by a webhook
 An admin refund SHALL send the refund amount in the order currency to Revolut for the paid Revolut
-order. An accepted refund SHALL stay pending until a scheduled refund check reads it completed. A
+order. An accepted refund SHALL stay pending until the webhook of the refund order, which the gateway
+reads from the API, shows it completed. A
 refused or declined refund SHALL stop the admin refund with the reason.
 
 #### Scenario: Partial refund
 - **WHEN** the admin refunds part of a paid order and Revolut accepts it
-- **THEN** the refund is pending, and a later check marks it completed when Revolut completes it
+- **THEN** the refund is pending, and the refund-order webhook marks it completed when Revolut completes it
 
 #### Scenario: Revolut declines the refund
 - **WHEN** Revolut declines the refund
@@ -239,7 +225,7 @@ refused or declined refund SHALL stop the admin refund with the reason.
 - **THEN** the refund fails before any call to Revolut
 
 #### Scenario: Refund fails later
-- **WHEN** a refund check reads the refund order failed
+- **WHEN** a refund-order webhook arrives and the API shows the refund order failed
 - **THEN** the refund is cancelled and a warning is logged
 
 ### Requirement: A repeated refund does not refund twice

@@ -15,15 +15,15 @@ Revolut Pay through that account.
   header, our own `User-Agent`, and an `Idempotency-Key` on refunds. No SDK: Revolut has no
   maintained PHP SDK for the Merchant API.
 - Mark an order paid only after `GET /api/orders/{id}` reports a `completed` Revolut order whose id,
-  reference, amount and currency match the order. The browser return, the webhook and a scheduled
-  check use this one path, under the order lock.
+  reference, amount and currency match the order. The browser return and the webhook use this one path,
+  under the order lock.
 - Register the webhook by API when the merchant saves the settings (Revolut has no dashboard field
   for it), store its signing secret, verify the `Revolut-Signature` HMAC, and use every webhook only
   as a hint to run the same order check.
 - Send product lines and a shipping line when they add up to the order total; otherwise send one
   line for the order total. Send the shipping address and contact when the order has them.
 - Send admin refunds (full and partial) to the refund API with a deterministic idempotency key. Keep
-  each refund pending and complete it from a scheduled refund check (Revolut refunds can take up to
+  each refund pending and complete it from the refund-order webhook (Revolut refunds can take up to
   2 days).
 - Add unit tests with fake HTTP, a concurrency case, `docs/revolut.md`, API collection entries, a
   row in `docs/payments.md`, and updates to the `payment-gateway` skill.
@@ -38,7 +38,7 @@ payouts, disputes beyond a log entry, Fast checkout (address validation), and `s
 
 - `revolut-payment-gateway`: Revolut settings and webhook registration, starting a payment with a
   Revolut order, the customer return, order confirmation and settlement, failure handling, webhook
-  verification, scheduled payment checks, refunds and refund checks.
+  verification, refunds and refund webhooks.
 
 ### Modified Capabilities
 
@@ -51,7 +51,7 @@ None. The gateway follows the existing `payment-processing-integrity`, `gateway-
   `assets/logo.svg`, `src/`).
 - **Core code:** no change. The gateway uses the existing `PaymentProvider` contract, the
   `kirki_ecommerce_payment_providers` filter, the `payment/webhook/{provider_id}` routes, the
-  `REDIRECT` payment action, the framework queue, and `OrderManager::update_refund`.
+  `REDIRECT` payment action, and `OrderManager::update_refund`.
 - **Stored data:** only the add-on's own settings option (`revolut`) and the order payment metadata
   that every gateway writes. No table, column or core option changes.
 - **Minimum core version:** `Requires Kirki eCommerce: 1.0.1`, the same as bKash, SSLCommerz,

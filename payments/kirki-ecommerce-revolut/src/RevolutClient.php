@@ -81,7 +81,10 @@ class RevolutClient
      */
     public function list_webhooks(): array
     {
-        return array_values(array_filter($this->send('GET', RevolutConstant::WEBHOOKS_PATH), 'is_array'));
+        $answer = $this->send('GET', RevolutConstant::WEBHOOKS_PATH);
+        $webhooks = is_array($answer['webhooks'] ?? null) ? $answer['webhooks'] : [];
+
+        return array_values(array_filter($webhooks, 'is_array'));
     }
 
     /**

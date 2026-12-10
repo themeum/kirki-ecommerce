@@ -221,11 +221,18 @@ class RevolutClientTest extends TestCase
         $this->assertSame('DELETE', $this->http_calls[0]['method']);
     }
 
-    public function test_list_webhooks_drops_entries_that_are_not_arrays(): void
+    public function test_list_webhooks_reads_the_webhooks_key_and_drops_entries_that_are_not_arrays(): void
     {
-        $this->response = [200, [['id' => 'w1'], 'junk', 5, null, ['id' => 'w2']]];
+        $this->response = [200, ['webhooks' => [['id' => 'w1'], 'junk', 5, null, ['id' => 'w2']]]];
 
         $this->assertSame([['id' => 'w1'], ['id' => 'w2']], (new RevolutClient(static::KEY, true))->list_webhooks());
+    }
+
+    public function test_list_webhooks_answer_without_a_webhooks_key_is_empty(): void
+    {
+        $this->response = [200, []];
+
+        $this->assertSame([], (new RevolutClient(static::KEY, true))->list_webhooks());
     }
 
     /**

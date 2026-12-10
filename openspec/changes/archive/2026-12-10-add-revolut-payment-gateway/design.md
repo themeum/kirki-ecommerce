@@ -65,7 +65,7 @@ Facts that shape the design:
   `ORDER_AUTHORISED`, `ORDER_CANCELLED`, `ORDER_FAILED`, `ORDER_PAYMENT_DECLINED`,
   `ORDER_PAYMENT_FAILED`, and others. Refund orders send the same events with their own `order_id`
   (O `webhookEvent`). Source IPs: live `35.246.21.235`, `34.89.70.170`; sandbox `35.242.130.242`,
-  `35.242.162.241` (O). Retry policy and the status to answer: docs silent (unreadable guide).
+  `35.242.162.241` (O). Retry policy: see "Corrections during implementation" (3 retries, 10 minutes apart, after a 4xx).
 - **Signature.** Headers `Revolut-Signature` and `Revolut-Request-Timestamp` (O). W computes
   `'v1=' . hash_hmac('sha256', 'v1.' . $timestamp . '.' . $raw_body, $signing_secret)` and compares
   with `hash_equals` (W `api/class-revolut-webhook-controller.php`). Several signatures in one header
@@ -97,8 +97,8 @@ Facts that shape the design:
 | Attempt id | `<order_id>-<12 hex>` in `merchant_order_data.reference`, echoed as `merchant_order_ext_ref` |
 | Amount format | integer minor units, sent as it is |
 | `supported_currencies()` | the 27 codes of W |
-| Refund | async: kept pending, completed by a refund check |
-| Check job | yes, by the stored Revolut order id |
+| Refund | async: kept pending, completed by the refund-order webhook |
+| Check job | none; return and webhook only (Decision 13) |
 | Core changes needed | none |
 
 ## Goals / Non-Goals
@@ -116,7 +116,7 @@ Facts that shape the design:
 - Ed25519 request signing (the docs that describe the message are unreadable, and an unsigned key
   works); the merchant creates a key without signing.
 - Cancelling the Revolut order of an older attempt (it expires in 12 hours).
-- Refund webhooks (the refund check completes refunds).
+- Scheduled payment and refund checks (no job; a lost webhook is not recovered).
 - Acting on `risk_level` (it is a card score before authorisation, not a post-payment fraud flag);
   it is stored in the metadata only.
 
@@ -129,8 +129,7 @@ Folder and slug `kirki-ecommerce-revolut`, provider id and settings key `revolut
 plugin name "Kirki eCommerce Revolut", description "Revolut payment gateway for Kirki eCommerce."
 
 Files: `Revolut`, `RevolutClient`, `RevolutTransactionBuilder`, `RevolutConstant`,
-`RevolutRejectedException`, `RevolutUnknownResultException`, `RevolutPaymentCheckJob`,
-`RevolutRefundCheckJob`. No separate signature class: the check is one HMAC line in the provider.
+`RevolutRejectedException`, `RevolutUnknownResultException`. No separate signature class: the check is one HMAC line in the provider.
 
 ### 2. Settings
 
@@ -140,7 +139,7 @@ Files: `Revolut`, `RevolutClient`, `RevolutTransactionBuilder`, `RevolutConstant
 | `sandbox` | `checkbox` | Sandbox Mode. A missing value means sandbox. Use a key from `sandbox-business.revolut.com`. |
 
 Stored by the provider, never shown as fields and never accepted from the request:
-`webhook_id`, `webhook_signing_secret`, `webhook_fingerprint` (Decision 10).
+`webhook_id`, `webhook_fingerprint` (Decision 10). The signing secret is stored in `webhook_secret`.
 
 `sanitize_settings()`: `TRIM` for the key, `BOOL` for the switch. `validate_settings()`:
 `sometimes|string` and `sometimes|boolean`. `get_client()` throws when the key is empty.
@@ -191,8 +190,7 @@ reference has another shape, so refund-order webhooks never match.
    8), `shipping` (Decision 8).
 3. `create_order()`. The response needs an `id` and a `checkout_url` that starts with `https://`.
 4. Store `{reference, revolut_order_id, amount, currency, sandbox}` with `set_payment_metadata`.
-5. Schedule payment check #0.
-6. Return a `REDIRECT` to `checkout_url`.
+5. Return a `REDIRECT` to `checkout_url`.
 
 No idempotency key exists for create. `pay()` runs once per placement; after an unknown result it
 throws (logged), and an order that Revolut did create expires unpaid after 12 hours.
@@ -275,14 +273,14 @@ is found, the order state still decides and no fee is stored.
    enable/disable save, which passes the current settings).
 4. Otherwise, with the new key and mode: `list_webhooks()`, `delete_webhook()` for each one whose
    `url` equals `webhook_url()`, then `create_webhook({url: webhook_url(), events: [ORDER_COMPLETED,
-   ORDER_CANCELLED, ORDER_FAILED]})`, and store `id`, `signing_secret` and the fingerprint.
+   ORDER_CANCELLED, ORDER_FAILED]})`, and store `id`, the fingerprint, and `signing_secret` in `webhook_secret`.
 5. Any rejected or unknown result → throw "Revolut did not register the webhook: <message>". Nothing
    is saved. This also tells the merchant at once that a key is wrong.
 
 The store needs a public HTTPS URL anyway (`redirect_url` refuses `localhost`), so a failed
 registration on a local site is expected; dev mode uses `KECOM_WEBHOOK_BASE_URL`.
 
-The signing secret is in the provider settings, which the admin settings API returns to the
+The signing secret is in the `webhook_secret` setting, which the admin settings API returns to the
 admin, the same as the secret key and Stripe's `webhook_secret`.
 
 Alternative: no webhook, only the return and checks (as bKash). Rejected by the user: a lost
@@ -315,24 +313,21 @@ gateway's own final order state, not one payment. The skill gets this case (task
    answer decides (`lifecycle.md` section 4). No timestamp window: a replay only re-runs an
    idempotent check.
 3. Event not in `ORDER_COMPLETED`, `ORDER_CANCELLED`, `ORDER_FAILED` → `true`.
-4. Order from `merchant_order_ext_ref` (Decision 5). No order → `true`, no API call (refund orders,
-   other integrations, older attempts).
+4. A `merchant_order_ext_ref` of the refund shape → refund webhook (Decision 14). Otherwise the order
+   comes from the reference (Decision 5). No order → `true`, no API call (other integrations,
+   older attempts).
 5. Payload `order_id` must equal the stored Revolut order id (`hash_equals`), else warning, `true`.
-6. `get_order()` → `confirm()`. `OUTCOME_UNKNOWN` → `false` (400, so Revolut retries, if it does);
+6. `get_order()` → `confirm()`. `OUTCOME_UNKNOWN` → `false` (400, so Revolut sends it again: 3 more times, 10 minutes apart, official `webhookEvent`
+   docs);
    every other outcome → `true`.
 
-### 13. Payment check job
+### 13. No scheduled checks
 
-`RevolutPaymentCheckJob(order_id, reference, revolut_order_id, check)` on queue
-`revolut-payment-checks`, delays
-`[300, 600, 2700, 18000, 64800]` (5 min, 15 min, 1 h, 6 h, 24 h after the start). The 12-hour expiry
-falls before the last check, so the last check sees a final state.
-
-Each check: settled order → stop, no call; stored reference differs → read the older Revolut order
-and log `critical` ("refund it") if it is `completed`, then stop; `get_order()` →
-`confirm()`; a final outcome stops; otherwise schedule the next check; after the last check, log a
-warning. Dispatch goes through a protected method, and a queue error only logs. The job carries
-the Revolut order id, so the older-attempt check needs no search.
+The gateway has no check job. A payment is confirmed by the customer return or by a webhook, and a
+refund by its webhook. Revolut sends a webhook again only after an HTTP 4xx answer or a timeout, 3
+more times, 10 minutes apart (O `webhookEvent`). A webhook that no retry delivers is lost: the
+payment or the refund stays open until the merchant fixes it in Revolut Business. This was the
+user's decision, taken after this limit was shown.
 
 ### 14. Refunds
 
@@ -347,18 +342,20 @@ the Revolut order id, so the older-attempt check needs no search.
   merchant_order_data: {reference}}`.
 - Answer 200 or 201: if the refund order `state` is `failed` or `cancelled`, or a payment state is
   `declined`, `failed` or `cancelled` → throw with the `decline_reason`. Otherwise store the refund
-  order `id` on the row (`refund_id`), keep it pending, schedule `RevolutRefundCheckJob`.
+  order `id` on the row (`refund_id`), keep it pending.
 - Rejected (400 declined card refund, 409, 422) → throw with the Revolut message. Unknown → throw
   "Revolut did not confirm the refund. Check Revolut Business before you try again. A repeat in the
   same hour does not refund twice."
 
 The refund is not completed inside `refund()` (`lifecycle.md` section 8).
 
-`RevolutRefundCheckJob(order_id, refund_id, check)` on queue `revolut-refund-checks`, delays
-`[60, 3600, 18000, 64800, 172800, 345600]` (1 min, then 1 h, 6 h, 24 h, 72 h, 168 h; Revolut says up
-to 2 days). `get_order(refund order id)` → `completed` → `COMPLETED` through
-`Order::update_refund`; `failed` / `cancelled` or a declined payment → `CANCELLED` + warning;
-otherwise check again; a row that is not pending stops; after the last check, a warning.
+Refund webhook (user request; Revolut sends the same order events for a refund order, with its own
+`order_id` and our refund reference as `merchant_order_ext_ref`, O `webhookEvent`): the reference
+matches `^(\d+)-r-[a-f0-9]{24}$`. Find the order, check its provider, and find the pending refund
+row whose `refund_id` equals the payload `order_id` (UUID). `get_order(refund order id)` →
+`completed` → `COMPLETED` through `Order::update_refund`; `failed` / `cancelled` or a declined
+payment → `CANCELLED` + warning; otherwise no change. Unknown API result → `false` (400). Any other
+miss → `true`.
 
 ### 15. Logo
 
@@ -408,15 +405,38 @@ user asks. Rollback: remove the gateway from the catalog; installed copies keep 
   own, can be off by a minor unit and fall back to the single line.
 - **Decision 9, stored fields.** The Revolut amount and currency are stored as `paid_amount` and
   `paid_currency`, so they do not replace the `amount` and `currency` that `pay()` stored.
-- **Decision 13, check job.** The job class reads its queue name from `RevolutConstant`
-  (`PAYMENT_CHECK_QUEUE`, `REFUND_CHECK_QUEUE`) instead of its own `QUEUE` constant.
 - **Decisions 2 and 10, manual webhook (user request).** Revolut Business also lets the merchant
   create a webhook by hand, and it shows the signing secret then. A new optional `webhook_secret`
   field (`password`, `TRIM`, `sometimes|string`) takes that secret. With a value, `save_settings()`
   registers nothing and stores no `webhook_*` registration fields; empty, the automatic registration
-  runs as before. The signature check uses `webhook_secret` first, else `webhook_signing_secret`.
-  The two values have different names, so the registered secret that the admin form sends back can
-  never pass as a manual one. A webhook that the store registered before the switch stays on the
+  runs as before. The registered signing secret is stored in the same `webhook_secret` field, so one
+  value is used for the signature check. A `webhook_secret` that equals the stored one, while a
+  stored fingerprint exists, is the registered secret that the form sends back: it stays automatic.
+  Any other value is manual. A webhook that the store registered before the switch stays on the
   Revolut account; its calls fail the signature check (warning only) and the API still decides.
+- **Sandbox, 2026-12-10: webhook list shape.** `GET /api/webhooks` answers `{"webhooks": [...]}`
+  (O `retrieveWebhookList`, confirmed live), not a bare list. `RevolutClient::list_webhooks()` read
+  a bare list, so a same-URL webhook was never found, and the next registration failed with "Webhook
+  with URL ... already exists". It now reads the `webhooks` key. Live check: a forced registration
+  deletes the old webhook, creates one, and leaves exactly one on the account.
+- **Sandbox, webhook retry rule.** The "docs silent" note in the facts is wrong. The official
+  `webhookEvent` text says: answer 2xx-3xx to acknowledge; after an HTTP 4xx or a timeout, Revolut
+  sends the event 3 more times, 10 minutes apart. Decision 13 follows from this.
+- **Sandbox, refund webhooks.** A refund order sends `ORDER_COMPLETED` to the store webhook with
+  `merchant_order_ext_ref` = our refund reference (`<order id>-r-<24 hex>`). A 1.00 USD partial, a
+  second 2.00 USD partial and a full refund each went `pending` to `completed` in about 15 seconds
+  through the webhook alone, with no job. The signature (`v1=` HMAC over `v1.<timestamp>.<body>`)
+  checked out on real deliveries. A webhook that is answered 400 and retried was not triggered.
+- **Sandbox, payment.** One Google Pay payment (USD): the return URL got no query argument from
+  Revolut beyond ours; `GET /api/orders/{id}` echoed `merchant_order_data.reference`; there was no
+  `fees` field; the order was paid. A declined card followed by a paid card was not tested.
+- **Sandbox, currencies (open).** The API error for an invalid currency lists 32 codes. The sandbox
+  rejected BGN, which is in `SUPPORTED_CURRENCIES`. It accepted CLP, COP, INR, KRW, PHP and RSD,
+  which are not. The Help Center page that the API docs name returns 403 to automated reads, so the
+  list is not confirmed from the docs. The list is unchanged: adding KRW and CLP also needs a check
+  of how the amount is sent for zero-decimal currencies.
+- **Core refund rule (not Revolut).** The refundable amount is the order total, minus earlier
+  pending and completed refunds, minus the shipping total (`CreateRefundAction`). A refund needs a
+  paid order that is delivered or cancelled.
 - **Decision 15, logo.** The user supplied `assets/logo.svg`: a 16×16 square Revolut mark with an
   internal clip path only, no script, event attribute or external reference.

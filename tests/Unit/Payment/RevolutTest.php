@@ -21,7 +21,7 @@ use Kirki\Ecommerce\Payments\RevolutRejectedException;
 use Kirki\Ecommerce\Payments\RevolutUnknownResultException;
 use Kirki\Ecommerce\Tests\Unit\TestCase;
 
-foreach (['RevolutConstant', 'RevolutRejectedException', 'RevolutUnknownResultException', 'RevolutClient', 'RevolutTransactionBuilder', 'RevolutPaymentCheckJob', 'RevolutRefundCheckJob', 'Revolut'] as $revolut_class) {
+foreach (['RevolutConstant', 'RevolutRejectedException', 'RevolutUnknownResultException', 'RevolutClient', 'RevolutTransactionBuilder', 'Revolut'] as $revolut_class) {
     require_once dirname(__DIR__, 3) . '/payments/kirki-ecommerce-revolut/src/' . $revolut_class . '.php';
 }
 
@@ -79,15 +79,6 @@ class RevolutTest extends TestCase
 
     /** @var \Throwable|null Thrown by the order lookup. */
     public $find_throws = null;
-
-    /** @var array<int, array> */
-    public $scheduled_checks = [];
-
-    /** @var array<int, array> */
-    public $scheduled_refund_checks = [];
-
-    /** @var bool */
-    public $dispatch_fails = false;
 
     /** @var array<int, Refund> */
     public $recorded_refunds = [];
@@ -202,7 +193,7 @@ class RevolutTest extends TestCase
     {
         $fields = array_column($this->make_provider()->admin_fields(), null, 'name');
 
-        $this->assertSame(['secret_key', 'sandbox', 'webhook_secret'], array_keys($fields));
+        $this->assertSame(['secret_key', 'webhook_secret', 'sandbox'], array_keys($fields));
         $this->assertSame('password', $fields['secret_key']['type']);
         $this->assertSame('checkbox', $fields['sandbox']['type']);
         $this->assertSame('password', $fields['webhook_secret']['type']);
@@ -238,9 +229,9 @@ class RevolutTest extends TestCase
         $this->assertSame(static::KEY, $saved['secret_key']);
         $this->assertTrue($saved['sandbox']);
         $this->assertSame('wh-new', $saved['webhook_id']);
-        $this->assertSame(static::SIGNING_SECRET, $saved['webhook_signing_secret']);
+        $this->assertSame(static::SIGNING_SECRET, $saved['webhook_secret']);
         $this->assertSame(hash('sha256', 'sandbox|' . static::KEY . '|' . static::WEBHOOK_URL), $saved['webhook_fingerprint']);
-        $this->assertSame($saved['webhook_signing_secret'], $provider->settings()['webhook_signing_secret']);
+        $this->assertSame($saved['webhook_secret'], $provider->settings()['webhook_secret']);
     }
 
     public function test_save_with_the_same_key_mode_and_url_makes_no_call(): void
@@ -256,7 +247,7 @@ class RevolutTest extends TestCase
         $this->assertSame([], $this->client_calls);
         $this->assertSame([], $this->made_clients);
         $this->assertSame('wh-new', $this->option_sets[1][1]['webhook_id']);
-        $this->assertSame(static::SIGNING_SECRET, $this->option_sets[1][1]['webhook_signing_secret']);
+        $this->assertSame(static::SIGNING_SECRET, $this->option_sets[1][1]['webhook_secret']);
         $this->assertSame($this->option_sets[0][1]['webhook_fingerprint'], $this->option_sets[1][1]['webhook_fingerprint']);
     }
 
@@ -297,6 +288,20 @@ class RevolutTest extends TestCase
         ];
     }
 
+    public function test_registered_secret_sent_back_by_the_form_stays_automatic(): void
+    {
+        $this->respond_webhooks();
+        $provider = $this->make_provider([]);
+        $provider->save_settings(['secret_key' => static::KEY, 'sandbox' => true]);
+        $this->client_calls = [];
+
+        $provider->save_settings(['secret_key' => static::KEY, 'sandbox' => true, 'webhook_secret' => static::SIGNING_SECRET]);
+
+        $this->assertSame([], $this->client_calls);
+        $this->assertSame('wh-new', $this->option_sets[1][1]['webhook_id']);
+        $this->assertSame(static::SIGNING_SECRET, $this->option_sets[1][1]['webhook_secret']);
+    }
+
     public function test_save_keeps_webhooks_of_other_urls(): void
     {
         $this->respond('list_webhooks', [
@@ -319,13 +324,12 @@ class RevolutTest extends TestCase
             'secret_key' => static::KEY,
             'sandbox' => true,
             'webhook_id' => 'wh-forged',
-            'webhook_signing_secret' => 'forged',
             'webhook_fingerprint' => $fingerprint,
         ]);
 
         $this->assertSame('create_webhook', $this->client_calls[2][0]);
         $this->assertSame('wh-new', $this->option_sets[0][1]['webhook_id']);
-        $this->assertSame(static::SIGNING_SECRET, $this->option_sets[0][1]['webhook_signing_secret']);
+        $this->assertSame(static::SIGNING_SECRET, $this->option_sets[0][1]['webhook_secret']);
     }
 
     public function test_enable_and_disable_keep_the_webhook(): void
@@ -341,7 +345,7 @@ class RevolutTest extends TestCase
         $saved = $this->option_sets[1][1];
         $this->assertFalse($saved['is_enabled']);
         $this->assertSame('wh-new', $saved['webhook_id']);
-        $this->assertSame(static::SIGNING_SECRET, $saved['webhook_signing_secret']);
+        $this->assertSame(static::SIGNING_SECRET, $saved['webhook_secret']);
     }
 
     /**
@@ -397,7 +401,6 @@ class RevolutTest extends TestCase
         $saved = $this->option_sets[0][1];
         $this->assertSame('wsk_manual', $saved['webhook_secret']);
         $this->assertArrayNotHasKey('webhook_id', $saved);
-        $this->assertArrayNotHasKey('webhook_signing_secret', $saved);
         $this->assertArrayNotHasKey('webhook_fingerprint', $saved);
     }
 
@@ -412,7 +415,6 @@ class RevolutTest extends TestCase
 
         $this->assertSame([], $this->client_calls);
         $this->assertSame('wsk_manual', $this->option_sets[1][1]['webhook_secret']);
-        $this->assertArrayNotHasKey('webhook_signing_secret', $this->option_sets[1][1]);
     }
 
     public function test_clearing_the_manual_webhook_secret_registers_the_webhook(): void
@@ -424,7 +426,7 @@ class RevolutTest extends TestCase
         $provider->save_settings(['secret_key' => static::KEY, 'sandbox' => true, 'webhook_secret' => '']);
 
         $this->assertSame(['list_webhooks', 'delete_webhook', 'create_webhook'], array_column($this->client_calls, 0));
-        $this->assertSame(static::SIGNING_SECRET, $this->option_sets[1][1]['webhook_signing_secret']);
+        $this->assertSame(static::SIGNING_SECRET, $this->option_sets[1][1]['webhook_secret']);
     }
 
     public function test_save_without_a_key_makes_no_webhook_call(): void
@@ -466,7 +468,6 @@ class RevolutTest extends TestCase
             'currency' => 'GBP',
             'sandbox' => true,
         ], $this->order->payment_metadata['gateway']);
-        $this->assertSame([[7, $reference, static::REVOLUT_ORDER_ID, 0, 300]], $this->scheduled_checks);
     }
 
     public function test_pay_sends_line_items_that_add_up(): void
@@ -713,7 +714,6 @@ class RevolutTest extends TestCase
         }
 
         $this->assertSame(0, $this->count_order_calls('set_payment_metadata'));
-        $this->assertSame([], $this->scheduled_checks);
         $this->assert_logged('error', 'could not start the payment of order 7: ');
         $this->assert_logged('error', $message);
     }
@@ -755,7 +755,6 @@ class RevolutTest extends TestCase
 
         $this->assertSame([], $this->client_calls);
         $this->assertSame([], $this->made_clients);
-        $this->assertSame([], $this->scheduled_checks);
         $this->assert_logged('error', 'could not start the payment of order 7');
     }
 
@@ -766,18 +765,6 @@ class RevolutTest extends TestCase
             'no key' => ['no key', 'secret key is missing'],
             'unsupported currency' => ['currency', 'BDT'],
         ];
-    }
-
-    public function test_queue_error_does_not_stop_the_payment(): void
-    {
-        $this->respond_created_order();
-        $this->dispatch_fails = true;
-
-        $action = $this->make_provider()->pay($this->order);
-
-        $this->assertSame(PaymentActionType::REDIRECT, $action->type);
-        $this->assertSame(1, $this->count_order_calls('set_payment_metadata'));
-        $this->assert_logged('error', 'could not schedule a check for order 7');
     }
 
     // 4. Confirmation and settlement.
@@ -1113,7 +1100,7 @@ class RevolutTest extends TestCase
         $body = $this->event_body('ORDER_COMPLETED');
         $timestamp = '1765360800000';
 
-        $handled = $this->make_provider($this->settings(['webhook_signing_secret' => static::SIGNING_SECRET]))
+        $handled = $this->make_provider($this->settings(['webhook_secret' => static::SIGNING_SECRET]))
             ->handle_notification($body, $this->signature($body, $timestamp), $timestamp);
 
         $this->assertTrue($handled);
@@ -1128,7 +1115,7 @@ class RevolutTest extends TestCase
         $timestamp = '1765360800000';
         $header = 'v1=' . hash_hmac('sha256', 'v1.' . $timestamp . '.' . $body, 'old_secret') . ', ' . $this->signature($body, $timestamp);
 
-        $this->make_provider($this->settings(['webhook_signing_secret' => static::SIGNING_SECRET]))
+        $this->make_provider($this->settings(['webhook_secret' => static::SIGNING_SECRET]))
             ->handle_notification($body, $header, $timestamp);
 
         $this->assertSame([], $this->logs_of('warning'));
@@ -1141,7 +1128,7 @@ class RevolutTest extends TestCase
     {
         $this->respond_order();
 
-        $handled = $this->make_provider($this->settings(['webhook_signing_secret' => static::SIGNING_SECRET]))
+        $handled = $this->make_provider($this->settings(['webhook_secret' => static::SIGNING_SECRET]))
             ->handle_notification($this->event_body('ORDER_COMPLETED'), $signature, $timestamp);
 
         $this->assertTrue($handled);
@@ -1169,18 +1156,6 @@ class RevolutTest extends TestCase
 
         $this->assertSame([], $this->logs_of('warning'));
         $this->assertSame(1, $this->count_order_calls('mark_payment_as_paid'));
-    }
-
-    public function test_manual_webhook_secret_wins_over_a_registered_one(): void
-    {
-        $this->respond_order();
-        $body = $this->event_body('ORDER_COMPLETED');
-        $timestamp = '1765360800000';
-
-        $this->make_provider($this->settings(['webhook_secret' => 'wsk_manual', 'webhook_signing_secret' => static::SIGNING_SECRET]))
-            ->handle_notification($body, $this->signature($body, $timestamp), $timestamp);
-
-        $this->assert_logged('warning', 'has no valid signature');
     }
 
     public function test_no_stored_secret_means_no_signature_check(): void
@@ -1263,109 +1238,6 @@ class RevolutTest extends TestCase
         $this->assertSame([], $this->order_calls);
     }
 
-    // 7. Payment checks.
-
-    public function test_check_of_a_settled_order_makes_no_call_and_stops(): void
-    {
-        $this->prepare_paid_order();
-
-        $this->make_provider()->run_payment_check(7, static::REFERENCE, static::REVOLUT_ORDER_ID, 0);
-
-        $this->assertSame([], $this->client_calls);
-        $this->assertSame([], $this->scheduled_checks);
-    }
-
-    public function test_check_settles_a_late_completion(): void
-    {
-        $this->respond_order();
-
-        $this->make_provider()->run_payment_check(7, static::REFERENCE, static::REVOLUT_ORDER_ID, 2);
-
-        $this->assertContains(['set_transaction_id', [7, static::REVOLUT_ORDER_ID]], $this->order_calls);
-        $this->assertSame([], $this->scheduled_checks);
-    }
-
-    public function test_check_fails_a_failed_payment_and_stops(): void
-    {
-        $this->respond_order(['state' => 'failed', 'payments' => []]);
-
-        $this->make_provider()->run_payment_check(7, static::REFERENCE, static::REVOLUT_ORDER_ID, 0);
-
-        $this->assertSame([['mark_payment_as_failed', [7]]], $this->order_calls);
-        $this->assertSame([], $this->scheduled_checks);
-    }
-
-    public function test_check_of_a_processing_payment_schedules_the_next_check(): void
-    {
-        $this->respond_order(['state' => 'processing', 'payments' => []]);
-
-        $this->make_provider()->run_payment_check(7, static::REFERENCE, static::REVOLUT_ORDER_ID, 0);
-
-        $this->assertSame([], $this->order_calls);
-        $this->assertSame([[7, static::REFERENCE, static::REVOLUT_ORDER_ID, 1, 600]], $this->scheduled_checks);
-    }
-
-    public function test_check_with_an_unknown_result_schedules_the_next_check(): void
-    {
-        $this->respond('get_order:' . static::REVOLUT_ORDER_ID, new RevolutUnknownResultException('Revolut did not give a clear result.'));
-
-        $this->make_provider()->run_payment_check(7, static::REFERENCE, static::REVOLUT_ORDER_ID, 3);
-
-        $this->assertSame([[7, static::REFERENCE, static::REVOLUT_ORDER_ID, 4, 64800]], $this->scheduled_checks);
-    }
-
-    public function test_check_of_an_older_attempt_stops_and_reports_a_completed_order(): void
-    {
-        $old_id = '99999999-8888-4777-8666-555555555555';
-        $this->respond('get_order:' . $old_id, $this->revolut_order(['id' => $old_id, 'merchant_order_data' => ['reference' => '7-ffffffffffff']]));
-
-        $this->make_provider()->run_payment_check(7, '7-ffffffffffff', $old_id, 0);
-
-        $this->assertSame([['get_order', [$old_id]]], $this->client_calls);
-        $this->assertSame([], $this->order_calls);
-        $this->assertSame([], $this->scheduled_checks);
-        $this->assert_logged('critical', 'older attempt of order 7 is completed');
-    }
-
-    public function test_check_of_an_older_open_attempt_stops_without_a_log(): void
-    {
-        $old_id = '99999999-8888-4777-8666-555555555555';
-        $this->respond('get_order:' . $old_id, $this->revolut_order(['id' => $old_id, 'state' => 'pending']));
-
-        $this->make_provider()->run_payment_check(7, '7-ffffffffffff', $old_id, 0);
-
-        $this->assertSame([], $this->scheduled_checks);
-        $this->assertSame([], $this->logs_of('critical'));
-    }
-
-    public function test_check_of_a_missing_order_stops(): void
-    {
-        $this->make_provider()->run_payment_check(8, '8-a1b2c3d4e5f6', static::REVOLUT_ORDER_ID, 0);
-
-        $this->assertSame([], $this->client_calls);
-        $this->assertSame([], $this->scheduled_checks);
-        $this->assert_logged('warning', 'found no order 8');
-    }
-
-    public function test_checks_use_all_five_delays_and_the_last_one_logs(): void
-    {
-        $this->respond_created_order();
-        // The new attempt has a new reference, so this answer has no reference echo.
-        $this->respond_order(['state' => 'pending', 'payments' => [], 'merchant_order_data' => null]);
-        $provider = $this->make_provider();
-
-        $provider->pay($this->order);
-        [, $reference, $revolut_order_id] = $this->scheduled_checks[0];
-
-        for ($check = 0; $check < count(RevolutConstant::PAYMENT_CHECK_DELAYS_SECONDS); $check++) {
-            $provider->run_payment_check(7, $reference, $revolut_order_id, $check);
-        }
-
-        $this->assertSame([300, 600, 2700, 18000, 64800], array_column($this->scheduled_checks, 4));
-        $this->assertSame([0, 1, 2, 3, 4], array_column($this->scheduled_checks, 3));
-        $this->assert_logged('warning', 'The scheduled checks have ended');
-    }
-
     // 8. Refunds.
 
     /**
@@ -1393,7 +1265,6 @@ class RevolutTest extends TestCase
         ], $payload);
         $this->assertMatchesRegularExpression('/^7-r-[a-f0-9]{24}$/', $key);
         $this->assertSame([['refund_id' => static::REFUND_ORDER_ID]], $this->refund_row_updates);
-        $this->assertSame([[7, 1, 0, 60]], $this->scheduled_refund_checks);
         $this->assertSame([], $this->refund_updates);
     }
 
@@ -1420,7 +1291,6 @@ class RevolutTest extends TestCase
         }
 
         $this->assertSame([], $this->refund_row_updates);
-        $this->assertSame([], $this->scheduled_refund_checks);
     }
 
     public function test_refund_order_in_a_failed_state_throws_the_state(): void
@@ -1449,7 +1319,6 @@ class RevolutTest extends TestCase
         }
 
         $this->assertSame([], $this->refund_row_updates);
-        $this->assertSame([], $this->scheduled_refund_checks);
     }
 
     public function rejected_refunds(): array
@@ -1477,7 +1346,6 @@ class RevolutTest extends TestCase
         }
 
         $this->assertSame([], $this->refund_row_updates);
-        $this->assertSame([], $this->scheduled_refund_checks);
     }
 
     public function unclear_refunds(): array
@@ -1547,32 +1415,35 @@ class RevolutTest extends TestCase
         ];
     }
 
-    // Refund checks.
+    // Refund webhooks.
 
-    public function test_refund_check_completes_a_completed_refund(): void
+    protected function refund_event_body(string $event = 'ORDER_COMPLETED', string $reference = '7-r-0123456789abcdef01234567'): string
+    {
+        return (string) wp_json_encode(['event' => $event, 'order_id' => static::REFUND_ORDER_ID, 'merchant_order_ext_ref' => $reference]);
+    }
+
+    public function test_refund_webhook_completes_a_completed_refund(): void
     {
         $this->seed_pending_refund();
         $this->respond('get_order:' . static::REFUND_ORDER_ID, $this->refund_order(['state' => 'completed']));
 
-        $this->make_provider()->run_refund_check(7, 1, 0);
+        $this->assertTrue($this->make_provider()->handle_notification($this->refund_event_body(), '', ''));
 
         $this->assertSame([['get_order', [static::REFUND_ORDER_ID]]], $this->client_calls);
         $this->assertSame(RefundStatus::COMPLETED, $this->refund_update_status());
-        $this->assertSame([], $this->scheduled_refund_checks);
     }
 
     /**
      * @dataProvider declined_refund_orders
      */
-    public function test_refund_check_cancels_a_declined_refund(array $overrides, string $reason): void
+    public function test_refund_webhook_cancels_a_declined_refund(array $overrides, string $reason): void
     {
         $this->seed_pending_refund();
         $this->respond('get_order:' . static::REFUND_ORDER_ID, $this->refund_order($overrides));
 
-        $this->make_provider()->run_refund_check(7, 1, 0);
+        $this->assertTrue($this->make_provider()->handle_notification($this->refund_event_body('ORDER_FAILED'), '', ''));
 
         $this->assertSame(RefundStatus::CANCELLED, $this->refund_update_status());
-        $this->assertSame([], $this->scheduled_refund_checks);
         $this->assert_logged('warning', 'declined refund 1 of order 7: ' . $reason);
     }
 
@@ -1585,77 +1456,54 @@ class RevolutTest extends TestCase
         ];
     }
 
-    public function test_refund_check_of_a_processing_refund_checks_again(): void
+    public function test_refund_webhook_of_a_processing_refund_changes_nothing(): void
     {
         $this->seed_pending_refund();
         $this->respond('get_order:' . static::REFUND_ORDER_ID, $this->refund_order());
 
-        $this->make_provider()->run_refund_check(7, 1, 1);
+        $this->assertTrue($this->make_provider()->handle_notification($this->refund_event_body(), '', ''));
 
         $this->assertSame([], $this->refund_updates);
-        $this->assertSame([[7, 1, 2, 18000]], $this->scheduled_refund_checks);
     }
 
-    public function test_refund_check_with_an_unknown_result_checks_again(): void
+    public function test_refund_webhook_with_an_unknown_result_asks_for_a_retry(): void
     {
         $this->seed_pending_refund();
         $this->respond('get_order:' . static::REFUND_ORDER_ID, new RevolutUnknownResultException('Revolut did not give a clear result.'));
 
-        $this->make_provider()->run_refund_check(7, 1, 0);
+        $this->assertFalse($this->make_provider()->handle_notification($this->refund_event_body(), '', ''));
 
-        $this->assertSame([], $this->refund_updates);
-        $this->assertSame([[7, 1, 1, 3600]], $this->scheduled_refund_checks);
-        $this->assert_logged('warning', 'refund check for refund 1 has no result');
-    }
-
-    public function test_refund_check_stops_for_a_missing_or_settled_row(): void
-    {
-        $provider = $this->make_provider();
-
-        $provider->run_refund_check(7, 1, 0);
-        $this->seed_pending_refund(RefundStatus::COMPLETED);
-        $provider->run_refund_check(7, 1, 0);
-        $this->seed_pending_refund(RefundStatus::CANCELLED);
-        $provider->run_refund_check(7, 1, 0);
-        $this->seed_pending_refund(RefundStatus::PENDING, null);
-        $provider->run_refund_check(7, 1, 0);
-        $provider->run_refund_check(8, 1, 0);
-
-        $this->assertSame([], $this->client_calls);
-        $this->assertSame([], $this->scheduled_refund_checks);
         $this->assertSame([], $this->refund_updates);
     }
 
-    public function test_last_refund_check_logs_a_warning(): void
+    public function test_refund_webhook_with_a_rejected_read_is_logged_and_acknowledged(): void
     {
         $this->seed_pending_refund();
-        $this->respond('get_order:' . static::REFUND_ORDER_ID, $this->refund_order());
+        $this->respond('get_order:' . static::REFUND_ORDER_ID, new RevolutRejectedException('Not found'));
 
-        $this->make_provider()->run_refund_check(7, 1, count(RevolutConstant::REFUND_CHECK_DELAYS_SECONDS) - 1);
+        $this->assertTrue($this->make_provider()->handle_notification($this->refund_event_body(), '', ''));
 
-        $this->assertSame([], $this->scheduled_refund_checks);
-        $this->assert_logged('warning', 'refund 1 of order 7 has no final state');
+        $this->assertSame([], $this->refund_updates);
+        $this->assert_logged('warning', 'refund 1 of order 7 cannot be read');
     }
 
-    public function test_refund_checks_use_all_six_delays(): void
+    public function test_refund_webhook_makes_no_call_for_a_missing_or_settled_row_or_a_foreign_order(): void
     {
-        $this->prepare_paid_order();
-        $refund = $this->make_refund(500);
-        $this->recorded_refunds = [$refund];
-        $this->respond('create_refund', $this->refund_order());
-        $this->respond('get_order:' . static::REFUND_ORDER_ID, $this->refund_order());
         $provider = $this->make_provider();
 
-        $provider->refund($this->order, $refund);
-        $refund->status = RefundStatus::PENDING;
-        $refund->refund_id = static::REFUND_ORDER_ID;
+        $provider->handle_notification($this->refund_event_body(), '', '');
+        $this->seed_pending_refund(RefundStatus::COMPLETED);
+        $provider->handle_notification($this->refund_event_body(), '', '');
+        $this->seed_pending_refund(RefundStatus::CANCELLED);
+        $provider->handle_notification($this->refund_event_body(), '', '');
+        $this->seed_pending_refund(RefundStatus::PENDING, null);
+        $provider->handle_notification($this->refund_event_body(), '', '');
+        $this->seed_pending_refund();
+        $provider->handle_notification($this->refund_event_body('ORDER_COMPLETED', '8-r-0123456789abcdef01234567'), '', '');
+        $provider->handle_notification((string) wp_json_encode(['event' => 'ORDER_COMPLETED', 'order_id' => 'not-a-uuid', 'merchant_order_ext_ref' => '7-r-0123456789abcdef01234567']), '', '');
 
-        for ($check = 0; $check < count(RevolutConstant::REFUND_CHECK_DELAYS_SECONDS); $check++) {
-            $provider->run_refund_check(7, 1, $check);
-        }
-
-        $this->assertSame([60, 3600, 18000, 64800, 172800, 345600], array_column($this->scheduled_refund_checks, 3));
-        $this->assert_logged('warning', 'has no final state');
+        $this->assertSame([], $this->client_calls);
+        $this->assertSame([], $this->refund_updates);
     }
 
     // Secrets.
@@ -1664,7 +1512,7 @@ class RevolutTest extends TestCase
     {
         $this->respond('create_order', new RevolutRejectedException('Unauthorized'));
         $this->respond('get_order:' . static::REVOLUT_ORDER_ID, new RevolutUnknownResultException('Revolut did not give a clear result.'));
-        $provider = $this->make_provider($this->settings(['webhook_signing_secret' => static::SIGNING_SECRET]));
+        $provider = $this->make_provider($this->settings(['webhook_secret' => static::SIGNING_SECRET]));
 
         try {
             $provider->pay($this->order);
@@ -2023,20 +1871,6 @@ class RevolutTest extends TestCase
                 $this->test->made_clients[] = [$secret_key, $sandbox];
 
                 return $this->test->client;
-            }
-
-            protected function dispatch_payment_check(int $order_id, string $reference, string $revolut_order_id, int $check, int $delay): void
-            {
-                if ($this->test->dispatch_fails) {
-                    throw new Exception('queue table is missing');
-                }
-
-                $this->test->scheduled_checks[] = [$order_id, $reference, $revolut_order_id, $check, $delay];
-            }
-
-            protected function dispatch_refund_check(int $order_id, int $refund_id, int $check, int $delay): void
-            {
-                $this->test->scheduled_refund_checks[] = [$order_id, $refund_id, $check, $delay];
             }
 
             protected function refund_key_window(): string

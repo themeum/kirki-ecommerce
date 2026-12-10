@@ -108,8 +108,8 @@ payments/kirki-ecommerce-<slug>/
   src/<Name>Constant.php           hosts, paths, statuses, limits, delays
   src/<Name>RejectedException.php  the gateway gave a final "no"
   src/<Name>UnknownResultException.php  no clear answer; money may have moved
-  src/<Name>PaymentCheckJob.php    queued re-check of an open payment
-  src/<Name>RefundCheckJob.php     only when refunds finish later
+  src/<Name>PaymentCheckJob.php    only when the gateway has no webhook (lifecycle.md section 7)
+  src/<Name>RefundCheckJob.php     only when refunds finish later and send no webhook
 ```
 
 `<Name>` is PascalCase with one capital (`Sslcommerz`, `Bkash`, `Paymongo`).
@@ -166,12 +166,16 @@ Confirmation methods (one or more):
 | Signed webhook (HMAC)                                 | Verify the signature on the raw body with `hash_equals`, then still match amount and currency                                    | Stripe (`Webhook::constructEvent`), Razorpay     |
 | HMAC over a manifest, not the body                    | Build the documented manifest from query values and headers, `hash_hmac` + `hash_equals`; with a query API, a bad signature only logs and the query decides | Mercado Pago (`MercadopagoSignature`)            |
 | IPN/ITN with a signature                              | Verify, then confirm with the query API if one exists                                                                            | PayFast, SSLCommerz IPN                          |
-| No webhook                                            | Browser return + `PaymentCheckJob` polling                                                                                       | bKash                                            |
+| No webhook                                            | Browser return + `PaymentCheckJob` polling (the only case for a payment job)                                                                                      | bKash                                            |
 | AWS SNS notification (no state inside)                | Verify the SNS signature (`SigningCertURL` on `sns.<region>.amazonaws.com`, SHA1/SHA256), then read the object with the API      | Amazon Pay (`AmazonpayNotificationVerifier`)     |
 | Form-posted signed XML (`bt_signature`, `bt_payload`) | HMAC-SHA1 keyed with the raw SHA-1 of the private key, also over the payload plus `"\n"`; then read the transaction with the API | Braintree (`BraintreeWebhookVerifier`)           |
 
 Prefer a server query over any message. A browser return or a webhook is only
 a hint, unless it is signed and the gateway has no query API.
+
+Where the gateway has a webhook for the state, use the webhook and add no check
+job (`lifecycle.md` section 7). Revolut is the model: return and webhook only,
+refunds completed by the refund-order webhook.
 
 Other patterns in the repo:
 
@@ -206,7 +210,7 @@ Other patterns in the repo:
 - **Gateway order with its own final state** (Revolut order `failed` or
   `cancelled` after `expire_pending_after`): the hosted page can retry, but the
   gateway order is final, so any path that reads it may fail the store order
-  (`lifecycle.md` section 6). Set the expiry shorter than the last check.
+  (`lifecycle.md` section 6). The gateway sends a webhook for the expiry, so no check job is needed.
 - **Idempotency key** on create: `'kirki-<slug>-' . $order->uuid` (Stripe, Klarna,
   PayMongo, Square).
 - **Return and IPN on one URL**: add a query argument to the return URLs
