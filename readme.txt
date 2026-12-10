@@ -353,92 +353,95 @@ PayPal is a trademark of PayPal, Inc. CurrencyApi and ExchangeRate-API are trade
 
 = 1.0.4 - Dec 10, 2026 =
 
-* New: Added Braintree as a payment method.
-* New: Added Mercado Pago as a payment method.
-* New: Added Afterpay as a payment method.
-* New: Added Clearpay as a payment method.
-* Update: Updated the “Cancel fulfillment” action to mark orders as unfulfilled instead of canceled.
-* Update: The built-in PayPal payment method can now be removed.
-* Update: Renamed payment method plugins. Existing installations can be migrated using the “Update now” option in the Payments settings.
-* Fix: Resolved an issue where guest orders were assigned to newly registered accounts without email verification.
-* Fix: Resolved an issue where deleting orders did not restore reserved stock and coupon usage limits.
-* Fix: Corrected the currency formatting for negative amounts.
-* Fix: Resolved an issue where product images were missing from the low-stock list in the dashboard.
-* Fix: Resolved all other known issues.
+* New: Braintree payment integration.
+* New: Mercado Pago payment integration.
+* New: Afterpay payment integration.
+* New: Clearpay payment integration.
+* Improvement: The "Cancel fulfillment" action now marks orders as unfulfilled instead of canceled.
+* Improvement: The built-in PayPal payment method can now be removed.
+* Improvement: Renamed payment method plugins with migration support via the "Update now" option in Payments settings.
+* Fix: Guest orders being assigned to newly registered accounts without email verification.
+* Fix: Reserved stock and coupon usage limits not being restored when orders are deleted.
+* Fix: Incorrect currency formatting for negative amounts.
+* Fix: Missing product images in the dashboard's low-stock list.
 
 = 1.0.3 - Dec 01, 2026 =
 
-* New: Added Amazon Pay as a payment method.
-* New: Added support for automatically applying coupons to the cart and checkout without requiring a coupon code.
-* New: Added an option to prevent coupons from being combined with other coupons.
-* New: Added automatic coupon application to manually created orders, with the option to remove applied coupons.
-* Update: Displayed each discount on a separate line at checkout, in order details, and in email notifications.
-* Update: Redesigned admin notifications with countdown timers, Undo and Retry actions.
-* Update: Improved merchant notification messages with clearer and more relevant content.
-* Update: Refined dialog header spacing for a cleaner layout.
-* Fix: Fixed all known issues.
+* New: Amazon Pay payment integration.
+* New: Automatic coupons that apply to the cart and checkout without a coupon code.
+* New: Option to prevent a coupon from being combined with other coupons.
+* New: Automatic coupons on manually created orders, with the option to remove them.
+* New: Filter for themes and plugins to set how many products a shop page shows.
+* New: Add-to-cart event and options for themes, to react after a product is added to the cart.
+* New: Cart script interface for themes to read the cart and change or remove items.
+* Improvement: Each discount now shows on its own line at checkout, in order details, and in email notifications.
+* Improvement: Redesigned admin notifications with countdown timers and "Undo" and "Retry" actions.
+* Improvement: Admin notification messages now name the exact action.
+* Improvement: Online payment methods in Payments settings now open in a popover instead of a dialog.
+* Improvement: The coupons list now shows each coupon's code.
+* Improvement: Cleaner spacing in dialog headers.
 
 = 1.0.2 - Nov 19, 2026 =
 
-* New: Added options to customize the Home dashboard, including quick actions, key numbers, and sections.
-* New: Added a Needs Your Attention section to the Home dashboard to highlight orders awaiting shipment and payments awaiting collection.
-* New: Added a Restock Soon section to highlight products running low on stock.
-* New: Added a template override filter hook for greater control over storefront UI customization.
-* Update: Improved request validation performance by reducing overhead and processing time.
-* Update: Added product images to order items migrated from WooCommerce.
-* Update: Changed the shipping method form to open in a dialog instead of a separate page.
-* Update: Combined the two category fields in the coupon form into a single field.
-* Update: Improved page loading speed by reducing repeated currency lookups.
-* Update: Prevented search engines from indexing order tracking and checkout pages.
-* Update: Improved the UI of form select dropdowns.
-* Update: Improved the Mark as Shipped and Add Tracking Number workflows on the merchant order details.
-* Fix: Fixed an issue where older orders displayed the wrong currency after changing the store’s base currency.
-* Fix: Fixed an issue that allowed customers to apply coupons even when coupon codes were disabled in checkout settings.
-* Fix: Fixed the order list and Recent Orders card displaying totals in the wrong currency instead of the store’s base currency.
-* Fix: Fixed an issue where order success and failure pages appeared for orders with mismatched payment statuses.
-* Fix: Fixed shortcode escaping in email templates.
-* Fix: Fixed email sender names and headers not using the store name.
-* Fix: Fixed an issue that allowed customer addresses belonging to other customers to be saved.
-* Fix: Fixed a security issue where potentially harmful stored data could execute during WooCommerce data migration.
+* Security: Safer handling of stored data during WooCommerce migration.
+* Security: Customers can no longer save addresses that belong to other customers.
+* New: Customizable Home dashboard, with quick actions, key numbers, and sections.
+* New: "Needs Your Attention" section on the Home dashboard for orders awaiting shipment and payments awaiting collection.
+* New: "Restock Soon" section on the Home dashboard for products running low on stock.
+* New: Template override filter for theme developers to customize the storefront.
+* Improvement: Faster validation of submitted data.
+* Improvement: Faster page loading through fewer repeated currency lookups.
+* Improvement: Search engines no longer index the order tracking and checkout pages.
+* Improvement: Order items migrated from WooCommerce now include product images.
+* Improvement: The shipping method form now opens in a dialog instead of a separate page.
+* Improvement: One category field in the coupon form instead of two.
+* Improvement: Reworked "Mark as Shipped" and "Add Tracking Number" workflows on the order details page.
+* Improvement: Updated design of select dropdowns in forms.
+* Fix: Older orders showing the wrong currency after a change to the store's base currency.
+* Fix: Order list and "Recent Orders" card showing totals in a currency other than the store's base currency.
+* Fix: Customers able to apply coupons when coupon codes are turned off in checkout settings.
+* Fix: Order success and failure pages showing for orders with mismatched payment statuses.
+* Fix: Incorrect shortcode escaping in email templates.
+* Fix: Email sender name and headers not using the store name.
 
 = 1.0.1 - Nov 11, 2026 =
 
-* New: Added bKash as a payment method.
-* New: Added SSLCommerz as a payment method.
-* New: Added the option to update installed payment gateways when a newer version is available.
-* New: Hid payment methods at checkout that cannot accept the customer’s currency.
-* New: Added automatic rechecking of unpaid bKash orders to mark completed payments as paid.
-* Update: Redesigned the “Add a payment method” dialog with search and ready-made manual methods.
-* Update: Removed product schema profiles. All products now use the same search engine data, and saved profiles are deleted on update.
-* Update: Improved the speed of bulk updates for product variants.
-* Update: Improved the speed and responsiveness of the product selection dialog.
-* Update: Changed the shop page to use the page’s own title and excerpt as its heading and description.
-* Update: Hid tax fields in the product form and bulk edit when tax calculation is off.
-* Update: Made the Brand field in the product form addable and removable.
-* Update: Improved the add currency dialog in multi-currency settings.
-* Update: Added a loading preview in payment settings while the payment list loads.
-* Fix: Stopped tax from being charged on variants with “Charge tax” turned off.
-* Fix: Removed the “Incl. tax” label from products that do not charge tax.
-* Fix: Fixed product images not showing correctly on analytics page.
-* Fix: Fixed dialog titles and headings not displaying correctly.
+* New: bKash payment integration.
+* New: SSLCommerz payment integration.
+* New: Automatic recheck of unpaid bKash orders, so completed payments are marked as paid.
+* New: Option to update installed payment gateways when a newer version is available.
+* Improvement: Checkout now hides payment methods that cannot accept the customer's currency.
+* Improvement: Redesigned "Add a payment method" dialog with search and ready-made manual methods.
+* Improvement: Faster bulk updates for product variants.
+* Improvement: Faster, more responsive product selection dialog.
+* Improvement: The shop page now uses its own page title and excerpt as its heading and description.
+* Improvement: Tax fields are hidden in the product form and bulk edit when tax calculation is off.
+* Improvement: The "Brand" field in the product form can now be added and removed.
+* Improvement: Updated "Add currency" dialog in multi-currency settings.
+* Improvement: Loading preview in Payments settings while the payment list loads.
+* Fix: Tax charged on variants with "Charge tax" turned off.
+* Fix: "Incl. tax" label shown on products that do not charge tax.
+* Fix: Product images not showing correctly on the analytics page.
+* Fix: Dialog titles and headings not showing correctly.
+* Removed: Product schema profiles. All products now use the same search engine data, and saved profiles are deleted on update.
 
 = 1.0.0 - Nov 04, 2026 =
 
-* Initial release
-* New: Adds a setup wizard with industry and location presets, optional sample products
-* New: Adds products with variants, a variation library, categories, tags, brands, collections, ribbons, scheduling, preview, duplication, bulk edit, SKUs, and trash management
-* New: Adds inventory tracking with committed stock, low-stock thresholds for the store, products, and variants, backorders, out-of-stock protection, per-order quantity limits, and email alerts
-* New: Adds orders with separate payment and fulfillment statuses, manual orders, order editing, notes, a timeline and activity log, tracking links, archiving, and guest order merge
-* New: Adds coupons with percentage, fixed-amount, and free shipping discounts, targeting and customer eligibility rules, usage limits, validity windows, and duplication
-* New: Adds cart and checkout with guest checkout, legal consents, and cart syncing between guest and logged-in sessions
-* New: Adds payments with PayPal, Cash on Delivery, and Bank Transfer, and more gateways as companion plugins
-* New: Adds shipping with zones, flat rate, local pickup, and weight-based methods, profiles, boxes, carriers, and rules
-* New: Adds tax with profiles, regional rates, rules, EU VAT and OSS support
-* New: Adds multi-currency pricing with automatic exchange rate sync and a currency switcher shortcode
-* New: Adds transactional emails for customers and administrators, with a template editor, live preview, and SMTP or PHP mail delivery
-* New: Adds a built-in storefront with shop, product, cart, checkout, and account pages and search
-* New: Adds a wishlist for logged-in customers and a mini cart block and shortcode
-* New: Adds customer accounts with order history, saved addresses, email verification, and profile management
-* New: Adds an Analytics dashboard with comparison periods and a customizable advanced layout
-* New: Adds WooCommerce migration
-* New: Adds product SEO and schema tools
+* New: Initial release.
+* New: Setup wizard with industry and location presets and optional sample products.
+* New: Products with variants, a variation library, categories, tags, brands, collections, ribbons, scheduling, preview, duplication, bulk edit, SKUs, and trash management.
+* New: Inventory tracking with committed stock, low-stock thresholds for the store, products, and variants, backorders, out-of-stock protection, per-order quantity limits, and email alerts.
+* New: Orders with separate payment and fulfillment statuses, manual orders, order editing, notes, a timeline and activity log, tracking links, archiving, and guest order merge.
+* New: Coupons with percentage, fixed-amount, and free shipping discounts, targeting and customer eligibility rules, usage limits, validity windows, and duplication.
+* New: Cart and checkout with guest checkout, legal consents, and cart sync between guest and logged-in sessions.
+* New: Payments with PayPal, Cash on Delivery, and Bank Transfer, plus more payment gateways as companion plugins.
+* New: Shipping with zones, flat-rate, local pickup, and weight-based methods, profiles, boxes, carriers, and rules.
+* New: Tax with profiles, regional rates, rules, and EU VAT and OSS support.
+* New: Multi-currency pricing with automatic exchange rate sync and a currency switcher shortcode.
+* New: Emails for customers and administrators, with a template editor, live preview, and SMTP or PHP mail delivery.
+* New: Built-in storefront with shop, product, cart, checkout, and account pages, and search.
+* New: Wishlist for logged-in customers, and a mini cart block and shortcode.
+* New: Customer accounts with order history, saved addresses, email verification, and profile management.
+* New: Analytics dashboard with comparison periods and a customizable layout.
+* New: WooCommerce migration.
+* New: Product SEO and search engine data tools.
