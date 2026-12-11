@@ -20,6 +20,11 @@ Test environment traps:
   needs `wp_normalize_path`); build the provider as in `AmazonpayTest::make_provider()`
   and test the real constructor in `tests/Integration/ConcurrencySafetyTest.php`.
   `Sanitizer::BOOL` needs `rest_sanitize_boolean`, which the Unit suite lacks.
+- Do not name a provider helper after a `PaymentProvider` method (`return_url($order)`,
+  `webhook_url()`, `format_amount()`). The Unit suite hides the clash, because
+  its provider is a test subclass. The real class fails with a fatal "Declaration
+  ... should be compatible" error only in the Integration suite
+  (`test_<slug>_provider_has_its_id`). Run that test before you finish.
 - The Integration suite needs `bash kirki-ecommerce-test install` once, and the
   `kirki_ecommerce_test` database, which the installer does not create:
   `docker compose exec -T mariadb mariadb -uroot -proot -e "CREATE DATABASE IF NOT EXISTS kirki_ecommerce_test; GRANT ALL PRIVILEGES ON kirki_ecommerce_test.* TO 'wordpress'@'%';"`.
@@ -84,6 +89,9 @@ Test environment traps:
 
 ## 6. Check job
 
+Do this group as decided in `SKILL.md` step 3. Webhook only: skip it, write the
+webhook retry tests in group 5, and say in `tasks.md` that the user chose it.
+
 - [ ] `<Name>PaymentCheckJob` + `run_payment_check()`
 - [ ] Test: settled order makes no call, late success, older attempt, all
       delays, last check, queue error does not stop `pay()`
@@ -91,9 +99,10 @@ Test environment traps:
 ## 7. Refunds
 
 - [ ] `refund()` per `lifecycle.md` section 8 (or the "not supported" throw)
-- [ ] `<Name>RefundCheckJob` if refunds finish later
+- [ ] If refunds finish later: the refund webhook completes the row (webhook
+      only), or `<Name>RefundCheckJob`
 - [ ] Test: full, partial, rejected, unknown, missing transaction id,
-      same reference on a repeat, check job outcomes
+      same reference on a repeat, refund webhook or check job outcomes
 
 ## 8. Docs, API examples, standards
 

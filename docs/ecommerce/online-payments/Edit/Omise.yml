@@ -1,0 +1,27 @@
+info:
+  name: Omise
+  type: http
+  seq: 16
+  tags:
+    - online-payments
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/online-payments/omise"
+  body:
+    type: json
+    data: |-
+      {
+        "data": {
+          "public_key": "pkey_test_xxxxxxxxxxxxxxxxxxx",
+          "secret_key": "skey_test_xxxxxxxxxxxxxxxxxxx"
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

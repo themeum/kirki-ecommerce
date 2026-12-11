@@ -110,8 +110,8 @@ payments/kirki-ecommerce-<slug>/
   src/<Name>Constant.php           hosts, paths, statuses, limits, delays
   src/<Name>RejectedException.php  the gateway gave a final "no"
   src/<Name>UnknownResultException.php  no clear answer; money may have moved
-  src/<Name>PaymentCheckJob.php    queued re-check of an open payment
-  src/<Name>RefundCheckJob.php     only when refunds finish later
+  src/<Name>PaymentCheckJob.php    not with webhook only: re-check of an open payment
+  src/<Name>RefundCheckJob.php     not with webhook only, when refunds finish later
 ```
 
 `<Name>` is PascalCase with one capital (`Sslcommerz`, `Bkash`, `Paymongo`).
@@ -159,6 +159,13 @@ Every gateway is one of these. Choose one in `research.md`.
 | C  | Signed form post: the store builds signed fields that the browser POSTs                                                                  | `HTML` auto-submit `<form>`                                           | Redsys (`RedsysSignature`), PayFast                                                 |
 | D  | JS widget, modal or hosted checkout started by the gateway's script                                                                      | `HTML` with `<script src>` + init code                                | Amazon Pay (`initCheckout` with a server-signed payload), Razorpay                  |
 | D+ | Payment fields or wallets in the store page (the gateway's iframes and sheets) give a one-time nonce; the store charges it on the server | `HTML`: an empty root, the add-on's `assets/checkout.js` and a config | Braintree (Hosted Fields, PayPal, Venmo, Apple Pay, Google Pay, local methods, ACH) |
+
+Patterns C and D put their scripts in the `pay()` HTML, because `pay()` runs in
+the REST call `POST /checkout` and the checkout script injects the markup. The
+WordPress `wp_enqueue_script()` and `wp_add_inline_script()` hooks print only
+when a page renders, so they cannot carry per-order values from `pay()`. The
+user decided to keep the script tag in the `pay()` HTML (Omise). A change to
+this needs a core hook or event, so stop and ask.
 
 Confirmation methods (one or more):
 
@@ -271,6 +278,42 @@ JSON_HEX_APOS | JSON_HEX_QUOT)`.
   checks run for days; a return after the order is paid puts it on hold with a
   critical log. Decide "bank debit" from the transaction, never from a value
   the browser posts.
+
+### Traps for wallets, redirect methods and test mode
+
+- **A script form can return two kinds of ID** (a card token or a source for another method). Read the
+  source from the gateway before you charge it, and check its type is turned on and its amount and
+  currency equal the order. The browser value is not trusted.
+- **No multi-select field in core.** Use one checkbox per optional method, all off by default.
+- **`show_if`** on an admin field (the name of a checkbox field) shows it only while that switch is
+  on. Put the field directly after its switch. Do not validate a hidden value, because the merchant
+  cannot see the error. Older core versions ignore the key and show the field.
+- **Sandbox Mode is the last admin field**, as in the other gateways.
+- **A list in a form-encoded body is sent as `name[0]=`.** Some APIs accept only `name[]=` and
+  answer HTTP 500. Send JSON (`Http::as_json()`) when the API takes it, and test a request that has
+  a list against the real sandbox, because a unit test cannot find this.
+- **A server redirect to an external page goes to wp-admin.** `redirect()->send()` uses
+  `wp_safe_redirect()`. Add the host with the `allowed_redirect_hosts` filter just before you return
+  the redirect. A test that reads only the redirect URL does not catch this.
+- **One API host for test and live:** a sandbox checkbox alone changes nothing. Ask the gateway for
+  the mode of the key (for example an account `livemode` flag) and refuse a mismatch.
+- **Client certificates:** the framework `Http` has no option for them. Stop and ask. One user chose
+  the `http_api_curl` action, limited to the exact URL, with owner-only temporary files that are
+  deleted in `finally`. `File::put()` cannot keep a file owner-only.
+- **`JsonResponse` adds a `success` key.** When a third party needs the exact body (a wallet
+  merchant session), use `wp_send_json()`.
+- **A method that the script form cannot show** can be its own provider in the same add-on: a
+  subclass with its own id that reads the keys of the main provider and is enabled by a switch there.
+  Return `false` from `is_listed()`, so the payment settings show no row for it (checkout still offers
+  it; core before 1.0.4 lists it). A row would also let "Remove" delete the whole plugin. Keep it
+  registered after its switch is off if it ever took a payment, because core records a refund without
+  calling the gateway when the provider is missing. Let the main provider's webhook accept the orders
+  of these providers, and give check jobs the provider id.
+- **QR payments:** show the code in a modal on the checkout page and poll a status endpoint that
+  needs the private attempt token and runs the normal confirmation. A QR charge can also have a
+  hosted page URL, so decide by the method type, not by which fields exist.
+- **Browser `fetch` goes to `Route::url()`**, not `webhook_url()`: the development override can move
+  `webhook_url()` to a tunnel host.
 
 ## 4. Packaging and release
 

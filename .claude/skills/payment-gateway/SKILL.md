@@ -52,6 +52,15 @@ SDK), never to copy their settlement or refund code.
    and mark it as an open question for the sandbox check.
 3. **Choose the pattern** (A–D in `architecture.md`) and the confirmation
    method. Choose the closest reference gateway.
+   **If the gateway has a webhook, ask the user if they want webhook only**
+   (use the question tool, and give your recommendation first):
+   - **Yes, webhook only:** the webhook handles the payment and the refund.
+     Add no payment check job and no refund check job.
+   - **No:** use scheduled checks (`lifecycle.md` section 7).
+   A gateway with no webhook uses scheduled checks, and needs no question.
+   Show the user what the docs say about events and delivery, with the link.
+   Record the answer in `design.md` and plan the tasks to match. Never choose
+   this for the user.
 4. **Plan with OpenSpec.** This project plans every change with OpenSpec. Run
    the `opsx:propose` workflow for a change named
    `add-<slug>-payment-gateway`. Model the artifacts on
@@ -59,7 +68,7 @@ SDK), never to copy their settlement or refund code.
    - `proposal.md`: what and why, non-goals;
    - `design.md`: gateway facts, then numbered decisions (client, hosts,
      return and webhook routing, order lookup, confirmation, settlement,
-     failure, check job, refund, payload builder);
+     failure, check job unless webhook only, refund, payload builder);
    - `specs/<slug>-payment-gateway/spec.md`: requirements with scenarios,
      like `openspec/specs/sslcommerz-payment-gateway/spec.md`;
    - `tasks.md`: the groups in `definition-of-done.md`. Every group ends with a

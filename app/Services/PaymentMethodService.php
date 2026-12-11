@@ -19,7 +19,7 @@ use function Kirki\Ecommerce\Framework\collection;
 class PaymentMethodService
 {
     /**
-     * Get all registered payment providers.
+     * Get the registered payment providers that the settings list.
      *
      * @since 1.0.0
      *
@@ -27,7 +27,7 @@ class PaymentMethodService
      */
     public function get()
     {
-        return collection(Payment::get_all_providers());
+        return collection(Payment::get_all_providers())->filter(fn($provider) => $provider->is_listed())->values();
     }
 
     /**
