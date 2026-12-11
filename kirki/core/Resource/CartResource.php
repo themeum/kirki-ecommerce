@@ -28,6 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * }
  *
  * @phpstan-type CartLineProduct array{
+ *     id: int,                        // product id, e.g. 3 (ProductImageMeta)
  *     variant_id: int,                // e.g. 11
  *     attributes: list<string>,       // the variant's values, e.g. ['Red', 'L'] (CartItemVariantMeta)
  *     media?: mixed,                  // line image (ProductImageMeta)

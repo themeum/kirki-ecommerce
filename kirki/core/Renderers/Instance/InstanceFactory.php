@@ -24,6 +24,7 @@ class InstanceFactory {
 		'variant-color'    => VariantInstance::class,
 		'variant-list'     => VariantInstance::class,
 		'view-cart'        => ViewCartInstance::class,
+		'wishlist-item'    => WishlistItemInstance::class,
 	);
 
 	/** Whether the element is an instance of an ecommerce library asset. */

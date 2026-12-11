@@ -5,7 +5,9 @@ namespace Kirki\EcommerceElements\Resource;
 use Kirki\Ecommerce\App\Facades\Money;
 use Kirki\Ecommerce\App\Managers\MoneyManager;
 use Kirki\Ecommerce\App\Resources\Wishlist\WishlistResource as EcommerceWishlistResource;
+use Kirki\Ecommerce\App\Services\AvailabilityService;
 use Kirki\Ecommerce\App\Services\WishlistService;
+use Kirki\Ecommerce\App\Supports\Facades\Settings;
 
 use function Kirki\Ecommerce\Framework\app;
 
@@ -31,6 +33,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     currency: string,               // code of the prices, e.g. 'BDT' (CurrencyMeta)
  *     currency_symbol: string,        // e.g. '৳' (CurrencyMeta)
  *     default_variant_id: int,        // the wishlisted variant
+ *     selected_variant_id: int,       // the wishlisted variant (AddToCartInstance)
+ *     selected_variant_status: string, // its stock: 'in_stock' | 'low_stock' | 'out_of_stock'
  * }
  */
 class WishlistResource {
@@ -45,8 +49,10 @@ class WishlistResource {
 			return null;
 		}
 
-		$rows = EcommerceWishlistResource::collection( app( WishlistService::class )->get_for_user( $user ) );
-		$rows = (array) json_decode( wp_json_encode( $rows ), true );
+		$items    = app( WishlistService::class )->get_for_user( $user );
+		$statuses = self::variant_statuses( $items );
+		$rows     = EcommerceWishlistResource::collection( $items );
+		$rows     = (array) json_decode( wp_json_encode( $rows ), true );
 		// The plugin resource formats the prices in this currency but does not return its code or symbol.
 		$currency = (string) Money::resolve_display_currency();
 		$symbol   = (string) MoneyManager::get_currency_symbol( $currency );
@@ -56,6 +62,7 @@ class WishlistResource {
 			// The wishlisted variant's prices, formatted in the display currency.
 			$display_price = (string) ( $row['formatted_regular_price'] ?? '' );
 			$sale_price    = ! empty( $row['in_sale'] ) ? (string) ( $row['display_price'] ?? '' ) : '';
+			$variant_id    = (int) ( $row['variant_id'] ?? 0 );
 			$products[]    = array(
 				'id'                 => (int) ( $row['product_id'] ?? 0 ),
 				'title'              => (string) ( $row['title'] ?? '' ),
@@ -69,11 +76,33 @@ class WishlistResource {
 				'display_sale_price_amount' => ProductResource::price_amount( $sale_price, $symbol ),
 				'currency'           => $currency,
 				'currency_symbol'    => $symbol,
-				'default_variant_id' => (int) ( $row['variant_id'] ?? 0 ),
+				'default_variant_id' => $variant_id,
+				'selected_variant_id'     => $variant_id,
+				'selected_variant_status' => $statuses[ $variant_id ] ?? '',
 			);
 		}
 
 		return $products;
+	}
+
+	/**
+	 * Stock status of every variant of the wishlisted products, as the product page resolves it.
+	 *
+	 * @param iterable $items The plugin's wishlist entries, with product.variants loaded.
+	 * @return array<int, string> variant id => 'in_stock' | 'low_stock' | 'out_of_stock'.
+	 */
+	private static function variant_statuses( $items ): array {
+		$availability = app( AvailabilityService::class );
+		$threshold    = (int) Settings::get( 'product.low_stock_threshold', 0 );
+		$statuses     = array();
+
+		foreach ( $items as $item ) {
+			foreach ( $item->product->variants ?? array() as $variant ) {
+				$statuses[ (int) $variant->id ] = $availability->resolve_variant_status( $variant, $threshold );
+			}
+		}
+
+		return $statuses;
 	}
 
 	/**

@@ -40,11 +40,15 @@ class ProductImageMeta extends EcomMeta {
 	}
 
 	private function image_url( array $options ): string {
-		$line_media = $options['kirki_ecommerce_cart_item']['product']['media'] ?? null;
-		if ( is_array( $line_media ) && ! empty( $line_media['url'] ) ) {
+		$product      = $this->product( $options );
+		$line_product = $options['kirki_ecommerce_cart_item']['product'] ?? array();
+		$line_media   = $line_product['media'] ?? null;
+
+		$is_line_product = empty( $product['id'] ) || (int) ( $line_product['id'] ?? 0 ) === (int) $product['id'];
+		if ( $is_line_product && is_array( $line_media ) && ! empty( $line_media['url'] ) ) {
 			return (string) $line_media['url'];
 		}
 
-		return (string) ( $this->product( $options )['image'] ?? '' );
+		return (string) ( $product['image'] ?? '' );
 	}
 }

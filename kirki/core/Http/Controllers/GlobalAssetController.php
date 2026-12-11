@@ -26,6 +26,7 @@ class GlobalAssetController {
 	 * - kirki_ecommerce_product  the product of product_id (toasts, banners, quick view)
 	 * - kirki_ecommerce_cart_item the cart line of variant_id, the variant just added (toasts)
 	 * - assetState               'empty' for an empty cart, 'added' with variant_id, else 'default'.
+	 *                            The mini wishlist: 'empty' for an empty wishlist, else 'default'.
 	 *                            An asset without that state shows its first one.
 	 *
 	 * Public: it renders only registered global assets, with the visitor's own cart and wishlist.
@@ -63,6 +64,10 @@ class GlobalAssetController {
 		$wishlist = WishlistResource::current();
 		if ( null !== $wishlist ) {
 			$options['kirki_ecommerce_wishlist'] = $wishlist;
+		}
+
+		if ( 'mini-wishlist' === $asset_id ) {
+			$options['assetState'] = empty( $wishlist ) ? 'empty' : 'default';
 		}
 
 		$product = ProductResource::find( (int) $request->get( 'product_id' ) );

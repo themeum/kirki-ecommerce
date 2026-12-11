@@ -1,0 +1,9 @@
+// A wishlist item waiting in its removing state (addToWishlist.js): only its undo button works.
+[data-ecom-state='wishlist-item'][data-ecom-state-value='removing'] {
+	pointer-events: none;
+	user-select: none;
+
+	[kirki-ecom-action='undo-remove-from-wishlist'] {
+		pointer-events: auto;
+	}
+}
