@@ -368,8 +368,9 @@ class Revolut extends PaymentProvider
      * @param string $raw_body  The raw request body.
      * @param string $signature The Revolut-Signature header.
      * @param string $timestamp The Revolut-Request-Timestamp header.
-     * @return bool True if the webhook was handled or ignored on purpose. False when the Revolut
-     *              API gave no clear result, so Revolut sends it again.
+     * @return bool True if the webhook was handled or ignored on purpose. False when the signature
+     *              does not match, or when the Revolut API gave no clear result, so Revolut
+     *              sends it again.
      */
     public function handle_notification(string $raw_body, string $signature, string $timestamp): bool
     {
@@ -386,7 +387,9 @@ class Revolut extends PaymentProvider
             return true;
         }
 
-        $this->check_signature($raw_body, $signature, $timestamp);
+        if (!$this->has_valid_signature($raw_body, $signature, $timestamp)) {
+            return false;
+        }
 
         $reference = $this->field($event, 'merchant_order_ext_ref');
 
@@ -456,24 +459,25 @@ class Revolut extends PaymentProvider
     }
 
     /**
-     * Log a webhook whose signature does not match. The Revolut API answer decides in all cases.
+     * Determine whether a webhook may be processed. It may when no signing secret is set, or when
+     * its signature matches. A webhook whose signature does not match is logged.
      *
      * @param string $raw_body  The raw request body.
      * @param string $signature The Revolut-Signature header.
      * @param string $timestamp The Revolut-Request-Timestamp header.
-     * @return void
+     * @return bool
      */
-    protected function check_signature(string $raw_body, string $signature, string $timestamp): void
+    protected function has_valid_signature(string $raw_body, string $signature, string $timestamp): bool
     {
         $secret = $this->signing_secret();
 
-        if ($secret === '') {
-            return;
+        if ($secret === '' || $this->signature_matches($secret, $raw_body, $signature, $timestamp)) {
+            return true;
         }
 
-        if (!$this->signature_matches($secret, $raw_body, $signature, $timestamp)) {
-            Log::warning('Revolut webhook has no valid signature.');
-        }
+        Log::warning('Revolut webhook has no valid signature.');
+
+        return false;
     }
 
     /**

@@ -50,7 +50,7 @@ with Revolut by API when you save a secret key, and saves the signing secret tha
 It registers only when **Webhook Secret** is empty. When the field has a value, the store makes no
 call to Revolut, whether you entered the value or the store filled it. After you change the key,
 Sandbox Mode or the site URL, clear **Webhook Secret** and save, so the store registers a new
-webhook. Without this, the old secret stays, and every webhook fails the signature check. If Revolut
+webhook. Without this, the old secret stays, and the store rejects every webhook. If Revolut
 refuses the registration, the settings are not saved and you see Revolut's reason. A wrong key
 therefore shows at once.
 
@@ -174,7 +174,7 @@ There are two ways to set up the webhook:
 
   To go back to automatic registration, clear **Webhook Secret** and save. If you switch from
   automatic to by hand, delete the webhook that the store registered in Revolut Business. It does no
-  harm, but each of its calls logs a signature warning.
+  harm, but the store rejects each of its calls and logs a signature warning.
 
 The store listens to three events:
 
@@ -186,8 +186,9 @@ The store listens to three events:
 
 A webhook is only a hint: the store always reads the Revolut order from the API. The store checks
 the `Revolut-Signature` header with the Webhook Secret. A webhook whose signature does not match is
-logged as a warning, and the API answer still decides. A forged webhook can only make the store read
-a Revolut order of your own account.
+logged as a warning and rejected with a client error, and the store changes no order. With an empty
+Webhook Secret, the store does not check the signature, and the API answer still decides. A forged
+webhook can only make the store read a Revolut order of your own account.
 
 A refund is an order of type `refund` in Revolut, and it sends the same events. The store finds the
 refund from the reference of the refund order, reads the refund order from the API, and completes
@@ -213,7 +214,7 @@ Revolut sends webhooks from these addresses. Allow them if your firewall filters
 | "Check the secret key and Sandbox Mode" | The key is wrong, or it belongs to the other mode. Use a sandbox key with Sandbox Mode on, and a live key with it off. |
 | Live payments fail with an authentication error, sandbox works | The live key has request signing turned on. Revolut needs a signature on each live request with such a key, and this plugin does not sign requests. Create a key without request signing. |
 | "Revolut did not register the webhook" on save | The site has no public HTTPS URL, or the account already has 10 webhooks. Use a public URL (a tunnel in dev mode), delete unused webhooks in Revolut, or create the webhook by hand ([section 6](#6-webhooks)). |
-| Every webhook logs "has no valid signature" | The Webhook Secret does not belong to the webhook that calls the store. Copy the signing secret again from Revolut Business, or clear the field to use automatic registration. |
+| Every webhook logs "has no valid signature", and payments or refunds stay pending | The store rejects the webhooks. The Webhook Secret does not belong to the webhook that calls the store. Copy the signing secret again from Revolut Business, or clear the field to use automatic registration. |
 | The payment does not start: currency not supported | Your Revolut account does not accept the order currency. Turn it on in Revolut Business, or sell in another currency. |
 | A paid order stays unpaid | The return and the webhook were lost. Check the payment in Revolut Business, and mark the order paid by hand. |
 | An order is on hold after payment | The payment does not match the order. See [Payments on hold](#payments-on-hold). |
