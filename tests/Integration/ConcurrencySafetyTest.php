@@ -37,6 +37,8 @@ use Kirki\Ecommerce\Payments\Braintree;
 use Kirki\Ecommerce\Payments\BraintreeClient;
 use Kirki\Ecommerce\Payments\Mercadopago;
 use Kirki\Ecommerce\Payments\MercadopagoClient;
+use Kirki\Ecommerce\Payments\Revolut;
+use Kirki\Ecommerce\Payments\RevolutClient;
 use Kirki\Ecommerce\Payments\Bkash;
 use Kirki\Ecommerce\Payments\BkashRejectedException;
 use Kirki\Ecommerce\Payments\Clearpay;
@@ -1265,6 +1267,120 @@ class ConcurrencySafetyTest extends RestTestCase
 
             protected function dispatch_refund_check(int $order_id, int $refund_id, int $check, int $delay): void
             {
+            }
+        };
+    }
+
+    /**
+     * The real Revolut provider registers under its own ID as an online provider.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_revolut_provider_has_its_id(): void
+    {
+        $provider = $this->revolut_provider();
+
+        $this->assertSame('revolut', $provider->id());
+        $this->assertFalse($provider->is_offline());
+    }
+
+    /**
+     * Two Revolut confirmations of one completed Revolut order settle the order once.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_two_revolut_settlements_of_one_payment_apply_once(): void
+    {
+        $id = $this->create_order()['id'];
+        $revolut_order_id = '6516e61c-d279-a454-a837-bc52ce55ed49';
+        OrderFacade::set_payment_metadata($id, wp_json_encode(['reference' => $id . '-a1b2c3d4e5f6', 'revolut_order_id' => $revolut_order_id]));
+        $order = Order::find($id);
+        $revolut_order = [
+            'id' => $revolut_order_id,
+            'type' => 'payment',
+            'state' => 'completed',
+            'amount' => (int) $order->invoiced_total,
+            'currency' => $order->currency_code,
+            'payments' => [['id' => 'payment-1', 'state' => 'captured', 'payment_method' => ['type' => 'card']]],
+        ];
+        $provider = $this->revolut_provider();
+
+        $this->assertSame('paid', $provider->settle($id, $revolut_order));
+        $paid_at = Order::find($id)->paid_at;
+        $this->assertSame('already_paid', $provider->settle($id, $revolut_order));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertEquals($paid_at, Order::find($id)->paid_at);
+        $this->assertSame($revolut_order_id, Order::find($id)->payment_transaction_id);
+        $this->assertSame($id . '-a1b2c3d4e5f6', Order::find($id)->payment_metadata['gateway']['reference']);
+        $this->assertSame('payment-1', Order::find($id)->payment_metadata['gateway']['payment_id']);
+        $this->assertSame(1, $this->payment_completed_count($id));
+    }
+
+    /**
+     * An accepted Revolut refund stays pending with its refund order ID, and its webhook completes it.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_revolut_refund_stays_pending_until_its_webhook_completes_it(): void
+    {
+        $id = $this->create_order()['id'];
+        $this->make_refundable($id);
+        OrderFacade::set_transaction_id($id, '6516e61c-d279-a454-a837-bc52ce55ed49');
+        Order::where('id', $id)->update(['payment_provider' => 'revolut']);
+        $order = Order::find($id);
+        $amount = $this->refundable_minor($id);
+        $provider = $this->revolut_provider();
+
+        DB::begin_transaction();
+        $refund = $order->refunds()->create(['invoiced_amount' => $amount, 'reason' => 'Test', 'refund_type' => 'full', 'created_at' => Date::now()]);
+        $this->assertTrue($provider->refund($order, $refund));
+        DB::commit();
+
+        $stored = Order::find($id)->refunds->first();
+        $this->assertSame(RefundStatus::PENDING, $stored->status);
+        $this->assertSame('6852e9a6-5cf0-ac65-8182-6a9c251011ce', $stored->refund_id);
+
+        $body = wp_json_encode(['event' => 'ORDER_COMPLETED', 'order_id' => $stored->refund_id, 'merchant_order_ext_ref' => $id . '-r-' . str_repeat('a', 24)]);
+        $this->assertTrue($provider->handle_notification($body, '', ''));
+
+        $this->assertSame(RefundStatus::COMPLETED, Order::find($id)->refunds->first()->status);
+    }
+
+    /**
+     * Make a Revolut provider that exposes its settlement path and answers refunds itself.
+     *
+     * @return Revolut
+     * @since 1.0.0
+     */
+    protected function revolut_provider()
+    {
+        foreach (['RevolutConstant', 'RevolutRejectedException', 'RevolutUnknownResultException', 'RevolutClient', 'RevolutTransactionBuilder', 'Revolut'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-revolut/src/' . $class . '.php';
+        }
+
+        return new class extends Revolut {
+            public function settle(int $order_id, array $revolut_order): string
+            {
+                return $this->apply_settlement($order_id, $revolut_order);
+            }
+
+            protected function get_client(): RevolutClient
+            {
+                return new class('sk_test', true) extends RevolutClient {
+                    public function create_refund(string $order_id, array $payload, string $idempotency_key): array
+                    {
+                        return ['id' => '6852e9a6-5cf0-ac65-8182-6a9c251011ce', 'type' => 'refund', 'state' => 'processing', 'payments' => [['state' => 'refund_validated']]];
+                    }
+
+                    public function get_order(string $order_id): array
+                    {
+                        return ['id' => $order_id, 'type' => 'refund', 'state' => 'completed'];
+                    }
+                };
             }
         };
     }
