@@ -29,6 +29,8 @@ env_set() {
 		cat "$tmp" >.env
 		rm -f "$tmp"
 	else
+		# .env may not end with a newline.
+		[ -z "$(tail -c1 .env)" ] || printf '\n' >>.env
 		printf '%s=%s\n' "$1" "$2" >>.env
 	fi
 }

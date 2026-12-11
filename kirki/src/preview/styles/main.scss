@@ -1,0 +1,6 @@
+// Frontend CSS of the ecommerce preview scripts, built to assets/css/kirki-preview.min.css
+// (build:css in resources/kirki/package.json, enqueued in kirki/core/Asset.php).
+// Each feature keeps its styles next to its script and is imported here.
+
+@import '../scripts/globalAssets/styles/globalAssets';
+@import '../scripts/cart/styles/cartLines';

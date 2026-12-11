@@ -107,6 +107,28 @@ class CheckoutPaymentProviderTest extends RestTestCase
     }
 
     /**
+     * A removed bundled provider is not registered: checkout rejects it and its webhook is not found.
+     *
+     * @return void
+     * @since 1.0.4
+     */
+    public function test_removed_paypal_is_not_a_checkout_provider(): void
+    {
+        $this->enable_payment_provider('paypal');
+        $this->assertSame(200, $this->request('DELETE', 'online-payments/paypal')->get_status());
+        $this->start_new_request();
+        $this->add_item_to_cart();
+        $orders_before = Order::count();
+
+        $response = $this->request('POST', 'checkout', $this->order_payload(['payment_provider' => 'paypal']));
+
+        $this->assert_api_error($response, 422);
+        $this->assertSame($orders_before, Order::count());
+        $this->assertNotContains('paypal', array_map(fn($provider) => $provider->id(), Payment::get_checkout_providers('USD')));
+        $this->assert_api_error($this->request('POST', 'payment/webhook/paypal'), 404);
+    }
+
+    /**
      * Spec scenarios: Checkout creates an order, and Customer leaves no note.
      *
      * @return void

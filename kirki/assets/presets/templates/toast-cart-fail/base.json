@@ -1,0 +1,650 @@
+{
+  "root": "k-tfb00001",
+  "blocks": {
+    "k-tfb00001": {
+      "visibility": true,
+      "collapse": false,
+      "name": "states",
+      "title": "States",
+      "properties": {
+        "tag": "div",
+        "library": "ecommerce",
+        "sourceId": "kirki-ecommerce",
+        "assetId": "cart-fail-toast"
+      },
+      "className": "",
+      "children": [
+        "k-tfb00002"
+      ],
+      "id": "k-tfb00001",
+      "parentId": "body",
+      "styleIds": [
+        "k-tfs00001"
+      ],
+      "customTitle": "Cart fail toast states"
+    },
+    "k-tfb00002": {
+      "visibility": true,
+      "collapse": false,
+      "name": "kirki-ecom-wrapper",
+      "title": "Frame",
+      "properties": {
+        "tag": "div",
+        "type": "cart-fail-toast",
+        "state": "default",
+        "settings": {
+          "animation": "slide-down",
+          "dismiss": "after-5-seconds",
+          "position": {
+            "x": "right",
+            "y": "top",
+            "offsetX": {
+              "value": 10,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 10,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "className": "",
+      "source": "KirkiEcommerce",
+      "children": [
+        "k-tfb00003",
+        "k-tfb00016",
+        "k-tfb00021"
+      ],
+      "id": "k-tfb00002",
+      "parentId": "k-tfb00001",
+      "styleIds": [
+        "k-tfs00002"
+      ],
+      "customTitle": "Cart fail toast default"
+    },
+    "k-tfb00003": {
+      "visibility": true,
+      "collapse": false,
+      "name": "div",
+      "title": "Frame",
+      "properties": {
+        "tag": "div"
+      },
+      "className": "",
+      "source": "kirki",
+      "children": [
+        "k-tfb00004",
+        "k-tfb00014"
+      ],
+      "id": "k-tfb00003",
+      "parentId": "k-tfb00002",
+      "styleIds": [
+        "k-tfs00003"
+      ],
+      "customTitle": "Product added"
+    },
+    "k-tfb00004": {
+      "visibility": true,
+      "collapse": false,
+      "name": "kirki-ecom-item",
+      "title": "Ecommerce item",
+      "properties": {
+        "tag": "div",
+        "type": "product",
+        "settings": {
+          "product": "product"
+        }
+      },
+      "className": "",
+      "source": "KirkiEcommerce",
+      "children": [
+        "k-tfb00005",
+        "k-tfb00006"
+      ],
+      "id": "k-tfb00004",
+      "parentId": "k-tfb00003",
+      "styleIds": [
+        "k-tfs00004"
+      ],
+      "customTitle": "Added product"
+    },
+    "k-tfb00005": {
+      "visibility": true,
+      "collapse": false,
+      "name": "image",
+      "title": "Image",
+      "properties": {
+        "tag": "img",
+        "noEndTag": true,
+        "type": "href",
+        "load": "lazy",
+        "hiDPIStatus": false,
+        "width": {
+          "value": "auto",
+          "unit": ""
+        },
+        "height": {
+          "value": "auto",
+          "unit": ""
+        },
+        "attributes": {
+          "src": "https://d31d7414w5c76z.cloudfront.net/images/image.webp",
+          "alt": "Product placeholder image",
+          "href": "",
+          "target": ""
+        }
+      },
+      "className": "",
+      "source": "kirki",
+      "id": "k-tfb00005",
+      "parentId": "k-tfb00004",
+      "styleIds": [
+        "k-tfs00005"
+      ]
+    },
+    "k-tfb00006": {
+      "visibility": true,
+      "collapse": false,
+      "name": "div",
+      "title": "Frame",
+      "properties": {
+        "tag": "div"
+      },
+      "className": "",
+      "source": "kirki",
+      "children": [
+        "k-tfb00007",
+        "k-tfb00012",
+        "k-tfb00013"
+      ],
+      "id": "k-tfb00006",
+      "parentId": "k-tfb00004",
+      "styleIds": [
+        "k-tfs00006"
+      ],
+      "customTitle": "Product details"
+    },
+    "k-tfb00007": {
+      "visibility": true,
+      "collapse": false,
+      "name": "div",
+      "title": "Frame",
+      "properties": {
+        "tag": "div"
+      },
+      "className": "",
+      "source": "kirki",
+      "children": [
+        "k-tfb00008",
+        "k-tfb00011"
+      ],
+      "id": "k-tfb00007",
+      "parentId": "k-tfb00006",
+      "styleIds": [
+        "k-tfs00007"
+      ],
+      "customTitle": "Fail message"
+    },
+    "k-tfb00008": {
+      "visibility": true,
+      "collapse": false,
+      "name": "div",
+      "title": "Frame",
+      "properties": {
+        "tag": "div"
+      },
+      "className": "",
+      "source": "kirki",
+      "children": [
+        "k-tfb00009"
+      ],
+      "id": "k-tfb00008",
+      "parentId": "k-tfb00007",
+      "styleIds": [
+        "k-tfs00008"
+      ],
+      "customTitle": "Fail icon"
+    },
+    "k-tfb00009": {
+      "visibility": true,
+      "collapse": false,
+      "name": "div",
+      "title": "Frame",
+      "properties": {
+        "tag": "div"
+      },
+      "className": "",
+      "source": "kirki",
+      "children": [
+        "k-tfb00010"
+      ],
+      "id": "k-tfb00009",
+      "parentId": "k-tfb00008",
+      "styleIds": [
+        "k-tfs00009"
+      ],
+      "customTitle": "Green check background"
+    },
+    "k-tfb00010": {
+      "visibility": true,
+      "collapse": false,
+      "name": "svg",
+      "title": "Vector",
+      "properties": {
+        "tag": "svg",
+        "svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M12 6v8M12 18h.01\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></svg>",
+        "name": "Error",
+        "attributes": []
+      },
+      "className": "",
+      "source": "kirki",
+      "id": "k-tfb00010",
+      "parentId": "k-tfb00009",
+      "styleIds": [
+        "k-tfs00010"
+      ]
+    },
+    "k-tfb00011": {
+      "visibility": true,
+      "collapse": false,
+      "name": "text",
+      "title": "Text",
+      "properties": {
+        "tag": "span",
+        "contents": [
+          "Couldn't add to cart"
+        ]
+      },
+      "className": "",
+      "source": "kirki",
+      "id": "k-tfb00011",
+      "parentId": "k-tfb00007",
+      "styleIds": [
+        "k-tfs00011"
+      ]
+    },
+    "k-tfb00012": {
+      "visibility": true,
+      "collapse": false,
+      "name": "kirki-ecom-meta",
+      "title": "Ecommerce meta",
+      "properties": {
+        "tag": "span",
+        "type": "product-title",
+        "contents": [
+          "Suede Slide Sandals"
+        ]
+      },
+      "className": "",
+      "source": "KirkiEcommerce",
+      "id": "k-tfb00012",
+      "parentId": "k-tfb00006",
+      "styleIds": [
+        "k-tfs00012"
+      ],
+      "customTitle": "Product Title"
+    },
+    "k-tfb00013": {
+      "visibility": true,
+      "collapse": false,
+      "name": "text",
+      "title": "Text",
+      "properties": {
+        "tag": "span",
+        "contents": [
+          "Slate | 39 | Suede · Qty 1"
+        ]
+      },
+      "className": "",
+      "source": "kirki",
+      "id": "k-tfb00013",
+      "parentId": "k-tfb00006",
+      "styleIds": [
+        "k-tfs00013"
+      ]
+    },
+    "k-tfb00014": {
+      "visibility": true,
+      "collapse": false,
+      "name": "button",
+      "title": "Button",
+      "properties": {
+        "tag": "button",
+        "type": "href",
+        "attributes": {
+          "data-ecom-close": "true",
+          "href": "",
+          "target": ""
+        }
+      },
+      "className": "",
+      "source": "kirki",
+      "children": [
+        "k-tfb00015"
+      ],
+      "id": "k-tfb00014",
+      "parentId": "k-tfb00003",
+      "styleIds": [
+        "k-tfs00014"
+      ],
+      "template_mounted": true,
+      "customTitle": "Close toast"
+    },
+    "k-tfb00015": {
+      "visibility": true,
+      "collapse": false,
+      "name": "svg",
+      "title": "Vector",
+      "properties": {
+        "tag": "svg",
+        "svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M5 5 19 19M19 5 5 19\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",
+        "name": "Close",
+        "attributes": []
+      },
+      "className": "",
+      "source": "kirki",
+      "id": "k-tfb00015",
+      "parentId": "k-tfb00014",
+      "styleIds": [
+        "k-tfs00015"
+      ]
+    },
+    "k-tfb00016": {
+      "visibility": true,
+      "collapse": false,
+      "name": "div",
+      "title": "Frame",
+      "properties": {
+        "tag": "div"
+      },
+      "className": "",
+      "source": "kirki",
+      "children": [
+        "k-tfb00017",
+        "k-tfb00019"
+      ],
+      "id": "k-tfb00016",
+      "parentId": "k-tfb00002",
+      "styleIds": [
+        "k-tfs00016"
+      ],
+      "customTitle": "Cart actions"
+    },
+    "k-tfb00017": {
+      "visibility": true,
+      "collapse": false,
+      "name": "kirki-ecom-action",
+      "title": "Ecommerce action",
+      "properties": {
+        "tag": "a",
+        "type": "view-cart-link"
+      },
+      "className": "",
+      "source": "KirkiEcommerce",
+      "children": [
+        "k-tfb00018"
+      ],
+      "id": "k-tfb00017",
+      "parentId": "k-tfb00016",
+      "styleIds": [
+        "k-tfs00017"
+      ],
+      "template_mounted": true,
+      "customTitle": "View cart"
+    },
+    "k-tfb00018": {
+      "visibility": true,
+      "collapse": false,
+      "name": "text",
+      "title": "Text",
+      "properties": {
+        "tag": "span",
+        "contents": [
+          "View cart"
+        ]
+      },
+      "className": "",
+      "source": "kirki",
+      "id": "k-tfb00018",
+      "parentId": "k-tfb00017",
+      "styleIds": [
+        "k-tfs00018"
+      ]
+    },
+    "k-tfb00019": {
+      "visibility": true,
+      "collapse": false,
+      "name": "kirki-ecom-action",
+      "title": "Ecommerce action",
+      "properties": {
+        "tag": "button",
+        "type": "checkout"
+      },
+      "className": "",
+      "source": "KirkiEcommerce",
+      "children": [
+        "k-tfb00020"
+      ],
+      "id": "k-tfb00019",
+      "parentId": "k-tfb00016",
+      "styleIds": [
+        "k-tfs00019"
+      ],
+      "template_mounted": true,
+      "customTitle": "Checkout"
+    },
+    "k-tfb00020": {
+      "visibility": true,
+      "collapse": false,
+      "name": "text",
+      "title": "Text",
+      "properties": {
+        "tag": "span",
+        "contents": [
+          "Checkout"
+        ]
+      },
+      "className": "",
+      "source": "kirki",
+      "id": "k-tfb00020",
+      "parentId": "k-tfb00019",
+      "styleIds": [
+        "k-tfs00020"
+      ]
+    },
+    "k-tfb00021": {
+      "visibility": true,
+      "collapse": false,
+      "name": "div",
+      "title": "Frame",
+      "properties": {
+        "tag": "div",
+        "attributes": {
+          "data-ecom-dismiss-progress": "true"
+        }
+      },
+      "className": "",
+      "source": "kirki",
+      "children": [],
+      "id": "k-tfb00021",
+      "parentId": "k-tfb00002",
+      "styleIds": [
+        "k-tfs00021"
+      ],
+      "customTitle": "Dismiss progress",
+      "hide": true
+    }
+  },
+  "styles": {
+    "k-tfs00001": {
+      "id": "k-tfs00001",
+      "type": "class",
+      "name": "k tfs00001",
+      "variant": {
+        "md": "display:flex;width:auto;max-width:100%;height:max-content;flex-direction:column;"
+      }
+    },
+    "k-tfs00002": {
+      "id": "k-tfs00002",
+      "type": "class",
+      "name": "k tfs00002",
+      "variant": {
+        "md": "display:flex;flex-direction:column;position:relative;width:714px;max-width:100%;min-height:272px;box-sizing:border-box;background-color:#ffffff;border-radius:24px;overflow:hidden;font-family:Inter;color:#111111;box-shadow:0px 5px 12px rgba(0,0,0,0.08);padding:12px;border-width:1px;border-style:solid;border-color:#ffe0e0;"
+      }
+    },
+    "k-tfs00003": {
+      "id": "k-tfs00003",
+      "type": "class",
+      "name": "k tfs00003",
+      "variant": {
+        "md": "display:flex;align-items:flex-start;column-gap:24px;width:100%;height:145px;"
+      }
+    },
+    "k-tfs00004": {
+      "id": "k-tfs00004",
+      "type": "class",
+      "name": "k tfs00004",
+      "variant": {
+        "md": "display:flex;align-items:flex-start;column-gap:24px;flex:1;min-width:0px;height:145px;"
+      }
+    },
+    "k-tfs00005": {
+      "id": "k-tfs00005",
+      "type": "class",
+      "name": "k tfs00005",
+      "variant": {
+        "md": "width:112px;height:112px;min-width:112px;object-fit:cover;border-radius:16px;background-color:#f2f2f2;"
+      }
+    },
+    "k-tfs00006": {
+      "id": "k-tfs00006",
+      "type": "class",
+      "name": "k tfs00006",
+      "variant": {
+        "md": "display:flex;flex-direction:column;row-gap:10px;flex:1;min-width:0px;height:max-content;"
+      }
+    },
+    "k-tfs00007": {
+      "id": "k-tfs00007",
+      "type": "class",
+      "name": "k tfs00007",
+      "variant": {
+        "md": "display:flex;align-items:center;column-gap:10px;width:100%;height:38px;"
+      }
+    },
+    "k-tfs00008": {
+      "id": "k-tfs00008",
+      "type": "class",
+      "name": "k tfs00008",
+      "variant": {
+        "md": "display:flex;align-items:center;justify-content:center;width:38px;height:38px;min-width:38px;border-radius:13px;background-color:#ffe4e4;"
+      }
+    },
+    "k-tfs00009": {
+      "id": "k-tfs00009",
+      "type": "class",
+      "name": "k tfs00009",
+      "variant": {
+        "md": "display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;background-color:#e31b23;color:#ffffff;"
+      }
+    },
+    "k-tfs00010": {
+      "id": "k-tfs00010",
+      "type": "class",
+      "name": "k tfs00010",
+      "variant": {
+        "md": "width:24px;height:24px;color:#ffffff;"
+      }
+    },
+    "k-tfs00011": {
+      "id": "k-tfs00011",
+      "type": "class",
+      "name": "k tfs00011",
+      "variant": {
+        "md": "font-family:Inter;font-size:24px;font-weight:500;line-height:32px;width:max-content;height:max-content;color:#e31b23;"
+      }
+    },
+    "k-tfs00012": {
+      "id": "k-tfs00012",
+      "type": "class",
+      "name": "k tfs00012",
+      "variant": {
+        "md": "font-family:Inter;font-size:24px;font-weight:600;line-height:30px;width:100%;height:max-content;"
+      }
+    },
+    "k-tfs00013": {
+      "id": "k-tfs00013",
+      "type": "class",
+      "name": "k tfs00013",
+      "variant": {
+        "md": "font-family:Inter;font-size:22px;line-height:28px;color:#676767;width:100%;height:max-content;"
+      }
+    },
+    "k-tfs00014": {
+      "id": "k-tfs00014",
+      "type": "class",
+      "name": "k tfs00014",
+      "variant": {
+        "md": "display:flex;align-items:center;justify-content:center;width:32px;height:32px;min-width:32px;margin-top:16px;padding:0px;border:0px;background-color:transparent;color:#111111;cursor:pointer;"
+      }
+    },
+    "k-tfs00015": {
+      "id": "k-tfs00015",
+      "type": "class",
+      "name": "k tfs00015",
+      "variant": {
+        "md": "width:24px;height:24px;"
+      }
+    },
+    "k-tfs00016": {
+      "id": "k-tfs00016",
+      "type": "class",
+      "name": "k tfs00016",
+      "variant": {
+        "md": "display:flex;align-items:center;column-gap:16px;width:100%;height:48px;margin-top:15px;"
+      }
+    },
+    "k-tfs00017": {
+      "id": "k-tfs00017",
+      "type": "class",
+      "name": "k tfs00017",
+      "variant": {
+        "md": "display:flex;align-items:center;justify-content:center;width:120px;height:48px;padding:0px 12px;box-sizing:border-box;border:1px solid #e5e5e5;border-radius:11px;background-color:#ffffff;color:#444444;cursor:pointer;text-decoration:none;"
+      }
+    },
+    "k-tfs00018": {
+      "id": "k-tfs00018",
+      "type": "class",
+      "name": "k tfs00018",
+      "variant": {
+        "md": "font-family:Inter;font-size:16px;line-height:22px;color:inherit;width:max-content;height:max-content;"
+      }
+    },
+    "k-tfs00019": {
+      "id": "k-tfs00019",
+      "type": "class",
+      "name": "k tfs00019",
+      "variant": {
+        "md": "display:flex;align-items:center;justify-content:center;width:132px;height:48px;padding:0px 12px;box-sizing:border-box;border:0px;border-radius:11px;background-color:#f7f7f7;color:#1677ff;cursor:pointer;"
+      }
+    },
+    "k-tfs00020": {
+      "id": "k-tfs00020",
+      "type": "class",
+      "name": "k tfs00020",
+      "variant": {
+        "md": "font-family:Inter;font-size:16px;line-height:22px;color:inherit;width:max-content;height:max-content;"
+      }
+    },
+    "k-tfs00021": {
+      "id": "k-tfs00021",
+      "type": "class",
+      "name": "k tfs00021",
+      "variant": {
+        "md": "position:absolute;left:0px;bottom:0px;width:60%;height:6px;background-color:#ffc3c3;"
+      }
+    }
+  },
+  "customFonts": []
+}

@@ -3,7 +3,7 @@
 /**
  * Plugin Name:       Kirki eCommerce
  * Description:       Kirki eCommerce is an all-in-one solution that empowers users to build and run professional online stores with an intuitive UX, modern UI, and lightning-fast performance.
- * Version:           1.0.3
+ * Version:           1.0.4
  * Author:            Themeum
  * Author URI:        https://www.themeum.com
  * Text Domain:       kirki-ecommerce
@@ -18,15 +18,17 @@
 
 defined('ABSPATH') || exit;
 
+use Kirki\Ecommerce\App\Constants\Hooks\DevHookNames;
 use Kirki\Ecommerce\App\KirkiEcommerce;
 use Kirki\Ecommerce\Framework\Wordpress\ActionHook;
+use Kirki\Ecommerce\Framework\Wordpress\Extension;
 use Kirki\Ecommerce\Framework\Wordpress\FilterHook;
 
 /**
  * The kirki ecommerce plugin version
  * @var string
  */
-define('KIRKI_ECOMMERCE_VERSION', '1.0.3');
+define('KIRKI_ECOMMERCE_VERSION', '1.0.4');
 
 /**
  * The kirki ecommerce plugin slug
@@ -93,6 +95,16 @@ defined('KIRKI_ECOMMERCE_PRESETS_URL')
     || define('KIRKI_ECOMMERCE_PRESETS_URL', 'https://kirki-ecommerce.s3.us-east-1.amazonaws.com/preconfigured-data');
 
 require_once KIRKI_ECOMMERCE_PLUGIN_PATH . 'vendor/autoload.php';
+
+// The Kirki builder module needs Kirki. Kirki loads after this plugin, so boot the module on plugins_loaded.
+ActionHook::add('plugins_loaded', 'kirki_ecommerce_load_kirki_module');
+
+function kirki_ecommerce_load_kirki_module()
+{
+    if (Extension::is_active('kirki/kirki.php')) {
+        \Kirki\EcommerceElements\KirkiCore::bootstrap();
+    }
+}
 
 // Register activation, deactivation, and uninstall hooks
 register_activation_hook(KIRKI_ECOMMERCE_PLUGIN_FILE, [KirkiEcommerce::class, 'handle_activation']);

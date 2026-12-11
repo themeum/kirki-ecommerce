@@ -14,7 +14,8 @@ checkout. Section 3 explains how that order is kept.
 - [4. The order API](#4-the-order-api)
 - [5. Methods added by other plugins](#5-methods-added-by-other-plugins)
 - [6. Currency support](#6-currency-support)
-- [7. Where this differs from WooCommerce](#7-where-this-differs-from-woocommerce)
+- [7. The webhook URL](#7-the-webhook-url)
+- [8. Where this differs from WooCommerce](#8-where-this-differs-from-woocommerce)
 
 ---
 
@@ -42,11 +43,35 @@ On a touch screen, which cannot hover, the handle and the controls always show.
 
 | Control | Offline method | PayPal |
 |---|---|---|
-| Delete | Asks for confirmation, then deletes the method. This cannot be undone. | Not shown. PayPal cannot be deleted. |
+| Delete | Asks for confirmation, then deletes the method. This cannot be undone. | Asks for confirmation, then removes PayPal from the list. See "Removing PayPal" below. |
 | Edit | Opens the manual payment dialog. | Opens the gateway settings dialog. |
 | Switch | Enables or disables the method at checkout. | Same. |
 
 The switch saves at once. There is no **Save** button on this page.
+
+When the list has no methods (none was added, or you deleted or removed all of
+them), the card shows "No payment methods yet. Add one so customers can pay at
+checkout." Use **Add** in the card header to add a method.
+
+### Removing PayPal
+
+PayPal is part of Kirki eCommerce, so **Delete** does not delete code. It hides
+PayPal (`DELETE /online-payments/paypal`):
+
+- PayPal leaves the list and the checkout.
+- Its settings (client ID, secret, mode and the enabled state) stay saved.
+- The **Add a payment method** dialog shows PayPal with **Add**. **Add** puts it
+  back with the same settings and enabled state, at its old position in the list
+  (`POST /online-payments/install` with `id` `paypal`; nothing is downloaded).
+
+While PayPal is removed, it is not registered. Refunds through PayPal, PayPal
+webhooks, and customers who return from the PayPal page get no PayPal handling
+until you add PayPal again. This is the same as for a gateway plugin that you
+remove.
+
+The store keeps the removed IDs in the `removed_providers` list of the `payment`
+settings option. A store that never removed PayPal has no such key, and PayPal
+shows as before.
 
 A manual method with no uploaded icon shows the icon of its preset (a bank for
 `bank_transfer`, a receipt for `cheque`, a banknote for `cod`). A manual
@@ -224,12 +249,21 @@ to read the reason. A badge does not stop you from enabling the method.
 | PayPal | The 24 codes in the PayPal currency reference |
 | Authorize.net | The currencies on your merchant account |
 | Amazon Pay | USD in the US region, JPY in the JP region, and AUD, GBP, DKK, EUR, HKD, JPY, NZD, NOK, ZAR, SEK, CHF, USD in the UK and EU regions |
+| Braintree | The currencies of the active merchant accounts on your Braintree account |
+| Afterpay | AUD in the Australia region, NZD in the New Zealand region, CAD in the Canada region, and USD in the United States region (Cash App Afterpay) |
+| Clearpay | GBP |
+| Mercado Pago | One currency, from the Account Country setting: ARS, BRL, CLP, COP, MXN, PEN or UYU. With no country selected, no declaration |
+| Revolut | No declaration. Revolut refuses a currency that your account or the payment method does not accept |
 | Other gateways | No declaration |
 
 The PayPal list is an upper limit. Your PayPal account can accept fewer currencies.
 
 The Authorize.net list is kept for 12 hours, so an account change can take that long to
 show. If the lookup fails, the store allows the gateway and tries again after 5 minutes.
+
+The Braintree list works the same way: it is kept for 12 hours, and a failed lookup allows the
+gateway and tries again after 5 minutes. Braintree has one currency per merchant account, so add a
+merchant account in the Braintree Control Panel for each currency that you sell in.
 
 **Limit.** Other gateways have limits that depend on the merchant account, so the store
 does not know them. They always show at checkout. If such a gateway rejects the currency,
@@ -246,7 +280,24 @@ no longer starts a payment. Only the `POST /checkout` response includes the valu
 
 ---
 
-## 7. Where this differs from WooCommerce
+## 7. The webhook URL
+
+**Edit** on an online gateway shows the **Webhook URL** of that gateway. Some gateways
+send no webhook that you must set up, so their dialog does not show the URL: Afterpay,
+bKash, Clearpay, eWAY and SSLCommerz.
+
+### For gateway developers
+
+Override `has_webhook()` in your `PaymentProvider` and return `false` when the merchant
+has no use for the URL. The default is `true`. The method only hides the URL in the
+dialog. The endpoint still receives requests, so you can use it as the return URL of
+the customer.
+
+`GET /online-payments/{id}` returns the value as `has_webhook`.
+
+---
+
+## 8. Where this differs from WooCommerce
 
 The page looks like WooCommerce's payment settings, but it does not match it
 one-to-one:
@@ -258,10 +309,13 @@ one-to-one:
   methods made before this version stay, and you can still edit and delete
   them. The bank transfer method has no structured bank account fields (account
   name, IBAN, BIC) as in WooCommerce; type them in the instructions.
-- **Online gateways cannot be removed from this page.** PayPal has no delete
-  control. There is no uninstall endpoint for online gateways yet, so a gateway
-  added by another plugin shows a delete control that does nothing; disable it
-  with its switch instead.
+- **Removing PayPal only hides it.** PayPal is part of Kirki eCommerce, so
+  **Delete** cannot uninstall it the way WooCommerce plugins are uninstalled.
+  It leaves the list and the checkout, and stops handling refunds and webhooks,
+  until you add it again from **Add**.
+- **Re-adding PayPal needs the gateway catalog.** The **Add a payment method**
+  dialog loads the remote catalog. When the catalog server cannot be reached,
+  the dialog shows an error and PayPal cannot be added from it.
 - **One order for the whole store.** The same order applies to every shopper.
   There is no order per country, currency or device.
 - **The enabled state shows only on hover.** The switch is hidden until you move

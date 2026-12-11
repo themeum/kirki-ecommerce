@@ -37,6 +37,7 @@ export const OnlinePaymentSchema = z
     config: z.union([z.record(z.unknown()), z.array(z.unknown())]).nullish(),
     settings: z.record(z.unknown()).optional(),
     fields: z.array(OnlinePaymentFieldSchema).optional(),
+    has_webhook: z.boolean().optional(),
     webhook_url: z.string().optional(),
     webhook_events: z.array(z.string()).optional(),
     is_installed: z.boolean().optional(),

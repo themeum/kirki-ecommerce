@@ -1,0 +1,697 @@
+{
+	"variables": {
+		"color": [
+			{
+				"id": "kirki-ecom-color-text-primary",
+				"title": "Text Primary",
+				"value": {
+					"default": "#000000"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-text-primary-inverse",
+				"title": "Text Primary Inverse",
+				"value": {
+					"default": "#ffffff"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-text-secondary",
+				"title": "Text Secondary",
+				"value": {
+					"default": "rgba(0, 0, 0, 0.72)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-text-secondary-hover",
+				"title": "Text Secondary - Hover",
+				"value": {
+					"default": "rgba(0, 0, 0, 0.80)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-text-secondary-inverse",
+				"title": "Text Secondary Inverse",
+				"value": {
+					"default": "rgba(255, 255, 255, 0.72)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-text-secondary-inverse-hover",
+				"title": "Text Secondary-Inverse-Hover",
+				"value": {
+					"default": "rgba(255, 255, 255, 0.80)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-text-tertiary",
+				"title": "Text Tertiary",
+				"value": {
+					"default": "rgba(0, 0, 0, 0.56)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-text-tertiary-inverse",
+				"title": "Text Tertiary-Inverse",
+				"value": {
+					"default": "rgba(255, 255, 255, 0.56)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-text-hints-hint",
+				"title": "Text Hint",
+				"value": {
+					"default": "rgba(0, 0, 0, 0.44)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-text-hints-disabled",
+				"title": "Text Disabled",
+				"value": {
+					"default": "rgba(0, 0, 0, 0.32)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-text-hints-hint-inverse",
+				"title": "Text Hint-Inverse",
+				"value": {
+					"default": "rgba(255, 255, 255, 0.44)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-text-hints-disabled-inverse",
+				"title": "Text Disabled-Inverse",
+				"value": {
+					"default": "rgba(255, 255, 255, 0.32)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-text-highlight",
+				"title": "Text Highlight",
+				"value": {
+					"default": "#167bff"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-text-highlight-emphasis",
+				"title": "Text Highlight Emphasis",
+				"value": {
+					"default": "#167bff"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-text-highlight-icon",
+				"title": "Text Highlight Icon",
+				"value": {
+					"default": "#167bff"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-text-highlight-emphasis-icon",
+				"title": "Text Highlight Emphasis Icon",
+				"value": {
+					"default": "#167bff"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-special-red-100",
+				"title": "Special Red - 100",
+				"value": {
+					"default": "#d40000"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-special-red-100-icon",
+				"title": "Special Red - 100 Icon",
+				"value": {
+					"default": "#d40000"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-special-green-100",
+				"title": "Special Green - 100",
+				"value": {
+					"default": "#1c732a"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-special-green-100-icon",
+				"title": "Special Green - 100 Icon",
+				"value": {
+					"default": "#1c732a"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-special-yellow-100",
+				"title": "Special Yellow - 100",
+				"value": {
+					"default": "#7f7900"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-special-yellow-100-icon",
+				"title": "Special Yellow - 100 Icon",
+				"value": {
+					"default": "#7f7900"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-special-orange-100",
+				"title": "Special Orange - 100",
+				"value": {
+					"default": "#854807"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-special-orange-100-icon",
+				"title": "Special Orange - 100 Icon",
+				"value": {
+					"default": "#854807"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-special-pink-100",
+				"title": "Special Pink - 100",
+				"value": {
+					"default": "#ff10d3"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-special-pink-100-icon",
+				"title": "Special Pink - 100 Icon",
+				"value": {
+					"default": "#ff10d3"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-special-blue-100",
+				"title": "Special Blue - 100",
+				"value": {
+					"default": "#0078ce"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-special-purple-100",
+				"title": "Special Purple - 100",
+				"value": {
+					"default": "#5a12ff"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-surface-1",
+				"title": "Surface 1",
+				"value": {
+					"default": "#ffffff"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-surface-alpha-2",
+				"title": "Surface Alpha 2",
+				"value": {
+					"default": "rgba(0, 0, 0, 0.04)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-surface-alpha-3",
+				"title": "Surface Alpha 3",
+				"value": {
+					"default": "rgba(0, 0, 0, 0.08)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-surface-alpha-4",
+				"title": "Surface Alpha 4",
+				"value": {
+					"default": "rgba(0, 0, 0, 0.12)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-surface-alpha-5",
+				"title": "Surface Alpha 5",
+				"value": {
+					"default": "rgba(0, 0, 0, 0.24)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-surface-alpha-disabled",
+				"title": "Surface Alpha Disabled",
+				"value": {
+					"default": "rgba(0, 0, 0, 0.32)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-surface-2",
+				"title": "Surface 2",
+				"value": {
+					"default": "#f5f5f5"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-surface-1-alt",
+				"title": "Surface 1 Alt",
+				"value": {
+					"default": "#fafafa"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-surface-3",
+				"title": "Surface 3",
+				"value": {
+					"default": "#ebebeb"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-surface-inverse",
+				"title": "Surface Inverse",
+				"value": {
+					"default": "#000000"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-action-fill",
+				"title": "Action Fill",
+				"value": {
+					"default": "#ffffff"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-action-fill-hover",
+				"title": "Action Fill - Hover",
+				"value": {
+					"default": "rgba(0, 0, 0, 0.04)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-action-primary",
+				"title": "Action Primary",
+				"value": {
+					"default": "#167bff"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-action-primary-hover",
+				"title": "Action Primary - Hover",
+				"value": {
+					"default": "#1670e7"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-action-secondary",
+				"title": "Action Secondary",
+				"value": {
+					"default": "rgba(22, 123, 255, 0.12)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-action-secondary-hover",
+				"title": "Action Secondary - Hover",
+				"value": {
+					"default": "rgba(22, 123, 255, 0.24)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-action-tertiary-solid",
+				"title": "Action Tertiary - Solid",
+				"value": {
+					"default": "#d1d5db"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-action-tertiary-solid-hover",
+				"title": "Action Tertiary - Solid - Hover",
+				"value": {
+					"default": "#b1b7bf"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-action-disabled",
+				"title": "Action Disabled",
+				"value": {
+					"default": "rgba(0, 0, 0, 0.50)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-action-success",
+				"title": "Action Success",
+				"value": {
+					"default": "#28a73d"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-action-success-secondary",
+				"title": "Action Success - Secondary",
+				"value": {
+					"default": "rgba(0, 215, 36, 0.16)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-action-critical",
+				"title": "Action Critical",
+				"value": {
+					"default": "#d40000"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-action-critical-secondary",
+				"title": "Action Critical - Secondary",
+				"value": {
+					"default": "rgba(212, 0, 0, 0.08)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-action-caution",
+				"title": "Action Caution",
+				"value": {
+					"default": "#7f7900"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-action-caution-secondary",
+				"title": "Action Caution - Secondary",
+				"value": {
+					"default": "rgba(255, 242, 0, 0.32)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-action-warning",
+				"title": "Action Warning",
+				"value": {
+					"default": "#854807"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-action-warning-secondary",
+				"title": "Action Warning - Secondary",
+				"value": {
+					"default": "rgba(255, 132, 0, 0.16)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-action-special",
+				"title": "Action Special",
+				"value": {
+					"default": "#0078ce"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-action-special-2",
+				"title": "Action Special 2",
+				"value": {
+					"default": "#5a12ff"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-action-special-2-secondary",
+				"title": "Action Special 2 - Secondary",
+				"value": {
+					"default": "rgba(90, 18, 255, 0.20)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-action-special-3-tertiary",
+				"title": "Action Special 3 - Tertiary",
+				"value": {
+					"default": "rgba(90, 18, 255, 0.12)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-border-primary",
+				"title": "Border Primary",
+				"value": {
+					"default": "rgba(0, 0, 0, 0.12)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-border-primary-hover",
+				"title": "Border Primary - Hover",
+				"value": {
+					"default": "rgba(0, 0, 0, 0.16)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-border-disabled",
+				"title": "Border Disabled",
+				"value": {
+					"default": "rgba(0, 0, 0, 0.20)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-border-secondary",
+				"title": "Border Secondary",
+				"value": {
+					"default": "rgba(0, 0, 0, 0.08)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-border-tertiary",
+				"title": "Border Tertiary",
+				"value": {
+					"default": "rgba(0, 0, 0, 0.04)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-border-inverse",
+				"title": "Border Inverse",
+				"value": {
+					"default": "rgba(0, 0, 0, 0.80)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-border-critical",
+				"title": "Border Critical",
+				"value": {
+					"default": "rgba(212, 0, 0, 0.08)"
+				}
+			},
+			{
+				"id": "kirki-ecom-color-border-ring",
+				"title": "Border Ring",
+				"value": {
+					"default": "rgba(22, 123, 255, 0.12)"
+				}
+			}
+		],
+		"size": [
+			{
+				"id": "kirki-ecom-space-0",
+				"title": "Space 0",
+				"value": {
+					"default": {
+						"value": 0,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-space-4",
+				"title": "Space 4",
+				"value": {
+					"default": {
+						"value": 4,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-space-8",
+				"title": "Space 8",
+				"value": {
+					"default": {
+						"value": 8,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-space-12",
+				"title": "Space 12",
+				"value": {
+					"default": {
+						"value": 12,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-space-16",
+				"title": "Space 16",
+				"value": {
+					"default": {
+						"value": 16,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-space-20",
+				"title": "Space 20",
+				"value": {
+					"default": {
+						"value": 20,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-space-24",
+				"title": "Space 24",
+				"value": {
+					"default": {
+						"value": 24,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-space-28",
+				"title": "Space 28",
+				"value": {
+					"default": {
+						"value": 28,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-space-32",
+				"title": "Space 32",
+				"value": {
+					"default": {
+						"value": 32,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-space-36",
+				"title": "Space 36",
+				"value": {
+					"default": {
+						"value": 36,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-space-40",
+				"title": "Space 40",
+				"value": {
+					"default": {
+						"value": 40,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-space-44",
+				"title": "Space 44",
+				"value": {
+					"default": {
+						"value": 44,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-space-48",
+				"title": "Space 48",
+				"value": {
+					"default": {
+						"value": 48,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-space-52",
+				"title": "Space 52",
+				"value": {
+					"default": {
+						"value": 52,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-space-56",
+				"title": "Space 56",
+				"value": {
+					"default": {
+						"value": 56,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-space-64",
+				"title": "Space 64",
+				"value": {
+					"default": {
+						"value": 64,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-radius-none",
+				"title": "Radius None",
+				"value": {
+					"default": {
+						"value": 0,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-radius-m",
+				"title": "Radius M",
+				"value": {
+					"default": {
+						"value": 4,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-radius-l",
+				"title": "Radius L",
+				"value": {
+					"default": {
+						"value": 6,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-radius-xl",
+				"title": "Radius XL",
+				"value": {
+					"default": {
+						"value": 8,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-radius-xxl",
+				"title": "Radius XXL",
+				"value": {
+					"default": {
+						"value": 12,
+						"unit": "px"
+					}
+				}
+			},
+			{
+				"id": "kirki-ecom-radius-full",
+				"title": "Radius Full",
+				"value": {
+					"default": {
+						"value": 9999,
+						"unit": "px"
+					}
+				}
+			}
+		]
+	}
+}

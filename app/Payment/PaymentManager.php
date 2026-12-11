@@ -46,25 +46,61 @@ class PaymentManager
      * Populate the registry with the offline providers and PayPal.
      *
      * The list passes through the payment providers filter so extensions can
-     * add or remove providers.
+     * add or remove providers. A bundled provider that the merchant removed is
+     * left out. The registry is rebuilt from empty on each call.
      *
      * @since 1.0.0
+     * @since 1.0.4 Leaves out removed bundled providers and rebuilds from empty.
      *
      * @return void
      */
     public function init_registry()
     {
+        $removed = $this->removed_provider_ids();
+        $bundled = array_filter(
+            $this->bundled_providers(),
+            fn($provider) => !in_array($provider->id(), $removed, true)
+        );
+
         $providers = FilterHook::apply(
             DevHookNames::PAYMENT_PROVIDERS,
             array_merge(
                 OfflinePaymentFactory::make(),
-                [new PayPal()]
+                array_values($bundled)
             ),
         );
+
+        $this->providers_registry = [];
 
         foreach ($providers as $provider) {
             $this->providers_registry[$provider->id()] = $provider;
         }
+    }
+
+    /**
+     * Get the online providers that ship with this plugin, removed or not.
+     *
+     * @since 1.0.4
+     *
+     * @return PaymentProvider[]
+     */
+    public function bundled_providers()
+    {
+        return [new PayPal()];
+    }
+
+    /**
+     * Get the IDs of the bundled providers that the merchant removed.
+     *
+     * @since 1.0.4
+     *
+     * @return string[]
+     */
+    public function removed_provider_ids()
+    {
+        $removed = settings(OptionKeys::PAYMENT_SETTINGS)->get('removed_providers');
+
+        return is_array($removed) ? array_values(array_filter($removed, 'is_string')) : [];
     }
 
     /**

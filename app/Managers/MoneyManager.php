@@ -298,6 +298,8 @@ class MoneyManager
     /**
      * Put the currency symbol before or after a formatted amount, as the store's settings say.
      *
+     * A minus sign stays in front of the symbol, so a negative amount shows as -$10.00, not $-10.00.
+     *
      * @since 1.0.0
      *
      * @param string $formatted_amount  Formatted amount.
@@ -309,9 +311,13 @@ class MoneyManager
     {
         $currency_symbol = static::get_currency_symbol($currency_code);
 
-        return $currency_settings['currency_position'] === 'before'
-            ? sprintf('%s%s', $currency_symbol, $formatted_amount)
-            : sprintf('%s%s', $formatted_amount, $currency_symbol);
+        if ($currency_settings['currency_position'] !== 'before') {
+            return sprintf('%s%s', $formatted_amount, $currency_symbol);
+        }
+
+        $sign = strpos($formatted_amount, '-') === 0 ? '-' : '';
+
+        return sprintf('%s%s%s', $sign, $currency_symbol, substr($formatted_amount, strlen($sign)));
     }
 
     /**
