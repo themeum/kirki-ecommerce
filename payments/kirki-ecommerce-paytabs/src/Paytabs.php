@@ -27,6 +27,7 @@ use Throwable;
 
 use function Kirki\Ecommerce\Framework\redirect;
 use function Kirki\Ecommerce\Framework\throw_anyway;
+use function Kirki\Ecommerce\Framework\throw_if;
 
 defined('ABSPATH') || exit;
 
@@ -178,17 +179,9 @@ class Paytabs extends PaymentProvider
         $profile_id = trim((string) ($this->settings['profile_id'] ?? ''));
         $server_key = $this->server_key();
 
-        if (!isset(PaytabsConstant::HOSTS[$region])) {
-            throw_anyway(__('The PayTabs region is missing.', 'kirki-ecommerce-paytabs'));
-        }
-
-        if (!ctype_digit($profile_id)) {
-            throw_anyway(__('The PayTabs profile ID is missing or is not a number.', 'kirki-ecommerce-paytabs'));
-        }
-
-        if ($server_key === '') {
-            throw_anyway(__('The PayTabs server key is missing.', 'kirki-ecommerce-paytabs'));
-        }
+        throw_if(!isset(PaytabsConstant::HOSTS[$region]), __('The PayTabs region is missing.', 'kirki-ecommerce-paytabs'));
+        throw_if(!ctype_digit($profile_id), __('The PayTabs profile ID is missing or is not a number.', 'kirki-ecommerce-paytabs'));
+        throw_if($server_key === '', __('The PayTabs server key is missing.', 'kirki-ecommerce-paytabs'));
 
         return $this->client = $this->make_client($region, (int) $profile_id, $server_key);
     }
@@ -232,9 +225,7 @@ class Paytabs extends PaymentProvider
     public function pay(Order $order)
     {
         try {
-            if (!$this->enabled()) {
-                throw_anyway(__('PayTabs is not enabled.', 'kirki-ecommerce-paytabs'));
-            }
+            throw_if(!$this->enabled(), __('PayTabs is not enabled.', 'kirki-ecommerce-paytabs'));
 
             $client = $this->get_client();
             $reference = $order->id . '-' . bin2hex(random_bytes(PaytabsConstant::RANDOM_REFERENCE_BYTES));
@@ -242,9 +233,7 @@ class Paytabs extends PaymentProvider
             $tran_ref = $this->field($page, 'tran_ref');
             $redirect_url = is_string($page['redirect_url'] ?? null) ? $page['redirect_url'] : '';
 
-            if ($tran_ref === '' || stripos($redirect_url, 'https://') !== 0) {
-                throw_anyway(__('PayTabs did not return a payment page.', 'kirki-ecommerce-paytabs'));
-            }
+            throw_if($tran_ref === '' || stripos($redirect_url, 'https://') !== 0, __('PayTabs did not return a payment page.', 'kirki-ecommerce-paytabs'));
 
             OrderManager::set_payment_metadata($order->id, wp_json_encode([
                 'reference' => $reference,
@@ -818,9 +807,7 @@ class Paytabs extends PaymentProvider
     {
         $payment_tran_ref = (string) $order->payment_transaction_id;
 
-        if (!preg_match(PaytabsConstant::TRAN_REF_PATTERN, $payment_tran_ref)) {
-            throw_anyway(__('This order has no PayTabs payment to refund.', 'kirki-ecommerce-paytabs'));
-        }
+        throw_if(!preg_match(PaytabsConstant::TRAN_REF_PATTERN, $payment_tran_ref), __('This order has no PayTabs payment to refund.', 'kirki-ecommerce-paytabs'));
 
         $minor = (int) $refund->invoiced_amount;
         $reference = sprintf(PaytabsConstant::REFUND_REFERENCE_FORMAT, $order->id, $this->earlier_refund_count($order, $refund), $minor);
@@ -831,10 +818,14 @@ class Paytabs extends PaymentProvider
             $transaction = $this->find_accepted_refund($reference);
         } catch (PaytabsRejectedException $e) {
             // A duplicate means that an earlier request with this reference reached PayTabs.
-            if ($e->getCode() !== PaytabsConstant::DUPLICATE_REQUEST_CODE) {
+            throw_if(
+                $e->getCode() !== PaytabsConstant::DUPLICATE_REQUEST_CODE,
                 /* translators: %s: error message. */
-                throw_anyway(sprintf(__('PayTabs Refund Error: %s', 'kirki-ecommerce-paytabs'), $e->getMessage()), Exception::class, PaytabsConstant::DEFAULT_EXCEPTION_CODE, $e);
-            }
+                sprintf(__('PayTabs Refund Error: %s', 'kirki-ecommerce-paytabs'), $e->getMessage()),
+                Exception::class,
+                PaytabsConstant::DEFAULT_EXCEPTION_CODE,
+                $e
+            );
 
             $transaction = $this->find_accepted_refund($reference);
         }
@@ -842,16 +833,17 @@ class Paytabs extends PaymentProvider
         $status = $this->status_of($transaction);
         $refund_tran_ref = $this->field($transaction, 'tran_ref');
 
-        if ($status !== '' && !in_array($status, PaytabsConstant::ACCEPTED_REFUND_STATUSES, true)) {
-            $result = (array) $transaction['payment_result'];
+        $result = (array) ($transaction['payment_result'] ?? []);
 
+        throw_if(
+            $status !== '' && !in_array($status, PaytabsConstant::ACCEPTED_REFUND_STATUSES, true),
             /* translators: %s: PayTabs decline reason. */
-            throw_anyway(sprintf(__('PayTabs declined the refund: %s', 'kirki-ecommerce-paytabs'), $this->field($result, 'response_message')));
-        }
-
-        if ($status === '' || !preg_match(PaytabsConstant::TRAN_REF_PATTERN, $refund_tran_ref)) {
-            throw_anyway(__('PayTabs did not confirm the refund. Check the PayTabs dashboard before you try again.', 'kirki-ecommerce-paytabs'));
-        }
+            sprintf(__('PayTabs declined the refund: %s', 'kirki-ecommerce-paytabs'), $this->field($result, 'response_message'))
+        );
+        throw_if(
+            $status === '' || !preg_match(PaytabsConstant::TRAN_REF_PATTERN, $refund_tran_ref),
+            __('PayTabs did not confirm the refund. Check the PayTabs dashboard before you try again.', 'kirki-ecommerce-paytabs')
+        );
 
         $refund->update(['refund_id' => $refund_tran_ref]);
 
