@@ -1,9 +1,16 @@
 import React from 'react';
-import { getDrawerViewport } from './filterDrawerViewport';
-import { toggleOverlayMeta } from '../../EcomWrapper/CustomSettings/utils';
+import { toggleOverlay } from '../../EcomWrapper/CustomSettings/utils';
+import {
+	findDrawerPanel,
+	getDrawerCanvasState,
+	getDrawerOverlayParentId,
+	updateDrawerCanvasStyles,
+} from '../filterDrawerCanvas';
+import { getDrawerViewport } from '../filterDrawerViewport';
 
 const { kirki } = window;
-const { Label, Wrapper, Select, ToggleButton, Flex } = kirki.molecules;
+const { Label, Wrapper, Select, ToggleButton, Flex, Tabs, Tab } =
+	kirki.molecules;
 const { useState } = kirki.hooks;
 const { __ } = window.wp.i18n;
 
@@ -20,31 +27,17 @@ const APPLY_OPTIONS = [
 const VIEWPORT_OPTIONS = [
 	{ value: 'md', title: __('Desktop & below', 'kirki-ecommerce') },
 	{ value: 'tablet', title: __('Tablet & below', 'kirki-ecommerce') },
-	{ value: 'mobileLandscape', title: __('Mobile landscape & below', 'kirki-ecommerce') },
+	{
+		value: 'mobileLandscape',
+		title: __('Mobile landscape & below', 'kirki-ecommerce'),
+	},
 	{ value: 'mobile', title: __('Mobile & below', 'kirki-ecommerce') },
 ];
 
-const findDrawerPanel = (trigger) => {
-	const targets = Object.keys(trigger?.properties?.interactions?.elementAsTrigger?.click?.custom?.[0]?.data || {});
-	const panels = targets.map((id) => kirki.getCanvasElement(id)).filter((element) =>
-		element?.children?.length && targets.includes(element.parentId),
-	);
-	if (panels.length === 1) return panels[0];
-
-	// Find the same dedicated or inline panel as the storefront, within the nearest shared ancestor.
-	const findPanels = (element, matches) => {
-		if (!element) return [];
-		if (matches(element)) return [element];
-		return (element.children || []).flatMap((id) => findPanels(kirki.getCanvasElement(id), matches));
-	};
-	for (let scope = kirki.getCanvasElement(trigger?.parentId); scope; scope = kirki.getCanvasElement(scope.parentId)) {
-		const dedicated = findPanels(scope, (element) => element.properties?.type === 'filter-panel');
-		if (dedicated.length === 1) return dedicated[0];
-		const inline = findPanels(scope, (element) => element.properties?.customAttributes?.['kirki-ecom-wrapper'] === 'filters-section');
-		if (inline.length === 1) return inline[0];
-	}
-	return null;
-};
+const DRAWER_TABS = [
+	{ value: 'show', label: __('Show', 'kirki-ecommerce') },
+	{ value: 'hide', label: __('Hide', 'kirki-ecommerce') },
+];
 
 const FilterDrawerSettings = () => {
 	const elementId = kirki.getSelectedElementId();
@@ -53,7 +46,7 @@ const FilterDrawerSettings = () => {
 	const [settings, setSettings] = useState(getSettings);
 	const viewports = kirki.getViewPortList();
 	const showOn = getDrawerViewport(
-		kirki.getCanvasElement(elementId)?.properties,
+		{ ...kirki.getCanvasElement(elementId)?.properties, settings },
 		viewports,
 	);
 	const {
@@ -67,7 +60,26 @@ const FilterDrawerSettings = () => {
 	const update = (changes) => {
 		const nextSettings = { ...getSettings(), ...changes };
 		kirki.updateElementProperties(elementId, { settings: nextSettings });
+		if (changes.drawerVisibility || changes.drawerBreakpoint || changes.position) {
+			updateDrawerCanvasStyles(kirki.getCanvasElement(elementId), nextSettings);
+		}
 		setSettings(nextSettings);
+	};
+
+	const handleOverlayBackgroundChange = (value) => {
+		const trigger = kirki.getCanvasElement(elementId); // filter button
+		const panel = findDrawerPanel(trigger);
+		if (panel) {
+			const overlayParentId = getDrawerOverlayParentId(trigger, panel);
+			if (!value && overlayParentId !== panel.id) {
+				toggleOverlay(panel.id, false, { type: 'filter-drawer' });
+			}
+			toggleOverlay(overlayParentId, value, {
+				type: 'filter-drawer',
+				customAttributes: { 'data-filter-drawer-overlay': 'true' },
+			});
+		}
+		update({ overlayBackground: value });
 	};
 
 	return (
@@ -77,7 +89,7 @@ const FilterDrawerSettings = () => {
 				<Select
 					value={showOn}
 					options={VIEWPORT_OPTIONS}
-					onChange={(_, value) => update({ navButtonViewPort: value })}
+					onChange={(_, value) => update({ drawerBreakpoint: value })}
 				/>
 			</Wrapper>
 
@@ -130,18 +142,22 @@ const FilterDrawerSettings = () => {
 				<ToggleButton
 					name="overlayBackground"
 					defaultChecked={overlayBackground}
-					onToggleChange={(value) => {
-						const panel = findDrawerPanel(kirki.getCanvasElement(elementId));
-						if (panel) {
-							toggleOverlayMeta(panel.id, value, {
-								type: 'filter-drawer',
-								customAttributes: { 'data-filter-drawer-overlay': 'true' },
-							});
-						}
-						update({ overlayBackground: value });
-					}}
+					onToggleChange={handleOverlayBackgroundChange}
 				/>
 			</Flex>
+			<Wrapper type="l-s">
+				<Label name={window.wp.i18n.__('Drawer', 'kirki-ecommerce')} />
+				<Tabs
+					value={getDrawerCanvasState(settings)}
+					onChange={(_event, value) => update({ drawerVisibility: value })}
+					scrollable={false}
+					isSecondary
+				>
+					{DRAWER_TABS.map((tab) => (
+						<Tab key={tab.value} value={tab.value} label={tab.label} />
+					))}
+				</Tabs>
+			</Wrapper>
 		</Wrapper>
 	);
 };

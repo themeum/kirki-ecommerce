@@ -16,7 +16,7 @@ const DISMISS_SECONDS = {
  * @returns {object} The asset's wrapper settings, {} when it has none.
  */
 export const getSettings = (container) => {
-	const wrapper = container.querySelector(SETTINGS_SELECTOR);
+	const wrapper = container.matches(SETTINGS_SELECTOR) ? container : container.querySelector(SETTINGS_SELECTOR);
 	if (!wrapper) {
 		return {};
 	}

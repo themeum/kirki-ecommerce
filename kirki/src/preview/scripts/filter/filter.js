@@ -150,8 +150,8 @@ try {
 	seedUrlOnlyFilters();
 	initWrappersIn(document);
 	// ponytail: a draft left when the screen grows past the panel's breakpoint stays unapplied until the next change.
-	window.addEventListener('resize', syncApplyButtons);
 	window.addEventListener('resize', syncDrawerTriggers);
+	window.addEventListener('resize', syncApplyButtons);
 
 	new MutationObserver((mutations) => {
 		mutations.forEach((mutation) => {
@@ -159,6 +159,11 @@ try {
 				if (node.nodeType === Node.ELEMENT_NODE) initWrappersIn(node);
 			});
 		});
+		if (mutations.some((mutation) => [...mutation.removedNodes].some((node) =>
+			node.matches?.(DRAWER_TRIGGER_SELECTOR) || node.querySelector?.(DRAWER_TRIGGER_SELECTOR),
+		))) {
+			initDrawerTriggers();
+		}
 	}).observe(document.documentElement, { childList: true, subtree: true });
 } catch (error) {
 	console.error(error);

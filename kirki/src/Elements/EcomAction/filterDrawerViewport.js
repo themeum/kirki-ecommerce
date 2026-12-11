@@ -1,9 +1,8 @@
 const FALLBACK_WIDTHS = { tablet: 991, mobileLandscape: 767, mobile: 575 };
 
 export const getDrawerViewport = (properties, viewports) => {
-	const targets = properties?.interactions?.elementAsTrigger?.click?.custom?.[0]?.data;
-	return properties?.settings?.navButtonViewPort ||
-		(Object.keys(targets || {}).length && viewports.tablet ? 'tablet' : 'md');
+	const { settings } = properties ?? {};
+	return settings?.drawerBreakpoint || (viewports?.tablet ? 'tablet' : 'md');
 };
 
 const getDrawerViewportWidth = (id, viewports) => viewports?.[id]?.value ?? FALLBACK_WIDTHS[id];

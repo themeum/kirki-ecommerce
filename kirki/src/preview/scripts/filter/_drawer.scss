@@ -1,6 +1,11 @@
-// Keep the source hidden in the page. A standalone panel becomes visible only inside the dialog.
-[data-filter-drawer-source]:not([data-filter-drawer-content]) {
+// Keep the original filter sections hidden while the drawer presentation is active.
+[data-filter-drawer-source]:not([data-filter-drawer-content]),
+[data-filter-inline-hidden]:not([data-filter-drawer-content]) {
 	display: none !important;
+}
+
+html:has(.kirki-filter-drawer[data-open]) {
+	overflow: hidden;
 }
 
 [kirki-ecom-action="filter-button"][data-filter-show-on]:not([data-filter-trigger-visible="true"]) {
@@ -9,6 +14,7 @@
 
 [kirki-ecom-action="filter-button"][data-filter-trigger-visible="true"] {
 	display: inline-flex !important;
+	background-color: #ffffff;
 }
 
 .kirki-filter-drawer {
@@ -24,14 +30,10 @@
 	max-height: none;
 	overflow: hidden;
 	background: transparent;
+	z-index: 9999;
 
-	&::backdrop {
-		background: transparent;
-	}
-
-	// Older saved drawers can have the setting enabled before an Overlay meta was added.
 	&[data-overlay]:not(:has(> [kirki-ecom-meta="overlay"])) {
-		background: rgba(0, 0, 0, 0.6);
+		background: rgba(0, 0, 0, 0.4);
 	}
 
 	> [kirki-ecom-meta="overlay"] {
@@ -40,6 +42,8 @@
 		width: 100% !important;
 		height: 100% !important;
 		z-index: 0 !important;
+		transform: none !important;
+		translate: none !important;
 	}
 
 	[data-filter-drawer-content] {
@@ -53,6 +57,7 @@
 		height: 100% !important;
 		visibility: visible !important;
 		overflow: auto;
+		overscroll-behavior: contain;
 		background-color: white;
 		z-index: 1;
 
@@ -61,18 +66,24 @@
 		}
 	}
 
-	&[data-position="right"] [data-filter-drawer-content] {
+	&[data-position-x="right"] [data-filter-drawer-content] {
 		margin-left: auto;
 		margin-right: 0;
 	}
 
+	&[data-full-width] [data-filter-drawer-content] {
+		width: 100% !important;
+		max-width: none !important;
+		margin-inline: 0 !important;
+	}
+
 	@media (prefers-reduced-motion: no-preference) {
-		&[open] [data-filter-drawer-content] {
+		&[data-open][data-enter][data-animation="slide-from-left"] [data-filter-drawer-content] {
 			animation: kirki-ecom-slide-from-left 240ms ease-out both;
 		}
 
-		&[open][data-position="right"] [data-filter-drawer-content] {
-			animation-name: kirki-ecom-slide-from-right;
+		&[data-open][data-enter][data-animation="slide-from-right"] [data-filter-drawer-content] {
+			animation: kirki-ecom-slide-from-right 240ms ease-out both;
 		}
 	}
 

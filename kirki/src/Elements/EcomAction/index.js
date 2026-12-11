@@ -1,11 +1,15 @@
 import React from 'react';
-import CustomSettings from './CustomSettings';
-import { getDrawerViewport, isDrawerVisibleOnCanvas } from './CustomSettings/filterDrawerViewport';
-import filterAction from './filter';
-import { removeHyphenAndCapitalize } from '../utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 import { isArrowHidden } from '../EcomItems/CustomSettings/Gallery/galleryArrows';
+import { removeHyphenAndCapitalize } from '../utils';
+import CustomSettings from './CustomSettings';
+import {
+	getDrawerViewport,
+	isDrawerVisibleOnCanvas,
+} from './filterDrawerViewport';
+import filterAction from './filter';
+import { mountDrawerCanvasStyles } from './filterDrawerCanvas';
 
 const { kirki } = window;
 const { __ } = window.wp.i18n;
@@ -24,12 +28,14 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 		return null;
 	}
 
-	const Tag = properties.tag || ACTION_TYPES[properties.type]?.properties.tag || 'button';
+	const Tag =
+		properties.tag || ACTION_TYPES[properties.type]?.properties.tag || 'button';
 	const attributes = kirki.getAllAttributes(element);
 
 	if (Tag === 'input') {
 		// The filter checkbox, or a price slider input (price-min / price-max). A void tag, so no children.
-		const isPriceInput = properties.type === 'price-min' || properties.type === 'price-max';
+		const isPriceInput =
+			properties.type === 'price-min' || properties.type === 'price-max';
 		return (
 			<input
 				{...attributes}
@@ -42,23 +48,39 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 	}
 
 	const isFilterButton = properties.type === 'filter-button';
+	let removeDrawerCanvasStyles;
 	const setFilterButtonRef = (node) => {
 		if (typeof elementRef === 'function') elementRef(node);
 		else if (elementRef) elementRef.current = node;
+		removeDrawerCanvasStyles?.();
 		if (!node) return;
+		removeDrawerCanvasStyles = mountDrawerCanvasStyles(node, element);
+		// node.style.backgroundColor = '#ffffff';
 
-		// Each canvas can render a different device at the same time.
 		const viewports = kirki.getViewPortList();
 		const showOn = getDrawerViewport(properties, viewports);
-		const shown = isDrawerVisibleOnCanvas(node, showOn, viewports, kirki.getActiveViewportName());
-		node.style.setProperty('display', shown ? 'inline-flex' : 'none', 'important');
+		const shown = isDrawerVisibleOnCanvas(
+			node,
+			showOn,
+			viewports,
+			kirki.getActiveViewportName(),
+		);
+		node.style.setProperty(
+			'display',
+			shown ? 'inline-flex' : 'none',
+			'important',
+		);
 	};
 
 	return (
 		<Tag
 			{...attributes}
 			type={Tag === 'button' ? 'button' : undefined}
-			disabled={isFilterButton && properties.settings?.enabled === false ? true : attributes?.disabled}
+			disabled={
+				isFilterButton && properties.settings?.enabled === false
+					? true
+					: attributes?.disabled
+			}
 			className={className}
 			ref={isFilterButton ? setFilterButtonRef : elementRef}
 		>
@@ -132,7 +154,8 @@ export default {
 	title: 'Ecommerce action',
 	getIcon: getIcon,
 	getTitle: getTitle,
-	description: 'Ecommerce action element for render library assets from ecommerce library',
+	description:
+		'Ecommerce action element for render library assets from ecommerce library',
 	category: 'ecommerce',
 	source: 'KirkiEcommerce',
 	children: [],

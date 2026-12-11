@@ -5,6 +5,7 @@
 import { DRAWER_SCOPE_SELECTOR } from './constants';
 import { applyFilters, applyValues, changeFilters } from './applyFilters';
 import { getProductCollections } from './collections';
+import { closeFilterDrawer } from './drawer';
 import { getFilters, getFilterValues } from './store';
 import { getScope, getScopeWrappers, getWaitingScope } from './panel';
 import { getWrapperSelection } from './selection';
@@ -20,7 +21,7 @@ export const applyPanel = (button) => {
 	const scope = getScope(button);
 	const wrappers = getScopeWrappers(scope);
 	if (wrappers.length) applyFilters(wrappers);
-	if (scope.matches?.(DRAWER_SCOPE_SELECTOR)) scope.close();
+	if (scope.matches?.(DRAWER_SCOPE_SELECTOR)) closeFilterDrawer(scope);
 };
 
 /**

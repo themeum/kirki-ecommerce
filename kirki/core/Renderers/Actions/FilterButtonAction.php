@@ -19,7 +19,7 @@ class FilterButtonAction extends EcomAction {
 	public function render( array $props ): string {
 		$this->elements = $props['elements'] ?? array();
 		$properties     = $this->element['properties'] ?? array();
-		$this->targets  = array_keys( $properties['interactions']['elementAsTrigger']['click']['custom'][0]['data'] ?? array() );
+		$this->targets  = $this->get_drawer_targets();
 		$html           = parent::render( $props );
 		if ( Asset::is_library_preview() ) {
 			return $html;
@@ -37,16 +37,26 @@ class FilterButtonAction extends EcomAction {
 			// so the trigger can use the original header, close icon and filter spacing.
 			$blocks = $this->elements;
 			unset( $blocks[ $id ]['hide'] );
-			$templates .= '<template data-filter-drawer-design>' . HelperFunctions::get_html_using_preview_script(
-				array(
-					'blocks'                 => $blocks,
-					'style_blocks'           => $props['style_blocks'] ?? array(),
-					'root'                   => $id,
-					'options'                => $options,
-					'get_initial_script'     => false,
-					'should_take_app_script' => false,
-				)
-			) . '</template>';
+			$render_args = array(
+				'blocks'                 => $blocks,
+				'style_blocks'           => $props['style_blocks'] ?? array(),
+				'root'                   => $id,
+				'options'                => $options,
+				'get_initial_script'     => false,
+				'should_take_app_script' => false,
+			);
+			$templates .= '<template data-filter-drawer-design>' . HelperFunctions::get_html_using_preview_script( $render_args ) . '</template>';
+
+			$frame = $blocks[ $panel['parentId'] ] ?? array();
+			foreach ( $frame['children'] ?? array() as $child_id ) {
+				$child = $blocks[ $child_id ] ?? array();
+				if ( 'kirki-ecom-meta' !== ( $child['name'] ?? '' ) || 'overlay' !== ( $child['properties']['type'] ?? '' ) ) {
+					continue;
+				}
+				$render_args['root'] = $child_id;
+				$templates .= '<template data-filter-drawer-overlay-design>' . HelperFunctions::get_html_using_preview_script( $render_args ) . '</template>';
+				break;
+			}
 			break;
 		}
 
@@ -65,6 +75,46 @@ class FilterButtonAction extends EcomAction {
 		return '' === $templates ? $html : $html . '<template data-filter-drawer-assets>' . $templates . '</template>';
 	}
 
+	private function get_drawer_targets(): array {
+		$targets = array_keys( $this->element['properties']['interactions']['elementAsTrigger']['click']['custom'][0]['data'] ?? array() );
+		if ( $targets ) {
+			return $targets;
+		}
+
+		// The insertable button can use the Shop drawer's authored close interaction.
+		$scopes = array();
+		$parent_id = $this->element['parentId'] ?? '';
+		while ( isset( $this->elements[ $parent_id ] ) && ! isset( $scopes[ $parent_id ] ) ) {
+			$scopes[ $parent_id ] = array();
+			$parent_id = $this->elements[ $parent_id ]['parentId'] ?? '';
+		}
+
+		foreach ( $this->elements as $element ) {
+			if ( 'Close Button' !== ( $element['customTitle'] ?? '' ) ) {
+				continue;
+			}
+			$close_targets = array_keys( $element['properties']['interactions']['elementAsTrigger']['click']['custom'][0]['data'] ?? array() );
+			$visited = array();
+			$parent_id = $element['parentId'] ?? '';
+			$inside_drawer = false;
+			while ( $close_targets && isset( $this->elements[ $parent_id ] ) && ! isset( $visited[ $parent_id ] ) ) {
+				$inside_drawer = $inside_drawer || in_array( $parent_id, $close_targets, true );
+				if ( $inside_drawer && isset( $scopes[ $parent_id ] ) ) {
+					$scopes[ $parent_id ][] = $close_targets;
+					break;
+				}
+				$visited[ $parent_id ] = true;
+				$parent_id = $this->elements[ $parent_id ]['parentId'] ?? '';
+			}
+		}
+		foreach ( $scopes as $drawers ) {
+			if ( $drawers ) {
+				return 1 === count( $drawers ) ? $drawers[0] : array();
+			}
+		}
+		return array();
+	}
+
 	protected function decorate( WP_HTML_Tag_Processor $tags, array $options ) {
 		$tags->set_attribute( 'type', 'button' );
 		$properties = $this->element['properties'] ?? array();
@@ -72,9 +122,9 @@ class FilterButtonAction extends EcomAction {
 		$targets    = $this->targets;
 		$position   = $settings['position'] ?? 'left';
 		$position   = is_array( $position ) ? ( $position['x'] ?? 'left' ) : $position;
-		$show_on    = $settings['navButtonViewPort'] ?? '';
+		$show_on    = $settings['drawerBreakpoint'] ?? '';
 		if ( '' === $show_on ) {
-			$show_on = $targets && isset( GlobalData::get_view_port_list()['tablet'] ) ? 'tablet' : 'md';
+			$show_on = isset( GlobalData::get_view_port_list()['tablet'] ) ? 'tablet' : 'md';
 		}
 
 		if ( false === ( $settings['enabled'] ?? true ) ) {
@@ -100,9 +150,11 @@ class FilterButtonAction extends EcomAction {
 		$tags->set_attribute( 'aria-expanded', 'false' );
 		$tags->set_attribute( 'data-filter-show-on', sanitize_text_field( (string) $show_on ) );
 		$tags->set_attribute( 'data-filter-drawer-targets', wp_json_encode( $targets ) );
-		$tags->set_attribute( 'data-filter-drawer-settings', wp_json_encode(
+		$tags->set_attribute( 'data-ecom-settings', wp_json_encode(
 			array(
-				'position'            => 'right' === $position ? 'right' : 'left',
+				'position'            => array(
+					'x' => 'right' === $position ? 'right' : 'left',
+				),
 				'apply'               => 'view-result' === ( $settings['apply'] ?? '' ) ? 'view-result' : 'instant',
 				'closeOnClickOutside' => $settings['closeOnClickOutside'] ?? true,
 				'closeButton'         => $settings['closeButton'] ?? true,
