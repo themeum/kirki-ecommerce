@@ -38,3 +38,4 @@ const getAncestorSettings = (element, name, type) => {
 
 export const getVariantSettings = (element) => getAncestorSettings(element, 'kirki-ecom-item', 'variant');
 export const getGallerySettings = (element) => getAncestorSettings(element, 'kirki-ecom-items', 'gallery');
+export const getCartItemSettings = (element) => getAncestorSettings(element, 'kirki-ecom-item', 'cart');

@@ -253,6 +253,7 @@ to read the reason. A badge does not stop you from enabling the method.
 | Afterpay | AUD in the Australia region, NZD in the New Zealand region, CAD in the Canada region, and USD in the United States region (Cash App Afterpay) |
 | Clearpay | GBP |
 | Mercado Pago | One currency, from the Account Country setting: ARS, BRL, CLP, COP, MXN, PEN or UYU. With no country selected, no declaration |
+| Revolut | No declaration. Revolut refuses a currency that your account or the payment method does not accept |
 | Other gateways | No declaration |
 
 The PayPal list is an upper limit. Your PayPal account can accept fewer currencies.

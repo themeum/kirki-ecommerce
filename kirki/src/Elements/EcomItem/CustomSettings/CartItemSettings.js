@@ -13,7 +13,7 @@ const CartItemSettings = () => {
 	const [anchorEl, setAnchorEl] = useState(null);
 	const elementId = kirki.getSelectedElementId();
 	const settings = kirki.getCanvasElement(elementId)?.properties?.settings || {};
-	const { removeButton = false } = settings;
+	const { removeButton = true } = settings;
 	const selected = CONTENT_OPTIONS.find((option) => option.value === settings?.content) || CONTENT_OPTIONS[0];
 	const onChange = (changes) => {
 		const currentSettings = kirki.getCanvasElement(elementId)?.properties?.settings || {};

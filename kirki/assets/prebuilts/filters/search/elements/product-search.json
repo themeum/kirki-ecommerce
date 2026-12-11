@@ -1,0 +1,163 @@
+{
+	"blocks": {
+		"k-ps8r0ot1": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-action",
+			"title": "Ecommerce action",
+			"properties": {
+				"tag": "div",
+				"type": "product-search",
+				"attributes": {
+					"role": "search"
+				}
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-ps8r0ot1",
+			"parentId": "body",
+			"styleIds": [
+				"k-ps8sr001"
+			],
+			"customTitle": "Product search",
+			"children": [
+				"k-ps8ic0n1",
+				"k-ps8inpt1",
+				"k-ps8clr01"
+			]
+		},
+		"k-ps8ic0n1": {
+			"visibility": true,
+			"collapse": false,
+			"name": "svg",
+			"title": "Svg",
+			"properties": {
+				"tag": "svg",
+				"name": "Icon",
+				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\"><circle cx=\"7.25\" cy=\"7.25\" r=\"4.75\" stroke=\"currentColor\" stroke-width=\"1.5\"/><path d=\"M10.75 10.75L13.5 13.5\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>",
+				"attributes": {}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-ps8ic0n1",
+			"parentId": "k-ps8r0ot1",
+			"styleIds": [
+				"k-ps8si001"
+			]
+		},
+		"k-ps8inpt1": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-action",
+			"title": "Ecommerce action",
+			"properties": {
+				"tag": "input",
+				"type": "product-search-input",
+				"noEndTag": true,
+				"attributes": {
+					"type": "search",
+					"placeholder": "Search products...",
+					"aria-label": "Search products",
+					"autocomplete": "off"
+				}
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-ps8inpt1",
+			"parentId": "k-ps8r0ot1",
+			"styleIds": [
+				"k-ps8sn001"
+			],
+			"customTitle": "Search input"
+		},
+		"k-ps8clr01": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-action",
+			"title": "Ecommerce action",
+			"properties": {
+				"tag": "button",
+				"type": "product-search-clear",
+				"attributes": {
+					"type": "button",
+					"aria-label": "Clear search"
+				}
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-ps8clr01",
+			"parentId": "k-ps8r0ot1",
+			"styleIds": [
+				"k-ps8sc001"
+			],
+			"customTitle": "Clear search",
+			"children": [
+				"k-ps8xic01"
+			]
+		},
+		"k-ps8xic01": {
+			"visibility": true,
+			"collapse": false,
+			"name": "svg",
+			"title": "Svg",
+			"properties": {
+				"tag": "svg",
+				"name": "Icon",
+				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"none\"><path d=\"M3.5 3.5l7 7M10.5 3.5l-7 7\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>",
+				"attributes": {}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-ps8xic01",
+			"parentId": "k-ps8clr01",
+			"styleIds": [
+				"k-ps8sx001"
+			]
+		}
+	},
+	"styles": {
+		"k-ps8sr001": {
+			"id": "k-ps8sr001",
+			"type": "class",
+			"name": "k ps8sr001",
+			"variant": {
+				"md": "display:flex;align-items:center;column-gap:8px;width:240px;max-width:100%;padding:9px 12px;border:1px solid #18181b;border-radius:8px;background-color:#ffffff;"
+			}
+		},
+		"k-ps8si001": {
+			"id": "k-ps8si001",
+			"type": "class",
+			"name": "k ps8si001",
+			"variant": {
+				"md": "display:flex;flex-shrink:0;width:16px;height:16px;color:#71717a;"
+			}
+		},
+		"k-ps8sn001": {
+			"id": "k-ps8sn001",
+			"type": "class",
+			"name": "k ps8sn001",
+			"variant": {
+				"md": "flex-grow:1;min-width:0;padding:0px;border:none;outline:none;background-color:rgba(0, 0, 0, 0);font-family:Inter,Arial,sans-serif;font-size:14px;line-height:24px;color:#18181b;"
+			}
+		},
+		"k-ps8sc001": {
+			"id": "k-ps8sc001",
+			"type": "class",
+			"name": "k ps8sc001",
+			"variant": {
+				"md": "display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:0px;border:none;background-color:rgba(0, 0, 0, 0);cursor:pointer;color:#71717a;",
+				"md_hover": "color:#18181b;"
+			}
+		},
+		"k-ps8sx001": {
+			"id": "k-ps8sx001",
+			"type": "class",
+			"name": "k ps8sx001",
+			"variant": {
+				"md": "display:flex;width:14px;height:14px;"
+			}
+		}
+	},
+	"root": "k-ps8r0ot1",
+	"customFonts": {}
+}

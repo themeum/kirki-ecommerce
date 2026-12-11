@@ -15,8 +15,22 @@ sandbox check tasks. Do not guess.
   the URL of every docs page that you quote.
 - Is there a separate sandbox host, or do test credentials work on the live
   host? Does the credential prefix tell the mode?
+- Can you read the docs at all? Some docs sites answer HTTP 403 to every
+  automated fetch (`developer.revolut.com`). Then look for the gateway's official
+  OpenAPI files (Revolut: `github.com/revolut-engineering/revolut-openapi`, read
+  with a small JSON script), and read the gateway's own WordPress.org plugin for
+  details such as the webhook signature. Mark the source of each fact, and make
+  every fact that you could not read in the docs a sandbox check.
+- Which webhook events exist for a paid, a failed or expired and a refunded
+  state, for a payment and for a refund? Does a refund send its own events?
+  What is the retry rule (how many times, how long apart, after which answer)?
+  Read it from the official API file, not from memory. These answers decide
+  whether you need a check job (`lifecycle.md` section 7).
+- What does each list or search endpoint return: a bare array or an object that wraps the
+  array (Revolut `GET /api/webhooks` returns `{"webhooks": [...]}`)? Write the client and its
+  test fixture from the official schema or one live answer, never from memory.
 - Does test mode send webhooks? (Mercado Pago test payments send none; then the
-  return and the check job must settle every test payment.)
+  return must settle every test payment, or a check job is needed for test mode.)
 - API version, and the sandbox and live base URLs.
 - Is there a maintained official PHP SDK on Packagist? If not, or if it is a
   sample app, write the thin client on `Http`.
@@ -120,6 +134,7 @@ Finish with a short table in `design.md`:
 | Attempt id | format and the field that echoes it |
 | Amount format | minor / decimal at currency scale / fixed 2 decimals |
 | `supported_currencies()` | list or `[]` |
-| Refund | sync / async + check job / not supported (throws) |
-| Check job | yes (default) / no, and why |
+| Refund | sync / async + refund webhook / async + check job (no refund webhook) / not supported (throws) |
+| Webhook events and retry rule | events for paid, failed, expired, refund; retry count and delay |
+| Check job | no (default, when a webhook covers the state) / yes, and which reason from `lifecycle.md` section 7 |
 | Core changes needed | none, or stop and ask |

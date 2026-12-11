@@ -38,7 +38,7 @@ Test environment traps:
       has no script, event attribute or external reference, and render it at 20×20
 - [ ] `CHANGELOG.md` with `## 1.0.0` and `- First release.`
 - [ ] `src/<Name>Constant.php`: hosts, paths, statuses, field limits,
-      `TIMEOUT_SECONDS`, `DEFAULT_EXCEPTION_CODE = 0`, outcomes, check delays
+      `TIMEOUT_SECONDS`, `DEFAULT_EXCEPTION_CODE = 0`, outcomes, check delays (only with a check job)
 - [ ] `src/<Name>.php`: id, admin fields, `sanitize_settings`, `validate_settings`,
       `supported_currencies`, `get_client()` that checks credentials
 - [ ] Test: id, online, currencies, missing `sandbox` = sandbox host
@@ -82,7 +82,10 @@ Test environment traps:
       failure on a paid order, unknown result goes to the success page,
       ignored webhook event returns true, bad signature
 
-## 6. Check job
+## 6. Check job (only when the gateway has no webhook for the state)
+
+Skip this group when a webhook covers payments (`lifecycle.md` section 7), and
+write "no check job: <reason>" in `design.md`.
 
 - [ ] `<Name>PaymentCheckJob` + `run_payment_check()`
 - [ ] Test: settled order makes no call, late success, older attempt, all
@@ -91,9 +94,11 @@ Test environment traps:
 ## 7. Refunds
 
 - [ ] `refund()` per `lifecycle.md` section 8 (or the "not supported" throw)
-- [ ] `<Name>RefundCheckJob` if refunds finish later
+- [ ] Refund that finishes later: the refund webhook completes it (`confirm_refund()`);
+      `<Name>RefundCheckJob` only when the gateway has no refund webhook
 - [ ] Test: full, partial, rejected, unknown, missing transaction id,
-      same reference on a repeat, check job outcomes
+      same reference on a repeat, refund webhook outcomes (completed, failed, still open,
+      unknown result answers 4xx, missing or settled row makes no call)
 
 ## 8. Docs, API examples, standards
 

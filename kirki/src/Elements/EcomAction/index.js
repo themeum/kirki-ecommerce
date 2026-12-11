@@ -1,7 +1,7 @@
 import React from 'react';
 import CustomSettings from './CustomSettings';
 import filterAction from './filter';
-import { removeHyphenAndCapitalize } from '../utils';
+import { getCartItemSettings, removeHyphenAndCapitalize } from '../utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 import { isArrowHidden } from '../EcomItems/CustomSettings/Gallery/galleryArrows';
@@ -22,15 +22,23 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 		return null;
 	}
 
+	// The cart item's "Remove button" setting is off, so the button is not rendered (as on the frontend).
+	if (properties.type === 'remove-from-cart' && getCartItemSettings(element).removeButton === false) {
+		return null;
+	}
+
 	const Tag = properties.tag || ACTION_TYPES[properties.type]?.properties.tag || 'button';
 
 	if (Tag === 'input') {
-		// The filter checkbox, or a price slider input (price-min / price-max). A void tag, so no children.
-		const isPriceInput = properties.type === 'price-min' || properties.type === 'price-max';
+		// The filter checkbox, a price slider input (price-min / price-max) or the product search input.
+		// A void tag, so no children.
+		let inputType = 'checkbox';
+		if (properties.type === 'price-min' || properties.type === 'price-max') inputType = 'range';
+		if (properties.type === 'product-search-input') inputType = 'search';
 		return (
 			<input
 				{...kirki.getAllAttributes(element)}
-				type={isPriceInput ? 'range' : 'checkbox'}
+				type={inputType}
 				className={className}
 				readOnly
 				ref={elementRef}
@@ -81,6 +89,18 @@ const getTitle = (element) => {
 
 		case 'quantity-input':
 			elementName = 'Quantity input';
+			break;
+
+		case 'product-search':
+			elementName = 'Product search';
+			break;
+
+		case 'product-search-input':
+			elementName = 'Search input';
+			break;
+
+		case 'product-search-clear':
+			elementName = 'Clear search';
 			break;
 
 		default:
