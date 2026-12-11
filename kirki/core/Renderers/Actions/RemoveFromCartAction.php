@@ -1,21 +1,23 @@
 <?php
+
 /** Remove from cart: kirki-ecom-action with type "remove-from-cart", handled by scripts/cart/cartLines.js. */
+
 namespace Kirki\EcommerceElements\Renderers\Actions;
 
 use Kirki\EcommerceElements\Renderers\Actions\Base\EcomAction;
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
+defined('ABSPATH') || exit;
 
-class RemoveFromCartAction extends EcomAction {
-	public function render( array $props ): string {
-		$settings = $props['options']['kirki_ecommerce_cart_item_settings'] ?? array();
+class RemoveFromCartAction extends EcomAction
+{
+    public function render(array $props): string
+    {
+        $settings = $props['options']['kirki_ecommerce_cart_item_settings'] ?? [];
 
-		if ( false === ( $settings['removeButton'] ?? true ) ) {
-			return '';
-		}
+        if (false === ($settings['removeButton'] ?? true)) {
+            return '';
+        }
 
-		return parent::render( $props );
-	}
+        return parent::render($props);
+    }
 }
