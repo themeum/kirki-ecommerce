@@ -1,5 +1,7 @@
 <?php
+
 /** Product brands from the kirki-ecommerce plugin. */
+
 namespace Kirki\EcommerceElements\Resource;
 
 use Kirki\Ecommerce\App\DTO\ListFilterDTO;
@@ -8,9 +10,7 @@ use Kirki\Ecommerce\Framework\Exceptions\NotFoundException;
 
 use function Kirki\Ecommerce\Framework\app;
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
+defined('ABSPATH') || exit;
 
 /**
  * Active brands, by name.
@@ -24,113 +24,121 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     count: int,                     // the brand's products
  * }
  */
-class BrandResource {
-	/**
-	 * True when the ecommerce plugin and its BrandService are loaded.
-	 *
-	 * @return bool
-	 */
-	public static function is_available(): bool {
-		return defined( 'KIRKI_ECOMMERCE_VERSION' ) && class_exists( BrandService::class );
-	}
+class BrandResource
+{
+    /**
+     * True when the ecommerce plugin and its BrandService are loaded.
+     *
+     * @return bool
+     */
+    public static function is_available(): bool
+    {
+        return defined('KIRKI_ECOMMERCE_VERSION') && class_exists(BrandService::class);
+    }
 
-	/**
-	 * One page of brands.
-	 *
-	 * @param string $search Part of the name; '' for all.
-	 * @param int    $page   1-based page number.
-	 * @param int    $limit  Brands per page.
-	 * @return array{0: list<Brand>, 1: int} The page's brands and the total of all pages.
-	 */
-	public static function paginate( string $search, int $page, int $limit ): array {
-		$filters = self::filters(
-			array(
-				'search' => '' !== $search ? $search : null,
-				'page'   => $page,
-				'limit'  => $limit,
-			)
-		);
-		$result  = app( BrandService::class )->paginated( $filters );
+    /**
+     * One page of brands.
+     *
+     * @param string $search Part of the name; '' for all.
+     * @param int    $page   1-based page number.
+     * @param int    $limit  Brands per page.
+     * @return array{0: list<Brand>, 1: int} The page's brands and the total of all pages.
+     */
+    public static function paginate(string $search, int $page, int $limit): array
+    {
+        $filters = static::filters(
+            [
+                'search' => '' !== $search ? $search : null,
+                'page'   => $page,
+                'limit'  => $limit,
+            ]
+        );
+        $result  = app(BrandService::class)->paginated($filters);
 
-		// ponytail: inactive brands are dropped after paging (BrandService has no active filter), so a page
-		// can be short and the total counts them. Add an active filter to BrandService if stores use it.
-		return array( self::active_arrays( $result->items() ), $result->total() );
-	}
+        // ponytail: inactive brands are dropped after paging (BrandService has no active filter), so a page
+        // can be short and the total counts them. Add an active filter to BrandService if stores use it.
+        return [static::active_arrays($result->items()), $result->total()];
+    }
 
-	/**
-	 * Every active brand, for the brand filter.
-	 *
-	 * @return list<Brand> [] without the plugin.
-	 */
-	public static function all(): array {
-		if ( ! class_exists( BrandService::class ) ) {
-			return array();
-		}
+    /**
+     * Every active brand, for the brand filter.
+     *
+     * @return list<Brand> [] without the plugin.
+     */
+    public static function all(): array
+    {
+        if (!class_exists(BrandService::class)) {
+            return [];
+        }
 
-		return self::active_arrays( app( BrandService::class )->all( self::filters( array() ) )->all() );
-	}
+        return static::active_arrays(app(BrandService::class)->all(static::filters([]))->all());
+    }
 
-	/**
-	 * @param int $id
-	 * @return Brand|null null when it does not exist.
-	 */
-	public static function find( int $id ): ?array {
-		try {
-			$brand = app( BrandService::class )->find( $id );
-		} catch ( NotFoundException $exception ) {
-			return null;
-		}
+    /**
+     * @param int $id
+     * @return Brand|null null when it does not exist.
+     */
+    public static function find(int $id): ?array
+    {
+        try {
+            $brand = app(BrandService::class)->find($id);
+        } catch (NotFoundException $exception) {
+            return null;
+        }
 
-		return self::to_array( $brand->to_array() );
-	}
+        return static::to_array($brand->to_array());
+    }
 
-	/**
-	 * BrandService list filters, sorted by name.
-	 *
-	 * @param array $filters ListFilterDTO fields.
-	 * @return ListFilterDTO
-	 */
-	private static function filters( array $filters ): ListFilterDTO {
-		return ListFilterDTO::from_array(
-			array_merge(
-				array(
-					'sort_by'    => 'name',
-					'sort_order' => 'asc',
-				),
-				$filters
-			)
-		);
-	}
+    /**
+     * BrandService list filters, sorted by name.
+     *
+     * @param array $filters ListFilterDTO fields.
+     * @return ListFilterDTO
+     */
+    protected static function filters(array $filters): ListFilterDTO
+    {
+        return ListFilterDTO::from_array(
+            array_merge(
+                [
+                    'sort_by'    => 'name',
+                    'sort_order' => 'asc',
+                ],
+                $filters
+            )
+        );
+    }
 
-	/**
-	 * The active brands of a model list, as arrays.
-	 *
-	 * @param iterable $brands Brand models.
-	 * @return list<Brand>
-	 */
-	private static function active_arrays( $brands ): array {
-		$arrays = array();
-		foreach ( $brands as $brand ) {
-			if ( ! empty( $brand['is_active'] ) ) {
-				$arrays[] = self::to_array( $brand );
-			}
-		}
+    /**
+     * The active brands of a model list, as arrays.
+     *
+     * @param iterable $brands Brand models.
+     * @return list<Brand>
+     */
+    protected static function active_arrays($brands): array
+    {
+        $arrays = [];
+        foreach ($brands as $brand) {
+            if (!empty($brand['is_active'])) {
+                $arrays[] = static::to_array($brand);
+            }
+        }
 
-		return $arrays;
-	}
+        return $arrays;
+    }
 
-	/**
-	 * @param array|\ArrayAccess $brand A row, or a model from paginate().
-	 * @return Brand
-	 */
-	private static function to_array( $brand ): array {
-		return array(
-			'id'          => (int) $brand['id'],
-			'title'       => wp_strip_all_tags( (string) $brand['name'] ),
-			'slug'        => (string) $brand['slug'],
-			'description' => wp_strip_all_tags( (string) $brand['description'] ),
-			'logo'        => (string) $brand['logo'],
-			'count'       => (int) $brand['products_count'],
-		);
-	}
+    /**
+     * @param array|\ArrayAccess $brand A row, or a model from paginate().
+     * @return Brand
+     */
+    protected static function to_array($brand): array
+    {
+        return [
+            'id'          => (int) $brand['id'],
+            'title'       => wp_strip_all_tags((string) $brand['name']),
+            'slug'        => (string) $brand['slug'],
+            'description' => wp_strip_all_tags((string) $brand['description']),
+            'logo'        => (string) $brand['logo'],
+            'count'       => (int) $brand['products_count'],
+        ];
+    }
 }
