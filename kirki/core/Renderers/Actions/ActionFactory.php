@@ -17,7 +17,7 @@ class ActionFactory {
 	 */
 	private const ACTIONS = array(
 		'add-to-cart'          => AddToCartAction::class,
-		'remove-from-cart'     => EcomAction::class,
+		'remove-from-cart'     => RemoveFromCartAction::class,
 		'view-cart'            => ViewCartAction::class,
 		'cart-show-more'       => CartShowMoreAction::class,
 		'add-to-wishlist'      => AddToWishlistAction::class,

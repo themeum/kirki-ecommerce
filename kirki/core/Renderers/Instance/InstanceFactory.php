@@ -15,6 +15,7 @@ class InstanceFactory {
 	private const INSTANCES = array(
 		'add-to-cart'      => AddToCartInstance::class,
 		'add-to-wishlist'  => AddToWishlistInstance::class,
+		'cart-item'        => CartItemInstance::class,
 		'cart-wrapper'     => CartWrapperInstance::class,
 		'free-shipping'    => FreeShippingInstance::class,
 		'product-price'    => ProductPriceInstance::class,
