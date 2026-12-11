@@ -21,7 +21,7 @@ chmod +x wpcli kirki-ecommerce-test bin/dev-up bin/dev-urls docker/scripts/*.sh
 source docker/scripts/dev-env.sh   # re-run in new terminals
 
 composer install   # installs deps and scopes themeum/framework into vendor/libraries/framework
-cd payments/kirki-stripe && composer install && cd ../..
+cd payments/kirki-ecommerce-stripe && composer install && cd ../..
 
 bin/dev-up --build                      # creates .env, picks free ports, runs docker compose up -d
 docker compose logs -f wordpress-init   # first run only — wait for WP install
