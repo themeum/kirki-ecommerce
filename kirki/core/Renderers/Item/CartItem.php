@@ -22,8 +22,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Inside a cart wrapper (CartWrapper) only the lines of the pages shown render.
  */
 class CartItem extends EcomItem {
-	/** Render option: rendering one line of the loop, so the item renders itself (also set by CartItemInstance). */
-	public const IN_LINE = 'ecom_cart_line';
+	/** Render option: rendering one line of the loop, so the item renders itself. */
+	private const IN_LINE = 'ecom_cart_line';
 
 	public function render( array $props ): string {
 		// For the elements inside, e.g. RemoveFromCartAction reads removeButton.
@@ -33,7 +33,7 @@ class CartItem extends EcomItem {
 
 		$options = $props['options'];
 
-		$has_cart   = isset( $options['kirki_ecommerce_cart'] );
+		$has_cart    = isset( $options['kirki_ecommerce_cart'] );
 		$is_one_line = ! empty( $options[ self::IN_LINE ] );
 		if ( ! $has_cart || $is_one_line ) {
 			return parent::render( $props );
@@ -43,24 +43,38 @@ class CartItem extends EcomItem {
 			return '';
 		}
 
+		$html = '';
+		foreach ( self::line_options( $options ) as $line_options ) {
+			$props['options'] = $line_options;
+			$html            .= parent::render( $props );
+		}
+
+		return $html;
+	}
+
+	/**
+	 * Render options of each cart line shown (inside a cart wrapper, only the lines of the pages
+	 * shown): the line as kirki_ecommerce_cart_item and its product as kirki_ecommerce_product.
+	 * Also used by CartItemInstance.
+	 */
+	public static function line_options( array $options ): array {
 		$lines = array_values( $options['kirki_ecommerce_cart']['items'] ?? array() );
 		$limit = CartWrapper::line_limit( $options );
 		if ( null !== $limit ) {
 			$lines = array_slice( $lines, 0, $limit );
 		}
 
-		$html = '';
+		$all_line_options = array();
 		foreach ( $lines as $line ) {
 			$line_options                              = $options;
 			$line_options['kirki_ecommerce_cart_item'] = $line;
 			$line_options['kirki_ecommerce_product']   = $line['product'] ?? array();
 			$line_options[ self::IN_LINE ]             = true;
 
-			$props['options'] = $line_options;
-			$html            .= parent::render( $props );
+			$all_line_options[] = $line_options;
 		}
 
-		return $html;
+		return $all_line_options;
 	}
 
 	/**

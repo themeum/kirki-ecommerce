@@ -4,7 +4,6 @@ namespace Kirki\EcommerceElements\Renderers\Instance;
 
 use Kirki\EcommerceElements\Renderers\Instance\Base\EcomInstance;
 use Kirki\EcommerceElements\Renderers\Item\CartItem;
-use Kirki\EcommerceElements\Renderers\Wrapper\CartWrapper;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -28,20 +27,9 @@ class CartItemInstance extends EcomInstance {
 			return parent::asset_html( $options );
 		}
 
-		$lines = array_values( $options['kirki_ecommerce_cart']['items'] ?? array() );
-		$limit = CartWrapper::line_limit( $options );
-		if ( null !== $limit ) {
-			$lines = array_slice( $lines, 0, $limit );
-		}
-
 		$html = '';
-		foreach ( $lines as $line ) {
-			$line_options                              = $options;
-			$line_options['kirki_ecommerce_cart_item'] = $line;
-			$line_options['kirki_ecommerce_product']   = $line['product'] ?? array();
-			$line_options[ CartItem::IN_LINE ]         = true;
-
-			$html .= $this->render_states( $line_options, $this->line_states( $line ) );
+		foreach ( CartItem::line_options( $options ) as $line_options ) {
+			$html .= $this->render_states( $line_options, $this->line_states( $line_options['kirki_ecommerce_cart_item'] ) );
 		}
 
 		return $html;
