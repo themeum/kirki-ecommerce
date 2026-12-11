@@ -10,8 +10,10 @@ const PRODUCTS_TYPE = 'kirki_ecommerce_products';
 /**
  * Kirki keeps ?q= for a collection on page load only when a block holds its search link
  * (properties.dynamicContent.related / relatedCollection, HelperFunctions::collect_search_related_collection_ids()).
- * The search box keeps it equal to its collectionFilter.collectionId, which Kirki relinks when the box is copied
- * with its collection; relatedCollection is not relinked, so the canvas calls this again.
+ * The search box keeps it equal to its collectionFilter.collectionId. Called only on a user change (the Collection
+ * setting), so rendering the canvas never changes the page. A copied box keeps the old relatedCollection (Kirki
+ * relinks collectionFilter only); search.js initSearch() still searches every product collection, so results stay
+ * correct.
  *
  * @param {string} elementId A kirki-ecom-action of type product-search.
  */

@@ -2,11 +2,11 @@
  * Product search boxes (Ecommerce/core/Renderers/Actions/ProductSearchAction.php), like the search of the
  * plugin's shop page: Enter searches, the X button clears, Escape leaves the input.
  *
- * A search sets ?q= (Kirki sends it with every collection render and page) and re-renders the box's product
- * collections (getTargetCollections()), then the chips and counts, which read ?q= too. Every search box of the
- * page shows the same text. Imported once from filter.js.
+ * A search sets ?q=, one value for the whole page: Kirki sends it with every collection render and page of every
+ * collection. So a search re-renders every product collection of the page, then the chips and counts, which read
+ * ?q= too, and every search box shows the same text. Imported once from filter.js.
  */
-import { getCollections, getTargetCollections, reloadCollection } from './collections';
+import { getCollections, getProductCollections, reloadCollection } from './collections';
 import { refreshSummaries } from './summary';
 import { SEARCH_CLEAR_SELECTOR, SEARCH_INPUT_SELECTOR, SEARCH_PARAM, SEARCH_SELECTOR } from './constants';
 
@@ -34,12 +34,11 @@ const syncClearButton = (box) => {
 };
 
 /**
- * Searches the box's product collections for the text.
+ * Searches every product collection of the page for the text.
  *
- * @param {HTMLElement} box
  * @param {string} text
  */
-const applySearch = (box, text) => {
+const applySearch = (text) => {
 	const search = text.trim();
 	const url = new URL(window.location.href);
 	if (search) {
@@ -57,7 +56,7 @@ const applySearch = (box, text) => {
 		syncClearButton(other);
 	});
 
-	getTargetCollections(box).forEach(reloadCollection);
+	getProductCollections().forEach(reloadCollection);
 	refreshSummaries();
 };
 
@@ -68,7 +67,7 @@ document.addEventListener('keydown', (event) => {
 
 	if (event.key === 'Enter') {
 		event.preventDefault();
-		applySearch(box, input.value);
+		applySearch(input.value);
 	} else if (event.key === 'Escape') {
 		input.blur();
 	}
@@ -84,22 +83,19 @@ document.addEventListener('click', (event) => {
 	if (!box) return;
 
 	event.preventDefault();
-	applySearch(box, '');
+	applySearch('');
 	box.querySelector(SEARCH_INPUT_SELECTOR)?.focus();
 });
 
 /**
  * On a page opened with ?q=, Kirki renders a collection with the search only when a search box links it
- * (isSearchableCollection). The box's other collections are searched here.
+ * (isSearchableCollection). Every other product collection of the page is searched here, as its next page or
+ * filter change sends ?q= too.
  */
 export const initSearch = () => {
 	if (!getSearch()) return;
 
-	const collectionIds = new Set();
-	document.querySelectorAll(SEARCH_SELECTOR).forEach((box) => {
-		getTargetCollections(box).forEach((collectionId) => collectionIds.add(collectionId));
-	});
-	collectionIds.forEach((collectionId) => {
+	getProductCollections().forEach((collectionId) => {
 		if (!getCollections()[collectionId]?.isSearchableCollection) reloadCollection(collectionId);
 	});
 };

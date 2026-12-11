@@ -5,10 +5,8 @@ import { removeHyphenAndCapitalize } from '../utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 import { isArrowHidden } from '../EcomItems/CustomSettings/Gallery/galleryArrows';
-import { syncSearchLink } from './CustomSettings/ProductSearchSettings';
 
 const { kirki } = window;
-const { useEffect } = kirki.hooks;
 
 // Action types with their own defaults, one file each (properties.type -> definition).
 const ACTION_TYPES = {
@@ -18,11 +16,6 @@ const ACTION_TYPES = {
 const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 	const element = kirki.getCanvasElement(elementId);
 	const properties = element?.properties || {};
-
-	const searchCollectionId = properties.collectionFilter?.collectionId;
-	useEffect(() => {
-		if (properties.type === 'product-search') syncSearchLink(elementId);
-	}, [elementId, properties.type, searchCollectionId]);
 
 	// The gallery's arrows are set to 'none', so the button is not rendered
 	if (isArrowHidden(element)) {

@@ -399,20 +399,24 @@ kirki-ecom-action  type: product-search          the box, ProductSearchAction: d
 └─ kirki-ecom-action  type: product-search-clear  X button, data-element_hide while ?q= is empty
 ```
 
-- Right panel "Collection" (`EcomAction/CustomSettings/ProductSearchSettings.js`): one product collection of the page,
-  or all of them (no link). The link follows the filters' rule (`getTargetCollections()`).
+- Right panel "Collection" (`EcomAction/CustomSettings/ProductSearchSettings.js`): the product collection that the
+  server searches on a page load, or none ("All product collections"). The search itself is for the whole page (see
+  Frontend).
 - Server: `ProductCollection` gets `?q=` as `CollectionQuery::$search`. On a page load Kirki core keeps `q` only for a
   collection that some block names in `dynamicContent.relatedCollection` with `related: true`
   (`HelperFunctions::collect_search_related_collection_ids()`, `Preview/Utils::get_common_args()`). The box stores
-  that link, equal to `collectionFilter.collectionId`; `syncSearchLink()` writes it from the settings and again when the
-  box shows on the canvas, as Kirki relinks `collectionFilter` on copy but `relatedCollection` only on collections.
-- Frontend (`src/preview/scripts/filter/search.js`): Enter sets or removes `q`, removes `page` (`replaceState`),
-  re-renders the box's collections (`reloadCollection()`; Kirki's `handleCollectionApiCall()` sends `q` from the URL,
-  so pagination and filters keep the search), refreshes chips and counts (they read `?q=`) and puts the text in
+  that link, equal to `collectionFilter.collectionId`. `syncSearchLink()` writes it only when the user changes the
+  Collection setting, so opening the editor never changes the page. The Shop Page prebuilt has the link in its JSON.
+  On copy Kirki relinks `collectionFilter` but not `relatedCollection`, so a copied box can keep the old id until its
+  Collection is set again; `initSearch()` (below) keeps the results correct.
+- Frontend (`src/preview/scripts/filter/search.js`): `?q=` is one value for the whole page, because Kirki's
+  `handleCollectionApiCall()` sends it with every re-render (page, load more, filter) of every collection. So Enter
+  sets or removes `q`, removes `page` (`replaceState`), re-renders every product collection of the page
+  (`getProductCollections()`, `reloadCollection()`), refreshes chips and counts (they read `?q=`) and puts the text in
   every search box of the page. The X button clears the search; Escape leaves the input. Clear all keeps `q`.
-- Known limit: a box with no collection link does not mark a collection, so on a page opened with `?q=` the server
-  renders its collections unsearched; `initSearch()` re-renders them (`isSearchableCollection` false), so the
-  unsearched products show for a moment.
+- Known limit: on a page opened with `?q=` the server searches only the collection that a box links. `initSearch()`
+  re-renders every other product collection of the page (`isSearchableCollection` false), so their unsearched
+  products show for a moment.
 
 #### Filter panels, chips and counts
 

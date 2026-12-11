@@ -1476,7 +1476,7 @@
 			"collapse": false,
 			"name": "kirki-ecom-action",
 			"title": "Ecommerce action",
-			"properties": { "tag": "div", "type": "product-search", "attributes": { "role": "search" }, "collectionFilter": { "type": "search", "key": "q", "collectionId": "k-5cdp1dt8" }},
+			"properties": { "tag": "div", "type": "product-search", "attributes": { "role": "search" }, "collectionFilter": { "type": "search", "key": "q", "collectionId": "k-5cdp1dt8" }, "dynamicContent": { "related": true, "relatedCollection": "k-5cdp1dt8" }},
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-sp7r0ot2",
