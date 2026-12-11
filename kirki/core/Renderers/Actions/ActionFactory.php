@@ -41,6 +41,9 @@ class ActionFactory {
 		'login'                => LinkAction::class,
 		'product-link'         => ProductLinkAction::class,
 		'filter-apply'         => FilterApplyAction::class,
+		'product-search'       => ProductSearchAction::class,
+		'product-search-input' => ProductSearchAction::class,
+		'product-search-clear' => ProductSearchAction::class,
 	);
 
 	public static function make( array $element ): EcomAction {
