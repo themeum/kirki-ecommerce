@@ -1,0 +1,14 @@
+<?php
+
+namespace Kirki\Ecommerce\Payments;
+
+use Exception;
+
+defined('ABSPATH') || exit;
+
+/**
+ * Thrown when a Revolut request has no clear result. The money may have moved.
+ */
+class RevolutUnknownResultException extends Exception
+{
+}

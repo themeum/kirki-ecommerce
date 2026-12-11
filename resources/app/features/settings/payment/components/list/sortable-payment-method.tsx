@@ -1,10 +1,9 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { DragHandleDots2Icon } from '@radix-ui/react-icons';
-import { CardSimIcon, LandmarkIcon } from 'lucide-react';
+import { CardSimIcon, LandmarkIcon, RefreshCcw } from 'lucide-react';
 
 import ActionGroup from '@/components/ui/action-group';
-import Badge from '@/components/ui/badge';
 import Button from '@/components/ui/button';
 import Image from '@/components/ui/image';
 import {
@@ -19,6 +18,7 @@ import Text from '@/components/ui/text';
 import CurrencySupportBadge from '@/features/settings/payment/components/list/currency-support-badge';
 import { getManualPresetIcon } from '@/features/settings/payment/presets/manual-payment-presets';
 import type { PaymentMethod } from '@/features/settings/payment/schemas/catalog/payment';
+import type { PaymentMethodRowStatus } from '@/features/settings/payment/utils/payment-method-rows';
 import { EditPenIcon, TrashIcon } from '@/icons/common';
 import { theme } from '@/theme';
 import { defineStyles, mergeCss, scoped } from '@/theme/mixins';
@@ -29,11 +29,10 @@ type SortablePaymentMethodProps = {
   onEdit: (method: PaymentMethod) => void;
   onDelete: (method: PaymentMethod) => void;
   onToggle: (method: PaymentMethod) => void;
-  hasUpdate?: boolean;
+  updateStatus?: PaymentMethodRowStatus;
+  isUpdating?: boolean;
   onUpdate?: () => void;
 };
-
-const UNDELETABLE_METHOD_IDS: PaymentMethod['id'][] = ['paypal'];
 
 const getIconUrl = (icon: PaymentMethod['icon']) => {
   if (typeof icon !== 'string') {
@@ -73,7 +72,7 @@ const renderMethodIcon = (method: PaymentMethod) => {
 };
 
 const SortablePaymentMethod = (props: SortablePaymentMethodProps) => {
-  const { method, onEdit, onDelete, onToggle, hasUpdate = false } = props;
+  const { method, onEdit, onDelete, onToggle, updateStatus, isUpdating = false, onUpdate } = props;
   const {
     attributes,
     listeners,
@@ -85,7 +84,7 @@ const SortablePaymentMethod = (props: SortablePaymentMethodProps) => {
   } = useSortable({ id: method.id });
 
   const name = method.name ?? '';
-  const isDeletable = !UNDELETABLE_METHOD_IDS.includes(method.id);
+  const canUpdate = updateStatus === 'update-available';
 
   return (
     <StackedItem
@@ -120,26 +119,51 @@ const SortablePaymentMethod = (props: SortablePaymentMethodProps) => {
             {name}
           </Text>
           <CurrencySupportBadge support={method.currency_support} />
-          {hasUpdate && <Badge variant="info">{__('Update available', 'kirki-ecommerce')}</Badge>}
+          {canUpdate && (
+            <Button
+              variant="secondary"
+              size="xs"
+              loading={isUpdating}
+              data-slot="payment-method-update"
+              cssOverride={{
+                padding: `0px ${theme.spacing[2]}`,
+                maxHeight: '24px',
+                ...theme.typography.micro(),
+              }}
+              aria-label={sprintf(
+                /* translators: %s: payment method name */
+                __('Update %s', 'kirki-ecommerce'),
+                name,
+              )}
+              onClick={onUpdate}
+            >
+              <RefreshCcw
+                color={theme.colors.icon.brand}
+                css={scoped({
+                  width: '12px !important',
+                  height: '12px !important',
+                })}
+              />
+              {__('Update now', 'kirki-ecommerce')}
+            </Button>
+          )}
         </StackedItemTitle>
       </StackedItemContent>
 
       <StackedItemActions>
         <ActionGroup gap={1}>
-          {isDeletable && (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={sprintf(
-                /* translators: %s: payment method name */
-                __('Delete %s', 'kirki-ecommerce'),
-                name,
-              )}
-              onClick={() => onDelete(method)}
-            >
-              <TrashIcon />
-            </Button>
-          )}
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={sprintf(
+              /* translators: %s: payment method name */
+              __('Delete %s', 'kirki-ecommerce'),
+              name,
+            )}
+            onClick={() => onDelete(method)}
+          >
+            <TrashIcon />
+          </Button>
           <Button
             variant="ghost"
             size="icon-sm"
@@ -177,6 +201,9 @@ const styles = defineStyles({
     cursor: 'pointer',
   },
   row: {
+    '& button[data-slot="payment-method-update"]': {
+      width: 'auto',
+    },
     '& [data-slot="payment-method-handle"]': {
       opacity: 0,
     },

@@ -2,14 +2,21 @@
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const { loadEnv } = require('./lib/load-env');
+const { loadTargetEnv } = require('./lib/load-env');
 const { DEFAULT_BUCKET } = require('./lib/payment-catalog');
 
-loadEnv();
+const dev = process.argv.includes('--dev');
+
+try {
+  loadTargetEnv(dev);
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
 
 const ROOT = path.resolve(__dirname, '..');
 const GATEWAYS_DIR = path.join(ROOT, 'gateways');
-const LOCAL_ENDPOINT = 'http://localhost:9000';
+const LOCAL_ENDPOINT = `http://localhost:${process.env.S3_PORT || 9000}`;
 
 // Without S3_ENDPOINT the script targets the local MinIO container.
 // An empty S3_ENDPOINT targets real AWS S3.
@@ -20,8 +27,8 @@ const prefix = (process.env.S3_PREFIX || '').replace(/^\/+|\/+$/g, '');
 const target = `s3://${bucket}/${prefix ? `${prefix}/` : ''}`;
 const isLocal = endpoint === LOCAL_ENDPOINT;
 
-if (!isLocal && !(process.env.BASE_URL && process.env.ICON_BASE_URL)) {
-  console.error('Set BASE_URL and ICON_BASE_URL to the public bucket URL. The catalog would list local URLs.');
+if (!isLocal && !(process.env.PAYMENT_BASE_URL && process.env.PAYMENT_ICON_BASE_URL)) {
+  console.error('Set PAYMENT_BASE_URL and PAYMENT_ICON_BASE_URL to the public bucket URL. The catalog would list local URLs.');
   process.exit(1);
 }
 
@@ -53,7 +60,13 @@ const aws = (...args) => {
 const main = () => {
   // The build writes only the gateways that changed, so only those are uploaded.
   // "--full" rebuilds and uploads all gateways.
-  run('node', [path.join(__dirname, 'build-payment-zips.js'), ...(process.argv.includes('--full') ? ['--full'] : [])]);
+  run('node', [
+    path.join(__dirname, 'build-payment-zips.js'),
+    ...(dev ? ['--dev'] : []),
+    ...(process.argv.includes('--full') ? ['--full'] : []),
+  ]);
+
+  console.log(`\nUploading to ${target} (${endpoint || 'AWS S3'})`);
 
   // Zips, logos and meta.json first. Nothing is deleted, so the zips of older versions stay.
   aws('cp', GATEWAYS_DIR, target, '--recursive', '--exclude', 'payments');

@@ -64,9 +64,15 @@ class InjectPaymentGatewayUpdates extends BaseHook
             }
 
             $plugin = $state['plugin'];
-            $item = $this->update_item($state);
 
             unset($transient->response[$plugin], $transient->no_update[$plugin]);
+
+            // Old-slug gateways move only through Kirki eCommerce; the WordPress updater would turn them off.
+            if ($state['is_legacy']) {
+                continue;
+            }
+
+            $item = $this->update_item($state);
 
             if ($state['update_available']) {
                 $transient->response[$plugin] = $item;
