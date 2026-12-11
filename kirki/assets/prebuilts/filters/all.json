@@ -10,10 +10,26 @@
 				"title": "Shop Page",
 				"elementUrl": "/page/elements/shop-page.json",
 				"previewImage": "/page/elements/shop-page.webp",
-				"keywords": ["shop", "products", "filter", "sort", "category", "price", "color", "brand"]
+				"keywords": ["shop", "products", "search", "filter", "sort", "category", "price", "color", "brand"]
 			}
 		],
 		"keywords": ["shop", "filter", "sort"]
+	},
+	{
+		"id": "search",
+		"label": "element-group",
+		"title": "Product Search",
+		"elements": [
+			{
+				"id": "product-search",
+				"label": "element",
+				"title": "Product Search",
+				"elementUrl": "/search/elements/product-search.json",
+				"previewImage": "/search/elements/product-search.webp",
+				"keywords": ["search", "find", "query", "products"]
+			}
+		],
+		"keywords": ["search", "find"]
 	},
 	{
 		"id": "panel",

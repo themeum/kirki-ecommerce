@@ -65,6 +65,7 @@ kirki/
       product/all.json              Listing group and insertable card entries
       product/listing/elements/     Insertable JSON and WebP thumbnails
       filters/<wrapper type>.json   Filter and sort presets dropped by "Filter & sort"
+      filters/search/elements/      Product Search prebuilt and its WebP thumbnail
     presets/
       index.json                    Library provider catalog and variants
       templates/create.md           Instructions for authoring template JSON
@@ -125,7 +126,8 @@ developer builds, not the agent).
 `src/InsertPanel/index.js` calls `window.kirki.addEcommerceCategory()`. The eCommerce section has **Product**,
 **Search, filter & sorting**, and **Cart & Checkout**. Each reads `assets/prebuilts/<folder>/all.json`: Product
 (`product/`: Product Card, Product Details, Related Products), Search, filter & sorting (`filters/`: Shop Page: a product collection with
-Product Card items, numeric pagination, a sort dropdown and every filter, linked by `collectionFilter.collectionId`;
+Product Card items, numeric pagination, a product search, a sort dropdown and every filter, linked by `collectionFilter.collectionId`;
+Product Search (`filters/search/elements/`): the search box alone, see "Product search" below;
 Filter Panel (`filters/panel/elements/`): the panel with filters, chips, Clear all and Apply, and each piece alone, see
 "Filter panels, chips and counts" below),
 Cart & Checkout (`cart/`: Cart Page). Filter headings (`data-filter-collapse`) fold and the sort button (`data-filter-dropdown`) opens its list via `filter.js`. Every filter wrapper
@@ -198,7 +200,7 @@ EcomMeta, and EcomWrapper. Custom-settings components take no props; they read t
 
 | Element name                   | Role                        | PHP selection                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ------------------------------ | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `kirki-ecom-action`            | Buttons and filter controls | `Actions/ActionFactory.php`: `filter`, `price-range`, `add-to-cart`, `add-to-wishlist`, `quick-view`; others (e.g. `filter-load-more`) use base `EcomAction`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `kirki-ecom-action`            | Buttons and filter controls | `Actions/ActionFactory.php`: `filter`, `price-range`, `add-to-cart`, `add-to-wishlist`, `quick-view`, `product-search` / `product-search-input` / `product-search-clear` (`ProductSearchAction`); others (e.g. `filter-load-more`) use base `EcomAction`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `kirki-ecom-item`              | One product or variant item | `Item/ItemFactory.php`: `product`, `product-image`, `variant`, `variant-color`, `variant-list`; others (e.g. `filter-category`) use base `EcomItem`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `kirki-ecom-items`             | A group of items            | `Items/ItemsFactory.php`: `gallery`, `variant-group`, `variants`, `filter-category`, `filter-brand`, `filter-color`, `filter-list`, `sort`, `filter-children`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `kirki-ecom-meta`              | Product/category/price text | `Meta/MetaFactory.php`: `category-title`, `brand-title`, `filter-title`, `filter-count`, `filter-name` (the wrapper's filter, e.g. an attribute name), `sort-label` (the sort in use), `price-min`, `price-max`, `product-title`, `regular-price`, `sale-price`, `gallery-main-product-image`, `variant-name`, `variant-selected-value`, `variant-value`, cart prices, `regular-price-amount` / `sale-price-amount` (the price without its symbol), `currency-code` / `currency-symbol` / `currency-name` / `currency-flag` / `currency-sublabel` (`CurrencyMeta`; in the Currency dropdown its `kirki_ecommerce_currency`, else, for the code and symbol, the currency the prices around it are in: the product's `currency` / `currency_symbol`, else the cart line's money object, else the cart total's money object; `cart-currency` is the older name of `currency-code`), rating, description, quantity info, `overlay` (`OverlayMeta`, no text; added and removed by a panel wrapper's overlayBackground toggle, `toggleOverlay` in `EcomWrapper/CustomSettings/utils.js`). |
@@ -382,6 +384,39 @@ Frontend (`src/preview/scripts/filter/filter.js`): a filter works wherever it is
 
 On a page load the server applies each `?filter[key]` with the same rule (Kirki core `app/ExternalCollections/UrlFilterTargets.php`,
 used by `get_html_using_preview_script()` and `Preview/Utils::get_common_args()`).
+
+#### Product search
+
+The Product Search prebuilt (also in the Shop Page, left of the sort) searches product collections by `?q=`, like the
+search of the plugin's shop page (`resources/views/site/shop/parts/meta.php`, which uses `?search=`):
+
+```text
+kirki-ecom-action  type: product-search          the box, ProductSearchAction: data-collection-id
+│                  properties.collectionFilter = { collectionId, type: 'search', key: 'q' }
+│                  properties.dynamicContent   = { related: true, relatedCollection: <collectionId> }
+├─ svg                                            search icon
+├─ kirki-ecom-action  type: product-search-input  <input type="search" name="q" value="<?q>">
+└─ kirki-ecom-action  type: product-search-clear  X button, data-element_hide while ?q= is empty
+```
+
+- Right panel "Collection" (`EcomAction/CustomSettings/ProductSearchSettings.js`): the product collection that the
+  server searches on a page load, or none ("All product collections"). The search itself is for the whole page (see
+  Frontend).
+- Server: `ProductCollection` gets `?q=` as `CollectionQuery::$search`. On a page load Kirki core keeps `q` only for a
+  collection that some block names in `dynamicContent.relatedCollection` with `related: true`
+  (`HelperFunctions::collect_search_related_collection_ids()`, `Preview/Utils::get_common_args()`). The box stores
+  that link, equal to `collectionFilter.collectionId`. `syncSearchLink()` writes it only when the user changes the
+  Collection setting, so opening the editor never changes the page. The Shop Page prebuilt has the link in its JSON.
+  On copy Kirki relinks `collectionFilter` but not `relatedCollection`, so a copied box can keep the old id until its
+  Collection is set again; `initSearch()` (below) keeps the results correct.
+- Frontend (`src/preview/scripts/filter/search.js`): `?q=` is one value for the whole page, because Kirki's
+  `handleCollectionApiCall()` sends it with every re-render (page, load more, filter) of every collection. So Enter
+  sets or removes `q`, removes `page` (`replaceState`), re-renders every product collection of the page
+  (`getProductCollections()`, `reloadCollection()`), refreshes chips and counts (they read `?q=`) and puts the text in
+  every search box of the page. The X button clears the search; Escape leaves the input. Clear all keeps `q`.
+- Known limit: on a page opened with `?q=` the server searches only the collection that a box links. `initSearch()`
+  re-renders every other product collection of the page (`isSearchableCollection` false), so their unsearched
+  products show for a moment.
 
 #### Filter panels, chips and counts
 
