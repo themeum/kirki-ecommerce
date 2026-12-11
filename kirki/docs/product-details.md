@@ -44,8 +44,8 @@ The eight Instances are `product-gallery`, `product-ribon`, `product-price`, `va
 For orientation, an abbreviated render-options bag might be:
 
 ```php
-$options = array(
-    'kirki_ecommerce_product' => array(
+$options = [
+    'kirki_ecommerce_product' => [
         'id' => 42,
         'title' => 'Water bottle',
         'description' => 'Keeps drinks cold.',
@@ -53,21 +53,21 @@ $options = array(
         'display_sale_price' => '$68.00',
         'selected_variant_id' => 102,
         'selected_variant_status' => 'in_stock',
-        'attributes' => array(
-            array(
+        'attributes' => [
+            [
                 'id' => 7,
                 'name' => 'Size',
                 'type' => 'list',
                 'selected_value_id' => 22,
-                'values' => array(
-                    array('id' => 21, 'value' => 'Standard'),
-                    array('id' => 22, 'value' => 'Large'),
-                ),
-            ),
-        ),
-        'variants' => array(/* variant ID, value IDs, inventory, status, media */),
-    ),
-);
+                'values' => [
+                    ['id' => 21, 'value' => 'Standard'],
+                    ['id' => 22, 'value' => 'Large'],
+                ],
+            ],
+        ],
+        'variants' => [/* variant ID, value IDs, inventory, status, media */],
+    ],
+];
 ```
 
 This is an explanatory shape, not a literal record from the JSON. The actual collection constructs it in `ProductResource::to_array()`.
@@ -122,7 +122,7 @@ Preview::recGenHTML(product root, options with kirki_ecommerce_product)
 $element = $this->element;       // saved title meta block
 $value   = $this->value($options); // ProductTitleMeta reads product['title']
 if (null !== $value) {
-    $element['properties']['contents'] = array($value);
+    $element['properties']['contents'] = [$value];
     unset($element['properties']['dynamicContent']);
 }
 $html = call_user_func($props['generate_element'], $element, $options);
@@ -197,12 +197,12 @@ Inside each selector, a `variant-group` has three `kirki-ecom-item` samples of t
 
 The chosen sample supplies the button and child design. The real value goes into `$options['ecom_variant_value']`; `VariantValueMeta` reads that option and replaces the sample child text. The sample's `variantName` setting decides whether that inner text exists. The optional heading uses `VariantNameMeta` for the attribute name plus `:` and `VariantValueMeta` with `type="variant-selected-value"` for the selected value. `currentVariantLabel` decides whether those heading metas exist. `VariantColorItem` adds the real value's sanitized hexadecimal color as inline `background-color`; `VariantListItem` adds no inline style. `VariantValueItem::decorate()` adds the value ID, accessibility name, `aria-pressed`, and `data-variant-state` to each button. Here `disabled` is an unavailable **visual state**: the button is not given HTML `disabled`, so it can still be selected.
 
-For a concrete value such as `array('id' => 21, 'value' => 'Standard')`, the important lines in `VariantValueItem::render()` can be read as this handoff:
+For a concrete value such as `['id' => 21, 'value' => 'Standard']`, the important lines in `VariantValueItem::render()` can be read as this handoff:
 
 ```php
 $state = $unavailable ? 'disabled' : ($is_selected ? 'active' : 'default');
 $sample = $samples[$state] ?? $this->element;
-$options_for_value[self::VALUE] = $value; // self::VALUE = 'ecom_variant_value'
+$options_for_value[static::VALUE] = $value; // static::VALUE = 'ecom_variant_value'
 $options_for_value['kirki_ecommerce_variant_name']
     = (bool) ($sample['properties']['settings']['variantName'] ?? false);
 $props['options'] = $options_for_value;

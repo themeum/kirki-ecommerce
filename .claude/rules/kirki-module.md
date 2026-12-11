@@ -22,7 +22,9 @@ frontend.
 
 ## Rules for this folder
 
-The module follows Kirki's code style, not the rest of this plugin. `.claude/rules/php-standards.md`,
+Module PHP follows the plugin's PHP code style: `phpcs.xml.dist` (PSR-12) and the syntax rules of
+`app/` (`protected`, not `private`; `static::`, not `self::`; `[]`, not `array()`; snake_case methods; class and
+method braces on a new line, control-structure braces on the same line). Module JS follows Kirki's code style.
 `react-standards.md` and section 2a of `CLAUDE.md` (themeum/framework first) do not apply here.
 
 - Namespace `Kirki\EcommerceElements\`, loaded by this plugin's Composer autoloader (PSR-4 entry in
@@ -30,7 +32,7 @@ The module follows Kirki's code style, not the rest of this plugin. `.claude/rul
 - Only `kirki/core/Resource/*Resource.php` may call this plugin's code (`Kirki\Ecommerce\App\...` models, DTOs,
   resources, services). Renderers, collections and controllers get plain arrays from a Resource. Need new
   data? Add it to the matching Resource.
-- In a Resource, call the plugin's existing Service methods (`app( BrandService::class )->paginated(...)`) and DTOs
+- In a Resource, call the plugin's existing Service methods (`app(BrandService::class)->paginated(...)`) and DTOs
   (`ListFilterDTO::from_array(...)`). Query a model directly only when no Service method fits.
 - Never format or convert money in the module. Copy the plugin's `display_*` values.
 - All rendering goes through `kirki/core/ElementGenerator.php` and the `kirki-ecom-*` elements. Never rewrite a
@@ -39,9 +41,10 @@ The module follows Kirki's code style, not the rest of this plugin. `.claude/rul
   `kirki/assets/presets/index.json`.
 - Module JS uses Kirki only through `window.kirki` (editor) and `kirki/src/preview/kirki.js` (frontend). Never
   import Kirki's source.
-- PHP: tabs, `if ( ! defined( 'ABSPATH' ) ) { exit; }` at the top, WordPress spacing. JS: tabs, single quotes,
-  print width 120. Match the file you edit.
-- Text domain is `kirki-ecommerce` in PHP (`__( '...', 'kirki-ecommerce' )`) and JS
+- PHP: 4 spaces, `defined('ABSPATH') || exit;` after the namespace and `use` lines, PSR-12 spacing. Check with
+  `php -d auto_prepend_file=bootstrap/abspath.php vendor/bin/phpcs kirki` (0 errors; the PSR1 side-effect warnings
+  come from the ABSPATH guard, as in `app/`). JS: tabs, single quotes, print width 120. Match the file you edit.
+- Text domain is `kirki-ecommerce` in PHP (`__('...', 'kirki-ecommerce')`) and JS
   (`window.wp.i18n.__( '...', 'kirki-ecommerce' )`). `kirki/core/Asset.php` loads the JS translations of both
   bundles with `wp_set_script_translations()`. Do not change the `'kirki'` script handle or `?action=kirki`.
 - Do not run build commands or JS linters for the module. The developer builds.

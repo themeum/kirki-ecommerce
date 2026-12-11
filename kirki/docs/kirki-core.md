@@ -203,7 +203,7 @@ wp post list --post_type=kirki_template --fields=ID,post_title
 wp post meta get <ID> kirki --format=json                    # template blocks
 wp post meta get <ID> kirki_page_seo_settings --format=json  # SEO settings
 wp db query "SELECT asset_id, asset_variant_id, asset_version, status FROM wp_kirki_library_assets"
-wp eval 'var_dump( \Kirki\EcommerceElements\Resource\ProductResource::paginate( array() ) );'
+wp eval 'var_dump(\Kirki\EcommerceElements\Resource\ProductResource::paginate([]));'
 ```
 
 Detail: `../kirki/.agents/docs/testing.md`. Note: this repo's `CLAUDE.md` section 0 forbids browser checks, so
