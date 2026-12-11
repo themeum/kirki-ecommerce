@@ -3,7 +3,7 @@
 /**
  * Plugin Name:       Kirki eCommerce Razorpay
  * Description:       Razorpay payment gateway for Kirki eCommerce.
- * Version:           1.0.2
+ * Version:           1.0.1
  * Order:             50
  * Author:            Themeum
  * Author URI:        https://www.themeum.com

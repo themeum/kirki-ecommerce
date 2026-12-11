@@ -84,15 +84,12 @@ On any exception: `Log::error()` the reason (known gap 1), then
 
 ## 4. Return, webhook and order lookup
 
-- One URL per provider: `webhook_url()`. POST -> `handle_webhook()`, GET ->
+- One URL per provider: `webhook_url()`. POST -> `webhook()`, GET ->
   `handle_return($request)`. Tell a browser return from a server message by a
   query argument on the return URLs (`<NAME>Constant::RETURN_ARGUMENT`).
-- Also add `webhook()` with the one line `return $this->handle_webhook();` and a
-  `@deprecated 1.0.5` tag. Kirki eCommerce 1.0.4 calls only that name. Do not
-  call `parent::handle_webhook()`.
 - No webhook for the merchant to set up: override `has_webhook()` to return
   `false`.
-- `handle_webhook()` gets no request object. Read `Superglobals::post()`,
+- `webhook()` gets no request object. Read `Superglobals::post()`,
   `Superglobals::query()`, `Superglobals::server('HTTP_...')`, or
   `file_get_contents('php://input')` for a raw JSON body that you must sign-check.
 - Read one value with `Sanitizer::apply_rule((string) $value, Sanitizer::TEXT)`
@@ -107,7 +104,7 @@ On any exception: `Log::error()` the reason (known gap 1), then
 - Verify a signature when there is one. If the gateway also has a query API,
   a bad signature is logged and the query decides. If the signature is the only
   proof, a bad signature rejects the message and changes nothing.
-- `handle_webhook()` return value: `true` = handled, or an event you ignore on purpose
+- `webhook()` return value: `true` = handled, or an event you ignore on purpose
   (always acknowledge those). `false` or a throw = HTTP 400 so the gateway
   retries; use it only when a retry can help (no order yet, unknown result).
 

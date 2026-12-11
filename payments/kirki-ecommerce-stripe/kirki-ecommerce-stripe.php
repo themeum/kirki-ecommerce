@@ -3,7 +3,7 @@
 /**
  * Plugin Name:       Kirki eCommerce Stripe
  * Description:       Stripe payment gateway for Kirki eCommerce.
- * Version:           1.0.2
+ * Version:           1.0.1
  * Order:             10
  * Author:            Themeum
  * Author URI:        https://www.themeum.com

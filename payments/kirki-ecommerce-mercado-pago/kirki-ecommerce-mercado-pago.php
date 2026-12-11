@@ -3,7 +3,7 @@
 /**
  * Plugin Name:       Kirki eCommerce Mercado Pago
  * Description:       Mercado Pago payment gateway for Kirki eCommerce.
- * Version:           1.0.1
+ * Version:           1.0.0
  * Order:             170
  * Author:            Themeum
  * Author URI:        https://www.themeum.com

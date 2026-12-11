@@ -77,8 +77,7 @@ Test environment traps:
 
 ## 5. Return, webhook, failure
 
-- [ ] `handle_webhook()`, the forwarding `webhook()`, `handle_return()`,
-      signature check, failure path
+- [ ] `webhook()`, `handle_return()`, signature check, failure path
 - [ ] Test: success, fail, cancel, unknown attempt (no HTTP call), forged
       failure on a paid order, unknown result goes to the success page,
       ignored webhook event returns true, bad signature

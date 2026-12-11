@@ -4,7 +4,7 @@
  * Plugin Name:       Kirki eCommerce Amazon Pay
  * Plugin URI:        https://kirki.com/
  * Description:       Amazon Pay payment gateway for Kirki eCommerce.
- * Version:           1.0.2
+ * Version:           1.0.1
  * Order:             130
  * Author:            Kirki
  * Author URI:        https://kirki.com/

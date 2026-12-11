@@ -23,7 +23,7 @@ class WebhookController
     /**
      * Handle a webhook request sent by a payment provider.
      *
-     * Delegates to the provider's handle_webhook() and returns a JSON success or
+     * Delegates to the provider's webhook() and returns a JSON success or
      * failure envelope.
      *
      * @since 1.0.0
@@ -39,7 +39,7 @@ class WebhookController
 
         throw_if(!$provider, __('Invalid payment gateway', 'kirki-ecommerce'), NotFoundException::class, Response::NOT_FOUND);
 
-        $result = $provider->handle_webhook();
+        $result = $provider->webhook();
 
         return response()->json([
             'success' => $result,

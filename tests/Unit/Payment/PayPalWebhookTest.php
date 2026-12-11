@@ -341,7 +341,7 @@ class PayPalWebhookTest extends TestCase
     {
         $provider = $this->make_provider(static::CAPTURE_COMPLETED_PAYLOAD);
 
-        $this->assertFalse($provider->handle_webhook());
+        $this->assertFalse($provider->webhook());
         $this->assertSame([], $this->verification_calls());
         $this->assert_order_untouched();
     }
@@ -354,7 +354,7 @@ class PayPalWebhookTest extends TestCase
 
             $provider = $this->make_provider(static::CAPTURE_COMPLETED_PAYLOAD);
 
-            $this->assertFalse($provider->handle_webhook(), $missing_header);
+            $this->assertFalse($provider->webhook(), $missing_header);
             $this->assertSame([], $this->verification_calls(), $missing_header);
             $this->assert_order_untouched();
         }
@@ -367,12 +367,12 @@ class PayPalWebhookTest extends TestCase
         foreach (['', '   '] as $webhook_id) {
             $provider = $this->make_provider(static::CAPTURE_COMPLETED_PAYLOAD, ['webhook_id' => $webhook_id]);
 
-            $this->assertFalse($provider->handle_webhook());
+            $this->assertFalse($provider->webhook());
         }
 
         $provider = $this->make_provider(static::CAPTURE_COMPLETED_PAYLOAD, ['webhook_id' => null]);
 
-        $this->assertFalse($provider->handle_webhook());
+        $this->assertFalse($provider->webhook());
         $this->assertSame([], $this->verification_calls());
         $this->assert_order_untouched();
     }
@@ -381,8 +381,8 @@ class PayPalWebhookTest extends TestCase
     {
         $this->send_signature_headers();
 
-        $this->assertFalse($this->make_provider('')->handle_webhook());
-        $this->assertFalse($this->make_provider('not json')->handle_webhook());
+        $this->assertFalse($this->make_provider('')->webhook());
+        $this->assertFalse($this->make_provider('not json')->webhook());
         $this->assertSame([], $this->http_calls);
         $this->assert_order_untouched();
     }
@@ -393,7 +393,7 @@ class PayPalWebhookTest extends TestCase
 
         $this->verification_response = ['status' => 500, 'body' => ['name' => 'INTERNAL_SERVICE_ERROR']];
 
-        $this->assertFalse($this->make_provider(static::CAPTURE_COMPLETED_PAYLOAD)->handle_webhook());
+        $this->assertFalse($this->make_provider(static::CAPTURE_COMPLETED_PAYLOAD)->webhook());
         $this->assertCount(1, $this->verification_calls());
         $this->assert_order_untouched();
     }
@@ -404,7 +404,7 @@ class PayPalWebhookTest extends TestCase
 
         $this->verification_response = new Exception('Connection timed out');
 
-        $this->assertFalse($this->make_provider(static::CAPTURE_COMPLETED_PAYLOAD)->handle_webhook());
+        $this->assertFalse($this->make_provider(static::CAPTURE_COMPLETED_PAYLOAD)->webhook());
         $this->assert_order_untouched();
     }
 
@@ -414,7 +414,7 @@ class PayPalWebhookTest extends TestCase
 
         $provider = $this->make_provider(static::CAPTURE_COMPLETED_PAYLOAD, ['client_secret' => '']);
 
-        $this->assertFalse($provider->handle_webhook());
+        $this->assertFalse($provider->webhook());
         $this->assertSame([], $this->http_calls);
         $this->assert_order_untouched();
     }
@@ -426,7 +426,7 @@ class PayPalWebhookTest extends TestCase
         foreach ([['verification_status' => 'FAILURE'], ['verification_status' => ''], []] as $body) {
             $this->verification_response = ['status' => 200, 'body' => $body];
 
-            $this->assertFalse($this->make_provider(static::CAPTURE_COMPLETED_PAYLOAD)->handle_webhook());
+            $this->assertFalse($this->make_provider(static::CAPTURE_COMPLETED_PAYLOAD)->webhook());
         }
 
         $this->assert_order_untouched();
@@ -436,7 +436,7 @@ class PayPalWebhookTest extends TestCase
     {
         $this->send_signature_headers();
 
-        $this->assertTrue($this->make_provider(static::CAPTURE_COMPLETED_PAYLOAD)->handle_webhook());
+        $this->assertTrue($this->make_provider(static::CAPTURE_COMPLETED_PAYLOAD)->webhook());
 
         $this->assertContains('mark_payment_as_paid', $this->order_calls);
         $this->assertContains('set_transaction_id', $this->order_calls);
@@ -446,7 +446,7 @@ class PayPalWebhookTest extends TestCase
     {
         $this->send_signature_headers();
 
-        $this->make_provider(static::CAPTURE_COMPLETED_PAYLOAD)->handle_webhook();
+        $this->make_provider(static::CAPTURE_COMPLETED_PAYLOAD)->webhook();
 
         $calls = $this->verification_calls();
 
@@ -527,7 +527,7 @@ class PayPalWebhookTest extends TestCase
     {
         $this->send_signature_headers();
 
-        $this->assertTrue($this->make_provider($this->capture_payload('50.00'))->handle_webhook());
+        $this->assertTrue($this->make_provider($this->capture_payload('50.00'))->webhook());
 
         $this->assertContains('mark_payment_as_paid', $this->order_calls);
         $this->assertNotContains('mark_as_on_hold', $this->order_calls);
@@ -539,7 +539,7 @@ class PayPalWebhookTest extends TestCase
     {
         $this->send_signature_headers();
 
-        $this->assertTrue($this->make_provider($this->capture_payload('49.99'))->handle_webhook());
+        $this->assertTrue($this->make_provider($this->capture_payload('49.99'))->webhook());
 
         $this->assertNotContains('mark_payment_as_paid', $this->order_calls);
         $this->assertContains('mark_as_on_hold', $this->order_calls);
@@ -552,7 +552,7 @@ class PayPalWebhookTest extends TestCase
     {
         $this->send_signature_headers();
 
-        $this->assertTrue($this->make_provider($this->capture_payload('50.00', 'EUR'))->handle_webhook());
+        $this->assertTrue($this->make_provider($this->capture_payload('50.00', 'EUR'))->webhook());
 
         $this->assertNotContains('mark_payment_as_paid', $this->order_calls);
         $this->assertContains('mark_as_on_hold', $this->order_calls);
@@ -564,7 +564,7 @@ class PayPalWebhookTest extends TestCase
 
         $payload = '{"id":"WH-EVT-1","event_type":"PAYMENT.CAPTURE.COMPLETED","resource":{"id":"CAPTURE-1","custom_id":"7","supplementary_data":{"related_ids":{"order_id":"PAYPAL-ORDER-1"}}}}';
 
-        $this->assertTrue($this->make_provider($payload)->handle_webhook());
+        $this->assertTrue($this->make_provider($payload)->webhook());
 
         $this->assertNotContains('mark_payment_as_paid', $this->order_calls);
         $this->assertContains('mark_as_on_hold', $this->order_calls);
@@ -575,7 +575,7 @@ class PayPalWebhookTest extends TestCase
         $this->send_signature_headers();
         $this->order->payment_status = PaymentStatus::PAID;
 
-        $this->assertTrue($this->make_provider($this->capture_payload('1.00'))->handle_webhook());
+        $this->assertTrue($this->make_provider($this->capture_payload('1.00'))->webhook());
 
         $this->assertNotContains('mark_as_on_hold', $this->order_calls);
         $this->assertNotContains('mark_payment_as_paid', $this->order_calls);
@@ -585,8 +585,8 @@ class PayPalWebhookTest extends TestCase
     {
         $this->send_signature_headers();
 
-        $this->assertTrue($this->make_provider($this->capture_payload('50.00'))->handle_webhook());
-        $this->assertTrue($this->make_provider($this->capture_payload('50.00'))->handle_webhook());
+        $this->assertTrue($this->make_provider($this->capture_payload('50.00'))->webhook());
+        $this->assertTrue($this->make_provider($this->capture_payload('50.00'))->webhook());
 
         $this->assertCount(1, array_keys($this->order_calls, 'mark_payment_as_paid', true));
         $this->assertCount(1, array_keys($this->order_calls, 'set_payment_metadata', true));
@@ -596,7 +596,7 @@ class PayPalWebhookTest extends TestCase
     {
         $this->send_signature_headers();
 
-        $this->assertTrue($this->make_provider($this->approved_payload())->handle_webhook());
+        $this->assertTrue($this->make_provider($this->approved_payload())->webhook());
 
         $this->assertCount(1, $this->capture_calls());
         $this->assertSame([], $this->db_calls);
@@ -607,7 +607,7 @@ class PayPalWebhookTest extends TestCase
         $this->send_signature_headers();
         $this->capture_response = ['status' => 422, 'body' => ['name' => 'UNPROCESSABLE_ENTITY', 'details' => [['issue' => 'ORDER_ALREADY_CAPTURED']]]];
 
-        $this->assertTrue($this->make_provider($this->approved_payload())->handle_webhook());
+        $this->assertTrue($this->make_provider($this->approved_payload())->webhook());
 
         $this->assertSame([], $this->provider->logs);
     }
@@ -617,7 +617,7 @@ class PayPalWebhookTest extends TestCase
         $this->send_signature_headers();
         $this->order->payment_status = PaymentStatus::PAID;
 
-        $this->assertTrue($this->make_provider($this->approved_payload())->handle_webhook());
+        $this->assertTrue($this->make_provider($this->approved_payload())->webhook());
 
         $this->assertSame([], $this->capture_calls());
     }
@@ -627,7 +627,7 @@ class PayPalWebhookTest extends TestCase
         $this->send_signature_headers();
         $this->capture_response = ['status' => 422, 'body' => ['name' => 'UNPROCESSABLE_ENTITY', 'details' => [['issue' => 'INSTRUMENT_DECLINED']]]];
 
-        $this->assertFalse($this->make_provider($this->approved_payload())->handle_webhook());
+        $this->assertFalse($this->make_provider($this->approved_payload())->webhook());
 
         $this->assertCount(1, $this->provider->logs);
         $this->assertStringContainsString('CHECKOUT.ORDER.APPROVED', $this->provider->logs[0]);
@@ -639,7 +639,7 @@ class PayPalWebhookTest extends TestCase
         $this->send_signature_headers();
         $this->refund = $this->make_refund(RefundStatus::PENDING, null);
 
-        $this->assertTrue($this->make_provider($this->refunded_payload())->handle_webhook());
+        $this->assertTrue($this->make_provider($this->refunded_payload())->webhook());
 
         $this->assertCount(1, array_keys($this->order_calls, 'update_refund', true));
     }
@@ -649,7 +649,7 @@ class PayPalWebhookTest extends TestCase
         $this->send_signature_headers();
         $this->refund = $this->make_refund(RefundStatus::COMPLETED, 'REFUND-1');
 
-        $this->assertTrue($this->make_provider($this->refunded_payload())->handle_webhook());
+        $this->assertTrue($this->make_provider($this->refunded_payload())->webhook());
 
         $this->assertNotContains('update_refund', $this->order_calls);
     }
@@ -659,7 +659,7 @@ class PayPalWebhookTest extends TestCase
         $this->send_signature_headers();
         $this->fail_on = 'mark_payment_as_paid';
 
-        $this->assertFalse($this->make_provider($this->capture_payload('50.00'))->handle_webhook());
+        $this->assertFalse($this->make_provider($this->capture_payload('50.00'))->webhook());
 
         $this->assertSame(['begin', 'rollback'], $this->db_calls);
         $this->assertCount(1, $this->provider->logs);
@@ -674,7 +674,7 @@ class PayPalWebhookTest extends TestCase
     {
         $this->send_signature_headers();
 
-        $this->assertTrue($this->make_provider('{"id":"WH-EVT-9","event_type":"BILLING.SUBSCRIPTION.CREATED","resource":{}}')->handle_webhook());
+        $this->assertTrue($this->make_provider('{"id":"WH-EVT-9","event_type":"BILLING.SUBSCRIPTION.CREATED","resource":{}}')->webhook());
 
         $this->assert_order_untouched();
         $this->assertSame([], $this->db_calls);

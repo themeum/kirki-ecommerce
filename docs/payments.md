@@ -294,28 +294,6 @@ the customer.
 
 `GET /online-payments/{id}` returns the value as `has_webhook`.
 
-### Handling a webhook
-
-Override `handle_webhook()` to process a webhook. Return `true` when you handled it, and
-`false` to answer with an error. Do not call `parent::handle_webhook()`.
-
-`webhook()` is deprecated since 1.0.5 and stays until 2.0.0. A gateway that overrides
-only `webhook()` still works, and WordPress logs a deprecation notice.
-
-Kirki eCommerce 1.0.4 and earlier call only `webhook()`. If your gateway must also run
-there, keep this method. Without it, those versions report success and do not process
-the payment.
-
-```php
-public function webhook()
-{
-    return $this->handle_webhook();
-}
-```
-
-If you extend a gateway that is part of Kirki eCommerce, or one of its gateway plugins,
-override `handle_webhook()`. An override of `webhook()` alone does not run.
-
 ---
 
 ## 8. Where this differs from WooCommerce

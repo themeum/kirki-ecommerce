@@ -572,7 +572,7 @@ class BkashTest extends TestCase
 
     public function test_post_to_the_webhook_url_changes_nothing(): void
     {
-        $this->assertTrue($this->make_provider()->handle_webhook());
+        $this->assertTrue($this->make_provider()->webhook());
         $this->assertSame([], $this->http_calls);
         $this->assertSame([], $this->order_calls);
     }

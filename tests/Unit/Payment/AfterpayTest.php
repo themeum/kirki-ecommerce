@@ -723,7 +723,7 @@ class AfterpayTest extends AfterpayTestCase
     {
         $_GET = [];
 
-        $this->assertFalse($this->make_provider()->handle_webhook());
+        $this->assertFalse($this->make_provider()->webhook());
         $this->assertSame([], $this->http_calls);
     }
 

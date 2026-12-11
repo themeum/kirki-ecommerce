@@ -3,7 +3,7 @@
 /**
  * Plugin Name:       Kirki eCommerce PayU
  * Description:       PayU GPO Europe payment gateway for Kirki eCommerce.
- * Version:           1.0.2
+ * Version:           1.0.1
  * Order:             80
  * Author:            Themeum
  * Author URI:        https://www.themeum.com

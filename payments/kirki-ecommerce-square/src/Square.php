@@ -133,24 +133,12 @@ class Square extends PaymentProvider
     }
 
     /**
-     * Handle a webhook under the method name that Kirki eCommerce 1.0.4 calls.
-     *
-     * @deprecated 1.0.5 Use handle_webhook().
-     *
-     * @return bool
-     */
-    public function webhook()
-    {
-        return $this->handle_webhook();
-    }
-
-    /**
      * Handle a Square webhook notification.
      *
      * @return bool True if the notification was processed, false if ignored.
      * @throws Exception If the payload is missing, invalid, or the API lookup fails.
      */
-    public function handle_webhook()
+    public function webhook()
     {
         $payload = $this->verify_and_parse_notification();
 
