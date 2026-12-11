@@ -1,4 +1,5 @@
 <?php
+
 /**
  * REST routes of the Kirki builder module: /wp-json/kirki/ecommerce/v1/...
  * Loaded by the plugin's router (bootstrap/app.php), after routes/api.php, so they share its namespace.
@@ -11,12 +12,10 @@ use Kirki\EcommerceElements\Http\Controllers\FilterController;
 use Kirki\EcommerceElements\Http\Controllers\GlobalAssetController;
 use Kirki\EcommerceElements\Http\Controllers\LibraryAssetController;
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
+defined('ABSPATH') || exit;
 
-Route::get( '/builder-assets', array( LibraryAssetController::class, 'catalog' ) );
-Route::get( '/filters/render', array( FilterController::class, 'render' ) );
-Route::get( '/filters/count', array( FilterController::class, 'count' ) );
-Route::post( '/filters/render-batch', array( FilterController::class, 'render_batch' ) );
-Route::get( '/global-assets/{asset}', array( GlobalAssetController::class, 'show' ) );
+Route::get('/builder-assets', [LibraryAssetController::class, 'catalog']);
+Route::get('/filters/render', [FilterController::class, 'render']);
+Route::get('/filters/count', [FilterController::class, 'count']);
+Route::post('/filters/render-batch', [FilterController::class, 'render_batch']);
+Route::get('/global-assets/{asset}', [GlobalAssetController::class, 'show']);
