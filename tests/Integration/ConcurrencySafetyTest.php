@@ -39,6 +39,9 @@ use Kirki\Ecommerce\Payments\Mercadopago;
 use Kirki\Ecommerce\Payments\MercadopagoClient;
 use Kirki\Ecommerce\Payments\Revolut;
 use Kirki\Ecommerce\Payments\RevolutClient;
+use Kirki\Ecommerce\Payments\Xendit;
+use Kirki\Ecommerce\Payments\XenditClient;
+use Kirki\Ecommerce\Payments\XenditTransactionBuilder;
 use Kirki\Ecommerce\Payments\Bkash;
 use Kirki\Ecommerce\Payments\BkashRejectedException;
 use Kirki\Ecommerce\Payments\Clearpay;
@@ -1379,6 +1382,152 @@ class ConcurrencySafetyTest extends RestTestCase
                     public function get_order(string $order_id): array
                     {
                         return ['id' => $order_id, 'type' => 'refund', 'state' => 'completed'];
+                    }
+                };
+            }
+        };
+    }
+
+    /**
+     * The real Xendit provider registers under its own ID as an online provider.
+     *
+     * @return void
+     * @since 1.0.4
+     */
+    public function test_xendit_provider_has_its_id(): void
+    {
+        $provider = $this->xendit_provider();
+
+        $this->assertSame('xendit', $provider->id());
+        $this->assertFalse($provider->is_offline());
+    }
+
+    /**
+     * Two Xendit confirmations of one completed Xendit session settle the order once.
+     *
+     * @return void
+     * @since 1.0.4
+     */
+    public function test_two_xendit_confirmations_of_one_session_apply_once(): void
+    {
+        $id = $this->create_order()['id'];
+        Order::where('id', $id)->update(['payment_provider' => 'xendit']);
+        $order = Order::find($id);
+        $reference = $id . '-a1b2c3d4e5f6';
+        OrderFacade::set_payment_metadata($id, wp_json_encode([
+            'reference' => $reference,
+            'session_id' => 'ps-123',
+            'amount' => (int) $order->invoiced_total,
+            'currency' => $order->currency_code,
+        ]));
+        $session = [
+            'payment_session_id' => 'ps-123',
+            'status' => 'COMPLETED',
+            'reference_id' => $reference,
+            'amount' => XenditTransactionBuilder::decimal_amount((int) $order->invoiced_total, (string) $order->currency_code),
+            'currency' => $order->currency_code,
+            'payment_id' => 'py-456',
+        ];
+        $provider = $this->xendit_provider($session);
+        $body = wp_json_encode(['event' => 'payment_session.completed', 'data' => ['payment_session_id' => 'ps-123', 'reference_id' => $reference]]);
+
+        $this->assertTrue($provider->handle_notification($body));
+        $paid_at = Order::find($id)->paid_at;
+        $this->assertTrue($provider->handle_notification($body));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertEquals($paid_at, Order::find($id)->paid_at);
+        $this->assertSame('py-456', Order::find($id)->payment_transaction_id);
+        $this->assertSame($reference, Order::find($id)->payment_metadata['gateway']['reference']);
+        $this->assertSame('ps-123', Order::find($id)->payment_metadata['gateway']['session_id']);
+        $this->assertSame(1, $this->payment_completed_count($id));
+    }
+
+    /**
+     * An accepted Xendit refund stays pending with its refund ID, and its webhook completes it.
+     *
+     * @return void
+     * @since 1.0.4
+     */
+    public function test_xendit_refund_stays_pending_until_its_webhook_completes_it(): void
+    {
+        $id = $this->create_order()['id'];
+        $this->make_refundable($id);
+        OrderFacade::set_transaction_id($id, 'py-456');
+        Order::where('id', $id)->update(['payment_provider' => 'xendit']);
+        $order = Order::find($id);
+        $amount = $this->refundable_minor($id);
+        $provider = $this->xendit_provider();
+
+        DB::begin_transaction();
+        $refund = $order->refunds()->create(['invoiced_amount' => $amount, 'reason' => 'Test', 'refund_type' => 'full', 'created_at' => Date::now()]);
+        $this->assertTrue($provider->refund($order, $refund));
+        DB::commit();
+
+        $stored = Order::find($id)->refunds->first();
+        $this->assertSame(RefundStatus::PENDING, $stored->status);
+        $this->assertSame('rfd-123', $stored->refund_id);
+
+        $body = wp_json_encode(['event' => 'refund.succeeded', 'data' => ['refund_id' => $stored->refund_id, 'reference_id' => $id . '-r-' . str_repeat('a', 24)]]);
+        $this->assertTrue($provider->handle_notification($body));
+
+        $this->assertSame(RefundStatus::COMPLETED, Order::find($id)->refunds->first()->status);
+    }
+
+    /**
+     * Make a Xendit provider with a fake client that answers sessions and refunds itself.
+     *
+     * @param array<string, mixed> $session The session that the fake client returns.
+     * @return Xendit
+     * @since 1.0.4
+     */
+    protected function xendit_provider(array $session = [])
+    {
+        foreach (['XenditConstant', 'XenditRejectedException', 'XenditUnknownResultException', 'XenditClient', 'XenditTransactionBuilder', 'Xendit'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-xendit/src/' . $class . '.php';
+        }
+
+        return new class($session) extends Xendit {
+            /** @var array<string, mixed> */
+            protected array $fake_session;
+
+            public function __construct(array $session)
+            {
+                $this->fake_session = $session;
+
+                parent::__construct();
+
+                $this->settings['secret_key'] = 'sk_test';
+            }
+
+            protected function make_client(string $secret_key): XenditClient
+            {
+                $session = $this->fake_session;
+
+                return new class($secret_key, $session) extends XenditClient {
+                    /** @var array<string, mixed> */
+                    protected array $session;
+
+                    public function __construct(string $secret_key, array $session)
+                    {
+                        parent::__construct($secret_key);
+
+                        $this->session = $session;
+                    }
+
+                    public function get_session(string $session_id): array
+                    {
+                        return $this->session;
+                    }
+
+                    public function create_refund(array $payload): array
+                    {
+                        return ['id' => 'rfd-123', 'status' => 'PENDING'];
+                    }
+
+                    public function get_refund(string $refund_id): array
+                    {
+                        return ['id' => $refund_id, 'status' => 'SUCCEEDED'];
                     }
                 };
             }
