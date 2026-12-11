@@ -1,11 +1,13 @@
 <?php
+
 /** Average product rating renderer. */
+
 namespace Kirki\EcommerceElements\Renderers\Meta;
 
 use Kirki\EcommerceElements\Renderers\Meta\Base\EcomMeta;
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
+defined('ABSPATH') || exit;
 
-class RatingAverageMeta extends EcomMeta {}
+class RatingAverageMeta extends EcomMeta
+{
+}
