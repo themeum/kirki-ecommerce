@@ -87,6 +87,8 @@ On any exception: `Log::error()` the reason (known gap 1), then
 - One URL per provider: `webhook_url()`. POST -> `webhook()`, GET ->
   `handle_return($request)`. Tell a browser return from a server message by a
   query argument on the return URLs (`<NAME>Constant::RETURN_ARGUMENT`).
+- No webhook for the merchant to set up: override `has_webhook()` to return
+  `false`.
 - `webhook()` gets no request object. Read `Superglobals::post()`,
   `Superglobals::query()`, `Superglobals::server('HTTP_...')`, or
   `file_get_contents('php://input')` for a raw JSON body that you must sign-check.

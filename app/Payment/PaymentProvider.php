@@ -621,11 +621,14 @@ class PaymentProvider
      * The base implementation accepts everything.
      *
      * @since 1.0.0
+     * @deprecated 1.0.5 No replacement. Kirki eCommerce does not call this method.
      *
      * @return bool
      */
     public function validate_fields()
     {
+        _deprecated_function(__METHOD__, '1.0.5');
+
         return true;
     }
 
@@ -635,12 +638,13 @@ class PaymentProvider
      * Does nothing by default; override in your provider.
      *
      * @since 1.0.0
+     * @deprecated 1.0.5 No replacement. Kirki eCommerce does not call this method.
      *
      * @return void
      */
     public function payment_fields()
     {
-        // Implement this in your provider.
+        _deprecated_function(__METHOD__, '1.0.5');
     }
 
     /**
@@ -655,6 +659,21 @@ class PaymentProvider
      * @return bool
      */
     public function webhook()
+    {
+        return true;
+    }
+
+    /**
+     * Check whether the merchant can use the webhook URL of this provider.
+     *
+     * Override this with false when the gateway sends no webhook. The settings
+     * screen then hides the URL. The webhook endpoint keeps working.
+     *
+     * @since 1.0.5
+     *
+     * @return bool
+     */
+    public function has_webhook()
     {
         return true;
     }

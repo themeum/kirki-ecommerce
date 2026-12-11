@@ -125,6 +125,14 @@ class Clearpay extends PaymentProvider
     }
 
     /**
+     * @inheritDoc
+     */
+    public function has_webhook()
+    {
+        return false;
+    }
+
+    /**
      * Reject a POST to the webhook URL. Clearpay sends no payment webhooks.
      *
      * @return bool Always false.

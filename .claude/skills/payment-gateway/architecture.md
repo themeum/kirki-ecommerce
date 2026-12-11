@@ -7,7 +7,7 @@ exist any more, check the code and fix this file.
 
 | Part                | File                                                       | What it does                                                                                                                            |
 | ------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `PaymentProvider`   | `app/Payment/PaymentProvider.php`                          | Base class. Settings, admin fields, currencies, `pay()`, `refund()`, `webhook()`, `handle_return()`, `webhook_url()`, `format_amount()` |
+| `PaymentProvider`   | `app/Payment/PaymentProvider.php`                          | Base class. Settings, admin fields, currencies, `pay()`, `refund()`, `webhook()`, `handle_return()`, `webhook_url()`, `has_webhook()`, `format_amount()` |
 | `PaymentManager`    | `app/Payment/PaymentManager.php`                           | Registry. Builds the list from offline methods + PayPal + the filter. `Payment::get_provider($id)`                                      |
 | `Payment` facade    | `app/Payment/Facades/Payment.php`                          | Static access to the manager                                                                                                            |
 | `WebhookController` | `app/Payment/WebhookController.php`                        | `POST /payment/webhook/{id}` -> `webhook()`; `GET /payment/webhook/{id}` -> `handle_return($request)`                                   |
@@ -30,6 +30,7 @@ validate_settings()     Validator::make(...)->validate()  all rules 'sometimes|.
 supported_currencies()  ISO codes; [] = no restriction
 pay(Order)              -> PaymentActionDTO               runs once, on order placement
 webhook()               POST to webhook URL, no Request arg; return bool (false = 400)
+has_webhook()           false hides the URL in the admin dialog; default true
 handle_return(Request)  GET to webhook URL; return RedirectResponse|null
 refund(Order, Refund)   throw to stop; return value is ignored by core
 webhook_events()        names shown in the admin dialog (Stripe only)
@@ -50,7 +51,8 @@ The React form (`resources/app/features/settings/payment/components/fields/dynam
 renders only `text`, `password`, `checkbox` (a switch) and `select`. Keys:
 `name`, `label`, `type`, `required`, `description` (info text), `placeholder`,
 `options` (`[{label, value}]`, for select). Any other type renders nothing.
-The edit dialog also shows `webhook_url`, so the merchant can copy it.
+The edit dialog also shows `webhook_url`, so the merchant can copy it, unless
+`has_webhook()` returns `false`.
 
 ### `Order` facade methods that gateways use
 
