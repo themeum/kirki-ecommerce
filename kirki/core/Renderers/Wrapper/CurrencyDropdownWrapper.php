@@ -1,13 +1,13 @@
 <?php
+
 /** The Currency dropdown: kirki-ecom-wrapper with type "currency-dropdown". */
+
 namespace Kirki\EcommerceElements\Renderers\Wrapper;
 
 use Kirki\EcommerceElements\Renderers\Wrapper\Base\EcomWrapper;
 use Kirki\EcommerceElements\Resource\CurrencyResource;
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
+defined('ABSPATH') || exit;
 
 /**
  * Lists the store's active currencies, as the [kecom_currency_switcher] shortcode does, and
@@ -19,34 +19,37 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - kirki_ecommerce_currency_selected: the visitor's currency code, for the picked option.
  * Picking an option sets the kecom_currency cookie and reloads (src/preview/scripts/currencyDropdown).
  */
-class CurrencyDropdownWrapper extends EcomWrapper {
-	public function render( array $props ): string {
-		$currencies = CurrencyResource::all();
-		// Without the plugin the dropdown keeps its design.
-		if ( null === $currencies ) {
-			return parent::render( $props );
-		}
-		if ( count( $currencies ) < 2 ) {
-			return '';
-		}
+class CurrencyDropdownWrapper extends EcomWrapper
+{
+    public function render(array $props): string
+    {
+        $currencies = CurrencyResource::all();
+        // Without the plugin the dropdown keeps its design.
+        if (null === $currencies) {
+            return parent::render($props);
+        }
+        if (count($currencies) < 2) {
+            return '';
+        }
 
-		$current = $currencies[0];
-		$code    = CurrencyResource::current_code();
-		foreach ( $currencies as $currency ) {
-			if ( strtoupper( $currency['code'] ) === strtoupper( $code ) ) {
-				$current = $currency;
-				break;
-			}
-		}
+        $current = $currencies[0];
+        $code    = CurrencyResource::current_code();
+        foreach ($currencies as $currency) {
+            if (strtoupper($currency['code']) === strtoupper($code)) {
+                $current = $currency;
+                break;
+            }
+        }
 
-		$props['options']['kirki_ecommerce_currencies']        = $currencies;
-		$props['options']['kirki_ecommerce_currency']          = $current;
-		$props['options']['kirki_ecommerce_currency_selected'] = $current['code'];
+        $props['options']['kirki_ecommerce_currencies']        = $currencies;
+        $props['options']['kirki_ecommerce_currency']          = $current;
+        $props['options']['kirki_ecommerce_currency_selected'] = $current['code'];
 
-		return parent::render( $props );
-	}
+        return parent::render($props);
+    }
 
-	protected function asset_id(): string {
-		return 'currency-dropdown';
-	}
+    protected function asset_id(): string
+    {
+        return 'currency-dropdown';
+    }
 }
