@@ -632,11 +632,11 @@ class ClearpayTest extends ClearpayTestCase
         $this->assertCount(1, $this->scheduled_checks);
     }
 
-    public function test_webhook_post_without_a_return_argument_is_acknowledged(): void
+    public function test_webhook_post_is_rejected(): void
     {
         $_GET = [];
 
-        $this->assertTrue($this->make_provider()->webhook());
+        $this->assertFalse($this->make_provider()->webhook());
         $this->assertSame([], $this->http_calls);
     }
 

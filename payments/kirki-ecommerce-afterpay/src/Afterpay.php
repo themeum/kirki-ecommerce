@@ -133,6 +133,14 @@ class Afterpay extends PaymentProvider
     }
 
     /**
+     * @inheritDoc
+     */
+    public function has_webhook()
+    {
+        return false;
+    }
+
+    /**
      * Reject a POST to the webhook URL. Afterpay sends no payment webhooks.
      *
      * @return bool Always false.
