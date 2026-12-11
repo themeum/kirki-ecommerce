@@ -185,6 +185,8 @@ The reference selects an accepted template; it does not store a copy of the temp
 
 ## Provider variables
 
+> **Currently off.** The `'variables' => $this->variable_catalog()` line in `core/Http/Controllers/LibraryAssetController.php` is commented out, so the endpoint sends no variables and sync adds none. Variables already on a site stay. Uncomment the line to turn them back on.
+
 The ecommerce variable catalog is `assets/presets/variables/variables.json`. Its `variables` object groups entries under `color`, `size`, `text-style`, and `font-family`. The group sets the type, so an entry has no `type` field. The provider endpoint flattens the groups into one list, and Kirki imports it on source sync.
 
 Each entry needs an `id` starting with `kirki-ecom-`, a `title`, and a `value.default`. The ID is also the CSS name: `kirki-ecom-color-action-primary` is used as `var(--kirki-ecom-color-action-primary)`.
