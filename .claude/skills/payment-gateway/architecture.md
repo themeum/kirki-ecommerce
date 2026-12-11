@@ -126,7 +126,7 @@ that is maintained (Stripe); otherwise write the thin client.
  * Plugin Name:       Kirki eCommerce <Name>
  * Description:       <Name> payment gateway for Kirki eCommerce.
  * Version:           1.0.0
- * Order:             <next free multiple of 10; highest today is 180 (Revolut)>
+ * Order:             <next free multiple of 10; highest today is 190 (Xendit)>
  * Author:            Themeum
  * Author URI:        https://www.themeum.com/
  * License:           GPL-2.0-or-later
@@ -210,8 +210,13 @@ Other patterns in the repo:
   webhook ID or fingerprint setting. Build the client through a protected
   `make_client()` so tests can replace it. (`Stripe::setup_webhook_endpoint()`
   is older and registers on every save without a secret.)
+- **Webhook URL set in the vendor dashboard only** (Xendit): `webhook()` reads the
+  event name from the body, and every event is only a hint that names an
+  object. The API read decides, so no token or signature field is needed. The
+  `secret_key` description tells the merchant to add the URL. Keep the
+  `webhook_url()` shown by core and say the dashboard steps in `docs/<slug>.md`.
 - **Gateway order with its own final state** (Revolut order `failed` or
-  `cancelled` after `expire_pending_after`): the hosted page can retry, but the
+  `cancelled` after `expire_pending_after`, Xendit session `EXPIRED`): the hosted page can retry, but the
   gateway order is final, so any path that reads it may fail the store order
   (`lifecycle.md` section 6). The gateway sends a webhook for the expiry, so no check job is needed.
 - **Idempotency key** on create: `'kirki-<slug>-' . $order->uuid` (Stripe, Klarna,

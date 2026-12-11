@@ -254,6 +254,7 @@ to read the reason. A badge does not stop you from enabling the method.
 | Clearpay | GBP |
 | Mercado Pago | One currency, from the Account Country setting: ARS, BRL, CLP, COP, MXN, PEN or UYU. With no country selected, no declaration |
 | Revolut | No declaration. Revolut refuses a currency that your account or the payment method does not accept |
+| Xendit | One currency, from the Account Country setting: IDR, PHP, VND, THB, SGD or MYR. With no country selected, no declaration |
 | Other gateways | No declaration |
 
 The PayPal list is an upper limit. Your PayPal account can accept fewer currencies.

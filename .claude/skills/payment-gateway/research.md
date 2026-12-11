@@ -13,6 +13,13 @@ sandbox check tasks. Do not guess.
 - Does the gateway have two products with one name (Mercado Pago "Checkout
   Pro" with the Preferences API or with the Orders API)? Choose one, and check
   the URL of every docs page that you quote.
+- Does the vendor keep a legacy product next to its new one (Xendit: the Invoice
+  API is "legacy Payment Link", and Payment Sessions replaces it)? Read the
+  vendor's migration guide, and check that the API pages of the product still
+  exist (Xendit's invoice pages answer 404). Choose the current product. Many
+  docs sites serve a page as plain text when you add `.md` to its URL
+  (`docs.xendit.co/apidocs/create-session.md`); try that and the site's
+  `llms.txt` index before you give up on a page.
 - Is there a separate sandbox host, or do test credentials work on the live
   host? Does the credential prefix tell the mode?
 - Can you read the docs at all? Some docs sites answer HTTP 403 to every
