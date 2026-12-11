@@ -1,14 +1,14 @@
 <?php
+
 /** Renderer for a single filter or sort option item. */
+
 namespace Kirki\EcommerceElements\Renderers\Item;
 
 use Kirki\EcommerceElements\Renderers\Item\Base\EcomItem;
 use Kirki\EcommerceElements\Renderers\Traits\RendersLibraryAsset;
 use WP_HTML_Tag_Processor;
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
+defined('ABSPATH') || exit;
 
 /**
  * Wraps one rendered option of a filter or sort into a kirki-ecom-item element.
@@ -28,57 +28,59 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   - ecom_filter_option array The option data: id, title, count, color?, children?.
  *   - with_style     bool   Whether to include the asset styles.
  */
-class FilterItem extends EcomItem {
-	use RendersLibraryAsset;
+class FilterItem extends EcomItem
+{
+    use RendersLibraryAsset;
 
-	public function render( array $props ): string {
-		$options   = $props['options'] ?? array();
-		$reference = $options['reference'] ?? array();
+    public function render(array $props): string
+    {
+        $options   = $props['options'] ?? [];
+        $reference = $options['reference'] ?? [];
 
-		// If no library asset reference is present, treat as a standard ecom-item.
-		if ( empty( $reference ) ) {
-			return parent::render( $props );
-		}
+        // If no library asset reference is present, treat as a standard ecom-item.
+        if (empty($reference)) {
+            return parent::render($props);
+        }
 
-		$with_style = (bool) ( $options['with_style'] ?? true );
+        $with_style = (bool) ($options['with_style'] ?? true);
 
-		// Remove internal keys before passing options to the asset renderer.
-		$asset_options = array_diff_key(
-			$options,
-			array( 'reference' => true, 'with_style' => true )
-		);
+        // Remove internal keys before passing options to the asset renderer.
+        $asset_options = array_diff_key(
+            $options,
+            ['reference' => true, 'with_style' => true]
+        );
 
-		$html = $this->render_library_asset( $reference, $asset_options, $with_style );
+        $html = $this->render_library_asset($reference, $asset_options, $with_style);
 
-		if ( '' === $html ) {
-			return '';
-		}
+        if ('' === $html) {
+            return '';
+        }
 
-		$tags = new WP_HTML_Tag_Processor( $html );
+        $tags = new WP_HTML_Tag_Processor($html);
 
-		// Skip style/script tags to find the first real visual element.
-		while ( $tags->next_tag() ) {
-			$tag = strtolower( $tags->get_tag() );
-			if ( 'style' !== $tag && 'script' !== $tag ) {
-				break;
-			}
-		}
+        // Skip style/script tags to find the first real visual element.
+        while ($tags->next_tag()) {
+            $tag = strtolower($tags->get_tag());
+            if ('style' !== $tag && 'script' !== $tag) {
+                break;
+            }
+        }
 
-		if ( null === $tags->get_tag() ) {
-			return $html;
-		}
+        if (null === $tags->get_tag()) {
+            return $html;
+        }
 
-		$tags->set_attribute( 'kirki-ecom-item', $this->type );
-		$this->decorate( $tags, $options );
+        $tags->set_attribute('kirki-ecom-item', $this->type);
+        $this->decorate($tags, $options);
 
-		return $tags->get_updated_html();
-	}
+        return $tags->get_updated_html();
+    }
 
-	protected function decorate( WP_HTML_Tag_Processor $tags, array $options ) {
-		$option = $options['ecom_filter_option'] ?? null;
-		if ( is_array( $option ) && ! empty( $option['id'] ) ) {
-			$tags->set_attribute( 'data-filter-option-id', (string) $option['id'] );
-		}
-	}
+    protected function decorate(WP_HTML_Tag_Processor $tags, array $options)
+    {
+        $option = $options['ecom_filter_option'] ?? null;
+        if (is_array($option) && !empty($option['id'])) {
+            $tags->set_attribute('data-filter-option-id', (string) $option['id']);
+        }
+    }
 }
-

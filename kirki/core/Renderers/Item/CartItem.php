@@ -1,5 +1,7 @@
 <?php
+
 /** One cart line (kirki-ecom-item type cart). */
+
 namespace Kirki\EcommerceElements\Renderers\Item;
 
 use Kirki\EcommerceElements\Renderers\Instance\QuantityStepperInstance;
@@ -7,9 +9,7 @@ use Kirki\EcommerceElements\Renderers\Item\Base\EcomItem;
 use Kirki\EcommerceElements\Renderers\Wrapper\CartWrapper;
 use WP_HTML_Tag_Processor;
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
+defined('ABSPATH') || exit;
 
 /**
  * Without a cart (the editor, the hidden footer copy) the item renders as designed.
@@ -21,97 +21,102 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * Inside a cart wrapper (CartWrapper) only the lines of the pages shown render.
  */
-class CartItem extends EcomItem {
-	/** Render option: rendering one line of the loop, so the item renders itself. */
-	private const IN_LINE = 'ecom_cart_line';
+class CartItem extends EcomItem
+{
+    /** Render option: rendering one line of the loop, so the item renders itself. */
+    protected const IN_LINE = 'ecom_cart_line';
 
-	public function render( array $props ): string {
-		$options = $props['options'] ?? array();
+    public function render(array $props): string
+    {
+        $options = $props['options'] ?? [];
 
-		$has_cart    = isset( $options['kirki_ecommerce_cart'] );
-		$is_one_line = ! empty( $options[ self::IN_LINE ] );
-		if ( ! $has_cart || $is_one_line ) {
-			return parent::render( $props );
-		}
+        $has_cart    = isset($options['kirki_ecommerce_cart']);
+        $is_one_line = !empty($options[static::IN_LINE]);
+        if (!$has_cart || $is_one_line) {
+            return parent::render($props);
+        }
 
-		if ( ! $this->is_first_cart_item( $props ) ) {
-			return '';
-		}
+        if (!$this->is_first_cart_item($props)) {
+            return '';
+        }
 
-		$lines = array_values( $options['kirki_ecommerce_cart']['items'] ?? array() );
-		$limit = CartWrapper::line_limit( $options );
-		if ( null !== $limit ) {
-			$lines = array_slice( $lines, 0, $limit );
-		}
+        $lines = array_values($options['kirki_ecommerce_cart']['items'] ?? []);
+        $limit = CartWrapper::line_limit($options);
+        if (null !== $limit) {
+            $lines = array_slice($lines, 0, $limit);
+        }
 
-		$html = '';
-		foreach ( $lines as $line ) {
-			$line_options                              = $options;
-			$line_options['kirki_ecommerce_cart_item'] = $line;
-			$line_options['kirki_ecommerce_product']   = $line['product'] ?? array();
-			$line_options[ self::IN_LINE ]             = true;
+        $html = '';
+        foreach ($lines as $line) {
+            $line_options                              = $options;
+            $line_options['kirki_ecommerce_cart_item'] = $line;
+            $line_options['kirki_ecommerce_product']   = $line['product'] ?? [];
+            $line_options[static::IN_LINE]             = true;
 
-			$props['options'] = $line_options;
-			$html            .= parent::render( $props );
-		}
+            $props['options'] = $line_options;
+            $html            .= parent::render($props);
+        }
 
-		return $html;
-	}
+        return $html;
+    }
 
-	/**
-	 * For the quantity and remove buttons inside the line: data-cart-item-id (PUT / DELETE
-	 * cart/items/{id}), data-variant-id, data-quantity and data-max-quantity (empty when unlimited).
-	 */
-	protected function decorate( WP_HTML_Tag_Processor $tags, array $options ) {
-		$line = $options['kirki_ecommerce_cart_item'] ?? array();
-		if ( empty( $line['id'] ) ) {
-			return;
-		}
+    /**
+     * For the quantity and remove buttons inside the line: data-cart-item-id (PUT / DELETE
+     * cart/items/{id}), data-variant-id, data-quantity and data-max-quantity (empty when unlimited).
+     */
+    protected function decorate(WP_HTML_Tag_Processor $tags, array $options)
+    {
+        $line = $options['kirki_ecommerce_cart_item'] ?? [];
+        if (empty($line['id'])) {
+            return;
+        }
 
-		$tags->set_attribute( 'data-cart-item-id', (string) $line['id'] );
-		$tags->set_attribute( 'data-variant-id', (string) ( $line['product']['variant_id'] ?? '' ) );
-		$quantity = (int) ( $line['quantity'] ?? 1 );
-		$product  = $line['product'] ?? array();
-		// A line that can not be ordered can only go down.
-		$max = '' === QuantityStepperInstance::unavailable_message( $product ) ? $this->max_quantity( $product ) : (string) $quantity;
+        $tags->set_attribute('data-cart-item-id', (string) $line['id']);
+        $tags->set_attribute('data-variant-id', (string) ($line['product']['variant_id'] ?? ''));
+        $quantity = (int) ($line['quantity'] ?? 1);
+        $product  = $line['product'] ?? [];
+        // A line that can not be ordered can only go down.
+        $max = '' === QuantityStepperInstance::unavailable_message($product) ? $this->max_quantity($product) : (string) $quantity;
 
-		$tags->set_attribute( 'data-quantity', (string) $quantity );
-		$tags->set_attribute( 'data-max-quantity', $max );
-	}
+        $tags->set_attribute('data-quantity', (string) $quantity);
+        $tags->set_attribute('data-max-quantity', $max);
+    }
 
-	/** The most the shopper can order: stock when it is tracked without back orders, and the per-order limit. */
-	private function max_quantity( array $product ): string {
-		$limits = array();
+    /** The most the shopper can order: stock when it is tracked without back orders, and the per-order limit. */
+    protected function max_quantity(array $product): string
+    {
+        $limits = [];
 
-		if ( ! empty( $product['track_inventory'] ) && empty( $product['allow_back_order'] ) ) {
-			$limits[] = (int) ( $product['available_quantity'] ?? 0 );
-		}
+        if (!empty($product['track_inventory']) && empty($product['allow_back_order'])) {
+            $limits[] = (int) ($product['available_quantity'] ?? 0);
+        }
 
-		if ( ! empty( $product['has_limit_per_order'] ) && null !== ( $product['max_per_order'] ?? null ) ) {
-			$limits[] = (int) $product['max_per_order'];
-		}
+        if (!empty($product['has_limit_per_order']) && null !== ($product['max_per_order'] ?? null)) {
+            $limits[] = (int) $product['max_per_order'];
+        }
 
-		return $limits ? (string) min( $limits ) : '';
-	}
+        return $limits ? (string) min($limits) : '';
+    }
 
-	/** True when no earlier sibling is a cart item too. */
-	private function is_first_cart_item( array $props ): bool {
-		$elements  = $props['elements'] ?? array();
-		$parent_id = $this->element['parentId'] ?? '';
-		$siblings  = $elements[ $parent_id ]['children'] ?? array();
+    /** True when no earlier sibling is a cart item too. */
+    protected function is_first_cart_item(array $props): bool
+    {
+        $elements  = $props['elements'] ?? [];
+        $parent_id = $this->element['parentId'] ?? '';
+        $siblings  = $elements[$parent_id]['children'] ?? [];
 
-		foreach ( $siblings as $sibling_id ) {
-			if ( $sibling_id === $this->element['id'] ) {
-				return true;
-			}
+        foreach ($siblings as $sibling_id) {
+            if ($sibling_id === $this->element['id']) {
+                return true;
+            }
 
-			$sibling      = $elements[ $sibling_id ] ?? array();
-			$is_cart_item = 'kirki-ecom-item' === ( $sibling['name'] ?? '' ) && 'cart' === ( $sibling['properties']['type'] ?? '' );
-			if ( $is_cart_item ) {
-				return false;
-			}
-		}
+            $sibling      = $elements[$sibling_id] ?? [];
+            $is_cart_item = 'kirki-ecom-item' === ($sibling['name'] ?? '') && 'cart' === ($sibling['properties']['type'] ?? '');
+            if ($is_cart_item) {
+                return false;
+            }
+        }
 
-		return true;
-	}
+        return true;
+    }
 }
