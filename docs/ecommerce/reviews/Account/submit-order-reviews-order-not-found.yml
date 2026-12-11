@@ -1,0 +1,76 @@
+info:
+  name: submit order reviews (order not found)
+  type: http
+  seq: 4
+  tags:
+    - reviews
+
+http:
+  method: POST
+  url: "{{baseUrl}}/account/orders/999999999/reviews"
+  body:
+    type: json
+    data: |-
+      {
+        "reviews": [
+          {
+            "product_id": 1,
+            "rating": 5,
+            "content": "Arrived on time and exactly as described."
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('an order that does not exist, or is not the customer\'s, answers 404', function () {
+          expect(res.status).to.equal(404);
+          expect(res.body.message).to.equal('Order not found.');
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 404 Response
+    description: "Failure - The order does not exist or belongs to another customer"
+    request:
+      url: "{{baseUrl}}/account/orders/999999999/reviews"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "reviews": [
+              {
+                "product_id": 1,
+                "rating": 5,
+                "content": "Arrived on time and exactly as described."
+              }
+            ]
+          }
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Order not found.",
+            "success": false
+          }
+
+docs: |-
+  ## Submit Order Reviews (Order Not Found)
+
+  Sends reviews for an order that does not exist. An order of another customer gives the same answer, so a customer cannot find out which orders exist.

@@ -1,0 +1,139 @@
+info:
+  name: bulk hide
+  type: http
+  seq: 5
+  tags:
+    - reviews
+
+http:
+  method: POST
+  url: "{{baseUrl}}/reviews/bulk"
+  body:
+    type: json
+    data: |-
+      {
+        "action": "hide",
+        "ids": [{{review_id}}]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('hides the review', function () {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.affected).to.equal(1);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: "Success - Returns the number of reviews that existed"
+    request:
+      url: "{{baseUrl}}/reviews/bulk"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "action": "hide",
+            "ids": [
+              1
+            ]
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "affected": 1
+            },
+            "message": "Reviews updated successfully.",
+            "success": true
+          }
+  - name: 422 Response (action)
+    description: "Failure - The action is not valid"
+    request:
+      url: "{{baseUrl}}/reviews/bulk"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "action": "nope",
+            "ids": [
+              1
+            ]
+          }
+    response:
+      status: 422
+      statusText: Unprocessable Entity
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Validation failed!",
+            "errors": {
+              "action": [
+                "The  field must be in the list of \"approve, unapprove, spam, hide, delete\"."
+              ]
+            },
+            "success": false
+          }
+  - name: 422 Response (ids)
+    description: "Failure - The list of IDs is empty"
+    request:
+      url: "{{baseUrl}}/reviews/bulk"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "action": "approve",
+            "ids": []
+          }
+    response:
+      status: 422
+      statusText: Unprocessable Entity
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Validation failed!",
+            "errors": {
+              "ids": [
+                "The  field is required.",
+                "The field  must have at least 1 items."
+              ]
+            },
+            "success": false
+          }
+
+docs: |-
+  ## Bulk Action
+
+  Applies one action to many reviews. `action` is `approve` (status `approved`), `unapprove` (`pending`), `spam`, `hide` (`hidden`) or `delete` (the review and its replies are deleted).
+
+  - `ids` is a list with at least one review ID. An ID that matches no review is ignored.
+  - All changes are saved together. If a database error stops the action, nothing changes.
+  - The answer is `{ "affected": N }`, with N the number of reviews that existed.
+  - The hooks fire after the changes are saved.

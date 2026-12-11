@@ -1,0 +1,106 @@
+info:
+  name: public list with replies
+  type: http
+  seq: 3
+  tags:
+    - reviews
+
+http:
+  method: GET
+  url: "{{baseUrl}}/products/{{review_product_id}}/reviews"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('the approved review is public and counted', function () {
+          expect(res.status).to.equal(200);
+          const review = res.body.data.reviews.results.find(function (item) { return item.id === Number(bru.getVar('review_id')); });
+          expect(review, 'the review of the run').to.exist;
+          expect(res.body.data.summary.count).to.be.at.least(1);
+        });
+
+        test('shoppers see the reply under the store name, without the administrator', function () {
+          const review = res.body.data.reviews.results.find(function (item) { return item.id === Number(bru.getVar('review_id')); });
+          expect(review.replies).to.have.lengthOf(1);
+          expect(review.replies[0]).to.have.all.keys('id', 'content', 'author_name', 'created_at');
+          expect(review.replies[0].content).to.equal('Thanks a lot, we are glad you like it.');
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: "Success - An approved review with the public reply"
+    request:
+      url: "{{baseUrl}}/products/32/reviews"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "reviews": {
+                "results": [
+                  {
+                    "id": 1,
+                    "rating": 5,
+                    "title": "Great scarf",
+                    "content": "Soft, warm and well made. I wear it every day.",
+                    "author_name": "Sarah Johnson",
+                    "is_verified": false,
+                    "created_at": "2026-12-02T07:37:39.000000Z",
+                    "replies": [
+                      {
+                        "id": 1,
+                        "content": "Thank you for your review!",
+                        "author_name": "Kirki Ecommerce",
+                        "created_at": "2026-12-02T07:37:54.000000Z"
+                      }
+                    ]
+                  }
+                ],
+                "total": 1,
+                "count": 1,
+                "per_page": 10,
+                "current_page": 1,
+                "last_page": 1,
+                "from": 1,
+                "to": 1,
+                "has_more_pages": false
+              },
+              "summary": {
+                "count": 1,
+                "average": 5,
+                "breakdown": {
+                  "5": 1,
+                  "4": 0,
+                  "3": 0,
+                  "2": 0,
+                  "1": 0
+                },
+                "verified_count": 0
+              },
+              "is_enabled_reviews": true,
+              "is_enabled_star_ratings": true
+            },
+            "message": "Reviews retrieved successfully.",
+            "success": true
+          }
+
+docs: |-
+  ## Public List With Replies
+
+  The public list after the review is approved and has a reply. A public reply has only `id`, `content`, `author_name` and `created_at`.
+  The author is the store name from the general settings. The name, email and ID of the administrator are never public.

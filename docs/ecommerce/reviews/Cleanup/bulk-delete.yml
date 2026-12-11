@@ -1,0 +1,77 @@
+info:
+  name: bulk delete
+  type: http
+  seq: 3
+  tags:
+    - reviews
+
+http:
+  method: POST
+  url: "{{baseUrl}}/reviews/bulk"
+  body:
+    type: json
+    data: |-
+      {
+        "action": "delete",
+        "ids": [{{review_id_3}}]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        // Deletes the review that **submit order reviews** stored. Skip the request when none was stored.
+        if (!bru.getVar('review_id_3')) {
+          bru.runner.skipRequest();
+        }
+    - type: tests
+      code: |-
+        test('deletes the order review', function () {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.affected).to.equal(1);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: "Success - The reviews and their replies are deleted"
+    request:
+      url: "{{baseUrl}}/reviews/bulk"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "action": "delete",
+            "ids": [
+              2
+            ]
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "affected": 1
+            },
+            "message": "Reviews updated successfully.",
+            "success": true
+          }
+
+docs: |-
+  ## Bulk Delete
+
+  Sends the `delete` action for the review that **submit order reviews** stored. The request is skipped when that request did not run.

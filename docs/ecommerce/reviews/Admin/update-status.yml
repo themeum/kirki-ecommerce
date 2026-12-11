@@ -1,0 +1,144 @@
+info:
+  name: update status
+  type: http
+  seq: 4
+  tags:
+    - reviews
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/reviews/{{review_id}}/status"
+  body:
+    type: json
+    data: |-
+      {
+        "status": "approved"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('approves the review', function () {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.id).to.equal(Number(bru.getVar('review_id')));
+          expect(res.body.data.status).to.equal('approved');
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: "Success - Returns the review with its new status"
+    request:
+      url: "{{baseUrl}}/reviews/1/status"
+      method: PATCH
+      body:
+        type: json
+        data: |-
+          {
+            "status": "approved"
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "id": 1,
+              "status": "approved",
+              "rating": 5,
+              "title": "Great scarf",
+              "content": "Soft, warm and well made. I wear it every day.",
+              "is_verified": false,
+              "order_item_id": null,
+              "product": {
+                "id": 32,
+                "title": "H&M Silk Scarf",
+                "slug": "hm-silk-scarf"
+              },
+              "customer": {
+                "name": "Sarah Johnson",
+                "email": "sarah.johnson@example.com",
+                "user_id": 5
+              },
+              "reply_count": 0,
+              "has_reply": false,
+              "created_at": "2026-12-02T07:37:39.000000Z",
+              "updated_at": "2026-12-02T07:37:39.000000Z",
+              "replies": []
+            },
+            "message": "Review status updated successfully.",
+            "success": true
+          }
+  - name: 422 Response
+    description: "Failure - The status is not valid"
+    request:
+      url: "{{baseUrl}}/reviews/1/status"
+      method: PATCH
+      body:
+        type: json
+        data: |-
+          {
+            "status": "bogus"
+          }
+    response:
+      status: 422
+      statusText: Unprocessable Entity
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Validation failed!",
+            "errors": {
+              "status": [
+                "The  field must be in the list of \"pending, approved, spam, hidden\"."
+              ]
+            },
+            "success": false
+          }
+  - name: 404 Response
+    description: "Failure - The review does not exist"
+    request:
+      url: "{{baseUrl}}/reviews/999999/status"
+      method: PATCH
+      body:
+        type: json
+        data: |-
+          {
+            "status": "approved"
+          }
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Review not found.",
+            "success": false
+          }
+
+docs: |-
+  ## Update Review Status
+
+  Sets the status of one review: `pending`, `approved`, `spam` or `hidden`. It returns the review. Setting the status the review already has succeeds and changes nothing.
+
+  A status change fires the action `kirki_ecommerce_review_status_changed`. Only `approved` reviews are public and counted in ratings.

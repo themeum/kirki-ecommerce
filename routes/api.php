@@ -34,11 +34,13 @@ use Kirki\Ecommerce\App\Http\Controllers\Api\ShippingProfileController;
 use Kirki\Ecommerce\App\Http\Controllers\Api\CartController;
 use Kirki\Ecommerce\App\Http\Controllers\Api\OrderController;
 use Kirki\Ecommerce\App\Http\Controllers\Api\OrderActivityController;
+use Kirki\Ecommerce\App\Http\Controllers\Api\ReviewController;
 use Kirki\Ecommerce\App\Http\Controllers\Api\PageController;
 use Kirki\Ecommerce\App\Http\Controllers\Api\Site\AccountController;
 use Kirki\Ecommerce\App\Http\Controllers\Api\Site\AddressController;
 use Kirki\Ecommerce\App\Http\Controllers\Api\Site\CheckoutController;
 use Kirki\Ecommerce\App\Http\Controllers\Site\OrderActivityController as SiteOrderActivityController;
+use Kirki\Ecommerce\App\Http\Controllers\Api\Site\ReviewController as SiteReviewController;
 use Kirki\Ecommerce\App\Http\Controllers\Api\Site\SiteController;
 use Kirki\Ecommerce\App\Http\Controllers\Api\Site\WishlistController;
 use Kirki\Ecommerce\App\Payment\WebhookController;
@@ -93,6 +95,17 @@ Route::group(['middleware' => [AuthMiddleware::class, AdminMiddleware::class]], 
     Route::put('/brands/{id}', [BrandController::class, 'update']);
     Route::delete('/brands/{id}', [BrandController::class, 'delete']);
     Route::post('/brands/bulk', [BrandController::class, 'bulk_actions']);
+
+    // Reviews
+    Route::get('/reviews', [ReviewController::class, 'get']);
+    Route::get('/reviews/summary', [ReviewController::class, 'summary']);
+    Route::post('/reviews/bulk', [ReviewController::class, 'bulk']);
+    Route::get('/reviews/{id}', [ReviewController::class, 'show'])->where('id', '[\d]+');
+    Route::patch('/reviews/{id}/status', [ReviewController::class, 'update_status'])->where('id', '[\d]+');
+    Route::delete('/reviews/{id}', [ReviewController::class, 'delete'])->where('id', '[\d]+');
+    Route::post('/reviews/{id}/replies', [ReviewController::class, 'add_reply'])->where('id', '[\d]+');
+    Route::put('/reviews/{id}/replies/{reply_id}', [ReviewController::class, 'update_reply'])->where(['id' => '[\d]+', 'reply_id' => '[\d]+']);
+    Route::delete('/reviews/{id}/replies/{reply_id}', [ReviewController::class, 'delete_reply'])->where(['id' => '[\d]+', 'reply_id' => '[\d]+']);
 
     // Categories
     Route::get('/categories', [CategoryController::class, 'get']);
@@ -266,6 +279,12 @@ Route::group(['middleware' => [AuthMiddleware::class, AdminMiddleware::class]], 
 // Site api endpoints.
 Route::get('/shop/products', [SiteController::class, 'products']);
 
+// Product review api endpoints, public. Submitting is rate limited.
+Route::get('/products/{id}/reviews', [SiteReviewController::class, 'index'])->where('id', '[\d]+');
+Route::get('/products/{id}/reviews/eligibility', [SiteReviewController::class, 'eligibility'])->where('id', '[\d]+');
+Route::post('/products/{id}/reviews', [SiteReviewController::class, 'store'])->where('id', '[\d]+')
+    ->throttle(5, 1);
+
 // Cart api endpoints for guest card.
 Route::get('/cart', [CartController::class, 'get']);
 Route::post('/cart/items', [CartController::class, 'add_item']);
@@ -300,6 +319,11 @@ Route::group([
     Route::post('/wishlist', [WishlistController::class, 'add_item']);
     Route::delete('/wishlist/{id}', [WishlistController::class, 'remove_item'])->where('id', '[\d]+');
     Route::delete('/wishlist/empty', [WishlistController::class, 'empty_wishlist']);
+
+    Route::post('/orders/{id}/reviews', [SiteReviewController::class, 'store_for_order'])->where('id', '[\d]+');
+    Route::get('/reviewable-items', [SiteReviewController::class, 'reviewable_items']);
+    Route::put('/reviews/{id}', [SiteReviewController::class, 'update'])->where('id', '[\d]+');
+    Route::delete('/reviews/{id}', [SiteReviewController::class, 'delete'])->where('id', '[\d]+');
 
     // Resend verification email.
     Route::post('/resend-verification-email', [AccountController::class, 'resend_verification_email'])

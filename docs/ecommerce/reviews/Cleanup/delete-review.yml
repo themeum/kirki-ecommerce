@@ -1,0 +1,92 @@
+info:
+  name: delete review
+  type: http
+  seq: 1
+  tags:
+    - reviews
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/reviews/{{review_id}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('deletes the review of the run', function () {
+          expect(res.status).to.equal(200);
+          expect(res.body.data).to.equal(true);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: "Success - The review and its replies are deleted"
+    request:
+      url: "{{baseUrl}}/reviews/1"
+      method: DELETE
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": true,
+            "message": "Review deleted successfully.",
+            "success": true
+          }
+  - name: 404 Response
+    description: "Failure - The review does not exist"
+    request:
+      url: "{{baseUrl}}/reviews/999999"
+      method: DELETE
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Review not found.",
+            "success": false
+          }
+  - name: 401 Response
+    description: "Failure - Not logged in"
+    request:
+      url: "{{baseUrl}}/reviews/1"
+      method: DELETE
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "code": "rest_forbidden",
+            "message": "You have to be logged in.",
+            "data": {
+              "status": 401
+            }
+          }
+
+docs: |-
+  ## Delete Review
+
+  Deletes a review of any status, with its replies. A missing review answers 404. The author can then review the product again.

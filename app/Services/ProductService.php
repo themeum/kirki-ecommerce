@@ -27,6 +27,7 @@ use Kirki\Ecommerce\Framework\Http\Response;
 use Kirki\Ecommerce\Framework\Supports\Facades\Date;
 use Kirki\Ecommerce\Framework\Wordpress\FilterHook;
 
+use function Kirki\Ecommerce\Framework\app;
 use function Kirki\Ecommerce\Framework\throw_if;
 use function Kirki\Ecommerce\Framework\user;
 use function Kirki\Ecommerce\Framework\with_prefix;
@@ -80,12 +81,17 @@ class ProductService
      *
      * @since 1.0.0
      *
-     * @param ProductListFilterDTO $filters Search, status, price, taxonomy, sorting and pagination filters.
+     * @param ProductListFilterDTO $filters      Search, status, price, taxonomy, sorting and pagination filters.
+     * @param bool                 $with_ratings Whether to load each product's approved review count and average rating.
      * @return Paginator
      */
-    public function paginated(ProductListFilterDTO $filters)
+    public function paginated(ProductListFilterDTO $filters, bool $with_ratings = false)
     {
         $query = $this->list_query();
+
+        if ($with_ratings && app(ReviewService::class)->is_enabled()) {
+            $query->with_count('approved_reviews')->with_avg('approved_reviews', 'rating');
+        }
 
         $page = $this->apply_filters($query, $filters)->paginate($filters->limit ?? Pagination::LIMIT, $filters->page ?? 1);
 
@@ -137,6 +143,26 @@ class ProductService
         $product = Product::with(['brand', 'categories', 'tags', 'collections', 'attributes', 'attribute_values', 'variants.attribute_values', 'media'])->find($id);
 
         throw_if(empty($product), __('Product not found.', 'kirki-ecommerce'), NotFoundException::class, Response::NOT_FOUND);
+
+        return $product;
+    }
+
+    /**
+     * Find a published product by ID, or throw an exception.
+     *
+     * A draft, scheduled or archived product counts as missing.
+     *
+     * @since 1.0.4
+     *
+     * @param int $id Product ID.
+     * @return Product
+     * @throws NotFoundException When the product does not exist or is not published.
+     */
+    public function find_published_or_fail(int $id)
+    {
+        $product = Product::where(['id' => $id, 'status' => ProductStatus::PUBLISHED])->first();
+
+        throw_if(!$product, __('Product not found.', 'kirki-ecommerce'), NotFoundException::class, Response::NOT_FOUND);
 
         return $product;
     }
@@ -683,7 +709,7 @@ class ProductService
         $filters_dto->page = intval($filters['current_page'] ?? 1);
         $filters_dto->sort_order = null;
 
-        $products = $this->paginated($filters_dto);
+        $products = $this->paginated($filters_dto, true);
 
         return [
             'products' => $products,

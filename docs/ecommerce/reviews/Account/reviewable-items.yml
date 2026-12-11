@@ -1,0 +1,125 @@
+info:
+  name: reviewable items
+  type: http
+  seq: 1
+  tags:
+    - reviews
+
+http:
+  method: GET
+  url: "{{baseUrl}}/account/reviewable-items"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        // When the logged-in user has a delivered order that waits for a review, the next requests use it.
+        const items = (res.body && res.body.data) || [];
+        bru.setVar('review_order_id', items.length ? items[0].order_id : '');
+        bru.setVar('review_order_product_id', items.length ? items[0].product.id : '');
+    - type: tests
+      code: |-
+        test('returns the delivered items that wait for a review', function () {
+          expect(res.status).to.equal(200);
+          expect(res.body.data).to.be.an('array');
+          res.body.data.forEach(function (item) {
+            expect(item).to.have.all.keys('order_id', 'order_number', 'order_item_id', 'delivered_at', 'product');
+            expect(item.product).to.include.keys('id', 'title', 'slug', 'image');
+          });
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: "Success - Delivered items of the user that wait for a review, newest delivery first"
+    request:
+      url: "{{baseUrl}}/account/reviewable-items"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": [
+              {
+                "order_id": 25758,
+                "order_number": "025758",
+                "order_item_id": 42886,
+                "delivered_at": "2026-11-27 07:42:04",
+                "product": {
+                  "id": 18,
+                  "title": "Tommy Hilfiger Essential Knit Sweater",
+                  "slug": "tommy-hilfiger-essential-knit-sweater",
+                  "image": {
+                    "id": "38",
+                    "filename": "tommy-hilfiger-knit-sweater.jpg",
+                    "url": "http://example.com/wp-content/uploads/2026/12/tommy-hilfiger-knit-sweater.jpg",
+                    "mime": "image/jpeg",
+                    "type": "image"
+                  }
+                }
+              }
+            ],
+            "message": "Reviewable items retrieved successfully.",
+            "success": true
+          }
+  - name: 200 Response (empty)
+    description: "Success - Nothing waits for a review, or reviews are off"
+    request:
+      url: "{{baseUrl}}/account/reviewable-items"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": [],
+            "message": "Reviewable items retrieved successfully.",
+            "success": true
+          }
+  - name: 401 Response
+    description: "Failure - Not logged in"
+    request:
+      url: "{{baseUrl}}/account/reviewable-items"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "code": "rest_forbidden",
+            "message": "You have to be logged in.",
+            "data": {
+              "status": 401
+            }
+          }
+
+docs: |-
+  ## Reviewable Items
+
+  Lists the items of delivered orders of the logged-in customer that wait for a review. Each product appears once, with its latest delivery.
+  Unpublished products and products the customer already reviewed are left out. The list is empty when reviews are off.
+
+  The request saves the first order in the run variables `review_order_id` and `review_order_product_id`. The next requests use them. When the list is empty, they are skipped or use an order ID that does not exist.

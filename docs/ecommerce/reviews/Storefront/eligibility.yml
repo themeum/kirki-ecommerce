@@ -1,0 +1,105 @@
+info:
+  name: eligibility
+  type: http
+  seq: 2
+  tags:
+    - reviews
+
+http:
+  method: GET
+  url: "{{baseUrl}}/products/{{review_product_id}}/reviews/eligibility"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('the logged-in user can review the product', function () {
+          expect(res.status).to.equal(200);
+          const data = res.body.data;
+          expect(data.can_review).to.equal(true);
+          expect(data.reason).to.equal(null);
+          expect(data.requires_guest_fields).to.equal(false);
+          expect(data.own_review).to.equal(null);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: "Success - The user can review the product"
+    request:
+      url: "{{baseUrl}}/products/32/reviews/eligibility"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "can_review": true,
+              "reason": null,
+              "would_be_verified": false,
+              "requires_guest_fields": false,
+              "own_review": null
+            },
+            "message": "Review eligibility retrieved successfully.",
+            "success": true
+          }
+  - name: 200 Response (already reviewed)
+    description: "Success - The user has a review of this product"
+    request:
+      url: "{{baseUrl}}/products/32/reviews/eligibility"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "can_review": false,
+              "reason": "already_reviewed",
+              "would_be_verified": false,
+              "requires_guest_fields": false,
+              "own_review": {
+                "id": 1,
+                "product_id": 32,
+                "rating": 5,
+                "title": "Great scarf",
+                "content": "Soft, warm and well made. I wear it every day.",
+                "is_verified": false,
+                "status": "pending",
+                "created_at": "2026-12-02T07:37:39.769558Z",
+                "updated_at": "2026-12-02T07:37:39.769558Z"
+              }
+            },
+            "message": "Review eligibility retrieved successfully.",
+            "success": true
+          }
+
+docs: |-
+  ## Review Eligibility
+
+  Tells the current visitor whether they can review a product. The route is public, and the answer depends on who sends the request.
+
+  - `can_review`: `true` when a submit is accepted.
+  - `reason`: why not. One of `disabled`, `product_unavailable`, `login_required`, `already_reviewed` or `purchase_required`. `null` when the visitor can review.
+  - `would_be_verified`: `true` when the review would be saved as a verified purchase.
+  - `requires_guest_fields`: `true` when a guest can review and must send a name and an email. It is `false` for a logged-in user, and for a guest who must log in first.
+  - `own_review`: the visitor's review with its `status`, or `null`.
+  - See `docs/reviews.md`, section 4.

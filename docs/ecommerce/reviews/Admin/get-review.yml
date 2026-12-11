@@ -1,0 +1,117 @@
+info:
+  name: get review
+  type: http
+  seq: 3
+  tags:
+    - reviews
+
+http:
+  method: GET
+  url: "{{baseUrl}}/reviews/{{review_id}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('returns the review with an empty reply list', function () {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.id).to.equal(Number(bru.getVar('review_id')));
+          expect(res.body.data.status).to.equal('pending');
+          expect(res.body.data.replies).to.be.an('array').that.is.empty;
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: "Success - The review with its replies, oldest first"
+    request:
+      url: "{{baseUrl}}/reviews/1"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "id": 1,
+              "status": "pending",
+              "rating": 5,
+              "title": "Great scarf",
+              "content": "Soft, warm and well made. I wear it every day.",
+              "is_verified": false,
+              "order_item_id": null,
+              "product": {
+                "id": 32,
+                "title": "H&M Silk Scarf",
+                "slug": "hm-silk-scarf"
+              },
+              "customer": {
+                "name": "Sarah Johnson",
+                "email": "sarah.johnson@example.com",
+                "user_id": 5
+              },
+              "reply_count": 0,
+              "has_reply": false,
+              "created_at": "2026-12-02T07:37:39.000000Z",
+              "updated_at": "2026-12-02T07:37:39.000000Z",
+              "replies": []
+            },
+            "message": "Review retrieved successfully.",
+            "success": true
+          }
+  - name: 404 Response
+    description: "Failure - The review does not exist"
+    request:
+      url: "{{baseUrl}}/reviews/999999"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Review not found.",
+            "success": false
+          }
+  - name: 401 Response
+    description: "Failure - Not logged in"
+    request:
+      url: "{{baseUrl}}/reviews/1"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "code": "rest_forbidden",
+            "message": "You have to be logged in.",
+            "data": {
+              "status": 401
+            }
+          }
+
+docs: |-
+  ## Get Review
+
+  Returns one review of any status, with its replies, oldest first. A missing review answers 404.

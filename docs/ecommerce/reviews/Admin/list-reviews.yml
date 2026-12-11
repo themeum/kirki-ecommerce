@@ -1,0 +1,194 @@
+info:
+  name: list reviews
+  type: http
+  seq: 1
+  tags:
+    - reviews
+
+http:
+  method: GET
+  url: "{{baseUrl}}/reviews?status=pending&search=Bruno review test&sort_by=created_at&sort_order=desc&page=1&limit=10"
+  params:
+    - name: status
+      value: "pending"
+      type: query
+    - name: rating
+      value: "5"
+      type: query
+      disabled: true
+    - name: product_id
+      value: "32"
+      type: query
+      disabled: true
+    - name: search
+      value: "Bruno review test"
+      type: query
+    - name: sort_by
+      value: "created_at"
+      type: query
+    - name: sort_order
+      value: "desc"
+      type: query
+    - name: page
+      value: "1"
+      type: query
+    - name: limit
+      value: "10"
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('lists the pending review of the run, with the admin-only fields', function () {
+          expect(res.status).to.equal(200);
+          const reviews = res.body.data.reviews;
+          expect(reviews.has_records).to.equal(true);
+          const review = reviews.results.find(function (item) { return item.id === Number(bru.getVar('review_id')); });
+          expect(review, 'the review of the run').to.exist;
+          expect(review.status).to.equal('pending');
+          expect(review.customer).to.have.all.keys('name', 'email', 'user_id');
+          expect(review.product.id).to.equal(Number(bru.getVar('review_product_id')));
+        });
+
+        test('returns the count of every status', function () {
+          expect(res.body.data.counts).to.have.all.keys('all', 'pending', 'approved', 'spam', 'hidden');
+          expect(res.body.data.counts.pending).to.be.at.least(1);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: "Success - A page of reviews and the count of every status"
+    request:
+      url: "{{baseUrl}}/reviews?status=pending"
+      method: GET
+      params:
+        - name: status
+          value: "pending"
+          type: query
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "reviews": {
+                "results": [
+                  {
+                    "id": 1,
+                    "status": "pending",
+                    "rating": 5,
+                    "title": "Great scarf",
+                    "content": "Soft, warm and well made. I wear it every day.",
+                    "is_verified": false,
+                    "order_item_id": null,
+                    "product": {
+                      "id": 32,
+                      "title": "H&M Silk Scarf",
+                      "slug": "hm-silk-scarf"
+                    },
+                    "customer": {
+                      "name": "Sarah Johnson",
+                      "email": "sarah.johnson@example.com",
+                      "user_id": 5
+                    },
+                    "reply_count": 0,
+                    "has_reply": false,
+                    "created_at": "2026-12-02T07:37:39.000000Z",
+                    "updated_at": "2026-12-02T07:37:39.000000Z"
+                  }
+                ],
+                "total": 1,
+                "count": 1,
+                "per_page": 10,
+                "current_page": 1,
+                "last_page": 1,
+                "from": 1,
+                "to": 1,
+                "has_more_pages": false,
+                "has_records": true
+              },
+              "counts": {
+                "all": 1,
+                "pending": 1,
+                "approved": 0,
+                "spam": 0,
+                "hidden": 0
+              }
+            },
+            "message": "Reviews retrieved successfully.",
+            "success": true
+          }
+  - name: 422 Response
+    description: "Failure - The status is not valid"
+    request:
+      url: "{{baseUrl}}/reviews?status=bogus"
+      method: GET
+      params:
+        - name: status
+          value: "bogus"
+          type: query
+    response:
+      status: 422
+      statusText: Unprocessable Entity
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Validation failed!",
+            "errors": {
+              "status": [
+                "The  field must be in the list of \"pending, approved, spam, hidden\"."
+              ]
+            },
+            "success": false
+          }
+  - name: 401 Response
+    description: "Failure - Not logged in"
+    request:
+      url: "{{baseUrl}}/reviews"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "code": "rest_forbidden",
+            "message": "You have to be logged in.",
+            "data": {
+              "status": 401
+            }
+          }
+
+docs: |-
+  ## List Reviews (Admin)
+
+  Lists the reviews of any status. Only administrators can use it.
+
+  - `status`: `pending`, `approved`, `spam` or `hidden`. Without it, `spam` reviews are not listed.
+  - `rating`, `product_id`: filters. `search`: text in the title, text, author name or author email. The filters and the search combine.
+  - `sort_by`: `created_at` (default) or `rating`. `sort_order`: `asc` or `desc` (default). `page` and `limit` page the list; there is no maximum for `limit`.
+  - `reviews.has_records` is `true` when the store has any review, also when the filters match none.
+  - `counts` holds the number of reviews for each status. `all` counts every status except `spam`. The counts do not change with the filters or the search.
+  - This is the only API that shows the author email.

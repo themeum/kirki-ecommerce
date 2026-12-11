@@ -6,6 +6,7 @@ defined('ABSPATH') || exit;
 
 use Kirki\Ecommerce\App\Concerns\HasSlug;
 use Kirki\Ecommerce\App\Concerns\HasDateRangeFilter;
+use Kirki\Ecommerce\App\Constants\Review\ReviewStatus;
 use Kirki\Ecommerce\Framework\Database\Query\Model;
 
 /**
@@ -72,6 +73,21 @@ class Product extends Model
     public function variants()
     {
         return $this->has_many(Variant::class, 'product_id', 'id');
+    }
+
+    /**
+     * Define the approved reviews of this product, the only reviews shoppers see and ratings count.
+     *
+     * Use it with with_count() and with_avg() to load the review count and the average rating in the list query.
+     *
+     * @since 1.0.4
+     *
+     * @return \Kirki\Ecommerce\Framework\Database\Query\Relations\HasMany
+     */
+    public function approved_reviews()
+    {
+        return $this->has_many(Review::class, 'product_id', 'id')
+            ->where('status', ReviewStatus::APPROVED);
     }
 
     /**

@@ -1,0 +1,145 @@
+info:
+  name: update own review
+  type: http
+  seq: 6
+  tags:
+    - reviews
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/account/reviews/{{review_id_2}}"
+  body:
+    type: json
+    data: |-
+      {
+        "rating": 5,
+        "title": "Bruno review test B (edited)",
+        "content": "Even better after a month of use. Still recommended."
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('changes the rating, the title and the text', function () {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.id).to.equal(Number(bru.getVar('review_id_2')));
+          expect(res.body.data.rating).to.equal(5);
+          expect(res.body.data.title).to.equal('Bruno review test B (edited)');
+        });
+
+        test('with manual moderation the edited review waits for approval', function () {
+          expect(res.body.data.status).to.equal('pending');
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: "Success - Returns the edited review"
+    request:
+      url: "{{baseUrl}}/account/reviews/1"
+      method: PUT
+      body:
+        type: json
+        data: |-
+          {
+            "rating": 4,
+            "title": "Great scarf, edited",
+            "content": "Updated: still soft and warm after a month of use."
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "id": 1,
+              "product_id": 32,
+              "rating": 4,
+              "title": "Great scarf, edited",
+              "content": "Updated: still soft and warm after a month of use.",
+              "is_verified": false,
+              "status": "pending",
+              "created_at": "2026-12-02T07:37:39.769558Z",
+              "updated_at": "2026-12-02T07:38:03.270003Z"
+            },
+            "message": "Review updated successfully.",
+            "success": true
+          }
+  - name: 422 Response
+    description: "Failure - The rating is not valid"
+    request:
+      url: "{{baseUrl}}/account/reviews/1"
+      method: PUT
+      body:
+        type: json
+        data: |-
+          {
+            "rating": 0
+          }
+    response:
+      status: 422
+      statusText: Unprocessable Entity
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Validation failed!",
+            "errors": {
+              "rating": [
+                "The field  must be greater than or equal to 1."
+              ]
+            },
+            "success": false
+          }
+  - name: 401 Response
+    description: "Failure - Not logged in"
+    request:
+      url: "{{baseUrl}}/account/reviews/1"
+      method: PUT
+      body:
+        type: json
+        data: |-
+          {
+            "rating": 4
+          }
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "code": "rest_forbidden",
+            "message": "You have to be logged in.",
+            "data": {
+              "status": 401
+            }
+          }
+
+docs: |-
+  ## Update Own Review
+
+  Edits a review of the logged-in user. `rating` is required. `title` and `content` follow the rules of **submit review**.
+
+  - The verified flag does not change.
+  - With `manual` moderation, an edited review goes back to `pending`, unless it is `spam` or `hidden`. With `auto` it keeps its status.
+  - A review of another user answers 404, like a review that does not exist.

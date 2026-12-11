@@ -161,6 +161,20 @@ class OrderService
     }
 
     /**
+     * Find the item of an order for a product.
+     *
+     * @since 1.0.4
+     *
+     * @param int $order_id   Order ID.
+     * @param int $product_id Product ID.
+     * @return OrderItem|null Null when the order has no item for the product.
+     */
+    public function find_order_item_by_product(int $order_id, int $product_id)
+    {
+        return OrderItem::where(['order_id' => $order_id, 'product_id' => $product_id])->first();
+    }
+
+    /**
      * Update an order item by ID.
      *
      * @since 1.0.0

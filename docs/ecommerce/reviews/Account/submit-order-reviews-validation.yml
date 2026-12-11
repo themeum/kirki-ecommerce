@@ -1,0 +1,70 @@
+info:
+  name: submit order reviews (validation)
+  type: http
+  seq: 5
+  tags:
+    - reviews
+
+http:
+  method: POST
+  url: "{{baseUrl}}/account/orders/999999999/reviews"
+  body:
+    type: json
+    data: |-
+      {
+        "reviews": []
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('an empty list answers 422 before the order is looked up', function () {
+          expect(res.status).to.equal(422);
+          expect(res.body.errors).to.have.property('reviews');
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 422 Response
+    description: "Failure - The list of reviews is empty"
+    request:
+      url: "{{baseUrl}}/account/orders/999999999/reviews"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "reviews": []
+          }
+    response:
+      status: 422
+      statusText: Unprocessable Entity
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Validation failed!",
+            "errors": {
+              "reviews": [
+                "The  field is required.",
+                "The field  must have at least 1 items."
+              ]
+            },
+            "success": false
+          }
+
+docs: |-
+  ## Submit Order Reviews (Validation)
+
+  Sends an empty list. The fields are checked before the order is looked up, so the answer is 422.
