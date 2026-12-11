@@ -32,8 +32,8 @@ order ID, the attempt reference, the amount and the currency match the order.
 6. When the test passes, go live:
    1. In your live Revolut Business account, create a live secret key (again without request
       signing).
-   2. Turn **Sandbox Mode** off, enter the live key, and save. The store registers the webhook on the
-      live account.
+   2. Turn **Sandbox Mode** off, enter the live key, clear **Webhook Secret**, and save. The store
+      registers the webhook on the live account.
 
 ---
 
@@ -47,12 +47,12 @@ order ID, the attempt reference, the amount and the currency match the order.
 
 **Automatic webhook registration.** With an empty Webhook Secret, the store registers its webhook URL
 with Revolut by API when you save a secret key, and saves the signing secret that Revolut sends back in the **Webhook Secret** field.
-It registers again only when the key, Sandbox Mode or the webhook URL changes. If Revolut refuses the
-registration, the settings are not saved and you see Revolut's reason. A wrong key therefore shows at
-once.
-
-The store keeps the registered webhook's ID and a fingerprint of the key in the
-gateway settings. The admin form never sends them.
+It registers only when **Webhook Secret** is empty. When the field has a value, the store makes no
+call to Revolut, whether you entered the value or the store filled it. After you change the key,
+Sandbox Mode or the site URL, clear **Webhook Secret** and save, so the store registers a new
+webhook. Without this, the old secret stays, and every webhook fails the signature check. If Revolut
+refuses the registration, the settings are not saved and you see Revolut's reason. A wrong key
+therefore shows at once.
 
 ---
 

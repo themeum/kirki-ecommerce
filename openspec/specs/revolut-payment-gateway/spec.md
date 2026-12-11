@@ -27,23 +27,19 @@ Partial saves SHALL work.
 ### Requirement: Saving the settings registers the webhook
 When the merchant saves a secret key and leaves the Webhook Secret empty, the gateway SHALL register
 the store webhook URL with Revolut for that key and mode, and SHALL save the signing secret it
-gets in the Webhook Secret field. It SHALL register again only when the key, the mode or the webhook URL changes.
+gets in the Webhook Secret field. It SHALL make no webhook call when the Webhook Secret field has a value. To register again after a change of key, mode or webhook URL, the merchant clears the field.
 
 #### Scenario: First save
 - **WHEN** the merchant saves a valid secret key
 - **THEN** Revolut has one webhook for the store URL, and the gateway fills the Webhook Secret field with its signing secret
 
-#### Scenario: Save with the same key
-- **WHEN** the merchant saves again with the same key, mode and store URL
-- **THEN** no webhook call is made and the stored Webhook Secret stays
+#### Scenario: Save with a filled Webhook Secret
+- **WHEN** the merchant saves with a secret key and a Webhook Secret that has a value, even after a change of key, mode or store URL
+- **THEN** no webhook call is made and the Webhook Secret stays
 
 #### Scenario: Revolut refuses the key
 - **WHEN** Revolut refuses the webhook registration or gives no clear answer
 - **THEN** the settings are not saved and the admin sees the reason
-
-#### Scenario: Webhook fields in the request
-- **WHEN** a settings request contains webhook id or fingerprint values
-- **THEN** the gateway ignores them and keeps its own stored values
 
 ### Requirement: Merchant can create the webhook by hand
 The gateway SHALL offer an optional Webhook Secret field. When the merchant enters the signing secret

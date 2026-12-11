@@ -199,12 +199,13 @@ Other patterns in the repo:
 - **Currencies from the merchant account**: read once, cache 12 h, cache a
   failure 5 min, return `[]` on failure (`Authorizenet::supported_currencies()`).
 - **Webhook registered by API** when settings are saved: override
-  `save_settings()`. Model: `Revolut::save_settings()`. Drop incoming webhook
-  keys (the admin form must not set them), keep a fingerprint
-  (`sha256(mode|key|webhook_url())`), register again only when it changes
-  (list, delete the same-URL webhook, create), store the ID and signing secret
-  in the add-on settings, and throw on any failure so nothing is saved and a
-  wrong key shows at once. Build the client through a protected
+  `save_settings()`. Model: `Revolut::save_settings()`. Register only when
+  the secret key is set and the webhook secret field is empty (list, delete the
+  same-URL webhook, create), store the signing secret in that same field, and
+  throw on any failure so nothing is saved and a wrong key shows at once. A
+  filled field is the admin's own secret: make no call. The admin clears the
+  field to register again after a change of key, mode or URL. Keep no hidden
+  webhook ID or fingerprint setting. Build the client through a protected
   `make_client()` so tests can replace it. (`Stripe::setup_webhook_endpoint()`
   is older and registers on every save without a secret.)
 - **Gateway order with its own final state** (Revolut order `failed` or

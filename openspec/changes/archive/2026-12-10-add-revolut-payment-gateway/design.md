@@ -138,8 +138,8 @@ Files: `Revolut`, `RevolutClient`, `RevolutTransactionBuilder`, `RevolutConstant
 | `secret_key` | `password` | Required. "Revolut Business → APIs → Merchant API → Secret key. Create the key without request signing." |
 | `sandbox` | `checkbox` | Sandbox Mode. A missing value means sandbox. Use a key from `sandbox-business.revolut.com`. |
 
-Stored by the provider, never shown as fields and never accepted from the request:
-`webhook_id`, `webhook_fingerprint` (Decision 10). The signing secret is stored in `webhook_secret`.
+The store keeps no hidden webhook setting. The signing secret is stored in `webhook_secret`
+(Decision 10).
 
 `sanitize_settings()`: `TRIM` for the key, `BOOL` for the switch. `validate_settings()`:
 `sometimes|string` and `sometimes|boolean`. `get_client()` throws when the key is empty.
@@ -266,15 +266,15 @@ is found, the order state still decides and no fee is stored.
 
 `save_settings()` override (as `Stripe::save_settings()`):
 
-1. Drop `webhook_*` keys from the incoming data.
-2. No secret key → save, with no webhook fields.
-3. `fingerprint = sha256(sandbox . '|' . secret_key . '|' . webhook_url())`. Same as the stored one
-   and a signing secret is stored → keep the stored webhook fields (this also covers the
-   enable/disable save, which passes the current settings).
-4. Otherwise, with the new key and mode: `list_webhooks()`, `delete_webhook()` for each one whose
+1. No secret key → save, with no webhook call.
+2. `webhook_secret` has a value → save, with no webhook call. This covers a secret that the admin
+   entered by hand, the secret that the store filled before, and the enable/disable save, which
+   passes the current settings. The admin clears the field to register again after a change of
+   key, mode or webhook URL (admin's responsibility; no fingerprint, no stored webhook ID).
+3. Otherwise, with the new key and mode: `list_webhooks()`, `delete_webhook()` for each one whose
    `url` equals `webhook_url()`, then `create_webhook({url: webhook_url(), events: [ORDER_COMPLETED,
-   ORDER_CANCELLED, ORDER_FAILED]})`, and store `id`, the fingerprint, and `signing_secret` in `webhook_secret`.
-5. Any rejected or unknown result → throw "Revolut did not register the webhook: <message>". Nothing
+   ORDER_CANCELLED, ORDER_FAILED]})`, and store `signing_secret` in `webhook_secret`.
+4. Any rejected or unknown result → throw "Revolut did not register the webhook: <message>". Nothing
    is saved. This also tells the merchant at once that a key is wrong.
 
 The store needs a public HTTPS URL anyway (`redirect_url` refuses `localhost`), so a failed
@@ -410,9 +410,8 @@ user asks. Rollback: remove the gateway from the catalog; installed copies keep 
   field (`password`, `TRIM`, `sometimes|string`) takes that secret. With a value, `save_settings()`
   registers nothing and stores no `webhook_*` registration fields; empty, the automatic registration
   runs as before. The registered signing secret is stored in the same `webhook_secret` field, so one
-  value is used for the signature check. A `webhook_secret` that equals the stored one, while a
-  stored fingerprint exists, is the registered secret that the form sends back: it stays automatic.
-  Any other value is manual. A webhook that the store registered before the switch stays on the
+  value is used for the signature check. Any non-empty `webhook_secret` is used as it is, and the store makes
+  no webhook call (a later change removed the fingerprint that told a registered secret from a manual one). A webhook that the store registered before the switch stays on the
   Revolut account; its calls fail the signature check (warning only) and the API still decides.
 - **Sandbox, 2026-12-10: webhook list shape.** `GET /api/webhooks` answers `{"webhooks": [...]}`
   (O `retrieveWebhookList`, confirmed live), not a bare list. `RevolutClient::list_webhooks()` read

@@ -224,13 +224,13 @@ class RevolutTest extends TestCase
         $saved = $this->option_sets[0][1];
         $this->assertSame(static::KEY, $saved['secret_key']);
         $this->assertTrue($saved['sandbox']);
-        $this->assertSame('wh-new', $saved['webhook_id']);
         $this->assertSame(static::SIGNING_SECRET, $saved['webhook_secret']);
-        $this->assertSame(hash('sha256', 'sandbox|' . static::KEY . '|' . static::WEBHOOK_URL), $saved['webhook_fingerprint']);
+        $this->assertArrayNotHasKey('webhook_id', $saved);
+        $this->assertArrayNotHasKey('webhook_fingerprint', $saved);
         $this->assertSame($saved['webhook_secret'], $provider->settings()['webhook_secret']);
     }
 
-    public function test_save_with_the_same_key_mode_and_url_makes_no_call(): void
+    public function test_save_with_a_filled_webhook_secret_makes_no_call(): void
     {
         $this->respond_webhooks();
         $provider = $this->make_provider([]);
@@ -238,19 +238,17 @@ class RevolutTest extends TestCase
         $this->client_calls = [];
         $this->made_clients = [];
 
-        $provider->save_settings(['secret_key' => static::KEY, 'sandbox' => true]);
+        $provider->save_settings(['secret_key' => static::KEY, 'sandbox' => true, 'webhook_secret' => static::SIGNING_SECRET]);
 
         $this->assertSame([], $this->client_calls);
         $this->assertSame([], $this->made_clients);
-        $this->assertSame('wh-new', $this->option_sets[1][1]['webhook_id']);
         $this->assertSame(static::SIGNING_SECRET, $this->option_sets[1][1]['webhook_secret']);
-        $this->assertSame($this->option_sets[0][1]['webhook_fingerprint'], $this->option_sets[1][1]['webhook_fingerprint']);
     }
 
     /**
      * @dataProvider changed_settings
      */
-    public function test_a_changed_key_mode_or_url_registers_again(array $second, ?string $second_url): void
+    public function test_a_changed_key_mode_or_url_keeps_the_filled_secret_and_registers_nothing(array $second, ?string $second_url): void
     {
         $this->respond_webhooks();
         $provider = $this->make_provider([]);
@@ -262,17 +260,10 @@ class RevolutTest extends TestCase
             $this->webhook_url = $second_url;
         }
 
-        $provider->save_settings(array_merge(['secret_key' => static::KEY, 'sandbox' => true], $second));
+        $provider->save_settings(array_merge(['secret_key' => static::KEY, 'sandbox' => true, 'webhook_secret' => static::SIGNING_SECRET], $second));
 
-        $expected_key = $second['secret_key'] ?? static::KEY;
-        $expected_sandbox = $second['sandbox'] ?? true;
-        $this->assertSame([[$expected_key, $expected_sandbox]], $this->made_clients);
-        $this->assertSame('create_webhook', $this->client_calls[count($this->client_calls) - 1][0]);
-        $this->assertSame($this->webhook_url, $this->client_calls[count($this->client_calls) - 1][1][0]);
-        $this->assertSame(
-            hash('sha256', ($expected_sandbox ? 'sandbox' : 'live') . '|' . $expected_key . '|' . $this->webhook_url),
-            $this->option_sets[1][1]['webhook_fingerprint']
-        );
+        $this->assertSame([], $this->client_calls);
+        $this->assertSame(static::SIGNING_SECRET, $this->option_sets[1][1]['webhook_secret']);
     }
 
     public function changed_settings(): array
@@ -282,20 +273,6 @@ class RevolutTest extends TestCase
             'mode change' => [['sandbox' => false], null],
             'new webhook url' => [[], 'https://new-domain.test/wp-json/kirki/payment/webhook/revolut'],
         ];
-    }
-
-    public function test_registered_secret_sent_back_by_the_form_stays_automatic(): void
-    {
-        $this->respond_webhooks();
-        $provider = $this->make_provider([]);
-        $provider->save_settings(['secret_key' => static::KEY, 'sandbox' => true]);
-        $this->client_calls = [];
-
-        $provider->save_settings(['secret_key' => static::KEY, 'sandbox' => true, 'webhook_secret' => static::SIGNING_SECRET]);
-
-        $this->assertSame([], $this->client_calls);
-        $this->assertSame('wh-new', $this->option_sets[1][1]['webhook_id']);
-        $this->assertSame(static::SIGNING_SECRET, $this->option_sets[1][1]['webhook_secret']);
     }
 
     public function test_save_keeps_webhooks_of_other_urls(): void
@@ -311,23 +288,6 @@ class RevolutTest extends TestCase
         $this->assertSame(['list_webhooks', 'create_webhook'], array_column($this->client_calls, 0));
     }
 
-    public function test_incoming_webhook_values_are_ignored(): void
-    {
-        $this->respond_webhooks();
-        $fingerprint = hash('sha256', 'sandbox|' . static::KEY . '|' . static::WEBHOOK_URL);
-
-        $this->make_provider([])->save_settings([
-            'secret_key' => static::KEY,
-            'sandbox' => true,
-            'webhook_id' => 'wh-forged',
-            'webhook_fingerprint' => $fingerprint,
-        ]);
-
-        $this->assertSame('create_webhook', $this->client_calls[2][0]);
-        $this->assertSame('wh-new', $this->option_sets[0][1]['webhook_id']);
-        $this->assertSame(static::SIGNING_SECRET, $this->option_sets[0][1]['webhook_secret']);
-    }
-
     public function test_enable_and_disable_keep_the_webhook(): void
     {
         $this->respond_webhooks();
@@ -340,7 +300,6 @@ class RevolutTest extends TestCase
         $this->assertSame([], $this->client_calls);
         $saved = $this->option_sets[1][1];
         $this->assertFalse($saved['is_enabled']);
-        $this->assertSame('wh-new', $saved['webhook_id']);
         $this->assertSame(static::SIGNING_SECRET, $saved['webhook_secret']);
     }
 
@@ -394,10 +353,7 @@ class RevolutTest extends TestCase
 
         $this->assertSame([], $this->client_calls);
         $this->assertSame([], $this->made_clients);
-        $saved = $this->option_sets[0][1];
-        $this->assertSame('wsk_manual', $saved['webhook_secret']);
-        $this->assertArrayNotHasKey('webhook_id', $saved);
-        $this->assertArrayNotHasKey('webhook_fingerprint', $saved);
+        $this->assertSame('wsk_manual', $this->option_sets[0][1]['webhook_secret']);
     }
 
     public function test_switching_to_a_manual_webhook_drops_the_registered_one(): void
@@ -413,7 +369,7 @@ class RevolutTest extends TestCase
         $this->assertSame('wsk_manual', $this->option_sets[1][1]['webhook_secret']);
     }
 
-    public function test_clearing_the_manual_webhook_secret_registers_the_webhook(): void
+    public function test_clearing_the_webhook_secret_registers_the_webhook(): void
     {
         $this->respond_webhooks();
         $provider = $this->make_provider([]);
@@ -432,7 +388,6 @@ class RevolutTest extends TestCase
         $this->assertSame([], $this->client_calls);
         $this->assertSame([], $this->made_clients);
         $this->assertCount(1, $this->option_sets);
-        $this->assertArrayNotHasKey('webhook_id', $this->option_sets[0][1]);
     }
 
     // 3. Starting a payment.

@@ -67,9 +67,6 @@ class RevolutConstant
     const SIGNATURE_VERSION = 'v1';
     const SIGNATURE_ALGORITHM = 'sha256';
 
-    /** Settings that the provider stores itself. The admin form never sends them. */
-    const WEBHOOK_SETTING_KEYS = ['webhook_id', 'webhook_fingerprint'];
-
     // Orders and payments.
 
     const ORDER_TYPE_PAYMENT = 'payment';

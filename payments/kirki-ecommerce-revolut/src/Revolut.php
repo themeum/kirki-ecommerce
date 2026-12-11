@@ -59,12 +59,13 @@ class Revolut extends PaymentProvider
     // -------------------------------------------------------------------------
 
     /**
-     * Save the settings, and register the store webhook with Revolut when the key, the mode or the
-     * webhook URL changed.
+     * Save the settings, and register the store webhook with Revolut when a secret key is set and
+     * the Webhook Secret field is empty.
      *
      * The Webhook Secret field holds one value. A merchant who created the webhook in Revolut
      * Business enters its signing secret there, and the store registers nothing. When the field is
-     * empty, the store registers the webhook and fills the field with the signing secret.
+     * empty, the store registers the webhook and fills the field with the signing secret. To
+     * register again after a change of key, mode or site URL, the merchant clears the field.
      *
      * @param array $settings
      * @return bool
@@ -72,34 +73,14 @@ class Revolut extends PaymentProvider
      */
     public function save_settings(array $settings)
     {
-        $settings = array_diff_key($settings, array_flip(RevolutConstant::WEBHOOK_SETTING_KEYS));
         $sanitized = $this->sanitize_settings($settings);
         $secret_key = (string) ($sanitized['secret_key'] ?? '');
-        $submitted_secret = (string) ($sanitized['webhook_secret'] ?? '');
-        $stored_secret = $this->signing_secret();
-        $stored_fingerprint = (string) ($this->settings['webhook_fingerprint'] ?? '');
 
-        // A secret that the store registered comes back in the form unchanged. Any other value is manual.
-        $is_manual = $submitted_secret !== '' && !($stored_fingerprint !== '' && $submitted_secret === $stored_secret);
-
-        if ($secret_key === '' || $is_manual) {
-            return parent::save_settings($settings);
+        if ($secret_key !== '' && ($sanitized['webhook_secret'] ?? '') === '') {
+            $settings['webhook_secret'] = $this->register_webhook($this->make_client($secret_key, (bool) ($sanitized['sandbox'] ?? true)));
         }
 
-        $sandbox = (bool) ($sanitized['sandbox'] ?? true);
-        $fingerprint = $this->webhook_fingerprint($secret_key, $sandbox);
-
-        if ($stored_fingerprint !== $fingerprint || $stored_secret === '') {
-            $webhook = $this->register_webhook($this->make_client($secret_key, $sandbox), $fingerprint);
-        } else {
-            $webhook = [
-                'webhook_id' => (string) ($this->settings['webhook_id'] ?? ''),
-                'webhook_secret' => $stored_secret,
-                'webhook_fingerprint' => $stored_fingerprint,
-            ];
-        }
-
-        return parent::save_settings(array_merge($settings, $webhook));
+        return parent::save_settings($settings);
     }
 
     /**
@@ -218,26 +199,13 @@ class Revolut extends PaymentProvider
     }
 
     /**
-     * Get the value that tells whether the registered webhook still fits the settings.
-     *
-     * @param string $secret_key The secret key.
-     * @param bool   $sandbox    Whether Sandbox Mode is on.
-     * @return string
-     */
-    protected function webhook_fingerprint(string $secret_key, bool $sandbox): string
-    {
-        return hash('sha256', ($sandbox ? 'sandbox' : 'live') . '|' . $secret_key . '|' . $this->webhook_url());
-    }
-
-    /**
      * Register the store webhook with Revolut, after removing an older one for the same URL.
      *
-     * @param RevolutClient $client      The client of the new key and mode.
-     * @param string        $fingerprint The webhook fingerprint of the new settings.
-     * @return array<string, string> The webhook settings to store.
+     * @param RevolutClient $client The client of the new key and mode.
+     * @return string The signing secret of the new webhook.
      * @throws Exception If Revolut does not register the webhook.
      */
-    protected function register_webhook(RevolutClient $client, string $fingerprint): array
+    protected function register_webhook(RevolutClient $client): string
     {
         $url = $this->webhook_url();
 
@@ -256,18 +224,13 @@ class Revolut extends PaymentProvider
             throw_anyway(sprintf(__('Revolut did not register the webhook: %s', 'kirki-ecommerce-revolut'), $e->getMessage()), Exception::class, RevolutConstant::DEFAULT_EXCEPTION_CODE, $e);
         }
 
-        $webhook_id = $this->field($webhook, 'id');
         $signing_secret = is_string($webhook['signing_secret'] ?? null) ? $webhook['signing_secret'] : '';
 
-        if ($webhook_id === '' || $signing_secret === '') {
+        if ($signing_secret === '') {
             throw_anyway(__('Revolut did not return the webhook signing secret. Save the settings again.', 'kirki-ecommerce-revolut'));
         }
 
-        return [
-            'webhook_id' => $webhook_id,
-            'webhook_secret' => $signing_secret,
-            'webhook_fingerprint' => $fingerprint,
-        ];
+        return $signing_secret;
     }
 
     // -------------------------------------------------------------------------
