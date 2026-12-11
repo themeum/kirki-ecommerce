@@ -44,8 +44,8 @@ The eight Instances are `product-gallery`, `product-ribon`, `product-price`, `va
 For orientation, an abbreviated render-options bag might be:
 
 ```php
-$options = array(
-    'kirki_ecommerce_product' => array(
+$options = [
+    'kirki_ecommerce_product' => [
         'id' => 42,
         'title' => 'Water bottle',
         'description' => 'Keeps drinks cold.',
@@ -53,21 +53,21 @@ $options = array(
         'display_sale_price' => '$68.00',
         'selected_variant_id' => 102,
         'selected_variant_status' => 'in_stock',
-        'attributes' => array(
-            array(
+        'attributes' => [
+            [
                 'id' => 7,
                 'name' => 'Size',
                 'type' => 'list',
                 'selected_value_id' => 22,
-                'values' => array(
-                    array('id' => 21, 'value' => 'Standard'),
-                    array('id' => 22, 'value' => 'Large'),
-                ),
-            ),
-        ),
-        'variants' => array(/* variant ID, value IDs, inventory, status, media */),
-    ),
-);
+                'values' => [
+                    ['id' => 21, 'value' => 'Standard'],
+                    ['id' => 22, 'value' => 'Large'],
+                ],
+            ],
+        ],
+        'variants' => [/* variant ID, value IDs, inventory, status, media */],
+    ],
+];
 ```
 
 This is an explanatory shape, not a literal record from the JSON. The actual collection constructs it in `ProductResource::to_array()`.
