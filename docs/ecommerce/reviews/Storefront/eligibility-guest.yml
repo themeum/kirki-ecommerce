@@ -1,0 +1,62 @@
+info:
+  name: eligibility (guest)
+  type: http
+  seq: 3
+  tags:
+    - reviews
+
+http:
+  method: GET
+  url: "{{baseUrl}}/products/{{review_product_id}}/reviews/eligibility"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('a guest must log in when the permission is logged_in', function () {
+          expect(res.status).to.equal(200);
+          const data = res.body.data;
+          expect(data.can_review).to.equal(false);
+          expect(data.reason).to.equal('login_required');
+          expect(data.requires_guest_fields).to.equal(false);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: "Success - A guest cannot review when reviews need a login"
+    request:
+      url: "{{baseUrl}}/products/32/reviews/eligibility"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "can_review": false,
+              "reason": "login_required",
+              "would_be_verified": false,
+              "requires_guest_fields": false,
+              "own_review": null
+            },
+            "message": "Review eligibility retrieved successfully.",
+            "success": true
+          }
+
+docs: |-
+  ## Review Eligibility (Guest)
+
+  The same route as **eligibility**, sent without credentials. With `review_permission` set to `logged_in`, a guest gets `login_required`, and `requires_guest_fields` is `false` because the guest cannot submit.
+  With `anyone`, a guest can review and `requires_guest_fields` is `true`.

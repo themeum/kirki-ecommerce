@@ -8,6 +8,7 @@ use Kirki\Ecommerce\App\Resources\Variant\VariantResource;
 use Kirki\Ecommerce\App\Constants\Product\AvailabilityStatus;
 use Kirki\Ecommerce\App\Models\Product;
 use Kirki\Ecommerce\App\Services\AvailabilityService;
+use Kirki\Ecommerce\App\Services\ReviewService;
 use Kirki\Ecommerce\App\Supports\Facades\Settings;
 use Kirki\Ecommerce\App\Supports\ProductAttributeFormatter;
 use Kirki\Ecommerce\Framework\Resource;
@@ -57,6 +58,9 @@ class ProductResource extends Resource
         foreach ($this->variants as $variant) {
             $variant->set_relation('product', $this->resource);
         }
+
+        $reviews = app(ReviewService::class);
+        $summary = $reviews->is_enabled() ? $reviews->summary((int) $this->id) : $reviews->empty_summary();
 
         return [
             'id' => $this->id,
@@ -113,6 +117,9 @@ class ProductResource extends Resource
             'media' => MediaAttachment::make_many($this->media->pluck('ID')->all()),
 
             'preview_url' => $this->preview_url,
+
+            'review_count' => $summary['count'],
+            'rating_average' => $summary['average'],
 
             'published_at' => $this->published_at,
             'scheduled_at' => $this->scheduled_at,

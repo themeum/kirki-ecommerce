@@ -1,0 +1,52 @@
+info:
+  name: delete review (again)
+  type: http
+  seq: 2
+  tags:
+    - reviews
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/reviews/{{review_id}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('the review is gone, so a second delete answers 404', function () {
+          expect(res.status).to.equal(404);
+          expect(res.body.message).to.equal('Review not found.');
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 404 Response
+    description: "Failure - The review does not exist"
+    request:
+      url: "{{baseUrl}}/reviews/1"
+      method: DELETE
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Review not found.",
+            "success": false
+          }
+
+docs: |-
+  ## Delete Review (Again)
+
+  Deletes the review of **delete review** a second time. The review is gone, so the answer is 404.

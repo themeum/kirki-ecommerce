@@ -1,0 +1,95 @@
+info:
+  name: summary
+  type: http
+  seq: 2
+  tags:
+    - reviews
+
+http:
+  method: GET
+  url: "{{baseUrl}}/reviews/summary"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('returns the store-wide summary and the work counters', function () {
+          expect(res.status).to.equal(200);
+          const data = res.body.data;
+          expect(data).to.have.all.keys('count', 'average', 'breakdown', 'verified_count', 'pending_count', 'needs_reply_count');
+          expect(data.breakdown).to.have.all.keys('1', '2', '3', '4', '5');
+          expect(data.pending_count).to.be.at.least(1);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: "Success - Rating numbers of all approved reviews and the work counters"
+    request:
+      url: "{{baseUrl}}/reviews/summary"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "count": 1,
+              "average": 5,
+              "breakdown": {
+                "5": 1,
+                "4": 0,
+                "3": 0,
+                "2": 0,
+                "1": 0
+              },
+              "verified_count": 0,
+              "pending_count": 0,
+              "needs_reply_count": 0
+            },
+            "message": "Review summary retrieved successfully.",
+            "success": true
+          }
+  - name: 401 Response
+    description: "Failure - Not logged in"
+    request:
+      url: "{{baseUrl}}/reviews/summary"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "code": "rest_forbidden",
+            "message": "You have to be logged in.",
+            "data": {
+              "status": 401
+            }
+          }
+
+docs: |-
+  ## Review Summary
+
+  Returns the rating numbers of all approved reviews of the store (`count`, `average`, `breakdown`, `verified_count`) and two counters:
+
+  - `pending_count`: reviews that wait to be published.
+  - `needs_reply_count`: approved reviews with a rating of 1 or 2 that have no reply.
+
+  Spam and pending reviews are not in the rating numbers.

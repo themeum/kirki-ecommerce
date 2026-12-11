@@ -1,0 +1,81 @@
+info:
+  name: submit order reviews (product not in order)
+  type: http
+  seq: 3
+  tags:
+    - reviews
+
+http:
+  method: POST
+  url: "{{baseUrl}}/account/orders/{{review_order_id}}/reviews"
+  body:
+    type: json
+    data: |-
+      {
+        "reviews": [
+          {
+            "product_id": 999999999,
+            "rating": 5,
+            "content": "This product is not in the order."
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar('review_order_id')) {
+          bru.runner.skipRequest();
+        }
+    - type: tests
+      code: |-
+        test('a product that is not in the order answers 404', function () {
+          expect(res.status).to.equal(404);
+          expect(res.body.message).to.equal('This product is not in the order.');
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 404 Response
+    description: "Failure - A product is not in the order. Nothing is stored"
+    request:
+      url: "{{baseUrl}}/account/orders/25758/reviews"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "reviews": [
+              {
+                "product_id": 999999999,
+                "rating": 5,
+                "content": "This product is not in the order."
+              }
+            ]
+          }
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "This product is not in the order.",
+            "success": false
+          }
+
+docs: |-
+  ## Submit Order Reviews (Product Not In Order)
+
+  Sends an entry for a product that is not in the order. The answer is 404 and nothing is stored. The request is skipped when no order is available.
