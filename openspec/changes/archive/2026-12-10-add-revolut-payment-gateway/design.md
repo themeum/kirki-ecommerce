@@ -96,7 +96,7 @@ Facts that shape the design:
 | Confirmation | `GET /api/orders/{id}`; return and webhook are hints; HMAC checked |
 | Attempt id | `<order_id>-<12 hex>` in `merchant_order_data.reference`, echoed as `merchant_order_ext_ref` |
 | Amount format | integer minor units, sent as it is |
-| `supported_currencies()` | the 27 codes of W |
+| `supported_currencies()` | `[]`: Revolut decides (see Corrections) |
 | Refund | async: kept pending, completed by the refund-order webhook |
 | Check job | none; return and webhook only (Decision 13) |
 | Core changes needed | none |
@@ -167,7 +167,7 @@ refunds.
 
 `invoiced_total` is already in ISO 4217 minor units of the order currency (moneyphp), which is what
 Revolut takes, so it is sent as it is, for JPY and ISK too. Compared values are integers and
-upper-case codes. `supported_currencies()` returns the 27 codes of W; the account may accept fewer,
+upper-case codes. `supported_currencies()` returned the 27 codes of W at first (now `[]`, see Corrections); the account may accept fewer,
 and Revolut's create error is shown (logged) in that case (sandbox check 9.6).
 
 ### 5. Attempt reference
@@ -182,7 +182,7 @@ reference has another shape, so refund-order webhooks never match.
 
 `pay()`, following `lifecycle.md` section 3:
 
-1. Throw when disabled, when the key is empty, or when the currency is not supported.
+1. Throw when disabled or when the key is empty. (The currency check was removed: Revolut decides.)
 2. `RevolutTransactionBuilder` builds the order: `amount`, `currency`, `description`
    "Order #<number>", `customer` (`full_name`, `email`, and `phone` only when it is E.164 after
    removing spaces, dashes and brackets; fallback billing → shipping → customer), `merchant_order_data.reference`,
@@ -430,11 +430,12 @@ user asks. Rollback: remove the gateway from the catalog; installed copies keep 
 - **Sandbox, payment.** One Google Pay payment (USD): the return URL got no query argument from
   Revolut beyond ours; `GET /api/orders/{id}` echoed `merchant_order_data.reference`; there was no
   `fees` field; the order was paid. A declined card followed by a paid card was not tested.
-- **Sandbox, currencies (open).** The API error for an invalid currency lists 32 codes. The sandbox
-  rejected BGN, which is in `SUPPORTED_CURRENCIES`. It accepted CLP, COP, INR, KRW, PHP and RSD,
-  which are not. The Help Center page that the API docs name returns 403 to automated reads, so the
-  list is not confirmed from the docs. The list is unchanged: adding KRW and CLP also needs a check
-  of how the amount is sent for zero-decimal currencies.
+- **Sandbox, currencies (resolved: no list).** The API error for an invalid currency lists 32 codes.
+  The sandbox rejected BGN, which was on the 27-code list, and accepted CLP, COP, INR, KRW, PHP and
+  RSD, which were not. Which currencies work also depends on the merchant account and the payment
+  method, so no fixed list is right. `supported_currencies()` now returns `[]` (the base class then
+  accepts every code), the `SUPPORTED_CURRENCIES` constant and the check in `pay()` are removed, and
+  Revolut's own refusal is shown to the customer and logged. This replaces every "27 codes" line above.
 - **Core refund rule (not Revolut).** The refundable amount is the order total, minus earlier
   pending and completed refunds, minus the shipping total (`CreateRefundAction`). A refund needs a
   paid order that is delivered or cancelled.

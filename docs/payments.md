@@ -252,11 +252,10 @@ to read the reason. A badge does not stop you from enabling the method.
 | Afterpay | AUD in the Australia region, NZD in the New Zealand region, CAD in the Canada region, and USD in the United States region (Cash App Afterpay) |
 | Clearpay | GBP |
 | Mercado Pago | One currency, from the Account Country setting: ARS, BRL, CLP, COP, MXN, PEN or UYU. With no country selected, no declaration |
-| Revolut | AED, AUD, BGN, CAD, CHF, CZK, DKK, EUR, GBP, HKD, HUF, ILS, ISK, JPY, MXN, NOK, NZD, PLN, QAR, RON, SAR, SEK, SGD, THB, TRY, USD, ZAR |
+| Revolut | No declaration. Revolut refuses a currency that your account or the payment method does not accept |
 | Other gateways | No declaration |
 
 The PayPal list is an upper limit. Your PayPal account can accept fewer currencies.
-The Revolut list is an upper limit too. Your Revolut merchant account can accept fewer.
 
 The Authorize.net list is kept for 12 hours, so an account change can take that long to
 show. If the lookup fails, the store allows the gateway and tries again after 5 minutes.

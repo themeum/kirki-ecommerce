@@ -86,14 +86,8 @@ class RevolutConstant
     const PAYMENT_PAID_STATES = ['completed', 'captured'];
     const PAYMENT_DECLINED_STATES = ['declined', 'failed', 'cancelled'];
 
-    /** An unpaid Revolut order fails after 12 hours, before the last payment check at 24 hours. */
+    /** An unpaid Revolut order fails after 12 hours, and Revolut sends the ORDER_FAILED webhook. */
     const EXPIRE_PENDING_AFTER = 'PT12H';
-
-    /** The currencies of Revolut's own WooCommerce plugin. The Help Center list is not machine-readable. */
-    const SUPPORTED_CURRENCIES = [
-        'AED', 'AUD', 'BGN', 'CAD', 'CHF', 'CZK', 'DKK', 'EUR', 'GBP', 'HKD', 'HUF', 'ILS', 'ISK', 'JPY',
-        'MXN', 'NOK', 'NZD', 'PLN', 'QAR', 'RON', 'SAR', 'SEK', 'SGD', 'THB', 'TRY', 'USD', 'ZAR',
-    ];
 
     // Field limits.
 

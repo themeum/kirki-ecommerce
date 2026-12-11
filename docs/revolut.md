@@ -63,10 +63,9 @@ gateway settings. The admin form never sends them.
 - **Public HTTPS site.** Revolut refuses a return URL or a webhook URL whose host is `localhost` or
   an IP address. A local site cannot save the key or take a payment. In dev mode, set
   `KECOM_WEBHOOK_BASE_URL` to a tunnel URL.
-- **Currencies.** AED, AUD, BGN, CAD, CHF, CZK, DKK, EUR, GBP, HKD, HUF, ILS, ISK, JPY, MXN, NOK,
-  NZD, PLN, QAR, RON, SAR, SEK, SGD, THB, TRY, USD and ZAR. This is an upper limit: your account can
-  accept fewer. When Revolut refuses the currency, the payment does not start and the reason is
-  logged.
+- **Currencies.** The store declares no currency list, because the currencies that Revolut accepts
+  depend on your account and on the payment method. The store sends the order currency, and when
+  Revolut refuses it, the payment does not start and Revolut's reason is shown and logged.
 - **Amounts.** The store sends the order total in minor units (for example 1050 for £10.50, 1500 for
   ¥1500), as Revolut requires. The store never rounds the amount.
 - **Line items.** The store sends one line per product and one "Shipping" line, when their totals
@@ -226,7 +225,7 @@ Log entries start with "Revolut". They never hold the secret key, the signing se
 
 ## 8. Where this differs from the official Revolut plugin
 
-Revolut's own plugin for WooCommerce does more. This plugin has none of the following:
+Revolut's own plugin does more. This plugin has none of the following:
 
 - **No card field or Revolut Pay button in the store.** The shopper always pays on the Revolut
   checkout page.

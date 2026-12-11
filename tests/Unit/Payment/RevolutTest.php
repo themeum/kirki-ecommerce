@@ -119,17 +119,13 @@ class RevolutTest extends TestCase
         $this->assertFalse($provider->is_offline());
     }
 
-    public function test_supported_currencies_are_the_27_revolut_currencies(): void
+    public function test_no_currency_list_is_declared_because_revolut_decides_per_account_and_method(): void
     {
         $provider = $this->make_provider();
 
-        $this->assertSame([
-            'AED', 'AUD', 'BGN', 'CAD', 'CHF', 'CZK', 'DKK', 'EUR', 'GBP', 'HKD', 'HUF', 'ILS', 'ISK', 'JPY',
-            'MXN', 'NOK', 'NZD', 'PLN', 'QAR', 'RON', 'SAR', 'SEK', 'SGD', 'THB', 'TRY', 'USD', 'ZAR',
-        ], $provider->supported_currencies());
-        $this->assertCount(27, $provider->supported_currencies());
+        $this->assertSame([], $provider->supported_currencies());
         $this->assertTrue($provider->supports_currency('GBP'));
-        $this->assertFalse($provider->supports_currency('BDT'));
+        $this->assertTrue($provider->supports_currency('BDT'));
     }
 
     public function test_missing_sandbox_value_means_sandbox(): void
@@ -741,8 +737,6 @@ class RevolutTest extends TestCase
             $enabled = false;
         } elseif ($case === 'no key') {
             $settings['secret_key'] = '';
-        } else {
-            $this->order->currency_code = 'BDT';
         }
 
         try {
@@ -763,7 +757,6 @@ class RevolutTest extends TestCase
         return [
             'disabled' => ['disabled', 'not enabled'],
             'no key' => ['no key', 'secret key is missing'],
-            'unsupported currency' => ['currency', 'BDT'],
         ];
     }
 

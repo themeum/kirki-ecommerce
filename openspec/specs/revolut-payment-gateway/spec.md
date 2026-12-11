@@ -66,13 +66,14 @@ a webhook signature, or a card number.
 - **WHEN** a Revolut call fails or is refused
 - **THEN** the logged and shown messages contain Revolut's message only, without the key, headers or URL
 
-### Requirement: Accepted currencies are declared
-The gateway SHALL declare the currencies that Revolut accepts and SHALL refuse to start a payment in
-any other currency, before any call to Revolut.
+### Requirement: Currency support is decided by Revolut
+The gateway SHALL declare no currency list, because the accepted currencies depend on the merchant
+account and the payment method. It SHALL send the order currency to Revolut, and a refusal SHALL
+stop the payment with Revolut's message.
 
-#### Scenario: Unsupported currency
-- **WHEN** an order in a currency that the gateway does not declare starts a payment
-- **THEN** the payment fails with an error and no Revolut order is created
+#### Scenario: Revolut refuses the currency
+- **WHEN** an order in a currency that Revolut does not accept starts a payment
+- **THEN** the payment fails with Revolut's message and no checkout page is shown
 
 ### Requirement: Starting a payment redirects the customer to Revolut
 Starting a payment SHALL create a Revolut order for the order total in minor units and the order

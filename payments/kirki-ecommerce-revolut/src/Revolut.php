@@ -54,16 +54,6 @@ class Revolut extends PaymentProvider
         parent::__construct();
     }
 
-    /**
-     * Get the currencies that Revolut accepts.
-     *
-     * @return string[]
-     */
-    public function supported_currencies()
-    {
-        return RevolutConstant::SUPPORTED_CURRENCIES;
-    }
-
     // -------------------------------------------------------------------------
     // Settings and webhook registration
     // -------------------------------------------------------------------------
@@ -296,10 +286,6 @@ class Revolut extends PaymentProvider
         try {
             if (!$this->enabled()) {
                 throw_anyway(__('Revolut is not enabled.', 'kirki-ecommerce-revolut'));
-            }
-
-            if (!$this->supports_currency((string) $order->currency_code)) {
-                throw_anyway($this->currency_unavailable_message((string) $order->currency_code));
             }
 
             $client = $this->get_client();

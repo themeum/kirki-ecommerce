@@ -269,5 +269,9 @@ throw removes the row. The return value is ignored.
 - A missing `sandbox` value means sandbox. No live call happens before the
   merchant turns it off. Exception: a gateway with no sandbox host whose
   credential alone selects the mode gets no switch (`architecture.md` section 3).
-- `supported_currencies()`: a fixed list when the gateway has one, `[]` when it
-  depends on the account and no API tells you.
+- `supported_currencies()`: a fixed list only when the gateway publishes one that
+  holds for every account and payment method. `[]` when it depends on the account
+  or the payment method, or no API tells you (Revolut). The gateway then refuses
+  the currency itself, and you show its message. Test one wrong and one odd
+  currency against the sandbox before you decide: a list copied from another
+  plugin can be wrong (Revolut's was).
