@@ -29,6 +29,7 @@ use Kirki\Ecommerce\App\Supports\OrderNumberGenerator;
 use Kirki\Ecommerce\Framework\Supports\Facades\Date;
 use Kirki\Ecommerce\Framework\Supports\Facades\DB;
 use Kirki\Ecommerce\Framework\Exceptions\ValidationException;
+use Kirki\Ecommerce\App\Facades\Money;
 use Kirki\Ecommerce\Payments\Afterpay;
 use Kirki\Ecommerce\Payments\Amazonpay;
 use Kirki\Ecommerce\Payments\AmazonpayClient;
@@ -37,6 +38,8 @@ use Kirki\Ecommerce\Payments\Braintree;
 use Kirki\Ecommerce\Payments\BraintreeClient;
 use Kirki\Ecommerce\Payments\Mercadopago;
 use Kirki\Ecommerce\Payments\MercadopagoClient;
+use Kirki\Ecommerce\Payments\Paytabs;
+use Kirki\Ecommerce\Payments\PaytabsClient;
 use Kirki\Ecommerce\Payments\Revolut;
 use Kirki\Ecommerce\Payments\RevolutClient;
 use Kirki\Ecommerce\Payments\Bkash;
@@ -1379,6 +1382,128 @@ class ConcurrencySafetyTest extends RestTestCase
                     public function get_order(string $order_id): array
                     {
                         return ['id' => $order_id, 'type' => 'refund', 'state' => 'completed'];
+                    }
+                };
+            }
+        };
+    }
+
+    /**
+     * A PayTabs return and webhook of one authorised transaction settle the order once.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_a_paytabs_return_and_webhook_settle_one_payment_once(): void
+    {
+        $id = $this->create_order()['id'];
+        $reference = $id . '-a1b2c3d4e5f6';
+        Order::where('id', $id)->update(['payment_provider' => 'paytabs']);
+        OrderFacade::set_payment_metadata($id, wp_json_encode(['reference' => $reference, 'tran_ref' => 'TST1']));
+        $order = Order::find($id);
+        $provider = $this->paytabs_provider([
+            'TST1' => [
+                'tran_ref' => 'TST1',
+                'tran_type' => 'Sale',
+                'cart_id' => $reference,
+                'cart_currency' => $order->currency_code,
+                'cart_amount' => (string) Money::from_minor((int) $order->invoiced_total, $order->currency_code)->getAmount(),
+                'payment_result' => ['response_status' => 'A'],
+            ],
+        ]);
+
+        $provider->handle_browser_return(['cartId' => $reference, 'tranRef' => 'TST1']);
+        $paid_at = Order::find($id)->paid_at;
+        $body = wp_json_encode(['tran_ref' => 'TST1', 'cart_id' => $reference]);
+        $this->assertTrue($provider->handle_notification($body, hash_hmac('sha256', $body, 'server-key')));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertEquals($paid_at, Order::find($id)->paid_at);
+        $this->assertSame('TST1', Order::find($id)->payment_transaction_id);
+        $this->assertSame($reference, Order::find($id)->payment_metadata['gateway']['reference']);
+        $this->assertSame(1, $this->payment_completed_count($id));
+    }
+
+    /**
+     * An accepted PayTabs refund stays pending with its reference, and its webhook completes it.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_paytabs_refund_stays_pending_until_its_webhook_completes_it(): void
+    {
+        $id = $this->create_order()['id'];
+        $this->make_refundable($id);
+        OrderFacade::set_transaction_id($id, 'TST1');
+        Order::where('id', $id)->update(['payment_provider' => 'paytabs']);
+        $order = Order::find($id);
+        $amount = $this->refundable_minor($id);
+        $reference = sprintf('R%d-0-%d', $id, $amount);
+        $provider = $this->paytabs_provider([
+            'TST2' => ['tran_ref' => 'TST2', 'tran_type' => 'Refund', 'cart_id' => $reference, 'payment_result' => ['response_status' => 'A']],
+        ]);
+
+        DB::begin_transaction();
+        $refund = $order->refunds()->create(['invoiced_amount' => $amount, 'reason' => 'Test', 'refund_type' => 'full', 'created_at' => Date::now()]);
+        $this->assertTrue($provider->refund($order, $refund));
+        DB::commit();
+
+        $this->assertSame(RefundStatus::PENDING, Order::find($id)->refunds->first()->status);
+        $this->assertSame('TST2', Order::find($id)->refunds->first()->refund_id);
+
+        $body = wp_json_encode(['tran_ref' => 'TST2', 'cart_id' => $reference]);
+        $this->assertTrue($provider->handle_notification($body, hash_hmac('sha256', $body, 'server-key')));
+
+        $this->assertSame(RefundStatus::COMPLETED, Order::find($id)->refunds->first()->status);
+    }
+
+    /**
+     * Make a PayTabs provider whose API answers from the given transactions. A refund request
+     * answers with the first one.
+     *
+     * @param array<string, array<string, mixed>> $transactions Transactions by their reference.
+     * @return Paytabs
+     * @since 1.0.0
+     */
+    protected function paytabs_provider(array $transactions)
+    {
+        foreach (['PaytabsConstant', 'PaytabsRejectedException', 'PaytabsUnknownResultException', 'PaytabsClient', 'PaytabsTransactionBuilder', 'Paytabs'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-paytabs/src/' . $class . '.php';
+        }
+
+        return new class($transactions) extends Paytabs {
+            protected $transactions;
+
+            public function __construct(array $transactions)
+            {
+                parent::__construct();
+
+                $this->transactions = $transactions;
+            }
+
+            protected function server_key(): string
+            {
+                return 'server-key';
+            }
+
+            protected function get_client(): PaytabsClient
+            {
+                return new class($this->transactions) extends PaytabsClient {
+                    protected $transactions;
+
+                    public function __construct(array $transactions)
+                    {
+                        $this->transactions = $transactions;
+                    }
+
+                    public function request(array $payload): array
+                    {
+                        return reset($this->transactions);
+                    }
+
+                    public function query_transaction(string $tran_ref): array
+                    {
+                        return $this->transactions[$tran_ref];
                     }
                 };
             }
