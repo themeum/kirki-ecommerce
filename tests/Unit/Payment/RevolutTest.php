@@ -1072,16 +1072,16 @@ class RevolutTest extends TestCase
     /**
      * @dataProvider wrong_signatures
      */
-    public function test_wrong_signature_is_logged_and_the_api_decides(string $signature, string $timestamp): void
+    public function test_wrong_signature_is_logged_and_rejected(string $signature, string $timestamp): void
     {
         $this->respond_order();
 
         $handled = $this->make_provider($this->settings(['webhook_secret' => static::SIGNING_SECRET]))
             ->handle_notification($this->event_body('ORDER_COMPLETED'), $signature, $timestamp);
 
-        $this->assertTrue($handled);
+        $this->assertFalse($handled);
         $this->assert_logged('warning', 'has no valid signature');
-        $this->assertSame(1, $this->count_order_calls('mark_payment_as_paid'));
+        $this->assertSame([], $this->order_calls);
     }
 
     public function wrong_signatures(): array
