@@ -28,13 +28,14 @@ use Throwable;
 
 use function Kirki\Ecommerce\Framework\redirect;
 use function Kirki\Ecommerce\Framework\throw_anyway;
+use function Kirki\Ecommerce\Framework\throw_if;
 
 defined('ABSPATH') || exit;
 
 /**
  * Omise payment gateway, using Omise.js for the card form and the Charges API.
  *
- * The card submission, the browser return, a webhook, and the delayed check are only hints. An
+ * The card submission, the browser return, and a webhook are only hints. An
  * order becomes paid only after Omise reports a successful, captured charge that matches the order.
  */
 class Omise extends PaymentProvider
@@ -169,22 +170,16 @@ class Omise extends PaymentProvider
      */
     protected function assert_can_pay(Order $order): void
     {
-        if (!$this->enabled()) {
-            /* translators: %s: payment method name. */
-            throw_anyway(sprintf(__('%s is not enabled.', 'kirki-ecommerce-omise'), $this->title()));
-        }
+        /* translators: %s: payment method name. */
+        throw_if(!$this->enabled(), sprintf(__('%s is not enabled.', 'kirki-ecommerce-omise'), $this->title()));
 
-        if (!$this->supports_currency((string) $order->currency_code)) {
-            throw_anyway($this->currency_unavailable_message((string) $order->currency_code));
-        }
+        throw_if(!$this->supports_currency((string) $order->currency_code), $this->currency_unavailable_message((string) $order->currency_code));
 
         $this->get_client();
 
         $mode_error = $this->sandbox_error(!empty($this->settings['sandbox']), $this->account((string) $this->settings['secret_key'])['livemode']);
 
-        if ($mode_error !== '') {
-            throw_anyway($mode_error);
-        }
+        throw_if($mode_error !== '', $mode_error);
     }
 
     /**
@@ -491,7 +486,8 @@ class Omise extends PaymentProvider
     }
 
     /**
-     * Process an Omise event. Only the charge ID of the event is used, and the charge itself is read from Omise.
+     * Process an Omise charge or refund event. Only the IDs of the event are used, and the charge or
+     * refund itself is read from Omise.
      *
      * @param string $raw_body The raw request body.
      * @return bool
@@ -500,6 +496,11 @@ class Omise extends PaymentProvider
     {
         $event = json_decode($raw_body, true);
         $key = is_array($event) && is_string($event['key'] ?? null) ? $event['key'] : '';
+
+        if ($key === OmiseConstant::EVENT_REFUND_CREATE) {
+            return $this->handle_refund_event(is_array($event['data'] ?? null) ? $event['data'] : []);
+        }
+
         $charge_id = is_array($event) && is_string($event['data']['id'] ?? null) ? $event['data']['id'] : '';
 
         if (strpos($key, OmiseConstant::EVENT_CHARGE_PREFIX) !== 0 || !preg_match(OmiseConstant::CHARGE_ID_PATTERN, $charge_id)) {
@@ -526,22 +527,7 @@ class Omise extends PaymentProvider
     }
 
     /**
-     * Run the delayed payment check. A charge that still has no final result is only logged,
-     * because no other check follows.
-     *
-     * @param int    $order_id
-     * @param string $charge_id The Omise charge ID.
-     * @return void
-     */
-    public function run_payment_check(int $order_id, string $charge_id): void
-    {
-        if ($this->check_payment($order_id, $charge_id)) {
-            Log::warning(sprintf('Omise charge %s of order %d has no final result. Check it in the Omise dashboard.', $charge_id, $order_id));
-        }
-    }
-
-    /**
-     * Send a refund to Omise. An accepted refund stays pending until a check completes it.
+     * Send a refund to Omise. An accepted refund stays pending until the webhook completes it.
      *
      * @param Order  $order
      * @param Refund $refund
@@ -552,9 +538,7 @@ class Omise extends PaymentProvider
     {
         $charge_id = (string) $order->payment_transaction_id;
 
-        if ($charge_id === '') {
-            throw_anyway(__('This order has no Omise payment to refund.', 'kirki-ecommerce-omise'));
-        }
+        throw_if($charge_id === '', __('This order has no Omise payment to refund.', 'kirki-ecommerce-omise'));
 
         $payload = [
             'amount' => (int) $refund->invoiced_amount,
@@ -569,46 +553,16 @@ class Omise extends PaymentProvider
         } catch (OmiseUnknownResultException $e) {
             $response = $this->find_refund_for_row($charge_id, $refund);
 
-            if ($response === null) {
-                throw_anyway($this->unknown_refund_message(), Exception::class, OmiseConstant::DEFAULT_EXCEPTION_CODE, $e);
-            }
+            throw_if($response === null, $this->unknown_refund_message(), Exception::class, OmiseConstant::DEFAULT_EXCEPTION_CODE, $e);
         }
 
         $omise_refund_id = (string) ($response['id'] ?? '');
 
-        if ($omise_refund_id === '') {
-            throw_anyway($this->unknown_refund_message());
-        }
+        throw_if($omise_refund_id === '', $this->unknown_refund_message());
 
         $refund->update(['refund_id' => $omise_refund_id]);
-        $this->schedule_refund_check($order->id, (int) $refund->id, 0);
 
         return true;
-    }
-
-    /**
-     * Run one scheduled refund check, and schedule the next one if the refund is not closed.
-     *
-     * @param int $order_id
-     * @param int $refund_id The ID of the refund row.
-     * @param int $check     The number of this check, from zero.
-     * @return void
-     */
-    public function run_refund_check(int $order_id, int $refund_id, int $check): void
-    {
-        if (!$this->check_refund($order_id, $refund_id)) {
-            return;
-        }
-
-        $next_check = $check + 1;
-
-        if ($next_check >= count(OmiseConstant::REFUND_CHECK_DELAYS_SECONDS)) {
-            Log::warning(sprintf('Omise refund %d of order %d is not closed. Check it in the Omise dashboard.', $refund_id, $order_id));
-
-            return;
-        }
-
-        $this->schedule_refund_check($order_id, $refund_id, $next_check);
     }
 
     /**
@@ -723,34 +677,34 @@ class Omise extends PaymentProvider
     protected function method_fields(): array
     {
         $labels = [
-            'method_googlepay' => 'Google Pay',
-            'method_applepay' => 'Apple Pay',
-            'method_grabpay' => 'GrabPay',
-            'method_truemoney' => 'TrueMoney',
-            'method_shopeepay' => 'ShopeePay',
-            'method_alipay_cn' => 'Alipay CN',
-            'method_alipay_hk' => 'Alipay HK',
-            'method_gcash' => 'GCash',
-            'method_dana' => 'DANA',
-            'method_kakaopay' => 'KakaoPay',
-            'method_touch_n_go' => "Touch 'n Go",
-            'method_rabbit_linepay' => 'Rabbit LINE Pay',
-            'method_boost' => 'Boost',
-            'method_duitnow_obw' => 'DuitNow Online Banking/Wallets',
-            'method_duitnow_qr' => 'DuitNow QR',
-            'method_fpx' => 'Malaysia FPX',
-            'method_maybank_qr' => 'Maybank QR',
-            'method_mobile_banking_bay' => 'Krungsri (KMA)',
-            'method_mobile_banking_bbl' => 'Bangkok Bank (Bualuang mBanking)',
-            'method_mobile_banking_kbank' => 'KBank (K PLUS)',
-            'method_mobile_banking_ktb' => 'Krungthai (KTB NEXT)',
-            'method_mobile_banking_scb' => 'SCB (SCB Easy)',
+            'method_googlepay' => __('Google Pay', 'kirki-ecommerce-omise'),
+            'method_applepay' => __('Apple Pay', 'kirki-ecommerce-omise'),
+            'method_grabpay' => __('GrabPay', 'kirki-ecommerce-omise'),
+            'method_truemoney' => __('TrueMoney', 'kirki-ecommerce-omise'),
+            'method_shopeepay' => __('ShopeePay', 'kirki-ecommerce-omise'),
+            'method_alipay_cn' => __('Alipay CN', 'kirki-ecommerce-omise'),
+            'method_alipay_hk' => __('Alipay HK', 'kirki-ecommerce-omise'),
+            'method_gcash' => __('GCash', 'kirki-ecommerce-omise'),
+            'method_dana' => __('DANA', 'kirki-ecommerce-omise'),
+            'method_kakaopay' => __('KakaoPay', 'kirki-ecommerce-omise'),
+            'method_touch_n_go' => __("Touch 'n Go", 'kirki-ecommerce-omise'),
+            'method_rabbit_linepay' => __('Rabbit LINE Pay', 'kirki-ecommerce-omise'),
+            'method_boost' => __('Boost', 'kirki-ecommerce-omise'),
+            'method_duitnow_obw' => __('DuitNow Online Banking/Wallets', 'kirki-ecommerce-omise'),
+            'method_duitnow_qr' => __('DuitNow QR', 'kirki-ecommerce-omise'),
+            'method_fpx' => __('Malaysia FPX', 'kirki-ecommerce-omise'),
+            'method_maybank_qr' => __('Maybank QR', 'kirki-ecommerce-omise'),
+            'method_mobile_banking_bay' => __('Krungsri (KMA)', 'kirki-ecommerce-omise'),
+            'method_mobile_banking_bbl' => __('Bangkok Bank (Bualuang mBanking)', 'kirki-ecommerce-omise'),
+            'method_mobile_banking_kbank' => __('KBank (K PLUS)', 'kirki-ecommerce-omise'),
+            'method_mobile_banking_ktb' => __('Krungthai (KTB NEXT)', 'kirki-ecommerce-omise'),
+            'method_mobile_banking_scb' => __('SCB (SCB Easy)', 'kirki-ecommerce-omise'),
             'method_installment' => __('Installments', 'kirki-ecommerce-omise'),
-            'method_konbini' => 'Konbini',
-            'method_pay_easy' => 'Pay-easy',
+            'method_konbini' => __('Konbini', 'kirki-ecommerce-omise'),
+            'method_pay_easy' => __('Pay-easy', 'kirki-ecommerce-omise'),
             'method_net_banking' => __('Online Banking (Japan)', 'kirki-ecommerce-omise'),
-            'method_promptpay' => 'PromptPay',
-            'method_paynow' => 'PayNow',
+            'method_promptpay' => __('PromptPay', 'kirki-ecommerce-omise'),
+            'method_paynow' => __('PayNow', 'kirki-ecommerce-omise'),
         ];
 
         $currencies = [
@@ -1027,9 +981,7 @@ class Omise extends PaymentProvider
         }
 
         foreach (['public_key', 'secret_key'] as $name) {
-            if (empty($this->settings[$name]) || !is_string($this->settings[$name])) {
-                throw_anyway(__('Omise keys are missing.', 'kirki-ecommerce-omise'));
-            }
+            throw_if(empty($this->settings[$name]) || !is_string($this->settings[$name]), __('Omise keys are missing.', 'kirki-ecommerce-omise'));
         }
 
         return $this->client = new OmiseClient((string) $this->settings['secret_key']);
@@ -1225,7 +1177,6 @@ class Omise extends PaymentProvider
         }
 
         $this->store_gateway_data($order, ['charge_id' => $charge_id]);
-        $this->schedule_payment_check($order->id, $charge_id);
 
         $authorize_uri = (string) ($charge['authorize_uri'] ?? '');
         $is_pending = ($charge['status'] ?? '') === OmiseConstant::STATUS_PENDING;
@@ -1272,8 +1223,7 @@ class Omise extends PaymentProvider
         try {
             $charge = $this->get_client()->get_charge($charge_id);
         } catch (OmiseUnknownResultException $e) {
-            Log::critical(sprintf('Omise charge %s of order %d has no result. A check is scheduled.', $charge_id, $order->id));
-            $this->schedule_payment_check($order->id, $charge_id);
+            Log::critical(sprintf('Omise charge %s of order %d has no result. Check it in the Omise dashboard if the order stays unpaid.', $charge_id, $order->id));
 
             return redirect(Url::get_checkout_success_url($order->uuid), 303);
         } catch (OmiseRejectedException $e) {
@@ -1285,8 +1235,7 @@ class Omise extends PaymentProvider
         $outcome = $this->confirm($order, $charge);
 
         if ($outcome === OmiseConstant::OUTCOME_UNKNOWN) {
-            Log::critical(sprintf('Omise charge %s of order %d has no final result. A check is scheduled.', $charge_id, $order->id));
-            $this->schedule_payment_check($order->id, $charge_id);
+            Log::critical(sprintf('Omise charge %s of order %d has no final result. Check it in the Omise dashboard if the order stays unpaid.', $charge_id, $order->id));
         }
 
         return redirect($this->url_for_outcome($order, $outcome), 303);
@@ -1512,40 +1461,6 @@ class Omise extends PaymentProvider
     }
 
     /**
-     * Check one charge, and settle or fail the order if Omise gives a final answer.
-     *
-     * @param int    $order_id
-     * @param string $charge_id The Omise charge ID.
-     * @return bool True if the payment is still unresolved.
-     */
-    protected function check_payment(int $order_id, string $charge_id): bool
-    {
-        try {
-            $order = $this->order_service->find_order_or_fail($order_id);
-        } catch (Exception $e) {
-            return false;
-        }
-
-        if ($this->is_settled($order) || $this->stored_charge_id($order) !== $charge_id) {
-            return false;
-        }
-
-        try {
-            $charge = $this->get_client()->get_charge($charge_id);
-        } catch (OmiseRejectedException $e) {
-            Log::warning(sprintf('Omise could not read charge %s of order %d: %s', $charge_id, $order_id, $e->getMessage()));
-
-            return false;
-        } catch (Exception $e) {
-            Log::warning(sprintf('Omise check of charge %s has no result: %s', $charge_id, $e->getMessage()));
-
-            return true;
-        }
-
-        return $this->confirm($order, $charge) === OmiseConstant::OUTCOME_UNKNOWN;
-    }
-
-    /**
      * Find the refund that an unclear refund call may have made, from the refund row ID in its metadata.
      *
      * @param string $charge_id
@@ -1570,44 +1485,95 @@ class Omise extends PaymentProvider
     }
 
     /**
-     * Check one pending refund, and complete it when Omise reports it closed.
+     * Process a refund event. Only the IDs of the event are used, and the refund itself is read from Omise.
      *
-     * @param int $order_id
-     * @param int $refund_id The ID of the refund row.
-     * @return bool True if the refund is still not closed.
+     * @param array<string, mixed> $data The data of the event.
+     * @return bool False if Omise gave no result.
      */
-    protected function check_refund(int $order_id, int $refund_id): bool
+    protected function handle_refund_event(array $data): bool
     {
-        try {
-            $order = $this->order_service->find_order_or_fail($order_id);
-        } catch (Exception $e) {
-            return false;
-        }
+        $refund_id = is_string($data['id'] ?? null) ? $data['id'] : '';
+        $charge_id = is_string($data['charge'] ?? null) ? $data['charge'] : '';
 
-        $refund = OrderManager::get_refund($order, $refund_id);
-
-        if (!$refund || $refund->status !== RefundStatus::PENDING || empty($refund->refund_id) || (string) $order->payment_transaction_id === '') {
-            return false;
-        }
-
-        try {
-            $omise_refund = $this->get_client()->get_refund((string) $order->payment_transaction_id, (string) $refund->refund_id);
-        } catch (Exception $e) {
-            Log::warning(sprintf('Omise refund check for refund %d has no result: %s', $refund_id, $e->getMessage()));
-
+        if (!preg_match(OmiseConstant::REFUND_ID_PATTERN, $refund_id) || !preg_match(OmiseConstant::CHARGE_ID_PATTERN, $charge_id)) {
             return true;
+        }
+
+        try {
+            $order = $this->order_for_charge($this->get_client()->get_charge($charge_id));
+
+            if (!$order || (string) $order->payment_transaction_id !== $charge_id) {
+                return true;
+            }
+
+            $omise_refund = $this->get_client()->get_refund($charge_id, $refund_id);
+        } catch (OmiseUnknownResultException $e) {
+            Log::warning(sprintf('Omise event for refund %s has no result: %s', $refund_id, $e->getMessage()));
+
+            return false;
+        } catch (Exception $e) {
+            return true;
+        }
+
+        $this->complete_refund($order->id, $omise_refund);
+
+        return true;
+    }
+
+    /**
+     * Complete the pending refund row of an Omise refund when Omise reports it closed.
+     *
+     * @param int                  $order_id
+     * @param array<string, mixed> $omise_refund The refund, as read from Omise.
+     * @return void
+     * @throws Throwable If the order cannot be read or updated.
+     */
+    protected function complete_refund(int $order_id, array $omise_refund): void
+    {
+        $row_id = (int) ($omise_refund['metadata'][OmiseConstant::REFUND_METADATA_KEY] ?? 0);
+        $refund = $this->read_refund_row($order_id, $row_id);
+
+        if (!$refund || $refund->status !== RefundStatus::PENDING || (string) $refund->refund_id !== (string) ($omise_refund['id'] ?? '')) {
+            return;
         }
 
         if (($omise_refund['status'] ?? '') !== OmiseConstant::REFUND_STATUS_CLOSED) {
-            return true;
+            Log::warning(sprintf('Omise refund %d of order %d is not closed. Check it in the Omise dashboard.', $row_id, $order_id));
+
+            return;
         }
 
         OrderManager::update_refund(UpdateRefundPayloadDTO::from_array(array_merge($refund->to_array(), [
             'invoiced_amount' => $refund->invoiced_amount,
             'status' => RefundStatus::COMPLETED,
         ])));
+    }
 
-        return false;
+    /**
+     * Read a refund row under the order lock. Omise can send the event while the store is still
+     * saving the refund, and the lock waits until that is done.
+     *
+     * @param int $order_id
+     * @param int $row_id The ID of the refund row.
+     * @return Refund|null
+     * @throws Throwable If the order cannot be read.
+     */
+    protected function read_refund_row(int $order_id, int $row_id): ?Refund
+    {
+        DB::begin_transaction();
+
+        try {
+            $this->order_service->lock_order($order_id);
+            $refund = OrderManager::get_refund($this->order_service->find_order_or_fail($order_id), $row_id);
+
+            DB::commit();
+        } catch (Throwable $e) {
+            DB::rollback();
+
+            throw $e;
+        }
+
+        return $refund;
     }
 
     /**
@@ -1618,66 +1584,6 @@ class Omise extends PaymentProvider
     protected function unknown_refund_message(): string
     {
         return __('Omise did not confirm the refund. Check the Omise dashboard before you try again.', 'kirki-ecommerce-omise');
-    }
-
-    /**
-     * Schedule a payment check. A queue error must not stop the payment, so it only writes a log entry.
-     *
-     * @param int    $order_id
-     * @param string $charge_id The Omise charge ID.
-     * @return void
-     */
-    protected function schedule_payment_check(int $order_id, string $charge_id): void
-    {
-        try {
-            $this->dispatch_payment_check($order_id, $charge_id, OmiseConstant::PAYMENT_CHECK_DELAY_SECONDS);
-        } catch (Throwable $e) {
-            Log::error(sprintf('Omise could not schedule a check for charge %s: %s', $charge_id, $e->getMessage()));
-        }
-    }
-
-    /**
-     * Put a payment check on the queue.
-     *
-     * @param int    $order_id
-     * @param string $charge_id The Omise charge ID.
-     * @param int    $delay     Seconds to wait.
-     * @return void
-     */
-    protected function dispatch_payment_check(int $order_id, string $charge_id, int $delay): void
-    {
-        OmisePaymentCheckJob::dispatch($order_id, $charge_id, $this->id())->delay($delay);
-    }
-
-    /**
-     * Schedule a refund check. A queue error must not stop the refund, so it only writes a log entry.
-     *
-     * @param int $order_id
-     * @param int $refund_id The ID of the refund row.
-     * @param int $check     The number of the check, from zero.
-     * @return void
-     */
-    protected function schedule_refund_check(int $order_id, int $refund_id, int $check): void
-    {
-        try {
-            $this->dispatch_refund_check($order_id, $refund_id, $check, OmiseConstant::REFUND_CHECK_DELAYS_SECONDS[$check]);
-        } catch (Throwable $e) {
-            Log::error(sprintf('Omise could not schedule a check for refund %d: %s', $refund_id, $e->getMessage()));
-        }
-    }
-
-    /**
-     * Put a refund check on the queue.
-     *
-     * @param int $order_id
-     * @param int $refund_id The ID of the refund row.
-     * @param int $check     The number of the check, from zero.
-     * @param int $delay     Seconds to wait.
-     * @return void
-     */
-    protected function dispatch_refund_check(int $order_id, int $refund_id, int $check, int $delay): void
-    {
-        OmiseRefundCheckJob::dispatch($order_id, $refund_id, $check, $this->id())->delay($delay);
     }
 
     /**

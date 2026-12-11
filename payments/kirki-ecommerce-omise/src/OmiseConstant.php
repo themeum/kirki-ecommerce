@@ -25,6 +25,7 @@ class OmiseConstant
     const TOKEN_PATTERN = '/^tokn_(test_)?[0-9a-z]+$/';
     const CHARGE_ID_PATTERN = '/^chrg_(test_)?[0-9a-z]+$/';
     const SOURCE_PATTERN = '/^src_(test_)?[0-9a-z]+$/';
+    const REFUND_ID_PATTERN = '/^rfnd_(test_)?[0-9a-z]+$/';
     const SOURCE_PREFIX = 'src_';
     const SOURCES_PATH = '/sources';
 
@@ -127,6 +128,7 @@ class OmiseConstant
     const TOKEN_ARGUMENT = 'omise_token';
 
     const EVENT_CHARGE_PREFIX = 'charge.';
+    const EVENT_REFUND_CREATE = 'refund.create';
     const REFUND_METADATA_KEY = 'refund_row_id';
     const LOCALES = ['en', 'ja', 'th'];
     const DEFAULT_LOCALE = 'en';
@@ -146,7 +148,4 @@ class OmiseConstant
 
     const SIGNATURE_HEADER = 'HTTP_OMISE_SIGNATURE';
     const SIGNATURE_TIMESTAMP_HEADER = 'HTTP_OMISE_SIGNATURE_TIMESTAMP';
-
-    const PAYMENT_CHECK_DELAY_SECONDS = 3600;
-    const REFUND_CHECK_DELAYS_SECONDS = [3600, 21600, 86400, 259200, 604800];
 }

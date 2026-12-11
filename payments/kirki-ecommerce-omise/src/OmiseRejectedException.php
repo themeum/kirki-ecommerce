@@ -19,14 +19,13 @@ class OmiseRejectedException extends Exception
      *
      * @param string $message    The Omise message.
      * @param string $error_code The Omise error code or failure code.
-     * @return static
+     * @return void
      */
-    public static function with_code(string $message, string $error_code): self
+    public function __construct(string $message = '', string $error_code = '')
     {
-        $exception = new static($message);
-        $exception->error_code = $error_code;
+        parent::__construct($message);
 
-        return $exception;
+        $this->error_code = $error_code;
     }
 
     /**

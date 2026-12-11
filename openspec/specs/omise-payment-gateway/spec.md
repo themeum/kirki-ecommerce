@@ -151,7 +151,7 @@ redirect.
 
 - **WHEN** the shopper returns and the charge is still pending
 - **THEN** the browser goes to the success page
-- **AND** a payment check is scheduled and a critical log entry is written
+- **AND** a critical log entry is written
 
 #### Scenario: Charge failed
 
@@ -185,7 +185,7 @@ no order. The system SHALL return false only when a retry can help.
 
 #### Scenario: Event is not handled
 
-- **WHEN** the event is `refund.create` or another unhandled event
+- **WHEN** the event is not a charge event and not `refund.create`
 - **THEN** the system answers true and changes nothing
 
 ### Requirement: Unknown charge result is not treated as failure
@@ -225,30 +225,22 @@ Secret, the system SHALL accept the event and read the charge from Omise.
 - **WHEN** the header holds two signatures and one matches
 - **THEN** the webhook is accepted
 
-### Requirement: One delayed check recovers a lost return or webhook
+### Requirement: No scheduled checks
 
-The Omise docs do not guarantee that a webhook is delivered again after a failure, and Omise sends no
-`charge.complete` event for a card charge without 3-D Secure. So the webhook is the main signal, and the
-system SHALL schedule one payment check job, 1 hour after a charge is stored. A check SHALL stop when the order is settled or
-the charge is not the stored one. A queue error SHALL NOT stop the payment.
+The system SHALL NOT schedule a job to check a payment or a refund. The webhook and the browser
+return update a payment, and the webhook completes a refund.
 
 #### Scenario: Return is lost
 
 - **WHEN** the shopper never returns and the charge succeeds in Omise
-- **THEN** a scheduled check settles the order
-
-#### Scenario: Charge is still pending at the check
-
-- **WHEN** the check runs and the charge is still pending
-- **THEN** a warning log entry tells the merchant to check the Omise dashboard
-- **AND** no more checks run
+- **THEN** the webhook settles the order
 
 ### Requirement: Admin refunds go to Omise
 
 The system SHALL send an admin refund to `POST /charges/{id}/refunds` with the refund amount in the
 smallest currency unit and metadata that holds the refund row ID. The system SHALL store the Omise
-refund ID on the refund row and keep the row pending. A scheduled refund check SHALL complete the row
-when Omise reports the refund `closed`. When the result is unknown, the system SHALL look for a
+refund ID on the refund row and keep the row pending. On a `refund.create` event, the system SHALL read
+the refund from Omise and complete the row when Omise reports it `closed`. When the result is unknown, the system SHALL look for a
 refund with the same metadata before it throws. A refund that Omise rejects SHALL throw with the
 Omise message.
 
@@ -258,9 +250,9 @@ Omise message.
 - **THEN** Omise receives that amount
 - **AND** the refund row stays pending with the Omise refund ID
 
-#### Scenario: Refund check completes the row
+#### Scenario: Refund webhook completes the row
 
-- **WHEN** the refund check finds the refund `closed`
+- **WHEN** a `refund.create` event names a refund that is `closed` in Omise
 - **THEN** the refund row becomes completed one time
 
 #### Scenario: Refund is rejected

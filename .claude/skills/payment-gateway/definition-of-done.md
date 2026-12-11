@@ -89,9 +89,8 @@ Test environment traps:
 
 ## 6. Check job
 
-Do this group as the user chose in `SKILL.md` step 3. Webhook only: skip the
-job, write the webhook retry tests, and say in `tasks.md` that the user chose it.
-One delayed check: one job, one delay, no counter.
+Do this group as decided in `SKILL.md` step 3. Webhook only: skip it, write the
+webhook retry tests in group 5, and say in `tasks.md` that the user chose it.
 
 - [ ] `<Name>PaymentCheckJob` + `run_payment_check()`
 - [ ] Test: settled order makes no call, late success, older attempt, all
@@ -100,9 +99,10 @@ One delayed check: one job, one delay, no counter.
 ## 7. Refunds
 
 - [ ] `refund()` per `lifecycle.md` section 8 (or the "not supported" throw)
-- [ ] `<Name>RefundCheckJob` if refunds finish later
+- [ ] If refunds finish later: the refund webhook completes the row (webhook
+      only), or `<Name>RefundCheckJob`
 - [ ] Test: full, partial, rejected, unknown, missing transaction id,
-      same reference on a repeat, check job outcomes
+      same reference on a repeat, refund webhook or check job outcomes
 
 ## 8. Docs, API examples, standards
 

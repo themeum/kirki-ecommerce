@@ -110,8 +110,8 @@ payments/kirki-ecommerce-<slug>/
   src/<Name>Constant.php           hosts, paths, statuses, limits, delays
   src/<Name>RejectedException.php  the gateway gave a final "no"
   src/<Name>UnknownResultException.php  no clear answer; money may have moved
-  src/<Name>PaymentCheckJob.php    queued re-check of an open payment
-  src/<Name>RefundCheckJob.php     only when refunds finish later
+  src/<Name>PaymentCheckJob.php    not with webhook only: re-check of an open payment
+  src/<Name>RefundCheckJob.php     not with webhook only, when refunds finish later
 ```
 
 `<Name>` is PascalCase with one capital (`Sslcommerz`, `Bkash`, `Paymongo`).

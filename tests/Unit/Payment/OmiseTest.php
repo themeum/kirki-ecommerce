@@ -20,18 +20,17 @@ use Kirki\Ecommerce\Payments\OmiseApplePay;
 use Kirki\Ecommerce\Payments\OmiseClient;
 use Kirki\Ecommerce\Payments\OmiseConstant;
 use Kirki\Ecommerce\Payments\OmiseMethodProvider;
-use Kirki\Ecommerce\Payments\OmisePaymentCheckJob;
 use Kirki\Ecommerce\Payments\OmiseRejectedException;
 use Kirki\Ecommerce\Payments\OmiseTransactionBuilder;
 use Kirki\Ecommerce\Payments\OmiseUnknownResultException;
 use Kirki\Ecommerce\Tests\Unit\TestCase;
 
-foreach (['OmiseConstant', 'OmiseRejectedException', 'OmiseUnknownResultException', 'OmiseClient', 'OmiseTransactionBuilder', 'OmiseApplePay', 'OmiseQrPopup', 'OmisePaymentCheckJob', 'OmiseRefundCheckJob', 'Omise', 'OmiseMethodProvider'] as $omise_class) {
+foreach (['OmiseConstant', 'OmiseRejectedException', 'OmiseUnknownResultException', 'OmiseClient', 'OmiseTransactionBuilder', 'OmiseApplePay', 'OmiseQrPopup', 'Omise', 'OmiseMethodProvider'] as $omise_class) {
     require_once dirname(__DIR__, 3) . '/payments/kirki-ecommerce-omise/src/' . $omise_class . '.php';
 }
 
 /**
- * The parts of a provider that reach WordPress or the queue.
+ * The parts of a provider that reach WordPress.
  */
 trait OmiseProviderFakes
 {
@@ -48,20 +47,6 @@ trait OmiseProviderFakes
     protected function allow_redirect_to(string $url): void
     {
         $this->test->allowed_redirects[] = $url;
-    }
-
-    protected function dispatch_payment_check(int $order_id, string $charge_id, int $delay): void
-    {
-        if ($this->test->dispatch_fails) {
-            throw new Exception('queue table is missing');
-        }
-
-        $this->test->scheduled_checks[] = [$order_id, $charge_id, $delay];
-    }
-
-    protected function dispatch_refund_check(int $order_id, int $refund_id, int $check, int $delay): void
-    {
-        $this->test->scheduled_refund_checks[] = [$order_id, $refund_id, $check, $delay];
     }
 }
 
@@ -98,15 +83,6 @@ class OmiseTest extends TestCase
 
     /** @var int[] */
     public $locked_orders = [];
-
-    /** @var array<int, array> */
-    public $scheduled_checks = [];
-
-    /** @var array<int, array> */
-    public $scheduled_refund_checks = [];
-
-    /** @var bool */
-    public $dispatch_fails = false;
 
     /** @var array<int, Refund> */
     public $recorded_refunds = [];
@@ -579,32 +555,6 @@ class OmiseTest extends TestCase
 
         $this->assertSame(1, $this->count_order_calls('mark_payment_as_paid'));
         $this->assertTrue($provider->refund($this->order, $this->make_refund(1000)));
-        $this->assertCount(1, $this->scheduled_refund_checks);
-    }
-
-    public function test_a_check_job_runs_the_provider_of_the_order(): void
-    {
-        $asked = new \ArrayObject();
-        Container::get_instance()->bind(PaymentManager::class, fn() => new class($asked) {
-            protected $asked;
-
-            public function __construct($asked)
-            {
-                $this->asked = $asked;
-            }
-
-            public function get_provider($id)
-            {
-                $this->asked[] = $id;
-
-                return null;
-            }
-        });
-
-        (new OmisePaymentCheckJob(7, static::CHARGE_ID, 'omise_paypay'))->handle();
-        (new OmisePaymentCheckJob(7, static::CHARGE_ID))->handle();
-
-        $this->assertSame(['omise_paypay', 'omise'], $asked->getArrayCopy());
     }
 
     // Apple Pay.
@@ -1050,7 +1000,6 @@ class OmiseTest extends TestCase
         $this->assertSame('https://api.omise.co/payments/p1/authorize', $response->get_url());
         $this->assertSame(static::CHARGE_ID, $this->order->payment_metadata['gateway']['charge_id']);
         $this->assertSame(static::ATTEMPT, $this->order->payment_metadata['gateway']['attempt']);
-        $this->assertSame([[7, static::CHARGE_ID, 3600]], $this->scheduled_checks);
         $this->assertSame([], $this->state_calls());
 
         $fields = $this->http_calls[0]['data'];
@@ -1175,7 +1124,7 @@ class OmiseTest extends TestCase
         $this->assertSame(static::FAILED_URL, $response->get_url());
     }
 
-    public function test_return_of_a_pending_charge_goes_to_the_success_page_and_schedules_a_check(): void
+    public function test_return_of_a_pending_charge_goes_to_the_success_page(): void
     {
         $this->order->payment_metadata = ['gateway' => ['attempt' => static::ATTEMPT, 'charge_id' => static::CHARGE_ID]];
         $this->respond('GET', '/charges/' . static::CHARGE_ID, 200, $this->charge(['status' => 'pending', 'paid' => false]));
@@ -1183,7 +1132,6 @@ class OmiseTest extends TestCase
         $response = $this->make_provider()->handle_browser_return(['order' => static::UUID]);
 
         $this->assertSame(static::SUCCESS_URL, $response->get_url());
-        $this->assertSame([[7, static::CHARGE_ID, 3600]], $this->scheduled_checks);
         $this->assert_logged('critical', 'has no final result');
         $this->assertSame([], $this->state_calls());
     }
@@ -1204,7 +1152,7 @@ class OmiseTest extends TestCase
         $response = $this->make_provider()->handle_browser_return(['order' => static::UUID]);
 
         $this->assertSame(static::SUCCESS_URL, $response->get_url());
-        $this->assertCount(1, $this->scheduled_checks);
+        $this->assert_logged('critical', 'has no result');
     }
 
     public function test_webhook_event_settles_a_successful_charge(): void
@@ -1242,7 +1190,7 @@ class OmiseTest extends TestCase
 
     public function test_webhook_event_that_is_not_handled_is_acknowledged_without_a_call(): void
     {
-        $this->assertTrue($this->make_provider()->handle_webhook_event(wp_json_encode(['key' => 'refund.create', 'data' => ['id' => 'rfnd_test_1']])));
+        $this->assertTrue($this->make_provider()->handle_webhook_event(wp_json_encode(['key' => 'customer.create', 'data' => ['id' => 'cust_test_1']])));
         $this->assertTrue($this->make_provider()->handle_webhook_event('not json'));
         $this->assertTrue($this->make_provider()->handle_webhook_event($this->event('charge.complete', [], 'not_a_charge')));
         $this->assertSame([], $this->http_calls);
@@ -1351,83 +1299,6 @@ class OmiseTest extends TestCase
         $this->assertSame(0, $this->count_order_calls('mark_payment_as_failed'));
     }
 
-    // Check job.
-
-    public function test_check_of_a_settled_order_makes_no_call(): void
-    {
-        $this->order->payment_status = PaymentStatus::PAID;
-        $this->order->payment_metadata = ['gateway' => ['attempt' => static::ATTEMPT, 'charge_id' => static::CHARGE_ID]];
-
-        $this->make_provider()->run_payment_check(7, static::CHARGE_ID);
-
-        $this->assertSame([], $this->http_calls);
-        $this->assertSame([], $this->scheduled_checks);
-    }
-
-    public function test_check_settles_a_late_success(): void
-    {
-        $this->order->payment_metadata = ['gateway' => ['attempt' => static::ATTEMPT, 'charge_id' => static::CHARGE_ID]];
-        $this->respond('GET', '/charges/' . static::CHARGE_ID, 200, $this->charge());
-
-        $this->make_provider()->run_payment_check(7, static::CHARGE_ID);
-
-        $this->assertSame(1, $this->count_order_calls('mark_payment_as_paid'));
-        $this->assertSame([], $this->scheduled_checks);
-    }
-
-    public function test_check_of_an_older_charge_stops(): void
-    {
-        $this->order->payment_metadata = ['gateway' => ['attempt' => static::ATTEMPT, 'charge_id' => 'chrg_test_new']];
-
-        $this->make_provider()->run_payment_check(7, static::CHARGE_ID);
-
-        $this->assertSame([], $this->http_calls);
-        $this->assertSame([], $this->scheduled_checks);
-    }
-
-    public function test_check_of_a_pending_charge_logs_a_warning_and_schedules_nothing_more(): void
-    {
-        $this->order->payment_metadata = ['gateway' => ['attempt' => static::ATTEMPT, 'charge_id' => static::CHARGE_ID]];
-        $this->respond('GET', '/charges/' . static::CHARGE_ID, 200, $this->charge(['status' => 'pending', 'paid' => false]));
-
-        $this->make_provider()->run_payment_check(7, static::CHARGE_ID);
-
-        $this->assertSame([], $this->scheduled_checks);
-        $this->assertSame([], $this->state_calls());
-        $this->assert_logged('warning', 'has no final result');
-    }
-
-    public function test_check_that_gets_no_result_logs_a_warning_and_schedules_nothing_more(): void
-    {
-        $this->order->payment_metadata = ['gateway' => ['attempt' => static::ATTEMPT, 'charge_id' => static::CHARGE_ID]];
-        $this->respond('GET', '/charges/' . static::CHARGE_ID, 500, null);
-
-        $this->make_provider()->run_payment_check(7, static::CHARGE_ID);
-
-        $this->assertSame([], $this->scheduled_checks);
-        $this->assert_logged('warning', 'has no final result');
-    }
-
-    public function test_the_check_is_scheduled_once_with_a_delay_of_one_hour(): void
-    {
-        $this->respond('POST', '/charges', 200, $this->charge(['status' => 'pending', 'paid' => false, 'authorize_uri' => 'https://api.omise.co/payments/p1/authorize']));
-
-        $this->make_provider()->handle_card_submission($this->submission());
-
-        $this->assertSame([[7, static::CHARGE_ID, 3600]], $this->scheduled_checks);
-    }
-
-    public function test_a_queue_error_does_not_stop_the_payment(): void
-    {
-        $this->dispatch_fails = true;
-        $this->respond('POST', '/charges', 200, $this->charge(['status' => 'pending', 'paid' => false, 'authorize_uri' => 'https://api.omise.co/payments/p1/authorize']));
-
-        $response = $this->make_provider()->handle_card_submission($this->submission());
-
-        $this->assertSame('https://api.omise.co/payments/p1/authorize', $response->get_url());
-        $this->assert_logged('error', 'could not schedule a check');
-    }
-
     // Refunds.
 
     public function test_refund_sends_the_amount_and_keeps_the_row_pending(): void
@@ -1442,7 +1313,6 @@ class OmiseTest extends TestCase
         $this->assertSame(['refund_row_id' => '1'], $this->http_calls[0]['data']['metadata']);
         $this->assertSame([['refund_id' => 'rfnd_test_1']], $this->row_updates);
         $this->assertSame([], $this->refund_updates);
-        $this->assertSame([[7, 1, 0, 3600]], $this->scheduled_refund_checks);
     }
 
     public function test_refund_without_a_transaction_id_throws_before_any_call(): void
@@ -1469,7 +1339,6 @@ class OmiseTest extends TestCase
         }
 
         $this->assertSame([], $this->row_updates);
-        $this->assertSame([], $this->scheduled_refund_checks);
     }
 
     public function test_refund_with_no_result_finds_the_refund_by_its_row_id(): void
@@ -1501,61 +1370,52 @@ class OmiseTest extends TestCase
         $this->assertSame([], $this->row_updates);
     }
 
-    public function test_refund_check_completes_a_closed_refund_once(): void
+    public function test_refund_event_completes_a_closed_refund_under_the_lock(): void
     {
-        $this->prepare_paid_order();
-        $this->seed_pending_refund();
-        $this->respond('GET', '/charges/' . static::CHARGE_ID . '/refunds/rfnd_test_1', 200, ['id' => 'rfnd_test_1', 'status' => 'closed']);
+        $this->prepare_refund_event('closed');
 
-        $this->make_provider()->run_refund_check(7, 1, 0);
+        $this->assertTrue($this->make_provider()->handle_webhook_event($this->refund_event()));
 
+        $this->assertSame([7], $this->locked_orders);
         $this->assertCount(1, $this->refund_updates);
         $this->assertSame(RefundStatus::COMPLETED, $this->refund_updates[0]->status);
-        $this->assertSame([], $this->scheduled_refund_checks);
     }
 
-    public function test_refund_check_keeps_another_status_pending_and_schedules_again(): void
+    public function test_refund_event_keeps_a_refund_that_is_not_closed_pending(): void
     {
-        $this->prepare_paid_order();
-        $this->seed_pending_refund();
-        $this->respond('GET', '/charges/' . static::CHARGE_ID . '/refunds/rfnd_test_1', 200, ['id' => 'rfnd_test_1', 'status' => 'pending']);
+        $this->prepare_refund_event('pending');
 
-        $this->make_provider()->run_refund_check(7, 1, 0);
+        $this->assertTrue($this->make_provider()->handle_webhook_event($this->refund_event()));
 
         $this->assertSame([], $this->refund_updates);
-        $this->assertSame([[7, 1, 1, 21600]], $this->scheduled_refund_checks);
+        $this->assert_logged('warning', 'is not closed');
     }
 
-    public function test_refund_check_skips_a_row_that_is_not_pending(): void
+    public function test_refund_event_skips_a_row_that_is_not_pending(): void
     {
-        $this->prepare_paid_order();
+        $this->prepare_refund_event('closed');
         $this->seed_pending_refund(RefundStatus::COMPLETED);
 
-        $this->make_provider()->run_refund_check(7, 1, 0);
+        $this->assertTrue($this->make_provider()->handle_webhook_event($this->refund_event()));
 
-        $this->assertSame([], $this->http_calls);
         $this->assertSame([], $this->refund_updates);
     }
 
-    public function test_refund_check_skips_a_missing_row(): void
+    public function test_refund_event_skips_a_refund_that_the_store_did_not_make(): void
     {
-        $this->prepare_paid_order();
+        $this->prepare_refund_event('closed', []);
 
-        $this->make_provider()->run_refund_check(7, 1, 0);
+        $this->assertTrue($this->make_provider()->handle_webhook_event($this->refund_event()));
 
-        $this->assertSame([], $this->http_calls);
+        $this->assertSame([], $this->refund_updates);
     }
 
-    public function test_last_refund_check_ends_with_a_warning(): void
+    public function test_refund_event_asks_for_a_retry_when_the_query_has_no_result(): void
     {
         $this->prepare_paid_order();
-        $this->seed_pending_refund();
-        $this->respond('GET', '/charges/' . static::CHARGE_ID . '/refunds/rfnd_test_1', 200, ['status' => 'pending']);
+        $this->respond('GET', '/charges/' . static::CHARGE_ID, 500, null);
 
-        $this->make_provider()->run_refund_check(7, 1, 4);
-
-        $this->assertSame([], $this->scheduled_refund_checks);
-        $this->assert_logged('warning', 'is not closed');
+        $this->assertFalse($this->make_provider()->handle_webhook_event($this->refund_event()));
     }
 
     // Fakes and helpers.
@@ -2015,6 +1875,19 @@ class OmiseTest extends TestCase
         $refund->refund_id = 'rfnd_test_1';
         $refund->order_id = 7;
         $this->recorded_refunds = [$refund];
+    }
+
+    protected function prepare_refund_event(string $status, array $metadata = ['refund_row_id' => '1']): void
+    {
+        $this->prepare_paid_order();
+        $this->seed_pending_refund();
+        $this->respond('GET', '/charges/' . static::CHARGE_ID, 200, $this->charge());
+        $this->respond('GET', '/charges/' . static::CHARGE_ID . '/refunds/rfnd_test_1', 200, ['id' => 'rfnd_test_1', 'status' => $status, 'metadata' => $metadata]);
+    }
+
+    protected function refund_event(): string
+    {
+        return (string) wp_json_encode(['object' => 'event', 'key' => 'refund.create', 'data' => ['object' => 'refund', 'id' => 'rfnd_test_1', 'charge' => static::CHARGE_ID]]);
     }
 
     protected function prepare_paid_order(): void

@@ -5,6 +5,9 @@ namespace Kirki\Ecommerce\Payments;
 use Kirki\Ecommerce\Framework\Supports\Facades\Http;
 use Throwable;
 
+use function Kirki\Ecommerce\Framework\throw_anyway;
+use function Kirki\Ecommerce\Framework\throw_if;
+
 defined('ABSPATH') || exit;
 
 /**
@@ -51,13 +54,11 @@ class OmiseClient
         $charge = $this->send('POST', OmiseConstant::CHARGES_PATH, $payload);
         $failure_code = is_string($charge['failure_code'] ?? null) ? $charge['failure_code'] : '';
 
-        if ($failure_code !== '') {
-            $message = is_string($charge['failure_message'] ?? null) && $charge['failure_message'] !== ''
+        $message = is_string($charge['failure_message'] ?? null) && $charge['failure_message'] !== ''
                 ? $failure_code . ': ' . $charge['failure_message']
                 : $failure_code;
 
-            throw OmiseRejectedException::with_code($message, $failure_code); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Caught inside Omise, which logs the message or wraps it with throw_anyway(); it never reaches output from here.
-        }
+        throw_if($failure_code !== '', $message, OmiseRejectedException::class, $failure_code);
 
         return $charge;
     }
@@ -194,7 +195,7 @@ class OmiseClient
                 $message = __('The Omise keys are not valid. Check the Secret Key.', 'kirki-ecommerce-omise');
             }
 
-            throw OmiseRejectedException::with_code($message, $code); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Caught inside Omise, which logs the message or wraps it with throw_anyway(); it never reaches output from here.
+            throw_anyway($message, OmiseRejectedException::class, $code);
         }
 
         if ($status >= 200 && $status < 300) {

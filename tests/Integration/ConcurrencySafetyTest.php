@@ -1042,7 +1042,7 @@ class ConcurrencySafetyTest extends RestTestCase
      */
     protected function omise_provider()
     {
-        foreach (['OmiseConstant', 'OmiseRejectedException', 'OmiseUnknownResultException', 'OmiseClient', 'OmiseTransactionBuilder', 'OmiseApplePay', 'OmiseQrPopup', 'OmisePaymentCheckJob', 'OmiseRefundCheckJob', 'Omise', 'OmiseMethodProvider'] as $class) {
+        foreach (['OmiseConstant', 'OmiseRejectedException', 'OmiseUnknownResultException', 'OmiseClient', 'OmiseTransactionBuilder', 'OmiseApplePay', 'OmiseQrPopup', 'Omise', 'OmiseMethodProvider'] as $class) {
             require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-omise/src/' . $class . '.php';
         }
 

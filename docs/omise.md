@@ -30,8 +30,8 @@ charge that matches the order.
    (`pkey_…` and `skey_…`).
 
 The plugin sends a webhook URL with each charge, so the Omise dashboard needs no webhook setting.
-The webhook URL must be HTTPS and public. A local site without a tunnel gets no webhooks. The
-check that runs 1 hour after the charge still settles the payment.
+The webhook URL must be HTTPS and public. A local site without a tunnel gets no webhooks, so a
+refund stays pending, and a payment settles only when the customer returns to the store.
 
 ---
 
@@ -184,13 +184,11 @@ server user can read, and deletes them when the request ends.
    - **No clear result** (a timeout or a server error): the order does not change. The customer sees the
      success page, because the card may be charged. A critical log entry holds the Omise reference
      `kirki-omise-<order UUID>-<12 characters>`. Search for it in the Omise dashboard.
-4. The Omise webhook is the main signal. Omise does not guarantee that it sends a failed webhook again,
-   and it sends no `charge.complete` event for a card charge without 3-D Secure. So one check reads the
-   charge 1 hour after it is created. If the order is settled, the check does nothing. If the charge still
-   has no final result, the check writes a warning to the log, and no other check follows. Check the
-   charge in the Omise dashboard.
-5. The return, the webhook, and the delayed check all use one path. The store reads the charge from
-   Omise, and it requires these results:
+4. The Omise webhook reports the result. The store runs no scheduled check. Omise does not guarantee
+   that it sends a failed webhook again, and it sends no `charge.complete` event for a card charge
+   without 3-D Secure. If an order stays unpaid, check the charge in the Omise dashboard.
+5. The return and the webhook use one path. The store reads the charge from Omise, and it requires
+   these results:
    - The status is `successful` and `paid` is true.
    - The attempt token in the charge metadata is the one that the order stores.
    - The charge amount and currency equal the order total and currency.
@@ -204,27 +202,23 @@ charge ID, and the store reads the charge itself.
 | Confirmed | Paid | Success |
 | Amount or currency differs | On hold, not paid, critical log entry | Success, because the money moved |
 | Charge `failed`, `expired` or `reversed` | Payment failed, unless the order is settled | Failed |
-| Charge still pending after the return | No change. A check is scheduled. | Success |
+| Charge still pending after the return | No change, critical log entry. The webhook settles it later. | Success |
 | Order is cancelled | No change, critical log entry. Refund it in the Omise dashboard. | Failed |
 | Second charge on a settled order | No change, critical log entry. Check for a double payment. | Success |
-
-The checks use the store queue. If the plugin is inactive when a check runs, that check fails, and no
-later check runs for that payment. After the last check, an order with no result stays as it is, and a
-log entry records the event.
 
 ---
 
 ## 6. Refunds
 
 A refund from the order screen goes to Omise (`POST /charges/{id}/refunds`) with the amount that you
-enter, in the order currency. The refund row stays **pending** with the Omise refund ID. A scheduled
-check reads the refund at 1, 6, 24, 72, and 168 hours, and it marks the row **completed** when Omise
-reports it `closed`. After the last check the row stays pending, and a log entry tells you to check
-the dashboard.
+enter, in the order currency. The refund row stays **pending** with the Omise refund ID. When the
+`refund.create` webhook arrives, the store reads the refund and marks the row **completed** if Omise
+reports it `closed`. The store runs no scheduled check. If the webhook is lost, or the refund is not
+`closed` at that time, the row stays pending. Check it in the Omise dashboard.
 
 | Omise answer | Result |
 |---|---|
-| Refund created | Pending row, scheduled checks |
+| Refund created | Pending row until the webhook completes it |
 | Error (for example amount too large) | Error with the Omise message. No local refund. |
 | No clear result | The store looks for a refund that has this refund row ID in its metadata. If it finds one, the refund continues as accepted. If not, the store shows an error and asks you to check the dashboard. |
 
@@ -245,10 +239,10 @@ Some payment methods have a shorter period.
 | "Atome needs a phone number" | The customer must enter a phone number in the address. |
 | "The Omise keys are not valid" | The Secret Key is correct and not rolled in the dashboard. |
 | The card form does not open | The Public Key is correct. Check the browser console for an Omise error. |
-| Paid at Omise, unpaid in the store | Wait for the check that runs 1 hour after the charge. Check that the queue runs. |
+| Paid at Omise, unpaid in the store | The webhook did not arrive. Check that the store URL is public HTTPS, then update the order by hand. |
 | Order is on hold and unpaid | The amount or the currency differs from the order. See the critical log entry. |
 | "Omise is not available in <currency>" | Your Omise account does not accept this currency. |
-| No webhooks arrive in a local site | Omise needs a public HTTPS URL. Use a tunnel, or rely on the check that runs 1 hour after the charge. |
+| No webhooks arrive in a local site | Omise needs a public HTTPS URL. Use a tunnel. |
 | Refund stays pending | Check the refund in the Omise dashboard. |
 
 ---
@@ -278,5 +272,7 @@ WooCommerce plugin.
   signature. The store does not check the timestamp age, so a retried webhook is still accepted.
 - **No fee tracking.** The Omise docs do not say which currency the charge fee uses, so the plugin does not
   record it.
+- **No scheduled checks.** Only the webhook and the customer's return update a payment, and only the
+  webhook completes a refund.
 - **No automatic recovery of a charge with no result.** The store cannot find the charge by its
   reference. The log entry gives the reference, and you check the Omise dashboard.

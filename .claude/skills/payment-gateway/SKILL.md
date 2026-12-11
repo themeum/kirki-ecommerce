@@ -52,21 +52,15 @@ SDK), never to copy their settlement or refund code.
    and mark it as an open question for the sandbox check.
 3. **Choose the pattern** (A–D in `architecture.md`) and the confirmation
    method. Choose the closest reference gateway.
-   **Ask the user how a lost return or webhook is recovered** (use the
-   question tool, and give your recommendation first):
-   - **Webhook only** (no payment check job). Offer it as the recommendation
-     only when the docs guarantee all of these: a payment event for every way
-     a payment can end (paid, failed, expired), a retry policy for failed
-     deliveries, and a way to verify the event or to read the payment by ID.
-   - **Webhook + one delayed check** (one job, about 1 hour). The
-     recommendation when the docs guarantee some events but not all, or give no
-     retry policy.
-   - **Scheduled checks** (5 jobs, `lifecycle.md` section 7). The
-     recommendation when there is no webhook, or the docs say that delivery is
-     not guaranteed and the browser return is the only other signal.
-   Show the user what the docs say about delivery, with the link. Record the
-   answer in `design.md` and plan the check-job tasks to match. A gateway with
-   no webhook cannot use "webhook only". Never choose this for the user.
+   **If the gateway has a webhook, ask the user if they want webhook only**
+   (use the question tool, and give your recommendation first):
+   - **Yes, webhook only:** the webhook handles the payment and the refund.
+     Add no payment check job and no refund check job.
+   - **No:** use scheduled checks (`lifecycle.md` section 7).
+   A gateway with no webhook uses scheduled checks, and needs no question.
+   Show the user what the docs say about events and delivery, with the link.
+   Record the answer in `design.md` and plan the tasks to match. Never choose
+   this for the user.
 4. **Plan with OpenSpec.** This project plans every change with OpenSpec. Run
    the `opsx:propose` workflow for a change named
    `add-<slug>-payment-gateway`. Model the artifacts on
@@ -74,7 +68,7 @@ SDK), never to copy their settlement or refund code.
    - `proposal.md`: what and why, non-goals;
    - `design.md`: gateway facts, then numbered decisions (client, hosts,
      return and webhook routing, order lookup, confirmation, settlement,
-     failure, check job, refund, payload builder);
+     failure, check job unless webhook only, refund, payload builder);
    - `specs/<slug>-payment-gateway/spec.md`: requirements with scenarios,
      like `openspec/specs/sslcommerz-payment-gateway/spec.md`;
    - `tasks.md`: the groups in `definition-of-done.md`. Every group ends with a

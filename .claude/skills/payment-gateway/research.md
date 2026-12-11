@@ -80,9 +80,9 @@ sandbox check tasks. Do not guess.
   API), what events, and what is its retry policy?
 - Does the webhook **guarantee** a payment event for every end state (paid,
   failed, expired, for every payment method), and does the gateway retry a
-  failed delivery? Quote the docs. Do two pages disagree? Write both. This
-  answer decides the question that you ask the user in SKILL.md step 3
-  (webhook only, webhook + one delayed check, or scheduled checks).
+  failed delivery? Quote the docs. Do two pages disagree? Write both. Show this
+  answer to the user with the question in SKILL.md step 3 (webhook only, or
+  scheduled checks).
 - Signature: algorithm, which bytes are signed (raw body, sorted fields),
   where the signature is, and a test vector from the docs. Is it an AWS SNS
   envelope (then the message holds no state, and the store must read the
@@ -125,6 +125,6 @@ Finish with a short table in `design.md`:
 | Attempt id | format and the field that echoes it |
 | Amount format | minor / decimal at currency scale / fixed 2 decimals |
 | `supported_currencies()` | list or `[]` |
-| Refund | sync / async + check job / not supported (throws) |
-| Check job | what the user chose: 5 scheduled checks / one delayed check / none (webhook only), and the docs quote that supports it |
+| Refund | sync / async + webhook / async + check job / not supported (throws) |
+| Check job | none (webhook only, the user chose it) / scheduled checks |
 | Core changes needed | none, or stop and ask |

@@ -11,6 +11,7 @@ use Kirki\Ecommerce\Framework\Supports\Facades\Log;
 use Kirki\Ecommerce\Framework\Supports\Facades\Option;
 
 use function Kirki\Ecommerce\Framework\throw_anyway;
+use function Kirki\Ecommerce\Framework\throw_if;
 
 defined('ABSPATH') || exit;
 
@@ -239,9 +240,7 @@ class OmiseMethodProvider extends Omise
     {
         $phone = trim((string) ($order->billing_phone ?: $order->shipping_phone ?: $order->customer_phone));
 
-        if ($phone === '') {
-            throw_anyway(__('Atome needs a phone number. Add one to your address and try again.', 'kirki-ecommerce-omise'));
-        }
+        throw_if($phone === '', __('Atome needs a phone number. Add one to your address and try again.', 'kirki-ecommerce-omise'));
 
         $items = [];
 

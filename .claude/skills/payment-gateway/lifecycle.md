@@ -7,12 +7,12 @@ Core specs behind them: `payment-processing-integrity`,
 `order-payment-provider`, `payment-providers`.
 
 ```
-place order --> pay() --> shopper on gateway --> return / webhook / check job
-                 |                                  (all three are HINTS)
+place order --> pay() --> shopper on gateway --> return / webhook (or check job)
+                 |                                  (all are HINTS)
                  |                                          |
                  v                                          v
           store attempt id                     ask the gateway (server call)
-          schedule check #0                              |
+          (not webhook only: schedule check #0)          |
                                                          v
                                    DB txn + lock_order + re-read order
                                    settled already? -> stop (log if a 2nd payment)
@@ -74,7 +74,7 @@ call. Messages never hold a URL with credentials or a secret.
 8. Store the attempt with `Order::set_payment_metadata()`: attempt id, amount
    and currency that you sent, gateway session id. Never secrets, card data or
    payer account numbers.
-9. Schedule `PaymentCheckJob` #0 (section 7). A queue error only logs.
+9. Unless webhook only: schedule `PaymentCheckJob` #0 (section 7). A queue error only logs.
 10. Return `PaymentActionDTO::from_array(['type' => PaymentActionType::REDIRECT, 'value' => $url])`,
     or `HTML` for patterns C and D. In HTML, escape every value with
     `esc_url()`, `esc_attr()`, or `wp_json_encode()`.
@@ -156,27 +156,23 @@ return, and only when a search by the attempt reference finds no approved and
 no open payment (`Mercadopago::resolve_failure()`). A webhook or a check job
 never fails the order then.
 
-## 7. Check jobs
+## 7. Webhook only, or scheduled checks
 
-A lost return and a lost webhook must not lose a payment.
+A lost return and a lost webhook can lose a payment. When the gateway has a
+webhook, the user chooses (`SKILL.md` step 3).
 
-The user chooses the recovery method for each gateway (`SKILL.md` step 3). The
-rules below describe the default, scheduled checks. The other two choices:
+**Webhook only:** no check job, for payments or for refunds. The webhook
+handles both.
 
-- **Webhook + one delayed check:** one job, `PAYMENT_CHECK_DELAY_SECONDS = 3600`,
-  no `check` counter. It runs the same query and settlement as a scheduled
-  check. If the order is still open, it logs a warning that names the gateway
-  dashboard, and it schedules nothing more.
-- **Webhook only:** no payment check job. Use it only when the user chose it
-  and the docs guarantee an event for every end state and a retry of failed
-  deliveries. `webhook()` then returns `false` when a retry can help (no
-  result from the query), so the gateway retries. Without the job, the return
-  that has no result (a timeout) still goes to the success page, and it logs
-  `critical` with the payment reference. Say in the gateway doc that a lost
-  event needs a manual fix.
+- `webhook()` returns `false` when a retry can help (no result from the query).
+- A return that has no result (a timeout) still goes to the success page, and
+  it logs `critical` with the payment reference.
+- Say in the gateway doc that a lost event needs a manual fix in the gateway
+  dashboard.
+- Model: Omise (`Omise::handle_webhook_event()`).
 
-The refund check job (section 8) is a separate choice: keep it when a refund
-finishes later and the gateway sends no event for it.
+**Scheduled checks:** for a gateway with no webhook, or when the user did not
+choose webhook only. The rules below are for this case.
 
 - `<Name>PaymentCheckJob implements ShouldQueue`, `use Queueable`, own
   `QUEUE` constant, public scalar properties (`order_id`, attempt id, `check`),
@@ -220,15 +216,24 @@ throw removes the row. The return value is ignored.
   Say the window in the refund error and in the doc.
 - Do not complete a refund row inside `refund()` even when the gateway answers
   "refunded" at once: `CreateRefundAction` sets the order status after
-  `refund()` returns. Keep it pending and let the refund check complete it.
+  `refund()` returns. Keep it pending and let the refund webhook or the refund
+  check complete it.
 - Amount: `$refund->invoiced_amount` (minor units, order currency), section 2.
 - Refund finishes later: store the gateway reference on the row
-  (`$refund->update(['refund_id' => $ref])`), keep it `pending`, and schedule
-  `<Name>RefundCheckJob` (delays 1 h, 6 h, 24 h, 72 h, 168 h). If the gateway
-  usually answers a refund at once, add a first check after 1 minute, so the
-  admin does not see a pending refund for an hour (Mercado Pago). Finish it with
+  (`$refund->update(['refund_id' => $ref])`) and keep it `pending`. Finish it with
   `Order::update_refund(UpdateRefundPayloadDTO::from_array(array_merge($refund->to_array(), ['invoiced_amount' => $refund->invoiced_amount, 'status' => RefundStatus::COMPLETED])))`.
-- A refund webhook must not complete the same refund twice.
+- **Webhook only:** the refund webhook completes the row, and there is no refund
+  check job.
+  Read the refund from the gateway, then read the row under `lock_order()`: the
+  event can arrive while `CreateRefundAction` still holds the lock
+  (`Omise::read_refund_row()`). Commit before `update_refund()`, because
+  transactions do not nest. A repeated event must not complete the row twice.
+- **Scheduled checks:** schedule `<Name>RefundCheckJob` (delays 1 h, 6 h, 24 h,
+  72 h, 168 h). If the gateway usually answers a refund at once, add a first
+  check after 1 minute, so the admin does not see a pending refund for an hour
+  (Mercado Pago).
+- A webhook with no refund event cannot finish a refund. Tell the user before
+  they choose webhook only.
 
 ## 9. Settings
 
