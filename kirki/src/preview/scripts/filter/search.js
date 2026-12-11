@@ -1,5 +1,5 @@
 /**
- * Product search boxes (Ecommerce/core/Renderers/Actions/ProductSearchAction.php), like the search of the
+ * Product search boxes (kirki/core/Renderers/Actions/ProductSearchAction.php), like the search of the
  * plugin's shop page: Enter searches, the X button clears, Escape leaves the input.
  *
  * A search sets ?q=, one value for the whole page: Kirki sends it with every collection render and page of every

@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * The box also stores Kirki's search link (properties.dynamicContent.related / relatedCollection, the editor keeps it equal
  * to collectionFilter.collectionId), so Kirki keeps ?q= when it renders that collection on page load.
- * Ecommerce/src/preview/scripts/filter/search.js applies a new search.
+ * kirki/src/preview/scripts/filter/search.js applies a new search.
  */
 class ProductSearchAction extends EcomAction {
 	/** The search of the page (?q=). */

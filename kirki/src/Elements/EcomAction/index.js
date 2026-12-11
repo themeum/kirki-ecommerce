@@ -24,25 +24,16 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 
 	const Tag = properties.tag || ACTION_TYPES[properties.type]?.properties.tag || 'button';
 
-	if (properties.type === 'product-search-input') {
-		return (
-			<input
-				{...kirki.getAllAttributes(element)}
-				type="search"
-				className={className}
-				readOnly
-				ref={elementRef}
-			/>
-		);
-	}
-
 	if (Tag === 'input') {
-		// The filter checkbox, or a price slider input (price-min / price-max). A void tag, so no children.
-		const isPriceInput = properties.type === 'price-min' || properties.type === 'price-max';
+		// The filter checkbox, a price slider input (price-min / price-max) or the product search input.
+		// A void tag, so no children.
+		let inputType = 'checkbox';
+		if (properties.type === 'price-min' || properties.type === 'price-max') inputType = 'range';
+		if (properties.type === 'product-search-input') inputType = 'search';
 		return (
 			<input
 				{...kirki.getAllAttributes(element)}
-				type={isPriceInput ? 'range' : 'checkbox'}
+				type={inputType}
 				className={className}
 				readOnly
 				ref={elementRef}
