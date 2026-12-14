@@ -25,6 +25,8 @@ class ItemFactory
     protected const ITEMS = [
         'product'         => ProductItem::class,
         'filter-apply-state' => FilterApplyStateItem::class,
+        'form-state'      => FormStateItem::class,
+        'action-state'    => ActionStateItem::class,
         'cart'            => CartItem::class,
         'currency-option' => CurrencyOptionItem::class,
         'product-image'   => ProductImageItem::class,
@@ -37,11 +39,13 @@ class ItemFactory
         'list'            => EcomItem::class,
         'price'           => EcomItem::class,
         'sort-option'     => EcomItem::class,
+        'rating-option'   => RatingOptionItem::class,
         'filter-category' => FilterItem::class,
         'filter-brand'    => FilterItem::class,
         'filter-color'    => FilterItem::class,
         'filter-list'     => FilterItem::class,
         'filter-price'    => FilterItem::class,
+        'filter-rating'   => FilterItem::class,
         'sort'            => FilterItem::class,
         'filter-chips'    => FilterItem::class,
     ];
