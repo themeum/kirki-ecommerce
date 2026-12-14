@@ -83,9 +83,23 @@ class FilterButtonAction extends EcomAction
         return '' === $templates ? $html : $html . '<template data-filter-drawer-assets>' . $templates . '</template>';
     }
 
+    protected function get_click_targets(array $element): array
+    {
+        return array_keys($element['properties']['interactions']['elementAsTrigger']['click']['custom'][0]['data'] ?? []);
+    }
+
+    protected function get_drawer_close_targets(): iterable
+    {
+        foreach ($this->elements as $id => $element) {
+            if ('Close Button' === ($element['customTitle'] ?? '')) {
+                yield $id => $this->get_click_targets($element);
+            }
+        }
+    }
+
     protected function get_drawer_targets(): array
     {
-        $targets = array_keys($this->element['properties']['interactions']['elementAsTrigger']['click']['custom'][0]['data'] ?? []);
+        $targets = $this->get_click_targets($this->element);
         if ($targets) {
             return $targets;
         }
@@ -98,13 +112,9 @@ class FilterButtonAction extends EcomAction
             $parent_id = $this->elements[$parent_id]['parentId'] ?? '';
         }
 
-        foreach ($this->elements as $element) {
-            if ('Close Button' !== ($element['customTitle'] ?? '')) {
-                continue;
-            }
-            $close_targets = array_keys($element['properties']['interactions']['elementAsTrigger']['click']['custom'][0]['data'] ?? []);
+        foreach ($this->get_drawer_close_targets() as $id => $close_targets) {
             $visited = [];
-            $parent_id = $element['parentId'] ?? '';
+            $parent_id = $this->elements[$id]['parentId'] ?? '';
             $inside_drawer = false;
             while ($close_targets && isset($this->elements[$parent_id]) && !isset($visited[$parent_id])) {
                 $inside_drawer = $inside_drawer || in_array($parent_id, $close_targets, true);
@@ -137,19 +147,12 @@ class FilterButtonAction extends EcomAction
             $show_on = isset(GlobalData::get_view_port_list()['tablet']) ? 'tablet' : 'md';
         }
 
-        if (false === ($settings['enabled'] ?? true)) {
-            $tags->set_attribute('disabled', true);
-        }
         if (Asset::is_library_preview()) {
             return;
         }
 
         // The existing storefront preset uses a designed close control with Kirki interactions.
-        foreach ($this->elements as $id => $element) {
-            if ('Close Button' !== ($element['customTitle'] ?? '')) {
-                continue;
-            }
-            $close_targets = array_keys($element['properties']['interactions']['elementAsTrigger']['click']['custom'][0]['data'] ?? []);
+        foreach ($this->get_drawer_close_targets() as $id => $close_targets) {
             if ($targets && !array_diff($targets, $close_targets)) {
                 $tags->set_attribute('data-filter-drawer-close-id', $id);
                 break;

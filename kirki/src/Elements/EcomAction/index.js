@@ -97,11 +97,6 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 		<Tag
 			{...attributes}
 			type={Tag === 'button' ? 'button' : undefined}
-			disabled={
-				isFilterButton && properties.settings?.enabled === false
-					? true
-					: attributes?.disabled
-			}
 			className={className}
 			ref={isFilterButton ? setFilterButtonRef : elementRef}
 		>
