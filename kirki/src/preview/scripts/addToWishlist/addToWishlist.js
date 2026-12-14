@@ -1,5 +1,6 @@
 /** Wishlist actions open their configured success or failure asset through the shared global asset flow. */
 import { openGlobalAsset } from '../globalAssets/globalAssets';
+import { apiRoute } from '../../../utils/apiRoute';
 
 const BUTTON_SELECTOR = '[kirki-ecom-action="add-to-wishlist"], [kirki-ecom-action="remove-from-wishlist"]';
 const STATE_SELECTOR = '[data-ecom-state="add-to-wishlist"]';
@@ -26,15 +27,15 @@ const getState = (button, wishlisted) => {
 
 /** Adds or removes a product in the current shopper's wishlist, optionally selecting a variant. */
 const updateWishlist = async (productId, variantId, removing) => {
-	const { restUrl, nonce } = window.wp_kirki_ecommerce || {};
+	const { nonce } = window.wp_kirki_ecommerce || {};
 	const headers = { 'Content-Type': 'application/json' };
 	if (nonce) {
 		headers['X-WP-Nonce'] = nonce;
 	}
 
-	const endpoint = removing ? `account/wishlist/${productId}` : 'account/wishlist';
+	const { method, url } = apiRoute(removing ? 'wishlist.remove' : 'wishlist.add', { id: productId });
 	const options = {
-		method: removing ? 'DELETE' : 'POST',
+		method,
 		credentials: 'same-origin',
 		headers,
 	};
@@ -46,7 +47,7 @@ const updateWishlist = async (productId, variantId, removing) => {
 		options.body = JSON.stringify(body);
 	}
 
-	const response = await fetch(`${restUrl}${endpoint}`, options);
+	const response = await fetch(url, options);
 	if (!response.ok) {
 		throw new Error(`Wishlist update failed: ${response.status}`);
 	}

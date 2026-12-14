@@ -1,5 +1,6 @@
 /** Loads a global asset's live HTML from the server and puts it in its container. */
 import { refreshContent } from '../refreshContent';
+import { apiRoute } from '../../../utils/apiRoute';
 
 /**
  * @param {string} assetId
@@ -10,7 +11,7 @@ import { refreshContent } from '../refreshContent';
  * @returns {Promise<string>} The asset rendered with the visitor's cart and the product.
  */
 const fetchGlobalAsset = async (assetId, { productId, variantId, cartPage }) => {
-	const { restUrl, nonce } = window.wp_kirki_ecommerce || {};
+	const { nonce } = window.wp_kirki_ecommerce || {};
 
 	const query = new URLSearchParams();
 	if (productId) {
@@ -23,7 +24,7 @@ const fetchGlobalAsset = async (assetId, { productId, variantId, cartPage }) => 
 		query.set('ecom_cart_page', cartPage);
 	}
 
-	const url = `${restUrl}global-assets/${encodeURIComponent(assetId)}?${query}`;
+	const { url } = apiRoute('global-assets.show', { asset: assetId }, query);
 
 	const headers = {};
 	if (nonce) {

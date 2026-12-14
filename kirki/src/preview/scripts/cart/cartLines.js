@@ -15,6 +15,7 @@
  */
 import { CART_EVENTS } from '../../customEvents';
 import { ASSET_ATTRIBUTE, refreshGlobalAsset } from '../globalAssets/globalAssets';
+import { apiRoute } from '../../../utils/apiRoute';
 
 const LINE_SELECTOR = '[kirki-ecom-item="cart"][data-cart-item-id]';
 const BUTTON_SELECTOR = [
@@ -62,20 +63,20 @@ const nextQuantity = (line, action) => {
  * @param {boolean} keepalive Let the request finish after the page unloads.
  */
 const updateLine = async (cartItemId, quantity, keepalive = false) => {
-	const { restUrl, nonce } = window.wp_kirki_ecommerce || {};
+	const { nonce } = window.wp_kirki_ecommerce || {};
+	const { method, url } = apiRoute(quantity > 0 ? 'cart.items.update' : 'cart.items.remove', { id: cartItemId });
 
 	const headers = { 'Content-Type': 'application/json' };
 	if (nonce) {
 		headers['X-WP-Nonce'] = nonce;
 	}
 
-	const request = { method: 'DELETE', credentials: 'same-origin', headers, keepalive };
+	const request = { method, credentials: 'same-origin', headers, keepalive };
 	if (quantity > 0) {
-		request.method = 'PUT';
 		request.body = JSON.stringify({ quantity });
 	}
 
-	const response = await fetch(`${restUrl}cart/items/${encodeURIComponent(cartItemId)}`, request);
+	const response = await fetch(url, request);
 	if (!response.ok) {
 		throw new Error(`Cart update failed: ${response.status}`);
 	}

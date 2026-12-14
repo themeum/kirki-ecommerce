@@ -4,6 +4,7 @@
 
 namespace Kirki\EcommerceElements;
 
+use Kirki\EcommerceElements\Helpers\UrlHelper;
 use Kirki\EcommerceElements\Resource\CurrencyResource;
 
 defined('ABSPATH') || exit;
@@ -59,7 +60,7 @@ class Asset
                 'currencies'            => $currencies,
                 'currencyCode'          => $currencies ? CurrencyResource::current_code() : '',
                 'currencyPosition'      => CurrencyResource::symbol_position(),
-                'restUrl'               => rest_url(KIRKI_ECOM_ELEMENTS_REST_NAMESPACE . '/'),
+                'routes'                => UrlHelper::routes(),
             ]
         );
 
@@ -91,7 +92,7 @@ class Asset
             'kirki-ecommerce-elements-preview',
             'wp_kirki_ecommerce',
             [
-                'restUrl'    => rest_url(KIRKI_ECOM_ELEMENTS_REST_NAMESPACE . '/'),
+                'routes'     => UrlHelper::routes(),
                 'nonce'      => wp_create_nonce('wp_rest'),
                 'isLoggedIn' => is_user_logged_in(),
                 'loginUrl'   => wp_login_url(home_url(add_query_arg([]))),
