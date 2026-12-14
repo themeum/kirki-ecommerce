@@ -1,0 +1,253 @@
+<?php
+
+/** Product reviews from the kirki-ecommerce plugin. */
+
+namespace Kirki\EcommerceElements\Resource;
+
+use Kirki\Ecommerce\App\Constants\Review\ReviewIneligibleReason;
+use Kirki\Ecommerce\App\DTO\Review\ReviewListFilterDTO;
+use Kirki\Ecommerce\App\Services\ReviewEligibilityService;
+use Kirki\Ecommerce\App\Services\ReviewService;
+use Kirki\Ecommerce\App\Supports\Facades\Settings;
+use Kirki\Ecommerce\Framework\Exceptions\NotFoundException;
+
+use function Kirki\Ecommerce\Framework\app;
+
+defined('ABSPATH') || exit;
+
+/**
+ * Approved reviews of a product, its rating summary, and what the visitor may do. The shapes follow the
+ * plugin's public review API (GET /products/{id}/reviews).
+ *
+ * @phpstan-type Reply array{
+ *     id: int,
+ *     content: string,
+ *     author_name: string,            // the store's name
+ *     created_at: string,
+ * }
+ * @phpstan-type Review array{
+ *     id: int,
+ *     rating: int,                    // 1..5
+ *     title: string,
+ *     content: string,
+ *     author_name: string,
+ *     is_verified: bool,
+ *     created_at: string,             // e.g. '2026-12-01 10:00:00'
+ *     time_ago: string,               // e.g. '3 days ago'
+ *     is_mine: bool,                  // written by the logged-in visitor
+ *     has_reply: bool,
+ *     reply_content: string,          // the first reply; '' without one
+ *     reply_author: string,
+ *     replies: list<Reply>,
+ * }
+ * @phpstan-type Summary array{
+ *     count: int,
+ *     average: float|null,            // one decimal; null without reviews
+ *     breakdown: array<int, int>,     // 5..1 => count
+ *     verified_count: int,
+ * }
+ */
+class ReviewResource
+{
+    /** Sort key => [sort_by, sort_order] of ReviewService. */
+    public const SORTS = [
+        'newest'  => ['created_at', 'desc'],
+        'oldest'  => ['created_at', 'asc'],
+        'highest' => ['rating', 'desc'],
+        'lowest'  => ['rating', 'asc'],
+    ];
+
+    /**
+     * True when the plugin's review service is loaded and reviews are on.
+     *
+     * @return bool
+     */
+    public static function is_available(): bool
+    {
+        return class_exists(ReviewService::class) && app(ReviewService::class)->is_enabled();
+    }
+
+    /**
+     * True when the store shows star ratings.
+     *
+     * @return bool
+     */
+    public static function shows_stars(): bool
+    {
+        return class_exists(Settings::class) && (bool) Settings::get('product.is_enabled_star_ratings', false);
+    }
+
+    /**
+     * One page of a product's approved reviews.
+     *
+     * @param int    $product_id
+     * @param int    $rating   1..5, 0 for all.
+     * @param bool   $verified Only verified buyers.
+     * @param string $sort     A key of SORTS; others sort newest first.
+     * @param int    $page     1-based.
+     * @param int    $limit    Reviews per page.
+     * @return array{0: list<Review>, 1: int} The page's reviews and the total of all pages.
+     */
+    public static function paginate(int $product_id, int $rating, bool $verified, string $sort, int $page, int $limit): array
+    {
+        if (!$product_id || !static::is_available()) {
+            return [[], 0];
+        }
+
+        [$sort_by, $sort_order] = static::SORTS[$sort] ?? static::SORTS['newest'];
+        $filters                = ReviewListFilterDTO::from_array(
+            [
+                'rating'     => $rating ?: null,
+                'verified'   => $verified,
+                'sort_by'    => $sort_by,
+                'sort_order' => $sort_order,
+                'page'       => max(1, $page),
+                'limit'      => max(1, $limit),
+            ]
+        );
+        $result                 = app(ReviewService::class)->paginated_for_product($product_id, $filters);
+
+        return [array_map([static::class, 'to_array'], $result->items()->all()), $result->total()];
+    }
+
+    /**
+     * One approved review, by id.
+     *
+     * @param int $id
+     * @return Review|null null when it does not exist or is not approved.
+     */
+    public static function find(int $id): ?array
+    {
+        if (!$id || !class_exists(ReviewService::class)) {
+            return null;
+        }
+
+        try {
+            $review = app(ReviewService::class)->find_with_replies_or_fail($id);
+        } catch (NotFoundException $exception) {
+            return null;
+        }
+
+        return 'approved' === (string) $review->status ? static::to_array($review) : null;
+    }
+
+    /**
+     * @param int $product_id
+     * @return Summary Zero counts without reviews or when reviews are off.
+     */
+    public static function summary(int $product_id): array
+    {
+        $service = class_exists(ReviewService::class) ? app(ReviewService::class) : null;
+        if (!$service) {
+            return ['count' => 0, 'average' => null, 'breakdown' => [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0], 'verified_count' => 0];
+        }
+
+        $summary = $product_id && $service->is_enabled() ? $service->summary($product_id) : $service->empty_summary();
+
+        return [
+            'count'          => (int) $summary['count'],
+            'average'        => null === $summary['average'] ? null : (float) $summary['average'],
+            'breakdown'      => array_map('intval', (array) $summary['breakdown']),
+            'verified_count' => (int) $summary['verified_count'],
+        ];
+    }
+
+    /**
+     * What the current visitor may do on a product's reviews.
+     *
+     * @param int $product_id
+     * @return array{can_review: bool, reason: string, message: string, requires_guest_fields: bool, has_own_review: bool}
+     *               reason: '' when allowed, else the plugin's ReviewIneligibleReason (login_required, ...).
+     *               message: the plugin's translated text of the reason, '' when allowed.
+     */
+    public static function eligibility(int $product_id): array
+    {
+        static $cache = [];
+        $answer = ['can_review' => false, 'reason' => 'disabled', 'message' => '', 'requires_guest_fields' => false, 'has_own_review' => false];
+        if (!$product_id || !class_exists(ReviewEligibilityService::class)) {
+            return $answer;
+        }
+        if (isset($cache[$product_id])) {
+            return $cache[$product_id];
+        }
+
+        $result = app(ReviewEligibilityService::class)->check($product_id, get_current_user_id());
+        $reason = $result->can_review ? '' : (string) $result->reason;
+
+        return $cache[$product_id] = [
+            'can_review'            => (bool) $result->can_review,
+            'reason'                => $reason,
+            'message'               => (string) (ReviewIneligibleReason::get_messages()[$reason] ?? ''),
+            'requires_guest_fields' => (bool) $result->requires_guest_fields,
+            'has_own_review'        => !empty($result->own_review),
+        ];
+    }
+
+    /**
+     * The logged-in visitor's review of a product, any status, for the edit form.
+     *
+     * @param int $product_id
+     * @return array{id: int, rating: int, title: string, content: string, status: string}|null null for a guest
+     *         or without one.
+     */
+    public static function own_review(int $product_id): ?array
+    {
+        static $cache = [];
+        if (!$product_id || !is_user_logged_in() || !class_exists(ReviewEligibilityService::class)) {
+            return null;
+        }
+        if (array_key_exists($product_id, $cache)) {
+            return $cache[$product_id];
+        }
+
+        $own = app(ReviewEligibilityService::class)->check($product_id, get_current_user_id())->own_review;
+
+        $cache[$product_id] = $own ? [
+            'id'      => (int) $own->id,
+            'rating'  => (int) $own->rating,
+            'title'   => (string) $own->title,
+            'content' => (string) $own->content,
+            'status'  => (string) $own->status,
+        ] : null;
+
+        return $cache[$product_id];
+    }
+
+    /**
+     * @param object $review A Review model with its replies loaded.
+     * @return Review
+     */
+    protected static function to_array($review): array
+    {
+        $store_name = (string) Settings::get('general.store_name', '');
+        $replies    = [];
+        foreach ($review->replies ?: [] as $reply) {
+            $replies[] = [
+                'id'          => (int) $reply->id,
+                'content'     => wp_strip_all_tags((string) $reply->content),
+                'author_name' => $store_name,
+                'created_at'  => (string) $reply->created_at,
+            ];
+        }
+
+        $created_at = (string) $review->created_at;
+        $timestamp  = strtotime($created_at);
+
+        return [
+            'id'            => (int) $review->id,
+            'rating'        => (int) $review->rating,
+            'title'         => wp_strip_all_tags((string) $review->title),
+            'content'       => wp_strip_all_tags((string) $review->content),
+            'author_name'   => wp_strip_all_tags((string) $review->author_name),
+            'is_verified'   => (bool) $review->is_verified,
+            'created_at'    => $created_at,
+            /* translators: %s: time span, e.g. "3 days" */
+            'time_ago'      => $timestamp ? sprintf(__('%s ago', 'kirki-ecommerce'), human_time_diff($timestamp)) : '',
+            'is_mine'       => is_user_logged_in() && (int) $review->user_id === get_current_user_id(),
+            'has_reply'     => !empty($replies),
+            'reply_content' => $replies[0]['content'] ?? '',
+            'reply_author'  => $replies[0]['author_name'] ?? '',
+            'replies'       => $replies,
+        ];
+    }
+}
