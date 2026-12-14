@@ -37,6 +37,7 @@
  *   collapse      folding a whole filter by its heading
  *   dropdown      the sort dropdown
  *   price         the price slider
+ *   search        the product search box (?q=)
  */
 import './events/handleEvents';
 import { APPLY_SELECTOR, DRAWER_TRIGGER_SELECTOR, PANEL_SELECTOR, URL_PARAM, WRAPPER_SELECTOR } from './constants';
@@ -48,6 +49,7 @@ import { observeLastOption, rerenderOptions, syncLoadMore } from './options';
 import { initDrawerTriggers, syncDrawerTriggers } from './drawer';
 import { syncApplyButtons } from './panel';
 import { refreshApplyButtons, refreshSummaries } from './summary';
+import { initSearch } from './search';
 
 /**
  * The last filter of a group has no divider: each filter draws its own border-bottom from its asset
@@ -149,6 +151,7 @@ const initWrappersIn = (root) => {
 try {
 	seedUrlOnlyFilters();
 	initWrappersIn(document);
+	initSearch();
 	// ponytail: a draft left when the screen grows past the panel's breakpoint stays unapplied until the next change.
 	window.addEventListener('resize', syncDrawerTriggers);
 	window.addEventListener('resize', syncApplyButtons);

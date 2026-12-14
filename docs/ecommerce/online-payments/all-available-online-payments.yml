@@ -40,10 +40,15 @@ examples:
                 "is_installed": false
               },
               {
-                "id": "2edc661d-227b-4ad1-ac22-4dc6b86a018d",
-                "name": "Paypal",
-                "icon": "paypal",
-                "is_installed": true
+                "id": "paypal",
+                "name": "PayPal",
+                "icon": "https://example.com/wp-content/plugins/kirki-ecommerce/app/Payment/Providers/logo.svg",
+                "description": "PayPal payment gateway",
+                "version": "",
+                "is_installed": true,
+                "installed_version": null,
+                "update_available": false,
+                "update_blocked_reason": null
               },
               {
                 "id": "3edc661d-227b-4ad8-ac22-4dc6b86a018d",
@@ -78,3 +83,6 @@ examples:
 docs: |-
   ## Available Currency List
   Returns a paginated collection of resources. Supports optional search, filter, sort, and order parameters to refine the results.
+
+  The bundled PayPal gateway is always in the list, first. Its `is_installed` is
+  false only when the merchant removed it from the payment methods list.

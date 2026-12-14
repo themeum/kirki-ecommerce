@@ -1,256 +1,291 @@
 {
-	"blocks": {
-		"k-pcb00001": {
-			"visibility": true,
-			"collapse": false,
-			"name": "states",
-			"title": "States",
-			"properties": {
-				"tag": "div",
-				"library": "ecommerce",
-				"sourceId": "kirki-ecommerce",
-				"assetId": "product-grid-01"
-			},
-			"className": "",
-			"children": ["k-pcb00002"],
-			"id": "k-pcb00001",
-			"parentId": "body",
-			"styleIds": ["k-psb00001"],
-			"customTitle": "Product card states"
-		},
-		"k-pcb00002": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-item",
-			"title": "Product card",
-			"properties": {
-				"tag": "div",
-				"type": "product",
-				"state": "default",
-				"settings": {
-					"product": "product"
-				}
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"children": ["k-pcb00003", "k-pcb00004"],
-			"id": "k-pcb00002",
-			"parentId": "k-pcb00001",
-			"styleIds": ["k-psb00002"],
-			"customTitle": "Product card"
-		},
-		"k-pcb00003": {
-			"visibility": true,
-			"collapse": false,
-			"name": "image",
-			"title": "Image",
-			"properties": {
-				"tag": "img",
-				"noEndTag": true,
-				"type": "href",
-				"load": "lazy",
-				"hiDPIStatus": false,
-				"width": {
-					"value": "auto",
-					"unit": ""
-				},
-				"height": {
-					"value": "auto",
-					"unit": ""
-				},
-				"attributes": {
-					"src": "https://d31d7414w5c76z.cloudfront.net/images/image.webp",
-					"alt": "Product placeholder image",
-					"href": "",
-					"target": ""
-				}
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-pcb00003",
-			"parentId": "k-pcb00002",
-			"styleIds": ["k-psb00003"]
-		},
-		"k-pcb00004": {
-			"visibility": true,
-			"collapse": false,
-			"name": "div",
-			"title": "Frame",
-			"properties": {
-				"tag": "div"
-			},
-			"className": "",
-			"source": "kirki",
-			"children": ["k-pcb00005", "k-pcb00006", "k-pcb00007", "k-pcb00008", "k-pcb00011"],
-			"id": "k-pcb00004",
-			"parentId": "k-pcb00002",
-			"styleIds": ["k-psb00004"],
-			"customTitle": "Product information"
-		},
-		"k-pcb00005": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Category title",
-			"properties": {
-				"tag": "span",
-				"type": "category-title",
-				"contents": ["ACCESSORIES"]
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-pcb00005",
-			"parentId": "k-pcb00004",
-			"styleIds": ["k-psb00005"]
-		},
-		"k-pcb00006": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-meta",
-			"title": "Product title",
-			"properties": {
-				"tag": "span",
-				"type": "product-title",
-				"contents": ["Everyday Canvas Tote"]
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-pcb00006",
-			"parentId": "k-pcb00004",
-			"styleIds": ["k-psb00006"]
-		},
-		"k-pcb00007": {
-			"visibility": true,
-			"collapse": false,
-			"name": "text",
-			"title": "Text",
-			"properties": {
-				"tag": "span",
-				"contents": ["A versatile favorite for every day."]
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-pcb00007",
-			"parentId": "k-pcb00004",
-			"styleIds": ["k-psb00007"]
-		},
-		"k-pcb00008": {
-			"visibility": true,
-			"collapse": false,
-			"name": "instance",
-			"title": "Instance",
-			"properties": {
-				"tag": "div",
-				"attributes": {},
-				"library": "ecommerce",
-				"sourceId": "kirki-ecommerce",
-				"assetId": "product-price",
-				"assetVariantId": "base"
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"children": [],
-			"id": "k-pcb00008",
-			"parentId": "k-pcb00004",
-			"styleIds": ["k-psb00008"],
-			"customTitle": "Prices"
-		},
-		"k-pcb00011": {
-			"visibility": true,
-			"collapse": false,
-			"name": "instance",
-			"title": "Instance",
-			"properties": {
-				"tag": "div",
-				"attributes": {},
-				"library": "ecommerce",
-				"sourceId": "kirki-ecommerce",
-				"assetId": "add-to-cart",
-				"assetVariantId": "base"
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"children": [],
-			"id": "k-pcb00011",
-			"parentId": "k-pcb00004",
-			"styleIds": ["k-psb00011"],
-			"customTitle": "Add to cart"
-		}
-	},
-	"styles": {
-		"k-psb00001": {
-			"id": "k-psb00001",
-			"type": "class",
-			"name": "k psb00001",
-			"variant": {
-				"md": "display:flex;width:max-content;max-width:100%;height:max-content;"
-			}
-		},
-		"k-psb00002": {
-			"id": "k-psb00002",
-			"type": "class",
-			"name": "k psb00002",
-			"variant": {
-				"md": "display:flex;flex-direction:column;row-gap:0px;width:320px;max-width:100%;height:max-content;box-sizing:border-box;padding:12px;background-color:#FFFFFF;border:1px solid #EAEAEA;border-radius:16px;box-shadow:0px 6px 18px rgba(0,0,0,0.06);font-family:Inter,Arial,sans-serif;"
-			}
-		},
-		"k-psb00003": {
-			"id": "k-psb00003",
-			"type": "class",
-			"name": "k psb00003",
-			"variant": {
-				"md": "display:block;width:100%;height:240px;object-fit:cover;border-radius:11px;background-color:#F3F3F3;"
-			}
-		},
-		"k-psb00004": {
-			"id": "k-psb00004",
-			"type": "class",
-			"name": "k psb00004",
-			"variant": {
-				"md": "display:flex;flex-direction:column;row-gap:8px;width:100%;height:max-content;box-sizing:border-box;padding:16px 4px 4px;"
-			}
-		},
-		"k-psb00005": {
-			"id": "k-psb00005",
-			"type": "class",
-			"name": "k psb00005",
-			"variant": {
-				"md": "font-family:Inter,Arial,sans-serif;font-size:11px;font-weight:600;line-height:16px;letter-spacing:0.08em;color:#888888;"
-			}
-		},
-		"k-psb00006": {
-			"id": "k-psb00006",
-			"type": "class",
-			"name": "k psb00006",
-			"variant": {
-				"md": "font-family:Inter,Arial,sans-serif;font-size:18px;font-weight:650;line-height:24px;color:#242424;"
-			}
-		},
-		"k-psb00007": {
-			"id": "k-psb00007",
-			"type": "class",
-			"name": "k psb00007",
-			"variant": {
-				"md": "font-family:Inter,Arial,sans-serif;font-size:13px;font-weight:400;line-height:19px;color:#707070;"
-			}
-		},
-		"k-psb00008": {
-			"id": "k-psb00008",
-			"type": "class",
-			"name": "k psb00008",
-			"variant": {
-				"md": "display:flex;align-items:center;column-gap:8px;width:100%;height:max-content;"
-			}
-		},
-		"k-psb00011": {
-			"id": "k-psb00011",
-			"type": "class",
-			"name": "k psb00011",
-			"variant": {
-				"md": "display:flex;width:100%;height:max-content;margin-top:8px;"
-			}
-		}
-	},
-	"root": "k-pcb00001",
-	"customFonts": {}
+  "blocks": {
+    "k-pcb00001": {
+      "visibility": true,
+      "collapse": false,
+      "name": "states",
+      "title": "States",
+      "properties": {
+        "tag": "div",
+        "library": "ecommerce",
+        "sourceId": "kirki-ecommerce",
+        "assetId": "product-grid-01"
+      },
+      "className": "",
+      "children": [
+        "k-pcb00002"
+      ],
+      "id": "k-pcb00001",
+      "parentId": "body",
+      "styleIds": [
+        "k-psb00001"
+      ],
+      "customTitle": "Product card states"
+    },
+    "k-pcb00002": {
+      "visibility": true,
+      "collapse": false,
+      "name": "kirki-ecom-item",
+      "title": "Product card",
+      "properties": {
+        "tag": "div",
+        "type": "product",
+        "state": "default",
+        "settings": {
+          "product": "product"
+        }
+      },
+      "className": "",
+      "source": "KirkiEcommerce",
+      "children": [
+        "k-pcb00003",
+        "k-pcb00004"
+      ],
+      "id": "k-pcb00002",
+      "parentId": "k-pcb00001",
+      "styleIds": [
+        "k-psb00002"
+      ],
+      "customTitle": "Product card"
+    },
+    "k-pcb00003": {
+      "visibility": true,
+      "collapse": false,
+      "name": "image",
+      "title": "Image",
+      "properties": {
+        "tag": "img",
+        "noEndTag": true,
+        "type": "href",
+        "load": "lazy",
+        "hiDPIStatus": false,
+        "width": {
+          "value": "auto",
+          "unit": ""
+        },
+        "height": {
+          "value": "auto",
+          "unit": ""
+        },
+        "attributes": {
+          "src": "https://d31d7414w5c76z.cloudfront.net/images/image.webp",
+          "alt": "Product placeholder image",
+          "href": "",
+          "target": ""
+        }
+      },
+      "className": "",
+      "source": "kirki",
+      "id": "k-pcb00003",
+      "parentId": "k-pcb00002",
+      "styleIds": [
+        "k-psb00003"
+      ]
+    },
+    "k-pcb00004": {
+      "visibility": true,
+      "collapse": false,
+      "name": "div",
+      "title": "Frame",
+      "properties": {
+        "tag": "div"
+      },
+      "className": "",
+      "source": "kirki",
+      "children": [
+        "k-pcb00005",
+        "k-pcb00006",
+        "k-pcb00007",
+        "k-pcb00008",
+        "k-pcb00011"
+      ],
+      "id": "k-pcb00004",
+      "parentId": "k-pcb00002",
+      "styleIds": [
+        "k-psb00004"
+      ],
+      "customTitle": "Product information"
+    },
+    "k-pcb00005": {
+      "visibility": true,
+      "collapse": false,
+      "name": "kirki-ecom-meta",
+      "title": "Category title",
+      "properties": {
+        "tag": "span",
+        "type": "category-title",
+        "contents": [
+          "ACCESSORIES"
+        ]
+      },
+      "className": "",
+      "source": "KirkiEcommerce",
+      "id": "k-pcb00005",
+      "parentId": "k-pcb00004",
+      "styleIds": [
+        "k-psb00005"
+      ]
+    },
+    "k-pcb00006": {
+      "visibility": true,
+      "collapse": false,
+      "name": "kirki-ecom-meta",
+      "title": "Product title",
+      "properties": {
+        "tag": "span",
+        "type": "product-title",
+        "contents": [
+          "Everyday Canvas Tote"
+        ]
+      },
+      "className": "",
+      "source": "KirkiEcommerce",
+      "id": "k-pcb00006",
+      "parentId": "k-pcb00004",
+      "styleIds": [
+        "k-psb00006"
+      ]
+    },
+    "k-pcb00007": {
+      "visibility": true,
+      "collapse": false,
+      "name": "text",
+      "title": "Text",
+      "properties": {
+        "tag": "span",
+        "contents": [
+          "A versatile favorite for every day."
+        ]
+      },
+      "className": "",
+      "source": "kirki",
+      "id": "k-pcb00007",
+      "parentId": "k-pcb00004",
+      "styleIds": [
+        "k-psb00007"
+      ]
+    },
+    "k-pcb00008": {
+      "visibility": true,
+      "collapse": false,
+      "name": "instance",
+      "title": "Instance",
+      "properties": {
+        "tag": "div",
+        "attributes": [],
+        "library": "ecommerce",
+        "sourceId": "kirki-ecommerce",
+        "assetId": "product-price",
+        "assetVariantId": "base"
+      },
+      "className": "",
+      "source": "KirkiEcommerce",
+      "children": [],
+      "id": "k-pcb00008",
+      "parentId": "k-pcb00004",
+      "styleIds": [
+        "k-psb00008"
+      ],
+      "customTitle": "Prices"
+    },
+    "k-pcb00011": {
+      "visibility": true,
+      "collapse": false,
+      "name": "instance",
+      "title": "Instance",
+      "properties": {
+        "tag": "div",
+        "attributes": [],
+        "library": "ecommerce",
+        "sourceId": "kirki-ecommerce",
+        "assetId": "add-to-cart",
+        "assetVariantId": "base"
+      },
+      "className": "",
+      "source": "KirkiEcommerce",
+      "children": [],
+      "id": "k-pcb00011",
+      "parentId": "k-pcb00004",
+      "styleIds": [
+        "k-psb00011"
+      ],
+      "customTitle": "Add to cart"
+    }
+  },
+  "styles": {
+    "k-psb00001": {
+      "id": "k-psb00001",
+      "type": "class",
+      "name": "k psb00001",
+      "variant": {
+        "md": "display:flex;width:max-content;max-width:100%;height:max-content;"
+      }
+    },
+    "k-psb00002": {
+      "id": "k-psb00002",
+      "type": "class",
+      "name": "k psb00002",
+      "variant": {
+        "md": "display:flex;flex-direction:column;row-gap:0px;width:320px;max-width:100%;height:max-content;box-sizing:border-box;padding:12px;background-color:#FFFFFF;border:1px solid #EAEAEA;border-radius:16px;box-shadow:0px 6px 18px rgba(0,0,0,0.06);font-family:Inter,Arial,sans-serif;"
+      }
+    },
+    "k-psb00003": {
+      "id": "k-psb00003",
+      "type": "class",
+      "name": "k psb00003",
+      "variant": {
+        "md": "display:block;width:100%;height:240px;object-fit:cover;border-radius:11px;background-color:#F3F3F3;"
+      }
+    },
+    "k-psb00004": {
+      "id": "k-psb00004",
+      "type": "class",
+      "name": "k psb00004",
+      "variant": {
+        "md": "display:flex;flex-direction:column;row-gap:8px;width:100%;height:max-content;box-sizing:border-box;padding:16px 4px 4px;"
+      }
+    },
+    "k-psb00005": {
+      "id": "k-psb00005",
+      "type": "class",
+      "name": "k psb00005",
+      "variant": {
+        "md": "font-family:Inter,Arial,sans-serif;font-size:11px;font-weight:600;line-height:16px;letter-spacing:0.08em;color:#888888;"
+      }
+    },
+    "k-psb00006": {
+      "id": "k-psb00006",
+      "type": "class",
+      "name": "k psb00006",
+      "variant": {
+        "md": "font-family:Inter,Arial,sans-serif;font-size:18px;font-weight:650;line-height:24px;color:#242424;"
+      }
+    },
+    "k-psb00007": {
+      "id": "k-psb00007",
+      "type": "class",
+      "name": "k psb00007",
+      "variant": {
+        "md": "font-family:Inter,Arial,sans-serif;font-size:13px;font-weight:400;line-height:19px;color:#707070;"
+      }
+    },
+    "k-psb00008": {
+      "id": "k-psb00008",
+      "type": "class",
+      "name": "k psb00008",
+      "variant": {
+        "md": "display:flex;align-items:center;column-gap:8px;width:100%;height:max-content;"
+      }
+    },
+    "k-psb00011": {
+      "id": "k-psb00011",
+      "type": "class",
+      "name": "k psb00011",
+      "variant": {
+        "md": "display:flex;width:100%;height:max-content;margin-top:8px;"
+      }
+    }
+  },
+  "root": "k-pcb00001",
+  "customFonts": []
 }

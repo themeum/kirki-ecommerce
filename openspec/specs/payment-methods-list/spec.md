@@ -15,7 +15,10 @@ name at the left.
 Rows SHALL keep the standard stacked-list divider between them. A hovered row SHALL show a
 highlighted background and SHALL NOT show an extra top or bottom border.
 
-When no provider is registered, the card SHALL show the existing empty state.
+When the list has no rows, the card SHALL show, below its header, an inner card with the payment
+icon and the text "No payment methods yet. Add one so customers can pay at checkout." The header
+"Add" button SHALL stay the only action. The empty state SHALL show at once when the last row is
+deleted or removed, before the server responds.
 
 #### Scenario: Listing providers
 
@@ -28,6 +31,17 @@ When no provider is registered, the card SHALL show the existing empty state.
 - **WHEN** the pointer moves over a row
 - **THEN** that row shows a highlighted background and no extra border
 - **AND** the layout of the other rows does not move
+
+#### Scenario: No method listed
+
+- **WHEN** the Payments settings page loads with no registered providers
+- **THEN** the card shows the empty state text below its header
+- **AND** the card shows no stacked list
+
+#### Scenario: Last method removed
+
+- **WHEN** an administrator confirms the removal of the only row in the list
+- **THEN** the empty state replaces the list
 
 ### Requirement: Row actions are icon controls revealed on interaction
 
@@ -64,10 +78,15 @@ The delete and edit buttons SHALL each have an accessible name that includes the
 
 The switch SHALL enable or disable the provider through its per-kind endpoint. The edit button
 SHALL open the offline edit dialog for an offline provider and the online settings dialog for an
-online provider. The delete button SHALL ask for confirmation and then delete an offline provider.
+online provider. The delete button SHALL ask for confirmation and then delete an offline provider
+or remove an online provider.
 
-The delete button SHALL NOT show on the PayPal provider's row. The edit button and the switch
-SHALL keep their positions on the PayPal row.
+Every row, the PayPal row included, SHALL show the delete button.
+
+The confirmation for an online provider SHALL have the title "Remove payment gateway?", the
+confirm text "Remove", and the description "Customers will no longer be able to pay with this
+gateway at checkout. Its settings are saved, so you can add it back at any time with the Add
+button." It SHALL NOT mention plugins.
 
 #### Scenario: Deleting an offline provider
 
@@ -77,8 +96,19 @@ SHALL keep their positions on the PayPal row.
 #### Scenario: PayPal row
 
 - **WHEN** the PayPal row shows its actions
-- **THEN** it shows the edit button and the switch
-- **AND** it does not show a delete button
+- **THEN** it shows the delete button, the edit button and the switch
+
+#### Scenario: Removing PayPal
+
+- **WHEN** an administrator clicks delete on the PayPal row and confirms
+- **THEN** the PayPal row is removed from the list
+- **AND** the "Add a payment method" popover shows PayPal with "Add"
+
+#### Scenario: Online remove confirmation text
+
+- **WHEN** an administrator clicks delete on any online provider row
+- **THEN** the confirmation shows the generic online text
+- **AND** the text does not contain the word "plugin"
 
 #### Scenario: Toggling a provider
 
@@ -208,4 +238,3 @@ manual icon.
 
 - **WHEN** the list shows a custom offline method with no icon
 - **THEN** the row shows the generic manual icon
-

@@ -301,7 +301,8 @@ This plugin owns and maintains the module. `kirki-ecommerce.php` loads it when K
 - Rules for the folder are in `.claude/rules/kirki-module.md`. They load when you work on files under `kirki/`.
   Read that file first for any task that touches the module, the Builder, presets or store templates, even
   before you open a `kirki/` file.
-- The module follows Kirki's code style. Sections 2, 2a and 3 of this file do not apply inside `kirki/`.
+- Module PHP follows the plugin's PHP code style (section 2: `phpcs.xml.dist`, PSR-12, `protected`, `static::`,
+  `[]`). Module JS follows Kirki's code style. Sections 2a and 3 of this file do not apply inside `kirki/`.
 - Module docs live in `kirki/docs/`, not in `docs/`: `ecommerce-module.md` (how the module works),
   `kirki-core.md` (what it uses from Kirki), `product-details.md` (one prebuilt, node by node). Keep them in
   the same change as the code.

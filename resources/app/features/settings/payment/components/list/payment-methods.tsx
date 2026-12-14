@@ -47,11 +47,15 @@ import {
   useSetEnabledOfflinePaymentMutation,
   useSetEnabledOnlinePaymentMutation,
   useUninstallOnlinePaymentMutation,
+  useUpdateOnlinePaymentPluginMutation,
 } from '@/features/settings/payment/services/payment';
-import { getGatewayIdsWithUpdate } from '@/features/settings/payment/utils/payment-method-rows';
+import { getGatewayRowStatus } from '@/features/settings/payment/utils/payment-method-rows';
 import { useConfirmDelete } from '@/hooks';
+import { PaymentEmptyStateIcon } from '@/icons/empty-state';
 import { getPortalContainer } from '@/libs/portal-container';
+import { theme } from '@/theme';
 import { cardStyles } from '@/theme/card-styles';
+import { defineStyles, mergeCss } from '@/theme/mixins';
 import { __ } from '@/wpi18n';
 
 type PaymentMethodsProps = {
@@ -71,10 +75,21 @@ const PaymentMethods = (props: PaymentMethodsProps) => {
   const { mutate: deleteOfflinePayment } = useDeleteOfflinePaymentMutation();
   const { mutate: setEnabledOnlinePayment } = useSetEnabledOnlinePaymentMutation();
   const { mutate: uninstallOnlinePayment } = useUninstallOnlinePaymentMutation();
+  const {
+    mutate: updateOnlinePaymentPlugin,
+    isPending: isUpdatingPlugin,
+    variables: updatingPlugin,
+  } = useUpdateOnlinePaymentPluginMutation();
   const { mutate: reorderPaymentMethods } = useReorderPaymentMethodsMutation();
   const { confirmDelete, deleteConfirmation } = useConfirmDelete();
   const { data: installableOnlinePayments = [] } = useInstallableOnlinePaymentsQuery();
-  const updatableOnlineIds = getGatewayIdsWithUpdate(installableOnlinePayments);
+  const getUpdateStatus = (method: PaymentMethod) => {
+    const gateway = method.is_offline
+      ? undefined
+      : installableOnlinePayments.find((item) => item.id === method.id);
+
+    return gateway ? getGatewayRowStatus(gateway) : undefined;
+  };
 
   const [orderedMethods, setOrderedMethods] = useState<PaymentMethod[]>(paymentMethods);
   const listRef = useRef<HTMLDivElement>(null);
@@ -142,7 +157,7 @@ const PaymentMethods = (props: PaymentMethodsProps) => {
         title: __('Remove payment gateway?', 'kirki-ecommerce'),
         confirmText: __('Remove', 'kirki-ecommerce'),
         description: __(
-          'The gateway plugin will be deactivated and deleted. Customers will no longer be able to pay with it.',
+          'Customers will no longer be able to pay with this gateway at checkout. Its settings are saved, so you can add it back at any time with the Add button.',
           'kirki-ecommerce',
         ),
       },
@@ -232,6 +247,24 @@ const PaymentMethods = (props: PaymentMethodsProps) => {
               </ActionGroup>
             </Flex>
 
+            {orderedMethods.length === 0 && (
+              <Card data-search-skip="true" cssOverride={cardStyles.innerDarkCard} noShadow>
+                <CardContent
+                  cssOverride={mergeCss(cardStyles.innerDarkContent, styles.emptyContent)}
+                >
+                  <Flex direction="column" gap={2} align="center">
+                    <PaymentEmptyStateIcon />
+                    <Text variant="small" color="secondary">
+                      {__(
+                        'No payment methods yet. Add one so customers can pay at checkout.',
+                        'kirki-ecommerce',
+                      )}
+                    </Text>
+                  </Flex>
+                </CardContent>
+              </Card>
+            )}
+
             {orderedMethods.length > 0 && (
               <DndContext
                 sensors={sensors}
@@ -253,8 +286,9 @@ const PaymentMethods = (props: PaymentMethodsProps) => {
                         onEdit={(editedMethod) => void handleEdit(editedMethod)}
                         onDelete={handleDelete}
                         onToggle={handleToggle}
-                        hasUpdate={!method.is_offline && updatableOnlineIds.has(method.id)}
-                        onUpdate={() => setIsOnlineInstallDialogOpen(true)}
+                        updateStatus={getUpdateStatus(method)}
+                        isUpdating={isUpdatingPlugin && updatingPlugin?.id === method.id}
+                        onUpdate={() => updateOnlinePaymentPlugin({ id: method.id })}
                       />
                     ))}
                   </SortableContext>
@@ -291,3 +325,7 @@ const PaymentMethods = (props: PaymentMethodsProps) => {
 PaymentMethods.displayName = 'PaymentMethods';
 
 export default PaymentMethods;
+
+const styles = defineStyles({
+  emptyContent: { padding: `${theme.spacing[9]} 0` },
+});

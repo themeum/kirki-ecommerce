@@ -1,10 +1,11 @@
 <?php
+
 /** List variant item renderer. */
+
 namespace Kirki\EcommerceElements\Renderers\Item;
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
+defined('ABSPATH') || exit;
 
-class VariantListItem extends VariantValueItem {
+class VariantListItem extends VariantValueItem
+{
 }

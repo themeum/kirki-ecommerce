@@ -1,11 +1,13 @@
 <?php
+
 /** Product rating count renderer. */
+
 namespace Kirki\EcommerceElements\Renderers\Meta;
 
 use Kirki\EcommerceElements\Renderers\Meta\Base\EcomMeta;
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
+defined('ABSPATH') || exit;
 
-class RatingCountMeta extends EcomMeta {}
+class RatingCountMeta extends EcomMeta
+{
+}

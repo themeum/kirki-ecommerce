@@ -1,16 +1,17 @@
 <?php
+
 /** Filter panel wrapper: groups filters (no library asset, only properties.type). */
+
 namespace Kirki\EcommerceElements\Renderers\Wrapper;
 
 use Kirki\EcommerceElements\Renderers\Wrapper\Base\EcomWrapper;
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
+defined('ABSPATH') || exit;
 
-class FilterPanelWrapper extends EcomWrapper {
-
-	protected function asset_id(): string {
-		return 'filter-panel';
-	}
+class FilterPanelWrapper extends EcomWrapper
+{
+    protected function asset_id(): string
+    {
+        return 'filter-panel';
+    }
 }

@@ -14,6 +14,7 @@ import FilterSettings from './FilterSettings';
 import CheckoutSettings from './CheckoutSettings';
 import FilterApplySettings from './FilterApplySettings';
 import FilterDrawerSettings from './FilterDrawerSettings';
+import ProductSearchSettings from './ProductSearchSettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
@@ -35,6 +36,7 @@ const ACTION_SETTINGS = {
 	'product-view-toggle': { Component: ProductViewSettings },
 	'filter-apply': { Component: FilterApplySettings },
 	'filter-button': { Component: FilterDrawerSettings },
+	'product-search': { Component: ProductSearchSettings },
 };
 
 const CustomSettings = () => {

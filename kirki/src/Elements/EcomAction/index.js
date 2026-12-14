@@ -1,14 +1,14 @@
 import React from 'react';
+import CustomSettings from './CustomSettings';
+import filterAction from './filter';
+import { getCartItemSettings, removeHyphenAndCapitalize } from '../utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 import { isArrowHidden } from '../EcomItems/CustomSettings/Gallery/galleryArrows';
-import { removeHyphenAndCapitalize } from '../utils';
-import CustomSettings from './CustomSettings';
 import {
 	getDrawerViewport,
 	isDrawerVisibleOnCanvas,
 } from './filterDrawerViewport';
-import filterAction from './filter';
 import { mountDrawerCanvasStyles } from './filterDrawerCanvas';
 
 const { kirki } = window;
@@ -23,8 +23,16 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 	const element = kirki.getCanvasElement(elementId);
 	const properties = element?.properties || {};
 
-	// The gallery's arrows are set to 'none', so the button is not rendered
+	// The gallery's arrows are set to 'none', so the button is not rendered.
 	if (isArrowHidden(element)) {
+		return null;
+	}
+
+	// The cart item's "Remove button" setting is off, so the button is not rendered (as on the frontend).
+	if (
+		properties.type === 'remove-from-cart' &&
+		getCartItemSettings(element).removeButton === false
+	) {
 		return null;
 	}
 
@@ -33,13 +41,22 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 	const attributes = kirki.getAllAttributes(element);
 
 	if (Tag === 'input') {
-		// The filter checkbox, or a price slider input (price-min / price-max). A void tag, so no children.
-		const isPriceInput =
-			properties.type === 'price-min' || properties.type === 'price-max';
+		// The filter checkbox, a price slider input (price-min / price-max)
+		// or the product search input. A void tag, so no children.
+		let inputType = 'checkbox';
+
+		if (properties.type === 'price-min' || properties.type === 'price-max') {
+			inputType = 'range';
+		}
+
+		if (properties.type === 'product-search-input') {
+			inputType = 'search';
+		}
+
 		return (
 			<input
 				{...attributes}
-				type={isPriceInput ? 'range' : 'checkbox'}
+				type={inputType}
 				className={className}
 				readOnly
 				ref={elementRef}
@@ -49,13 +66,16 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 
 	const isFilterButton = properties.type === 'filter-button';
 	let removeDrawerCanvasStyles;
+
 	const setFilterButtonRef = (node) => {
 		if (typeof elementRef === 'function') elementRef(node);
 		else if (elementRef) elementRef.current = node;
+
 		removeDrawerCanvasStyles?.();
+
 		if (!node) return;
+
 		removeDrawerCanvasStyles = mountDrawerCanvasStyles(node, element);
-		// node.style.backgroundColor = '#ffffff';
 
 		const viewports = kirki.getViewPortList();
 		const showOn = getDrawerViewport(properties, viewports);
@@ -65,6 +85,7 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 			viewports,
 			kirki.getActiveViewportName(),
 		);
+
 		node.style.setProperty(
 			'display',
 			shown ? 'inline-flex' : 'none',
@@ -93,6 +114,7 @@ const getTitle = (element) => {
 	const { properties } = element;
 	const { type } = properties;
 	let elementName = removeHyphenAndCapitalize(type);
+
 	switch (type) {
 		case 'previous-image':
 			elementName = 'Previous image';
@@ -126,6 +148,18 @@ const getTitle = (element) => {
 			elementName = 'Quantity input';
 			break;
 
+		case 'product-search':
+			elementName = 'Product search';
+			break;
+
+		case 'product-search-input':
+			elementName = 'Search input';
+			break;
+
+		case 'product-search-clear':
+			elementName = 'Clear search';
+			break;
+
 		default:
 			break;
 	}
@@ -137,6 +171,7 @@ const getIcon = (element) => {
 	const { properties } = element;
 	const { type } = properties;
 	let elementIcon = <EcomComponentIcon />;
+
 	switch (type) {
 		case 'product-view-toggle':
 			elementIcon = <EcommerceIcon />;
