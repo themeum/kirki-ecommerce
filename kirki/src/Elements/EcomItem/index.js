@@ -4,6 +4,8 @@ import CustomSettings from './CustomSettings';
 import { getVariantSettings, removeHyphenAndCapitalize } from '../utils';
 import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
+import { getActionState } from '../EcomAction/actionStates';
+import { getClosestForm } from '../EcomForm/forms';
 
 const { kirki } = window;
 
@@ -20,6 +22,14 @@ const EcomItem = ({ elementId, className, elementRef, renderChildren, otherProps
 	if (element?.properties?.type === 'filter-apply-state') {
 		const parentState = kirki.getCanvasElement(element.parentId)?.properties?.settings?.state || 'default';
 		if ((element.properties.state || 'default') !== parentState) return null;
+	}
+	// A state of a stateful action (actionStates.js) or of a form shows only in the state their settings pick.
+	if (element?.properties?.type === 'action-state') {
+		if (element.properties.state !== getActionState(kirki.getCanvasElement(element.parentId))) return null;
+	}
+	if (element?.properties?.type === 'form-state') {
+		const formState = getClosestForm(element)?.properties?.settings?.state || 'default';
+		if ((element.properties.state || 'default') !== formState) return null;
 	}
 	const Tag = element?.properties?.tag || 'div';
 	const attributes = kirki.getAllAttributes(element);
@@ -67,6 +77,11 @@ const getTitle = (element) => {
 
 		case 'filter-apply-state':
 			elementName = properties.state === 'disabled' ? 'Disabled state' : 'Default state';
+			break;
+
+		case 'action-state':
+		case 'form-state':
+			elementName = `${removeHyphenAndCapitalize(properties.state || 'default')} state`;
 			break;
 
 		default:
