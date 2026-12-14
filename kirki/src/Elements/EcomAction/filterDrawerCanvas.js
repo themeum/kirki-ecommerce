@@ -1,14 +1,10 @@
-import { getDrawerViewport } from './filterDrawerViewport.js';
+import { getDrawerViewport, isDrawerViewportVisible } from './filterDrawerViewport.js';
 
 const { kirki } = window;
 const canvasStyles = new Map();
 
 export const getDrawerCanvasState = (settings) =>
 	(settings?.drawerVisibility ?? settings?.state) === 'show' ? 'show' : 'hide';
-
-const getInteractionTargets = (element) => Object.keys(
-	element?.properties?.interactions?.elementAsTrigger?.click?.custom?.[0]?.data || {},
-);
 
 const findPanels = (element, matches, excluded = new Set(), visited = new Set()) => {
 	if (!element?.id || excluded.has(element.id) || visited.has(element.id)) return [];
@@ -22,6 +18,18 @@ const findPanels = (element, matches, excluded = new Set(), visited = new Set())
 const isInlinePanel = (element) =>
 	element.properties?.customAttributes?.['kirki-ecom-wrapper'] === 'filters-section';
 
+const isOverlay = (element) =>
+	element?.name === 'kirki-ecom-meta' && element.properties?.type === 'overlay';
+
+const getOverlayChildren = (element) => (element?.children || [])
+	.map((id) => kirki.getCanvasElement(id))
+	.filter(isOverlay);
+
+const isDrawerFrame = (element) =>
+	element?.properties?.customAttributes?.['data-filter-drawer-frame'] ||
+	(element?.id && isInlinePanel(element) &&
+		element.children?.some((id) => isOverlay(kirki.getCanvasElement(id))));
+
 function* getParentElements(element) {
 	const visited = new Set();
 	let parent = kirki.getCanvasElement(element?.parentId);
@@ -32,50 +40,42 @@ function* getParentElements(element) {
 	}
 }
 
-const getDrawerTargets = (trigger) => {
-	const targets = getInteractionTargets(trigger);
-	if (targets.length) return targets;
-
-	for (const scope of getParentElements(trigger)) {
-		const closeButtons = findPanels(scope, (element) => element.customTitle === 'Close Button');
-		const drawerTargets = closeButtons.map((button) => {
-			const closeTargets = getInteractionTargets(button);
-			for (const parent of getParentElements(button)) {
-				if (closeTargets.includes(parent.id)) return closeTargets;
-				if (parent.id === scope.id) break;
-			}
-			return [];
-		}).filter((ids) => ids.length);
-		if (drawerTargets.length) return drawerTargets.length === 1 ? drawerTargets[0] : [];
-	}
-	return [];
-};
-
 export const findDrawerPanel = (trigger, { includeInline = true } = {}) => {
-	const targets = getDrawerTargets(trigger);
-	const panels = targets
-		.map((id) => kirki.getCanvasElement(id))
-		.filter((element) => element?.id !== trigger.id && element?.children?.length);
-	const nestedPanels = panels.filter((element) => targets.includes(element.parentId));
-	if (nestedPanels.length === 1) return nestedPanels[0];
-	if (panels.length === 1) return panels[0];
+	const panelId = trigger?.properties?.settings?.drawerPanelId;
+	const linkedPanel = panelId && kirki.getCanvasElement(panelId);
+	if (linkedPanel?.id && linkedPanel.id !== trigger.id) return linkedPanel;
 
 	// Find the same dedicated or inline panel as the storefront, within the nearest shared ancestor.
+	let inlinePanel = null;
 	for (const scope of getParentElements(trigger)) {
+		const authored = findPanels(scope, (element) =>
+			element.properties?.customAttributes?.['data-filter-drawer-panel'],
+		);
+		if (authored.length === 1) return authored[0];
+
 		const dedicated = findPanels(
 			scope,
 			(element) => element.properties?.type === 'filter-panel',
 		);
 		if (dedicated.length === 1) return dedicated[0];
-		if (!includeInline) continue;
-		const inline = findPanels(scope, isInlinePanel);
-		if (inline.length === 1) return inline[0];
+		const frames = findPanels(scope, isDrawerFrame);
+		if (frames.length === 1) {
+			const panels = (frames[0].children || []).map((id) => kirki.getCanvasElement(id))
+				.filter((element) => element?.children?.length && !isOverlay(element));
+			if (panels.length === 1) return panels[0];
+		}
+		if (includeInline && !inlinePanel) {
+			const inline = findPanels(scope, isInlinePanel);
+			if (inline.length === 1) [inlinePanel] = inline;
+		}
 	}
-	return null;
+	return inlinePanel;
 };
 
-export const getDrawerOverlayParentId = (trigger, panel) =>
-	getDrawerTargets(trigger).includes(panel.parentId) ? panel.parentId : panel.id;
+export const getDrawerOverlayParentId = (trigger, panel) => {
+	const parent = kirki.getCanvasElement(panel.parentId);
+	return isDrawerFrame(parent) ? panel.parentId : panel.id;
+};
 
 const getDesktopDrawerDesign = (styleSheet, frameSelector) => {
 	const tabletWidth = kirki.getViewPortList()?.tablet?.value ?? 991;
@@ -92,10 +92,10 @@ const getDesktopDrawerDesign = (styleSheet, frameSelector) => {
 		).join('\n');
 };
 
-const getDesktopInlineStyles = (trigger, settings, panel, targets, elementSelector) => {
+const getDesktopInlineStyles = (trigger, settings, panel, elementSelector) => {
 	if (getDrawerViewport({ ...trigger.properties, settings }, kirki.getViewPortList()) !== 'md') return '';
 
-	const excluded = new Set([...targets, trigger.id, panel?.id]);
+	const excluded = new Set([trigger.id, panel?.id]);
 	const ancestors = new Set();
 	for (const scope of getParentElements(trigger)) {
 		ancestors.add(scope.id);
@@ -118,23 +118,38 @@ const getDesktopInlineStyles = (trigger, settings, panel, targets, elementSelect
 };
 
 const getDrawerCanvasStyles = (trigger, settings, styleSheet) => {
-	const targets = getDrawerTargets(trigger);
 	const panel = findDrawerPanel(trigger, { includeInline: false });
 	const elementSelector = (id) => `[data-kirki=${CSS.escape(id)}]`;
-	const inlineStyles = getDesktopInlineStyles(trigger, settings, panel, targets, elementSelector);
+	const overlayParentId = panel && getDrawerOverlayParentId(trigger, panel);
+	const inlineStyles = getDesktopInlineStyles(trigger, settings, panel, elementSelector);
 	if (!panel) return inlineStyles;
 
 	const selector = (id) =>
 		`:is(#kirki-responsive-devices, :root) ${elementSelector(id)}`;
 	const panelSelector = selector(panel.id);
-	const frame = targets.includes(panel.parentId) && kirki.getCanvasElement(panel.parentId);
+	const frame = overlayParentId !== panel.id && kirki.getCanvasElement(overlayParentId);
+	const showOn = getDrawerViewport({ ...trigger.properties, settings }, kirki.getViewPortList());
+	const visibilityRules = [
+		['md', Infinity],
+		...Object.entries(kirki.getViewPortList() || {}).map(([id, viewport]) => [id, viewport.value]),
+	].filter(([id], index, all) => all.findIndex(([candidate]) => candidate === id) === index)
+		.filter(([, width]) => !isDrawerViewportVisible(showOn, width, kirki.getViewPortList()))
+		.map(([id]) => `:is(#kirki-responsive-devices, :root) [data-device-id="${id}"] ${elementSelector(frame?.id || panel.id)} { display: none !important; }`)
+		.join('\n');
+	const overlays = [
+		...getOverlayChildren(panel),
+		...(frame ? getOverlayChildren(frame) : []),
+	];
+	const hiddenOverlays = settings?.overlayBackground === false
+		? overlays.map((overlay) => `${selector(overlay.id)} { display: none !important; }`).join('\n')
+		: '';
 	const frameSelector = frame?.children?.every((id) =>
-		id === panel.id || targets.includes(id) ||
+		id === panel.id ||
 		kirki.getCanvasElement(id)?.properties?.customAttributes?.['data-filter-drawer-overlay'],
 	) ? selector(frame.id) : null;
 
 	if (getDrawerCanvasState(settings) === 'hide') {
-		return `${inlineStyles}\n${frameSelector || panelSelector} { display: none !important; }`;
+		return `${inlineStyles}\n${frameSelector || panelSelector} { display: none !important; }\n${hiddenOverlays}\n${visibilityRules}`;
 	}
 
 	// The authored drawer and its frame can start offscreen for storefront interactions.
@@ -146,13 +161,14 @@ const getDrawerCanvasStyles = (trigger, settings, styleSheet) => {
 		animation: none !important;
 		transition: none !important;
 	`;
-	if (!frameSelector) return `${inlineStyles}\n${panelSelector} { ${visible} }`;
+	if (!frameSelector) return `${inlineStyles}\n${panelSelector} { ${visible} }\n${hiddenOverlays}\n${visibilityRules}`;
 
 	// The legacy frame has no drawer positioning at desktop widths.
 	const right = (settings?.position?.x ?? settings?.position) === 'right';
 	const frameElement = elementSelector(frame.id);
 	return `
 		${inlineStyles}
+		${hiddenOverlays}
 		${getDesktopDrawerDesign(styleSheet, frameElement)}
 		[data-device-id="md"] ${elementSelector(frame.parentId)}:has(> ${frameElement}) {
 			position: relative;
@@ -175,12 +191,13 @@ const getDrawerCanvasStyles = (trigger, settings, styleSheet) => {
 			z-index: 1 !important;
 		}
 		${frameSelector} > [data-filter-drawer-overlay] {
-			${visible}
+			${settings?.overlayBackground === false ? 'display: none !important;' : visible}
 			position: absolute !important;
 			inset: 0 !important;
 			width: auto !important;
 			height: auto !important;
 		}
+		${visibilityRules}
 	`;
 };
 
