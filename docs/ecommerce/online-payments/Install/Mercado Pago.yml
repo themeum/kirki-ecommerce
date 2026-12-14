@@ -1,0 +1,24 @@
+info:
+  name: Mercado Pago
+  type: http
+  seq: 13
+  tags:
+    - online-payments
+
+http:
+  method: POST
+  url: "{{baseUrl}}/online-payments/install"
+  body:
+    type: json
+    data: |-
+      {
+        "id": "mercado-pago"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

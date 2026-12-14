@@ -50,6 +50,15 @@ class User extends FrameworkUser
     public const META_EMAIL_VERIFICATION_SENT_AT = 'kecom_email_verification_sent_at';
 
     /**
+     * User meta key for the email address the verification token was sent to.
+     *
+     * @since 1.0.4
+     *
+     * @var string
+     */
+    public const META_EMAIL_VERIFICATION_EMAIL = 'kecom_email_verification_email';
+
+    /**
      * User meta key for email verification expiration timestamp.
      *
      * @since 1.0.0
@@ -174,6 +183,31 @@ class User extends FrameworkUser
     }
 
     /**
+     * Get the email address the pending verification token was sent to.
+     *
+     * @since 1.0.4
+     *
+     * @return string Empty string when no token is pending.
+     */
+    public function get_email_verification_email()
+    {
+        return (string) get_user_meta($this->get_id(), static::META_EMAIL_VERIFICATION_EMAIL, true);
+    }
+
+    /**
+     * Store the email address the verification token is sent to.
+     *
+     * @since 1.0.4
+     *
+     * @param string $email Email address the token is sent to.
+     * @return int|bool Result of update_user_meta().
+     */
+    public function set_email_verification_email(string $email)
+    {
+        return update_user_meta($this->get_id(), static::META_EMAIL_VERIFICATION_EMAIL, $email);
+    }
+
+    /**
      * Get the timestamp the verification email was last sent.
      *
      * @since 1.0.0
@@ -257,6 +291,7 @@ class User extends FrameworkUser
         delete_user_meta($this->get_id(), static::META_EMAIL_VERIFICATION_TOKEN);
         delete_user_meta($this->get_id(), static::META_EMAIL_VERIFICATION_SENT_AT);
         delete_user_meta($this->get_id(), static::META_EMAIL_VERIFICATION_EXPIRES_AT);
+        delete_user_meta($this->get_id(), static::META_EMAIL_VERIFICATION_EMAIL);
     }
 
     /**
@@ -273,6 +308,7 @@ class User extends FrameworkUser
         $expires_in = $expires_in ?? DAY_IN_SECONDS;
 
         $this->set_email_verification_token($token);
+        $this->set_email_verification_email($this->get_email());
         $this->set_email_verification_sent_at(time());
         $this->set_email_verification_expires_at(time() + $expires_in);
 
@@ -299,7 +335,9 @@ class User extends FrameworkUser
     }
 
     /**
-     * Verify the user's email if the token matches the stored one and has not expired.
+     * Verify the user's email if the token matches the stored one, has not expired, and was sent to the current email.
+     *
+     * A token with no recorded address, such as one sent before the address was recorded, is rejected.
      *
      * @since 1.0.0
      *
@@ -319,6 +357,12 @@ class User extends FrameworkUser
         }
 
         if ($this->is_email_verification_expired()) {
+            return false;
+        }
+
+        $sent_to = $this->get_email_verification_email();
+
+        if ($sent_to === '' || strcasecmp($sent_to, $this->get_email()) !== 0) {
             return false;
         }
 

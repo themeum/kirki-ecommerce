@@ -22,14 +22,14 @@ function listDirs(dir) {
 
 function clean() {
     const targets = listDirs(KIRKI_ROOT)
-        .filter((name) => name.startsWith('kirki-') && !PROTECTED_DIRS.includes(name))
+        .filter((name) => name.startsWith('kirki-ecommerce-') && !PROTECTED_DIRS.includes(name))
         .map((name) => path.join(KIRKI_ROOT, name));
 
     return deleteAsync(targets, { force: true });
 }
 
 function copy(done) {
-    const gateways = listDirs(PAYMENTS_DIR).filter((name) => name.startsWith('kirki-'));
+    const gateways = listDirs(PAYMENTS_DIR).filter((name) => name.startsWith('kirki-ecommerce-'));
 
     gateways.forEach((name) => {
       fs.cpSync(path.join(PAYMENTS_DIR, name), path.join(KIRKI_ROOT, name), {
@@ -42,7 +42,7 @@ function copy(done) {
 }
 
 function composerInstall(done) {
-  const gateways = listDirs(PAYMENTS_DIR).filter((name) => name.startsWith('kirki-'));
+  const gateways = listDirs(PAYMENTS_DIR).filter((name) => name.startsWith('kirki-ecommerce-'));
 
   gateways.forEach((name) => {
     const gatewayDir = path.join(KIRKI_ROOT, name);

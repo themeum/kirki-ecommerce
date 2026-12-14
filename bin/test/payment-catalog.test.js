@@ -10,8 +10,6 @@ const {
   readBaseUrls,
   readGatewayHeader,
   sourceSha256,
-  DEFAULT_BASE_URL,
-  DEFAULT_ICON_BASE_URL,
 } = require('../lib/payment-catalog');
 
 const urls = { baseUrl: 'http://api.test/bucket/', iconBaseUrl: 'http://icons.test/bucket' };
@@ -43,7 +41,7 @@ describe('buildCatalog', () => {
     const metas = [
       {
         id: 'demo',
-        slug: 'kirki-demo',
+        slug: 'kirki-ecommerce-demo',
         name: 'Demo',
         description: 'Demo.',
         version: '1.2.3',
@@ -59,15 +57,15 @@ describe('buildCatalog', () => {
     assert.deepStrictEqual(buildCatalog(metas, urls), [
       {
         id: 'demo',
-        slug: 'kirki-demo',
+        slug: 'kirki-ecommerce-demo',
         name: 'Demo',
         description: 'Demo.',
         version: '1.2.3',
         requires_kirki_ecommerce: '1.1.0',
         requires_wp: '6.4',
         requires_php: '7.4',
-        icon_url: 'http://icons.test/bucket/kirki-demo/logo.svg',
-        download_url: 'http://api.test/bucket/kirki-demo/kirki-demo-1.2.3.zip',
+        icon_url: 'http://icons.test/bucket/kirki-ecommerce-demo/logo.svg',
+        download_url: 'http://api.test/bucket/kirki-ecommerce-demo/kirki-ecommerce-demo-1.2.3.zip',
         sha256: 'abc',
         source_sha256: 'def',
       },
@@ -110,8 +108,8 @@ describe('readGatewayHeader', () => {
  */`;
 
   it('reads the catalog values and the requirements', () => {
-    assert.deepStrictEqual(readGatewayHeader(header, 'kirki-payfast'), {
-      slug: 'kirki-payfast',
+    assert.deepStrictEqual(readGatewayHeader(header, 'kirki-ecommerce-payfast'), {
+      slug: 'kirki-ecommerce-payfast',
       name: 'PayFast',
       description: 'PayFast gateway.',
       version: '1.0.1',
@@ -123,63 +121,72 @@ describe('readGatewayHeader', () => {
   });
 
   it('gives empty requirements when the headers are missing', () => {
-    const result = readGatewayHeader(' * Plugin Name: Kirki A\n * Version: 1.0.0', 'kirki-a');
+    const result = readGatewayHeader(' * Plugin Name: Kirki A\n * Version: 1.0.0', 'kirki-ecommerce-a');
 
     assert.strictEqual(result.requires_kirki_ecommerce, '');
     assert.strictEqual(result.requires_wp, '');
     assert.strictEqual(result.requires_php, '');
   });
 
+  it('removes the brand prefix from the name', () => {
+    const nameOf = (pluginName) =>
+      readGatewayHeader(` * Plugin Name: ${pluginName}\n * Version: 1.0.0`, 'kirki-ecommerce-a').name;
+
+    assert.strictEqual(nameOf('Kirki eCommerce Stripe'), 'Stripe');
+    assert.strictEqual(nameOf('Kirki Stripe'), 'Stripe');
+    assert.strictEqual(nameOf('PayFast'), 'PayFast');
+  });
+
   it('fails without a version', () => {
-    assert.throws(() => readGatewayHeader(' * Plugin Name: Kirki A', 'kirki-a'), /needs "Plugin Name" and "Version"/);
+    assert.throws(() => readGatewayHeader(' * Plugin Name: Kirki A', 'kirki-ecommerce-a'), /needs "Plugin Name" and "Version"/);
   });
 
   it('fails on a version that cannot go in a file name', () => {
-    assert.throws(() => readGatewayHeader(' * Plugin Name: A\n * Version: 1.0/2', 'kirki-a'), /cannot go in a file name/);
+    assert.throws(() => readGatewayHeader(' * Plugin Name: A\n * Version: 1.0/2', 'kirki-ecommerce-a'), /cannot go in a file name/);
   });
 });
 
 describe('planBuild', () => {
   it('builds a gateway that is not in the live catalog', () => {
-    const plan = planBuild([gateway('kirki-new', '1.0.0')], [], urls);
+    const plan = planBuild([gateway('kirki-ecommerce-new', '1.0.0')], [], urls);
 
     assert.deepStrictEqual(
       plan.build.map((g) => g.slug),
-      ['kirki-new'],
+      ['kirki-ecommerce-new'],
     );
     assert.deepStrictEqual(plan.keep, []);
   });
 
   it('builds a gateway whose version changed', () => {
-    const plan = planBuild([gateway('kirki-a', '1.0.1')], [liveEntry('kirki-a', '1.0.0')], urls);
+    const plan = planBuild([gateway('kirki-ecommerce-a', '1.0.1')], [liveEntry('kirki-ecommerce-a', '1.0.0')], urls);
 
     assert.deepStrictEqual(
       plan.build.map((g) => g.slug),
-      ['kirki-a'],
+      ['kirki-ecommerce-a'],
     );
   });
 
   it('keeps a gateway with the same version and its live hashes', () => {
-    const plan = planBuild([gateway('kirki-a', '1.0.0')], [liveEntry('kirki-a', '1.0.0')], urls);
+    const plan = planBuild([gateway('kirki-ecommerce-a', '1.0.0')], [liveEntry('kirki-ecommerce-a', '1.0.0')], urls);
 
     assert.deepStrictEqual(plan.build, []);
     assert.strictEqual(plan.keep.length, 1);
-    assert.strictEqual(plan.keep[0].sha256, 'live-kirki-a');
-    assert.strictEqual(plan.keep[0].source_sha256, 'src-kirki-a');
+    assert.strictEqual(plan.keep[0].sha256, 'live-kirki-ecommerce-a');
+    assert.strictEqual(plan.keep[0].source_sha256, 'src-kirki-ecommerce-a');
     assert.deepStrictEqual(plan.changedWithoutBump, []);
   });
 
   it('warns when the source changed but the version did not', () => {
-    const plan = planBuild([gateway('kirki-a', '1.0.0', 'new-hash')], [liveEntry('kirki-a', '1.0.0', 'old-hash')], urls);
+    const plan = planBuild([gateway('kirki-ecommerce-a', '1.0.0', 'new-hash')], [liveEntry('kirki-ecommerce-a', '1.0.0', 'old-hash')], urls);
 
-    assert.deepStrictEqual(plan.changedWithoutBump, ['kirki-a']);
+    assert.deepStrictEqual(plan.changedWithoutBump, ['kirki-ecommerce-a']);
     assert.deepStrictEqual(plan.build, []);
     assert.strictEqual(plan.keep[0].source_sha256, 'old-hash');
   });
 
   it('keeps the live zip values, not the edited header, when the version did not change', () => {
     const edited = {
-      ...gateway('kirki-a', '1.0.0', 'new-hash'),
+      ...gateway('kirki-ecommerce-a', '1.0.0', 'new-hash'),
       id: 'edited-id',
       name: 'Edited name',
       description: 'Edited description.',
@@ -189,7 +196,7 @@ describe('planBuild', () => {
       requires_php: '8.1',
     };
     const live = {
-      ...liveEntry('kirki-a', '1.0.0', 'old-hash'),
+      ...liveEntry('kirki-ecommerce-a', '1.0.0', 'old-hash'),
       name: 'Live name',
       description: 'Live description.',
       requires_kirki_ecommerce: '',
@@ -199,18 +206,18 @@ describe('planBuild', () => {
 
     const [kept] = planBuild([edited], [live], urls).keep;
 
-    assert.strictEqual(kept.id, 'kirki-a');
+    assert.strictEqual(kept.id, 'kirki-ecommerce-a');
     assert.strictEqual(kept.name, 'Live name');
     assert.strictEqual(kept.description, 'Live description.');
     assert.strictEqual(kept.requires_kirki_ecommerce, '');
     assert.strictEqual(kept.requires_wp, '6.4');
     assert.strictEqual(kept.requires_php, '');
     assert.strictEqual(kept.order, 5);
-    assert.strictEqual(kept.sha256, 'live-kirki-a');
+    assert.strictEqual(kept.sha256, 'live-kirki-ecommerce-a');
   });
 
   it('lists live gateways that have no folder as removed', () => {
-    const plan = planBuild([gateway('kirki-a', '1.0.0')], [liveEntry('kirki-a', '1.0.0'), liveEntry('kirki-old', '1.0.0')], urls);
+    const plan = planBuild([gateway('kirki-ecommerce-a', '1.0.0')], [liveEntry('kirki-ecommerce-a', '1.0.0'), liveEntry('kirki-old', '1.0.0')], urls);
 
     assert.deepStrictEqual(plan.removed, ['kirki-old']);
   });
@@ -218,19 +225,19 @@ describe('planBuild', () => {
   it('asks for --full when a live entry has no slug', () => {
     const live = [{ id: 'a', version: '1.0.0', sha256: 'x' }];
 
-    assert.throws(() => planBuild([gateway('kirki-a', '1.0.0')], live, urls), /--full/);
+    assert.throws(() => planBuild([gateway('kirki-ecommerce-a', '1.0.0')], live, urls), /--full/);
   });
 
   it('asks for --full when a kept entry has no source_sha256', () => {
-    const live = [{ ...liveEntry('kirki-a', '1.0.0'), source_sha256: undefined }];
+    const live = [{ ...liveEntry('kirki-ecommerce-a', '1.0.0'), source_sha256: undefined }];
 
-    assert.throws(() => planBuild([gateway('kirki-a', '1.0.0')], live, urls), /--full/);
+    assert.throws(() => planBuild([gateway('kirki-ecommerce-a', '1.0.0')], live, urls), /--full/);
   });
 
-  it('asks for --full when a kept download_url is not under BASE_URL', () => {
-    const live = [{ ...liveEntry('kirki-a', '1.0.0'), download_url: 'http://other.test/kirki-a/kirki-a-1.0.0.zip' }];
+  it('asks for --full when a kept download_url is not under PAYMENT_BASE_URL', () => {
+    const live = [{ ...liveEntry('kirki-ecommerce-a', '1.0.0'), download_url: 'http://other.test/kirki-ecommerce-a/kirki-ecommerce-a-1.0.0.zip' }];
 
-    assert.throws(() => planBuild([gateway('kirki-a', '1.0.0')], live, urls), /--full/);
+    assert.throws(() => planBuild([gateway('kirki-ecommerce-a', '1.0.0')], live, urls), /--full/);
   });
 
   it('asks for --full when the live catalog is not a list', () => {
@@ -242,7 +249,7 @@ describe('sourceSha256', () => {
   const makeGateway = () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kirki-source-'));
     fs.mkdirSync(path.join(dir, 'src'));
-    fs.writeFileSync(path.join(dir, 'kirki-a.php'), '<?php // main');
+    fs.writeFileSync(path.join(dir, 'kirki-ecommerce-a.php'), '<?php // main');
     fs.writeFileSync(path.join(dir, 'src', 'A.php'), '<?php // a');
     return dir;
   };
@@ -283,12 +290,22 @@ describe('sourceSha256', () => {
 });
 
 describe('readBaseUrls', () => {
-  it('uses the local MinIO values by default', () => {
-    assert.deepStrictEqual(readBaseUrls({}), { baseUrl: DEFAULT_BASE_URL, iconBaseUrl: DEFAULT_ICON_BASE_URL });
+  it('uses the local S3 on port 9000 by default', () => {
+    assert.deepStrictEqual(readBaseUrls({}), {
+      baseUrl: 'http://host.docker.internal:9000/kirki-payments',
+      iconBaseUrl: 'http://localhost:9000/kirki-payments',
+    });
+  });
+
+  it('uses S3_PORT for the local S3 defaults', () => {
+    assert.deepStrictEqual(readBaseUrls({ S3_PORT: '9100' }), {
+      baseUrl: 'http://host.docker.internal:9100/kirki-payments',
+      iconBaseUrl: 'http://localhost:9100/kirki-payments',
+    });
   });
 
   it('reads the env values and trims trailing slashes', () => {
-    const env = { BASE_URL: 'https://cdn.example.com/p/', ICON_BASE_URL: 'https://cdn.example.com/p//' };
+    const env = { PAYMENT_BASE_URL: 'https://cdn.example.com/p/', PAYMENT_ICON_BASE_URL: 'https://cdn.example.com/p//' };
 
     assert.deepStrictEqual(readBaseUrls(env), {
       baseUrl: 'https://cdn.example.com/p',

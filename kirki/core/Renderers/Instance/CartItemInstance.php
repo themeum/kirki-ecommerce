@@ -1,14 +1,13 @@
 <?php
+
 /** Cart item instance: one cart line per cart item, in its default, out-of-stock or removing state. */
+
 namespace Kirki\EcommerceElements\Renderers\Instance;
 
 use Kirki\EcommerceElements\Renderers\Instance\Base\EcomInstance;
 use Kirki\EcommerceElements\Renderers\Item\CartItem;
-use Kirki\EcommerceElements\Renderers\Wrapper\CartWrapper;
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
+defined('ABSPATH') || exit;
 
 /**
  * The cart-item asset has the states default, out-of-stock and removing, each a kirki-ecom-item of
@@ -19,50 +18,42 @@ if ( ! defined( 'ABSPATH' ) ) {
  * data-ecom-state="cart-item", data-ecom-state-value and data-ecom-cart-line (the cart item id), so
  * scripts/cart/cartLines.js can switch a line to removing and back on undo.
  */
-class CartItemInstance extends EcomInstance {
-	private const DEFAULT      = 'default';
-	private const OUT_OF_STOCK = 'out-of-stock';
+class CartItemInstance extends EcomInstance
+{
+    protected const DEFAULT      = 'default';
+    protected const OUT_OF_STOCK = 'out-of-stock';
 
-	protected function asset_html( array $options ): string {
-		if ( ! isset( $options['kirki_ecommerce_cart'] ) ) {
-			return parent::asset_html( $options );
-		}
+    protected function asset_html(array $options): string
+    {
+        if (!isset($options['kirki_ecommerce_cart'])) {
+            return parent::asset_html($options);
+        }
 
-		$lines = array_values( $options['kirki_ecommerce_cart']['items'] ?? array() );
-		$limit = CartWrapper::line_limit( $options );
-		if ( null !== $limit ) {
-			$lines = array_slice( $lines, 0, $limit );
-		}
+        $html = '';
+        foreach (CartItem::line_options($options) as $line_options) {
+            $html .= $this->render_states($line_options, $this->line_states($line_options['kirki_ecommerce_cart_item']));
+        }
 
-		$html = '';
-		foreach ( $lines as $line ) {
-			$line_options                              = $options;
-			$line_options['kirki_ecommerce_cart_item'] = $line;
-			$line_options['kirki_ecommerce_product']   = $line['product'] ?? array();
-			$line_options[ CartItem::IN_LINE ]         = true;
+        return $html;
+    }
 
-			$html .= $this->render_states( $line_options, $this->line_states( $line ) );
-		}
+    /** Every state of the line, all hidden except its active one. */
+    protected function line_states(array $line): array
+    {
+        $line_id   = (string) ($line['id'] ?? '');
+        $orderable = '' === QuantityStepperInstance::unavailable_message($line['product'] ?? []);
+        $active    = $orderable ? static::DEFAULT : static::OUT_OF_STOCK;
 
-		return $html;
-	}
+        $attributes = [];
+        foreach ($this->asset_states() as $state) {
+            $attributes[$state] = [
+                'data-ecom-state'       => 'cart-item',
+                'data-ecom-state-value' => $state,
+                'data-ecom-cart-line'   => $line_id,
+                'data-element_hide'     => $state === $active ? null : 'true',
+            ];
+        }
 
-	/** Every state of the line, all hidden except its active one. */
-	private function line_states( array $line ): array {
-		$line_id   = (string) ( $line['id'] ?? '' );
-		$orderable = '' === QuantityStepperInstance::unavailable_message( $line['product'] ?? array() );
-		$active    = $orderable ? self::DEFAULT : self::OUT_OF_STOCK;
-
-		$attributes = array();
-		foreach ( $this->asset_states() as $state ) {
-			$attributes[ $state ] = array(
-				'data-ecom-state'       => 'cart-item',
-				'data-ecom-state-value' => $state,
-				'data-ecom-cart-line'   => $line_id,
-				'data-element_hide'     => $state === $active ? null : 'true',
-			);
-		}
-
-		return $attributes;
-	}
+        return $attributes;
+    }
 }

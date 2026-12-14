@@ -8,7 +8,7 @@ use Kirki\Ecommerce\Payments\AmazonpaySigner;
 use Kirki\Ecommerce\Tests\Unit\TestCase;
 
 foreach (['AmazonpayConstant', 'AmazonpaySigner'] as $amazonpay_class) {
-    require_once dirname(__DIR__, 3) . '/payments/kirki-amazon-pay/src/' . $amazonpay_class . '.php';
+    require_once dirname(__DIR__, 3) . '/payments/kirki-ecommerce-amazon-pay/src/' . $amazonpay_class . '.php';
 }
 
 class AmazonpaySignerTest extends TestCase

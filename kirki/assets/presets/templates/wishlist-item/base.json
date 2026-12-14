@@ -616,6 +616,14 @@
         "md": "flex-shrink:0;min-width:0.0001px;width:max-content;"
       }
     },
+    "k-9vcrzamn": {
+      "id": "k-9vcrzamn",
+      "type": "class",
+      "name": "k dhzs9kei",
+      "variant": {
+        "md": "flex-shrink:0;min-width:0.0001px;width:max-content;"
+      }
+    },
     "k-wirs00": {
       "id": "k-wirs00",
       "type": "class",
@@ -629,7 +637,7 @@
       "type": "class",
       "name": "wirs12",
       "variant": {
-        "md": "height:max-content;width:stretch;display:flex;flex-direction:column;row-gap:12px;column-gap:12px;flex-shrink:1;"
+        "md": "height:max-content;width:stretch;display:flex;flex-direction:column;row-gap:0px;column-gap:0px;flex-shrink:1;"
       },
       "isGlobalStyle": false
     },
@@ -638,7 +646,7 @@
       "type": "class",
       "name": "wirs06",
       "variant": {
-        "md": "height:max-content;width:stretch;display:flex;flex-direction:row;row-gap:12px;column-gap:12px;flex-shrink:0;min-height:0.0001px;opacity:0.5;"
+        "md": "height:max-content;width:stretch;display:flex;flex-direction:row;row-gap:12px;column-gap:12px;flex-shrink:0;min-height:0.0001px;opacity:0.5;padding:0px 0px 12px 0px;"
       },
       "isGlobalStyle": false
     },
@@ -721,14 +729,6 @@
       "isDefault": false,
       "variant": {
         "md": "font-weight:400;font-size:12px;line-height:18px;letter-spacing:0px;font-family:Inter;"
-      }
-    },
-    "k-9vcrzamn": {
-      "id": "k-9vcrzamn",
-      "type": "class",
-      "name": "k dhzs9kei",
-      "variant": {
-        "md": "flex-shrink:0;min-width:0.0001px;width:max-content;"
       }
     }
   },

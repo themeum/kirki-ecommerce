@@ -5,6 +5,7 @@ namespace Kirki\Ecommerce\App\Http\Controllers\Api;
 defined('ABSPATH') || exit;
 
 use Kirki\Ecommerce\App\Actions\Order\CreateOrderAction;
+use Kirki\Ecommerce\App\Actions\Order\DeleteOrderAction;
 use Kirki\Ecommerce\App\Http\Requests\Order\OrderCreateRequest;
 use Kirki\Ecommerce\App\DTO\Calculation\OrderCalculationInputDTO;
 use Kirki\Ecommerce\App\Resources\Order\OrderEditResource;
@@ -273,12 +274,14 @@ class OrderController
      *
      * @since 1.0.0
      *
-     * @param Request $request
+     * @param Request           $request
+     * @param DeleteOrderAction $action  Settles stock and coupon usage around the deletion.
      * @return \Kirki\Ecommerce\Framework\Http\JsonResponse Success response carrying the deletion result.
      */
-    public function delete(Request $request)
+    public function delete(Request $request, DeleteOrderAction $action)
     {
-        $result = $this->service->delete_order_or_fail($request->int('id'));
+        $id = $request->int('id');
+        $result = $action->execute([$id], fn() => $this->service->delete_order_or_fail($id));
 
         return response()->json([
             'data' => $result,
@@ -294,9 +297,10 @@ class OrderController
      * @since 1.0.0
      *
      * @param BulkActionRequest $request
+     * @param DeleteOrderAction $delete_action Settles stock and coupon usage around the deletion.
      * @return \Kirki\Ecommerce\Framework\Http\JsonResponse The result message, or a 400 response for an unsupported action.
      */
-    public function bulk_actions(BulkActionRequest $request)
+    public function bulk_actions(BulkActionRequest $request, DeleteOrderAction $delete_action)
     {
         $data = $request->all();
 
@@ -305,14 +309,16 @@ class OrderController
 
         switch ($action) {
             case BulkActions::DELETE:
-                $result = $this->service->bulk_delete($ids);
+                $result = $delete_action->execute($ids, fn() => $this->service->bulk_delete($ids));
                 return response()->json([
                     'data' => $result,
                     'message' => __('Orders deleted', 'kirki-ecommerce'),
                 ]);
             case BulkActions::DELETE_ALL:
                 $params = OrderListFilterDTO::from_array($request->all());
-                $result = $this->service->delete_all($params);
+                // Delete the settled IDs only, so an order placed meanwhile is not deleted unsettled.
+                $ids = $this->service->get_order_ids($params);
+                $result = !empty($ids) && $delete_action->execute($ids, fn() => $this->service->bulk_delete($ids));
                 return response()->json([
                     'data' => $result,
                     'message' => __('All orders deleted', 'kirki-ecommerce'),
