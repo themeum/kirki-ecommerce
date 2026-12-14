@@ -53,6 +53,14 @@
 				"keywords": ["apply", "results", "count"]
 			},
 			{
+				"id": "filter-button",
+				"label": "element",
+				"title": "Filter Button",
+				"elementUrl": "/panel/elements/filter-button.json",
+				"previewImage": "/panel/elements/filter-button.webp",
+				"keywords": ["filter", "drawer", "toggle", "button"]
+			},
+			{
 				"id": "clear-all",
 				"label": "element",
 				"title": "Clear All",
