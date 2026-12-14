@@ -13,6 +13,8 @@ use Kirki\Ecommerce\App\Payment\PaymentManager;
  * @since 1.0.0
  *
  * @method static void init_registry()
+ * @method static \Kirki\Ecommerce\App\Payment\PaymentProvider[] bundled_providers()
+ * @method static string[] removed_provider_ids()
  * @method static \Kirki\Ecommerce\App\Payment\PaymentProvider[] get_all_providers()
  * @method static \Kirki\Ecommerce\App\Payment\PaymentProvider[] get_online_providers()
  * @method static \Kirki\Ecommerce\App\Payment\PaymentProvider[] get_offline_providers()

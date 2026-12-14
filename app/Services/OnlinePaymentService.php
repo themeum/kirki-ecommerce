@@ -16,6 +16,7 @@ use Kirki\Ecommerce\App\Payment\PaymentGatewayUpdates;
 use Kirki\Ecommerce\App\Payment\PaymentProvider;
 use Kirki\Ecommerce\App\Supports\Facades\Settings;
 use Kirki\Ecommerce\Framework\Supports\Facades\File;
+use Kirki\Ecommerce\Framework\Supports\Facades\Option;
 use Exception;
 use function Kirki\Ecommerce\Framework\collection;
 use function Kirki\Ecommerce\Framework\throw_anyway;
@@ -54,19 +55,34 @@ class OnlinePaymentService
     /**
      * Get the gateways the remote catalog offers, each flagged with its installed and update state.
      *
-     * The update fields are set only for installed gateways.
+     * The update fields are set only for installed gateways. The bundled
+     * gateways come first and replace catalog entries with the same ID.
      *
      * @since 1.0.0
+     * @since 1.0.4 Lists the bundled gateways too.
      *
      * @return Collection Collection of catalog entries.
      * @throws Exception When the catalog cannot be loaded.
      */
     public function all_installable_providers()
     {
-        $gateways = $this->catalog->all();
+        $bundled_ids = $this->bundled_ids();
+        $gateways = collection($this->catalog->all())->reject(fn($gateway) => in_array($gateway['id'], $bundled_ids, true));
         $plugins = $this->installed_plugins();
 
-        return collection($gateways)->map(function ($gateway) use ($plugins) {
+        $bundled = collection(Payment::bundled_providers())->map(fn($provider) => [
+            'id' => $provider->id(),
+            'name' => $provider->title(),
+            'description' => $provider->description(),
+            'version' => '',
+            'icon_url' => $provider->icon(),
+            'is_installed' => (bool) Payment::get_provider($provider->id()),
+            'installed_version' => null,
+            'update_available' => false,
+            'update_blocked_reason' => null,
+        ]);
+
+        return $bundled->merge($gateways->map(function ($gateway) use ($plugins) {
             $is_installed = (bool) Payment::get_provider($gateway['id']);
             $state = $this->updates->state($gateway, $plugins);
 
@@ -76,7 +92,7 @@ class OnlinePaymentService
             $gateway['update_blocked_reason'] = $is_installed ? $state['update_blocked_reason'] : null;
 
             return $gateway;
-        })->values();
+        }))->values();
     }
 
     /**
@@ -85,8 +101,10 @@ class OnlinePaymentService
      * The download URL always comes from the catalog, never from the caller.
      * The catalog cache is dropped first, so the checksum matches the zip on the server now.
      * The zip is installed only when its SHA-256 hash matches the catalog.
+     * A removed bundled gateway is added back without the catalog or a download.
      *
      * @since 1.0.0
+     * @since 1.0.4 Adds a removed bundled gateway back.
      *
      * @param string $id Payment provider ID.
      * @return PaymentProvider|null
@@ -96,6 +114,12 @@ class OnlinePaymentService
     public function install(string $id)
     {
         throw_if((bool) Payment::get_provider($id), __('Payment method already installed.', 'kirki-ecommerce'), HttpException::class, Response::CONFLICT);
+
+        if (in_array($id, $this->bundled_ids(), true)) {
+            $this->set_removed_provider_ids(array_diff(Payment::removed_provider_ids(), [$id]));
+
+            return $this->find_or_fail($id);
+        }
 
         $this->catalog->flush();
 
@@ -127,6 +151,7 @@ class OnlinePaymentService
      * The download URL always comes from the catalog, never from the caller.
      * The catalog cache is dropped first, so the update uses the newest entry.
      * The gateway stays active and keeps its saved settings.
+     * A gateway that is still installed under its old `kirki-<x>` slug is moved to the new slug.
      *
      * @since 1.0.1
      *
@@ -156,12 +181,94 @@ class OnlinePaymentService
             Response::BAD_REQUEST
         );
 
-        $this->install_package($gateway['download_url']);
+        if ($state['is_legacy']) {
+            $this->move_plugin($gateway, $state['plugin']);
+        } else {
+            $this->install_package($gateway['download_url']);
+        }
 
         $this->catalog->flush();
         Payment::init_registry();
 
         return $this->find_or_fail($id);
+    }
+
+    /**
+     * Replace an old-slug gateway plugin with the new-slug catalog package.
+     *
+     * The new plugin is installed inactive. When the old plugin was active, the
+     * new basename takes its place in `active_plugins` (site) and in
+     * `active_sitewide_plugins` (network), so the new code loads from the next
+     * request and never runs next to the old code. Then the old plugin is
+     * deleted. A failure before the swap leaves the old plugin as it was.
+     *
+     * @since 1.0.4
+     *
+     * @param array<string, string> $gateway    Catalog entry of the new slug.
+     * @param string                $old_plugin Basename of the old plugin, e.g. "kirki-stripe/kirki-stripe.php".
+     * @return void
+     * @throws Exception When the package is untrusted or a step fails.
+     */
+    protected function move_plugin(array $gateway, string $old_plugin)
+    {
+        throw_if(
+            !PaymentGatewayCatalog::is_trusted_url($gateway['download_url'], $this->catalog->base_url()),
+            __('The payment method package is not from a trusted source.', 'kirki-ecommerce'),
+            Exception::class,
+            Response::BAD_REQUEST
+        );
+
+        $new_plugin = PaymentGatewayUpdates::plugin_basename($gateway['slug']);
+        $active_plugins = (array) Option::get('active_plugins', [], false);
+        $position = array_search($old_plugin, $active_plugins, true);
+        $network_plugins = (array) Option::get_site('active_sitewide_plugins', [], false);
+
+        $this->install_package($gateway['download_url'], false);
+
+        if ($position !== false) {
+            $active_plugins[$position] = $new_plugin;
+            Option::set('active_plugins', array_values(array_unique($active_plugins)), null, false);
+        }
+
+        if (isset($network_plugins[$old_plugin])) {
+            $moved = [];
+
+            // Keep the key order and the activation time of the old entry.
+            foreach ($network_plugins as $plugin => $activated_at) {
+                $moved[$plugin === $old_plugin ? $new_plugin : $plugin] = $activated_at;
+            }
+
+            Option::set_site('active_sitewide_plugins', $moved, false);
+        }
+
+        Extension::remove($old_plugin);
+    }
+
+    /**
+     * Get the IDs of the bundled gateways.
+     *
+     * @since 1.0.4
+     *
+     * @return string[]
+     */
+    protected function bundled_ids()
+    {
+        return array_map(fn($provider) => $provider->id(), Payment::bundled_providers());
+    }
+
+    /**
+     * Save the removed bundled gateway IDs and rebuild the provider registry.
+     *
+     * @since 1.0.4
+     *
+     * @param string[] $ids Removed bundled gateway IDs.
+     * @return void
+     */
+    protected function set_removed_provider_ids(array $ids)
+    {
+        $this->settings->set(['removed_providers' => array_values(array_unique($ids))]);
+
+        Payment::init_registry();
     }
 
     /**
@@ -181,20 +288,29 @@ class OnlinePaymentService
     /**
      * Deactivate and delete the plugin of an installed online payment gateway.
      *
-     * Built-in gateways have no plugin of their own and cannot be removed.
+     * A bundled gateway has no plugin of its own, so it is only marked as
+     * removed and is no longer registered.
      * The saved gateway settings stay in the database, so installing the
      * gateway again restores them.
      *
      * @since 1.0.0
+     * @since 1.0.4 Removes bundled gateways instead of rejecting them.
      *
      * @param string $id Payment provider ID.
      * @return bool Always true.
      * @throws NotFoundException When no online provider has that ID.
-     * @throws Exception When the gateway is built in or the plugin cannot be removed.
+     * @throws Exception When the plugin cannot be found or removed.
      */
     public function uninstall(string $id)
     {
         $provider = $this->find_or_fail($id);
+
+        if (in_array($id, $this->bundled_ids(), true)) {
+            $this->set_removed_provider_ids(array_merge(Payment::removed_provider_ids(), [$id]));
+
+            return true;
+        }
+
         $plugin_basename = $this->find_plugin_basename($provider);
 
         throw_if(
@@ -258,10 +374,11 @@ class OnlinePaymentService
      * @since 1.0.0
      *
      * @param string $download_url Catalog download URL.
+     * @param bool   $activate     Whether to activate the plugin after the install.
      * @return void
      * @throws Exception When the download fails, the checksum does not match, or the install or activation fails.
      */
-    protected function install_package(string $download_url)
+    protected function install_package(string $download_url, bool $activate = true)
     {
         $package_file = $this->updates->verified_package($download_url);
 
@@ -272,7 +389,7 @@ class OnlinePaymentService
         }
 
         try {
-            Extension::install($package_file, true, true);
+            Extension::install($package_file, $activate, true);
         } finally {
             File::delete($package_file);
         }

@@ -1,0 +1,11 @@
+{
+    "name": "kirki-apps/kirki-ecommerce-stripe",
+    "autoload": {
+        "psr-4": {
+            "Kirki\\Ecommerce\\Payments\\": "src/"
+        }
+    },
+    "require": {
+        "stripe/stripe-php": "^21.1"
+    }
+}

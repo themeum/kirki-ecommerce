@@ -31,6 +31,7 @@ class OnlinePaymentResource extends Resource
             'description' => $this->description(),
             'settings' => (object) $this->settings(),
             'fields' => $this->admin_fields(),
+            'has_webhook' => $this->has_webhook(),
             'webhook_url' => $this->webhook_url(),
             'webhook_events' => $this->webhook_events(),
         ];
