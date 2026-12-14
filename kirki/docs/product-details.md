@@ -258,7 +258,7 @@ copied in with its own block ids. It sits inside the product item, so every part
 ordinary div: Ratings & reviews (tag section)
 ├─ ordinary div: Header
 │  ├─ ordinary text: "Ratings & reviews" (h2)
-│  └─ submit-review action: action-state write / edit / login / blocked (blocked holds a review-notice meta)
+│  └─ submit-review action: action-state write / login / blocked (blocked holds a review-notice meta)
 ├─ ordinary div: Rating summary
 │  ├─ ordinary div: Score: rating-average meta, rating meta (5 SVG stars), rating-count meta
 │  └─ filter-rating wrapper (key review_rating) → filter-rating items → filter-rating-item instance
@@ -266,8 +266,8 @@ ordinary div: Ratings & reviews (tag section)
 │  ├─ filter-list wrapper (key review_verified) → filter-list-item instance
 │  └─ sort wrapper (key review_sort) → sort-item instance
 ├─ collection kirki_ecommerce_reviews (inherit, 5 per page, load more)
-│  └─ item: author, verified badge (condition is_verified), date, delete-review action (condition is_mine),
-│     rating meta, title, text, store reply (condition has_reply); Kirki text bound to the review fields
+│  └─ item: author, verified badge (condition is_verified), date, rating meta, title, text,
+│     row with edit-review and delete-review actions (condition is_mine), store reply (condition has_reply); Kirki text bound to the review fields
 └─ review form (kirki-ecom-form type review; condition can_review or has_own_review)
 ```
 

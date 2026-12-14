@@ -83,6 +83,10 @@ const getTitle = (element) => {
 			elementName = 'Delete review';
 			break;
 
+		case 'edit-review':
+			elementName = 'Change your review';
+			break;
+
 		case 'quantity-add':
 			elementName = 'Increase quantity';
 			break;

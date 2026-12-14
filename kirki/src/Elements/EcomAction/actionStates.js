@@ -8,7 +8,6 @@ const { __ } = window.wp.i18n;
 export const ACTION_STATES = {
 	'submit-review': [
 		{ value: 'write', label: __('Write', 'kirki-ecommerce') },
-		{ value: 'edit', label: __('Edit', 'kirki-ecommerce') },
 		{ value: 'login', label: __('Login', 'kirki-ecommerce') },
 		{ value: 'blocked', label: __('Blocked', 'kirki-ecommerce') },
 	],

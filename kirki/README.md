@@ -54,7 +54,7 @@ kirki/
       {Product,Category,Brand,Wishlist,Review}Collection.php
     VisibilityConditions.php        Visibility conditions on review data (source kirki-ecommerce)
     Renderers/
-      Actions/                      ActionFactory and action renderers; Base/StatefulAction (submit-review, delete-review)
+      Actions/                      ActionFactory and action renderers; Base/StatefulAction (submit-review, delete-review), edit-review
       Form/                         FormFactory; kirki-ecom-form (Base/EcomForm, ReviewForm)
       Input/                        InputFactory; kirki-ecom-input (Base/EcomInput, RatingInput)
       Instance/                     InstanceFactory; ecommerce library instances by assetId

@@ -1,6 +1,6 @@
 /** The collections the filters apply to, and their re-render. */
 import kirkiPreview from '../../kirki';
-import { PRODUCTS_TYPE } from './constants';
+import { PRODUCTS_TYPE, REVIEWS_TYPE } from './constants';
 import { isLatest } from './latestRequest';
 
 const {
@@ -34,15 +34,49 @@ export const getProductCollections = () => {
 	return Object.keys(collections).filter((id) => collections[id]?.collectionType === PRODUCTS_TYPE);
 };
 
+/** @returns {Promise<Document>} The current page as the server renders it now, with the URL's filters. */
+export const fetchFreshPage = async () => {
+	const response = await fetch(window.location.href, { credentials: 'same-origin', cache: 'no-store' });
+	if (!response.ok) throw new Error(`Could not reload the page: ${response.status}`);
+	return new DOMParser().parseFromString(await response.text(), 'text/html');
+};
+
+/**
+ * Puts a freshly rendered collection element in place of the one on the page.
+ *
+ * @param {string} collectionId
+ * @param {Element|null} next The collection element of the fresh page or response.
+ */
+const swapCollection = (collectionId, next) => {
+	if (!next) return;
+	const node = document.importNode(next, true);
+	getHTMLElementByID(collectionId, false)?.replaceWith(node);
+	maybeInitiateCollectionPagination(collectionId);
+	initPreviewScripts(node, window);
+};
+
 /**
  * Re-renders a collection with its current externalFilters.
  *
+ * A review collection sits on a product page, which Kirki's collection endpoint cannot render (the page has no
+ * context, so the endpoint answers 403). It is taken from the page itself: the server reads the URL's
+ * filter[...] params, so the fresh page holds page 1 with the picked filters.
+ *
  * @param {string} collectionId
+ * @param {Document} [page] A fresh page (fetchFreshPage) to take a review collection from, instead of fetching one.
  */
-export const reloadCollection = async (collectionId) => {
+export const reloadCollection = async (collectionId, page) => {
 	const collectionConfig = getCollections()[collectionId];
 	const collectionElement = getHTMLElementByID(collectionId, false);
 	if (!collectionConfig || !collectionElement) return;
+
+	if (REVIEWS_TYPE === collectionConfig.collectionType) {
+		const stillLatest = isLatest(collectionId);
+		const fresh = page || (await fetchFreshPage());
+		if (!stillLatest()) return;
+		swapCollection(collectionId, fresh.querySelector(`[${DATA_ATTRIBUTE_FOR_ELEMENT_ID}="${CSS.escape(collectionId)}"]`));
+		return;
+	}
 
 	const stillLatest = isLatest(collectionId);
 	const html = await handleCollectionApiCall({ pageNo: 1, collectionId, collectionConfig, collectionElement });
@@ -55,7 +89,5 @@ export const reloadCollection = async (collectionId) => {
 	const newCollectionElement = div.querySelector(`[${DATA_ATTRIBUTE_FOR_ELEMENT_ID}="${collectionId}"]`);
 	if (!newCollectionElement) return;
 
-	getHTMLElementByID(collectionId, false)?.replaceWith(newCollectionElement);
-	maybeInitiateCollectionPagination(collectionId);
-	initPreviewScripts(newCollectionElement, window);
+	swapCollection(collectionId, newCollectionElement);
 };

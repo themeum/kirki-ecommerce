@@ -4,7 +4,9 @@
 
 namespace Kirki\EcommerceElements\Renderers\Meta;
 
+use Kirki\EcommerceElements\Asset;
 use Kirki\EcommerceElements\Renderers\Meta\Base\EcomMeta;
+use Kirki\EcommerceElements\Resource\ReviewResource;
 use WP_HTML_Tag_Processor;
 
 defined('ABSPATH') || exit;
@@ -14,12 +16,17 @@ defined('ABSPATH') || exit;
  * rating, elsewhere the product's average. It sets data-rating ("4.2"), the CSS variable
  * --kecom-rating-fill (84%, for a fill overlay), an aria-label, and data-rating-active on the stars up to
  * the rounded value, so the style can color them. Without a rating (no product, or the canvas) the
- * designed stars stay as they are.
+ * designed stars stay as they are. It renders nothing when the store turned star ratings off
+ * (Settings > Product > Star ratings); the library preview still shows it.
  */
 class RatingMeta extends EcomMeta
 {
     public function render(array $props): string
     {
+        if ($this->hidden()) {
+            return '';
+        }
+
         $html   = parent::render($props);
         $rating = $this->rating($props['options'] ?? []);
         if (null === $rating) {
@@ -46,6 +53,14 @@ class RatingMeta extends EcomMeta
         }
 
         return $tags->get_updated_html();
+    }
+
+    /**
+     * @return bool True when the store shows no star ratings (the setting is off) and this is not the library preview.
+     */
+    protected function hidden(): bool
+    {
+        return !ReviewResource::shows_stars() && !Asset::is_library_preview();
     }
 
     /**
