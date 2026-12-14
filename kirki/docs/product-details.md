@@ -9,30 +9,32 @@ The names below matter. `kirki-ecom-item`, `kirki-ecom-items`, `kirki-ecom-meta`
 `assets/prebuilts/product/all.json` advertises Product Details in the Insert panel and points `elementUrl` to `/listing/elements/product-details.json`. The file contains `blocks`, `styles`, `root`, and `customFonts`. The root is `k-2rbh6duo`, a `kirki-ecom-item` with `properties.type: "product"`. Its `children` IDs form this tree:
 
 ```text
-product item (k-2rbh6duo)
-├─ product-gallery instance
-└─ ordinary div: Product information
-   ├─ product-ribon instance (asset ID really is spelled "ribon")
-   ├─ product-title meta
-   ├─ ordinary div: Rating and reviews
-   │  ├─ rating meta, with five SVG star children
-   │  ├─ rating-average meta
-   │  └─ rating-count meta
-   ├─ ordinary div: Price and tax
-   │  ├─ product-price instance
-   │  └─ ordinary text: "Incl. VAT"
-   ├─ ordinary divider
-   ├─ description meta
-   ├─ variants item group
-   │  ├─ variant-color instance
-   │  └─ variant-list instance
-   ├─ ordinary div: Quantity section
-   │  ├─ ordinary text: "Quantity"
-   │  └─ quantity-stepper instance
-   ├─ ordinary div: Purchase actions
-   │  ├─ add-to-cart instance
-   │  └─ add-to-wishlist instance
-   └─ ordinary div: Purchase benefits, with SVGs and static text
+product item (k-2rbh6duo)                     a column: the product row, then the reviews
+├─ ordinary div: Product main                 the row (column on tablet): gallery and information
+│  ├─ product-gallery instance
+│  └─ ordinary div: Product information
+│     ├─ product-ribon instance (asset ID really is spelled "ribon")
+│     ├─ product-title meta
+│     ├─ ordinary div: Rating and reviews
+│     │  ├─ rating meta, with five SVG star children
+│     │  ├─ rating-average meta
+│     │  └─ rating-count meta
+│     ├─ ordinary div: Price and tax
+│     │  ├─ product-price instance
+│     │  └─ ordinary text: "Incl. VAT"
+│     ├─ ordinary divider
+│     ├─ description meta
+│     ├─ variants item group
+│     │  ├─ variant-color instance
+│     │  └─ variant-list instance
+│     ├─ ordinary div: Quantity section
+│     │  ├─ ordinary text: "Quantity"
+│     │  └─ quantity-stepper instance
+│     ├─ ordinary div: Purchase actions
+│     │  ├─ add-to-cart instance
+│     │  └─ add-to-wishlist instance
+│     └─ ordinary div: Purchase benefits, with SVGs and static text
+└─ ordinary div: Ratings & reviews           the review section, see "Ratings & reviews" below
 ```
 
 The eight Instances are `product-gallery`, `product-ribon`, `product-price`, `variant-color`, `variant-list`, `quantity-stepper`, `add-to-cart`, and `add-to-wishlist`, all with `assetVariantId: "base"`. The other `div`, `text`, and `svg` nodes are ordinary Kirki layout or static content. For example, "Incl. VAT", the Quantity heading, and the purchase benefits are literal preset content; no ecommerce renderer fills them.
@@ -247,6 +249,32 @@ Suppose the page initially selects Size **Large**, and the customer clicks **Sta
 4. `addToCart.js` switches its two state copies; `gallery.js` selects the matching variant image; `quantityStepper.js` clamps or displays the quantity and updates cursor state. The ribbon and product-price Instances do not subscribe to this event in the current scripts.
 
 There is no new PHP render in steps 1–4. PHP populated the initial HTML, option data attributes, and both renderable states earlier; JavaScript changes that existing DOM.
+
+## Ratings & reviews
+
+The last child of the product item is the `reviews-section` prebuilt (`assets/prebuilts/product/reviews/elements/`),
+copied in with its own block ids. It sits inside the product item, so every part reads the page's product
+(`kirki_ecommerce_product`):
+
+```text
+ordinary div: Ratings & reviews (tag section)
+├─ ordinary div: Header
+│  ├─ ordinary text: "Ratings & reviews" (h2)
+│  └─ submit-review action: action-state write / edit / login / blocked (blocked holds a review-notice meta)
+├─ ordinary div: Rating summary
+│  ├─ ordinary div: Score: rating-average meta, rating meta (5 SVG stars), rating-count meta
+│  └─ filter-rating wrapper (key review_rating) → filter-rating items → filter-rating-item instance
+├─ ordinary div: Review toolbar
+│  ├─ filter-list wrapper (key review_verified) → filter-list-item instance
+│  └─ sort wrapper (key review_sort) → sort-item instance
+├─ collection kirki_ecommerce_reviews (inherit, 5 per page, load more)
+│  └─ item: author, verified badge (condition is_verified), date, delete-review action (condition is_mine),
+│     rating meta, title, text, store reply (condition has_reply); Kirki text bound to the review fields
+└─ review form (kirki-ecom-form type review; condition can_review or has_own_review)
+```
+
+The three filter wrappers link the collection by `collectionFilter.collectionId`. How each part works: the
+"Reviews" and "Forms" sections of `ecommerce-module.md`.
 
 ## Code navigation and extension rules
 
