@@ -1,11 +1,12 @@
 <?php
 
-/** Checkbox list filter: the values of one product attribute, or the stock options. */
+/** Checkbox list filter: the values of one product attribute, the stock options, or verified reviews. */
 
 namespace Kirki\EcommerceElements\Renderers\Items;
 
 use Kirki\EcommerceElements\Renderers\Items\Base\FilterItems;
 use Kirki\EcommerceElements\Resource\AttributeResource;
+use Kirki\EcommerceElements\Resource\ReviewResource;
 
 defined('ABSPATH') || exit;
 
@@ -17,6 +18,17 @@ class FilterListItems extends FilterItems
      */
     protected function options(array $filter): array
     {
+        // One option: the product's reviews by verified buyers (ReviewCollection).
+        if ('review_verified' === $filter['key']) {
+            return [
+                [
+                    'id'    => '1',
+                    'title' => __('Verified buyers', 'kirki-ecommerce'),
+                    'count' => ReviewResource::summary($filter['parent_id'])['verified_count'],
+                ],
+            ];
+        }
+
         if ('stock' === $filter['key']) {
             return [
                 ['id' => 'in_stock', 'title' => __('In stock', 'kirki-ecommerce')],

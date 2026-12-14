@@ -24,6 +24,7 @@ export const FILTER_ITEM_ASSETS = {
 	'filter-color': 'filter-color-item',
 	'filter-list': 'filter-list-item',
 	'filter-price': 'filter-price-item',
+	'filter-rating': 'filter-rating-item',
 	sort: 'sort-item',
 };
 

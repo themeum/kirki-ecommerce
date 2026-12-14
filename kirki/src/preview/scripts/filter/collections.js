@@ -1,4 +1,4 @@
-/** The product collections the filters apply to, and their re-render. */
+/** The collections the filters apply to, and their re-render. */
 import kirkiPreview from '../../kirki';
 import { PRODUCTS_TYPE } from './constants';
 import { isLatest } from './latestRequest';
@@ -15,17 +15,17 @@ const {
 export const getCollections = () => getOwnElementConfig('kirkiCollections') || {};
 
 /**
- * The product collections a filter applies to, wherever the filter is on the page: the one its
- * data-collection-id links (properties.collectionFilter.collectionId), or every product collection of
- * the page when it has no link or the linked one is not on the page (e.g. a filter inside a library
- * asset). Other collection types are never filtered.
+ * The collections a filter applies to, wherever the filter is on the page: the one its
+ * data-collection-id links (properties.collectionFilter.collectionId), of any source (products, reviews),
+ * or every product collection of the page when it has no link or the linked one is not on the page
+ * (e.g. a filter inside a library asset).
  *
  * @param {HTMLElement} wrapper
  * @returns {string[]}
  */
 export const getTargetCollections = (wrapper) => {
 	const linked = wrapper.dataset.collectionId;
-	return getCollections()[linked]?.collectionType === PRODUCTS_TYPE ? [linked] : getProductCollections();
+	return linked && getCollections()[linked] ? [linked] : getProductCollections();
 };
 
 /** @returns {string[]} Every product collection of the page. */
@@ -35,7 +35,7 @@ export const getProductCollections = () => {
 };
 
 /**
- * Re-renders a product collection with its current externalFilters.
+ * Re-renders a collection with its current externalFilters.
  *
  * @param {string} collectionId
  */
