@@ -12,9 +12,10 @@ defined('ABSPATH') || exit;
 
 /**
  * States from the visitor's eligibility for the page's product (ReviewResource::eligibility()):
- * write (can review), edit (has a review), login (must log in), blocked (other reasons; the
- * review-notice meta shows why). Reviews off or no product: nothing. scripts/review/ handles a click:
- * write and edit go to the review form on the page, login to the login page.
+ * write (can review), login (must log in), blocked (other reasons; the review-notice meta shows why).
+ * Reviews off, no product, or the visitor already has a review: nothing (the review has its own
+ * "Change your review" button, EditReviewAction). scripts/review/ handles a click: write goes to the
+ * review form on the page, login to the login page.
  */
 class SubmitReviewAction extends StatefulAction
 {
@@ -27,7 +28,7 @@ class SubmitReviewAction extends StatefulAction
     {
         $eligibility = ReviewResource::eligibility((int) ($options['kirki_ecommerce_product']['id'] ?? 0));
         if ($eligibility['has_own_review']) {
-            return 'edit';
+            return '';
         }
         if ($eligibility['can_review']) {
             return 'write';

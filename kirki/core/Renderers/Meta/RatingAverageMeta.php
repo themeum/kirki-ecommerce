@@ -14,7 +14,7 @@ class RatingAverageMeta extends RatingMeta
     /** Text only: skips RatingMeta's star markup. */
     public function render(array $props): string
     {
-        return EcomMeta::render($props);
+        return $this->hidden() ? '' : EcomMeta::render($props);
     }
 
     protected function value(array $options): ?string

@@ -533,11 +533,12 @@ Product page (template, itemType kirki_ecommerce_product)
 │     ├─ kirki-ecom-meta filter-title / filter-count / rating-percent
 ├─ kirki-ecom-wrapper type: filter-list     key review_verified: "Verified buyers"
 ├─ kirki-ecom-wrapper type: sort            key review_sort: newest, oldest, highest, lowest
-├─ kirki-ecom-action type: submit-review     states write / edit / login / blocked (action-state children)
+├─ kirki-ecom-action type: submit-review     states write / login / blocked (action-state children)
 │  └─ blocked state: kirki-ecom-meta review-notice   the plugin's text of the reason
 ├─ collection kirki_ecommerce_reviews       relation "Inherit": the page's product
 │  └─ item: Kirki text bound to the review fields; kirki-ecom-meta rating (the review's rating);
-│     kirki-ecom-action delete-review       states default / confirm; condition is_mine
+│     row "Review actions" (condition is_mine): kirki-ecom-action edit-review ("Change your review"),
+│     kirki-ecom-action delete-review       states default / confirm
 └─ kirki-ecom-form type: review             inline; condition can_review OR has_own_review
 ```
 
@@ -562,16 +563,22 @@ section under its product row. The rating filter rows stay the library assets `f
   `has_own_review`, `login_required`. All are true / false.
 - Reviews off (`product.is_enabled_reviews`): the collection is not offered (`is_available()`), the list is
   empty and the summary is zero.
-- Write button (`SubmitReviewAction`): `edit` when the visitor has a review, `write` when they can review,
-  `login` when the reason is `login_required`, `blocked` for other reasons (`review-notice` shows the plugin's
-  translated text, e.g. "Only customers who received this product can review it."). Reviews off or no product:
-  nothing. A click (`src/preview/scripts/review/review.js`): write and edit scroll to the review form on the page
-  and focus its first field; login goes to `loginUrl`.
+- Write button (`SubmitReviewAction`): `write` when they can review, `login` when the reason is `login_required`,
+  `blocked` for other reasons (`review-notice` shows the plugin's translated text, e.g. "Only customers who
+  received this product can review it."). Reviews off, no product, or the visitor already has a review: nothing.
+  A click (`src/preview/scripts/review/review.js`): write scrolls to the review form on the page and focuses its
+  first field; login goes to `loginUrl`.
+- Change your review (`EditReviewAction`, type `edit-review`): a button inside each review item, beside Delete,
+  in a row with the condition `is_mine`. A click scrolls to the review form, which holds the visitor's review.
 - Review form: inline on the page (no popup). `ReviewForm` sends a new review to `reviews.store`, or the
   visitor's own review (prefilled) to `reviews.update`. The guest name and email group has the condition
   `requires_guest_fields`. The `review-form-popup` wrapper type is an unused stub.
 - Delete (`DeleteReviewAction`, `data-review-id`): the first click shows the `confirm` state, the second sends
   `reviews.delete`; the confirm state goes back after 5 seconds. No browser `confirm()`.
+- A review collection is reloaded from the page, not from Kirki's collection endpoint: a product page has no Kirki
+  context (`context: []`), so that endpoint answers 403. `reloadCollection()` (`filter/collections.js`) fetches the
+  page, whose server render reads the URL's `filter[...]`, and swaps the collection element by its Kirki id. Load more
+  still uses Kirki's endpoint (see "Where this differs").
 - After a review is sent (`kirki:ecom-form-submitted`, type `review`) or deleted, `review.js` reloads the review
   collections and replaces the write button, the rating metas and the review filters with the page's fresh
   HTML (matched by Kirki id; elements inside review items come from the collection reload). The form gets the
@@ -582,6 +589,11 @@ section under its product row. The rating filter rows stay the library assets `f
   unless it is that state. The canvas shows the state picked in the action's settings (`settings.state`,
   `src/Elements/EcomAction/actionStates.js`). New stateful action: extend `StatefulAction` and list its states
   in `actionStates.js`.
+- Store settings (Settings > Product) the module follows: reviews on/off (`is_enabled_reviews`: no collection, empty
+  list, no write button), who may review (`review_permission`: the write button state), moderation
+  (`review_moderation`: what the form's success message says), star ratings (`is_enabled_star_ratings`: the `rating`
+  and `rating-average` metas render nothing when it is off; the library preview still shows them; the rating input of
+  the form stays, because the plugin requires a rating).
 - Stars: `src/preview/scripts/review/styles/rating.scss` dims a star without `data-rating-active` inside a rating
   meta with a real rating and inside the rating input; the canvas keeps the designed colors.
 
@@ -591,6 +603,8 @@ Where this differs from the plugin's own product page (`resources/views/site/sho
 - No "Helpful" votes and no report link (the backend has none).
 - After a change the page parts are replaced from a fresh page load, not from a JSON answer; elements hidden by a
   visibility condition at page load (for example the form after a delete) show only after a page reload.
+- Load more is Kirki's collection pagination. It calls Kirki's collection endpoint, which answers 403 on a page with an
+  empty context such as a product page (Kirki core, not changed here). Verify it in the browser.
 - No "Showing 5 of 12" text: `rating-count` gives the total; Kirki's collection pagination gives the pages.
 - The rating filter has one value at a time; the verified filter is a single checkbox.
 - The browser checks of the review form repeat the backend rules by hand (`ReviewForm::fields()`). Keep them

@@ -1,8 +1,9 @@
 /**
  * Reviews on a product page (core/Renderers/Actions/SubmitReviewAction.php, DeleteReviewAction.php):
  *
- * - [kirki-ecom-action="submit-review"]: data-ecom-state write or edit scrolls to the review form on the page
+ * - [kirki-ecom-action="submit-review"]: data-ecom-state write scrolls to the review form on the page
  *   and focuses its first field; login goes to the login page; blocked does nothing.
+ * - [kirki-ecom-action="edit-review"] ("Change your review", in a review item): scrolls to the review form.
  * - [kirki-ecom-action="delete-review"] data-review-id: the first click shows its confirm state, the second
  *   deletes the review. The confirm state goes back after CONFIRM_TIMEOUT ms.
  * - After a review form is sent (FORM_EVENTS.SUBMITTED, type review) or a review is deleted, the review
@@ -12,9 +13,11 @@
 import kirkiPreview from '../../kirki';
 import { FORM_EVENTS } from '../../customEvents';
 import { apiRoute } from '../../../utils/apiRoute';
-import { getCollections, reloadCollection } from '../filter/collections';
+import { fetchFreshPage, getCollections, reloadCollection } from '../filter/collections';
+import { REVIEWS_TYPE } from '../filter/constants';
 
 const SUBMIT_SELECTOR = '[kirki-ecom-action="submit-review"]';
+const EDIT_SELECTOR = '[kirki-ecom-action="edit-review"]';
 const DELETE_SELECTOR = '[kirki-ecom-action="delete-review"]';
 const FORM_SELECTOR = 'form[kirki-ecom-form="review"]';
 const FIELD_SELECTOR = '[kirki-ecom-input]:is(input, textarea, select), [kirki-ecom-input] [tabindex="0"]';
@@ -25,7 +28,6 @@ const REFRESH_SELECTOR = [
 	'[kirki-ecom-meta="rating-count"]',
 	'[kirki-ecom-wrapper][data-filter-key^="review_"]',
 ].join(', ');
-const REVIEWS_TYPE = 'kirki_ecommerce_reviews';
 const CONFIRM_TIMEOUT = 5000;
 
 /** Shows one state of a stateful action (its data-action-state children). */
@@ -53,11 +55,8 @@ const reviewCollections = () => {
 /** Reloads the review collections and replaces the review parts of the page with fresh HTML. */
 const refreshReviews = async () => {
 	const ids = reviewCollections();
-	ids.forEach(reloadCollection);
-
-	const response = await fetch(window.location.href, { credentials: 'same-origin', cache: 'no-store' });
-	if (!response.ok) throw new Error(`Could not reload the reviews: ${response.status}`);
-	const fresh = new DOMParser().parseFromString(await response.text(), 'text/html');
+	const fresh = await fetchFreshPage();
+	ids.forEach((id) => reloadCollection(id, fresh));
 	const { DATA_ATTRIBUTE_FOR_ELEMENT_ID: idAttribute, getHTMLElementByID, initPreviewScripts } = kirkiPreview;
 	const collections = ids.map((id) => getHTMLElementByID(id, false)).filter(Boolean);
 
@@ -107,13 +106,19 @@ const handleClick = (event) => {
 	const submit = target?.closest(SUBMIT_SELECTOR);
 	if (submit) {
 		const { ecomState } = submit.dataset;
-		if (ecomState === 'write' || ecomState === 'edit') {
+		if (ecomState === 'write') {
 			event.preventDefault();
 			goToForm();
 		} else if (ecomState === 'login' && window.wp_kirki_ecommerce?.loginUrl) {
 			event.preventDefault();
 			window.location.href = window.wp_kirki_ecommerce.loginUrl;
 		}
+		return;
+	}
+
+	if (target?.closest(EDIT_SELECTOR)) {
+		event.preventDefault();
+		goToForm();
 		return;
 	}
 

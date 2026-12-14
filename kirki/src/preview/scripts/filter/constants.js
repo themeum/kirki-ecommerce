@@ -13,6 +13,7 @@ export const CLEAR_SELECTOR = '[kirki-ecom-action="filter-clear"]';
 export const CHIP_REMOVE_SELECTOR = '[kirki-ecom-action="filter-chip-remove"]';
 export const CHIPS_SELECTOR = '[kirki-ecom-items="filter-chips"]';
 export const PRODUCTS_TYPE = 'kirki_ecommerce_products';
+export const REVIEWS_TYPE = 'kirki_ecommerce_reviews';
 export const URL_PARAM = 'filter';
 export const PRICE_DELAY = 300;
 export const SEARCH_SELECTOR = '[kirki-ecom-action="product-search"]';
