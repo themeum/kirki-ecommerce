@@ -438,6 +438,42 @@ export class WpApiClient {
     });
   }
 
+  async uploadTestImage(filename = 'e2e-test-pixel.png'): Promise<{ id: number; source_url: string }> {
+    const { baseUrl, nonce } = await this.ensureAuthContext();
+    const wpV2Base = this.getWpV2BaseUrl(baseUrl);
+    // Valid 1x1 PNG pixel
+    const pngBuffer = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+      'base64',
+    );
+
+    const response = await this.page.request.fetch(`${wpV2Base}/media`, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'image/png',
+        'Content-Disposition': `attachment; filename="${filename}"`,
+        'X-WP-Nonce': nonce,
+      },
+      data: pngBuffer,
+    });
+
+    if (!response.ok()) {
+      const body = await response.text();
+      throw new Error(`WP REST POST /media failed (${response.status()}): ${body}`);
+    }
+
+    const uploaded = (await response.json()) as { id: number; source_url: string };
+    this.registerCleanup(`delete wp media ${uploaded.id}`, async () => {
+      await this.requestWpV2('DELETE', `/media/${uploaded.id}`, {
+        params: { force: true },
+        allowNotFound: true,
+      });
+    });
+
+    return uploaded;
+  }
+
   async createCustomer(
     payload: Record<string, unknown>,
   ): Promise<{ id: number; email: string; first_name?: string; last_name?: string }> {

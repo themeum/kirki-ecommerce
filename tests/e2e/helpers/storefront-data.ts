@@ -405,6 +405,7 @@ export const seedManualOrder = async (
     email: string;
     destination: StoreDestination;
     quantity?: number;
+    couponCodes?: string[];
   },
 ): Promise<{ id: number; uuid: string; order_number: string }> => {
   const shippingFields = {
@@ -430,6 +431,7 @@ export const seedManualOrder = async (
       },
     ],
     customer_id: options.customerId,
+    ...(options.couponCodes?.length ? { coupon_codes: options.couponCodes } : {}),
     ...shippingFields,
     is_billing_same_as_shipping: true,
   });
@@ -452,6 +454,7 @@ export const seedManualOrder = async (
         quantity: options.quantity ?? 1,
       },
     ],
+    ...(options.couponCodes?.length ? { coupon_codes: options.couponCodes } : {}),
     shipping_method: String(shippingMethodId),
     ...shippingFields,
     is_billing_same_as_shipping: true,

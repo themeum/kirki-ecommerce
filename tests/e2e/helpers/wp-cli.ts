@@ -33,6 +33,23 @@ export const wpCliDeleteOption = (optionName: string): void => {
   }
 };
 
+export const wpCliUserMetaGet = (userId: number, metaKey: string): string | null => {
+  try {
+    const value = runWpCli(['user', 'meta', 'get', String(userId), metaKey]);
+    return value || null;
+  } catch {
+    return null;
+  }
+};
+
+export const wpCliUserUpdateEmail = (userId: number, email: string): void => {
+  runWpCli(['user', 'update', String(userId), `--user_email=${email}`, '--skip-email']);
+};
+
+export const wpCliEval = (phpCode: string): string => {
+  return runWpCli(['eval', phpCode]);
+};
+
 export const snapshotWpOptions = (optionNames: string[]): (() => void) => {
   const snapshot = new Map<string, string | null>();
 
