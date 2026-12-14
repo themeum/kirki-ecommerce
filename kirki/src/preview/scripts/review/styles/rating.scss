@@ -1,0 +1,7 @@
+// Stars of the rating meta (core/Renderers/Meta/RatingMeta.php) and the rating input (RatingInput.php,
+// scripts/form/rating.js). The stars keep their designed color; a star without data-rating-active is dimmed.
+// [data-rating] is set only with a real rating, so the canvas and pages without data keep the design.
+[kirki-ecom-meta='rating'][data-rating] > :not([data-rating-active]),
+[kirki-ecom-input='rating'] [data-rating-value]:not([data-rating-active]) {
+	opacity: 0.3;
+}
