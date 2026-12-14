@@ -212,6 +212,30 @@
       }
     },
     {
+      "id": "wishlist-item",
+      "version": "1.0.0",
+      "category": {
+        "id": "wishlist",
+        "title": "Wishlist",
+        "order": 50
+      },
+      "title": "Wishlist item",
+      "type": "element",
+      "visibility": false,
+      "variants": [
+        {
+          "title": "Default",
+          "id": "base",
+          "template": "templates/wishlist-item/base.json",
+          "isDefault": true
+        }
+      ],
+      "metadata": {
+        "provider": "kirki-ecommerce",
+        "element": "div"
+      }
+    },
+    {
       "id": "wishlist-success-banner",
       "version": "1.0.7",
       "category": {
