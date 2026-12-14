@@ -256,7 +256,8 @@ Classes under `Kirki\EcommerceElements\` load through Kirki eCommerce's Composer
   `selected_variant_status` (the wishlisted variant's stock), read by `AddToCartInstance`. In Library Edit (no
   product) the add-to-wishlist instance shows its first state. `addToWishlist.js`: `remove-from-wishlist` shows
   `removing`, then after 3 seconds removes the product and reloads the mini wishlist; `undo-remove-from-wishlist`
-  cancels.
+  cancels. As for cart lines: items still waiting on `pagehide` are removed with a `keepalive` request, and a
+  reload during the wait shows them as `removing` again (`MutationObserver`).
 - Cart line quantity: the cart templates (cart wrapper, mini cart, floating cart) use the `quantity-stepper`
   instance. With `kirki_ecommerce_cart_item`, `QuantityStepperInstance` shows the line quantity, and the
   `information` state with "Out of stock" / "No longer available" (`unavailable_message()`) in its
