@@ -4,6 +4,7 @@
 
 namespace Kirki\EcommerceElements\Renderers\Meta;
 
+use Kirki\EcommerceElements\Collections\CollectionRegistry;
 use Kirki\EcommerceElements\Renderers\Items\SortItems;
 use Kirki\EcommerceElements\Renderers\Meta\Base\EcomMeta;
 
@@ -18,7 +19,7 @@ class SortLabelMeta extends EcomMeta
             return null;
         }
 
-        $sorts    = SortItems::sorts();
+        $sorts    = CollectionRegistry::sort_options((string) ($options['ecom_filter']['key'] ?? '')) ?? SortItems::sorts();
         $selected = (string) ($options['ecom_filter']['selected'][0] ?? $sorts[0]['id']);
         foreach ($sorts as $sort) {
             if ($selected === $sort['id']) {

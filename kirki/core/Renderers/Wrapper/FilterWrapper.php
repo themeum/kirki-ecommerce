@@ -17,7 +17,9 @@ defined('ABSPATH') || exit;
  * (collectionId: the product collection it was added from, set by Kirki's "Filter & sort").
  *
  * It passes them to its children as the `ecom_filter` render option (FilterItems::context())
- * and exposes them to Ecommerce/src/preview/scripts/filter/filter.js as data attributes.
+ * and exposes them to kirki/src/preview/scripts/filter/filter.js as data attributes. On the product page
+ * the product's id goes in the context and data-parent-id, so a filter of the product's reviews (a
+ * collection of another source, e.g. ReviewCollection) can count them.
  */
 class FilterWrapper extends EcomWrapper
 {
@@ -37,6 +39,8 @@ class FilterWrapper extends EcomWrapper
                 [
                     'type'     => $type,
                     'selected' => FilterItems::selected_from_url($key),
+                    // The product page's product: a review filter counts that product's reviews.
+                    'parentId' => $props['options']['kirki_ecommerce_product']['id'] ?? 0,
                 ]
             )
         );
@@ -55,6 +59,9 @@ class FilterWrapper extends EcomWrapper
         $tags->set_attribute('data-overflow', $filter['overflow']);
         $tags->set_attribute('data-accordion', $filter['accordion'] ? 'true' : 'false');
         $tags->set_attribute('data-limit', (string) $filter['per_page']);
+        if ($filter['parent_id']) {
+            $tags->set_attribute('data-parent-id', (string) $filter['parent_id']);
+        }
 
         $html = $this->toggle_load_more($tags->get_updated_html(), $filter);
 

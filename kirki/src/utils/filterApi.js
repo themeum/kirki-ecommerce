@@ -10,8 +10,10 @@
  * breakpoint, so each filter asks for the same list several times at once. Nothing is kept
  * after the response, so the next call (after any change) always asks the server again.
  *
- * window.wp_kirki_ecommerce.restUrl is localized for both bundles (Ecommerce/index.php).
+ * The URLs come from apiRoute() (window.wp_kirki_ecommerce.routes, localized for both bundles).
  */
+import { apiRoute } from './apiRoute';
+
 const BATCH_DELAY = 20;
 const MAX_BATCH = 20;
 
@@ -25,8 +27,9 @@ const flush = async () => {
 	timer = null;
 
 	try {
-		const response = await fetch(`${window.wp_kirki_ecommerce.restUrl}filters/render-batch`, {
-			method: 'POST',
+		const { method, url } = apiRoute('filters.render-batch');
+		const response = await fetch(url, {
+			method,
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ items: batch.map(({ id, params }) => ({ id, ...params })) }),
 		});
@@ -60,6 +63,7 @@ const flush = async () => {
  * @param {boolean} [params.withStyle] Include the asset's styles (first render only).
  * @param {boolean} [params.showEmpty] Keep options without products (editor canvas; the frontend leaves them out).
  * @param {object} [params.picked] filter-chips: the picked values, e.g. { color: ['2'] }.
+ * @param {string|number} [params.parentId] The item the filter is shown on, e.g. the product of a review filter.
  * @returns {Promise<{html: string, hasMore: boolean}>}
  */
 export const renderFilterOptions = ({
@@ -73,6 +77,7 @@ export const renderFilterOptions = ({
 	withStyle = false,
 	showEmpty = false,
 	picked = null,
+	parentId = '',
 }) => {
 	const params = {
 		type,
@@ -90,6 +95,9 @@ export const renderFilterOptions = ({
 	};
 	if (picked) {
 		params.picked = JSON.stringify(picked);
+	}
+	if (parentId) {
+		params.parentId = String(parentId);
 	}
 
 	const cacheKey = JSON.stringify(params);
@@ -131,7 +139,7 @@ export const countProducts = async (filters) => {
 	const search = new URL(window.location.href).searchParams.get('q');
 	if (search) query.set('q', search);
 
-	const response = await fetch(`${window.wp_kirki_ecommerce.restUrl}filters/count?${query}`);
+	const response = await fetch(apiRoute('filters.count', {}, query).url);
 	if (!response.ok) {
 		throw new Error(`Filter count failed: ${response.status}`);
 	}

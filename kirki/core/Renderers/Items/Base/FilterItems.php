@@ -39,6 +39,9 @@ abstract class FilterItems extends EcomItems
     /** Options shown per page when the filter has no limit. */
     protected const MAX_PER_PAGE = 100;
 
+    /** Wrapper types whose options are radios: one picked value at a time. */
+    protected const SINGLE_CHOICE_TYPES = ['sort', 'filter-rating'];
+
     /**
      * All options of the filter, nested ones under 'children'.
      *
@@ -270,14 +273,18 @@ abstract class FilterItems extends EcomItems
      *     @type string   $overflow  'load_more' or 'infinite_scroll'.
      *     @type bool     $show_empty Keep options and filters without products (editor canvas only).
      *     @type array    $picked    Picked values of every filter, key => ids (filter-chips only), see picked().
+     *     @type bool     $single    One picked value at a time (radios), see SINGLE_CHOICE_TYPES.
+     *     @type int      $parent_id The item the filter is shown on, e.g. the product of a review filter
+     *                               (FilterWrapper data-parent-id); 0 when none.
      * }
      */
     public static function context(array $settings): array
     {
         $limit = (int) ($settings['limit'] ?? 0);
+        $type  = (string) ($settings['type'] ?? '');
 
         return [
-            'type'       => (string) ($settings['type'] ?? ''),
+            'type'       => $type,
             'key'        => sanitize_key((string) ($settings['key'] ?? '')),
             'selected'   => array_values(array_map('strval', (array) ($settings['selected'] ?? []))),
             'accordion'  => !isset($settings['accordion']) || !empty($settings['accordion']),
@@ -286,6 +293,8 @@ abstract class FilterItems extends EcomItems
             // The editor shows every option, also inside a library instance (rendered on the server).
             'show_empty' => !empty($settings['showEmpty']) || Asset::is_library_preview(),
             'picked'     => static::picked($settings['picked'] ?? []),
+            'single'     => in_array($type, static::SINGLE_CHOICE_TYPES, true),
+            'parent_id'  => absint($settings['parentId'] ?? 0),
         ];
     }
 

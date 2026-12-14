@@ -932,6 +932,30 @@
       }
     },
     {
+      "id": "collection-filter-rating",
+      "version": "1.0.0",
+      "category": {
+        "id": "filter",
+        "title": "Filter",
+        "order": 60
+      },
+      "title": "Rating filter",
+      "type": "element",
+      "visibility": false,
+      "variants": [
+        {
+          "title": "Default",
+          "id": "base",
+          "template": "templates/collection-filters/filter-rating.json",
+          "isDefault": true
+        }
+      ],
+      "metadata": {
+        "provider": "kirki-ecommerce",
+        "element": "kirki-ecom-wrapper"
+      }
+    },
+    {
       "id": "collection-sort",
       "version": "1.0.0",
       "category": {
@@ -1043,6 +1067,30 @@
           "title": "Default",
           "id": "base",
           "template": "templates/filter-list-item/base.json",
+          "isDefault": true
+        }
+      ],
+      "metadata": {
+        "provider": "kirki-ecommerce",
+        "element": "kirki-ecom-item"
+      }
+    },
+    {
+      "id": "filter-rating-item",
+      "version": "1.0.0",
+      "category": {
+        "id": "filter",
+        "title": "Filter",
+        "order": 60
+      },
+      "title": "Rating filter item",
+      "type": "element",
+      "visibility": false,
+      "variants": [
+        {
+          "title": "Default",
+          "id": "base",
+          "template": "templates/filter-rating-item/base.json",
           "isDefault": true
         }
       ],

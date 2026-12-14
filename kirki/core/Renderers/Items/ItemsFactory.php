@@ -25,6 +25,7 @@ class ItemsFactory
         'filter-color'    => FilterColorItems::class,
         'filter-list'     => FilterListItems::class,
         'filter-price'    => FilterPriceItems::class,
+        'filter-rating'   => FilterRatingItems::class,
         'filter-children' => FilterChildrenItems::class,
         'sort'            => SortItems::class,
         'filter-chips'    => FilterChipsItems::class,
