@@ -18,6 +18,7 @@
  */
 import { CART_EVENTS } from '../../customEvents';
 import { openGlobalAsset } from '../globalAssets/globalAssets';
+import { apiRoute } from '../../../utils/apiRoute';
 
 const BUTTON_SELECTOR = '[kirki-ecom-action="add-to-cart"]';
 const PRODUCT_SELECTOR = '[kirki-ecom-item="product"]';
@@ -120,7 +121,8 @@ const getQuantity = (button) => {
  * @returns {Promise<object>} The plugin's cart response.
  */
 const addToCart = async (variantId, quantity) => {
-	const { restUrl, nonce } = window.wp_kirki_ecommerce || {};
+	const { nonce } = window.wp_kirki_ecommerce || {};
+	const { method, url } = apiRoute('cart.items.add');
 
 	const headers = { 'Content-Type': 'application/json' };
 
@@ -128,8 +130,8 @@ const addToCart = async (variantId, quantity) => {
 		headers['X-WP-Nonce'] = nonce;
 	}
 
-	const response = await fetch(`${restUrl}cart/items`, {
-		method: 'POST',
+	const response = await fetch(url, {
+		method,
 		credentials: 'same-origin',
 		headers,
 		body: JSON.stringify({ variant_id: variantId, quantity }),

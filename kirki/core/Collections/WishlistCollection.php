@@ -6,7 +6,7 @@ namespace Kirki\EcommerceElements\Collections;
 
 use Kirki\App\ExternalCollections\CollectionQuery;
 use Kirki\App\ExternalCollections\CollectionResult;
-use Kirki\EcommerceElements\HelperFunctions;
+use Kirki\EcommerceElements\Helpers\HelperFunctions;
 use Kirki\EcommerceElements\Resource\WishlistResource;
 
 defined('ABSPATH') || exit;

@@ -2,7 +2,7 @@
 
 /** Helpers of the ecommerce module. */
 
-namespace Kirki\EcommerceElements;
+namespace Kirki\EcommerceElements\Helpers;
 
 use function Kirki\Framework\user;
 
