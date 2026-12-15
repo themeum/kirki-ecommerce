@@ -274,9 +274,10 @@ Classes under `Kirki\EcommerceElements\` load through Kirki eCommerce's Composer
   (`settings.removeButton`, default on) off: the remove button is not rendered.
 - Product gallery: the first `product-image` item repeats once per product image (`ProductImageItem`),
   `GalleryMainImageMeta` sets the main image, `GalleryItems` sets `data-ecom-active-image`.
-- Variants: `VariantsItems` renders its variant instance per product attribute (in the product's order) through
-  `InstanceFactory`, with `kirki_ecommerce_attribute`. A `variant-color` / `variant-list` instance placed on its
-  own in a product (e.g. a product card) renders once per product attribute of its type (`VariantInstance`).
+- Variants: `VariantsItems` renders its children in the group's order. A bare `variant-color` / `variant-list`
+  instance renders once and holds one selector per product attribute of its type (`VariantInstance`, which sets
+  `kirki_ecommerce_attribute`), as in the editor canvas; an item wrapping an instance repeats per attribute. The same
+  `VariantInstance` loop runs for an instance placed on its own in a product (e.g. a product card).
   `scripts/ProductDetails/variants.js` reads the selected values of every selector in the product and fires
   the variant change event. Inside the asset `VariantItem` sets `data-attribute-id`, the first `variant-color` / `variant-list` item repeats once
   per value (`VariantValueItem`), and the `variant-*` metas show the name and values.

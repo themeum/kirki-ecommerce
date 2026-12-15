@@ -22,41 +22,47 @@ class VariantsItems extends EcomItems
             return $has_product ? '' : parent::render($props);
         }
 
-        // The variant selectors placed in the group: an instance, or an item wrapping one.
-        $templates = [];
+        // The variant selectors placed in the group, in the group's order: an instance, or an item wrapping one.
+        $children = '';
+        $rendered = [];
         foreach ($this->element['children'] ?? [] as $child_id) {
             $child    = $props['elements'][$child_id] ?? [];
             $item     = 'instance' === ($child['name'] ?? '') ? null : $child;
             $instance = $item ? ($props['elements'][$item['children'][0] ?? ''] ?? []) : $child;
-            if (InstanceFactory::handles($instance)) {
-                $templates[$instance['properties']['assetId']] = [$item, $instance];
+            $type     = $instance['properties']['assetId'] ?? '';
+            if (!InstanceFactory::handles($instance) || isset($rendered[$type])) {
+                continue;
             }
-        }
+            $rendered[$type] = true;
 
-        // One selector per product attribute, in the product's order.
-        $children = '';
-        foreach ($attributes as $attribute) {
-            $type = VariantInstance::type_for($attribute);
-            if (empty($attribute['values']) || empty($templates[$type])) {
+            // A bare instance renders every attribute of its type in one wrapper (VariantInstance),
+            // as the editor canvas does, so the instance's own gap spaces them on both.
+            if (!$item) {
+                $instance['id'] = wp_unique_id('k-ecom-');
+                $children      .= InstanceFactory::make($instance)->render($props);
                 continue;
             }
 
-            [$item, $instance] = $templates[$type];
-            $attribute_props = $props;
-            $attribute_props['options']['kirki_ecommerce_attribute'] = $attribute;
+            // An item wrapping an instance repeats once per attribute of its type, in the product's order.
+            foreach ($attributes as $attribute) {
+                if (empty($attribute['values']) || VariantInstance::type_for($attribute) !== $type) {
+                    continue;
+                }
 
-            $instance['id'] = wp_unique_id('k-ecom-');
-            $instance_html  = InstanceFactory::make($instance)->render($attribute_props);
-            if ('' === $instance_html) {
-                continue;
-            }
+                $attribute_props = $props;
+                $attribute_props['options']['kirki_ecommerce_attribute'] = $attribute;
 
-            if ($item) {
-                $item['id'] = wp_unique_id('k-ecom-');
-                unset($item['children']);
-                $instance_html = $this->insert_content(ItemFactory::make($item)->render($attribute_props), $instance_html);
+                $instance['id'] = wp_unique_id('k-ecom-');
+                $instance_html  = InstanceFactory::make($instance)->render($attribute_props);
+                if ('' === $instance_html) {
+                    continue;
+                }
+
+                $item_element       = $item;
+                $item_element['id'] = wp_unique_id('k-ecom-');
+                unset($item_element['children']);
+                $children .= $this->insert_content(ItemFactory::make($item_element)->render($attribute_props), $instance_html);
             }
-            $children .= $instance_html;
         }
         if ('' === $children) {
             return '';
