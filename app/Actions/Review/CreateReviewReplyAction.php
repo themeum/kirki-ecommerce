@@ -12,11 +12,11 @@ use Kirki\Ecommerce\Framework\Exceptions\NotFoundException;
 use Kirki\Ecommerce\Framework\Wordpress\ActionHook;
 
 /**
- * Lets an administrator write the one public reply of a review.
+ * Lets an administrator answer a review.
  *
  * @since 1.1.0
  */
-class SaveReviewReplyAction
+class CreateReviewReplyAction
 {
     /** @var ReviewService */
     protected $review_service;
@@ -39,26 +39,23 @@ class SaveReviewReplyAction
     }
 
     /**
-     * Create or update the reply of a review, and fire the reply hook when the reply is new.
+     * Store a reply to a review and fire the reply hook.
      *
      * @since 1.1.0
      *
      * @param int    $review_id Review ID.
      * @param int    $user_id   WordPress user ID of the administrator.
      * @param string $content   The reply text.
-     * @return array{0: ReviewReply, 1: bool} The reply, and whether it was created.
+     * @return ReviewReply
      * @throws NotFoundException When the review does not exist.
      */
     public function execute(int $review_id, int $user_id, string $content)
     {
         $review = $this->review_service->find_or_fail($review_id);
+        $reply = $this->reply_service->create($review->id, $user_id, $content);
 
-        [$reply, $is_created] = $this->reply_service->upsert($review->id, $user_id, $content);
+        ActionHook::fire(DevHookNames::REVIEW_REPLY_CREATED, $reply, $review);
 
-        if ($is_created) {
-            ActionHook::fire(DevHookNames::REVIEW_REPLY_CREATED, $reply, $review);
-        }
-
-        return [$reply, $is_created];
+        return $reply;
     }
 }

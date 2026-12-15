@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { format } from 'date-fns';
 import { EyeOff, ShieldAlert, Trash2 } from 'lucide-react';
-import { type ReactElement, useEffect, useState } from 'react';
+import { type MouseEvent, type ReactElement, useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { Link } from 'react-router';
 
@@ -19,8 +19,11 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
+import Image from '@/components/ui/image';
 import { RouteConfig } from '@/config/route-config';
+import ReviewReplyField from '@/features/reviews/components/fields/review-reply-field';
 import ReviewReply from '@/features/reviews/components/review-modal/review-reply';
+import ReviewThreadItem from '@/features/reviews/components/review-modal/review-thread-item';
 import ReviewStatusBadge from '@/features/reviews/components/review-status-badge';
 import { VerifiedMark } from '@/features/reviews/components/review-table/columns';
 import StarRating from '@/features/reviews/components/star-rating';
@@ -36,7 +39,7 @@ import {
   useSaveReviewReplyMutation,
 } from '@/features/reviews/services/review';
 import type { ReviewBulkAction } from '@/features/reviews/types';
-import { useConfirmDelete } from '@/hooks';
+import { useConfirmDelete, useCurrentUser } from '@/hooks';
 import { DATE_FORMATS } from '@/libs/date';
 import { theme } from '@/theme';
 import { defineStyles, scoped } from '@/theme/mixins';
@@ -61,12 +64,19 @@ const menuItems: Record<ModalMenuAction, { label: string; icon: ReactElement }> 
   delete: { label: __('Delete review', 'kirki-ecommerce'), icon: <Trash2 size={16} /> },
 };
 
+const keepReplyFocusOnPress = (event: MouseEvent<HTMLElement>) => {
+  if (event.target instanceof Element && event.target.closest('button, a')) {
+    // Without this, an empty reply box collapses on mouse down and moves the pressed control away before the click.
+    event.preventDefault();
+  }
+};
+
 const ReviewModal = ({ review, isReplyFocused, onClose }: ReviewModalProps) => {
-  const [isEditing, setIsEditing] = useState(false);
   const bulkMutation = useBulkReviewMutation();
   const saveReplyMutation = useSaveReviewReplyMutation();
   const deleteReplyMutation = useDeleteReviewReplyMutation();
   const { confirmDelete, deleteConfirmation } = useConfirmDelete();
+  const currentUser = useCurrentUser();
 
   const form = useForm<ReviewReplyFormInput>({
     resolver: zodResolver(ReviewReplyFormSchema),
@@ -74,14 +84,14 @@ const ReviewModal = ({ review, isReplyFocused, onClose }: ReviewModalProps) => {
   });
   const content = useWatch({ control: form.control, name: 'content' }) ?? '';
   const hasText = content.trim() !== '';
-  const isReplyBoxShown = review.status !== 'spam' && (!review.reply || isEditing);
+  const canReply = review.status !== 'spam';
   const isBusy = bulkMutation.isPending || saveReplyMutation.isPending;
 
   useEffect(() => {
-    if (isReplyFocused && isReplyBoxShown) {
+    if (isReplyFocused && canReply) {
       form.setFocus('content');
     }
-  }, [form, isReplyFocused, isReplyBoxShown]);
+  }, [form, isReplyFocused, canReply]);
 
   const runStatusAction = async (action: ReviewBulkAction, message: string | null) => {
     await bulkMutation.mutateAsync({ action, ids: [review.id], message });
@@ -103,7 +113,7 @@ const ReviewModal = ({ review, isReplyFocused, onClose }: ReviewModalProps) => {
       },
     );
 
-  const handleDeleteReply = () =>
+  const handleDeleteReply = (replyId: number) =>
     confirmDelete(
       {
         title: __('Delete this reply?', 'kirki-ecommerce'),
@@ -112,39 +122,21 @@ const ReviewModal = ({ review, isReplyFocused, onClose }: ReviewModalProps) => {
       () => {
         deleteReplyMutation.mutate({
           id: review.id,
+          replyId,
           message: __('Reply deleted', 'kirki-ecommerce'),
         });
       },
     );
 
-  const handleEdit = () => {
-    form.reset({ content: review.reply?.content ?? '' });
-    setIsEditing(true);
-  };
-
-  const handleCancelEdit = () => {
-    form.reset({ content: '' });
-    setIsEditing(false);
-  };
-
-  const saveReply = form.handleSubmit(async (values) => {
+  const postReply = form.handleSubmit(async (values) => {
     const parsed = ReviewReplyFormSchema.parse(values);
-    const isUpdate = Boolean(review.reply);
 
     await saveReplyMutation.mutateAsync({
       id: review.id,
       content: parsed.content,
-      message: isUpdate
-        ? __('Reply updated', 'kirki-ecommerce')
-        : __('Reply posted', 'kirki-ecommerce'),
+      message: __('Reply posted', 'kirki-ecommerce'),
     });
-
-    if (isUpdate) {
-      setIsEditing(false);
-      return;
-    }
-
-    onClose();
+    form.reset({ content: '' });
   });
 
   const publishAndReply = form.handleSubmit(async (values) => {
@@ -159,7 +151,7 @@ const ReviewModal = ({ review, isReplyFocused, onClose }: ReviewModalProps) => {
     onClose();
   });
 
-  const getPrimaryAction = (): PrimaryAction | null => {
+  const getPrimaryAction = (): PrimaryAction => {
     if (review.status === 'spam') {
       return {
         label: __('Not spam', 'kirki-ecommerce'),
@@ -169,7 +161,7 @@ const ReviewModal = ({ review, isReplyFocused, onClose }: ReviewModalProps) => {
     }
 
     if (review.status !== 'approved') {
-      if (isReplyBoxShown && hasText) {
+      if (hasText) {
         return {
           label: __('Publish and reply', 'kirki-ecommerce'),
           onClick: () => void publishAndReply(),
@@ -185,13 +177,9 @@ const ReviewModal = ({ review, isReplyFocused, onClose }: ReviewModalProps) => {
       };
     }
 
-    if (!isReplyBoxShown) {
-      return null;
-    }
-
     return {
-      label: isEditing ? __('Save reply', 'kirki-ecommerce') : __('Post reply', 'kirki-ecommerce'),
-      onClick: () => void saveReply(),
+      label: __('Post reply', 'kirki-ecommerce'),
+      onClick: () => void postReply(),
     };
   };
 
@@ -201,6 +189,7 @@ const ReviewModal = ({ review, isReplyFocused, onClose }: ReviewModalProps) => {
       label: menuItems[action].label,
       icon: menuItems[action].icon,
       destructive: action === 'delete',
+      cssOverride: action === 'delete' ? undefined : { color: theme.colors.text.secondary },
       onClick: () =>
         action === 'delete'
           ? handleDelete()
@@ -208,11 +197,19 @@ const ReviewModal = ({ review, isReplyFocused, onClose }: ReviewModalProps) => {
     }));
 
   const primaryAction = getPrimaryAction();
+  const customerName = review.customer.name || review.customer.email || '';
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent cssOverride={styles.content}>
+      <DialogContent cssOverride={styles.content} onMouseDown={keepReplyFocusOnPress}>
         <DialogHeader cssOverride={styles.header}>
+          <Image
+            src={review.product?.image}
+            alt=""
+            width={36}
+            height={36}
+            cssOverride={styles.productImage}
+          />
           <div css={scoped(styles.headerText)}>
             <DialogTitle cssOverride={styles.title}>
               {review.product?.title ?? __('Deleted product', 'kirki-ecommerce')}
@@ -226,52 +223,61 @@ const ReviewModal = ({ review, isReplyFocused, onClose }: ReviewModalProps) => {
               </Link>
             )}
           </div>
-          <ReviewStatusBadge status={review.status} />
-          <DataTableRowActions actions={menuActions} />
           <DialogCloseButton cssOverride={styles.close} />
         </DialogHeader>
         <Form {...form}>
           <DialogBody cssOverride={styles.body}>
-            <article css={scoped(styles.hero)}>
+            <ReviewThreadItem author="customer" name={customerName} isConnected={canReply}>
+              <div css={scoped(styles.reviewHead)}>
+                <DialogDescription cssOverride={styles.byline}>
+                  <span css={scoped(styles.customerName)}>{customerName}</span>
+                  {review.is_verified ? (
+                    <VerifiedMark />
+                  ) : (
+                    <span>· {__('Not a verified buyer', 'kirki-ecommerce')}</span>
+                  )}
+                  {review.created_at && (
+                    <span>
+                      · {format(new Date(review.created_at), DATE_FORMATS.HUMAN_READABLE)}
+                    </span>
+                  )}
+                </DialogDescription>
+                <ReviewStatusBadge status={review.status} />
+                <DataTableRowActions actions={menuActions} />
+              </div>
               <StarRating rating={review.rating} size={14} />
               {review.title && <h3 css={scoped(styles.reviewTitle)}>{review.title}</h3>}
               {review.content && <p css={scoped(styles.reviewText)}>{review.content}</p>}
-              <DialogDescription cssOverride={styles.byline}>
-                <b>{review.customer.name || review.customer.email}</b>
-                {review.is_verified ? (
-                  <span css={scoped(styles.verified)}>
-                    <VerifiedMark />
-                    {__('Verified buyer', 'kirki-ecommerce')}
-                  </span>
-                ) : (
-                  <span css={scoped(styles.muted)}>
-                    {__('Not a verified buyer', 'kirki-ecommerce')}
-                  </span>
-                )}
-                {review.created_at && (
-                  <span css={scoped(styles.muted)}>
-                    {format(new Date(review.created_at), DATE_FORMATS.HUMAN_READABLE)}
-                  </span>
-                )}
-              </DialogDescription>
-            </article>
-            <ReviewReply
-              review={review}
-              isEditing={isEditing}
-              onEdit={handleEdit}
-              onCancelEdit={handleCancelEdit}
-              onDelete={handleDeleteReply}
-            />
+            </ReviewThreadItem>
+            {canReply ? (
+              <>
+                {review.replies.map((reply) => (
+                  <ReviewReply
+                    key={reply.id}
+                    reply={reply}
+                    onDelete={() => handleDeleteReply(reply.id)}
+                  />
+                ))}
+                <ReviewThreadItem
+                  author="store"
+                  name={currentUser?.display_name || __('Admin', 'kirki-ecommerce')}
+                >
+                  <ReviewReplyField
+                    label={__('Write a public reply', 'kirki-ecommerce')}
+                    isOptional={review.status !== 'approved'}
+                  />
+                </ReviewThreadItem>
+              </>
+            ) : (
+              <p css={scoped(styles.note)}>
+                {__('Replies are off for spam. Choose Not spam to reply.', 'kirki-ecommerce')}
+              </p>
+            )}
           </DialogBody>
           <DialogFooter>
-            <Button variant="secondary" onClick={onClose}>
-              {__('Close', 'kirki-ecommerce')}
+            <Button variant="primary" size="sm" loading={isBusy} onClick={primaryAction.onClick}>
+              {primaryAction.label}
             </Button>
-            {primaryAction && (
-              <Button variant="primary" loading={isBusy} onClick={primaryAction.onClick}>
-                {primaryAction.label}
-              </Button>
-            )}
           </DialogFooter>
         </Form>
         {deleteConfirmation}
@@ -290,16 +296,22 @@ const styles = defineStyles({
     maxWidth: 'none',
   },
   header: {
-    display: 'flex',
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.spacing[3],
+    justifyContent: 'flex-start',
+    columnGap: theme.spacing[3],
+    paddingBlock: theme.spacing[4],
+  },
+  productImage: {
+    border: 'none',
+    borderRadius: theme.radius.lg,
+    backgroundColor: theme.colors.background.solidSurfaceAlt,
   },
   headerText: {
     flex: 1,
     minWidth: 0,
     display: 'flex',
     flexDirection: 'column',
-    gap: '2px',
   },
   title: {
     overflow: 'hidden',
@@ -316,17 +328,30 @@ const styles = defineStyles({
     },
   },
   close: {
-    position: 'static',
+    top: '10px',
+    right: '10px',
   },
   body: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: theme.spacing[5],
+    rowGap: 0,
+    paddingBlock: theme.spacing[4],
   },
-  hero: {
+  reviewHead: {
     display: 'flex',
-    flexDirection: 'column',
-    gap: theme.spacing[1],
+    alignItems: 'center',
+    gap: theme.spacing[2],
+    minHeight: '28px',
+  },
+  byline: {
+    display: 'flex',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    flex: 1,
+    minWidth: 0,
+    columnGap: '6px',
+    color: theme.colors.text.subdued,
+  },
+  customerName: {
+    color: theme.colors.text.primary,
   },
   reviewTitle: {
     margin: `${theme.spacing[1]} 0 0`,
@@ -335,25 +360,14 @@ const styles = defineStyles({
   reviewText: {
     margin: 0,
     ...theme.typography.paragraph(),
-    color: theme.colors.text.primary,
+    color: theme.colors.text.secondary,
     whiteSpace: 'pre-wrap',
+    overflowWrap: 'anywhere',
   },
-  byline: {
-    display: 'flex',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: theme.spacing[2],
-    marginTop: theme.spacing[3],
+  note: {
+    margin: `${theme.spacing[4]} 0 0`,
+    paddingLeft: '38px',
     ...theme.typography.small(),
-    color: theme.colors.text.primary,
-  },
-  verified: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: theme.spacing[1],
-    color: theme.colors.text.success,
-  },
-  muted: {
     color: theme.colors.text.subdued,
   },
 });

@@ -5,11 +5,12 @@ namespace Kirki\Ecommerce\App\Resources\Review;
 defined('ABSPATH') || exit;
 
 use Kirki\Ecommerce\Framework\Resource;
+use Kirki\Ecommerce\Framework\Supports\MediaAttachment;
 
 /**
- * Admin API resource for a review of any status, with its product, its customer, its order and its reply.
+ * Admin API resource for a review of any status, with its product, its customer, its order and its replies.
  *
- * It is the only review resource that shows the author email. Load the `product`, `replies` (oldest first) and
+ * It is the only review resource that shows the author email. Load the `product.media`, `replies` (oldest first) and
  * `order_item.order` relations before using it on a list, so a page runs a fixed number of queries.
  *
  * @since 1.1.0
@@ -26,8 +27,8 @@ class AdminReviewResource extends Resource
     public function to_array()
     {
         $product = $this->product;
+        $media = $product && $product->media ? $product->media->first() : null;
         $order = $this->order_item ? $this->order_item->order : null;
-        $reply = $this->replies->first();
 
         return [
             'id' => (int) $this->id,
@@ -45,14 +46,15 @@ class AdminReviewResource extends Resource
                 'id' => (int) $product->id,
                 'title' => $product->title,
                 'slug' => $product->slug,
+                'image' => $media ? MediaAttachment::make($media->ID ?? $media->id) : null,
             ] : null,
             'customer' => [
                 'name' => $this->author_name,
                 'email' => $this->author_email,
                 'user_id' => $this->user_id ? (int) $this->user_id : null,
             ],
-            'has_reply' => (bool) $reply,
-            'reply' => $reply ? AdminReviewReplyResource::make($reply) : null,
+            'has_reply' => count($this->replies) > 0,
+            'replies' => AdminReviewReplyResource::collection($this->replies),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

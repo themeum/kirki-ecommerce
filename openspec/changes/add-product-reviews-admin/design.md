@@ -32,22 +32,23 @@ What exists today and shapes the approach:
 | `GET /reviews` | List with `status`, `rating`, `product_id`, `needs_reply`, `search`, `sort_by`, `sort_order`, `page`, `limit`. Returns `{ reviews, counts }` as today. |
 | `GET /reviews/summary` | Store summary with `pending_count` and `needs_reply_count`. |
 | `POST /reviews/bulk` | `{ action, ids }`. The only status and delete path. |
-| `PUT /reviews/{id}/reply` | `{ content }`. Creates (201) or updates (200) the one reply. |
-| `DELETE /reviews/{id}/reply` | Deletes the reply. 404 when there is none. |
+| `POST /reviews/{id}/replies` | `{ content }`. Adds a reply (201). |
+| `PUT /reviews/{id}/replies/{reply_id}` | `{ content }`. Changes one reply. 404 when it is not a reply of this review. |
+| `DELETE /reviews/{id}/replies/{reply_id}` | Deletes one reply. The other replies stay. |
 
 The bulk action names stay `approve`, `unapprove`, `spam`, `hide`, `delete`. The UI maps them to its labels (Publish, Not spam, Hide from store, Mark as spam, Delete). We keep `unapprove` though the design has no "move to pending" item: it costs nothing and removing it changes a tested path for no gain.
 
 Alternative: a `PATCH /reviews/{id}` for single rows. Rejected: the user asked for one bulk path, and the bulk action already fires the same hooks after commit.
 
-### 2. One reply per review, without a schema change
+### 2. Several replies per review
 
-Add `Review::reply()` as `has_one(ReviewReply)`, which gives the oldest reply. `ReviewReplyService::upsert()` updates that reply or creates one, and `delete_for_review()` deletes it. The `replies()` relation stays for the public resource and for cascade deletes. The created-reply hook fires only on create, as today. A development database that already has more than one reply on a review shows and edits the oldest one; the public list still shows all of them. This is dev-only data, because nothing is released.
+A review can hold more than one reply, as the `review-replies` main spec says. Each reply has its own ID, its own author and its own edit and delete route. An edit does not change the author. The modal edits a reply in place with its own form, so the box for a new reply is always available. "Post reply" keeps the modal open, so the new reply shows in the thread.
 
-**Correction during implementation:** there is no `Review::reply()` relation. The framework's `has_one` keeps the last matched row when it loads eagerly and the first row when it loads lazily, so "the oldest reply" would differ between the list and a single read. The list eager-loads `replies` ordered by ID and the resource takes the first one; `ReviewReplyService::find_for_review()` reads the oldest reply for writes. `CreateReviewReplyAction` became `SaveReviewReplyAction`, which returns the reply and whether it was created.
+**Changed after the first implementation:** the first version allowed one reply per review (`PUT` and `DELETE /reviews/{id}/reply`). The product owner decided on 2026-12-15 that a merchant can reply more than once, so the three routes came back. The table always allowed it, so there is no schema change.
 
 ### 3. Admin row shape
 
-`AdminReviewResource` drops `reply_count` and the optional `replies`, and adds `reply` (the oldest loaded reply) (`{ id, content, created_at, updated_at }` or null) and `order` (`{ id, order_number }` or null, from `order_item.order`). `has_reply` stays. The list eager-loads `product`, `replies` and `order_item.order`, so a page runs a fixed number of queries. The modal needs no extra request.
+`AdminReviewResource` drops `reply_count`, always holds `replies` (oldest first), and adds `order` (`{ id, order_number }` or null, from `order_item.order`). `has_reply` stays. The list eager-loads `product`, `replies` and `order_item.order`, so a page runs a fixed number of queries. The modal needs no extra request.
 
 ### 4. `needs_reply` filter
 
@@ -89,7 +90,7 @@ features/reviews/
   tests/                           lib and form schema tests
 ```
 
-`RouteConfig.Reviews = defineRoute('/reviews')`, `endpoints.REVIEWS`, `REVIEWS_SUMMARY`, `REVIEWS_BULK`, `REVIEW_REPLY(id)`. The router adds `...reviewsRoutes` beside the other features.
+`RouteConfig.Reviews = defineRoute('/reviews')`, `endpoints.REVIEWS`, `REVIEWS_SUMMARY`, `REVIEWS_BULK`, `REVIEW_REPLIES(id)`, `REVIEW_REPLY(id, replyId)`. The router adds `...reviewsRoutes` beside the other features.
 
 - The row menu is `DataTableRowActions` with the items from `lib/review-actions.ts`. The same file gives the bulk actions for a selection, so the menu, the bulk bar and the modal menu agree. This logic gets a unit test.
 - `DataTable` runs with `enableRowSelection`, `enableSelectAllMatching={false}` and `onRowClick` to open the modal. The open review ID is component state, not a URL param, because the design does not link to one review.
@@ -97,7 +98,7 @@ features/reviews/
 - Every write invalidates the review lists and the summary.
 - Stars use `theme.colors` caution tokens; the bars use the surface and border tokens; the tiles use the warning and critical tokens of the design's "warn" and "crit" tones.
 
-**Correction during implementation:** `features/reviews/index.ts` is not added, because nothing outside the feature imports from it. The status badge is its own component (`review-status-badge.tsx`), shared by the table and the modal. The modal menu reuses `DataTableRowActions`. The reply box shows whenever the review has no reply and is not spam; the row item "Reply" opens the modal and puts the focus in the box. The review mutations take `message: null` to skip their toast, so "Publish and reply" shows one toast.
+**Correction during implementation:** `features/reviews/index.ts` is not added, because nothing outside the feature imports from it. The status badge is its own component (`review-status-badge.tsx`), shared by the table and the modal. The modal menu reuses `DataTableRowActions`. The reply box shows whenever the review is not spam; the row item "Reply" opens the modal and puts the focus in the box. The review mutations take `message: null` to skip their toast, so "Publish and reply" shows one toast.
 
 ### 9. Product filter
 

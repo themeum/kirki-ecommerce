@@ -10,15 +10,15 @@ The review backend (`add-product-reviews-backend`) is done, but merchants have n
   - A review table with the columns of the design (review, product, customer, date, actions), a search box (review title and text, author name and email), and a filter popover for status, rating and product. The product filter shows 20 products and loads other products from the server as the merchant types.
   - A row menu: Reply or View reply, Publish or Not spam, Hide from store, Mark as spam, Delete.
   - Row selection with bulk Publish, Hide, Mark as spam and Delete.
-  - A review modal that shows the review and one public store reply, which the merchant can post, edit and delete. "Publish and reply" does both in one step.
+  - A review modal that shows the review and its public store replies, which the merchant can post, edit and delete. The box for a new reply is always there. "Publish and reply" does both in one step.
   - An empty state for a store with no reviews.
 - Add a "Reviews" card to Settings › Products: a header switch for `is_enabled_reviews` that collapses the card body when it is off, a "Who can review" select, and a "Review before publishing" switch. The card has no photos switch and no star-rating switch.
 - **BREAKING (unreleased API only)** Remove guest reviews: `review_permission` keeps only `verified_buyers` (default) and `logged_in`. Name and email always come from the account.
-- **BREAKING (unreleased API only)** Admin API, 9 routes to 5:
-  - Keep `GET /reviews` and add a `needs_reply` filter. Each row holds its reply.
+- **BREAKING (unreleased API only)** Admin API, 9 routes to 6:
+  - Keep `GET /reviews` and add a `needs_reply` filter. Each row holds its replies.
   - Keep `GET /reviews/summary`. "Need a reply" now counts every published review with no reply, at any rating.
   - Keep `POST /reviews/bulk` as the only way to change a status or delete. One row is a list with one ID.
-  - Replace the three reply routes with `PUT /reviews/{id}/reply` (create or update) and `DELETE /reviews/{id}/reply`. A review has at most one reply.
+  - Keep the three reply routes (add, edit and delete one reply). A review can hold more than one reply.
   - Remove `GET /reviews/{id}`, `PATCH /reviews/{id}/status` and `DELETE /reviews/{id}`.
 - **BREAKING (unreleased API only)** Storefront API, 7 routes to 5:
   - Replace `POST /products/{id}/reviews` and `POST /account/orders/{id}/reviews` with one `POST /account/reviews` that takes a list of reviews (one from the product page, several from the order modal).
@@ -39,8 +39,7 @@ The review backend (`add-product-reviews-backend`) is done, but merchants have n
 - `product-reviews`: guests can no longer review; one submit endpoint takes one or more reviews; the order-only submit is removed.
 - `review-eligibility`: `review_permission` has two values; the eligibility answer moves into the public review list; the order-scoped rule is gone.
 - `review-listing-and-summary`: the public list response gets the `viewer` block and loses the star-rating flag.
-- `review-admin-management`: the list gets the `needs_reply` filter and the reply in each row; "need a reply" counts every published review with no reply; single-review status and delete routes are removed, and bulk is the only write path.
-- `review-replies`: a review has at most one reply, written with one create-or-update route and removed with one delete route.
+- `review-admin-management`: the list gets the `needs_reply` filter and the replies in each row; "need a reply" counts every published review with no reply; single-review status and delete routes are removed, and bulk is the only write path.
 
 ## Impact
 

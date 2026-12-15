@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/select';
 import ProductFilter from '@/features/reviews/components/review-table/filter-popup/product-filter';
 import type { ReviewStatusCounts } from '@/features/reviews/schemas/catalog/review';
+import { useReviewSummaryQuery } from '@/features/reviews/services/review';
 import type { ReviewListFilter } from '@/features/reviews/types';
 import { reviewListOptions, reviewStatusOptions } from '@/features/reviews/types';
 import { useFilterDraft } from '@/hooks';
@@ -28,6 +29,8 @@ type FilterPopupProps = {
   counts?: ReviewStatusCounts;
   productLabel?: string;
 };
+
+const NEEDS_REPLY = 'needs_reply';
 
 const EMPTY_FILTERS: ReviewFilterDraft = {
   status: 'all',
@@ -47,6 +50,26 @@ const ratingOptions = [
 const FilterPopup = memo(({ counts, productLabel }: FilterPopupProps) => {
   const { draft, appliedCount, setDraftValue, handleOpen, handleClose, handleApply, handleClear } =
     useFilterDraft<ReviewListFilter, ReviewFilterDraft>(reviewListOptions, EMPTY_FILTERS);
+  const { data: summary } = useReviewSummaryQuery();
+
+  const statusOptions = [
+    ...reviewStatusOptions.map((option) => ({
+      ...option,
+      count: counts?.[option.value as keyof ReviewStatusCounts],
+    })),
+    {
+      value: NEEDS_REPLY,
+      title: __('Need a reply', 'kirki-ecommerce'),
+      count: summary?.needs_reply_count,
+    },
+  ];
+
+  const handleStatusChange = (value: string) => {
+    const isNeedsReply = value === NEEDS_REPLY;
+
+    setDraftValue('needs_reply', isNeedsReply ? 1 : 0);
+    setDraftValue('status', isNeedsReply ? 'all' : value);
+  };
 
   return (
     <DataTableFilterPopover
@@ -59,20 +82,19 @@ const FilterPopup = memo(({ counts, productLabel }: FilterPopupProps) => {
     >
       <Flex direction="column" gap={2}>
         <Label>{__('Status', 'kirki-ecommerce')}</Label>
-        <Select value={draft.status} onValueChange={(value) => setDraftValue('status', value)}>
+        <Select
+          value={draft.needs_reply ? NEEDS_REPLY : draft.status}
+          onValueChange={handleStatusChange}
+        >
           <SelectTrigger>
             <SelectValue placeholder={__('Select', 'kirki-ecommerce')} />
           </SelectTrigger>
           <SelectContent>
-            {reviewStatusOptions.map((option) => {
-              const count = counts?.[option.value as keyof ReviewStatusCounts];
-
-              return (
-                <SelectItem key={option.value} value={String(option.value)}>
-                  {count === undefined ? option.title : `${option.title} (${count})`}
-                </SelectItem>
-              );
-            })}
+            {statusOptions.map(({ value, title, count }) => (
+              <SelectItem key={value} value={String(value)}>
+                {count === undefined ? title : `${title} (${count})`}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </Flex>

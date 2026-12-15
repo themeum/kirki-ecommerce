@@ -60,3 +60,10 @@
 - [x] 8.1 Update `docs/reviews.md`: settings (section 2), who can review (section 4, no guests), storefront API (section 6: one submit route, `viewer`), admin API (section 8: five routes, `needs_reply`), replies (section 9: one reply), a new section for the admin Reviews page and the settings card, and the "Where this differs from WooCommerce" section (no guest reviews, one reply, no star switch).
 - [x] 8.2 Update the Bruno collection in `docs/ecommerce/reviews/`: remove the requests for removed routes (`get-review`, `update-status`, eligibility, product submit, order submit), add requests with tests for `POST /account/reviews`, `PUT` and `DELETE /reviews/{id}/reply`, and single-row bulk; update `docs/ecommerce/README.md` if it names removed routes.
 - [x] 8.3 Verify: `git grep -n "reviews/eligibility\|orders/{id}/reviews\|/status'" docs routes` finds no removed route; `npm run typecheck && npm test` in `resources/app/` passes.
+
+## 9. Several replies per review (replaces the one-reply rule in 2.1, 2.2, 2.4 and 8.1)
+
+- [x] 9.1 Bring back `CreateReviewReplyAction` and `create`, `update` and `delete` in `ReviewReplyService`, and the routes `POST /reviews/{id}/replies`, `PUT` and `DELETE /reviews/{id}/replies/{reply_id}`. Remove `SaveReviewReplyAction` and the two `/reply` routes.
+- [x] 9.2 Return `replies` (oldest first) in `AdminReviewResource` in place of `reply`.
+- [x] 9.3 Show every reply in the modal with edit in place, and always show the box for a new reply unless the review is spam.
+- [x] 9.4 Update `docs/reviews.md`, the Bruno collection and the tests.

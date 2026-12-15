@@ -12,7 +12,7 @@ The system SHALL allow only administrators to use the admin review list, summary
 - **THEN** the system answers 401
 
 ### Requirement: Admin review list
-The system SHALL return reviews of all products, one page at a time, newest first by default. Each entry SHALL hold the review fields including its status, the product ID, name and slug, the customer name, email, user ID and verified flag, the ID and number of the order the review is verified against or null, whether the review has a reply, and the reply itself with its text and dates or null. The author email SHALL be visible here only. The list SHALL load the replies and orders of a page without one query per review.
+The system SHALL return reviews of all products, one page at a time, newest first by default. Each entry SHALL hold the review fields including its status, the product ID, name, slug and image, the customer name, email, user ID and verified flag, the ID and number of the order the review is verified against or null, whether the review has a reply, and its replies, oldest first, each with its text, author and dates. The author email SHALL be visible here only. The list SHALL load the replies and orders of a page without one query per review.
 
 #### Scenario: List shows all products
 - **WHEN** an administrator requests the list
@@ -20,7 +20,7 @@ The system SHALL return reviews of all products, one page at a time, newest firs
 
 #### Scenario: Replied flag
 - **WHEN** a review has a reply
-- **THEN** its entry shows that it has a reply and holds the reply text
+- **THEN** its entry shows that it has a reply and holds the text of each reply
 
 #### Scenario: Sort by rating
 - **WHEN** an administrator sorts by rating

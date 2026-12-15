@@ -5,7 +5,7 @@ namespace Kirki\Ecommerce\App\Http\Controllers\Api;
 defined('ABSPATH') || exit;
 
 use Kirki\Ecommerce\App\Actions\Review\BulkReviewAction;
-use Kirki\Ecommerce\App\Actions\Review\SaveReviewReplyAction;
+use Kirki\Ecommerce\App\Actions\Review\CreateReviewReplyAction;
 use Kirki\Ecommerce\App\DTO\Review\AdminReviewListFilterDTO;
 use Kirki\Ecommerce\App\Http\Requests\Review\AdminReviewListRequest;
 use Kirki\Ecommerce\App\Http\Requests\Review\ReviewBulkRequest;
@@ -40,7 +40,7 @@ class ReviewController
      * @since 1.1.0
      *
      * @param ReviewService      $review_service Reads reviews.
-     * @param ReviewReplyService $reply_service  Removes replies.
+     * @param ReviewReplyService $reply_service  Changes and removes replies.
      */
     public function __construct(ReviewService $review_service, ReviewReplyService $reply_service)
     {
@@ -109,39 +109,57 @@ class ReviewController
     }
 
     /**
-     * Write the one public reply of a review: create it, or replace its text.
+     * Add a store reply to a review.
      *
      * @since 1.1.0
      *
-     * @param ReviewReplyRequest    $request The reply text; the route `id` is the review ID.
-     * @param SaveReviewReplyAction $action  Stores the reply.
-     * @return \Kirki\Ecommerce\Framework\Http\JsonResponse The reply, with a 201 status when it was created.
+     * @param ReviewReplyRequest      $request The reply text; the route `id` is the review ID.
+     * @param CreateReviewReplyAction $action  Stores the reply.
+     * @return \Kirki\Ecommerce\Framework\Http\JsonResponse The reply with a 201 status.
      */
-    public function save_reply(ReviewReplyRequest $request, SaveReviewReplyAction $action)
+    public function add_reply(ReviewReplyRequest $request, CreateReviewReplyAction $action)
     {
         $validated = $request->validated();
 
-        [$reply, $is_created] = $action->execute($request->int('id'), (int) user()->get_id(), $validated['content']);
+        $reply = $action->execute($request->int('id'), (int) user()->get_id(), $validated['content']);
 
         return response()->json([
             'data' => AdminReviewReplyResource::make($reply),
-            'message' => $is_created
-                ? __('Reply added successfully.', 'kirki-ecommerce')
-                : __('Reply updated successfully.', 'kirki-ecommerce'),
-        ], $is_created ? Response::CREATED : Response::OK);
+            'message' => __('Reply added successfully.', 'kirki-ecommerce'),
+        ], Response::CREATED);
     }
 
     /**
-     * Delete the reply of a review.
+     * Change the text of a reply.
      *
      * @since 1.1.0
      *
-     * @param Request $request The request; the route `id` is the review ID.
+     * @param ReviewReplyRequest $request The reply text; the route `id` is the review ID and `reply_id` the reply ID.
+     * @return \Kirki\Ecommerce\Framework\Http\JsonResponse The reply.
+     */
+    public function update_reply(ReviewReplyRequest $request)
+    {
+        $validated = $request->validated();
+
+        $reply = $this->reply_service->update($request->int('id'), $request->int('reply_id'), $validated['content']);
+
+        return response()->json([
+            'data' => AdminReviewReplyResource::make($reply),
+            'message' => __('Reply updated successfully.', 'kirki-ecommerce'),
+        ]);
+    }
+
+    /**
+     * Delete a reply. The other replies of the review stay.
+     *
+     * @since 1.1.0
+     *
+     * @param Request $request The request; the route `id` is the review ID and `reply_id` the reply ID.
      * @return \Kirki\Ecommerce\Framework\Http\JsonResponse Success response.
      */
     public function delete_reply(Request $request)
     {
-        $this->reply_service->delete_for_review($request->int('id'));
+        $this->reply_service->delete($request->int('id'), $request->int('reply_id'));
 
         return response()->json([
             'data' => true,

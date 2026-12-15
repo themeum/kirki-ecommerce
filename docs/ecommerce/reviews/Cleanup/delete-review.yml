@@ -66,4 +66,4 @@ examples:
 docs: |-
   ## Delete Review
 
-  There is no route to delete one review. Send `POST /reviews/bulk` with the `delete` action and one ID. The review and its reply are deleted, and the author can review the product again.
+  There is no route to delete one review. Send `POST /reviews/bulk` with the `delete` action and one ID. The review and its replies are deleted, and the author can review the product again.

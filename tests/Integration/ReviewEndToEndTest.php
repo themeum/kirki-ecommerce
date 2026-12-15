@@ -130,7 +130,7 @@ class ReviewEndToEndTest extends RestTestCase
         $this->assertSame(0, $summary['pending_count']);
         $this->assertSame(1, $summary['needs_reply_count']);
 
-        $this->assert_api_success($this->request('PUT', "reviews/{$review_id}/reply", ['content' => 'We are sorry. Please contact us.']), 201);
+        $this->assert_api_success($this->request('POST', "reviews/{$review_id}/replies", ['content' => 'We are sorry. Please contact us.']), 201);
         $this->assertSame(0, $this->assert_api_success($this->request('GET', 'reviews/summary'))['data']['needs_reply_count']);
         $replies = $this->public_list($product_id)['reviews']['results'][0]['replies'];
         $this->assertSame('Acme', $replies[0]['author_name']);

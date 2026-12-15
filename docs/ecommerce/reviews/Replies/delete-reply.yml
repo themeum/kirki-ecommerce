@@ -7,7 +7,7 @@ info:
 
 http:
   method: DELETE
-  url: "{{baseUrl}}/reviews/{{review_id}}/reply"
+  url: "{{baseUrl}}/reviews/{{review_id}}/replies/{{reply_id}}"
   auth: inherit
 
 runtime:
@@ -30,7 +30,7 @@ examples:
   - name: 200 Response
     description: "Success - The reply is deleted"
     request:
-      url: "{{baseUrl}}/reviews/1/reply"
+      url: "{{baseUrl}}/reviews/1/replies/1"
       method: DELETE
     response:
       status: 200
@@ -47,9 +47,9 @@ examples:
             "success": true
           }
   - name: 404 Response
-    description: "Failure - The review has no reply"
+    description: "Failure - The reply does not exist"
     request:
-      url: "{{baseUrl}}/reviews/1/reply"
+      url: "{{baseUrl}}/reviews/1/replies/1"
       method: DELETE
     response:
       status: 404
@@ -68,4 +68,4 @@ examples:
 docs: |-
   ## Delete Reply
 
-  Deletes the reply of a review. The review stays. A review that does not exist, or that has no reply, answers 404.
+  Deletes one reply and leaves the other replies of the review. A reply that does not exist, or that belongs to another review, answers 404.

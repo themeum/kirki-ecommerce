@@ -165,7 +165,7 @@ replies with it and the author may write a new review for that product.
 | `kirki_ecommerce_review_created`       | the review                         | A review is stored.                   |
 | `kirki_ecommerce_review_status_changed`| the review, the previous status    | The status changes.                   |
 | `kirki_ecommerce_review_deleted`       | the review                         | A review is deleted.                  |
-| `kirki_ecommerce_review_reply_created` | the reply, the review              | An administrator adds the reply. An edit does not fire it. |
+| `kirki_ecommerce_review_reply_created` | the reply, the review              | An administrator adds a reply. An edit does not fire it.  |
 
 For a request that stores several reviews, the created action fires for each
 review after all of them are stored.
@@ -294,8 +294,9 @@ paths `/reviews/summary` and `/reviews/bulk` are matched before `/reviews/{id}`.
 | `GET /reviews`                   | List with filters, search, sort, page and status `counts`. |
 | `GET /reviews/summary`           | Store-wide rating summary and the work counters.           |
 | `POST /reviews/bulk`             | Apply one action to one or many reviews.                   |
-| `PUT /reviews/{id}/reply`        | Add or change the reply of a review (section 9).           |
-| `DELETE /reviews/{id}/reply`     | Delete the reply of a review (section 9).                  |
+| `POST /reviews/{id}/replies`     | Add a reply to a review (section 9).                       |
+| `PUT /reviews/{id}/replies/{reply_id}` | Change the text of a reply (section 9).              |
+| `DELETE /reviews/{id}/replies/{reply_id}` | Delete a reply (section 9).                       |
 
 There is no route for one review, for one status change, or for one delete. Use
 the list, and `POST /reviews/bulk` with one ID.
@@ -326,9 +327,9 @@ the search.
 
 Each entry of `reviews.results` has `id`, `status`, `rating`, `title`, `content`,
 `is_verified`, `order_item_id`, `order` (`id`, `order_number`, or `null` when
-the review has no delivered order item), `product` (`id`, `title`, `slug`, or
-`null` after the product is deleted), `customer` (`name`, `email`, `user_id`),
-`has_reply`, `reply` (section 9, or `null`), `created_at` and `updated_at`. This
+the review has no delivered order item), `product` (`id`, `title`, `slug`, `image`,
+or `null` after the product is deleted), `customer` (`name`, `email`, `user_id`),
+`has_reply`, `replies` (section 9, oldest first), `created_at` and `updated_at`. This
 is the only API that shows the author email.
 
 ### 8.2 Summary
@@ -352,7 +353,7 @@ Spam and pending reviews are not in the rating numbers.
 | `unapprove` | Status `pending`.                           |
 | `spam`      | Status `spam`.                              |
 | `hide`      | Status `hidden`.                            |
-| `delete`    | The review and its reply are deleted.       |
+| `delete`    | The review and its replies are deleted.     |
 
 An unknown action, a missing list or an empty list answers **422**. An ID that
 matches no review is ignored. All changes are saved together; if a database
@@ -365,31 +366,29 @@ deleted review frees the slot, so its author can review the product again.
 
 ## 9. Replies
 
-An administrator can answer a review with **one** reply.
+An administrator can answer a review. A review can hold more than one reply.
 
-| Method and path                | Purpose                        |
-| ------------------------------ | ------------------------------ |
-| `PUT /reviews/{id}/reply`      | Add the reply, or change it.   |
-| `DELETE /reviews/{id}/reply`   | Delete the reply.              |
+| Method and path                           | Purpose           |
+| ----------------------------------------- | ----------------- |
+| `POST /reviews/{id}/replies`              | Add a reply.      |
+| `PUT /reviews/{id}/replies/{reply_id}`    | Change the text.  |
+| `DELETE /reviews/{id}/replies/{reply_id}` | Delete one reply. |
 
 These routes follow the rules of section 8: a guest gets **401**, a customer
-**403**. The `{id}` must be digits.
+**403**. The `{id}` and `{reply_id}` must be digits.
 
 - **Text.** `content` is required, 1 to 1500 characters, and sanitized. An empty
   text, a text of only spaces, a text that is too long, or no text answers **422**.
-- **Save** answers **201** when it adds the reply and **200** when it changes
-  it. The answer is the reply: `id`, `review_id`, `content`, `user_id` and
-  `author_name` (the administrator), `created_at`, `updated_at`. A review that
-  does not exist answers **404**. When it adds the reply, the action
+- **Add** answers **201** with the reply: `id`, `review_id`, `content`,
+  `user_id` and `author_name` (the administrator who wrote it), `created_at`,
+  `updated_at`. A review that does not exist answers **404**. The action
   `kirki_ecommerce_review_reply_created` fires once, with the reply and the
   review.
-- **Delete** answers **404** when the review or its reply does not exist.
-- An approved review with a reply has `has_reply: true` and leaves
+- **Edit and delete** act on one reply and leave the other replies of the review.
+  An edit does not change the author. A reply that does not exist, or that
+  belongs to another review, answers **404**.
+- An approved review with at least one reply has `has_reply: true` and leaves
   `needs_reply_count`.
-
-A review stored before this release can hold more than one reply. The admin
-list shows the oldest reply, and save and delete act on that one. After a
-delete, the next reply shows.
 
 **What shoppers see.** The public review list (section 6.1) holds the replies of
 each review, oldest first. A public reply has only `id`, `content`,
@@ -418,7 +417,8 @@ a tile to filter the table; a tile with nothing to do shows "All caught up". The
 card is hidden while the store has no published review.
 
 **Table.** Search finds text in the title, text, name or email. The filter
-button holds status, rating and product. The product list shows 20 products and
+button holds status, rating and product. The status list also has **Need a
+reply**, the same filter as the tile. The product list shows 20 products and
 its search asks the server, so every product can be found. Each row shows the
 rating, status, title, text, product, customer (with a mark for a verified
 buyer) and date. The row menu holds the actions for the status: reply, publish,
@@ -427,7 +427,8 @@ to many reviews; a delete asks first.
 
 **Review window.** Click a row to open it. It shows the product, the order
 link, the customer, the date and the full review. You can publish, hide, mark as
-spam or delete. You can write, edit and delete the public reply. For a pending
+spam or delete. You can write, edit and delete public replies. The box for a new reply is always
+there, and an edit opens in the reply itself. For a pending
 review, **Publish and reply** does both. Replies are off for spam until you
 choose **Not spam**.
 
@@ -445,8 +446,8 @@ Do not expect parity with WooCommerce reviews. These are the gaps:
 - **No photos and no helpful votes.** A review holds a rating, a title and text.
 - **No guest reviews.** WooCommerce can let any visitor review. Here a customer
   must log in.
-- **One reply per review.** WooCommerce replies are comments, so a review can
-  get many. Here the store gives one public reply.
+- **Replies are not a discussion.** WooCommerce replies are comments, so shoppers
+  can answer too. Here only the store replies, under the store name.
 - **Verified means delivered.** WooCommerce marks a review verified when the
   order has the product. Here the order must be **delivered**.
 - **One review per shopper and product.** WooCommerce lets one customer write

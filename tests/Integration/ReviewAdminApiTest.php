@@ -93,8 +93,9 @@ class ReviewAdminApiTest extends RestTestCase
             ['GET', 'reviews'],
             ['GET', 'reviews/summary'],
             ['POST', 'reviews/bulk'],
-            ['PUT', 'reviews/1/reply'],
-            ['DELETE', 'reviews/1/reply'],
+            ['POST', 'reviews/1/replies'],
+            ['PUT', 'reviews/1/replies/1'],
+            ['DELETE', 'reviews/1/replies/1'],
         ];
 
         $this->logout();
@@ -135,10 +136,31 @@ class ReviewAdminApiTest extends RestTestCase
         $this->assertSame('Test Product', $entry['product']['title']);
         $this->assertArrayHasKey('slug', $entry['product']);
         $this->assertTrue($entry['has_reply']);
-        $this->assertSame('Thanks', $entry['reply']['content']);
+        $this->assertSame(['Thanks', 'Again'], array_column($entry['replies'], 'content'));
         $this->assertNull($entry['order']);
-        $this->assertArrayNotHasKey('replies', $entry);
         $this->assertArrayNotHasKey('reply_count', $entry);
+    }
+
+    /**
+     * Each review shows the first image of its product, or null when the product has none.
+     *
+     * @return void
+     * @since 1.1.0
+     */
+    public function test_list_shows_the_product_image(): void
+    {
+        $image = (int) static::factory()->attachment->create_object('lamp.jpg', 0, ['post_mime_type' => 'image/jpeg']);
+        wp_update_attachment_metadata($image, ['width' => 1200, 'height' => 630, 'file' => 'lamp.jpg', 'sizes' => []]);
+        $with_image = (int) $this->create_product(['status' => ProductStatus::PUBLISHED, 'media' => [$image]])['id'];
+        $without_image = $this->published_product();
+        $first = $this->make_review($with_image);
+        $second = $this->make_review($without_image);
+
+        $entries = array_column($this->admin_list()['reviews']['results'], null, 'id');
+
+        $this->assertEquals($image, $entries[$first->id]['product']['image']['id']);
+        $this->assertStringContainsString('lamp.jpg', $entries[$first->id]['product']['image']['url']);
+        $this->assertNull($entries[$second->id]['product']['image']);
     }
 
     /**
@@ -163,7 +185,7 @@ class ReviewAdminApiTest extends RestTestCase
         $this->assertEquals($order->id, $entry['order']['id']);
         $this->assertSame($order->order_number, $entry['order']['order_number']);
         $this->assertFalse($entry['has_reply']);
-        $this->assertNull($entry['reply']);
+        $this->assertSame([], $entry['replies']);
     }
 
     /**

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { PaginatedDataSchema } from '@/schemas/shared/api';
+import { MediaRefSchema } from '@/schemas/shared/media';
 
 const ReviewStatusSchema = z.enum(['pending', 'approved', 'hidden', 'spam']);
 
@@ -23,14 +24,21 @@ const ReviewSchema = z.object({
   is_verified: z.boolean(),
   order_item_id: z.number().nullable(),
   order: z.object({ id: z.number(), order_number: z.coerce.string() }).nullable(),
-  product: z.object({ id: z.number(), title: z.string(), slug: z.string().nullable() }).nullable(),
+  product: z
+    .object({
+      id: z.number(),
+      title: z.string(),
+      slug: z.string().nullable(),
+      image: MediaRefSchema.nullable(),
+    })
+    .nullable(),
   customer: z.object({
     name: z.string().nullable(),
     email: z.string().nullable(),
     user_id: z.number().nullable(),
   }),
   has_reply: z.boolean(),
-  reply: ReviewReplySchema.nullable(),
+  replies: z.array(ReviewReplySchema),
   created_at: z.string().nullable(),
   updated_at: z.string().nullable(),
 });
@@ -58,9 +66,10 @@ const ReviewSummarySchema = z.object({
 });
 
 type Review = z.infer<typeof ReviewSchema>;
+type ReviewReply = z.infer<typeof ReviewReplySchema>;
 type ReviewList = z.infer<typeof ReviewListSchema>;
 type ReviewStatusCounts = z.infer<typeof ReviewStatusCountsSchema>;
 
-export type { Review, ReviewList, ReviewStatusCounts };
+export type { Review, ReviewList, ReviewReply, ReviewStatusCounts };
 
 export { ReviewListSchema, ReviewReplySchema, ReviewSummarySchema };

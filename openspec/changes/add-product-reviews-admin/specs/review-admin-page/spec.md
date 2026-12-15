@@ -76,11 +76,15 @@ The page SHALL have a search box that searches the review title, the review text
 - **THEN** the table shows "No reviews match" and a button that clears the search and the filters
 
 ### Requirement: Filter popover
-The page SHALL have a filter popover with three fields: status (all except spam, pending, published, hidden, spam, each with its count), rating (all ratings, or one rating from 5 to 1), and product. The product field SHALL show the first 20 products and SHALL load more matching products from the server when the administrator types a search term. The filters SHALL apply only when the administrator clicks "Apply Filter". The filter button SHALL show the number of applied filters, and "Clear" SHALL remove them.
+The page SHALL have a filter popover with three fields: status (all except spam, pending, published, hidden, spam, need a reply, each with its count), rating (all ratings, or one rating from 5 to 1), and product. The product field SHALL show the first 20 products and SHALL load more matching products from the server when the administrator types a search term. The filters SHALL apply only when the administrator clicks "Apply Filter". The filter button SHALL show the number of applied filters, and "Clear" SHALL remove them.
 
 #### Scenario: Filter by status
 - **WHEN** the administrator picks "Hidden" and applies
 - **THEN** the table lists only hidden reviews and the filter button shows 1
+
+#### Scenario: Filter by need a reply
+- **WHEN** the administrator picks "Need a reply" in the status field and applies
+- **THEN** the table lists only published reviews with no reply, the "Need a reply" tile is active, and the filter button shows 1
 
 #### Scenario: Find a product by search
 - **WHEN** the store has 300 products and the administrator types "hoodie" in the product field
@@ -91,7 +95,7 @@ The page SHALL have a filter popover with three fields: status (all except spam,
 - **THEN** the table does not change
 
 ### Requirement: Row menu
-Each row SHALL have a menu with these items. "Reply" opens the review modal with the reply box open, when the review has no reply and is not spam. "View reply" opens the modal, when the review has a reply. "View" opens the modal, when the review is spam. "Publish" publishes a pending or hidden review. "Not spam" publishes a spam review. "Hide from store" hides a published review. "Mark as spam" marks a review that is not spam. "Delete" deletes the review after the administrator confirms. After each change the page SHALL show a short message and SHALL refresh the table, the summary and the tiles.
+Each row SHALL have a menu with these items. "Reply" opens the review modal with the reply box open, when the review has no reply and is not spam. "View replies" opens the modal, when the review has a reply. "View" opens the modal, when the review is spam. "Publish" publishes a pending or hidden review. "Not spam" publishes a spam review. "Hide from store" hides a published review. "Mark as spam" marks a review that is not spam. "Delete" deletes the review after the administrator confirms. After each change the page SHALL show a short message and SHALL refresh the table, the summary and the tiles.
 
 #### Scenario: Publish a pending review
 - **WHEN** the administrator chooses "Publish" on a pending review
@@ -113,7 +117,7 @@ The table SHALL let the administrator select rows on the current page. While row
 - **THEN** no row stays selected
 
 ### Requirement: Review modal
-Clicking a row, or a menu item that opens it, SHALL open a centred modal. The modal SHALL show the product name, a link to the order when the review is verified against an order, the customer name, "Verified buyer" or "Not a verified buyer", the date, the status badge when not published, the stars, the title and the full text. It SHALL have a menu with "Hide from store", "Mark as spam" and "Delete review" where they apply. Escape and the close button SHALL close it.
+Clicking a row, or a menu item that opens it, SHALL open a centred modal. The modal SHALL show the product image, the product name, a link to the order when the review is verified against an order, the customer initials and name, a verified-buyer badge with the label "Verified buyer" or the text "Not a verified buyer", the date, the status badge when not published, the stars, the title and the full text. It SHALL have a menu with "Hide from store", "Mark as spam" and "Delete review" where they apply. Escape and the close button in the header SHALL close it. The footer SHALL show only the primary button.
 
 #### Scenario: Open from a row
 - **WHEN** the administrator clicks a row outside its checkbox and its menu
@@ -123,16 +127,24 @@ Clicking a row, or a menu item that opens it, SHALL open a centred modal. The mo
 - **WHEN** a verified review is linked to order 1042
 - **THEN** the modal shows "Order #1042" as a link to that order's page
 
-### Requirement: Store reply in the modal
-The modal SHALL show the store reply under the review, with the store name and the reply date, and edit and delete buttons. When there is no reply, it SHALL show a "Write a public reply" box. The primary footer button SHALL depend on the review: for a pending or hidden review it is "Publish", or "Publish and reply" when the reply box has text; for a published review it is "Post reply" when the reply box has text; when the administrator edits a reply it is "Save reply"; for a spam review it is "Not spam", and the reply box is not shown. "Publish and reply" SHALL publish the review and save the reply. Saving an empty reply SHALL show an error on the box. Deleting a reply SHALL ask for a confirm.
+### Requirement: Store replies in the modal
+The modal SHALL show every store reply under the review, oldest first, with the initials and name of the administrator who wrote it and the reply date. Edit and delete icon buttons SHALL show at the right of that line when the reply is hovered or has keyboard focus, and always on a touch screen. Edit SHALL open a text box in place of the reply text, with "Save reply" and "Cancel" buttons. Deleting a reply SHALL ask for a confirm.
+
+Unless the review is spam, the modal SHALL always show a "Write a public reply" box after the replies, beside the initials of the current administrator, also when the review has replies and while a reply is being edited. The box SHALL be one line high while it is empty and not focused, SHALL expand to four lines when it is focused or has text, grow with longer text, and let the administrator change its height by dragging. The empty box SHALL show "Optional" when the review is pending or hidden. Saving an empty reply SHALL show an error on the box.
+
+The footer SHALL show one primary button: for a pending or hidden review it is "Publish", or "Publish and reply" when the box has text; for a published review it is "Post reply"; for a spam review it is "Not spam". "Publish and reply" SHALL publish the review and save the reply.
 
 #### Scenario: Publish and reply
 - **WHEN** a review is pending, the administrator writes a reply and clicks "Publish and reply"
 - **THEN** the review is published, the reply is saved, the modal closes, and the message "Review published and reply posted" shows
 
+#### Scenario: Add another reply
+- **WHEN** a published review has a reply, the administrator writes a new one and clicks "Post reply"
+- **THEN** the new reply shows after the first one, the modal stays open with an empty box, and the message "Reply posted" shows
+
 #### Scenario: Edit a reply
-- **WHEN** the administrator edits the reply and clicks "Save reply"
-- **THEN** the reply text changes, the modal stays open, and the message "Reply updated" shows
+- **WHEN** the administrator edits a reply and clicks "Save reply"
+- **THEN** only that reply changes, the modal stays open, and the message "Reply updated" shows
 
 #### Scenario: Spam review
 - **WHEN** the modal shows a spam review

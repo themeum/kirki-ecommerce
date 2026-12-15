@@ -1,5 +1,5 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { Eye, EyeOff, MessageSquare, ShieldAlert, ShieldCheck, Trash2, Upload } from 'lucide-react';
+import { CornerUpLeft, Eye, EyeOff, ShieldAlert, ShieldCheck, Trash2, Upload } from 'lucide-react';
 import { type ReactElement, useCallback, useMemo, useState } from 'react';
 
 import type { DataTableSelectionState } from '@/components/data-table';
@@ -36,7 +36,7 @@ type OpenReview = {
 };
 
 const rowActionIcons: Record<ReviewRowAction, ReactElement> = {
-  reply: <MessageSquare size={16} />,
+  reply: <CornerUpLeft size={16} />,
   'view-reply': <Eye size={16} />,
   view: <Eye size={16} />,
   approve: <Upload size={16} />,

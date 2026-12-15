@@ -38,7 +38,7 @@ const getReviewRowActions = ({ status, has_reply }: ReviewActionTarget): ReviewR
 const getReviewRowActionLabel = (action: ReviewRowAction, status: ReviewStatus) => {
   const labels: Record<ReviewRowAction, string> = {
     reply: __('Reply', 'kirki-ecommerce'),
-    'view-reply': __('View reply', 'kirki-ecommerce'),
+    'view-reply': __('View replies', 'kirki-ecommerce'),
     view: __('View', 'kirki-ecommerce'),
     approve:
       status === 'spam' ? __('Not spam', 'kirki-ecommerce') : __('Publish', 'kirki-ecommerce'),

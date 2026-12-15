@@ -100,8 +100,9 @@ Route::group(['middleware' => [AuthMiddleware::class, AdminMiddleware::class]], 
     Route::get('/reviews', [ReviewController::class, 'get']);
     Route::get('/reviews/summary', [ReviewController::class, 'summary']);
     Route::post('/reviews/bulk', [ReviewController::class, 'bulk']);
-    Route::put('/reviews/{id}/reply', [ReviewController::class, 'save_reply'])->where('id', '[\d]+');
-    Route::delete('/reviews/{id}/reply', [ReviewController::class, 'delete_reply'])->where('id', '[\d]+');
+    Route::post('/reviews/{id}/replies', [ReviewController::class, 'add_reply'])->where('id', '[\d]+');
+    Route::put('/reviews/{id}/replies/{reply_id}', [ReviewController::class, 'update_reply'])->where(['id' => '[\d]+', 'reply_id' => '[\d]+']);
+    Route::delete('/reviews/{id}/replies/{reply_id}', [ReviewController::class, 'delete_reply'])->where(['id' => '[\d]+', 'reply_id' => '[\d]+']);
 
     // Categories
     Route::get('/categories', [CategoryController::class, 'get']);

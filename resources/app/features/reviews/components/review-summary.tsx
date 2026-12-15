@@ -1,4 +1,4 @@
-import { Check, ChevronRight, Clock, MessageSquare, Star } from 'lucide-react';
+import { Check, ChevronRight, Clock, CornerUpLeft, Star } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { Card } from '@/components/ui/card';
@@ -24,9 +24,9 @@ type WorkTileProps = {
 const WorkTile = ({ icon, count, label, hint, tone, isActive, onClick }: WorkTileProps) => {
   if (count === 0) {
     return (
-      <div css={scopedMerge(styles.tile, styles.tileDone)}>
+      <div css={scoped(styles.tile)}>
         <span css={scopedMerge(styles.tileIcon, styles.iconDone)}>
-          <Check size={15} aria-hidden="true" />
+          <Check size={13} aria-hidden="true" />
         </span>
         <span css={scoped(styles.tileText)}>{label}</span>
         <small css={scoped(styles.tileHint)}>{__('All caught up', 'kirki-ecommerce')}</small>
@@ -119,7 +119,7 @@ const ReviewSummary = () => {
       </div>
       <div css={scoped(styles.tiles)}>
         <WorkTile
-          icon={<Clock size={15} aria-hidden="true" />}
+          icon={<Clock size={13} aria-hidden="true" />}
           count={data.pending_count}
           label={__('To publish', 'kirki-ecommerce')}
           hint={__('Waiting for your review', 'kirki-ecommerce')}
@@ -135,7 +135,7 @@ const ReviewSummary = () => {
           }
         />
         <WorkTile
-          icon={<MessageSquare size={15} aria-hidden="true" />}
+          icon={<CornerUpLeft size={13} aria-hidden="true" />}
           count={data.needs_reply_count}
           label={__('Need a reply', 'kirki-ecommerce')}
           hint={__('Published with no reply yet', 'kirki-ecommerce')}
@@ -253,10 +253,9 @@ const styles = defineStyles({
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'center',
-    gap: theme.spacing[2],
-    padding: theme.spacing[3],
+    gap: '2px',
+    padding: `${theme.spacing[3]} ${theme.spacing[3]} ${theme.spacing[3]} ${theme.spacing[4]}`,
     borderLeft: `1px solid ${theme.colors.border.alt}`,
-    backgroundColor: theme.colors.background.surfaceAlt,
     '@media (max-width: 900px)': {
       gridColumn: '1 / -1',
       borderLeft: 'none',
@@ -265,23 +264,29 @@ const styles = defineStyles({
   },
   tile: {
     display: 'grid',
-    gridTemplateColumns: '30px 1fr auto',
+    gridTemplateColumns: '24px 1fr auto',
     gridTemplateRows: 'auto auto',
     columnGap: theme.spacing[3],
     alignItems: 'center',
-    padding: `${theme.spacing[2]} ${theme.spacing[3]}`,
-    border: `1px solid ${theme.colors.border.alt}`,
+    padding: theme.spacing[2],
+    border: 'none',
     borderRadius: theme.radius.lg,
-    backgroundColor: theme.colors.background.surface,
+    background: 'none',
     textAlign: 'left',
     color: 'inherit',
   },
   tileButton: {
     font: 'inherit',
     cursor: 'pointer',
+    '& > svg': {
+      opacity: 0,
+      transition: 'opacity 0.12s ease',
+    },
+    '&:hover > svg, &:focus-visible > svg': {
+      opacity: 1,
+    },
     '&:hover': {
-      borderColor: theme.colors.border.hover,
-      boxShadow: theme.shadow.sm,
+      backgroundColor: theme.colors.background.fillHover,
     },
     '&:focus-visible': {
       outline: `2px solid ${theme.colors.border.ring}`,
@@ -289,18 +294,15 @@ const styles = defineStyles({
     },
   },
   tileActive: {
-    borderColor: theme.colors.border.ring,
-    boxShadow: `0 0 0 1px ${theme.colors.border.ring}`,
-  },
-  tileDone: {
-    borderStyle: 'dashed',
-    backgroundColor: 'transparent',
+    '&, &:hover': {
+      backgroundColor: theme.colors.background.fillSecondary,
+    },
   },
   tileIcon: {
     gridRow: '1 / 3',
-    width: '30px',
-    height: '30px',
-    borderRadius: theme.radius.lg,
+    width: '24px',
+    height: '24px',
+    borderRadius: theme.radius.md,
     display: 'grid',
     placeItems: 'center',
   },
@@ -323,7 +325,7 @@ const styles = defineStyles({
     ...theme.typography.small('medium'),
   },
   tileCount: {
-    ...theme.typography.heading4(),
+    ...theme.typography.heading5(),
     fontVariantNumeric: 'tabular-nums',
   },
   tileHint: {

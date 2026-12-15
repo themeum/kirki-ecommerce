@@ -27,12 +27,14 @@ type BulkReviewVariables = {
 
 type SaveReviewReplyVariables = {
   id: number;
+  replyId?: number;
   content: string;
   message?: string | null;
 };
 
 type DeleteReviewReplyVariables = {
   id: number;
+  replyId: number;
   message?: string | null;
 };
 
@@ -87,10 +89,11 @@ const useBulkReviewMutation = () => {
   });
 };
 
-const saveReviewReply = ({ id, content }: SaveReviewReplyVariables) =>
-  apiClient
-    .put(endpoints.REVIEW_REPLY(id), { content })
-    .then((response) => parseResponse(ReviewReplySchema, response));
+const saveReviewReply = ({ id, replyId, content }: SaveReviewReplyVariables) =>
+  (replyId
+    ? apiClient.put(endpoints.REVIEW_REPLY(id, replyId), { content })
+    : apiClient.post(endpoints.REVIEW_REPLIES(id), { content })
+  ).then((response) => parseResponse(ReviewReplySchema, response));
 
 const useSaveReviewReplyMutation = () => {
   const invalidateReviews = useInvalidateReviews();
@@ -109,8 +112,8 @@ const useSaveReviewReplyMutation = () => {
   });
 };
 
-const deleteReviewReply = ({ id }: DeleteReviewReplyVariables) =>
-  apiClient.delete(endpoints.REVIEW_REPLY(id)).then((response) => parseMessage(response));
+const deleteReviewReply = ({ id, replyId }: DeleteReviewReplyVariables) =>
+  apiClient.delete(endpoints.REVIEW_REPLY(id, replyId)).then((response) => parseMessage(response));
 
 const useDeleteReviewReplyMutation = () => {
   const invalidateReviews = useInvalidateReviews();

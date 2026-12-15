@@ -1,6 +1,6 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { format } from 'date-fns';
-import { BadgeCheck, MessageSquare } from 'lucide-react';
+import { BadgeCheck, CornerUpLeft } from 'lucide-react';
 
 import Tooltip from '@/components/ui/tooltip';
 import ReviewStatusBadge from '@/features/reviews/components/review-status-badge';
@@ -21,7 +21,7 @@ const ReviewCell = ({ review }: { review: Review }) => (
     {review.content && <span css={scoped(styles.excerpt)}>{review.content}</span>}
     {review.has_reply && (
       <span css={scoped(styles.replied)}>
-        <MessageSquare size={12} aria-hidden="true" />
+        <CornerUpLeft size={12} aria-hidden="true" />
         {__('Replied', 'kirki-ecommerce')}
       </span>
     )}
@@ -136,6 +136,12 @@ const styles = defineStyles({
   verified: {
     display: 'inline-flex',
     flex: 'none',
-    color: theme.colors.icon.brand,
+    color: theme.colors.icon.inverse,
+    '& svg': {
+      fill: theme.colors.icon.brand,
+    },
+    '& path:first-of-type': {
+      stroke: theme.colors.icon.brand,
+    },
   },
 });

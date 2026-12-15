@@ -72,20 +72,7 @@ class ReviewReplyApiTest extends RestTestCase
     }
 
     /**
-     * Write the reply of a review through the admin route.
-     *
-     * @param int                  $review_id Review ID.
-     * @param array<string, mixed> $body      Request body.
-     * @return mixed The response.
-     * @since 1.1.0
-     */
-    protected function put_reply(int $review_id, array $body)
-    {
-        return $this->request('PUT', "reviews/{$review_id}/reply", $body);
-    }
-
-    /**
-     * An administrator adds the reply with 201, and the hook fires once with the reply and the review.
+     * An administrator adds a reply, and the hook fires once with the reply and the review.
      *
      * @return void
      * @since 1.1.0
@@ -94,7 +81,7 @@ class ReviewReplyApiTest extends RestTestCase
     {
         $review = $this->make_review($this->published_product());
 
-        $payload = $this->assert_api_success($this->put_reply($review->id, ['content' => 'Thank you for the review.']), 201);
+        $payload = $this->assert_api_success($this->request('POST', "reviews/{$review->id}/replies", ['content' => 'Thank you for the review.']), 201);
 
         $this->assertSame('Thank you for the review.', $payload['data']['content']);
         $this->assertEquals(get_current_user_id(), $payload['data']['user_id']);
@@ -105,44 +92,23 @@ class ReviewReplyApiTest extends RestTestCase
     }
 
     /**
-     * Writing the reply again replaces its text with 200; the review keeps one reply and the hook does not fire again.
+     * A review can hold more than one reply.
      *
      * @return void
      * @since 1.1.0
      */
-    public function test_writing_again_updates_the_one_reply(): void
+    public function test_a_review_can_hold_several_replies(): void
     {
         $review = $this->make_review($this->published_product());
 
-        $first = $this->assert_api_success($this->put_reply($review->id, ['content' => 'First']), 201);
-        $second = $this->assert_api_success($this->put_reply($review->id, ['content' => 'Edited']), 200);
+        $this->assert_api_success($this->request('POST', "reviews/{$review->id}/replies", ['content' => 'First']), 201);
+        $this->assert_api_success($this->request('POST', "reviews/{$review->id}/replies", ['content' => 'Second']), 201);
 
-        $this->assertSame($first['data']['id'], $second['data']['id']);
-        $this->assertSame('Edited', $second['data']['content']);
-        $this->assertSame(1, ReviewReply::where('review_id', $review->id)->count());
-        $this->assertCount(1, $this->reply_hook_calls);
+        $this->assertSame(2, ReviewReply::where('review_id', $review->id)->count());
     }
 
     /**
-     * Old data with two replies: the write changes the oldest reply only.
-     *
-     * @return void
-     * @since 1.1.0
-     */
-    public function test_write_changes_the_oldest_reply_of_old_data(): void
-    {
-        $review = $this->make_review($this->published_product());
-        $oldest = ReviewReply::create(['review_id' => $review->id, 'content' => 'Oldest']);
-        $newer = ReviewReply::create(['review_id' => $review->id, 'content' => 'Newer']);
-
-        $this->assert_api_success($this->put_reply($review->id, ['content' => 'Edited']), 200);
-
-        $this->assertSame('Edited', ReviewReply::find($oldest->id)->content);
-        $this->assertSame('Newer', ReviewReply::find($newer->id)->content);
-    }
-
-    /**
-     * Empty, blank, too long and missing text answer 422 and store nothing.
+     * An empty, too long or missing text answers 422 and stores nothing.
      *
      * @return void
      * @since 1.1.0
@@ -152,29 +118,28 @@ class ReviewReplyApiTest extends RestTestCase
         $review = $this->make_review($this->published_product());
 
         foreach ([['content' => ''], ['content' => '   '], ['content' => str_repeat('a', 1501)], []] as $body) {
-            $this->assert_validation_error($this->put_reply($review->id, $body));
+            $this->assert_validation_error($this->request('POST', "reviews/{$review->id}/replies", $body));
         }
 
-        $this->assert_api_success($this->put_reply($review->id, ['content' => str_repeat('a', 1500)]), 201);
+        $this->assert_api_success($this->request('POST', "reviews/{$review->id}/replies", ['content' => str_repeat('a', 1500)]), 201);
         $this->assertSame(1, ReviewReply::where('review_id', $review->id)->count());
         $this->assertCount(1, $this->reply_hook_calls);
     }
 
     /**
-     * A reply to a review that does not exist answers 404.
+     * A reply to a missing review answers 404.
      *
      * @return void
      * @since 1.1.0
      */
     public function test_reply_to_a_missing_review_answers_404(): void
     {
-        $this->assert_api_error($this->put_reply(99999999, ['content' => 'Hello']), 404);
-        $this->assert_api_error($this->request('DELETE', 'reviews/99999999/reply'), 404);
+        $this->assert_api_error($this->request('POST', 'reviews/99999999/replies', ['content' => 'Hello']), 404);
         $this->assertCount(0, $this->reply_hook_calls);
     }
 
     /**
-     * The reply routes answer 401 to a guest and 403 to a customer, and change nothing.
+     * A guest gets 401 and a customer gets 403 on every reply route, and nothing is stored.
      *
      * @return void
      * @since 1.1.0
@@ -184,8 +149,9 @@ class ReviewReplyApiTest extends RestTestCase
         $review = $this->make_review($this->published_product());
         $reply = ReviewReply::create(['review_id' => $review->id, 'content' => 'Original']);
         $routes = [
-            ['PUT', "reviews/{$review->id}/reply"],
-            ['DELETE', "reviews/{$review->id}/reply"],
+            ['POST', "reviews/{$review->id}/replies"],
+            ['PUT', "reviews/{$review->id}/replies/{$reply->id}"],
+            ['DELETE', "reviews/{$review->id}/replies/{$reply->id}"],
         ];
 
         $this->logout();
@@ -204,37 +170,46 @@ class ReviewReplyApiTest extends RestTestCase
     }
 
     /**
-     * Deleting the reply removes it, and deleting again answers 404.
+     * Editing and deleting one reply leaves the other replies of the review.
      *
      * @return void
      * @since 1.1.0
      */
-    public function test_delete_the_reply(): void
+    public function test_edit_and_delete_one_reply(): void
     {
         $review = $this->make_review($this->published_product());
-        $this->assert_api_success($this->put_reply($review->id, ['content' => 'Soon gone']), 201);
+        $first = ReviewReply::create(['review_id' => $review->id, 'content' => 'First']);
+        $second = ReviewReply::create(['review_id' => $review->id, 'content' => 'Second']);
 
-        $this->assert_api_success($this->request('DELETE', "reviews/{$review->id}/reply"));
-        $this->assertSame(0, ReviewReply::where('review_id', $review->id)->count());
+        $payload = $this->assert_api_success($this->request('PUT', "reviews/{$review->id}/replies/{$first->id}", ['content' => 'Edited']));
+        $this->assertSame('Edited', $payload['data']['content']);
+        $this->assertSame('Second', ReviewReply::find($second->id)->content);
 
-        $this->assert_api_error($this->request('DELETE', "reviews/{$review->id}/reply"), 404);
+        $this->assert_validation_error($this->request('PUT', "reviews/{$review->id}/replies/{$first->id}", ['content' => '']));
+
+        $this->assert_api_success($this->request('DELETE', "reviews/{$review->id}/replies/{$first->id}"));
+        $this->assertNull(ReviewReply::find($first->id));
+        $this->assertNotNull(ReviewReply::find($second->id));
+        $this->assertCount(0, $this->reply_hook_calls);
     }
 
     /**
-     * The old reply routes with a reply ID are not served any more.
+     * A reply of another review, or a missing reply, answers 404.
      *
      * @return void
      * @since 1.1.0
      */
-    public function test_removed_reply_routes(): void
+    public function test_reply_of_another_review_answers_404(): void
     {
-        $review = $this->make_review($this->published_product());
-        $reply = ReviewReply::create(['review_id' => $review->id, 'content' => 'Original']);
+        $product_id = $this->published_product();
+        $review = $this->make_review($product_id);
+        $other = $this->make_review($product_id);
+        $reply = ReviewReply::create(['review_id' => $other->id, 'content' => 'Other']);
 
-        $this->assert_api_error($this->request('POST', "reviews/{$review->id}/replies", ['content' => 'New']), 404);
-        $this->assert_api_error($this->request('PUT', "reviews/{$review->id}/replies/{$reply->id}", ['content' => 'New']), 404);
+        $this->assert_api_error($this->request('PUT', "reviews/{$review->id}/replies/{$reply->id}", ['content' => 'Mine now']), 404);
         $this->assert_api_error($this->request('DELETE', "reviews/{$review->id}/replies/{$reply->id}"), 404);
-        $this->assertSame('Original', ReviewReply::find($reply->id)->content);
+        $this->assert_api_error($this->request('DELETE', "reviews/{$review->id}/replies/99999999"), 404);
+        $this->assertSame('Other', ReviewReply::find($reply->id)->content);
     }
 
     /**
@@ -251,8 +226,8 @@ class ReviewReplyApiTest extends RestTestCase
         $admin_id = get_current_user_id();
         wp_update_user(['ID' => $admin_id, 'display_name' => 'Secret Admin', 'user_email' => 'secret-admin@example.com']);
 
-        $this->assert_api_success($this->put_reply($review->id, ['content' => 'First answer']), 201);
-        ReviewReply::create(['review_id' => $review->id, 'user_id' => $admin_id, 'content' => 'Second answer']);
+        $this->assert_api_success($this->request('POST', "reviews/{$review->id}/replies", ['content' => 'First answer']), 201);
+        $this->assert_api_success($this->request('POST', "reviews/{$review->id}/replies", ['content' => 'Second answer']), 201);
 
         $response = $this->request('GET', "products/{$product_id}/reviews");
         $json = wp_json_encode($response->get_data());

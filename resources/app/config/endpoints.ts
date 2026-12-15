@@ -86,7 +86,9 @@ export const endpoints = {
   REVIEWS: '/reviews',
   REVIEWS_SUMMARY: '/reviews/summary',
   REVIEWS_BULK: '/reviews/bulk',
-  REVIEW_REPLY: (id: string | number) => `/reviews/${id}/reply`,
+  REVIEW_REPLIES: (id: string | number) => `/reviews/${id}/replies`,
+  REVIEW_REPLY: (id: string | number, replyId: string | number) =>
+    `/reviews/${id}/replies/${replyId}`,
 
   PAGES: '/pages',
   PAGES_FIX: '/pages/fix',

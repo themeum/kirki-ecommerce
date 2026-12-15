@@ -170,7 +170,7 @@ class ReviewService
     public function paginated(AdminReviewListFilterDTO $filters)
     {
         $query = Review::query()
-            ->with('product', 'order_item.order')
+            ->with('product.media', 'order_item.order')
             ->with(['replies' => function ($replies) {
                 $replies->order_by('id', 'asc');
             }])

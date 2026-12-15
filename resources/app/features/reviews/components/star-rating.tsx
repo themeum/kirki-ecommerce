@@ -47,6 +47,6 @@ const styles = defineStyles({
   },
   off: {
     color: theme.colors.border.default,
-    fill: theme.colors.border.default,
+    fill: theme.colors.icon.disabled,
   },
 });
