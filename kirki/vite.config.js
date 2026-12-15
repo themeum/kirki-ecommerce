@@ -3,8 +3,8 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const KIRKI_DIR = path.resolve(__dirname, "../../kirki");
-const OUT_DIR = path.resolve(__dirname, "../../assets");
+const KIRKI_DIR = __dirname;
+const OUT_DIR = path.resolve(__dirname, "../assets");
 
 // Builds the Kirki builder module (kirki/). One entry per mode: the scripts are loaded as
 // classic scripts (kirki/core/Asset.php), so they must be IIFE, and Rollup cannot write IIFE
@@ -32,7 +32,6 @@ export default defineConfig(({ mode }) => {
 
   return {
     root: __dirname,
-    // The sources live in ../../kirki, outside this package: resolve react from this package's node_modules.
     resolve: { dedupe: ["react", "react-dom"] },
     // Not a library build, so Vite would leave this for React to read at runtime.
     define: { "process.env.NODE_ENV": '"production"' },
