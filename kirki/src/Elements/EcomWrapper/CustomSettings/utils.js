@@ -94,7 +94,12 @@ const findOverlayMeta = (wrapper) =>
  * @param {string} wrapperId
  * @param {boolean} enabled
  */
-export const toggleOverlay = (wrapperId, enabled, { type, customAttributes } = {}) => {
+export const toggleOverlay = (wrapperId, enabled, { type, customAttributes, previewElement } = {}) => {
+	// Preview visibility must preserve the editable overlay and its authored styles.
+	if (previewElement) {
+		previewElement.dataset.filterDrawerPreview = enabled ? 'show' : 'hide';
+		return;
+	}
 	const { kirki } = window;
 	const wrapper = kirki.getCanvasElement(wrapperId);
 	if (!wrapper) {

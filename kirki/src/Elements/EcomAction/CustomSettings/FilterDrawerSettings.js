@@ -1,12 +1,8 @@
 import React from 'react';
 import { toggleOverlay } from '../../EcomWrapper/CustomSettings/utils';
-import {
-	findDrawerPanel,
-	getDrawerCanvasState,
-	getDrawerOverlayParentId,
-	updateDrawerCanvasStyles,
-} from '../filterDrawerCanvas';
-import { getDrawerViewport } from '../filterDrawerViewport';
+import { getDrawerCanvasState, updateDrawerCanvasStyles } from '../filterDrawerCanvas';
+import { findButtonPanel } from '../../../preview/scripts/filter/findButtonPanel';
+import { getDrawerViewport } from '../../../preview/scripts/filter/filterDrawerViewport';
 
 const { kirki } = window;
 const { Label, Wrapper, Select, ToggleButton, Flex, Tabs, Tab } = kirki.molecules;
@@ -58,7 +54,7 @@ const FilterDrawerSettings = () => {
 	const update = (changes) => {
 		const nextSettings = { ...getSettings(), ...changes };
 		kirki.updateElementProperties(elementId, { settings: nextSettings });
-		if (changes.drawerVisibility || changes.drawerBreakpoint || changes.position) {
+		if ('drawerVisibility' in changes || 'drawerBreakpoint' in changes || 'position' in changes) {
 			updateDrawerCanvasStyles(kirki.getCanvasElement(elementId), nextSettings);
 		}
 		setSettings(nextSettings);
@@ -66,11 +62,13 @@ const FilterDrawerSettings = () => {
 
 	const handleOverlayBackgroundChange = (value) => {
 		const trigger = kirki.getCanvasElement(elementId);
-		const panel = findDrawerPanel(trigger);
-		if (panel) {
-			const overlayParentId = getDrawerOverlayParentId(trigger, panel);
-			if (!value && overlayParentId !== panel.id) {
-				toggleOverlay(panel.id, false, { type: 'filter-drawer' });
+		const node = kirki.getDeviceRoot(false, elementId)?.querySelector(`[data-kirki="${CSS.escape(elementId)}"]`);
+		const target = node && findButtonPanel(node, trigger.properties.settings?.drawerPanelId);
+		if (target) {
+			const overlayParentId = target.inlineContainer.dataset.kirki;
+			const panelId = target.panel.dataset.kirki;
+			if (!value && overlayParentId !== panelId) {
+				toggleOverlay(panelId, false, { type: 'filter-drawer' });
 			}
 			toggleOverlay(overlayParentId, value, {
 				type: 'filter-drawer',

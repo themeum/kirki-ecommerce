@@ -21,7 +21,7 @@ export const applyPanel = (button) => {
 	const scope = getScope(button);
 	const wrappers = getScopeWrappers(scope);
 	if (wrappers.length) applyFilters(wrappers);
-	if (scope.matches?.(DRAWER_SCOPE_SELECTOR)) closeFilterDrawer(scope);
+	if (scope.matches?.(DRAWER_SCOPE_SELECTOR)) closeFilterDrawer();
 };
 
 /**

@@ -52,6 +52,38 @@ export const getGlobalAsset = (assetId) => {
 	return document.querySelector(selector);
 };
 
+const beginGlobalAssetOpen = (container, assetId, context) => {
+	stopDismissTimer(assetId);
+	openAssets.delete(assetId);
+	const openAsset = { trigger: context.trigger || null, timer: null };
+	openAssets.set(assetId, openAsset);
+
+	openAssets.forEach((_asset, openId) => {
+		if (openId !== assetId) closeGlobalAsset(openId);
+	});
+
+	applySettingsStyles(container);
+	showAsset(container);
+	holdPageScroll(container);
+	container.dispatchEvent(new CustomEvent(GLOBAL_ASSET_EVENTS.OPEN, { bubbles: true, detail: { assetId } }));
+
+	return openAsset;
+};
+
+/**
+ * Opens an existing asset container whose content is already available.
+ *
+ * @param {HTMLElement} container
+ * @param {string} assetId
+ * @param {object} [context]
+ * @param {HTMLElement} [context.trigger]
+ */
+export const openGlobalAssetElement = (container, assetId, context = {}) => {
+	container.setAttribute(ASSET_ATTRIBUTE, assetId);
+	beginGlobalAssetOpen(container, assetId, context);
+	playEnterAnimation(container);
+};
+
 /**
  * Shows a global asset, loads its live content, then starts its auto dismiss.
  * Opening an asset that is already open reloads it.
@@ -69,22 +101,7 @@ export const openGlobalAsset = async (assetId, context = {}) => {
 		return;
 	}
 
-	stopDismissTimer(assetId);
-	openAssets.delete(assetId);
-	const openAsset = { trigger: context.trigger || null, timer: null };
-	openAssets.set(assetId, openAsset);
-
-	// if multiple assets are open, keep the latest, close others
-	openAssets.forEach((_asset, openId) => {
-		if (openId !== assetId) closeGlobalAsset(openId);
-	});
-
-	applySettingsStyles(container);
-	showAsset(container);
-
-	holdPageScroll(container);
-
-	container.dispatchEvent(new CustomEvent(GLOBAL_ASSET_EVENTS.OPEN, { bubbles: true, detail: { assetId } }));
+	const openAsset = beginGlobalAssetOpen(container, assetId, context);
 
 	setLoading(container, true);
 	const isCurrent = () => openAssets.get(assetId) === openAsset;

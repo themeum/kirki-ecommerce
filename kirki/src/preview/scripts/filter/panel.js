@@ -15,6 +15,7 @@ import {
 	PANEL_SELECTOR,
 	WRAPPER_SELECTOR,
 } from './constants';
+import { isDrawerViewportVisible } from './filterDrawerViewport';
 import { getPicked } from './store';
 import { getWrapperSelection } from './selection';
 
@@ -41,10 +42,7 @@ const isShown = (button) => {
 	const drawer = button.closest(DRAWER_SCOPE_SELECTOR);
 	if (drawer) return drawer.dataset.filterDrawerScope === 'view-result';
 	const applyOn = button.dataset.applyOn || '';
-	if (applyOn === 'md') return true;
-
-	const viewport = window.kirkiViewports?.[applyOn];
-	return Boolean(viewport) && window.innerWidth <= viewport.value;
+	return isDrawerViewportVisible(applyOn);
 };
 
 /**

@@ -1,11 +1,8 @@
 // Keep the original filter sections hidden while the drawer presentation is active.
+.kirki-filter-drawer-source-hidden:not([data-filter-drawer-content]),
 [data-filter-drawer-source]:not([data-filter-drawer-content]),
 [data-filter-inline-hidden]:not([data-filter-drawer-content]) {
 	display: none !important;
-}
-
-html:has(.kirki-filter-drawer[data-open]) {
-	overflow: hidden;
 }
 
 [kirki-ecom-action="filter-button"][data-filter-show-on][data-filter-trigger-visible="false"] {
@@ -17,7 +14,9 @@ html:has(.kirki-filter-drawer[data-open]) {
 	background-color: #ffffff;
 }
 
-.kirki-filter-drawer {
+// Override the global asset's center anchor and entrance animation. Only the
+// panel slides. The backdrop stays pinned to all four viewport edges.
+.kirki-filter-drawer[kirki-ecom-global-asset='filter-drawer'][data-open] {
 	box-sizing: border-box;
 	position: fixed;
 	inset: 0;
@@ -26,11 +25,12 @@ html:has(.kirki-filter-drawer[data-open]) {
 	border: 0;
 	width: 100%;
 	max-width: none;
-	height: 100%;
+	height: auto;
 	max-height: none;
 	overflow: hidden;
 	background: transparent;
 	z-index: 9999;
+	animation: none !important;
 
 	&[data-overlay]:not(:has(> [kirki-ecom-meta="overlay"])) {
 		background: rgba(0, 0, 0, 0.4);
@@ -86,17 +86,53 @@ html:has(.kirki-filter-drawer[data-open]) {
 			animation: kirki-ecom-slide-from-right 240ms ease-out both;
 		}
 	}
-
-	&[data-close-button="false"] [data-ecom-close] {
-		display: none !important;
-	}
 }
 
-[data-filter-drawer-overlay]:not(.kirki-filter-drawer [data-filter-drawer-overlay]) {
+[data-filter-drawer-overlay]:not(.kirki-filter-drawer *, [data-filter-drawer-preview="show"] *) {
 	display: none !important;
 }
 
 .kirki-filter-drawer-close {
 	display: block;
 	margin-inline-start: auto;
+}
+
+// Editor canvas preview. Each device has its own drawer state.
+[data-filter-drawer-preview="hide"],
+[data-filter-preview-hide-close] [data-ecom-close],
+[data-filter-preview-hide-overlay] [data-filter-drawer-overlay] {
+	display: none !important;
+}
+
+[data-filter-drawer-preview="show"],
+[data-filter-panel-preview] {
+	display: block !important;
+	position: fixed !important;
+	inset: 0 !important;
+	transform: none !important;
+	visibility: visible !important;
+	z-index: 10;
+}
+
+[data-filter-drawer-preview="show"]:not([data-filter-panel-preview]) {
+	width: auto !important;
+	height: auto !important;
+}
+
+[data-filter-panel-preview] {
+	box-sizing: border-box;
+	width: min(100%, 340px);
+	height: 100%;
+	overflow: auto;
+	background-color: white;
+	margin-right: auto;
+}
+
+[data-filter-panel-preview="right"] {
+	margin-left: auto;
+	margin-right: 0;
+}
+
+[data-filter-panel-preview][data-filter-preview-full-width] {
+	width: 100%;
 }

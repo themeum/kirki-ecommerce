@@ -5,10 +5,8 @@ import { getCartItemSettings, removeHyphenAndCapitalize } from '../utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 import { isArrowHidden } from '../EcomItems/CustomSettings/Gallery/galleryArrows';
-import {
-	getDrawerViewport,
-	isDrawerVisibleOnCanvas,
-} from './filterDrawerViewport';
+import { getDrawerViewport } from '../../preview/scripts/filter/filterDrawerViewport';
+import { isDrawerVisibleOnCanvas } from './filterDrawerViewport';
 import { mountDrawerCanvasStyles } from './filterDrawerCanvas';
 
 const { kirki } = window;

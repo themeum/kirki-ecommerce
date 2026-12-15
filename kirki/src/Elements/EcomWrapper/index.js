@@ -23,6 +23,7 @@ const EcomWrapper = ({ elementId, className, elementRef, renderChildren, otherPr
 	const Tag = isCurrencyDropdown ? 'div' : element?.properties?.tag || 'div';
 	const childSettings = isCurrencyDropdown ? { otherProps: { ...otherProps, currency: currentCurrency } } : undefined;
 	const attributes = kirki.getAllAttributes(element);
+	if (type === 'filter-panel') attributes['kirki-ecom-wrapper'] = type;
 	// Match the storefront visually while keeping the saved block order.
 	if (type === 'price-with-currency' && shouldReversePriceChildren(element.children)) {
 		attributes.style = { ...attributes.style, flexDirection: 'row-reverse' };

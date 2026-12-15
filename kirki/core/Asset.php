@@ -10,7 +10,7 @@ defined('ABSPATH') || exit;
 
 /**
  * Editor page (?action=kirki): assets/js/kirki-editor.min.js.
- * Canvas iframe (?action=kirki&load_for=kirki-iframe): nothing.
+ * Canvas iframe (?action=kirki&load_for=kirki-iframe): shared preview stylesheet.
  * Every other page where Kirki loads its frontend script: assets/js/kirki-preview.min.js and
  * assets/css/kirki-preview.min.css. All three are built by resources/kirki.
  * Both scripts get window.wp_kirki_ecommerce.
@@ -43,6 +43,8 @@ class Asset
         $load_for = isset($_GET['load_for']) ? sanitize_text_field(wp_unslash($_GET['load_for'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         if ('kirki-iframe' !== $load_for) {
             $this->enqueue_editor();
+        } else {
+            $this->enqueue_preview_styles();
         }
     }
 
@@ -83,10 +85,7 @@ class Asset
 
         wp_enqueue_script('kirki-ecommerce-elements-preview', KIRKI_ECOMMERCE_ASSETS_URL . '/js/kirki-preview.min.js', ['kirki'], KIRKI_ECOMMERCE_VERSION, true);
         wp_set_script_translations('kirki-ecommerce-elements-preview', 'kirki-ecommerce', KIRKI_ECOMMERCE_PLUGIN_PATH . 'languages');
-        // Frontend CSS of the preview scripts (src/preview/styles/main.scss), present after a build.
-        if (file_exists(KIRKI_ECOMMERCE_ASSETS_PATH . '/css/kirki-preview.min.css')) {
-            wp_enqueue_style('kirki-ecommerce-elements-preview', KIRKI_ECOMMERCE_ASSETS_URL . '/css/kirki-preview.min.css', [], KIRKI_ECOMMERCE_VERSION);
-        }
+        $this->enqueue_preview_styles();
         wp_localize_script(
             'kirki-ecommerce-elements-preview',
             'wp_kirki_ecommerce',
@@ -97,5 +96,12 @@ class Asset
                 'loginUrl'   => wp_login_url(home_url(add_query_arg([]))),
             ]
         );
+    }
+
+    protected function enqueue_preview_styles()
+    {
+        if (file_exists(KIRKI_ECOMMERCE_ASSETS_PATH . '/css/kirki-preview.min.css')) {
+            wp_enqueue_style('kirki-ecommerce-elements-preview', KIRKI_ECOMMERCE_ASSETS_URL . '/css/kirki-preview.min.css', [], KIRKI_ECOMMERCE_VERSION);
+        }
     }
 }
