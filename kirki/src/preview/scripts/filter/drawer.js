@@ -1,4 +1,4 @@
-import { APPLY_SELECTOR, DRAWER_TRIGGER_SELECTOR, PANEL_SELECTOR, WRAPPER_SELECTOR } from './constants';
+import { DRAWER_TRIGGER_SELECTOR, PANEL_SELECTOR, WRAPPER_SELECTOR } from './constants';
 import { isDrawerViewportVisible } from '../../../Elements/EcomAction/filterDrawerViewport';
 import { getSettings } from '../globalAssets/settings';
 import { applySettingsStyles, playEnterAnimation, showAsset } from '../globalAssets/styles/globalAssetStyles';
@@ -14,58 +14,38 @@ const findElement = (id) => id && document.querySelector(`[data-kirki="${CSS.esc
 
 const INLINE_SELECTOR = '[kirki-ecom-wrapper="filters-section"]';
 const DRAWER_PANEL_SELECTOR = `[data-filter-drawer-panel], ${PANEL_SELECTOR}`;
-const DRAWER_FRAME_SELECTOR = `:is([data-filter-drawer-frame], ${INLINE_SELECTOR}:has(> [kirki-ecom-meta="overlay"]))`;
-const DRAWER_SOURCE_SELECTOR = `${DRAWER_FRAME_SELECTOR}, [data-filter-drawer-source], [data-filter-drawer-content]`;
 const OVERLAY_SELECTOR = ':scope > [kirki-ecom-meta="overlay"]';
 const CLOSE_CONTROL_SELECTOR = '[data-ecom-close]';
 
-const findInlinePanel = (trigger) => {
-	const findAvailablePanel = (root) => {
-		const panels = [...root.querySelectorAll(INLINE_SELECTOR)].filter((inlinePanel) =>
-			!inlinePanel.contains(trigger) && !inlinePanel.closest(DRAWER_SOURCE_SELECTOR),
-		);
-		return panels.length === 1 ? panels[0] : null;
-	};
-	const page = trigger.closest('.kirki-page') || document;
-	const section = trigger.closest('section');
-	const sectionInlinePanel = section && findAvailablePanel(section);
-	if (sectionInlinePanel) return sectionInlinePanel;
+const drawerTargets = new WeakMap();
+const knownTriggers = new Set();
+const sourceInitialState = new WeakMap();
 
-	const triggers = [...page.querySelectorAll(DRAWER_TRIGGER_SELECTOR)];
-	const panelId = trigger.dataset.filterDrawerPanelId;
-	if (triggers.length === 1 || (panelId && triggers.every((button) =>
-		button.dataset.filterDrawerPanelId === panelId,
-	))) {
-		return findAvailablePanel(page);
+const makeDrawerTarget = (panel, trigger) => {
+	if (!panel) return null;
+	const parent = panel.parentElement;
+	const overlay = panel.querySelector(OVERLAY_SELECTOR) || parent?.querySelector(OVERLAY_SELECTOR);
+	const source = parent?.querySelector(OVERLAY_SELECTOR) && !parent.contains(trigger) ? parent : panel;
+	return { panel, source, overlay };
+};
+
+const resolveDrawer = (trigger) => {
+	const linkedPanel = findElement(trigger.dataset.filterDrawerPanelId);
+	if (linkedPanel && linkedPanel !== trigger && !linkedPanel.contains(trigger)) {
+		return makeDrawerTarget(linkedPanel, trigger);
 	}
+
+	const section = trigger.closest('section');
+	if (!section) return null;
+	const panels = [...section.querySelectorAll(DRAWER_PANEL_SELECTOR)].filter((panel) => !panel.contains(trigger));
+	if (panels.length === 1) {
+		return makeDrawerTarget(panels[0], trigger);
+	}
+
+	const inlinePanels = [...section.querySelectorAll(INLINE_SELECTOR)].filter((panel) => !panel.contains(trigger));
+	if (inlinePanels.length === 1) return makeDrawerTarget(inlinePanels[0], trigger);
 	return null;
 };
-
-const findDrawer = (trigger) => {
-	const section = trigger.closest('section') || trigger.closest('.kirki-page') || document;
-	const linkedPanel = findElement(trigger.dataset.filterDrawerPanelId);
-	const panels = linkedPanel ? [linkedPanel] : [...section.querySelectorAll(DRAWER_PANEL_SELECTOR)];
-	const availablePanels = panels.filter((panel) =>
-		!panel.contains(trigger) && !panel.closest('[data-filter-drawer-content]') &&
-		(linkedPanel || !panel.closest(INLINE_SELECTOR) || panel.closest(DRAWER_FRAME_SELECTOR)),
-	);
-	if (availablePanels.length === 1) {
-		const [panel] = availablePanels;
-		return { panel, source: panel.closest(DRAWER_FRAME_SELECTOR) || panel };
-	}
-
-	// Older Shop layouts use a dedicated sidebar frame with a direct overlay child.
-	const frames = section.querySelectorAll(DRAWER_FRAME_SELECTOR);
-	if (!availablePanels.length && frames.length === 1 && !frames[0].contains(trigger)) {
-		const panel = frames[0].querySelector(`:scope > :has(${WRAPPER_SELECTOR})`);
-		if (panel) return { panel, source: frames[0] };
-	}
-
-	const inlinePanel = findInlinePanel(trigger);
-	return inlinePanel ? { panel: inlinePanel } : null;
-};
-
-const findDesignedCloseControl = (panel) => panel.querySelector(CLOSE_CONTROL_SELECTOR);
 
 const isShown = (trigger) =>
 	isDrawerViewportVisible(
@@ -101,41 +81,35 @@ const addDesktopDrawerStyles = (drawer) => {
 };
 
 let openDrawer;
-let hiddenInlinePanels = new Set();
 
 export const closeFilterDrawer = (drawer) => {
 	if (openDrawer?.drawer === drawer) openDrawer.close();
 };
 
 export const syncDrawerTriggers = () => {
-	const nextHiddenPanels = new Set();
-	document.querySelectorAll(DRAWER_TRIGGER_SELECTOR).forEach((trigger) => {
+	const sourceVisibility = new Map();
+	knownTriggers.forEach((trigger) => {
+		if (!trigger.isConnected) {
+			knownTriggers.delete(trigger);
+			return;
+		}
 		const visible = isShown(trigger);
 		trigger.dataset.filterTriggerVisible = String(visible);
-		if (!visible || trigger.disabled) return;
-
-		const inlinePanel = openDrawer?.trigger === trigger ? openDrawer.inlinePanel : findInlinePanel(trigger);
-		if (inlinePanel) nextHiddenPanels.add(inlinePanel);
+		const target = drawerTargets.get(trigger);
+		if (target?.source) sourceVisibility.set(target.source, (sourceVisibility.get(target.source) || false) || (visible && !trigger.disabled));
 	});
-	hiddenInlinePanels.forEach((panel) => {
-		if (!nextHiddenPanels.has(panel)) panel.removeAttribute('data-filter-inline-hidden');
+	sourceVisibility.forEach((visible, source) => {
+		if (!sourceInitialState.has(source)) sourceInitialState.set(source, source.hasAttribute('data-filter-drawer-source'));
+		if (visible) source.setAttribute('data-filter-drawer-source', '');
+		else if (!sourceInitialState.get(source)) source.removeAttribute('data-filter-drawer-source');
 	});
-	nextHiddenPanels.forEach((panel) => panel.setAttribute('data-filter-inline-hidden', ''));
-	hiddenInlinePanels = nextHiddenPanels;
-
-	if (openDrawer && (!openDrawer.trigger.isConnected || !isShown(openDrawer.trigger))) {
-		openDrawer.close();
-	} else if (openDrawer) {
-		syncDrawerWidth(openDrawer.drawer);
-	}
 };
 
 export const initDrawerTriggers = () => {
 	document.querySelectorAll(DRAWER_TRIGGER_SELECTOR).forEach((trigger) => {
-		if (openDrawer?.trigger === trigger) return;
-		const drawer = findDrawer(trigger);
-		if (!drawer?.panel?.hasAttribute('data-filter-drawer-content')) {
-			drawer?.source?.setAttribute('data-filter-drawer-source', '');
+		knownTriggers.add(trigger);
+		if (!drawerTargets.has(trigger) || !drawerTargets.get(trigger)?.panel?.isConnected) {
+			drawerTargets.set(trigger, resolveDrawer(trigger));
 		}
 	});
 	syncDrawerTriggers();
@@ -155,22 +129,26 @@ const restoreDraft = (panel) => {
 };
 
 const FOCUSABLE_SELECTOR = 'a[href], button, input, select, textarea, summary, [contenteditable], [tabindex]';
-const openFilterDrawer = (trigger, { panel, source }) => {
-	const inlinePanel = findInlinePanel(trigger);
+const findDesignedCloseControl = (panel) => panel.querySelector(CLOSE_CONTROL_SELECTOR);
+
+const openFilterDrawer = (trigger, { panel, source, overlay: authoredOverlay }) => {
 	const sourceWasHidden = source?.hasAttribute('data-filter-drawer-source');
 	source?.setAttribute('data-filter-drawer-source', '');
 	const drawer = document.createElement('div');
 	drawer.className = 'kirki-filter-drawer';
-	drawer.dataset.ecomSettings = trigger.dataset.ecomSettings ?? trigger.dataset.filterDrawerSettings ?? '{}';
+	drawer.dataset.ecomSettings = trigger.dataset.ecomSettings ?? '{}';
 	const settings = getSettings(drawer);
-	const authoredOverlay = source?.querySelector(OVERLAY_SELECTOR) || panel.querySelector(OVERLAY_SELECTOR);
-	if (typeof settings.position === 'string') {
-		settings.position = { x: settings.position };
-		drawer.dataset.ecomSettings = JSON.stringify(settings);
-	}
 	drawer.setAttribute('role', 'dialog');
 	drawer.setAttribute('aria-modal', 'true');
-	drawer.setAttribute('aria-label', settings.title);
+	const heading = panel.querySelector('[data-filter-drawer-heading], h1, h2, h3, h4, h5, h6, [role="heading"]') ||
+		panel.querySelector(':scope > :first-child [data-kirki]');
+	const originalHeadingId = heading?.id;
+	if (heading) {
+		if (!heading.id) heading.id = `kirki-filter-drawer-heading-${Math.random().toString(36).slice(2)}`;
+		drawer.setAttribute('aria-labelledby', heading.id);
+	} else if (panel.hasAttribute('aria-label')) {
+		drawer.setAttribute('aria-label', panel.getAttribute('aria-label'));
+	}
 	drawer.tabIndex = -1;
 	drawer.dataset.filterDrawerScope = settings.apply;
 	applySettingsStyles(drawer);
@@ -192,24 +170,6 @@ const openFilterDrawer = (trigger, { panel, source }) => {
 		panel.before(overlay);
 	}
 
-	let results;
-	if (settings.apply === 'view-result' && !panel.querySelector(APPLY_SELECTOR)) {
-		results = document.createElement('div');
-		results.className = 'kirki-filter-drawer-footer';
-		const button = document.createElement('button');
-		button.type = 'button';
-		button.setAttribute('kirki-ecom-action', 'filter-apply');
-		const defaultState = document.createElement('span');
-		defaultState.dataset.filterApplyState = 'default';
-		defaultState.innerHTML = '<span>Show</span> <span kirki-ecom-meta="filter-result-count"></span> <span>results</span>';
-		const disabledState = document.createElement('span');
-		disabledState.dataset.filterApplyState = 'disabled';
-		disabledState.textContent = 'Apply filter';
-		button.append(defaultState, disabledState);
-		results.append(button);
-		panel.append(results);
-	}
-
 	const closeControl = findDesignedCloseControl(panel);
 	const originalCloseControlHidden = closeControl?.hidden;
 	let fallbackClose;
@@ -218,22 +178,11 @@ const openFilterDrawer = (trigger, { panel, source }) => {
 		fallbackClose.type = 'button';
 		fallbackClose.className = 'kirki-filter-drawer-close';
 		fallbackClose.setAttribute('data-ecom-close', 'true');
-		fallbackClose.setAttribute('aria-label', settings.closeLabel);
+		fallbackClose.setAttribute('aria-label', heading?.textContent.trim()
+			? `Close ${heading.textContent.trim()}`
+			: 'Close filters');
 		fallbackClose.textContent = '×';
 		panel.prepend(fallbackClose);
-	}
-	const addedAttributes = [];
-	if (closeControl) {
-		const attributes = { 'data-ecom-close': 'true', 'aria-label': settings.closeLabel };
-		if (!closeControl.matches('button, input')) {
-			attributes.role = 'button';
-			attributes.tabindex = '0';
-		}
-		Object.entries(attributes).forEach(([name, value]) => {
-			if (closeControl.hasAttribute(name)) return;
-			closeControl.setAttribute(name, value);
-			addedAttributes.push(name);
-		});
 	}
 	if (closeControl && settings.closeButton === false) closeControl.hidden = true;
 
@@ -243,9 +192,7 @@ const openFilterDrawer = (trigger, { panel, source }) => {
 		overlay?.removeEventListener('click', onOverlayClick, true);
 		if (closeControl) closeControl.hidden = originalCloseControlHidden;
 		if (settings.apply === 'view-result') restoreDraft(panel);
-		addedAttributes.forEach((name) => closeControl.removeAttribute(name));
 		panel.removeAttribute('data-filter-drawer-content');
-		results?.remove();
 		fallbackClose?.remove();
 		if (!sourceWasHidden) source?.removeAttribute('data-filter-drawer-source');
 		if (overlayPosition) {
@@ -253,8 +200,8 @@ const openFilterDrawer = (trigger, { panel, source }) => {
 			overlay.hidden = originalOverlayHidden;
 		}
 		originalPosition.replaceWith(panel);
+		if (heading && !originalHeadingId) heading.removeAttribute('id');
 		drawer.remove();
-		syncDrawerWidth(drawer);
 		background.forEach((element) => { element.inert = false; });
 		trigger.setAttribute('aria-expanded', 'false');
 		openDrawer = undefined;
@@ -314,7 +261,7 @@ const openFilterDrawer = (trigger, { panel, source }) => {
 	showAsset(drawer);
 	playEnterAnimation(drawer);
 	trigger.setAttribute('aria-expanded', 'true');
-	openDrawer = { drawer, trigger, inlinePanel, close };
+	openDrawer = { drawer, trigger, close };
 	document.addEventListener('keydown', onKeyDown, true);
 	(drawer.querySelector('[autofocus]') || drawer).focus({ preventScroll: true });
 	syncApplyButtons();
@@ -325,7 +272,7 @@ document.addEventListener('click', (event) => {
 	const trigger = event.target?.closest?.(DRAWER_TRIGGER_SELECTOR);
 	if (!trigger || trigger.hasAttribute('disabled') || !isShown(trigger) || openDrawer) return;
 
-	const drawer = findDrawer(trigger);
+	const drawer = drawerTargets.get(trigger);
 	if (!drawer) return;
 
 	event.preventDefault();

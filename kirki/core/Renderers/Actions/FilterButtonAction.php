@@ -18,8 +18,8 @@ class FilterButtonAction extends EcomAction
         $tags->set_attribute('type', 'button');
         $properties = $this->element['properties'] ?? [];
         $settings   = $properties['settings'] ?? [];
-        $position   = $settings['position'] ?? 'left';
-        $position   = is_array($position) ? ($position['x'] ?? 'left') : $position;
+        // Read legacy saved strings, but always emit the canonical { x } shape.
+        $position   = $settings['position']['x'] ?? $settings['position'] ?? 'left';
         $show_on    = $settings['drawerBreakpoint'] ?? '';
         if ('' === $show_on) {
             $show_on = isset(GlobalData::get_view_port_list()['tablet']) ? 'tablet' : 'md';
@@ -37,17 +37,11 @@ class FilterButtonAction extends EcomAction
         }
         $tags->set_attribute('data-ecom-settings', wp_json_encode(
             [
-                'position'            => [
-                    'x' => 'right' === $position ? 'right' : 'left',
-                ],
+                'position'            => ['x' => 'right' === $position ? 'right' : 'left'],
                 'apply'               => 'view-result' === ($settings['apply'] ?? '') ? 'view-result' : 'instant',
                 'closeOnClickOutside' => $settings['closeOnClickOutside'] ?? true,
                 'closeButton'         => $settings['closeButton'] ?? true,
                 'overlayBackground'   => $settings['overlayBackground'] ?? true,
-                'title'               => __('Filters', 'kirki-ecommerce'),
-                'closeLabel'          => __('Close filters', 'kirki-ecommerce'),
-                'applyLabel'          => __('Show results', 'kirki-ecommerce'),
-                'applyCountLabel'     => __('Show %s results', 'kirki-ecommerce'),
             ]
         ));
     }

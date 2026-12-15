@@ -48,7 +48,7 @@ const FilterDrawerSettings = () => {
 		viewports,
 	);
 	const {
-		position = 'left',
+		position = { x: 'left' },
 		apply = 'instant',
 		closeOnClickOutside = true,
 		closeButton = true,
@@ -95,8 +95,8 @@ const FilterDrawerSettings = () => {
 				<Label name={__('Position', 'kirki-ecommerce')} />
 				<Select
 					options={POSITION_OPTIONS}
-					value={typeof position === 'string' ? position : position?.x || 'left'}
-					onChange={(_, value) => update({ position: value })}
+					value={position.x || (typeof position === 'string' ? position : 'left')}
+					onChange={(_, value) => update({ position: { x: value } })}
 					size="sm"
 				/>
 			</Wrapper>

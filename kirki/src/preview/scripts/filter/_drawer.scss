@@ -96,23 +96,6 @@ html:has(.kirki-filter-drawer[data-open]) {
 	display: none !important;
 }
 
-.kirki-filter-drawer-footer {
-	padding: 16px 24px 0;
-
-	button {
-		display: block;
-		width: 100%;
-		padding: 12px 16px;
-		border: 0;
-		border-radius: 8px;
-		background: #111111;
-		color: #ffffff;
-		font: inherit;
-		font-weight: 600;
-		cursor: pointer;
-	}
-}
-
 .kirki-filter-drawer-close {
 	display: block;
 	margin-inline-start: auto;
