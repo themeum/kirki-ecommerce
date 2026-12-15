@@ -1,5 +1,5 @@
 info:
-  name: submit review (second product)
+  name: submit review second product
   type: http
   seq: 8
   tags:
@@ -7,14 +7,19 @@ info:
 
 http:
   method: POST
-  url: "{{baseUrl}}/products/{{review_product_id_2}}/reviews"
+  url: "{{baseUrl}}/account/reviews"
   body:
     type: json
     data: |-
       {
-        "rating": 4,
-        "title": "Bruno review test B",
-        "content": "Good quality for the price. I would buy it again."
+        "reviews": [
+          {
+            "product_id": {{review_product_id_2}},
+            "rating": 4,
+            "title": "Bruno review test B",
+            "content": "Good value. The colour is a little darker than the photo."
+          }
+        ]
       }
   auth: inherit
 
@@ -22,15 +27,15 @@ runtime:
   scripts:
     - type: after-response
       code: |-
-        if (res.status === 201 && res.body.data && res.body.data.id) {
-          bru.setVar('review_id_2', res.body.data.id);
+        if (res.status === 201 && res.body.data && res.body.data.length) {
+          bru.setVar('review_id_2', res.body.data[0].id);
         }
     - type: tests
       code: |-
         test('stores a review of the second product', function () {
           expect(res.status).to.equal(201);
-          expect(res.body.data.product_id).to.equal(Number(bru.getVar('review_product_id_2')));
-          expect(res.body.data.rating).to.equal(4);
+          expect(res.body.data[0].product_id).to.equal(Number(bru.getVar('review_product_id_2')));
+          expect(res.body.data[0].rating).to.equal(4);
         });
 
 settings:
@@ -44,15 +49,15 @@ examples:
   - name: 201 Response
     description: "Success - The review is stored"
     request:
-      url: "{{baseUrl}}/products/31/reviews"
+      url: "{{baseUrl}}/account/reviews"
       method: POST
       body:
         type: json
         data: |-
           {
-            "rating": 4,
-            "title": "Bruno review test B",
-            "content": "Good quality for the price. I would buy it again."
+            "reviews": [
+              { "product_id": 33, "rating": 4 }
+            ]
           }
     response:
       status: 201
@@ -64,17 +69,17 @@ examples:
         type: json
         data: |-
           {
-            "data": {
-              "id": 2,
-              "product_id": 31,
-              "rating": 4,
-              "title": "Bruno review test B",
-              "content": "Good quality for the price. I would buy it again.",
+            "data": [{
+              "id": 1,
+              "product_id": 32,
+              "rating": 5,
+              "title": "Great scarf",
+              "content": "Soft, warm and well made. I wear it every day.",
               "is_verified": false,
               "status": "pending",
               "created_at": "2026-12-02T07:37:39.769558Z",
               "updated_at": "2026-12-02T07:37:39.769558Z"
-            },
+            }],
             "message": "Thank you. Your review is waiting for approval.",
             "success": true
           }

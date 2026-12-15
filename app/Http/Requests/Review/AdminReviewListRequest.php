@@ -11,14 +11,14 @@ use Kirki\Ecommerce\Framework\Sanitizer;
 /**
  * Validates and sanitizes the filters, search, sort and page of the admin review list.
  *
- * @since 1.0.4
+ * @since 1.1.0
  */
 class AdminReviewListRequest extends Request
 {
     /**
      * @inheritDoc
      *
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function rules()
     {
@@ -26,6 +26,7 @@ class AdminReviewListRequest extends Request
             'status' => 'nullable|in:' . ReviewStatus::join(),
             'rating' => 'nullable|integer|min:1|max:5',
             'product_id' => 'nullable|integer|min:1',
+            'needs_reply' => 'nullable|boolean',
             'search' => 'nullable|string|max:191',
             'sort_by' => 'nullable|string',
             'sort_order' => 'nullable|string',
@@ -37,7 +38,7 @@ class AdminReviewListRequest extends Request
     /**
      * @inheritDoc
      *
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function filters()
     {
@@ -45,6 +46,7 @@ class AdminReviewListRequest extends Request
             'status' => Sanitizer::TEXT,
             'rating' => Sanitizer::INT,
             'product_id' => Sanitizer::INT,
+            'needs_reply' => Sanitizer::BOOL,
             'search' => Sanitizer::TEXT,
             'sort_by' => Sanitizer::TEXT,
             'sort_order' => Sanitizer::TEXT,

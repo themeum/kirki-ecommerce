@@ -9,7 +9,7 @@ use Kirki\Ecommerce\Framework\Concerns\HasConstants;
 /**
  * Bulk actions an administrator can run on product reviews.
  *
- * @since 1.0.4
+ * @since 1.1.0
  */
 final class ReviewBulkAction
 {

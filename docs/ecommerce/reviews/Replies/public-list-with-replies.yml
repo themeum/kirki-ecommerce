@@ -93,7 +93,12 @@ examples:
                 "verified_count": 0
               },
               "is_enabled_reviews": true,
-              "is_enabled_star_ratings": true
+              "viewer": {
+                "can_review": false,
+                "reason": "already_reviewed",
+                "would_be_verified": false,
+                "own_review": { "id": 1, "product_id": 32, "rating": 5, "status": "approved" }
+              }
             },
             "message": "Reviews retrieved successfully.",
             "success": true

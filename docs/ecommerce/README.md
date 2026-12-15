@@ -201,9 +201,6 @@ npx @usebruno/cli@4.4.0 run reviews -r --env kirki-ecommerce-env
 - Submitting a review allows 5 requests per minute for each visitor, and the run
   sends 4. Wait one minute before you run it again, or the submit requests
   answer `429`.
-- Three requests need a delivered order of the user that waits for a review.
-  They are skipped when the user has none. The logged-in user in `.env` is the
-  customer, so link that user to a customer with a delivered order to run them.
 
 ---
 

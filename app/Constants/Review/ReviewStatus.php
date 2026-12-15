@@ -9,7 +9,7 @@ use Kirki\Ecommerce\Framework\Concerns\HasConstants;
 /**
  * Moderation statuses of a product review.
  *
- * @since 1.0.4
+ * @since 1.1.0
  */
 final class ReviewStatus
 {

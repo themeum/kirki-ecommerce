@@ -131,7 +131,7 @@ examples:
 docs: |-
   ## Bulk Action
 
-  Applies one action to many reviews. `action` is `approve` (status `approved`), `unapprove` (`pending`), `spam`, `hide` (`hidden`) or `delete` (the review and its replies are deleted).
+  Applies one action to many reviews. `action` is `approve` (status `approved`), `unapprove` (`pending`), `spam`, `hide` (`hidden`) or `delete` (the review and its reply are deleted). Send one ID to act on one review; there is no route for one review.
 
   - `ids` is a list with at least one review ID. An ID that matches no review is ignored.
   - All changes are saved together. If a database error stops the action, nothing changes.

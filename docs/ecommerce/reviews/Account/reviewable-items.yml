@@ -12,12 +12,6 @@ http:
 
 runtime:
   scripts:
-    - type: after-response
-      code: |-
-        // When the logged-in user has a delivered order that waits for a review, the next requests use it.
-        const items = (res.body && res.body.data) || [];
-        bru.setVar('review_order_id', items.length ? items[0].order_id : '');
-        bru.setVar('review_order_product_id', items.length ? items[0].product.id : '');
     - type: tests
       code: |-
         test('returns the delivered items that wait for a review', function () {
@@ -121,5 +115,3 @@ docs: |-
 
   Lists the items of delivered orders of the logged-in customer that wait for a review. Each product appears once, with its latest delivery.
   Unpublished products and products the customer already reviewed are left out. The list is empty when reviews are off.
-
-  The request saves the first order in the run variables `review_order_id` and `review_order_product_id`. The next requests use them. When the list is empty, they are skipped or use an order ID that does not exist.

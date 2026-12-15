@@ -6,17 +6,24 @@ info:
     - reviews
 
 http:
-  method: DELETE
-  url: "{{baseUrl}}/reviews/{{review_id}}"
+  method: POST
+  url: "{{baseUrl}}/reviews/bulk"
+  body:
+    type: json
+    data: |-
+      {
+        "action": "delete",
+        "ids": [{{review_id}}]
+      }
   auth: inherit
 
 runtime:
   scripts:
     - type: tests
       code: |-
-        test('deletes the review of the run', function () {
+        test('deletes the review of the run through the bulk route', function () {
           expect(res.status).to.equal(200);
-          expect(res.body.data).to.equal(true);
+          expect(res.body.data.affected).to.equal(1);
         });
 
 settings:
@@ -28,10 +35,17 @@ settings:
 
 examples:
   - name: 200 Response
-    description: "Success - The review and its replies are deleted"
+    description: "Success - One review is deleted"
     request:
-      url: "{{baseUrl}}/reviews/1"
-      method: DELETE
+      url: "{{baseUrl}}/reviews/bulk"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "action": "delete",
+            "ids": [1]
+          }
     response:
       status: 200
       statusText: OK
@@ -42,51 +56,14 @@ examples:
         type: json
         data: |-
           {
-            "data": true,
-            "message": "Review deleted successfully.",
-            "success": true
-          }
-  - name: 404 Response
-    description: "Failure - The review does not exist"
-    request:
-      url: "{{baseUrl}}/reviews/999999"
-      method: DELETE
-    response:
-      status: 404
-      statusText: Not Found
-      headers:
-        - name: Content-Type
-          value: application/json
-      body:
-        type: json
-        data: |-
-          {
-            "message": "Review not found.",
-            "success": false
-          }
-  - name: 401 Response
-    description: "Failure - Not logged in"
-    request:
-      url: "{{baseUrl}}/reviews/1"
-      method: DELETE
-    response:
-      status: 401
-      statusText: Unauthorized
-      headers:
-        - name: Content-Type
-          value: application/json
-      body:
-        type: json
-        data: |-
-          {
-            "code": "rest_forbidden",
-            "message": "You have to be logged in.",
             "data": {
-              "status": 401
-            }
+              "affected": 1
+            },
+            "message": "Reviews updated successfully.",
+            "success": true
           }
 
 docs: |-
   ## Delete Review
 
-  Deletes a review of any status, with its replies. A missing review answers 404. The author can then review the product again.
+  There is no route to delete one review. Send `POST /reviews/bulk` with the `delete` action and one ID. The review and its reply are deleted, and the author can review the product again.

@@ -1,22 +1,29 @@
 info:
-  name: delete review (again)
+  name: delete review again
   type: http
   seq: 2
   tags:
     - reviews
 
 http:
-  method: DELETE
-  url: "{{baseUrl}}/reviews/{{review_id}}"
+  method: POST
+  url: "{{baseUrl}}/reviews/bulk"
+  body:
+    type: json
+    data: |-
+      {
+        "action": "delete",
+        "ids": [{{review_id}}]
+      }
   auth: inherit
 
 runtime:
   scripts:
     - type: tests
       code: |-
-        test('the review is gone, so a second delete answers 404', function () {
-          expect(res.status).to.equal(404);
-          expect(res.body.message).to.equal('Review not found.');
+        test('the review is gone, so a second delete changes nothing', function () {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.affected).to.equal(0);
         });
 
 settings:
@@ -27,14 +34,21 @@ settings:
   forwardAuthorizationHeader: true
 
 examples:
-  - name: 404 Response
-    description: "Failure - The review does not exist"
+  - name: 200 Response
+    description: "Success - The ID matches no review. Nothing changes"
     request:
-      url: "{{baseUrl}}/reviews/1"
-      method: DELETE
+      url: "{{baseUrl}}/reviews/bulk"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "action": "delete",
+            "ids": [1]
+          }
     response:
-      status: 404
-      statusText: Not Found
+      status: 200
+      statusText: OK
       headers:
         - name: Content-Type
           value: application/json
@@ -42,11 +56,14 @@ examples:
         type: json
         data: |-
           {
-            "message": "Review not found.",
-            "success": false
+            "data": {
+              "affected": 0
+            },
+            "message": "Reviews updated successfully.",
+            "success": true
           }
 
 docs: |-
-  ## Delete Review (Again)
+  ## Delete Review Again
 
-  Deletes the review of **delete review** a second time. The review is gone, so the answer is 404.
+  Sends the same delete again. An ID that matches no review is ignored, so the answer is 200 with `affected` 0.

@@ -1,0 +1,104 @@
+info:
+  name: submit reviews (validation)
+  type: http
+  seq: 2
+  tags:
+    - reviews
+
+http:
+  method: POST
+  url: "{{baseUrl}}/account/reviews"
+  body:
+    type: json
+    data: |-
+      {
+        "reviews": [
+          { "product_id": {{review_product_id_2}}, "rating": 5 },
+          { "product_id": {{review_product_id_2}}, "rating": 4 }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('a product sent twice answers 422 and stores nothing', function () {
+          expect(res.status).to.equal(422);
+          expect(res.body.errors).to.have.property('reviews');
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 422 Response
+    description: "Failure - A product is in the list twice"
+    request:
+      url: "{{baseUrl}}/account/reviews"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "reviews": [
+              { "product_id": 32, "rating": 5 },
+              { "product_id": 32, "rating": 4 }
+            ]
+          }
+    response:
+      status: 422
+      statusText: Unprocessable Entity
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Validation failed!",
+            "errors": {
+              "reviews": [
+                "Send one review for each product."
+              ]
+            },
+            "success": false
+          }
+  - name: 422 Response (empty list)
+    description: "Failure - The list is empty"
+    request:
+      url: "{{baseUrl}}/account/reviews"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "reviews": []
+          }
+    response:
+      status: 422
+      statusText: Unprocessable Entity
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Validation failed!",
+            "errors": {
+              "reviews": [
+                "The field  must have at least 1 items."
+              ]
+            },
+            "success": false
+          }
+
+docs: |-
+  ## Submit Reviews (Validation)
+
+  Sends two reviews of the same product in one request. Each product can be in the list only once, so the answer is 422 and nothing is stored. A missing or empty `reviews` list also answers 422.

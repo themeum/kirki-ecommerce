@@ -9,7 +9,7 @@ use Kirki\Ecommerce\App\DTO\ListFilterDTO;
 /**
  * Filters for the public review list of one product.
  *
- * @since 1.0.4
+ * @since 1.1.0
  */
 class ReviewListFilterDTO extends ListFilterDTO
 {

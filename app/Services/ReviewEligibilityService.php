@@ -26,17 +26,17 @@ use function Kirki\Ecommerce\Framework\throw_if;
  *
  * Every endpoint that creates a review asks this service, so the eligibility answer and a submit never disagree.
  *
- * @since 1.0.4
+ * @since 1.1.0
  */
 class ReviewEligibilityService
 {
     /**
      * Check whether a visitor can review a product.
      *
-     * The checks run in this order: reviews are on, the product is published, the permission needs a login,
+     * The checks run in this order: reviews are on, the product is published, the visitor is logged in,
      * the user has no review yet, and the permission needs a delivered purchase.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param int $product_id Product ID.
      * @param int $user_id    WordPress user ID; 0 for a guest.
@@ -54,27 +54,20 @@ class ReviewEligibilityService
             return $this->refuse($result, ReviewIneligibleReason::PRODUCT_UNAVAILABLE);
         }
 
-        $permission = $this->permission();
-        $is_guest = $user_id <= 0;
-
-        if ($is_guest && $permission !== ReviewPermission::ANYONE) {
+        if ($user_id <= 0) {
             return $this->refuse($result, ReviewIneligibleReason::LOGIN_REQUIRED);
         }
 
-        $order_item = $is_guest ? null : $this->find_verified_order_item($product_id, $user_id);
+        $order_item = $this->find_verified_order_item($product_id, $user_id);
         $result->order_item_id = $order_item ? (int) $order_item->id : null;
         $result->would_be_verified = $order_item !== null;
-        $result->requires_guest_fields = $is_guest;
+        $result->own_review = Review::where(['product_id' => $product_id, 'user_id' => $user_id])->first();
 
-        if (!$is_guest) {
-            $result->own_review = Review::where(['product_id' => $product_id, 'user_id' => $user_id])->first();
-
-            if ($result->own_review) {
-                return $this->refuse($result, ReviewIneligibleReason::ALREADY_REVIEWED);
-            }
+        if ($result->own_review) {
+            return $this->refuse($result, ReviewIneligibleReason::ALREADY_REVIEWED);
         }
 
-        if ($permission === ReviewPermission::VERIFIED_BUYERS && !$result->would_be_verified) {
+        if ($this->permission() === ReviewPermission::VERIFIED_BUYERS && !$result->would_be_verified) {
             return $this->refuse($result, ReviewIneligibleReason::PURCHASE_REQUIRED);
         }
 
@@ -86,7 +79,7 @@ class ReviewEligibilityService
     /**
      * Stop with the status of the reason when the visitor cannot review.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param ReviewEligibilityDTO $result The answer from check().
      * @return void
@@ -111,7 +104,7 @@ class ReviewEligibilityService
      * The order must be delivered, whatever its payment status. The most recently delivered matching
      * item wins.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param int $product_id Product ID.
      * @param int $user_id    WordPress user ID.
@@ -138,7 +131,7 @@ class ReviewEligibilityService
      * Each product appears once, with its most recent delivery. Products that are not published and
      * products the user already reviewed are left out. The list is empty when reviews are off.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param int $user_id WordPress user ID.
      * @param int $limit   Largest number of entries to return.
@@ -209,7 +202,7 @@ class ReviewEligibilityService
      *
      * An order counts when it is delivered. The payment status does not matter.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param int $user_id WordPress user ID.
      * @return QueryBuilder
@@ -226,7 +219,7 @@ class ReviewEligibilityService
     /**
      * Fill an answer that refuses the review for a reason.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param ReviewEligibilityDTO $result The answer being built.
      * @param string               $reason One of ReviewIneligibleReason.
@@ -243,7 +236,7 @@ class ReviewEligibilityService
     /**
      * Check whether reviews are turned on.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @return bool
      */
@@ -255,7 +248,7 @@ class ReviewEligibilityService
     /**
      * Get the permission setting, or the strictest value when the stored one is not a known value.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @return string One of ReviewPermission.
      */

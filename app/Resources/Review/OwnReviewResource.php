@@ -9,14 +9,14 @@ use Kirki\Ecommerce\Framework\Resource;
 /**
  * API resource for a review shown to its own author, with the status the public list hides.
  *
- * @since 1.0.4
+ * @since 1.1.0
  */
 class OwnReviewResource extends Resource
 {
     /**
      * Convert the review to an array.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @return array<string, mixed>
      */

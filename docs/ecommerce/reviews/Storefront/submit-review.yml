@@ -7,15 +7,20 @@ info:
 
 http:
   method: POST
-  url: "{{baseUrl}}/products/{{review_product_id}}/reviews"
+  url: "{{baseUrl}}/account/reviews"
   body:
     type: json
     data: |-
       {
-        "rating": 5,
-        "title": "Bruno review test A",
-        "content": "Soft, warm and well made. I wear it every day.",
-        "hp_url": ""
+        "reviews": [
+          {
+            "product_id": {{review_product_id}},
+            "rating": 5,
+            "title": "Bruno review test A",
+            "content": "Soft, warm and well made. I wear it every day.",
+            "hp_url": ""
+          }
+        ]
       }
   auth: inherit
 
@@ -23,14 +28,15 @@ runtime:
   scripts:
     - type: after-response
       code: |-
-        if (res.status === 201 && res.body.data && res.body.data.id) {
-          bru.setVar('review_id', res.body.data.id);
+        if (res.status === 201 && res.body.data && res.body.data.length) {
+          bru.setVar('review_id', res.body.data[0].id);
         }
     - type: tests
       code: |-
         test('stores the review and holds it for approval', function () {
           expect(res.status).to.equal(201);
-          const review = res.body.data;
+          expect(res.body.data).to.have.lengthOf(1);
+          const review = res.body.data[0];
           expect(review.id).to.be.a('number');
           expect(review.product_id).to.equal(Number(bru.getVar('review_product_id')));
           expect(review.rating).to.equal(5);
@@ -47,17 +53,22 @@ settings:
 
 examples:
   - name: 201 Response
-    description: "Success - The review is stored. With manual moderation it is pending"
+    description: "Success - The reviews are stored. With manual moderation they are pending"
     request:
-      url: "{{baseUrl}}/products/32/reviews"
+      url: "{{baseUrl}}/account/reviews"
       method: POST
       body:
         type: json
         data: |-
           {
-            "rating": 5,
-            "title": "Great scarf",
-            "content": "Soft, warm and well made. I wear it every day."
+            "reviews": [
+              {
+                "product_id": 32,
+                "rating": 5,
+                "title": "Great scarf",
+                "content": "Soft, warm and well made. I wear it every day."
+              }
+            ]
           }
     response:
       status: 201
@@ -69,7 +80,7 @@ examples:
         type: json
         data: |-
           {
-            "data": {
+            "data": [{
               "id": 1,
               "product_id": 32,
               "rating": 5,
@@ -79,61 +90,22 @@ examples:
               "status": "pending",
               "created_at": "2026-12-02T07:37:39.769558Z",
               "updated_at": "2026-12-02T07:37:39.769558Z"
-            },
-            "message": "Thank you. Your review is waiting for approval.",
-            "success": true
-          }
-  - name: 201 Response (guest)
-    description: "Success - A guest sends a name and an email"
-    request:
-      url: "{{baseUrl}}/products/32/reviews"
-      method: POST
-      body:
-        type: json
-        data: |-
-          {
-            "rating": 5,
-            "title": "Great scarf",
-            "content": "Soft, warm and well made. I wear it every day.",
-            "author_name": "Sam Guest",
-            "author_email": "sam@example.com"
-          }
-    response:
-      status: 201
-      statusText: Created
-      headers:
-        - name: Content-Type
-          value: application/json
-      body:
-        type: json
-        data: |-
-          {
-            "data": {
-              "id": 2,
-              "product_id": 32,
-              "rating": 5,
-              "title": "Great scarf",
-              "content": "Soft, warm and well made. I wear it every day.",
-              "is_verified": false,
-              "status": "pending",
-              "created_at": "2026-12-02T07:37:39.769558Z",
-              "updated_at": "2026-12-02T07:37:39.769558Z"
-            },
+            }],
             "message": "Thank you. Your review is waiting for approval.",
             "success": true
           }
   - name: 401 Response
-    description: "Failure - A guest tries to review when reviews need a login"
+    description: "Failure - A guest cannot review"
     request:
-      url: "{{baseUrl}}/products/32/reviews"
+      url: "{{baseUrl}}/account/reviews"
       method: POST
       body:
         type: json
         data: |-
           {
-            "rating": 5,
-            "author_name": "Sam Guest",
-            "author_email": "sam@example.com"
+            "reviews": [
+              { "product_id": 32, "rating": 5 }
+            ]
           }
     response:
       status: 401
@@ -150,15 +122,17 @@ examples:
             "success": false
           }
   - name: 409 Response
-    description: "Failure - The user or the email already reviewed this product"
+    description: "Failure - The user already reviewed this product"
     request:
-      url: "{{baseUrl}}/products/32/reviews"
+      url: "{{baseUrl}}/account/reviews"
       method: POST
       body:
         type: json
         data: |-
           {
-            "rating": 4
+            "reviews": [
+              { "product_id": 32, "rating": 4 }
+            ]
           }
     response:
       status: 409
@@ -177,13 +151,15 @@ examples:
   - name: 422 Response
     description: "Failure - A field is not valid"
     request:
-      url: "{{baseUrl}}/products/32/reviews"
+      url: "{{baseUrl}}/account/reviews"
       method: POST
       body:
         type: json
         data: |-
           {
-            "rating": 9
+            "reviews": [
+              { "product_id": 32, "rating": 9 }
+            ]
           }
     response:
       status: 422
@@ -197,7 +173,7 @@ examples:
           {
             "message": "Validation failed!",
             "errors": {
-              "rating": [
+              "reviews.0.rating": [
                 "The field  must be less than or equal to 5."
               ]
             },
@@ -206,13 +182,15 @@ examples:
   - name: 429 Response
     description: "Failure - More than 5 submits in one minute"
     request:
-      url: "{{baseUrl}}/products/32/reviews"
+      url: "{{baseUrl}}/account/reviews"
       method: POST
       body:
         type: json
         data: |-
           {
-            "rating": 5
+            "reviews": [
+              { "product_id": 32, "rating": 5 }
+            ]
           }
     response:
       status: 429
@@ -227,24 +205,18 @@ examples:
             "code": "rest_too_many_requests",
             "message": "Too Many Requests.",
             "data": {
-              "status": 429,
-              "headers": {
-                "Retry-After": "60",
-                "X-RateLimit-Limit": "5",
-                "X-RateLimit-Remaining": "0",
-                "X-RateLimit-Reset": "1796197430"
-              }
+              "status": 429
             }
           }
 
 docs: |-
   ## Submit Review
 
-  Submits one review for a product. A logged-in user's name and email come from the account. A guest sends `author_name` and `author_email`.
+  Submits one or more reviews for the logged-in customer. Send `reviews`, a list of entries, one for each product. The name and email come from the account. Guests cannot review.
 
-  - `rating` is required, a whole number from 1 to 5. `title` is optional, up to 150 characters. `content` is optional, but 20 to 1500 characters when given.
-  - `hp_url` is a honeypot. Leave it empty. A request with a value in it stores nothing and answers 201 like a success, so a bot learns nothing.
-  - With `review_moderation` set to `auto` the review is `approved` at once. With `manual` it is `pending`.
-  - A refused submit answers 401 (`login_required`), 403 (`disabled` or `purchase_required`), 404 (`product_unavailable`) or 409 (`already_reviewed`). The fields are checked first, so a bad field answers 422.
+  - Each entry has `product_id` (required), `rating` (required, a whole number from 1 to 5), `title` (optional, up to 150 characters) and `content` (optional, 20 to 1500 characters when given). A product can be in the list only once.
+  - `hp_url` is a honeypot. Leave it empty. A request with a value in it stores nothing and answers 201 with an empty list, so a bot learns nothing.
+  - With `review_moderation` set to `auto` the reviews are `approved` at once. With `manual` they are `pending`.
+  - It is all or nothing. A refused entry answers 403 (`disabled` or `purchase_required`), 404 (`product_unavailable`) or 409 (`already_reviewed`), and no review is stored. The fields are checked first, so a bad field answers 422.
   - One visitor can send 5 submits per minute. More answers 429.
   - The request saves the review ID in the run variable `review_id`.

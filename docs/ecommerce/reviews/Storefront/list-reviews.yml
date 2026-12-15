@@ -34,7 +34,7 @@ runtime:
   scripts:
     - type: tests
       code: |-
-        test('is public and returns the page, the summary and the review flags', function () {
+        test('is public and returns the page, the summary, the review flag and the viewer', function () {
           expect(res.status).to.equal(200);
           const data = res.body.data;
           expect(data.reviews.results).to.be.an('array');
@@ -43,6 +43,15 @@ runtime:
           expect(data.summary).to.have.all.keys('count', 'average', 'breakdown', 'verified_count');
           expect(data.summary.breakdown).to.have.all.keys('1', '2', '3', '4', '5');
           expect(data.is_enabled_reviews).to.equal(true);
+          expect(data).to.not.have.property('is_enabled_star_ratings');
+          expect(data.viewer).to.have.all.keys('can_review', 'reason', 'would_be_verified', 'own_review');
+        });
+
+        test('a logged-in customer with no review of the product can review it', function () {
+          const viewer = res.body.data.viewer;
+          expect(viewer.can_review).to.equal(true);
+          expect(viewer.reason).to.equal(null);
+          expect(viewer.own_review).to.equal(null);
         });
 
         test('a public review has no email, no status and no user id', function () {
@@ -60,7 +69,7 @@ settings:
 
 examples:
   - name: 200 Response
-    description: "Success - A page of approved reviews with the summary and the review flags"
+    description: "Success - A page of approved reviews with the summary, the review flag and the viewer"
     request:
       url: "{{baseUrl}}/products/32/reviews"
       method: GET
@@ -124,7 +133,12 @@ examples:
                 "verified_count": 0
               },
               "is_enabled_reviews": true,
-              "is_enabled_star_ratings": true
+              "viewer": {
+                "can_review": true,
+                "reason": null,
+                "would_be_verified": false,
+                "own_review": null
+              }
             },
             "message": "Reviews retrieved successfully.",
             "success": true
@@ -186,4 +200,5 @@ docs: |-
   - `page` and `limit` page the list. The default `limit` is 10, and there is no maximum.
   - Each review has `id`, `rating`, `title`, `content`, `author_name`, `is_verified`, `created_at` and `replies`. There is no email, status or user ID.
   - `summary` covers all approved reviews and does not change with the filters.
+  - `viewer` tells what the current visitor can do: `can_review`, `reason` (`disabled`, `product_unavailable`, `login_required`, `already_reviewed` or `purchase_required`, or `null`), `would_be_verified` and `own_review` (the visitor's review with its `status`, or `null`). A guest gets `login_required`.
   - A missing or unpublished product answers 404. When reviews are off, the list is empty.

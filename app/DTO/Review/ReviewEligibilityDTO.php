@@ -10,7 +10,7 @@ use Kirki\Ecommerce\Framework\DTO;
 /**
  * Answer to "can this visitor review this product?".
  *
- * @since 1.0.4
+ * @since 1.1.0
  */
 class ReviewEligibilityDTO extends DTO
 {
@@ -25,9 +25,6 @@ class ReviewEligibilityDTO extends DTO
 
     /** @var bool Whether a review written now would be marked verified. */
     public $would_be_verified = false;
-
-    /** @var bool Whether the visitor must send a name and an email. */
-    public $requires_guest_fields = false;
 
     /** @var Review|null The visitor's own review of the product, when it exists. */
     public $own_review;

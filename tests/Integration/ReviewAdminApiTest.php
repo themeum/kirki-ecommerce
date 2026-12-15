@@ -22,7 +22,7 @@ class ReviewAdminApiTest extends RestTestCase
      * Calls recorded by the hook listener, keyed by hook name.
      *
      * @var array<string, array<int, array>>
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected $hook_calls = [];
 
@@ -30,7 +30,7 @@ class ReviewAdminApiTest extends RestTestCase
      * Turn reviews on and listen to the review hooks.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function setUp(): void
     {
@@ -50,7 +50,7 @@ class ReviewAdminApiTest extends RestTestCase
      * Create a published product and return its ID.
      *
      * @return int
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function published_product(): int
     {
@@ -62,7 +62,7 @@ class ReviewAdminApiTest extends RestTestCase
      *
      * @param array<string, mixed> $params Query parameters.
      * @return array<string, mixed> The `data` part of the response.
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function admin_list(array $params = []): array
     {
@@ -74,7 +74,7 @@ class ReviewAdminApiTest extends RestTestCase
      *
      * @param array<string, mixed> $params Query parameters.
      * @return int[]
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function admin_ids(array $params = []): array
     {
@@ -85,7 +85,7 @@ class ReviewAdminApiTest extends RestTestCase
      * Every admin route answers 401 to a guest and 403 to a customer.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_admin_routes_are_for_administrators_only(): void
     {
@@ -93,9 +93,8 @@ class ReviewAdminApiTest extends RestTestCase
             ['GET', 'reviews'],
             ['GET', 'reviews/summary'],
             ['POST', 'reviews/bulk'],
-            ['GET', 'reviews/1'],
-            ['PATCH', 'reviews/1/status'],
-            ['DELETE', 'reviews/1'],
+            ['PUT', 'reviews/1/reply'],
+            ['DELETE', 'reviews/1/reply'],
         ];
 
         $this->logout();
@@ -113,7 +112,7 @@ class ReviewAdminApiTest extends RestTestCase
      * The list shows reviews of every product with product and customer data.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_list_shows_all_products_with_customer_data(): void
     {
@@ -135,16 +134,72 @@ class ReviewAdminApiTest extends RestTestCase
         $this->assertEquals($a, $entry['product']['id']);
         $this->assertSame('Test Product', $entry['product']['title']);
         $this->assertArrayHasKey('slug', $entry['product']);
-        $this->assertSame(2, $entry['reply_count']);
         $this->assertTrue($entry['has_reply']);
+        $this->assertSame('Thanks', $entry['reply']['content']);
+        $this->assertNull($entry['order']);
         $this->assertArrayNotHasKey('replies', $entry);
+        $this->assertArrayNotHasKey('reply_count', $entry);
+    }
+
+    /**
+     * A review verified against an order shows that order, and a review with no reply has a null reply.
+     *
+     * @return void
+     * @since 1.1.0
+     */
+    public function test_list_shows_the_order_of_a_verified_review(): void
+    {
+        $product_id = $this->published_product();
+        $user_id = $this->create_shopper();
+        $order = $this->create_order_for_user($user_id, [$product_id]);
+        $review = $this->make_review($product_id, [
+            'user_id' => $user_id,
+            'is_verified' => true,
+            'order_item_id' => $this->order_item_of($order, $product_id)->id,
+        ]);
+
+        $entry = array_column($this->admin_list()['reviews']['results'], null, 'id')[$review->id];
+
+        $this->assertEquals($order->id, $entry['order']['id']);
+        $this->assertSame($order->order_number, $entry['order']['order_number']);
+        $this->assertFalse($entry['has_reply']);
+        $this->assertNull($entry['reply']);
+    }
+
+    /**
+     * The need-a-reply filter lists approved reviews with no reply at any rating, whatever the status filter.
+     *
+     * @return void
+     * @since 1.1.0
+     */
+    public function test_needs_reply_filter(): void
+    {
+        $product_id = $this->published_product();
+        $five = $this->make_review($product_id, ['rating' => 5]);
+        $one = $this->make_review($product_id, ['rating' => 1]);
+        $replied = $this->make_review($product_id, ['rating' => 1]);
+        ReviewReply::create(['review_id' => $replied->id, 'content' => 'Sorry']);
+        $this->make_review($product_id, ['status' => ReviewStatus::PENDING]);
+        $this->make_review($product_id, ['status' => ReviewStatus::HIDDEN]);
+
+        $ids = $this->admin_ids(['needs_reply' => 1]);
+        sort($ids);
+        $expected = [(int) $five->id, (int) $one->id];
+        sort($expected);
+
+        $this->assertSame($expected, $ids);
+        $this->assertSame($ids, (function () {
+            $ids = $this->admin_ids(['needs_reply' => 1, 'status' => 'pending']);
+            sort($ids);
+            return $ids;
+        })());
     }
 
     /**
      * Without a status filter spam is hidden, and a status filter shows only that status.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_default_hides_spam_and_status_filter_works(): void
     {
@@ -164,7 +219,7 @@ class ReviewAdminApiTest extends RestTestCase
      * An unknown status value answers 422.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_unknown_status_filter_answers_422(): void
     {
@@ -175,7 +230,7 @@ class ReviewAdminApiTest extends RestTestCase
      * The page size has a default of 10 and a maximum of 100; a larger value answers 422.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_page_size_default_and_custom(): void
     {
@@ -192,7 +247,7 @@ class ReviewAdminApiTest extends RestTestCase
      * `has_records` ignores the filters, so an empty search differs from an empty table.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_has_records_ignores_the_filters(): void
     {
@@ -210,7 +265,7 @@ class ReviewAdminApiTest extends RestTestCase
      * The product, rating and search filters work alone and together.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_filters_and_search_combine(): void
     {
@@ -235,7 +290,7 @@ class ReviewAdminApiTest extends RestTestCase
      * The framework `where_any()` does not escape `%` and `_`. Change this test when the framework does.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_search_does_not_escape_like_wildcards(): void
     {
@@ -250,7 +305,7 @@ class ReviewAdminApiTest extends RestTestCase
      * The status counts do not change with the filters and the search.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_counts_ignore_filters(): void
     {
@@ -272,7 +327,7 @@ class ReviewAdminApiTest extends RestTestCase
      * Sorting by rating orders the page, and an unknown field falls back to newest first.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_sort_by_rating_and_fallback(): void
     {
@@ -291,7 +346,7 @@ class ReviewAdminApiTest extends RestTestCase
      * The summary counts approved reviews only and gives the work counters.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_summary_counters(): void
     {
@@ -313,18 +368,18 @@ class ReviewAdminApiTest extends RestTestCase
         $this->assertEquals(2.6, $data['average']);
         $this->assertEquals([5 => 1, 4 => 1, 3 => 0, 2 => 1, 1 => 2], array_map('intval', $data['breakdown']));
         $this->assertSame(2, $data['pending_count']);
-        $this->assertSame(2, $data['needs_reply_count']);
+        $this->assertSame(4, $data['needs_reply_count']);
 
         ReviewReply::create(['review_id' => $low->id, 'content' => 'We are looking into it']);
         $data = $this->assert_api_success($this->request('GET', 'reviews/summary'))['data'];
-        $this->assertSame(1, $data['needs_reply_count']);
+        $this->assertSame(3, $data['needs_reply_count']);
     }
 
     /**
      * An empty store has a zero summary.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_summary_of_an_empty_store(): void
     {
@@ -337,12 +392,12 @@ class ReviewAdminApiTest extends RestTestCase
     }
 
     /**
-     * Approving makes a review public, and marking spam hides it again.
+     * Approving one review through bulk makes it public, and hiding or marking spam hides it again.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
-    public function test_status_change_shows_and_hides_the_review(): void
+    public function test_single_review_status_change_through_bulk(): void
     {
         $product_id = $this->published_product();
         $review = $this->make_review($product_id, ['status' => ReviewStatus::PENDING]);
@@ -352,14 +407,17 @@ class ReviewAdminApiTest extends RestTestCase
 
         $this->assertSame(0, $public()['summary']['count']);
 
-        $payload = $this->assert_api_success($this->request('PATCH', "reviews/{$review->id}/status", ['status' => 'approved']));
-        $this->assertSame('approved', $payload['data']['status']);
+        $payload = $this->assert_api_success($this->request('POST', 'reviews/bulk', ['action' => 'approve', 'ids' => [$review->id]]));
+        $this->assertSame(1, $payload['data']['affected']);
         $this->assertSame(1, $public()['summary']['count']);
         $this->assertCount(1, $this->hook_calls[DevHookNames::REVIEW_STATUS_CHANGED]);
         $this->assertSame('pending', $this->hook_calls[DevHookNames::REVIEW_STATUS_CHANGED][0][1]);
 
-        $this->assert_api_success($this->request('PATCH', "reviews/{$review->id}/status", ['status' => 'spam']));
+        $this->assert_api_success($this->request('POST', 'reviews/bulk', ['action' => 'hide', 'ids' => [$review->id]]));
         $this->assertSame(0, $public()['summary']['count']);
+        $this->assertContains((int) $review->id, $this->admin_ids(['status' => 'hidden']));
+
+        $this->assert_api_success($this->request('POST', 'reviews/bulk', ['action' => 'spam', 'ids' => [$review->id]]));
         $this->assertCount(0, $public()['reviews']['results']);
     }
 
@@ -367,57 +425,38 @@ class ReviewAdminApiTest extends RestTestCase
      * Setting the status a review already has succeeds and fires no hook.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_same_status_changes_nothing(): void
     {
         $review = $this->make_review($this->published_product());
 
-        $this->assert_api_success($this->request('PATCH', "reviews/{$review->id}/status", ['status' => 'approved']));
+        $this->assert_api_success($this->request('POST', 'reviews/bulk', ['action' => 'approve', 'ids' => [$review->id]]));
 
         $this->assertArrayNotHasKey(DevHookNames::REVIEW_STATUS_CHANGED, $this->hook_calls);
     }
 
     /**
-     * A bad status answers 422 and a missing review answers 404.
+     * The removed single-review routes are not served any more.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
-    public function test_status_change_errors(): void
+    public function test_removed_single_review_routes(): void
     {
         $review = $this->make_review($this->published_product());
 
-        $this->assert_validation_error($this->request('PATCH', "reviews/{$review->id}/status", ['status' => 'trash']));
-        $this->assert_validation_error($this->request('PATCH', "reviews/{$review->id}/status", []));
-        $this->assert_api_error($this->request('PATCH', 'reviews/99999999/status', ['status' => 'approved']), 404);
+        $this->assert_api_error($this->request('GET', "reviews/{$review->id}"), 404);
+        $this->assert_api_error($this->request('PATCH', "reviews/{$review->id}/status", ['status' => 'spam']), 404);
+        $this->assert_api_error($this->request('DELETE', "reviews/{$review->id}"), 404);
         $this->assertSame('approved', Review::find($review->id)->status);
-    }
-
-    /**
-     * One review shows with its replies, oldest first.
-     *
-     * @return void
-     * @since 1.0.4
-     */
-    public function test_show_returns_review_with_replies(): void
-    {
-        $review = $this->make_review($this->published_product());
-        ReviewReply::create(['review_id' => $review->id, 'content' => 'First']);
-        ReviewReply::create(['review_id' => $review->id, 'content' => 'Second']);
-
-        $data = $this->assert_api_success($this->request('GET', "reviews/{$review->id}"))['data'];
-
-        $this->assertSame(['First', 'Second'], array_column($data['replies'], 'content'));
-        $this->assertSame(2, $data['reply_count']);
-        $this->assert_api_error($this->request('GET', 'reviews/99999999'), 404);
     }
 
     /**
      * Approve, unapprove and spam work on many reviews, and unknown IDs are ignored.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_bulk_status_actions(): void
     {
@@ -432,11 +471,11 @@ class ReviewAdminApiTest extends RestTestCase
 
         $payload = $this->assert_api_success($this->request('POST', 'reviews/bulk', ['action' => 'approve', 'ids' => array_merge($ids, [99999999])]));
         $this->assertSame(5, $payload['data']['affected']);
-        $this->assertSame(5, Review::where('status', 'approved')->count());
+        $this->assertSame(5, Review::where_in('id', $ids)->where('status', 'approved')->count());
         $this->assertCount(5, $this->hook_calls[DevHookNames::REVIEW_STATUS_CHANGED]);
 
         $this->assert_api_success($this->request('POST', 'reviews/bulk', ['action' => 'unapprove', 'ids' => array_slice($ids, 0, 2)]));
-        $this->assertSame(2, Review::where('status', 'pending')->count());
+        $this->assertSame(2, Review::where_in('id', $ids)->where('status', 'pending')->count());
 
         $this->assert_api_success($this->request('POST', 'reviews/bulk', ['action' => 'spam', 'ids' => [$ids[4]]]));
         $this->assertSame('spam', Review::find($ids[4])->status);
@@ -449,7 +488,7 @@ class ReviewAdminApiTest extends RestTestCase
      * Bulk delete removes the reviews and their replies.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_bulk_delete_removes_reviews_and_replies(): void
     {
@@ -474,7 +513,7 @@ class ReviewAdminApiTest extends RestTestCase
      * An unknown action and an empty or missing ID list answer 422 and change nothing.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_bulk_validation(): void
     {
@@ -491,7 +530,7 @@ class ReviewAdminApiTest extends RestTestCase
      * A bulk action that fails half way changes nothing.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_failed_bulk_changes_nothing(): void
     {
@@ -533,26 +572,24 @@ class ReviewAdminApiTest extends RestTestCase
     }
 
     /**
-     * An administrator deletes a review of any status, and the author may review again.
+     * An administrator deletes one review of any status through bulk, and the author may review again.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
-    public function test_admin_delete(): void
+    public function test_delete_one_review_through_bulk(): void
     {
         $product_id = $this->published_product();
         $user_id = $this->create_shopper();
         $review = $this->make_review($product_id, ['user_id' => $user_id, 'status' => ReviewStatus::SPAM]);
         $reply = ReviewReply::create(['review_id' => $review->id, 'content' => 'Gone soon']);
 
-        $this->assert_api_success($this->request('DELETE', "reviews/{$review->id}"));
+        $payload = $this->assert_api_success($this->request('POST', 'reviews/bulk', ['action' => 'delete', 'ids' => [$review->id]]));
 
+        $this->assertSame(1, $payload['data']['affected']);
         $this->assertNull(Review::find($review->id));
         $this->assertNull(ReviewReply::find($reply->id));
         $this->assertCount(1, $this->hook_calls[DevHookNames::REVIEW_DELETED]);
-        $this->assert_api_error($this->request('DELETE', "reviews/{$review->id}"), 404);
-
-        wp_set_current_user($user_id);
-        $this->assert_api_success($this->request('GET', "products/{$product_id}/reviews/eligibility"));
+        $this->assertFalse(Review::where(['product_id' => $product_id, 'user_id' => $user_id])->exists());
     }
 }

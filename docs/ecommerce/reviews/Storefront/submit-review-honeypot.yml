@@ -1,5 +1,5 @@
 info:
-  name: submit review (honeypot)
+  name: submit review honeypot
   type: http
   seq: 6
   tags:
@@ -7,15 +7,19 @@ info:
 
 http:
   method: POST
-  url: "{{baseUrl}}/products/{{review_product_id}}/reviews"
+  url: "{{baseUrl}}/account/reviews"
   body:
     type: json
     data: |-
       {
-        "rating": 5,
-        "title": "Bot review",
-        "content": "A bot fills the hidden field of the form.",
-        "hp_url": "http://spam.example"
+        "reviews": [
+          {
+            "product_id": {{review_product_id_2}},
+            "rating": 5,
+            "content": "A bot fills every field, also the hidden one.",
+            "hp_url": "https://spam.example.com"
+          }
+        ]
       }
   auth: inherit
 
@@ -25,7 +29,8 @@ runtime:
       code: |-
         test('answers like a success but stores nothing', function () {
           expect(res.status).to.equal(201);
-          expect(res.body.data).to.deep.equal({ status: 'pending' });
+          expect(res.body.data).to.deep.equal([]);
+          expect(res.body.message).to.contain('waiting for approval');
         });
 
 settings:
@@ -37,18 +42,17 @@ settings:
 
 examples:
   - name: 201 Response
-    description: "Success - Looks like a success, but nothing is stored"
+    description: "Success - The honeypot is filled. Nothing is stored"
     request:
-      url: "{{baseUrl}}/products/32/reviews"
+      url: "{{baseUrl}}/account/reviews"
       method: POST
       body:
         type: json
         data: |-
           {
-            "rating": 5,
-            "title": "Bot review",
-            "content": "A bot fills the hidden field of the form.",
-            "hp_url": "http://spam.example"
+            "reviews": [
+              { "product_id": 32, "rating": 5, "hp_url": "https://spam.example.com" }
+            ]
           }
     response:
       status: 201
@@ -60,9 +64,7 @@ examples:
         type: json
         data: |-
           {
-            "data": {
-              "status": "pending"
-            },
+            "data": [],
             "message": "Thank you. Your review is waiting for approval.",
             "success": true
           }
@@ -70,4 +72,4 @@ examples:
 docs: |-
   ## Submit Review (Honeypot)
 
-  Sends a review with a value in the hidden `hp_url` field. Real visitors never fill this field. The route answers 201 with `status` `pending` and no review ID, and stores nothing.
+  Sends a review with a value in the hidden `hp_url` field. Real visitors never fill this field. The route answers 201 with an empty list and stores nothing. The next request reviews the same product, which shows that nothing was stored.

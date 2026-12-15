@@ -11,86 +11,71 @@ use Kirki\Ecommerce\Framework\Http\Response;
 use function Kirki\Ecommerce\Framework\throw_if;
 
 /**
- * Stores, changes and removes the store replies to product reviews.
+ * Stores and removes the store reply of a product review.
  *
- * This service only talks to the database. The action that calls it fires the developer hook.
+ * A review has at most one reply. This service only talks to the database. The action that calls it fires the
+ * developer hook.
  *
- * @since 1.0.4
+ * @since 1.1.0
  */
 class ReviewReplyService
 {
     /**
-     * Find a reply of a review.
+     * Find the reply of a review, which is its oldest reply when old data holds more than one.
      *
-     * A reply of another review answers the same 404 as a missing one.
-     *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param int $review_id Review ID.
-     * @param int $reply_id  Reply ID.
-     * @return ReviewReply
-     * @throws NotFoundException When the reply does not exist or belongs to another review.
+     * @return ReviewReply|null
      */
-    protected function find_or_fail(int $review_id, int $reply_id)
+    public function find_for_review(int $review_id)
     {
-        $reply = ReviewReply::where(['id' => $reply_id, 'review_id' => $review_id])->first();
-
-        throw_if(!$reply, __('Reply not found.', 'kirki-ecommerce'), NotFoundException::class, Response::NOT_FOUND);
-
-        return $reply;
+        return ReviewReply::where('review_id', $review_id)->order_by('id', 'asc')->first();
     }
 
     /**
-     * Store a reply to a review.
+     * Write the reply of a review: create it when the review has none, or replace its text.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param int    $review_id Review ID of the review that is answered.
      * @param int    $user_id   WordPress user ID of the administrator who writes the reply.
      * @param string $content   The reply text.
-     * @return ReviewReply
+     * @return array{0: ReviewReply, 1: bool} The reply, and whether it was created.
      */
-    public function create(int $review_id, int $user_id, string $content)
+    public function upsert(int $review_id, int $user_id, string $content)
     {
-        return ReviewReply::create([
-            'review_id' => $review_id,
+        $values = [
             'user_id' => $user_id > 0 ? $user_id : null,
             'content' => trim($content),
-        ]);
+        ];
+
+        $reply = $this->find_for_review($review_id);
+
+        if ($reply) {
+            $reply->update($values);
+
+            return [$reply, false];
+        }
+
+        return [ReviewReply::create(array_merge(['review_id' => $review_id], $values)), true];
     }
 
     /**
-     * Change the text of a reply.
+     * Delete the reply of a review.
      *
-     * @since 1.0.4
-     *
-     * @param int    $review_id Review ID.
-     * @param int    $reply_id  Reply ID.
-     * @param string $content   The new text.
-     * @return ReviewReply The saved reply.
-     * @throws NotFoundException When the reply does not exist or belongs to another review.
-     */
-    public function update(int $review_id, int $reply_id, string $content)
-    {
-        $reply = $this->find_or_fail($review_id, $reply_id);
-
-        $reply->update(['content' => trim($content)]);
-
-        return $reply;
-    }
-
-    /**
-     * Delete a reply. The other replies of the review stay.
-     *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param int $review_id Review ID.
-     * @param int $reply_id  Reply ID.
      * @return void
-     * @throws NotFoundException When the reply does not exist or belongs to another review.
+     * @throws NotFoundException When the review has no reply.
      */
-    public function delete(int $review_id, int $reply_id)
+    public function delete_for_review(int $review_id)
     {
-        $this->find_or_fail($review_id, $reply_id)->delete();
+        $reply = $this->find_for_review($review_id);
+
+        throw_if(!$reply, __('Reply not found.', 'kirki-ecommerce'), NotFoundException::class, Response::NOT_FOUND);
+
+        $reply->delete();
     }
 }

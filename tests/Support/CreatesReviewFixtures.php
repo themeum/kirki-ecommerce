@@ -22,7 +22,7 @@ trait CreatesReviewFixtures
      * Whether the test saved review settings that must be removed afterwards.
      *
      * @var bool
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected $has_saved_review_settings = false;
 
@@ -35,7 +35,7 @@ trait CreatesReviewFixtures
      * then committed on its own.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function tearDown(): void
     {
@@ -57,7 +57,7 @@ trait CreatesReviewFixtures
      *
      * @param array<string, mixed> $overrides Product settings to change, such as `review_permission`.
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function configure_reviews(array $overrides = []): void
     {
@@ -65,7 +65,7 @@ trait CreatesReviewFixtures
 
         foreach (array_merge([
             'is_enabled_reviews' => true,
-            'review_permission' => 'anyone',
+            'review_permission' => 'logged_in',
             'review_moderation' => 'auto',
         ], $overrides) as $key => $value) {
             Settings::update('product.' . $key, $value);
@@ -77,7 +77,7 @@ trait CreatesReviewFixtures
      *
      * @param array<string, mixed> $overrides User fields.
      * @return int User ID.
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function create_shopper(array $overrides = []): int
     {
@@ -89,7 +89,7 @@ trait CreatesReviewFixtures
      *
      * @param int $user_id User ID.
      * @return Customer
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function create_customer_for_user(int $user_id): Customer
     {
@@ -116,7 +116,7 @@ trait CreatesReviewFixtures
      * @param int[]                $product_ids Products to put in the order, one item each.
      * @param array<string, mixed> $overrides   Order fields.
      * @return Order
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function create_order_for_user(int $user_id, array $product_ids, array $overrides = []): Order
     {
@@ -152,7 +152,7 @@ trait CreatesReviewFixtures
      * @param Order $order      The order.
      * @param int   $product_id Product ID.
      * @return OrderItem
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function order_item_of(Order $order, int $product_id): OrderItem
     {
@@ -165,7 +165,7 @@ trait CreatesReviewFixtures
      * @param int                  $product_id Product ID.
      * @param array<string, mixed> $overrides  Column overrides; `created_at` is accepted too.
      * @return Review
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function make_review(int $product_id, array $overrides = []): Review
     {

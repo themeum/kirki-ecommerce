@@ -152,7 +152,7 @@ class ProductService
      *
      * A draft, scheduled or archived product counts as missing.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param int $id Product ID.
      * @return Product

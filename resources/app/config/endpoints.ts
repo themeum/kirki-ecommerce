@@ -83,6 +83,11 @@ export const endpoints = {
   COUPON_ACTION: (id: string | number) => `/coupons/${id}/action`,
   COUPONS_BULK: '/coupons/bulk',
 
+  REVIEWS: '/reviews',
+  REVIEWS_SUMMARY: '/reviews/summary',
+  REVIEWS_BULK: '/reviews/bulk',
+  REVIEW_REPLY: (id: string | number) => `/reviews/${id}/reply`,
+
   PAGES: '/pages',
   PAGES_FIX: '/pages/fix',
 

@@ -20,10 +20,10 @@ class ReviewStorefrontApiTest extends RestTestCase
     use CreatesTestProducts;
 
     /**
-     * Turn reviews on with open permission and automatic approval, and act as a guest.
+     * Turn reviews on for logged-in customers with automatic approval, and act as a guest.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function setUp(): void
     {
@@ -37,7 +37,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * Create a published product and return its ID.
      *
      * @return int
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function published_product(): int
     {
@@ -49,7 +49,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      *
      * @param string $status Product status.
      * @return int
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function product_with_status(string $status): int
     {
@@ -65,7 +65,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * Log in as a new shopper.
      *
      * @return int User ID.
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function login_as_shopper(): int
     {
@@ -76,21 +76,34 @@ class ReviewStorefrontApiTest extends RestTestCase
     }
 
     /**
-     * Build a valid guest review body.
+     * Build one valid review entry.
      *
-     * @param array<string, mixed> $overrides Values to change.
+     * @param int                  $product_id Product ID.
+     * @param array<string, mixed> $overrides  Values to change.
      * @return array<string, mixed>
-     * @since 1.0.4
+     * @since 1.1.0
      */
-    protected function guest_body(array $overrides = []): array
+    protected function entry(int $product_id, array $overrides = []): array
     {
         return array_merge([
+            'product_id' => $product_id,
             'rating' => 4,
             'title' => 'Good value',
             'content' => 'This product works as described and arrived quickly.',
-            'author_name' => 'Guest Reader',
-            'author_email' => 'guest@example.com',
         ], $overrides);
+    }
+
+    /**
+     * Send the submit request.
+     *
+     * @param array<int, array<string, mixed>> $entries The review entries.
+     * @param array<string, mixed>             $extra   Other body fields, such as `hp_url`.
+     * @return mixed The response.
+     * @since 1.1.0
+     */
+    protected function submit(array $entries, array $extra = [])
+    {
+        return $this->request('POST', 'account/reviews', array_merge(['reviews' => $entries], $extra));
     }
 
     /**
@@ -99,7 +112,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * @param int                  $product_id Product ID.
      * @param array<string, mixed> $params     Query parameters.
      * @return array<string, mixed> The `data` part of the response.
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function list_reviews(int $product_id, array $params = []): array
     {
@@ -110,7 +123,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * The list holds approved reviews only, with pagination, summary and flags.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_list_returns_approved_reviews_with_summary(): void
     {
@@ -129,14 +142,15 @@ class ReviewStorefrontApiTest extends RestTestCase
         $this->assertEquals(4.7, $data['summary']['average']);
         $this->assertEquals([5 => 2, 4 => 1, 3 => 0, 2 => 0, 1 => 0], array_map('intval', $data['summary']['breakdown']));
         $this->assertTrue($data['is_enabled_reviews']);
-        $this->assertArrayHasKey('is_enabled_star_ratings', $data);
+        $this->assertArrayNotHasKey('is_enabled_star_ratings', $data);
+        $this->assertSame(['can_review', 'reason', 'would_be_verified', 'own_review'], array_keys($data['viewer']));
     }
 
     /**
      * No public review output carries the author email or a status.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_public_output_has_no_email_and_no_admin_data(): void
     {
@@ -165,7 +179,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * The rating and verified filters narrow the list, and the summary ignores them.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_filters_narrow_the_list_but_not_the_summary(): void
     {
@@ -187,7 +201,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * Sorting by rating puts the best first and breaks ties with the newest review.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_sort_by_rating_breaks_ties_by_newest(): void
     {
@@ -207,7 +221,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * An unknown sort field or direction falls back to newest first, with no error.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_unknown_sort_falls_back_to_newest_first(): void
     {
@@ -225,7 +239,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * The page size has a default of 10 and a maximum of 50; a larger value answers 422.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_page_size_default_and_custom(): void
     {
@@ -242,7 +256,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * The list answers 404 for a missing or unpublished product.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_list_of_unavailable_product_answers_404(): void
     {
@@ -256,7 +270,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * With reviews off the list is empty, the summary is zero and the flag says so.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_list_is_empty_when_reviews_are_off(): void
     {
@@ -271,13 +285,15 @@ class ReviewStorefrontApiTest extends RestTestCase
         $this->assertSame(0, $data['summary']['count']);
         $this->assertNull($data['summary']['average']);
         $this->assertSame(0, $data['reviews']['total']);
+        $this->assertFalse($data['viewer']['can_review']);
+        $this->assertSame('disabled', $data['viewer']['reason']);
     }
 
     /**
      * The number of queries for a page of reviews with replies does not grow with the page.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_query_count_does_not_grow_with_the_page(): void
     {
@@ -307,7 +323,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      *
      * @param callable $callback Code to run.
      * @return int
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function count_review_queries(callable $callback): int
     {
@@ -330,115 +346,169 @@ class ReviewStorefrontApiTest extends RestTestCase
     }
 
     /**
-     * The eligibility endpoint answers for a guest under open permission.
+     * The viewer block answers for a guest, a buyer, a customer with no purchase and an author.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
-    public function test_eligibility_for_a_guest(): void
+    public function test_viewer_block_cases(): void
     {
+        $this->configure_reviews(['review_permission' => 'verified_buyers']);
         $product_id = $this->published_product();
 
-        $data = $this->assert_api_success($this->request('GET', "products/{$product_id}/reviews/eligibility"))['data'];
+        $viewer = $this->list_reviews($product_id)['viewer'];
+        $this->assertFalse($viewer['can_review']);
+        $this->assertSame('login_required', $viewer['reason']);
 
-        $this->assertTrue($data['can_review']);
-        $this->assertTrue($data['requires_guest_fields']);
-        $this->assertFalse($data['would_be_verified']);
+        $this->login_as_shopper();
+        $this->assertSame('purchase_required', $this->list_reviews($product_id)['viewer']['reason']);
 
-        $this->configure_reviews(['review_permission' => 'logged_in']);
-        $data = $this->assert_api_success($this->request('GET', "products/{$product_id}/reviews/eligibility"))['data'];
+        $buyer = $this->login_as_shopper();
+        $this->create_order_for_user($buyer, [$product_id]);
+        $viewer = $this->list_reviews($product_id)['viewer'];
+        $this->assertTrue($viewer['can_review']);
+        $this->assertNull($viewer['reason']);
+        $this->assertTrue($viewer['would_be_verified']);
+        $this->assertNull($viewer['own_review']);
 
-        $this->assertFalse($data['can_review']);
-        $this->assertSame('login_required', $data['reason']);
+        $review = $this->make_review($product_id, ['user_id' => $buyer, 'status' => ReviewStatus::PENDING]);
+        $viewer = $this->list_reviews($product_id)['viewer'];
+        $this->assertSame('already_reviewed', $viewer['reason']);
+        $this->assertEquals($review->id, $viewer['own_review']['id']);
+        $this->assertSame(ReviewStatus::PENDING, $viewer['own_review']['status']);
     }
 
     /**
-     * A guest review is stored, its response shows the status, and it has no email.
+     * A guest gets 401 under both permissions and stores nothing.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
-    public function test_guest_can_submit_a_review(): void
+    public function test_guest_submit_answers_401(): void
     {
         $product_id = $this->published_product();
 
-        $payload = $this->assert_api_success($this->request('POST', "products/{$product_id}/reviews", $this->guest_body()), 201);
-
-        $this->assertSame(ReviewStatus::APPROVED, $payload['data']['status']);
-        $this->assertArrayNotHasKey('author_email', $payload['data']);
-        $this->assertSame(1, Review::where('product_id', $product_id)->count());
-        $this->assertSame('guest@example.com', Review::where('product_id', $product_id)->first()->author_email);
-    }
-
-    /**
-     * Manual moderation stores the review as pending and says it waits for approval.
-     *
-     * @return void
-     * @since 1.0.4
-     */
-    public function test_manual_moderation_response_says_waiting(): void
-    {
-        $this->configure_reviews(['review_moderation' => 'manual']);
-        $product_id = $this->published_product();
-
-        $payload = $this->assert_api_success($this->request('POST', "products/{$product_id}/reviews", $this->guest_body()), 201);
-
-        $this->assertSame(ReviewStatus::PENDING, $payload['data']['status']);
-        $this->assertStringContainsString('waiting for approval', $payload['message']);
-        $this->assertCount(0, $this->list_reviews($product_id)['reviews']['results']);
-    }
-
-    /**
-     * Every text and number limit answers 422 and stores nothing.
-     *
-     * @return void
-     * @since 1.0.4
-     */
-    public function test_submit_limits_answer_422(): void
-    {
-        $product_id = $this->published_product();
-        $invalid = [
-            'rating zero' => ['rating' => 0],
-            'rating six' => ['rating' => 6],
-            'rating decimal' => ['rating' => 3.5],
-            'rating text' => ['rating' => 'good'],
-            'rating missing' => ['rating' => null],
-            'title too long' => ['title' => str_repeat('a', 151)],
-            'content too short' => ['content' => str_repeat('a', 19)],
-            'content too long' => ['content' => str_repeat('a', 1501)],
-            'email too long' => ['author_email' => str_repeat('a', 180) . '@example.com'],
-            'email not valid' => ['author_email' => 'not-an-email'],
-            'guest without email' => ['author_email' => null],
-            'guest without name' => ['author_name' => null],
-        ];
-
-        foreach ($invalid as $label => $override) {
-            // Every attempt counts toward the submit rate limit, so start each one with a fresh window.
-            app(RateLimiter::class)->cache()->flush();
-            $response = $this->request('POST', "products/{$product_id}/reviews", $this->guest_body($override));
-            $this->assertEquals(422, $response->get_status(), $label);
+        foreach (['logged_in', 'verified_buyers'] as $permission) {
+            $this->configure_reviews(['review_permission' => $permission]);
+            $this->assertSame('login_required', $this->list_reviews($product_id)['viewer']['reason']);
+            $this->assert_api_error($this->submit([$this->entry($product_id)]), 401);
         }
 
         $this->assertSame(0, Review::where('product_id', $product_id)->count());
     }
 
     /**
+     * The removed submit and eligibility routes are not served any more.
+     *
+     * @return void
+     * @since 1.1.0
+     */
+    public function test_removed_storefront_routes(): void
+    {
+        $product_id = $this->published_product();
+        $user_id = $this->login_as_shopper();
+        $order = $this->create_order_for_user($user_id, [$product_id]);
+
+        $this->assert_api_error($this->request('POST', "products/{$product_id}/reviews", ['rating' => 5]), 404);
+        $this->assert_api_error($this->request('GET', "products/{$product_id}/reviews/eligibility"), 404);
+        $this->assert_api_error($this->request('POST', "account/orders/{$order->id}/reviews", ['reviews' => [$this->entry($product_id)]]), 404);
+        $this->assertSame(0, Review::where('product_id', $product_id)->count());
+    }
+
+    /**
+     * A customer's review is stored with the account email, and its response shows the status and no email.
+     *
+     * @return void
+     * @since 1.1.0
+     */
+    public function test_customer_submits_one_review(): void
+    {
+        $product_id = $this->published_product();
+        $user_id = $this->create_shopper(['user_email' => 'Reader@Example.com']);
+        wp_set_current_user($user_id);
+
+        $payload = $this->assert_api_success($this->submit([$this->entry($product_id, ['author_email' => 'fake@example.com'])]), 201);
+
+        $this->assertCount(1, $payload['data']);
+        $this->assertSame(ReviewStatus::APPROVED, $payload['data'][0]['status']);
+        $this->assertArrayNotHasKey('author_email', $payload['data'][0]);
+        $this->assertStringContainsString('published', $payload['message']);
+        $this->assertSame('reader@example.com', Review::where('product_id', $product_id)->first()->author_email);
+    }
+
+    /**
+     * Manual moderation stores the review as pending and says it waits for approval.
+     *
+     * @return void
+     * @since 1.1.0
+     */
+    public function test_manual_moderation_response_says_waiting(): void
+    {
+        $this->configure_reviews(['review_moderation' => 'manual']);
+        $product_id = $this->published_product();
+        $this->login_as_shopper();
+
+        $payload = $this->assert_api_success($this->submit([$this->entry($product_id)]), 201);
+
+        $this->assertSame(ReviewStatus::PENDING, $payload['data'][0]['status']);
+        $this->assertStringContainsString('waiting for approval', $payload['message']);
+        $this->assertCount(0, $this->list_reviews($product_id)['reviews']['results']);
+    }
+
+    /**
+     * Every text and number limit, a missing list and a repeated product answer 422 and store nothing.
+     *
+     * @return void
+     * @since 1.1.0
+     */
+    public function test_submit_limits_answer_422(): void
+    {
+        $product_id = $this->published_product();
+        $other_id = $this->published_product();
+        $this->login_as_shopper();
+        $invalid = [
+            'rating zero' => [$this->entry($product_id, ['rating' => 0])],
+            'rating six' => [$this->entry($product_id, ['rating' => 6])],
+            'rating decimal' => [$this->entry($product_id, ['rating' => 3.5])],
+            'rating text' => [$this->entry($product_id, ['rating' => 'good'])],
+            'rating missing' => [$this->entry($product_id, ['rating' => null])],
+            'product missing' => [$this->entry($product_id, ['product_id' => null])],
+            'title too long' => [$this->entry($product_id, ['title' => str_repeat('a', 151)])],
+            'content too short' => [$this->entry($product_id, ['content' => str_repeat('a', 19)])],
+            'content too long' => [$this->entry($product_id, ['content' => str_repeat('a', 1501)])],
+            'empty list' => [],
+            'same product twice' => [$this->entry($product_id), $this->entry($product_id, ['rating' => 1])],
+            'one bad entry of two' => [$this->entry($product_id), $this->entry($other_id, ['rating' => 0])],
+        ];
+
+        foreach ($invalid as $label => $entries) {
+            // Every attempt counts toward the submit rate limit, so start each one with a fresh window.
+            app(RateLimiter::class)->cache()->flush();
+            $this->assertEquals(422, $this->submit($entries)->get_status(), $label);
+        }
+
+        app(RateLimiter::class)->cache()->flush();
+        $this->assertEquals(422, $this->request('POST', 'account/reviews', [])->get_status(), 'list missing');
+        $this->assertSame(0, Review::where_in('product_id', [$product_id, $other_id])->count());
+    }
+
+    /**
      * The limits at the edge are accepted, and a rating needs no text.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_submit_limits_accept_the_edge_values(): void
     {
+        $this->login_as_shopper();
         $edges = [
-            ['title' => str_repeat('a', 150), 'content' => str_repeat('b', 20), 'author_email' => 'edge1@example.com'],
-            ['content' => str_repeat('b', 1500), 'author_email' => 'edge2@example.com'],
-            ['title' => null, 'content' => null, 'rating' => 1, 'author_email' => 'edge3@example.com'],
+            ['title' => str_repeat('a', 150), 'content' => str_repeat('b', 20)],
+            ['content' => str_repeat('b', 1500)],
+            ['title' => null, 'content' => null, 'rating' => 1],
         ];
 
         foreach ($edges as $override) {
-            $product_id = $this->published_product();
-            $this->assert_api_success($this->request('POST', "products/{$product_id}/reviews", $this->guest_body($override)), 201);
+            $this->assert_api_success($this->submit([$this->entry($this->published_product(), $override)]), 201);
         }
     }
 
@@ -446,13 +516,14 @@ class ReviewStorefrontApiTest extends RestTestCase
      * A filled honeypot stores nothing and the response looks like a success.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_honeypot_stores_nothing_and_looks_like_success(): void
     {
         $product_id = $this->published_product();
+        $this->login_as_shopper();
 
-        $this->assert_api_success($this->request('POST', "products/{$product_id}/reviews", $this->guest_body(['hp_url' => 'https://spam.example'])), 201);
+        $this->assert_api_success($this->submit([$this->entry($product_id)], ['hp_url' => 'https://spam.example']), 201);
 
         $this->assertSame(0, Review::where('product_id', $product_id)->count());
     }
@@ -461,40 +532,37 @@ class ReviewStorefrontApiTest extends RestTestCase
      * A refused submit answers the status of its reason.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_refused_submit_answers_the_status_of_the_reason(): void
     {
         $product_id = $this->published_product();
         $draft = $this->product_with_status(ProductStatus::DRAFT);
+        $this->login_as_shopper();
 
-        $this->assert_api_error($this->request('POST', "products/{$draft}/reviews", $this->guest_body()), 404);
-
-        $this->configure_reviews(['review_permission' => 'logged_in']);
-        $this->assert_api_error($this->request('POST', "products/{$product_id}/reviews", $this->guest_body()), 401);
+        $this->assert_api_error($this->submit([$this->entry($draft)]), 404);
 
         $this->configure_reviews(['review_permission' => 'verified_buyers']);
-        $this->login_as_shopper();
-        $this->assert_api_error($this->request('POST', "products/{$product_id}/reviews", $this->guest_body()), 403);
+        $this->assert_api_error($this->submit([$this->entry($product_id)]), 403);
 
-        $this->configure_reviews(['is_enabled_reviews' => false]);
-        $this->assert_api_error($this->request('POST', "products/{$product_id}/reviews", $this->guest_body()), 403);
+        $this->configure_reviews(['review_permission' => 'logged_in', 'is_enabled_reviews' => false]);
+        $this->assert_api_error($this->submit([$this->entry($product_id)]), 403);
         $this->assertSame(0, Review::where('product_id', $product_id)->count());
     }
 
     /**
-     * A second review of one product by one user or one email answers 409.
+     * A second review of one product by one user answers 409.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_second_review_answers_409(): void
     {
         $product_id = $this->published_product();
-        $this->assert_api_success($this->request('POST', "products/{$product_id}/reviews", $this->guest_body()), 201);
+        $this->login_as_shopper();
+        $this->assert_api_success($this->submit([$this->entry($product_id)]), 201);
 
-        $again = $this->guest_body(['author_email' => 'GUEST@example.com']);
-        $this->assert_api_error($this->request('POST', "products/{$product_id}/reviews", $again), 409);
+        $this->assert_api_error($this->submit([$this->entry($product_id, ['rating' => 1])]), 409);
         $this->assertSame(1, Review::where('product_id', $product_id)->count());
     }
 
@@ -502,17 +570,18 @@ class ReviewStorefrontApiTest extends RestTestCase
      * A logged-in verified buyer's review is verified and uses the account name.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_logged_in_buyer_review_is_verified(): void
     {
+        $this->configure_reviews(['review_permission' => 'verified_buyers']);
         $product_id = $this->published_product();
         $user_id = $this->login_as_shopper();
         $this->create_order_for_user($user_id, [$product_id]);
 
-        $payload = $this->assert_api_success($this->request('POST', "products/{$product_id}/reviews", ['rating' => 5, 'author_name' => 'Ignored']), 201);
+        $payload = $this->assert_api_success($this->submit([['product_id' => $product_id, 'rating' => 5, 'author_name' => 'Ignored']]), 201);
 
-        $this->assertTrue($payload['data']['is_verified']);
+        $this->assertTrue($payload['data'][0]['is_verified']);
         $this->assertNotSame('Ignored', Review::where('user_id', $user_id)->first()->author_name);
     }
 
@@ -520,65 +589,62 @@ class ReviewStorefrontApiTest extends RestTestCase
      * Submitting is rate limited per visitor.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_submit_is_rate_limited(): void
     {
         $product_id = $this->published_product();
-        $body = $this->guest_body(['hp_url' => 'bot']);
+        $this->login_as_shopper();
 
         for ($attempt = 1; $attempt <= 5; $attempt++) {
-            $this->assertNotEquals(429, $this->request('POST', "products/{$product_id}/reviews", $body)->get_status());
+            $this->assertNotEquals(429, $this->submit([$this->entry($product_id)], ['hp_url' => 'bot'])->get_status());
         }
 
-        $this->assert_api_error($this->request('POST', "products/{$product_id}/reviews", $body), 429);
+        $this->assert_api_error($this->submit([$this->entry($product_id)], ['hp_url' => 'bot']), 429);
     }
 
     /**
      * The account routes answer 401 to a guest.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_account_routes_need_a_login(): void
     {
         $this->assert_api_error($this->request('GET', 'account/reviewable-items'), 401);
-        $this->assert_api_error($this->request('POST', 'account/orders/1/reviews', ['reviews' => []]), 401);
+        $this->assert_api_error($this->request('POST', 'account/reviews', ['reviews' => []]), 401);
         $this->assert_api_error($this->request('PUT', 'account/reviews/1', ['rating' => 3]), 401);
         $this->assert_api_error($this->request('DELETE', 'account/reviews/1'), 401);
     }
 
     /**
-     * Two items of one order are reviewed in one request, and an invalid entry stores none.
+     * Two items are reviewed in one request; an entry refused by the rules stores none.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
-    public function test_order_bulk_is_all_or_none(): void
+    public function test_many_entries_are_all_or_none(): void
     {
-        [$a, $b] = [$this->published_product(), $this->published_product()];
+        $this->configure_reviews(['review_permission' => 'verified_buyers']);
+        [$a, $b, $c] = [$this->published_product(), $this->published_product(), $this->published_product()];
         $user_id = $this->login_as_shopper();
-        $order = $this->create_order_for_user($user_id, [$a, $b]);
+        $this->create_order_for_user($user_id, [$a, $b, $c]);
+        $this->make_review($c, ['user_id' => $user_id]);
 
-        $bad = ['reviews' => [['product_id' => $a, 'rating' => 5], ['product_id' => $b, 'rating' => 0]]];
-        $this->assert_validation_error($this->request('POST', "account/orders/{$order->id}/reviews", $bad));
-        $this->assertSame(0, Review::where('user_id', $user_id)->count());
+        $this->assert_api_error($this->submit([$this->entry($a), $this->entry($c)]), 409);
+        $this->assertSame(0, Review::where(['user_id' => $user_id, 'product_id' => $a])->count());
 
-        $good = ['reviews' => [['product_id' => $a, 'rating' => 5], ['product_id' => $b, 'rating' => 4, 'content' => str_repeat('x', 25)]]];
-        $payload = $this->assert_api_success($this->request('POST', "account/orders/{$order->id}/reviews", $good), 201);
+        $payload = $this->assert_api_success($this->submit([$this->entry($a, ['rating' => 5]), $this->entry($b)]), 201);
 
         $this->assertCount(2, $payload['data']);
         $this->assertSame(2, Review::where(['user_id' => $user_id, 'is_verified' => 1])->count());
-
-        $other = $this->create_order_for_user($this->create_shopper(), [$a]);
-        $this->assert_api_error($this->request('POST', "account/orders/{$other->id}/reviews", $good), 404);
     }
 
     /**
      * Delivered items that wait for a review are listed for the customer.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_reviewable_items_lists_delivered_products(): void
     {
@@ -598,7 +664,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * An author edits and deletes their own review, and another user gets 404.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_author_edits_and_deletes_own_review(): void
     {

@@ -21,7 +21,7 @@ class ReviewEndToEndTest extends RestTestCase
      *
      * @param int $product_id Product ID.
      * @return array<string, mixed> The `data` part of the response.
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function public_list(int $product_id): array
     {
@@ -29,22 +29,22 @@ class ReviewEndToEndTest extends RestTestCase
     }
 
     /**
-     * Read the eligibility answer for a product as the current user.
+     * Read the viewer block of a product's review list as the current user.
      *
      * @param int $product_id Product ID.
      * @return array<string, mixed> The `data` part of the response.
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function eligibility(int $product_id): array
     {
-        return $this->assert_api_success($this->request('GET', "products/{$product_id}/reviews/eligibility"))['data'];
+        return $this->public_list($product_id)['viewer'];
     }
 
     /**
      * Run the whole review flow through the API and check every status code and number.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_full_review_flow(): void
     {
@@ -73,32 +73,31 @@ class ReviewEndToEndTest extends RestTestCase
         // 3. A guest and a customer without a purchase cannot review.
         $this->logout();
         $this->assertSame('login_required', $this->eligibility($product_id)['reason']);
-        $guest_body = ['rating' => 5, 'author_name' => 'Guest', 'author_email' => 'guest@example.com'];
-        $this->assert_api_error($this->request('POST', "products/{$product_id}/reviews", $guest_body), 401);
+        $this->assert_api_error($this->request('POST', 'account/reviews', ['reviews' => [['product_id' => $product_id, 'rating' => 5]]]), 401);
 
         wp_set_current_user($outsider);
         $this->assertSame('purchase_required', $this->eligibility($product_id)['reason']);
-        $this->assert_api_error($this->request('POST', "products/{$product_id}/reviews", ['rating' => 5]), 403);
+        $this->assert_api_error($this->request('POST', 'account/reviews', ['reviews' => [['product_id' => $product_id, 'rating' => 5]]]), 403);
 
         // 4. The buyer is eligible, verified, and sees the item waiting.
         wp_set_current_user($buyer);
         $answer = $this->eligibility($product_id);
         $this->assertTrue($answer['can_review']);
         $this->assertTrue($answer['would_be_verified']);
-        $this->assertFalse($answer['requires_guest_fields']);
         $waiting = $this->assert_api_success($this->request('GET', 'account/reviewable-items'))['data'];
         $this->assertCount(1, $waiting);
         $this->assertEquals($order->id, $waiting[0]['order_id']);
 
         // 5. The buyer submits; manual moderation holds the review.
-        $created = $this->assert_api_success($this->request('POST', "products/{$product_id}/reviews", [
+        $created = $this->assert_api_success($this->request('POST', 'account/reviews', ['reviews' => [[
+            'product_id' => $product_id,
             'rating' => 2,
             'title' => 'Not what I hoped',
             'content' => 'The product arrived but it did not match the photos.',
-        ]), 201);
-        $review_id = (int) $created['data']['id'];
-        $this->assertSame('pending', $created['data']['status']);
-        $this->assertTrue($created['data']['is_verified']);
+        ]]]), 201);
+        $review_id = (int) $created['data'][0]['id'];
+        $this->assertSame('pending', $created['data'][0]['status']);
+        $this->assertTrue($created['data'][0]['is_verified']);
         $this->assertStringContainsString('waiting for approval', $created['message']);
 
         $public = $this->public_list($product_id);
@@ -112,7 +111,7 @@ class ReviewEndToEndTest extends RestTestCase
         $this->assertSame(0, $summary['count']);
         $this->assertSame(['all' => 1, 'pending' => 1, 'approved' => 0, 'spam' => 0, 'hidden' => 0], array_map('intval', $this->assert_api_success($this->request('GET', 'reviews'))['data']['counts']));
 
-        $this->assert_api_success($this->request('PATCH', "reviews/{$review_id}/status", ['status' => 'approved']));
+        $this->assert_api_success($this->request('POST', 'reviews/bulk', ['action' => 'approve', 'ids' => [$review_id]]));
 
         // 7. The review is public and counted, and the shop card shows it.
         $public = $this->public_list($product_id);
@@ -126,12 +125,12 @@ class ReviewEndToEndTest extends RestTestCase
         $this->assertSame(1, $card['review_count']);
         $this->assertEquals(2.0, $card['rating_average']);
 
-        // 8. The 2-star review needs a reply until the administrator answers.
+        // 8. The published review needs a reply until the administrator answers.
         $summary = $this->assert_api_success($this->request('GET', 'reviews/summary'))['data'];
         $this->assertSame(0, $summary['pending_count']);
         $this->assertSame(1, $summary['needs_reply_count']);
 
-        $this->assert_api_success($this->request('POST', "reviews/{$review_id}/replies", ['content' => 'We are sorry. Please contact us.']), 201);
+        $this->assert_api_success($this->request('PUT', "reviews/{$review_id}/reply", ['content' => 'We are sorry. Please contact us.']), 201);
         $this->assertSame(0, $this->assert_api_success($this->request('GET', 'reviews/summary'))['data']['needs_reply_count']);
         $replies = $this->public_list($product_id)['reviews']['results'][0]['replies'];
         $this->assertSame('Acme', $replies[0]['author_name']);
@@ -140,7 +139,7 @@ class ReviewEndToEndTest extends RestTestCase
         wp_set_current_user($buyer);
         $this->assertSame('already_reviewed', $this->eligibility($product_id)['reason']);
         $this->assertEquals($review_id, $this->eligibility($product_id)['own_review']['id']);
-        $this->assert_api_error($this->request('POST', "products/{$product_id}/reviews", ['rating' => 5]), 409);
+        $this->assert_api_error($this->request('POST', 'account/reviews', ['reviews' => [['product_id' => $product_id, 'rating' => 5]]]), 409);
         $this->assertCount(0, $this->assert_api_success($this->request('GET', 'account/reviewable-items'))['data']);
 
         $edited = $this->assert_api_success($this->request('PUT', "account/reviews/{$review_id}", ['rating' => 5, 'title' => 'Better now']));
@@ -149,7 +148,7 @@ class ReviewEndToEndTest extends RestTestCase
 
         // 10. Approved again, the new rating is counted and the reply is still there.
         $this->login_as_admin();
-        $this->assert_api_success($this->request('PATCH', "reviews/{$review_id}/status", ['status' => 'approved']));
+        $this->assert_api_success($this->request('POST', 'reviews/bulk', ['action' => 'approve', 'ids' => [$review_id]]));
         $public = $this->public_list($product_id);
         $this->assertEquals(5.0, $public['summary']['average']);
         $this->assertCount(1, $public['reviews']['results'][0]['replies']);
@@ -162,6 +161,6 @@ class ReviewEndToEndTest extends RestTestCase
         $this->assertSame(0, $this->public_list($product_id)['summary']['count']);
         $this->assertTrue($this->eligibility($product_id)['can_review']);
         $this->assertCount(1, $this->assert_api_success($this->request('GET', 'account/reviewable-items'))['data']);
-        $this->assert_api_success($this->request('POST', "products/{$product_id}/reviews", ['rating' => 4]), 201);
+        $this->assert_api_success($this->request('POST', 'account/reviews', ['reviews' => [['product_id' => $product_id, 'rating' => 4]]]), 201);
     }
 }

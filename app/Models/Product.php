@@ -80,7 +80,7 @@ class Product extends Model
      *
      * Use it with with_count() and with_avg() to load the review count and the average rating in the list query.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @return \Kirki\Ecommerce\Framework\Database\Query\Relations\HasMany
      */

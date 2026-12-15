@@ -88,6 +88,8 @@ export const ProductSettingsSchema = z
     display_layout: z.string().nullish(),
     is_enabled_reviews: z.boolean().nullish(),
     is_enabled_star_ratings: z.boolean().nullish(),
+    review_permission: z.string().nullish(),
+    review_moderation: z.string().nullish(),
     low_stock_threshold: z.number().nullish(),
   })
   .passthrough();
