@@ -16,10 +16,10 @@ http:
           {
             "product_id": {{review_product_id_2}},
             "rating": 5,
-            "content": "A bot fills every field, also the hidden one.",
-            "hp_url": "https://spam.example.com"
+            "content": "A bot fills every field, also the hidden one."
           }
-        ]
+        ],
+        "hp_url": "https://spam.example.com"
       }
   auth: inherit
 
@@ -51,8 +51,9 @@ examples:
         data: |-
           {
             "reviews": [
-              { "product_id": 32, "rating": 5, "hp_url": "https://spam.example.com" }
-            ]
+              { "product_id": 32, "rating": 5 }
+            ],
+            "hp_url": "https://spam.example.com"
           }
     response:
       status: 201

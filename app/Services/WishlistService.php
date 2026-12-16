@@ -17,8 +17,8 @@ use Kirki\Ecommerce\Framework\Database\Query\QueryBuilder;
 use Kirki\Ecommerce\Framework\Exceptions\NotFoundException;
 use Kirki\Ecommerce\Framework\Http\Response;
 
+use function Kirki\Ecommerce\Framework\app;
 use function Kirki\Ecommerce\Framework\throw_if;
-
 use function Kirki\Ecommerce\Framework\user;
 
 /**
@@ -85,7 +85,7 @@ class WishlistService
     }
 
     /**
-     * Build the query for a user's wishlist items, with their products and variants loaded.
+     * Build the query for a user's wishlist items, with their products, variants and product ratings loaded.
      *
      * Sorts by the filters' sort field and order when the field is sortable, or newest first otherwise.
      *
@@ -99,7 +99,13 @@ class WishlistService
     {
         $query = Wishlist::query()
             ->where('user_id', $user_id)
-            ->with(['product.media', 'product.categories', 'product.variants.media']);
+            ->with(['product' => function ($product) {
+                $product->with(['media', 'categories', 'variants.media']);
+
+                if (app(ReviewService::class)->is_enabled()) {
+                    $product->with_count('approved_reviews')->with_avg('approved_reviews', 'rating');
+                }
+            }]);
 
         if ($filters) {
             return $this->apply_sorting($query, $filters);

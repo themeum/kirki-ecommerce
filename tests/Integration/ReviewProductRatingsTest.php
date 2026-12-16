@@ -237,4 +237,42 @@ class ReviewProductRatingsTest extends RestTestCase
         $this->assertSame(0, $payload['review_count']);
         $this->assertNull($payload['rating_average']);
     }
+
+    /**
+     * Wishlist cards show the rating of their product, with one query for all cards, and none with reviews off.
+     *
+     * @return void
+     * @since 1.1.0
+     */
+    public function test_wishlist_cards_show_product_ratings(): void
+    {
+        $rated = $this->published_product();
+        $unrated = $this->published_product();
+        $this->make_review($rated, ['rating' => 5]);
+        $this->make_review($rated, ['rating' => 4]);
+        $this->make_review($rated, ['rating' => 1, 'status' => ReviewStatus::PENDING]);
+
+        wp_set_current_user(static::factory()->user->create(['role' => 'subscriber']));
+        $this->assert_api_success($this->request('POST', 'account/wishlist', ['product_id' => $rated]), 201);
+        $this->assert_api_success($this->request('POST', 'account/wishlist', ['product_id' => $unrated]), 201);
+
+        $cards = [];
+        $queries = $this->count_review_queries(function () use (&$cards) {
+            $items = $this->assert_api_success($this->request('GET', 'account/wishlist'))['data']['items'];
+            $cards = array_column($items, null, 'product_id');
+        });
+
+        $this->assertSame(1, $queries);
+        $this->assertSame(2, $cards[$rated]['review_count']);
+        $this->assertSame(4.5, $cards[$rated]['rating_average']);
+        $this->assertSame(0, $cards[$unrated]['review_count']);
+        $this->assertNull($cards[$unrated]['rating_average']);
+
+        $html = $this->assert_api_success($this->request('GET', 'account/wishlist', ['format' => 'html']))['data']['items'];
+        $this->assertSame(1, substr_count($html, 'class="kecom-rating"'));
+
+        $this->configure_reviews(['is_enabled_reviews' => false]);
+        $items = $this->assert_api_success($this->request('GET', 'account/wishlist'))['data']['items'];
+        $this->assertSame([0, 0], array_column($items, 'review_count'));
+    }
 }

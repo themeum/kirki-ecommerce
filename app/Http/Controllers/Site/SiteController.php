@@ -36,6 +36,8 @@ use Kirki\Ecommerce\App\Services\CartService;
 use Kirki\Ecommerce\App\Services\LegalConsentService;
 use Kirki\Ecommerce\App\Services\OrderActivityService;
 use Kirki\Ecommerce\App\Services\OrderService;
+use Kirki\Ecommerce\App\Services\ReviewService;
+use Kirki\Ecommerce\App\Supports\ReviewEmailPreference;
 use Kirki\Ecommerce\App\Supports\Template;
 use Kirki\Ecommerce\App\Supports\Url;
 use Kirki\Ecommerce\App\Supports\Utils;
@@ -43,6 +45,7 @@ use Kirki\Ecommerce\Framework\Http\Request;
 
 use function Kirki\Ecommerce\App\customer;
 use function Kirki\Ecommerce\Framework\app;
+use function Kirki\Ecommerce\Framework\user;
 use function Kirki\Ecommerce\Framework\view;
 
 /**
@@ -154,6 +157,7 @@ class SiteController
         }
 
         $resource = ProductResource::make($product);
+        $resource['reviews_section'] = app(ReviewService::class)->storefront_section($product, (int) user()->get_id());
 
         return view('site.shop.single', $resource)->layout(false);
     }
@@ -311,5 +315,27 @@ class SiteController
         $activities_resource = OrderActivityResource::collection($activities);
 
         return view('site.order-tracking', ['order' => $order_resource, 'activities' => $activities_resource])->layout(false);
+    }
+
+    /**
+     * Render the page where a customer stops or starts the review request emails.
+     *
+     * The page only shows the state. Mail programs open links by themselves, so the change needs the button.
+     *
+     * @since 1.1.0
+     *
+     * @param Request $request Current request, with the signed link.
+     * @return \Kirki\Ecommerce\Framework\View\View
+     */
+    public function review_emails_page(Request $request)
+    {
+        $token = $request->string('token', '');
+        $user = ReviewEmailPreference::find_user($request->int('id', 0), $token);
+
+        return view('site.review-emails', [
+            'user_id' => $user ? $user->get_id() : 0,
+            'token' => $token,
+            'is_subscribed' => $user && !$user->is_unsubscribed_from_review_emails(),
+        ])->layout(false);
     }
 }

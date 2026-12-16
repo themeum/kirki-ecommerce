@@ -279,6 +279,10 @@ Route::get('/shop/products', [SiteController::class, 'products']);
 // Product review api endpoint, public.
 Route::get('/products/{id}/reviews', [SiteReviewController::class, 'index'])->where('id', '[\d]+');
 
+// Stop or start the review request emails, public with the signature from the email.
+Route::post('/review-emails/preference', [SiteReviewController::class, 'update_email_preference'])
+    ->throttle(10, 1);
+
 // Cart api endpoints for guest card.
 Route::get('/cart', [CartController::class, 'get']);
 Route::post('/cart/items', [CartController::class, 'add_item']);

@@ -21,6 +21,7 @@ use Kirki\Ecommerce\App\Constants\Review\ReviewStatus;
 use Kirki\Ecommerce\App\DTO\Review\CreateReviewDTO;
 use Kirki\Ecommerce\App\DTO\Review\ReviewListFilterDTO;
 use Kirki\Ecommerce\App\DTO\Review\UpdateReviewDTO;
+use Kirki\Ecommerce\App\Http\Requests\Review\ReviewEmailPreferenceRequest;
 use Kirki\Ecommerce\App\Http\Requests\Review\ReviewListRequest;
 use Kirki\Ecommerce\App\Http\Requests\Review\ReviewsCreateRequest;
 use Kirki\Ecommerce\App\Http\Requests\Review\ReviewUpdateRequest;
@@ -30,11 +31,13 @@ use Kirki\Ecommerce\App\Resources\Review\ReviewListResource;
 use Kirki\Ecommerce\App\Services\ProductService;
 use Kirki\Ecommerce\App\Services\ReviewEligibilityService;
 use Kirki\Ecommerce\App\Services\ReviewService;
+use Kirki\Ecommerce\App\Supports\ReviewEmailPreference;
 use Kirki\Ecommerce\Framework\Collections\Collection;
 use Kirki\Ecommerce\Framework\Database\Query\Paginator;
 use Kirki\Ecommerce\Framework\Http\Request;
 use Kirki\Ecommerce\Framework\Http\Response;
 
+use function Kirki\Ecommerce\Framework\include_view;
 use function Kirki\Ecommerce\Framework\response;
 use function Kirki\Ecommerce\Framework\user;
 
@@ -70,7 +73,8 @@ class ReviewController
      *
      * The route `id` is the product ID. When reviews are off the list is empty, the summary is zero, and the
      * `is_enabled_reviews` flag tells the storefront. The `viewer` block tells the current visitor whether they
-     * can review, also when reviews are off. A missing or unpublished product answers 404.
+     * can review, also when reviews are off. With `format=html` the rows are rendered through the review view, and
+     * the visitor's own review is left out, because the product page shows it apart. A missing or unpublished product answers 404.
      *
      * @since 1.1.0
      *
@@ -85,22 +89,32 @@ class ReviewController
 
         $filters = ReviewListFilterDTO::from_request($request);
         $is_enabled = $this->eligibility_service->is_enabled();
+        $is_html = $request->string('format', 'json') === 'html';
+        $user_id = (int) user()->get_id();
 
         if ($is_enabled) {
-            $reviews = $this->review_service->paginated_for_product($product_id, $filters);
+            $reviews = $this->review_service->paginated_for_product($product_id, $filters, $is_html ? $user_id : 0);
             $summary = $this->review_service->summary($product_id);
         } else {
             $reviews = new Paginator(new Collection([]), 0, $filters->limit ?? Pagination::LIMIT, 1);
             $summary = $this->review_service->empty_summary();
         }
 
+        $data = ReviewListResource::make(
+            $reviews,
+            $summary,
+            $is_enabled,
+            $this->eligibility_service->check($product_id, $user_id)
+        );
+
+        if ($is_html) {
+            ob_start();
+            include_view('site.reviews.list', ['reviews' => $data['reviews']['results']]);
+            $data['reviews']['results'] = ob_get_clean();
+        }
+
         return response()->json([
-            'data' => ReviewListResource::make(
-                $reviews,
-                $summary,
-                $is_enabled,
-                $this->eligibility_service->check($product_id, (int) user()->get_id())
-            ),
+            'data' => $data,
             'message' => __('Reviews retrieved successfully.', 'kirki-ecommerce'),
         ]);
     }
@@ -191,6 +205,35 @@ class ReviewController
         return response()->json([
             'data' => true,
             'message' => __('Review deleted successfully.', 'kirki-ecommerce'),
+        ]);
+    }
+
+    /**
+     * Stop or start the review request emails for the customer of a signed link.
+     *
+     * The signature from the email replaces the login. A wrong one answers 403 and tells nothing about the user.
+     *
+     * @since 1.1.0
+     *
+     * @param ReviewEmailPreferenceRequest $request The signed link and the choice.
+     * @return \Kirki\Ecommerce\Framework\Http\JsonResponse
+     */
+    public function update_email_preference(ReviewEmailPreferenceRequest $request)
+    {
+        $data = $request->sanitized();
+        $user = ReviewEmailPreference::find_user($data['user_id'], $data['token']);
+
+        if (!$user) {
+            return response()->json([
+                'message' => __('This link is not valid.', 'kirki-ecommerce'),
+            ], Response::FORBIDDEN);
+        }
+
+        $user->set_review_emails_subscription($data['is_subscribed']);
+
+        return response()->json([
+            'data' => ['is_subscribed' => $data['is_subscribed']],
+            'message' => __('Your choice is saved.', 'kirki-ecommerce'),
         ]);
     }
 }

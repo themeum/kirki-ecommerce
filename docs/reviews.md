@@ -4,8 +4,9 @@ A shopper can rate a product from 1 to 5 stars and write a short review. A
 merchant approves reviews, answers them, and sees the ratings of the whole
 store. Only **approved** reviews are public and counted in ratings.
 
-This page describes the backend, its REST API, and the admin **Reviews** page.
-There is no storefront screen yet; a theme reads the storefront API. The Bruno requests for every route, with tests, are in
+This page describes the storefront display, the backend, its REST API, and the
+admin **Reviews** page. The review request email is in
+[Transactional Emails](emails.md#7-review-request-email). The Bruno requests for every route, with tests, are in
 `docs/ecommerce/reviews/`. See [`docs/ecommerce/README.md`](ecommerce/README.md)
 to run them.
 
@@ -19,7 +20,8 @@ to run them.
 - [8. Admin API](#8-admin-api)
 - [9. Replies](#9-replies)
 - [10. Admin Reviews page and settings card](#10-admin-reviews-page-and-settings-card)
-- [11. Where this differs from WooCommerce](#11-where-this-differs-from-woocommerce)
+- [11. Storefront display](#11-storefront-display)
+- [12. Where this differs from WooCommerce](#12-where-this-differs-from-woocommerce)
 
 ---
 
@@ -183,6 +185,7 @@ a review `{id}` must be digits.
 | `GET /products/{id}/reviews`      | public               | Page of approved reviews, summary, and the `viewer`. |
 | `POST /account/reviews`           | logged in, throttled | Submit one or more reviews.                          |
 | `GET /account/reviewable-items`   | logged in            | Delivered items that wait for a review.              |
+| `POST /review-emails/preference`  | signed link, throttled | Stop or start the review request emails.           |
 | `PUT /account/reviews/{id}`       | logged in            | Edit your own review.                                |
 | `DELETE /account/reviews/{id}`    | logged in            | Delete your own review.                              |
 
@@ -195,11 +198,13 @@ A guest on a logged-in route gets **401**.
 | Parameter    | Meaning                                                                                  |
 | ------------ | ---------------------------------------------------------------------------------------- |
 | `rating`     | Only reviews with this rating, 1 to 5.                                                   |
+| `max_rating` | Only reviews with this rating or less, 1 to 5.                                           |
 | `verified`   | `1` shows verified reviews only.                                                         |
 | `sort_by`    | `created_at` (default) or `rating`. Any other value gives the default.                   |
 | `sort_order` | `asc` or `desc` (default). Any other value gives the default.                            |
 | `page`       | Page number, from 1.                                                                     |
 | `limit`      | Page size. Default 10, no maximum.                                                       |
+| `format`     | `html` returns `results` as ready HTML rows. The visitor's own review is then left out of the rows and of `total`, because the product page shows it apart. |
 
 Reviews with the same sort value are listed newest first. `data` holds:
 
@@ -230,7 +235,9 @@ is empty, the summary is zero and `is_enabled_reviews` is `false`.
 | `rating`       | Required, whole number 1 to 5.                                 |
 | `title`        | Optional, up to 150 characters.                                |
 | `content`      | Optional, 20 to 1500 characters.                               |
-| `hp_url`       | Honeypot. Leave it empty; see below.                           |
+
+Beside `reviews`, the request can hold `hp_url`, a honeypot. Leave it empty; see
+below.
 
 Answers **201** with the list of stored reviews (`id`, `product_id`, `rating`,
 `title`, `content`, `is_verified`, `status`, `created_at`, `updated_at`) and a
@@ -241,7 +248,7 @@ a request with a bad field answers 422 even when the customer could not review.
 Nothing is stored unless every entry passes.
 
 **Bots.** Each visitor can send 5 submissions per minute; more answers **429**.
-A request with a value in any `hp_url` stores nothing and answers 201 with an
+A request with a value in `hp_url` stores nothing and answers 201 with an
 empty list and the "waiting for approval" message, so a bot learns nothing.
 
 ### 6.3 Waiting items
@@ -255,6 +262,20 @@ newest delivery first.
 `PUT /account/reviews/{id}` takes `rating` (required), `title` and `content`.
 `DELETE /account/reviews/{id}` deletes the review. Both answer **404** for a
 review of another user. See section 5 for the status rules after an edit.
+
+### 6.5 Review state of an order
+
+Each order of `GET /account/orders` has a `review` field: `reviewed_count` and
+`products`, the products that wait for a review (`id`, `title`, `slug`, `image`
+as an address). It is `null` when the order is not delivered, when no product
+can be reviewed, or when reviews are off. Each product counts once.
+
+### 6.6 Review request emails
+
+`POST /review-emails/preference` takes `user_id`, `token` and `is_subscribed`.
+The token is the signature in the unsubscribe link of the email, so no login is
+needed. A wrong token answers **403** and changes nothing. Each visitor can send
+10 requests per minute.
 
 ---
 
@@ -278,8 +299,10 @@ storefront single product page data, and the admin product response
   query runs.
 - The admin product response reads the numbers with one extra query when the
   product was not loaded with them.
-- A product card that comes from another list, such as the wishlist, shows `0`
-  and `null`, because that list does not load the numbers.
+- The account wishlist (`GET /account/wishlist` and the wishlist page) loads both
+  values in the same way.
+- A product card that comes from any other list shows `0` and `null`, because
+  that list does not load the numbers.
 
 ---
 
@@ -439,7 +462,72 @@ on is `manual`, off is `auto`).
 
 ---
 
-## 11. Where this differs from WooCommerce
+## 11. Storefront display
+
+**Shop page and wishlist.** Each product card shows the stars and the number of
+reviews in parentheses. A product without published reviews shows nothing.
+
+**Product page.** Under the price there is a row with the stars, the average and
+the count. It links to the **Customer Reviews** section at the bottom of the
+page. The section has a summary with a bar for each rating, filters (All,
+Verified, 5 stars, Critical), a sort list, the store's replies, and **Load more
+reviews**, which adds five reviews at a time. "Critical" means 1 and 2 stars. A
+filter with no reviews is not shown. The customer's own review is above the
+list, with its status when it is not published, and with edit and delete.
+
+**Where a customer writes.** One window is used everywhere:
+
+| Place | What the window holds |
+| ----- | --------------------- |
+| Product page | This product |
+| Dashboard, orders page, order details | Every product of a delivered order that waits for a review. The customer can skip products. |
+
+The public order tracking page has no review action. The product page shows the
+action that fits the visitor:
+
+| Visitor | What the section shows |
+| ------- | ---------------------- |
+| Guest | **Write a Review**, which goes to the login page and comes back to the window |
+| Can review | **Write a Review** |
+| Already reviewed | **Edit Your Review** |
+| Bought it, not delivered yet | A note with a link to the order |
+| Did not buy it, with `verified_buyers` | No button and no note |
+
+Add `?write_review=1` to the address of a product or of an order details page to
+open the window at once. After the window opens, the argument is removed from the
+address.
+
+**Reviews off.** The stars, the counts, the section, the review actions and the
+rating in the structured data all disappear. The reviews stay in the database
+and come back when you turn reviews on again. Customers can still delete their
+own review through the API.
+
+**Structured data.** The product JSON-LD has `aggregateRating` only while the
+product has published reviews and reviews are on, so it always matches the page.
+
+**Themes.** A theme that replaces the shop or product page shows no stars until
+it includes the parts itself. The parts are in `resources/views/site/reviews/`:
+
+```php
+use function Kirki\Ecommerce\Framework\app;
+use function Kirki\Ecommerce\Framework\include_view;
+
+// Stars. `count` is optional and is used for the screen reader text.
+include_view('site.reviews.stars', ['rating' => 4.5, 'count' => 12, 'size' => 16]);
+
+// The full section. The data is null when reviews are off.
+$section = app(\Kirki\Ecommerce\App\Services\ReviewService::class)->storefront_section($product, get_current_user_id());
+
+if ($section) {
+    include_view('site.reviews.section', $section);
+}
+```
+
+`$product` is a `Product` model. The section prints the review window itself.
+
+---
+
+## 12. Where this differs from WooCommerce
 
 Do not expect parity with WooCommerce reviews. These are the gaps:
 
@@ -460,5 +548,10 @@ Do not expect parity with WooCommerce reviews. These are the gaps:
   rating. Here there is no star switch: every review has a rating.
 - **No trash status.** The statuses are `pending`, `approved`, `spam` and `hidden`, and a
   delete is permanent.
+- **Reviews are not in a tab.** They have their own section below the product.
+- **The structured data has no single reviews.** WooCommerce also prints some
+  reviews as `Review` items. Here there is only the `aggregateRating`.
+- **No widgets or blocks.** There is no "recent reviews" or "top rated" block,
+  and the shop cannot be sorted by rating.
 - **No import.** Existing WooCommerce reviews are not imported, and the
   WooCommerce review options are not mapped.

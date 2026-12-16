@@ -14,9 +14,11 @@ use Kirki\Ecommerce\App\Models\OrderItem;
 use Kirki\Ecommerce\App\Models\Product;
 use Kirki\Ecommerce\App\Models\Review;
 use Kirki\Ecommerce\App\Supports\Facades\Settings;
+use Kirki\Ecommerce\App\Supports\Url;
 use Kirki\Ecommerce\Framework\Collections\Collection;
 use Kirki\Ecommerce\Framework\Database\Query\QueryBuilder;
 use Kirki\Ecommerce\Framework\Exceptions\HttpException;
+use Kirki\Ecommerce\Framework\Supports\MediaAttachment;
 
 use function Kirki\Ecommerce\Framework\collection;
 use function Kirki\Ecommerce\Framework\throw_if;
@@ -195,6 +197,108 @@ class ReviewEligibilityService
         }
 
         return collection($entries);
+    }
+
+    /**
+     * Get what a user can still review in each delivered order.
+     *
+     * Each product counts once, and products that are deleted or not published do not count. Orders that are not
+     * delivered or have nothing to count are left out. The result is empty for a guest and when reviews are off.
+     * The number of queries does not depend on the number of orders.
+     *
+     * @since 1.1.0
+     *
+     * @param iterable $orders  Orders of the user, with their items.
+     * @param int      $user_id WordPress user ID.
+     * @return array<int, array<string, mixed>> Order ID => `reviewed_count` and `products`, the waiting ones as product_summary() gives them.
+     */
+    public function order_review_states(iterable $orders, int $user_id)
+    {
+        if ($user_id <= 0 || !$this->is_enabled()) {
+            return [];
+        }
+
+        $product_ids_by_order = [];
+
+        foreach ($orders as $order) {
+            if ($order->fulfillment_status !== FulfillmentStatus::DELIVERED) {
+                continue;
+            }
+
+            $product_ids_by_order[(int) $order->id] = array_unique(array_filter(array_map('intval', $order->items->pluck('product_id')->all())));
+        }
+
+        $all_product_ids = array_values(array_unique(array_merge([], ...array_values($product_ids_by_order))));
+
+        if (empty($all_product_ids)) {
+            return [];
+        }
+
+        $products = Product::where_in('id', $all_product_ids)
+            ->where('status', ProductStatus::PUBLISHED)
+            ->with('media')
+            ->get()
+            ->key_by('id')
+            ->all();
+        $reviewed_ids = array_map('intval', Review::where('user_id', $user_id)->where_in('product_id', $all_product_ids)->pluck('product_id')->all());
+        $states = [];
+
+        foreach ($product_ids_by_order as $order_id => $product_ids) {
+            $product_ids = array_filter($product_ids, fn($product_id) => isset($products[$product_id]));
+
+            if (empty($product_ids)) {
+                continue;
+            }
+
+            $waiting_ids = array_diff($product_ids, $reviewed_ids);
+
+            $states[$order_id] = [
+                'reviewed_count' => count($product_ids) - count($waiting_ids),
+                'products' => array_map(fn($product_id) => $this->product_summary($products[$product_id]), array_values($waiting_ids)),
+            ];
+        }
+
+        return $states;
+    }
+
+    /**
+     * Get the ID, title, slug and image URL of a product for the review window.
+     *
+     * @since 1.1.0
+     *
+     * @param Product $product The product, with its media.
+     * @return array<string, mixed>
+     */
+    public function product_summary(Product $product)
+    {
+        $media = $product->media ? $product->media->first() : null;
+        $image = $media ? MediaAttachment::make($media->ID ?? $media->id) : null;
+
+        return [
+            'id' => (int) $product->id,
+            'title' => $product->title,
+            'slug' => $product->slug,
+            'image' => $image['url'] ?? Url::get_product_fallback_image(),
+        ];
+    }
+
+    /**
+     * Find the newest order with a product that is still on its way to the user.
+     *
+     * @since 1.1.0
+     *
+     * @param int $product_id Product ID.
+     * @param int $user_id    WordPress user ID.
+     * @return Order|null
+     */
+    public function find_open_order(int $product_id, int $user_id)
+    {
+        return Order::query()
+            ->where_not_in('fulfillment_status', [FulfillmentStatus::DELIVERED, FulfillmentStatus::CANCELLED, FulfillmentStatus::RETURNED])
+            ->where_has('customer', fn($customers) => $customers->where('user_id', $user_id))
+            ->where_has('items', fn($items) => $items->where('product_id', $product_id))
+            ->order_by('id', 'desc')
+            ->first();
     }
 
     /**

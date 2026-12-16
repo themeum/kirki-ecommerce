@@ -121,4 +121,22 @@ class ReviewSettingsApiTest extends RestTestCase
         $this->assertFalse($read['data']['is_enabled_reviews']);
         $this->assertFalse($read['data']['is_enabled_star_ratings']);
     }
+
+    /**
+     * The admin form does not send the old star ratings switch, so a save without it passes and keeps the stored value.
+     *
+     * @return void
+     * @since 1.1.0
+     */
+    public function test_save_without_star_ratings_switch_keeps_stored_value(): void
+    {
+        $this->assert_api_success($this->request('PUT', 'settings', $this->product_payload(['is_enabled_star_ratings' => true])));
+
+        $payload = $this->product_payload(['is_enabled_reviews' => false]);
+        unset($payload['data']['is_enabled_star_ratings']);
+        $saved = $this->assert_api_success($this->request('PUT', 'settings', $payload));
+
+        $this->assertFalse($saved['data']['is_enabled_reviews']);
+        $this->assertTrue($saved['data']['is_enabled_star_ratings']);
+    }
 }

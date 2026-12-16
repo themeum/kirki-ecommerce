@@ -198,6 +198,27 @@ class ReviewStorefrontApiTest extends RestTestCase
     }
 
     /**
+     * A highest rating keeps the low reviews only, the summary ignores it, and a value above 5 answers 422.
+     *
+     * @return void
+     * @since 1.1.0
+     */
+    public function test_max_rating_lists_low_ratings_only(): void
+    {
+        $product_id = $this->published_product();
+
+        foreach ([5, 3, 2, 1] as $rating) {
+            $this->make_review($product_id, ['rating' => $rating]);
+        }
+
+        $data = $this->list_reviews($product_id, ['max_rating' => 2, 'sort_by' => 'rating', 'sort_order' => 'desc']);
+
+        $this->assertSame([2, 1], array_column($data['reviews']['results'], 'rating'));
+        $this->assertSame(4, $data['summary']['count']);
+        $this->assert_validation_error($this->request('GET', "products/{$product_id}/reviews", ['max_rating' => 6]));
+    }
+
+    /**
      * Sorting by rating puts the best first and breaks ties with the newest review.
      *
      * @return void

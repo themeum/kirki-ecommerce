@@ -1,0 +1,105 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { reviewModal } from './review-modal';
+
+const { create, update } = vi.hoisted(() => ({ create: vi.fn(), update: vi.fn() }));
+
+vi.mock('../api/reviews', () => ({ reviewsApi: { create, update } }));
+
+const PRODUCTS = [
+  { id: 1, title: 'Lamp', image: 'lamp.jpg' },
+  { id: 2, title: 'Chair', image: 'chair.jpg' },
+  { id: 3, title: 'Table', image: 'table.jpg' },
+];
+
+function openModal(options: Parameters<ReturnType<typeof reviewModal>['open']>[0]) {
+  const modal = reviewModal();
+  Object.assign(modal, { $root: { showModal: vi.fn(), close: vi.fn() } });
+  modal.open(options);
+
+  return modal;
+}
+
+describe('reviewModal', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('sends the rated products only, with empty text as null', async () => {
+    const modal = openModal({ products: PRODUCTS, orderNumber: '#10' });
+    create.mockResolvedValueOnce({ data: [], message: 'Thank you.' });
+    modal.entries[0].rating = 5;
+    modal.entries[2].rating = 3;
+    modal.entries[2].title = ' Solid ';
+    modal.entries[2].content = 'It is heavy and it does not move.';
+
+    expect(modal.submitLabel).toBe('Submit 2 reviews');
+    await modal.submit();
+
+    expect(create).toHaveBeenCalledWith(
+      [
+        { product_id: 1, rating: 5, title: null, content: null },
+        { product_id: 3, rating: 3, title: 'Solid', content: 'It is heavy and it does not move.' },
+      ],
+      '',
+    );
+    expect(modal.savedMessage).toBe('Thank you.');
+  });
+
+  it('sends nothing without a rating', async () => {
+    const modal = openModal({ products: PRODUCTS });
+
+    await modal.submit();
+
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [0, true],
+    [1, false],
+    [19, false],
+    [20, true],
+  ])('handles a text of %i characters', async (length, isValid) => {
+    const modal = openModal({ products: [PRODUCTS[0]] });
+    create.mockResolvedValue({ data: [], message: 'Thank you.' });
+    modal.entries[0].rating = 4;
+    modal.entries[0].content = 'a'.repeat(length);
+
+    await modal.submit();
+
+    expect(Boolean(modal.entries[0].error)).toBe(!isValid);
+    expect(create.mock.calls).toHaveLength(isValid ? 1 : 0);
+  });
+
+  it('fills the window with the own review and updates it', async () => {
+    const modal = openModal({
+      products: [PRODUCTS[0]],
+      review: { id: 9, rating: 2, title: null, content: 'The shade has a small scratch.' },
+    });
+    update.mockResolvedValueOnce({
+      data: { id: 9, rating: 4, title: null, content: null, status: 'pending' },
+      message: 'ok',
+    });
+    modal.entries[0].rating = 4;
+
+    await modal.submit();
+
+    expect(update).toHaveBeenCalledWith(9, {
+      rating: 4,
+      title: null,
+      content: 'The shade has a small scratch.',
+    });
+    expect(modal.savedMessage).toContain('approval');
+  });
+
+  it('keeps the text and shows the message when the server refuses', async () => {
+    const modal = openModal({ products: [PRODUCTS[0]] });
+    create.mockRejectedValueOnce(new Error('You have already reviewed this product.'));
+    modal.entries[0].rating = 1;
+    modal.entries[0].title = 'Broken';
+
+    await modal.submit();
+
+    expect(modal.error).toBe('You have already reviewed this product.');
+    expect(modal.entries[0].title).toBe('Broken');
+    expect(modal.savedMessage).toBe('');
+  });
+});

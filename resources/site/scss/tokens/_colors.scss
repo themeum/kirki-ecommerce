@@ -66,6 +66,7 @@ $_violet-3: hsl(248 79% 96%);
 // Yellow colors
 $_yellow-1: hsl(61 100% 89%);
 $_yellow-2: hsl(54 100% 15%);
+$_yellow-3: hsl(37 91% 55%);
 
 // Special purpose colors
 $_neutral-surface: #e9e9e9;
@@ -106,6 +107,7 @@ $background-fill-critical-secondary: var(
   #{$_red-1}
 );
 $background-fill-disabled: var(#{$css-var-prefix}-background-fill-disabled, #{$_gray-12});
+$background-fill-highlight: var(#{$css-var-prefix}-background-fill-highlight, #{$_yellow-3});
 $background-fill-hover: var(#{$css-var-prefix}-background-fill-hover, #{$_gray-6});
 $background-fill-secondary: var(#{$css-var-prefix}-background-fill-secondary, #{$_brand-5});
 $background-fill-secondary-hover: var(
@@ -184,6 +186,7 @@ $icon-caution: var(#{$css-var-prefix}-icon-caution, #{$_yellow-2});
 $icon-critical: var(#{$css-var-prefix}-icon-critical, #{$_red-3});
 $icon-disabled: var(#{$css-var-prefix}-icon-disabled, #{$_gray-11});
 $icon-emphasis: var(#{$css-var-prefix}-icon-emphasis, #{$_blue-3});
+$icon-highlight: var(#{$css-var-prefix}-icon-highlight, #{$_yellow-3});
 $icon-inverse: var(#{$css-var-prefix}-icon-inverse, #{$_gray-5});
 $icon-primary: var(#{$css-var-prefix}-icon-primary, #{$_gray-14});
 $icon-primary-active: var(#{$css-var-prefix}-icon-primary-active, #{$_gray-16});

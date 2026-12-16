@@ -16,8 +16,9 @@ over from WordPress's own.
 - [4. Background delivery](#4-background-delivery)
 - [5. Taking over WordPress's account emails](#5-taking-over-wordpresss-account-emails)
 - [6. Customer-visible order notes](#6-customer-visible-order-notes)
-- [7. Adding a new notification](#7-adding-a-new-notification)
-- [8. Where this differs from WooCommerce](#8-where-this-differs-from-woocommerce)
+- [7. Review request email](#7-review-request-email)
+- [8. Adding a new notification](#8-adding-a-new-notification)
+- [9. Where this differs from WooCommerce](#9-where-this-differs-from-woocommerce)
 
 ---
 
@@ -28,7 +29,8 @@ recipient (customer or admin) and subject (order, user, inventory). The toggle
 on a row turns that email on or off, and **Edit** opens its subject, heading and
 message, with a live preview and a **Send test mail** button.
 
-That is all the configuration there is. Nothing needs to be wired up per email:
+The review request also has a wait and a reminder (section 7). For every other
+email, that is all the configuration there is. Nothing needs to be wired up per email:
 once a template is enabled, the store event in section 2 sends it.
 
 Admin emails go to the **store email** under **Settings → General**. If that is
@@ -51,13 +53,14 @@ empty, they go to the WordPress site admin email.
 | Customer · Order shipped | The order is marked as shipped. Tracking can only be added after this, so it does not contain tracking details. | Customer |
 | Customer · Tracking added | A merchant adds a carrier and tracking number to a shipped order. Each time tracking is added, it is sent again with the latest details. See [Shipping Carriers](shipping-carriers.md). | Customer |
 | Customer · Order completed (subject "Order Delivered") | The order is marked as delivered, whatever its payment status. Paying for it later sends nothing more. | Customer |
+| Customer · Review request | Some time after an order is marked as delivered, 3 days by default. **Off by default.** Only for customers with an account, while product reviews are on (section 7) | Customer |
 | Customer · Order note | An admin adds a comment in the order's timeline (section 6) | Customer |
 | Customer · Reset password | A customer requests a password reset on the WordPress login page (section 5) | Customer |
 | Customer · New account | A **new** WordPress account is created for a customer: self-registration, or an admin creating a customer with **Create WordPress user** ticked (section 5) | Customer |
 | Admin · Low stock | Tracked variants' available stock drops to their low-stock threshold. One email per order lists every such variant (section 3) | Store admin |
 | Admin · Out of stock | Tracked variants' available stock drops to zero. One email per order lists every such variant (section 3) | Store admin |
 
-Two templates on the settings page have **no trigger** yet. See section 8.
+Two templates on the settings page have **no trigger** yet. See section 9.
 
 The same order emails fire whether an admin performs the action or a payment
 gateway reports it, because both go through the same order transitions.
@@ -169,7 +172,48 @@ internal comment that emails no one.
 
 ---
 
-## 7. Adding a new notification
+## 7. Review request email
+
+This email asks a customer to review the products of a delivered order. It is
+**off by default**, for new stores and for stores that update. Turn it on under
+**Settings → Email → Customer Emails → Order → Review Request**. Product reviews
+must be on too (see [Product Reviews](reviews.md)).
+
+| Setting | Default | Values |
+|---|---|---|
+| Send after delivery (`delay_value`, `delay_unit`) | 3 days | 0 to 365, in `hours` or `days` |
+| Send one reminder (`is_reminder_enabled`) | Off | On or off |
+| Days after the first email (`reminder_days`) | 5 | 1 to 365 |
+
+- **One email per delivery.** It lists the products that wait for a review, and
+  its button opens the review window on the order page. A customer who is not
+  logged in logs in first.
+- **Everything is checked again when the wait is over.** The email is not sent
+  when the template or reviews are off, the order is no longer delivered, the
+  customer unsubscribed, or every product has a review.
+- **One reminder at most.** It uses the same text and lists only the products
+  that still have no review.
+- **No email for old orders.** Orders that were delivered before you turned the
+  email on get nothing. A new wait applies to later deliveries only.
+- **Guest orders get no email**, because only a customer with an account can
+  write a review.
+- **The wait is a minimum.** On a site with little traffic the email goes out at
+  the next WP-Cron run.
+- **Restore to Default** also restores the wait and the reminder, and turns the
+  email off, because off is the default.
+
+**Unsubscribe.** Each email has an "Unsubscribe from review requests" link in the
+footer, also when you change the content. The link opens a page with a button,
+because some mail programs open links by themselves. The same page starts the
+emails again. The choice is stored in the user meta
+`kecom_review_emails_unsubscribed`. Order emails do not change.
+
+Keep the text neutral. Do not ask for a good rating and do not offer a reward for
+one: many countries have rules against it.
+
+---
+
+## 8. Adding a new notification
 
 Every notification follows the same three steps. Keep them separate, so the code
 that raises an event never needs to know about email.
@@ -188,9 +232,14 @@ that raises an event never needs to know about email.
    listener trait. To group several changes into one email, buffer them the
    way `InventoryService::collect_stock_alerts()` does and raise one event.
 
+A template can have settings of its own. Put the extra keys in its entry in
+`resources/data/settings/email.json`, and add their rules and filters in
+`SettingsUpdateRequest`. `EmailSettings::to_array()` then returns them for this
+template only, with the default when the store has no stored value.
+
 ---
 
-## 8. Where this differs from WooCommerce
+## 9. Where this differs from WooCommerce
 
 The template names look familiar, but the behaviour does not match WooCommerce
 one-to-one:
@@ -212,6 +261,9 @@ one-to-one:
   *Admin · Reset password* template has no trigger: administrators keep
   WordPress's own reset email. *Confirm email address* is still sent only when a
   customer asks to re-send verification, synchronously rather than queued.
+- **Review request is built in.** WooCommerce needs an extension for it. Here there
+  is one email and one reminder for each order, with no coupon and no separate
+  text for the reminder.
 - **No invoice or payment-link emails.** The *Send invoice* and *Send payment link*
   order actions are not implemented.
 - **Silent on older WordPress.** Below WordPress 6.0 / 6.1, the Reset password /

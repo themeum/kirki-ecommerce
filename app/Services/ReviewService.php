@@ -6,13 +6,17 @@ defined('ABSPATH') || exit;
 
 use Kirki\Ecommerce\App\Concerns\HasSortableColumns;
 use Kirki\Ecommerce\App\Constants\Pagination;
+use Kirki\Ecommerce\App\Constants\Review\ReviewIneligibleReason;
 use Kirki\Ecommerce\App\Constants\Review\ReviewModeration;
 use Kirki\Ecommerce\App\Constants\Review\ReviewStatus;
 use Kirki\Ecommerce\App\DTO\Review\AdminReviewListFilterDTO;
 use Kirki\Ecommerce\App\DTO\Review\CreateReviewDTO;
 use Kirki\Ecommerce\App\DTO\Review\ReviewListFilterDTO;
 use Kirki\Ecommerce\App\DTO\Review\UpdateReviewDTO;
+use Kirki\Ecommerce\App\Models\Product;
 use Kirki\Ecommerce\App\Models\Review;
+use Kirki\Ecommerce\App\Resources\Review\ReviewEligibilityResource;
+use Kirki\Ecommerce\App\Resources\Review\ReviewResource;
 use Kirki\Ecommerce\App\Supports\Facades\Settings;
 use Kirki\Ecommerce\App\Supports\ListPaginator;
 use Kirki\Ecommerce\Framework\Collections\Collection;
@@ -23,6 +27,7 @@ use Kirki\Ecommerce\Framework\Exceptions\NotFoundException;
 use Kirki\Ecommerce\Framework\Exceptions\UniqueConstraintViolationException;
 use Kirki\Ecommerce\Framework\Http\Response;
 
+use function Kirki\Ecommerce\Framework\app;
 use function Kirki\Ecommerce\Framework\throw_if;
 
 /**
@@ -35,6 +40,13 @@ use function Kirki\Ecommerce\Framework\throw_if;
 class ReviewService
 {
     use HasSortableColumns;
+
+    /**
+     * Reviews the product page shows first, and adds with each "Load more reviews".
+     *
+     * @var int
+     */
+    const STOREFRONT_PAGE_SIZE = 5;
 
     /**
      * @inheritDoc
@@ -62,17 +74,18 @@ class ReviewService
     /**
      * Get a page of the approved reviews of a product, with their replies.
      *
-     * Filters by rating and by verified. Sorts by creation time or rating, and falls back to newest first for
+     * Filters by rating, by highest rating and by verified. Sorts by creation time or rating, and falls back to newest first for
      * any other field. Reviews with an equal sort value are newest first. The replies of the whole page load
      * in one query, oldest reply first.
      *
      * @since 1.1.0
      *
-     * @param int                 $product_id Product ID.
-     * @param ReviewListFilterDTO $filters    Filters, sort and page.
+     * @param int                 $product_id     Product ID.
+     * @param ReviewListFilterDTO $filters        Filters, sort and page.
+     * @param int                 $except_user_id User whose own review is left out; 0 leaves out nothing.
      * @return Paginator
      */
-    public function paginated_for_product(int $product_id, ReviewListFilterDTO $filters)
+    public function paginated_for_product(int $product_id, ReviewListFilterDTO $filters, int $except_user_id = 0)
     {
         $query = Review::query()
             ->approved()
@@ -83,6 +96,14 @@ class ReviewService
 
         if ($filters->rating) {
             $query->where('rating', $filters->rating);
+        }
+
+        if ($filters->max_rating) {
+            $query->where('rating', '<=', $filters->max_rating);
+        }
+
+        if ($except_user_id > 0) {
+            $query->where(fn($reviews) => $reviews->where_null('user_id')->or_where('user_id', '!=', $except_user_id));
         }
 
         if ($filters->verified) {
@@ -96,6 +117,44 @@ class ReviewService
         }
 
         return $query->order_by('id', 'desc')->paginate($filters->limit ?? Pagination::LIMIT, $filters->page ?? 1);
+    }
+
+    /**
+     * Get the data of the Customer Reviews section on the product page.
+     *
+     * The visitor's own review is apart from the list, also when it is not published.
+     *
+     * @since 1.1.0
+     *
+     * @param Product $product The product of the page, with its media.
+     * @param int     $user_id WordPress user ID; 0 for a guest.
+     * @return array<string, mixed>|null Null when reviews are off.
+     */
+    public function storefront_section(Product $product, int $user_id = 0)
+    {
+        if (!$this->is_enabled()) {
+            return null;
+        }
+
+        $product_id = (int) $product->id;
+        $eligibility = app(ReviewEligibilityService::class);
+        $viewer = $eligibility->check($product_id, $user_id);
+        $filters = new ReviewListFilterDTO();
+        $filters->limit = static::STOREFRONT_PAGE_SIZE;
+        $reviews = $this->paginated_for_product($product_id, $filters, $user_id);
+        $open_order = $viewer->reason === ReviewIneligibleReason::PURCHASE_REQUIRED ? $eligibility->find_open_order($product_id, $user_id) : null;
+
+        return [
+            'product' => $eligibility->product_summary($product),
+            'summary' => $this->summary($product_id),
+            'reviews' => ReviewResource::collection($reviews->items()->all()),
+            'page_size' => static::STOREFRONT_PAGE_SIZE,
+            'total' => $reviews->total(),
+            'has_more' => $reviews->total() > static::STOREFRONT_PAGE_SIZE,
+            'viewer' => ReviewEligibilityResource::make($viewer),
+            'own_review' => $viewer->own_review ? ReviewResource::make($viewer->own_review) + ['status' => $viewer->own_review->status] : null,
+            'open_order' => $open_order ? ['uuid' => $open_order->uuid, 'order_number' => $open_order->order_number] : null,
+        ];
     }
 
     /**
@@ -267,7 +326,7 @@ class ReviewService
     }
 
     /**
-     * Get the number of approved reviews of a product from the aggregates that ProductService::paginated() loads.
+     * Get the number of approved reviews of a product from the aggregates that the product and wishlist lists load.
      *
      * The number is 0 when the aggregates were not loaded, so a product that comes from another list, or a store
      * with reviews off, shows no reviews.
@@ -283,7 +342,7 @@ class ReviewService
     }
 
     /**
-     * Get the average rating of a product from the aggregates that ProductService::paginated() loads.
+     * Get the average rating of a product from the aggregates that the product and wishlist lists load.
      *
      * @since 1.1.0
      *

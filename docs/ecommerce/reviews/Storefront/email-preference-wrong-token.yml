@@ -1,0 +1,71 @@
+info:
+  name: email preference wrong token
+  type: http
+  seq: 9
+  tags:
+    - reviews
+
+http:
+  method: POST
+  url: "{{baseUrl}}/review-emails/preference"
+  body:
+    type: json
+    data: |-
+      {
+        "user_id": 1,
+        "token": "wrong",
+        "is_subscribed": false
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('refuses a wrong signature', function () {
+          expect(res.status).to.equal(403);
+          expect(res.body.message).to.equal('This link is not valid.');
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: "Success - The choice is saved"
+    request:
+      url: "{{baseUrl}}/review-emails/preference"
+      method: POST
+      body:
+        type: json
+        data: |-
+          { "user_id": 42, "token": "0f3c9a5d1e7b48c2a6d4f8e1b3c5d7a9", "is_subscribed": false }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": { "is_subscribed": false },
+            "message": "Your choice is saved.",
+            "success": true
+          }
+
+docs: |-
+  ## Review Email Preference
+
+  Stops (`is_subscribed: false`) or starts (`true`) the review request emails of one customer. The route is public.
+
+  - `user_id` and `token` come from the unsubscribe link in the email. The token is a signature, so no login is needed.
+  - A wrong token answers 403 and changes nothing.
+  - A visitor can send 10 requests per minute.
+
+  The signature depends on the keys of the site, so this request only tests the refusal.

@@ -136,6 +136,10 @@ export const EmailNotificationSchema = z
     heading: z.string().nullish(),
     message: z.string().nullish(),
     shortcodes: z.array(z.object({ label: z.string(), value: z.string() })).nullish(),
+    delay_value: z.number().nullish(),
+    delay_unit: z.string().nullish(),
+    is_reminder_enabled: z.boolean().nullish(),
+    reminder_days: z.number().nullish(),
   })
   .passthrough();
 

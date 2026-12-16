@@ -13,8 +13,16 @@ http:
       value: "5"
       type: query
       disabled: true
+    - name: max_rating
+      value: "2"
+      type: query
+      disabled: true
     - name: verified
       value: "1"
+      type: query
+      disabled: true
+    - name: format
+      value: "html"
       type: query
       disabled: true
     - name: sort_by
@@ -195,7 +203,9 @@ docs: |-
   Returns the approved reviews of a published product, with the summary of the product. The route is public.
 
   - `rating`: only reviews with this rating, 1 to 5.
+  - `max_rating`: only reviews with this rating or less, 1 to 5.
   - `verified`: `1` shows verified reviews only.
+  - `format`: `html` returns `results` as HTML rows, without the visitor's own review.
   - `sort_by`: `created_at` (default) or `rating`. `sort_order`: `asc` or `desc` (default).
   - `page` and `limit` page the list. The default `limit` is 10, and there is no maximum.
   - Each review has `id`, `rating`, `title`, `content`, `author_name`, `is_verified`, `created_at` and `replies`. There is no email, status or user ID.
