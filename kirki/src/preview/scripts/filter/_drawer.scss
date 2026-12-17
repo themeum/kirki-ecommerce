@@ -47,8 +47,8 @@
 		display: block !important;
 		position: relative !important;
 		inset: auto !important;
-		transform: none;
-		translate: none !important;
+		transform: none !important;
+		translate: none;
 		width: min(100%, 340px) !important;
 		height: 100% !important;
 		visibility: visible !important;
@@ -74,17 +74,29 @@
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
-		&[data-open][data-enter][data-animation="slide-from-left"] [data-filter-drawer-content] {
-			animation: kirki-ecom-slide-from-left 240ms ease-out both;
+		&[data-open][data-enter] > [data-filter-drawer-content] {
+			animation: kirki-filter-drawer-enter 250ms ease both !important;
 		}
 
-		&[data-open][data-enter][data-animation="slide-from-right"] [data-filter-drawer-content] {
-			animation: kirki-ecom-slide-from-right 240ms ease-out both;
+		&[data-position-x="right"] > [data-filter-drawer-content] {
+			--kirki-filter-drawer-enter-x: 80px;
 		}
 	}
 
 	&[data-close-button='false'] [data-ecom-close] {
 		display: none !important;
+	}
+}
+
+@keyframes kirki-filter-drawer-enter {
+	from {
+		opacity: 0;
+		translate: var(--kirki-filter-drawer-enter-x, -80px);
+	}
+
+	to {
+		opacity: 1;
+		translate: none;
 	}
 }
 

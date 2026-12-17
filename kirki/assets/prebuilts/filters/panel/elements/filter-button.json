@@ -4,10 +4,10 @@
 			"visibility": true,
 			"collapse": false,
 			"name": "kirki-ecom-action",
-			"title": "Filters Button",
+			"title": "Filter Button",
 			"className": "",
 			"source": "KirkiEcommerce",
-			"customTitle": "Filters Button",
+			"customTitle": "Filter Button",
 			"id": "k-fb8mq4rx",
 			"parentId": "body",
 			"styleIds": [

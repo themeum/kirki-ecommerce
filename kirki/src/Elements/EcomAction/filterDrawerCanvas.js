@@ -1,4 +1,6 @@
-import { getDrawerViewport, isDrawerViewportVisible } from './filterDrawerViewport.js';
+import { getDrawerViewport, isDrawerViewportVisible, isDrawerVisibleOnCanvas } from './filterDrawerViewport.js';
+import applyPreset from '../../../assets/prebuilts/filters/panel/elements/apply-button.json';
+import { getParentElements } from '../utils';
 
 const { kirki } = window;
 const canvasStyles = new Map();
@@ -18,6 +20,31 @@ const findPanels = (element, matches, excluded = new Set(), visited = new Set())
 const isInlinePanel = (element) =>
 	element.properties?.customAttributes?.['kirki-ecom-wrapper'] === 'filters-section';
 
+export const ensureDrawerApplyButton = (panel) => {
+	if (!panel || findPanels(panel, (element) =>
+		element.name === 'kirki-ecom-action' && element.properties?.type === 'filter-apply',
+	).length) return;
+
+	const { blocks, root, styles } = applyPreset;
+	const toTemplate = (id) => {
+		const { name, title, customTitle, source, properties, styleIds, children } = blocks[id];
+		return [name, {
+			title: customTitle || title,
+			source,
+			properties: id === root
+				? { ...properties, settings: { ...properties.settings, applyOn: '' } }
+				: properties,
+			styleVariant: styles[styleIds[0]]?.variant,
+		}, children?.map(toTemplate)];
+	};
+	const elements = kirki.generateElementWithTemplate({}, panel.id, [toTemplate(root)]);
+	const button = Object.values(elements).find((element) => element.parentId === panel.id);
+	if (!button) return;
+
+	kirki.addElements(elements);
+	kirki.updateElement({ element: { ...panel, children: [...(panel.children || []), button.id] } });
+};
+
 const isOverlay = (element) =>
 	element?.name === 'kirki-ecom-meta' && element.properties?.type === 'overlay';
 
@@ -30,46 +57,29 @@ const isDrawerFrame = (element) =>
 	(element?.id && isInlinePanel(element) &&
 		element.children?.some((id) => isOverlay(kirki.getCanvasElement(id))));
 
-function* getParentElements(element) {
-	const visited = new Set();
-	let parent = kirki.getCanvasElement(element?.parentId);
-	while (parent?.id && !visited.has(parent.id)) {
-		visited.add(parent.id);
-		yield parent;
-		parent = kirki.getCanvasElement(parent.parentId);
-	}
-}
-
 export const findDrawerPanel = (trigger, { includeInline = true } = {}) => {
 	const panelId = trigger?.properties?.settings?.drawerPanelId;
 	const linkedPanel = panelId && kirki.getCanvasElement(panelId);
-	if (linkedPanel?.id && linkedPanel.id !== trigger.id) return linkedPanel;
+	const ancestors = [...getParentElements(trigger)];
+	const triggerBranch = new Set([trigger?.id, ...ancestors.map((element) => element.id)]);
+	if (linkedPanel?.id && !triggerBranch.has(linkedPanel.id)) return linkedPanel;
 
-	// Find the same dedicated or inline panel as the storefront, within the nearest shared ancestor.
-	let inlinePanel = null;
-	for (const scope of getParentElements(trigger)) {
-		const authored = findPanels(scope, (element) =>
-			element.properties?.customAttributes?.['data-filter-drawer-panel'],
-		);
-		if (authored.length === 1) return authored[0];
-
-		const dedicated = findPanels(
-			scope,
-			(element) => element.properties?.type === 'filter-panel',
-		);
-		if (dedicated.length === 1) return dedicated[0];
-		const frames = findPanels(scope, isDrawerFrame);
-		if (frames.length === 1) {
-			const panels = (frames[0].children || []).map((id) => kirki.getCanvasElement(id))
-				.filter((element) => element?.children?.length && !isOverlay(element));
+	const matchers = [
+		(element) => element.properties?.customAttributes?.['data-filter-drawer-panel'],
+		(element) => element.properties?.type === 'filter-panel',
+		(element) => !isOverlay(element) &&
+			kirki.getCanvasElement(element.parentId)?.properties?.customAttributes?.['data-filter-drawer-frame'],
+		(element) => includeInline && isInlinePanel(element) && !element.properties?.customAttributes?.['data-filter-drawer-frame'],
+	];
+	const sectionIndex = ancestors.findIndex((element) => (element.properties?.tag || element.name) === 'section');
+	for (const scope of ancestors.slice(sectionIndex)) {
+		for (const matches of matchers) {
+			const panels = findPanels(scope, (element) => !triggerBranch.has(element.id) && matches(element));
 			if (panels.length === 1) return panels[0];
-		}
-		if (includeInline && !inlinePanel) {
-			const inline = findPanels(scope, isInlinePanel);
-			if (inline.length === 1) [inlinePanel] = inline;
+			if (panels.length > 1) return null;
 		}
 	}
-	return inlinePanel;
+	return null;
 };
 
 export const getDrawerOverlayParentId = (trigger, panel) => {
@@ -118,7 +128,7 @@ const getDesktopInlineStyles = (trigger, settings, panel, elementSelector) => {
 };
 
 const getDrawerCanvasStyles = (trigger, settings, styleSheet) => {
-	const panel = findDrawerPanel(trigger);
+	const panel = findDrawerPanel({ ...trigger, properties: { ...trigger.properties, settings } });
 	const elementSelector = (id) => `[data-kirki=${CSS.escape(id)}]`;
 	const overlayParentId = panel && getDrawerOverlayParentId(trigger, panel);
 	const inlineStyles = getDesktopInlineStyles(trigger, settings, panel, elementSelector);
@@ -127,6 +137,10 @@ const getDrawerCanvasStyles = (trigger, settings, styleSheet) => {
 	const selector = (id) =>
 		`:is(#kirki-responsive-devices, :root) ${elementSelector(id)}`;
 	const panelSelector = selector(panel.id);
+	const actionStyles = `
+		${settings?.apply !== 'view-result' ? `${panelSelector} [data-filter-apply-button] { display: none !important; }` : ''}
+		${settings?.closeButton === false ? `${panelSelector} [data-ecom-close] { display: none !important; }` : ''}
+	`;
 	const frame = overlayParentId !== panel.id && kirki.getCanvasElement(overlayParentId);
 	const showOn = getDrawerViewport({ ...trigger.properties, settings }, kirki.getViewPortList());
 	const visibilityRules = [
@@ -161,7 +175,7 @@ const getDrawerCanvasStyles = (trigger, settings, styleSheet) => {
 		animation: none !important;
 		transition: none !important;
 	`;
-	if (!frameSelector) return `${inlineStyles}\n${panelSelector} { ${visible} }\n${hiddenOverlays}\n${visibilityRules}`;
+	if (!frameSelector) return `${inlineStyles}\n${panelSelector} { ${visible} }\n${hiddenOverlays}\n${visibilityRules}\n${actionStyles}`;
 
 	// The legacy frame has no drawer positioning at desktop widths.
 	const right = settings?.position?.x === 'right';
@@ -169,6 +183,7 @@ const getDrawerCanvasStyles = (trigger, settings, styleSheet) => {
 	return `
 		${inlineStyles}
 		${hiddenOverlays}
+		${actionStyles}
 		${getDesktopDrawerDesign(styleSheet, frameElement)}
 		[data-device-id="md"] ${elementSelector(frame.parentId)}:has(> ${frameElement}) {
 			position: relative;
@@ -203,13 +218,28 @@ const getDrawerCanvasStyles = (trigger, settings, styleSheet) => {
 
 export const mountDrawerCanvasStyles = (node, trigger) => {
 	const doc = node.ownerDocument;
+	if (!doc.getElementById('kirki-filter-drawer-canvas-defaults')) {
+		const defaults = doc.createElement('style');
+		defaults.id = 'kirki-filter-drawer-canvas-defaults';
+		defaults.textContent = ':where([data-filter-drawer-frame], [data-filter-drawer-panel]) { display: none !important; }';
+		doc.head.append(defaults);
+	}
 	const style = doc.createElement('style');
 	style.dataset.kirkiDrawerTrigger = trigger.id;
 	const authoredStyles = doc.getElementById('kirki-canvas-responsive-styles');
 	let settings = trigger.properties.settings;
 	const render = (nextSettings = settings, activate = false) => {
 		settings = nextSettings;
-		style.textContent = getDrawerCanvasStyles(trigger, settings, authoredStyles?.sheet);
+		const currentTrigger = kirki.getCanvasElement(trigger.id);
+		if (!currentTrigger || currentTrigger.visibility === false) {
+			style.textContent = '';
+			return;
+		}
+		const viewports = kirki.getViewPortList();
+		const showOn = getDrawerViewport({ ...currentTrigger.properties, settings }, viewports);
+		const shown = isDrawerVisibleOnCanvas(node, showOn, viewports, kirki.getActiveViewportName());
+		node.style.setProperty('display', shown ? 'inline-flex' : 'none', 'important');
+		style.textContent = shown ? getDrawerCanvasStyles(currentTrigger, settings, authoredStyles?.sheet) : '';
 		if (activate) doc.head.append(style);
 	};
 	const styles = canvasStyles.get(trigger.id) || new Set();

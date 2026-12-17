@@ -42,9 +42,7 @@ const isShown = (button) => {
 	const drawer = button.closest(DRAWER_SCOPE_SELECTOR);
 	if (drawer) return drawer.dataset.filterDrawerScope === 'view-result';
 	const applyOn = button.dataset.applyOn || '';
-	if (applyOn === 'md') return true;
-
-	return isShownOnViewport(applyOn, window.innerWidth);
+	return Boolean(applyOn) && isShownOnViewport(applyOn, window.innerWidth);
 };
 
 /**

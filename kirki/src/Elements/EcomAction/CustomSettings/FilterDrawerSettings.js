@@ -1,6 +1,7 @@
 import React from 'react';
 import { toggleOverlay } from '../../EcomWrapper/CustomSettings/utils';
 import {
+	ensureDrawerApplyButton,
 	findDrawerPanel,
 	getDrawerCanvasState,
 	getDrawerOverlayParentId,
@@ -58,20 +59,26 @@ const FilterDrawerSettings = () => {
 	const update = (changes) => {
 		const nextSettings = { ...getSettings(), ...changes };
 		kirki.updateElementProperties(elementId, { settings: nextSettings });
-		if (changes.drawerVisibility || changes.drawerBreakpoint || changes.position) {
-			updateDrawerCanvasStyles(kirki.getCanvasElement(elementId), nextSettings);
-		}
+		updateDrawerCanvasStyles(kirki.getCanvasElement(elementId), nextSettings);
 		setSettings(nextSettings);
+	};
+
+	const handleApplyChange = (_, value) => {
+		if (value !== 'view-result') {
+			update({ apply: value });
+			return;
+		}
+
+		const panel = findDrawerPanel(kirki.getCanvasElement(elementId));
+		ensureDrawerApplyButton(panel);
+		update({ apply: value, ...(panel && { drawerPanelId: panel.id }) });
 	};
 
 	const handleOverlayBackgroundChange = (value) => {
 		const trigger = kirki.getCanvasElement(elementId);
 		const panel = findDrawerPanel(trigger);
-		if (panel) {
+		if (value && panel) {
 			const overlayParentId = getDrawerOverlayParentId(trigger, panel);
-			if (!value && overlayParentId !== panel.id) {
-				toggleOverlay(panel.id, false, { type: 'filter-drawer' });
-			}
 			toggleOverlay(overlayParentId, value, {
 				type: 'filter-drawer',
 				customAttributes: { 'data-filter-drawer-overlay': 'true' },
@@ -105,7 +112,7 @@ const FilterDrawerSettings = () => {
 				<Select
 					options={APPLY_OPTIONS}
 					value={apply}
-					onChange={(_, value) => update({ apply: value })}
+					onChange={handleApplyChange}
 					size="sm"
 				/>
 			</Wrapper>

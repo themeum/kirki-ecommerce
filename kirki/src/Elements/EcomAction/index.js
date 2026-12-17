@@ -5,10 +5,6 @@ import { getCartItemSettings, removeHyphenAndCapitalize } from '../utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 import { isArrowHidden } from '../EcomItems/CustomSettings/Gallery/galleryArrows';
-import {
-	getDrawerViewport,
-	isDrawerVisibleOnCanvas,
-} from './filterDrawerViewport';
 import { mountDrawerCanvasStyles } from './filterDrawerCanvas';
 
 const { kirki } = window;
@@ -76,26 +72,12 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 		if (!node) return;
 
 		removeDrawerCanvasStyles = mountDrawerCanvasStyles(node, element);
-
-		const viewports = kirki.getViewPortList();
-		const showOn = getDrawerViewport(properties, viewports);
-		const shown = isDrawerVisibleOnCanvas(
-			node,
-			showOn,
-			viewports,
-			kirki.getActiveViewportName(),
-		);
-
-		node.style.setProperty(
-			'display',
-			shown ? 'inline-flex' : 'none',
-			'important',
-		);
 	};
 
 	return (
 		<Tag
 			{...attributes}
+			data-filter-apply-button={properties.type === 'filter-apply' ? '' : undefined}
 			type={Tag === 'button' ? 'button' : undefined}
 			className={className}
 			ref={isFilterButton ? setFilterButtonRef : elementRef}
