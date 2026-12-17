@@ -5,7 +5,6 @@
 namespace Kirki\EcommerceElements\Renderers\Traits;
 
 use Kirki\App\LibraryAssets\LibraryAssetService;
-use Kirki\Frontend\Preview\DataHelper;
 use Kirki\HelperFunctions;
 
 defined('ABSPATH') || exit;
@@ -47,14 +46,8 @@ trait RendersLibraryAsset
                 (string) ($reference['assetId'] ?? '')
             );
             $template = $this->selected_template($asset, (string) ($reference['assetVariantId'] ?? ''));
-
-
-            $data_helper = new DataHelper();
-            $data_helper->rec_update_data_id_to_new_id($template['blocks'], $template['styles'], $template['root'], null);
-
-            $template['blocks'] = $data_helper->temp_data;
-            $template['styles'] = $data_helper->temp_styles;
-            $template['root'] = isset($data_helper->temp_ids[$template['root']]) ? $data_helper->temp_ids[$template['root']] : false;
+            // New ids per render, so the same asset can appear more than once on a page.
+            $template = apply_filters('kirki_regenerate_element_ids', $template);
 
             return is_array($template) ? $template : [];
         } catch (\Throwable $error) {
