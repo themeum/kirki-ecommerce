@@ -85,8 +85,8 @@ The review window SHALL show the product or the products of the order, with the 
 - **THEN** the window stays open with the typed text and shows the message
 
 #### Scenario: Page after a saved review
-- **WHEN** the customer closes the window after a saved review
-- **THEN** the page shows the new state of the stars, the list and the buttons
+- **WHEN** the server saves the reviews
+- **THEN** the window closes, the page loads again with the new state of the stars, the list and the buttons, and a success toast shows the message of the server, for example that the review waits for approval
 
 ### Requirement: Customers manage their own review
 The product page SHALL show the logged-in customer's own review first, marked "(you)", with the actions to change and to delete it. A hidden or spam review SHALL have no delete action. While it is pending it SHALL show "Waiting for approval", and while it is hidden or spam it SHALL show "Not published"; only that customer sees it then. A delete SHALL ask first.

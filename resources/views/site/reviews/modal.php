@@ -31,7 +31,7 @@ if (!is_user_logged_in() || !app(ReviewService::class)->is_enabled()) {
             </button>
         </div>
 
-        <div class="kecom-modal-body" x-show="!savedMessage">
+        <div class="kecom-modal-body">
             <p class="kecom-review-muted" x-show="entries.length > 1 && !isEditing"><?php esc_html_e('Rate the products you want. Products with no rating are skipped.', 'kirki-ecommerce'); ?></p>
 
             <template x-for="(entry, index) in entries" x-bind:key="entry.product_id">
@@ -76,15 +76,9 @@ if (!is_user_logged_in() || !app(ReviewService::class)->is_enabled()) {
             <p class="kecom-field-error" role="alert" x-show="error" x-text="error"></p>
         </div>
 
-        <div class="kecom-modal-body kecom-review-saved" role="status">
-            <template x-if="savedMessage">
-                <p><?php Icon::render('badge-check', ['size' => 32]); ?> <span x-text="savedMessage"></span></p>
-            </template>
-        </div>
-
         <div class="kecom-modal-footer">
-            <button type="button" class="kecom-btn kecom-btn-outline" x-on:click="close()" x-text="savedMessage ? '<?php echo esc_js(__('Close', 'kirki-ecommerce')); ?>' : '<?php echo esc_js(__('Cancel', 'kirki-ecommerce')); ?>'"></button>
-            <button type="submit" class="kecom-btn kecom-btn-primary" x-show="!savedMessage" x-bind:disabled="ratedEntries.length === 0 || isSaving" x-bind:class="{ 'kecom-btn-loading': isSaving }" x-text="submitLabel"></button>
+            <button type="button" class="kecom-btn kecom-btn-outline" x-on:click="close()"><?php esc_html_e('Cancel', 'kirki-ecommerce'); ?></button>
+            <button type="submit" class="kecom-btn kecom-btn-primary" x-bind:disabled="ratedEntries.length === 0 || isSaving" x-bind:class="{ 'kecom-btn-loading': isSaving }" x-text="submitLabel"></button>
         </div>
     </form>
 </dialog>

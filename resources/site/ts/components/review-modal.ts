@@ -6,8 +6,11 @@
 
 import type { OwnReview, ReviewEntry } from '../api/reviews';
 import { reviewsApi } from '../api/reviews';
+import { toastManager } from '../services/toast/runtime';
 
 const MIN_CONTENT_LENGTH = 20;
+// Keeps the saved message through the reload, so that the fresh page shows it as a toast.
+export const SAVED_MESSAGE_KEY = 'kecom-review-saved';
 
 type ReviewProduct = {
   id: number;
@@ -64,7 +67,6 @@ export function reviewModal() {
     isSaving: false,
     isChanged: false,
     error: '',
-    savedMessage: '',
 
     get isEditing(): boolean {
       return Boolean(this.entries[0]?.review_id);
@@ -97,6 +99,13 @@ export function reviewModal() {
     },
 
     init() {
+      const savedMessage = window.sessionStorage.getItem(SAVED_MESSAGE_KEY);
+
+      if (savedMessage) {
+        window.sessionStorage.removeItem(SAVED_MESSAGE_KEY);
+        toastManager.success(savedMessage);
+      }
+
       const url = new URL(window.location.href);
 
       if (!url.searchParams.has('write_review')) {
@@ -129,7 +138,6 @@ export function reviewModal() {
       this.orderNumber = orderNumber;
       this.error = '';
       this.isChanged = false;
-      this.savedMessage = '';
       ((this as any).$root as HTMLDialogElement).showModal();
     },
 
@@ -169,6 +177,7 @@ export function reviewModal() {
 
       try {
         const payload = reviewPayload(this.entries);
+        let message: string;
 
         if (this.isEditing) {
           let isPending = false;
@@ -183,13 +192,16 @@ export function reviewModal() {
             isPending = isPending || data.status === 'pending';
           }
 
-          this.savedMessage = isPending
+          message = isPending
             ? __('Your changes are saved and wait for approval.', 'kirki-ecommerce')
             : __('Your changes are saved.', 'kirki-ecommerce');
         } else {
-          this.savedMessage = (await reviewsApi.create(payload, this.hpUrl)).message;
+          message = (await reviewsApi.create(payload, this.hpUrl)).message;
           this.isChanged = true;
         }
+
+        window.sessionStorage.setItem(SAVED_MESSAGE_KEY, message);
+        this.close();
       } catch (error) {
         const { message, errors } = error as Error & { errors?: Record<string, string[]> };
         this.error = Object.values(errors ?? {}).flat()[0] ?? message;

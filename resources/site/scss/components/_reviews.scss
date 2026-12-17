@@ -391,24 +391,6 @@
       margin: 0;
     }
   }
-
-  .kecom-review-saved:not(:has(p)) {
-    display: none;
-  }
-
-  .kecom-review-saved p {
-    @include typography(md, medium);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: $spacing-6;
-    padding-block: $spacing-10;
-    text-align: center;
-
-    svg {
-      color: $text-success;
-    }
-  }
 }
 
 .kecom-review-entry {

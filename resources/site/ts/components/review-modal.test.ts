@@ -1,10 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { reviewModal } from './review-modal';
+import { reviewModal, SAVED_MESSAGE_KEY } from './review-modal';
 
-const { create, update } = vi.hoisted(() => ({ create: vi.fn(), update: vi.fn() }));
+const { create, update, success } = vi.hoisted(() => ({
+  create: vi.fn(),
+  update: vi.fn(),
+  success: vi.fn(),
+}));
 
 vi.mock('../api/reviews', () => ({ reviewsApi: { create, update } }));
+vi.mock('../services/toast/runtime', () => ({ toastManager: { success } }));
 
 const PRODUCTS = [
   { id: 1, title: 'Lamp', image: 'lamp.jpg' },
@@ -21,7 +26,17 @@ function openModal(options: Parameters<ReturnType<typeof reviewModal>['open']>[0
 }
 
 describe('reviewModal', () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    const items = new Map<string, string>();
+    Object.assign(window, {
+      sessionStorage: {
+        getItem: (key: string) => items.get(key) ?? null,
+        setItem: (key: string, value: string) => items.set(key, value),
+        removeItem: (key: string) => items.delete(key),
+      },
+    });
+  });
 
   it('sends the rated products only, with empty text as null', async () => {
     const modal = openModal({ products: PRODUCTS, orderNumber: '#10' });
@@ -41,7 +56,19 @@ describe('reviewModal', () => {
       ],
       '',
     );
-    expect(modal.savedMessage).toBe('Thank you.');
+    expect(window.sessionStorage.getItem(SAVED_MESSAGE_KEY)).toBe('Thank you.');
+    expect((modal as any).$root.close).toHaveBeenCalledOnce();
+  });
+
+  it('shows the saved message as a toast after the reload, one time', () => {
+    window.sessionStorage.setItem(SAVED_MESSAGE_KEY, 'Thank you.');
+    Object.assign(window, { location: { href: 'https://example.test/product/lamp' } });
+
+    reviewModal().init();
+    reviewModal().init();
+
+    expect(success.mock.calls).toEqual([['Thank you.']]);
+    expect(window.sessionStorage.getItem(SAVED_MESSAGE_KEY)).toBeNull();
   });
 
   it('sends nothing without a rating', async () => {
@@ -91,7 +118,7 @@ describe('reviewModal', () => {
       title: null,
       content: 'The shade has a small scratch.',
     });
-    expect(modal.savedMessage).toContain('approval');
+    expect(window.sessionStorage.getItem(SAVED_MESSAGE_KEY)).toContain('approval');
   });
 
   it('updates each review of a repeat order, and reloads after a part of them is saved', async () => {
@@ -115,7 +142,9 @@ describe('reviewModal', () => {
       [9, 5],
       [10, 2],
     ]);
-    expect([modal.error, modal.savedMessage]).toEqual(['offline', '']);
+    expect(modal.error).toBe('offline');
+    expect(window.sessionStorage.getItem(SAVED_MESSAGE_KEY)).toBeNull();
+    expect((modal as any).$root.close).not.toHaveBeenCalled();
     modal.handleClosed();
     expect(reload).toHaveBeenCalledOnce();
   });
@@ -130,6 +159,6 @@ describe('reviewModal', () => {
 
     expect(modal.error).toBe('You have already reviewed this product.');
     expect(modal.entries[0].title).toBe('Broken');
-    expect(modal.savedMessage).toBe('');
+    expect((modal as any).$root.close).not.toHaveBeenCalled();
   });
 });
