@@ -5,7 +5,7 @@ import { getCartItemSettings, removeHyphenAndCapitalize } from '../utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 import { isArrowHidden } from '../EcomItems/CustomSettings/Gallery/galleryArrows';
-import { mountDrawerCanvasStyles } from './filterDrawerCanvas';
+import { mountDrawerCanvas } from './filterDrawerCanvas';
 
 const { kirki } = window;
 const { __ } = window.wp.i18n;
@@ -61,17 +61,17 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 	}
 
 	const isFilterButton = properties.type === 'filter-button';
-	let removeDrawerCanvasStyles;
+	let removeDrawerCanvas;
 
 	const setFilterButtonRef = (node) => {
 		if (typeof elementRef === 'function') elementRef(node);
 		else if (elementRef) elementRef.current = node;
 
-		removeDrawerCanvasStyles?.();
+		removeDrawerCanvas?.();
 
 		if (!node) return;
 
-		removeDrawerCanvasStyles = mountDrawerCanvasStyles(node, element);
+		removeDrawerCanvas = mountDrawerCanvas(node, element);
 	};
 
 	return (

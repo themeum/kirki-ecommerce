@@ -5,7 +5,7 @@ import {
 	findDrawerPanel,
 	getDrawerCanvasState,
 	getDrawerOverlayParentId,
-	updateDrawerCanvasStyles,
+	updateDrawerCanvas,
 } from '../filterDrawerCanvas';
 import { getDrawerViewport } from '../filterDrawerViewport';
 
@@ -59,7 +59,7 @@ const FilterDrawerSettings = () => {
 	const update = (changes) => {
 		const nextSettings = { ...getSettings(), ...changes };
 		kirki.updateElementProperties(elementId, { settings: nextSettings });
-		updateDrawerCanvasStyles(kirki.getCanvasElement(elementId), nextSettings);
+		updateDrawerCanvas(kirki.getCanvasElement(elementId), nextSettings);
 		setSettings(nextSettings);
 	};
 

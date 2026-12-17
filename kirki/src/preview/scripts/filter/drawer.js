@@ -64,26 +64,6 @@ const syncDrawerWidth = (drawer) => {
 	drawer.toggleAttribute('data-full-width',
 		isShownOnViewport('mobileLandscape', window.innerWidth, window.kirkiViewports),
 	);
-	drawer.toggleAttribute('data-desktop',
-		!isShownOnViewport('tablet', window.innerWidth, window.kirkiViewports),
-	);
-};
-
-// Storefront templates author the drawer at the tablet breakpoint. Reuse those
-// rules above that breakpoint, scoped to the drawer so the shop layout stays intact.
-const addDesktopDrawerStyles = (drawer) => {
-	const tabletStyles = [...document.querySelectorAll('style[data="kirki-element-styles-tablet"]')];
-	const css = tabletStyles
-		.flatMap((style) => [...(style.sheet?.cssRules || [])])
-		.filter((rule) => rule instanceof CSSMediaRule)
-		.flatMap((rule) => [...rule.cssRules])
-		.filter((rule) => rule instanceof CSSStyleRule)
-		.map((rule) => `:where(.kirki-filter-drawer[data-desktop]) :is(${rule.selectorText}) { ${rule.style.cssText} }`);
-	if (!css.length) return;
-
-	const style = document.createElement('style');
-	style.textContent = css.join('\n');
-	drawer.append(style);
 };
 
 export const closeFilterDrawer = (drawer) => {
@@ -176,7 +156,6 @@ const openFilterDrawer = (trigger, { panel, source, overlay: authoredOverlay }) 
 	panel.before(originalPosition);
 	drawer.append(panel);
 	panel.setAttribute('data-filter-drawer-content', '');
-	if (source) addDesktopDrawerStyles(drawer);
 
 	const overlay = settings.overlayBackground ? authoredOverlay : null;
 	const originalOverlayHidden = authoredOverlay?.hidden;

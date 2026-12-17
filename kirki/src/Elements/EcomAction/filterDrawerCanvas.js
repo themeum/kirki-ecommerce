@@ -1,10 +1,11 @@
-import { getDrawerViewport, isDrawerViewportVisible, isDrawerVisibleOnCanvas } from './filterDrawerViewport.js';
+import { getDrawerViewport, isDrawerVisibleOnCanvas } from './filterDrawerViewport.js';
 import applyPreset from '../../../assets/prebuilts/filters/panel/elements/apply-button.json';
 import { getParentElements } from '../utils';
 import { resolveDrawerPanel } from '../../preview/scripts/filter/panel';
 
 const { kirki } = window;
-const canvasStyles = new Map();
+const canvasUpdates = new Map();
+const elementStates = new WeakMap();
 
 export const getDrawerCanvasState = (settings) =>
 	(settings?.drawerVisibility ?? settings?.state) === 'show' ? 'show' : 'hide';
@@ -49,10 +50,6 @@ export const ensureDrawerApplyButton = (panel) => {
 const isOverlay = (element) =>
 	element?.name === 'kirki-ecom-meta' && element.properties?.type === 'overlay';
 
-const getOverlayChildren = (element) => (element?.children || [])
-	.map((id) => kirki.getCanvasElement(id))
-	.filter(isOverlay);
-
 const isDrawerFrame = (element) =>
 	element?.properties?.customAttributes?.['data-filter-drawer-frame'] ||
 	(element?.id && isInlinePanel(element) &&
@@ -84,177 +81,108 @@ export const getDrawerOverlayParentId = (trigger, panel) => {
 	return isDrawerFrame(parent) ? panel.parentId : panel.id;
 };
 
-const getDesktopDrawerDesign = (styleSheet, frameSelector) => {
-	const tabletWidth = kirki.getViewPortList()?.tablet?.value;
-	if (tabletWidth == null) return '';
-	const condition = `(max-width: ${tabletWidth}px)`;
-	const tabletRules = [...(styleSheet?.cssRules || [])].find((rule) =>
-		(rule.containerName === 'kirki-device-canvas' && rule.containerQuery === condition) ||
-		rule.conditionText === `kirki-device-canvas ${condition}` ||
-		rule.conditionText === `only screen and ${condition}`,
-	);
-	return [...(tabletRules?.cssRules || [])]
-		.filter((rule) => rule.selectorText)
-		.map((rule) =>
-			`[data-device-id="md"] :where(${frameSelector}, ${frameSelector} *):is(${rule.selectorText}) { ${rule.style.cssText} }`,
-		).join('\n');
-};
-
-const getDesktopInlineStyles = (trigger, settings, panel, elementSelector) => {
-	if (getDrawerViewport({ ...trigger.properties, settings }, kirki.getViewPortList()) !== 'md') return '';
-
-	const excluded = new Set([trigger.id, panel?.id]);
-	const ancestors = new Set();
-	for (const scope of getParentElements(trigger)) {
-		ancestors.add(scope.id);
-		const sections = findPanels(scope, (element) =>
-			isInlinePanel(element) && !ancestors.has(element.id), excluded,
-		);
-		if (sections.length > 1) break;
-		if (sections.length === 1) {
-			const button = elementSelector(trigger.id);
-			const drawer = panel ? `, ${elementSelector(panel.id)}` : '';
-			const sidebar = elementSelector(sections[0].id);
-			return `
-				[data-device-id="md"]:has(${button}) ${sidebar}:not(:has(${button}${drawer})) {
-					display: none !important;
-				}
-			`;
-		}
+// A panel can be shared by multiple triggers. Removing one trigger restores
+// the most recently applied state from the triggers that still own it.
+const applyCanvasState = (element, owner, state, activate) => {
+	let owners = elementStates.get(element);
+	if (!owners) {
+		owners = new Map();
+		elementStates.set(element, owners);
 	}
-	return '';
+	const previous = [...owners.values()].at(-1) || {};
+	if (!state || activate) owners.delete(owner);
+	if (state) owners.set(owner, state);
+
+	const next = [...owners.values()].at(-1) || {};
+	Object.keys(previous).forEach((attribute) => {
+		if (!(attribute in next)) element.removeAttribute(attribute);
+	});
+	Object.entries(next).forEach(([attribute, value]) => element.setAttribute(attribute, value));
+	if (!owners.size) elementStates.delete(element);
 };
 
-const getDrawerCanvasStyles = (trigger, settings, styleSheet) => {
-	const panel = findDrawerPanel({ ...trigger, properties: { ...trigger.properties, settings } });
-	const elementSelector = (id) => `[data-kirki=${CSS.escape(id)}]`;
-	const overlayParentId = panel && getDrawerOverlayParentId(trigger, panel);
-	const inlineStyles = getDesktopInlineStyles(trigger, settings, panel, elementSelector);
-	if (!panel) return inlineStyles;
+const loadCanvasStyles = (doc) => {
+	if (doc.getElementById('kirki-filter-drawer-canvas-css')) return;
+	const href = window.wp_kirki_ecommerce?.previewStyleUrl;
+	if (!href) return;
 
-	const selector = (id) =>
-		`:is(#kirki-responsive-devices, :root) ${elementSelector(id)}`;
-	const panelSelector = selector(panel.id);
-	const actionStyles = `
-		${settings?.apply !== 'view-result' ? `${panelSelector} [data-filter-apply-button] { display: none !important; }` : ''}
-		${settings?.closeButton === false ? `${panelSelector} [data-ecom-close] { display: none !important; }` : ''}
-	`;
-	const frame = overlayParentId !== panel.id && kirki.getCanvasElement(overlayParentId);
-	const showOn = getDrawerViewport({ ...trigger.properties, settings }, kirki.getViewPortList());
-	const visibilityRules = [
-		['md', Infinity],
-		...Object.entries(kirki.getViewPortList() || {}).map(([id, viewport]) => [id, viewport.value]),
-	].filter(([id], index, all) => all.findIndex(([candidate]) => candidate === id) === index)
-		.filter(([, width]) => !isDrawerViewportVisible(showOn, width, kirki.getViewPortList()))
-		.map(([id]) => `:is(#kirki-responsive-devices, :root) [data-device-id="${id}"] ${elementSelector(frame?.id || panel.id)} { display: none !important; }`)
-		.join('\n');
-	const overlays = [
-		...getOverlayChildren(panel),
-		...(frame ? getOverlayChildren(frame) : []),
-	];
-	const hiddenOverlays = settings?.overlayBackground === false
-		? overlays.map((overlay) => `${selector(overlay.id)} { display: none !important; }`).join('\n')
-		: '';
-	const frameSelector = frame?.children?.every((id) =>
-		id === panel.id ||
-		kirki.getCanvasElement(id)?.properties?.customAttributes?.['data-filter-drawer-overlay'],
-	) ? selector(frame.id) : null;
-
-	if (getDrawerCanvasState(settings) === 'hide') {
-		return `${inlineStyles}\n${frameSelector || panelSelector} { display: none !important; }\n${hiddenOverlays}\n${visibilityRules}`;
-	}
-
-	// The authored drawer and its frame can start offscreen for storefront interactions.
-	const visible = `
-		display: block !important;
-		visibility: visible !important;
-		transform: none !important;
-		translate: none !important;
-		animation: none !important;
-		transition: none !important;
-	`;
-	if (!frameSelector) return `${inlineStyles}\n${panelSelector} { ${visible} }\n${hiddenOverlays}\n${visibilityRules}\n${actionStyles}`;
-
-	// The legacy frame has no drawer positioning at desktop widths.
-	const right = settings?.position?.x === 'right';
-	const frameElement = elementSelector(frame.id);
-	return `
-		${inlineStyles}
-		${hiddenOverlays}
-		${actionStyles}
-		${getDesktopDrawerDesign(styleSheet, frameElement)}
-		[data-device-id="md"] ${elementSelector(frame.parentId)}:has(> ${frameElement}) {
-			position: relative;
-		}
-		${frameSelector} {
-			${visible}
-			position: absolute !important;
-			inset: 0 !important;
-			width: auto !important;
-			height: auto !important;
-			z-index: 10 !important;
-			pointer-events: none !important;
-		}
-		${frameSelector} > ${elementSelector(panel.id)} {
-			${visible}
-			position: absolute !important;
-			inset: 0 ${right ? '0 auto auto' : 'auto auto 0'} !important;
-			max-width: 100%;
-			pointer-events: auto !important;
-			z-index: 1 !important;
-		}
-		${frameSelector} > [data-filter-drawer-overlay] {
-			${settings?.overlayBackground === false ? 'display: none !important;' : visible}
-			position: absolute !important;
-			inset: 0 !important;
-			width: auto !important;
-			height: auto !important;
-		}
-		${visibilityRules}
-	`;
+	const link = doc.createElement('link');
+	link.id = 'kirki-filter-drawer-canvas-css';
+	link.rel = 'stylesheet';
+	link.href = href;
+	doc.head.append(link);
 };
 
-export const mountDrawerCanvasStyles = (node, trigger) => {
+export const mountDrawerCanvas = (node, trigger) => {
 	const doc = node.ownerDocument;
-	if (!doc.getElementById('kirki-filter-drawer-canvas-defaults')) {
-		const defaults = doc.createElement('style');
-		defaults.id = 'kirki-filter-drawer-canvas-defaults';
-		defaults.textContent = ':where([data-filter-drawer-frame], [data-filter-drawer-panel]) { display: none !important; }';
-		doc.head.append(defaults);
-	}
-	const style = doc.createElement('style');
-	style.dataset.kirkiDrawerTrigger = trigger.id;
-	const authoredStyles = doc.getElementById('kirki-canvas-responsive-styles');
+	loadCanvasStyles(doc);
+	doc.documentElement.setAttribute('data-filter-drawer-canvas', '');
+	const owner = {};
+	let marked = new Set();
 	let settings = trigger.properties.settings;
+
 	const render = (nextSettings = settings, activate = false) => {
 		settings = nextSettings;
-		const currentTrigger = kirki.getCanvasElement(trigger.id);
-		if (!currentTrigger || currentTrigger.visibility === false) {
-			style.textContent = '';
-			return;
-		}
+		const current = kirki.getCanvasElement(trigger.id);
 		const viewports = kirki.getViewPortList();
-		const showOn = getDrawerViewport({ ...currentTrigger.properties, settings }, viewports);
-		const shown = isDrawerVisibleOnCanvas(node, showOn, viewports, kirki.getActiveViewportName());
-		node.style.setProperty('display', shown ? 'inline-flex' : 'none', 'important');
-		style.textContent = shown ? getDrawerCanvasStyles(currentTrigger, settings, authoredStyles?.sheet) : '';
-		if (activate) doc.head.append(style);
+		const showOn = getDrawerViewport({ ...current?.properties, settings }, viewports);
+		const shown = Boolean(current && current.visibility !== false &&
+			isDrawerVisibleOnCanvas(node, showOn, viewports, kirki.getActiveViewportName()));
+		node.setAttribute('data-filter-canvas-trigger', String(shown));
+
+		const scope = node.closest('[data-device-id]') || doc;
+		const locate = (id) => scope.querySelector(`[data-kirki="${CSS.escape(id)}"]`);
+		const panel = shown && findDrawerPanel({ ...current, properties: { ...current.properties, settings } });
+		const panelNode = panel && locate(panel.id);
+		const next = new Set();
+		const mark = (element, state) => {
+			if (!element) return;
+			next.add(element);
+			applyCanvasState(element, owner, state, activate);
+		};
+
+		if (panelNode) {
+			const frame = panelNode.parentElement?.matches('[data-filter-drawer-frame]') ? panelNode.parentElement : null;
+			const open = getDrawerCanvasState(settings);
+			mark(panelNode, {
+				'data-filter-canvas-panel': open,
+				'data-filter-canvas-side': settings?.position?.x === 'right' ? 'right' : 'left',
+				'data-filter-canvas-apply': String(settings?.apply === 'view-result'),
+				'data-filter-canvas-close': String(settings?.closeButton !== false),
+				'data-filter-canvas-overlay': String(settings?.overlayBackground !== false),
+			});
+			mark(frame, {
+				'data-filter-canvas-frame': open,
+				'data-filter-canvas-overlay': String(settings?.overlayBackground !== false),
+			});
+
+			const section = panelNode.closest('section');
+			section?.querySelectorAll('[kirki-ecom-wrapper="filters-section"]:not([data-filter-drawer-frame])').forEach((inline) => {
+				if (inline.closest('section') === section && !inline.contains(node) && !inline.contains(panelNode)) {
+					mark(inline, { 'data-filter-canvas-inline-hidden': '' });
+				}
+			});
+		}
+		marked.forEach((element) => {
+			if (!next.has(element)) applyCanvasState(element, owner);
+		});
+		marked = next;
 	};
-	const styles = canvasStyles.get(trigger.id) || new Set();
-	styles.add(render);
-	canvasStyles.set(trigger.id, styles);
-	doc.head.append(style);
+
+	const updates = canvasUpdates.get(trigger.id) || new Set();
+	updates.add(render);
+	canvasUpdates.set(trigger.id, updates);
 	render();
-	const observer = authoredStyles && new doc.defaultView.MutationObserver(() => render());
-	observer?.observe(authoredStyles, { childList: true, characterData: true, subtree: true });
+	const observer = new doc.defaultView.MutationObserver(() => render());
+	observer.observe(node.closest('[data-device-id]') || doc.body, { childList: true, subtree: true });
 	return () => {
-		observer?.disconnect();
-		style.remove();
-		styles.delete(render);
-		if (!styles.size) canvasStyles.delete(trigger.id);
+		observer.disconnect();
+		marked.forEach((element) => applyCanvasState(element, owner));
+		updates.delete(render);
+		if (!updates.size) canvasUpdates.delete(trigger.id);
 	};
 };
 
-export const updateDrawerCanvasStyles = (trigger, settings) => {
-	canvasStyles.get(trigger.id)?.forEach((render) => render(settings, true));
+export const updateDrawerCanvas = (trigger, settings) => {
+	canvasUpdates.get(trigger.id)?.forEach((render) => render(settings, true));
 };
