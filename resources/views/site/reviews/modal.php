@@ -70,7 +70,7 @@ if (!is_user_logged_in() || !app(ReviewService::class)->is_enabled()) {
             </template>
 
             <div class="kecom-review-hp" aria-hidden="true">
-                <label><?php esc_html_e('Leave this field empty', 'kirki-ecommerce'); ?> <input type="text" name="hp_url" tabindex="-1" autocomplete="off" x-model="hpUrl"></label>
+                <label><?php esc_html_e('Leave this field empty', 'kirki-ecommerce'); ?> <input type="text" name="website" tabindex="-1" autocomplete="off" x-model="website"></label>
             </div>
 
             <p class="kecom-field-error" role="alert" x-show="error" x-text="error"></p>

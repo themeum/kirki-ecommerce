@@ -135,7 +135,7 @@ class ReviewController
         $request->validated();
         $data = $request->sanitized();
 
-        if (trim((string) ($data['hp_url'] ?? '')) !== '') {
+        if (trim((string) ($data['website'] ?? '')) !== '') {
             return response()->json([
                 'data' => [],
                 'message' => __('Thank you. Your review is waiting for approval.', 'kirki-ecommerce'),

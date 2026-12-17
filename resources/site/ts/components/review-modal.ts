@@ -63,7 +63,7 @@ export function reviewModal() {
   return {
     entries: [] as ReviewFormEntry[],
     orderNumber: '',
-    hpUrl: '',
+    website: '',
     isSaving: false,
     isChanged: false,
     error: '',
@@ -196,7 +196,7 @@ export function reviewModal() {
             ? __('Your changes are saved and wait for approval.', 'kirki-ecommerce')
             : __('Your changes are saved.', 'kirki-ecommerce');
         } else {
-          message = (await reviewsApi.create(payload, this.hpUrl)).message;
+          message = (await reviewsApi.create(payload, this.website)).message;
           this.isChanged = true;
         }
 

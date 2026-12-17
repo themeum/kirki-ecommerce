@@ -18,7 +18,7 @@ http:
             "rating": 5,
             "title": "Bruno review test A",
             "content": "Soft, warm and well made. I wear it every day.",
-            "hp_url": ""
+            "website": ""
           }
         ]
       }
@@ -215,7 +215,7 @@ docs: |-
   Submits one or more reviews for the logged-in customer. Send `reviews`, a list of entries, one for each product. The name and email come from the account. Guests cannot review.
 
   - Each entry has `product_id` (required), `rating` (required, a whole number from 1 to 5), `title` (optional, up to 150 characters) and `content` (optional, 20 to 1500 characters when given). A product can be in the list only once.
-  - `hp_url` is a honeypot. Leave it empty. A request with a value in it stores nothing and answers 201 with an empty list, so a bot learns nothing.
+  - `website` is a honeypot. Leave it empty. A request with a value in it stores nothing and answers 201 with an empty list, so a bot learns nothing.
   - With `review_moderation` set to `auto` the reviews are `approved` at once. With `manual` they are `pending`.
   - It is all or nothing. A refused entry answers 403 (`disabled` or `purchase_required`), 404 (`product_unavailable`) or 409 (`already_reviewed`), and no review is stored. The fields are checked first, so a bad field answers 422.
   - One visitor can send 5 submits per minute. More answers 429.

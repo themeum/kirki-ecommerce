@@ -245,7 +245,7 @@ is empty, the summary is zero and `is_enabled_reviews` is `false`.
 | `title`        | Optional, up to 150 characters.                                |
 | `content`      | Optional, 20 to 1500 characters.                               |
 
-Beside `reviews`, the request can hold `hp_url`, a honeypot. Leave it empty; see
+Beside `reviews`, the request can hold `website`, a honeypot. Leave it empty; see
 below.
 
 Answers **201** with the list of stored reviews (`id`, `product_id`, `rating`,
@@ -257,7 +257,7 @@ a request with a bad field answers 422 even when the customer could not review.
 Nothing is stored unless every entry passes.
 
 **Bots.** Each visitor can send 5 submissions per minute; more answers **429**.
-A request with a value in `hp_url` stores nothing and answers 201 with an
+A request with a value in `website` stores nothing and answers 201 with an
 empty list and the "waiting for approval" message, so a bot learns nothing.
 
 ### 6.3 Waiting items

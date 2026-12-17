@@ -97,7 +97,7 @@ class ReviewStorefrontApiTest extends RestTestCase
      * Send the submit request.
      *
      * @param array<int, array<string, mixed>> $entries The review entries.
-     * @param array<string, mixed>             $extra   Other body fields, such as `hp_url`.
+     * @param array<string, mixed>             $extra   Other body fields, such as `website`.
      * @return mixed The response.
      * @since 1.1.0
      */
@@ -544,7 +544,7 @@ class ReviewStorefrontApiTest extends RestTestCase
         $product_id = $this->published_product();
         $this->login_as_shopper();
 
-        $this->assert_api_success($this->submit([$this->entry($product_id)], ['hp_url' => 'https://spam.example']), 201);
+        $this->assert_api_success($this->submit([$this->entry($product_id)], ['website' => 'https://spam.example']), 201);
 
         $this->assertSame(0, Review::where('product_id', $product_id)->count());
     }
@@ -618,10 +618,10 @@ class ReviewStorefrontApiTest extends RestTestCase
         $this->login_as_shopper();
 
         for ($attempt = 1; $attempt <= 5; $attempt++) {
-            $this->assertNotEquals(429, $this->submit([$this->entry($product_id)], ['hp_url' => 'bot'])->get_status());
+            $this->assertNotEquals(429, $this->submit([$this->entry($product_id)], ['website' => 'bot'])->get_status());
         }
 
-        $this->assert_api_error($this->submit([$this->entry($product_id)], ['hp_url' => 'bot']), 429);
+        $this->assert_api_error($this->submit([$this->entry($product_id)], ['website' => 'bot']), 429);
     }
 
     /**

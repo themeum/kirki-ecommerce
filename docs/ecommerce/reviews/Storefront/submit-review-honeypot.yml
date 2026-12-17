@@ -19,7 +19,7 @@ http:
             "content": "A bot fills every field, also the hidden one."
           }
         ],
-        "hp_url": "https://spam.example.com"
+        "website": "https://spam.example.com"
       }
   auth: inherit
 
@@ -53,7 +53,7 @@ examples:
             "reviews": [
               { "product_id": 32, "rating": 5 }
             ],
-            "hp_url": "https://spam.example.com"
+            "website": "https://spam.example.com"
           }
     response:
       status: 201
@@ -73,4 +73,4 @@ examples:
 docs: |-
   ## Submit Review (Honeypot)
 
-  Sends a review with a value in the hidden `hp_url` field. Real visitors never fill this field. The route answers 201 with an empty list and stores nothing. The next request reviews the same product, which shows that nothing was stored.
+  Sends a review with a value in the hidden `website` field. Real visitors never fill this field. The route answers 201 with an empty list and stores nothing. The next request reviews the same product, which shows that nothing was stored.

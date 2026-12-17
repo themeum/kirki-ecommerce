@@ -34,10 +34,10 @@ export const reviewsApi = {
     });
   },
 
-  create(reviews: ReviewEntry[], hpUrl: string): Promise<ReviewResponse<OwnReview[]>> {
+  create(reviews: ReviewEntry[], website: string): Promise<ReviewResponse<OwnReview[]>> {
     return apiRequest<ReviewResponse<OwnReview[]>>(ENDPOINTS.account.reviews, {
       method: 'POST',
-      body: { reviews, hp_url: hpUrl },
+      body: { reviews, website },
     });
   },
 

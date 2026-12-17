@@ -10,7 +10,7 @@ use Kirki\Ecommerce\Framework\Sanitizer;
 /**
  * Validates and sanitizes the reviews a logged-in customer sends, one entry per product.
  *
- * The `hp_url` field is a honeypot that real visitors never fill.
+ * The `website` field is a honeypot that real visitors never fill.
  *
  * @since 1.1.0
  */
@@ -36,7 +36,7 @@ class ReviewsCreateRequest extends Request
             'reviews.*.title' => 'nullable|string|max:150',
             'reviews.*.content' => 'nullable|string|min:20|max:1500',
             // Honeypot: the field only passes validation here, the controller drops a filled one.
-            'hp_url' => 'nullable|string|max:255',
+            'website' => 'nullable|string|max:255',
         ];
     }
 
@@ -52,7 +52,7 @@ class ReviewsCreateRequest extends Request
             'reviews.*.rating' => Sanitizer::INT,
             'reviews.*.title' => Sanitizer::TEXT,
             'reviews.*.content' => Sanitizer::TEXTAREA,
-            'hp_url' => Sanitizer::TEXT,
+            'website' => Sanitizer::TEXT,
         ];
     }
 }
