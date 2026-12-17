@@ -81,6 +81,18 @@ class Review extends Model
     }
 
     /**
+     * Check whether the merchant rejected the review, so its author cannot publish it again.
+     *
+     * @since 1.1.0
+     *
+     * @return bool
+     */
+    public function is_rejected()
+    {
+        return in_array($this->status, [ReviewStatus::SPAM, ReviewStatus::HIDDEN], true);
+    }
+
+    /**
      * Limit the query to approved reviews, the only ones shoppers see and ratings count.
      *
      * @since 1.1.0

@@ -38,7 +38,8 @@ The dashboard order list, the orders page and the order details page SHALL show 
 | --- | --- |
 | None reviewed | "Write a Review" button |
 | Some reviewed | "Reviewed 1 of 3" button that opens the window for the rest |
-| All reviewed | "Reviewed" mark, with no button |
+| All reviewed, and a review is older than the delivery of this order | "Update Your Review" button that opens the window with those reviews |
+| All reviewed, in every other case | "Reviewed" mark, with no button |
 
 #### Scenario: Order not delivered
 - **WHEN** an order is processing or shipped
@@ -47,6 +48,10 @@ The dashboard order list, the orders page and the order details page SHALL show 
 #### Scenario: Product reviewed from another place
 - **WHEN** the customer already reviewed the only product of a delivered order on the product page
 - **THEN** the order shows "Reviewed"
+
+#### Scenario: Repeat order
+- **WHEN** the customer buys a reviewed product again and the new order is delivered
+- **THEN** the new order shows "Update Your Review", the window holds the old review, and the mark "Reviewed" shows after a change is saved
 
 #### Scenario: More orders are loaded
 - **WHEN** the customer loads more orders on the orders page
@@ -84,7 +89,7 @@ The review window SHALL show the product or the products of the order, with the 
 - **THEN** the page shows the new state of the stars, the list and the buttons
 
 ### Requirement: Customers manage their own review
-The product page SHALL show the logged-in customer's own review first, marked "(you)", with the actions to change and to delete it. While it is pending it SHALL show "Waiting for approval", and while it is hidden or spam it SHALL show "Not published"; only that customer sees it then. A delete SHALL ask first.
+The product page SHALL show the logged-in customer's own review first, marked "(you)", with the actions to change and to delete it. A hidden or spam review SHALL have no delete action. While it is pending it SHALL show "Waiting for approval", and while it is hidden or spam it SHALL show "Not published"; only that customer sees it then. A delete SHALL ask first.
 
 #### Scenario: Pending review
 - **WHEN** review before publishing is on and the customer submits a review
@@ -96,7 +101,7 @@ The product page SHALL show the logged-in customer's own review first, marked "(
 
 #### Scenario: Change a review
 - **WHEN** the customer changes the rating or the text and saves
-- **THEN** the change is stored, and the review waits for approval again when review before publishing is on
+- **THEN** the change is stored, and a changed title or text waits for approval again when review before publishing is on
 
 #### Scenario: Delete a review
 - **WHEN** the customer confirms the delete

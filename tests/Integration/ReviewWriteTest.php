@@ -336,6 +336,37 @@ class ReviewWriteTest extends RestTestCase
     }
 
     /**
+     * Under manual moderation a new rating with the same text stays published, and only a real change by the author sets the edit date.
+     *
+     * @return void
+     * @since 1.1.0
+     */
+    public function test_rating_only_edit_needs_no_new_approval(): void
+    {
+        $this->configure_reviews(['review_permission' => 'logged_in', 'review_moderation' => 'manual']);
+        $user_id = $this->create_shopper();
+        $text = ['title' => 'Nice shirt', 'content' => 'The fabric is soft and it fits well.'];
+        $written_at = gmdate('Y-m-d H:i:s', time() - DAY_IN_SECONDS);
+        $review = $this->make_review($this->published_product(), $text + ['user_id' => $user_id, 'rating' => 5, 'created_at' => $written_at, 'status' => ReviewStatus::PENDING]);
+        app(ReviewService::class)->set_status($review->id, ReviewStatus::APPROVED);
+        $edit = fn($values) => app(UpdateReviewAction::class)->execute($review->id, $user_id, new UpdateReviewDTO($values));
+
+        $edit($text + ['rating' => 5]);
+        $saved = Review::find($review->id);
+        $this->assertSame(ReviewStatus::APPROVED, $saved->status);
+        $this->assertSame($written_at, (string) $saved->updated_at);
+
+        $edit($text + ['rating' => 2]);
+        $saved = Review::find($review->id);
+        $this->assertSame(ReviewStatus::APPROVED, $saved->status);
+        $this->assertSame(2, $saved->rating);
+        $this->assertEqualsWithDelta(time(), strtotime($saved->updated_at . ' UTC'), 60);
+
+        $edit(['title' => 'Too small', 'rating' => 2] + $text);
+        $this->assertSame(ReviewStatus::PENDING, Review::find($review->id)->status);
+    }
+
+    /**
      * An edit of a spam review leaves it as spam.
      *
      * @return void
@@ -373,6 +404,37 @@ class ReviewWriteTest extends RestTestCase
             app(DeleteReviewAction::class)->execute($review->id, $stranger);
         }));
         $this->assertSame(5, Review::find($review->id)->rating);
+    }
+
+    /**
+     * The author cannot delete a hidden or spam review, because a new one would get past the merchant.
+     *
+     * @dataProvider rejected_statuses
+     *
+     * @param string $status The status the merchant set.
+     * @return void
+     * @since 1.1.0
+     */
+    public function test_rejected_review_cannot_be_deleted_by_its_author(string $status): void
+    {
+        $user_id = $this->create_shopper();
+        $review = $this->make_review($this->published_product(), ['user_id' => $user_id, 'status' => $status]);
+
+        $this->assertSame(403, $this->status_of_refusal(function () use ($review, $user_id) {
+            app(DeleteReviewAction::class)->execute($review->id, $user_id);
+        }));
+        $this->assertNotNull(Review::find($review->id));
+    }
+
+    /**
+     * List the statuses of a rejected review.
+     *
+     * @return array<int, string[]>
+     * @since 1.1.0
+     */
+    public function rejected_statuses(): array
+    {
+        return [[ReviewStatus::HIDDEN], [ReviewStatus::SPAM]];
     }
 
     /**

@@ -9,15 +9,21 @@ import { reviewsApi } from '../api/reviews';
 
 const MIN_CONTENT_LENGTH = 20;
 
-type ReviewProduct = { id: number; title: string; image: string };
+type ReviewProduct = {
+  id: number;
+  title: string;
+  image: string;
+  review?: Pick<OwnReview, 'id' | 'rating' | 'title' | 'content'> | null;
+};
 
+/** The products of one window all have a review to change, or all wait for a new one. */
 export type ReviewWindow = {
   products: ReviewProduct[];
-  review?: Pick<OwnReview, 'id' | 'rating' | 'title' | 'content'> | null;
   orderNumber?: string;
 };
 
 type ReviewFormEntry = {
+  review_id: number;
   product_id: number;
   product_title: string;
   image: string;
@@ -53,20 +59,24 @@ export function reviewModal() {
 
   return {
     entries: [] as ReviewFormEntry[],
-    reviewId: 0,
     orderNumber: '',
     hpUrl: '',
     isSaving: false,
+    isChanged: false,
     error: '',
     savedMessage: '',
+
+    get isEditing(): boolean {
+      return Boolean(this.entries[0]?.review_id);
+    },
 
     get ratedEntries(): ReviewFormEntry[] {
       return this.entries.filter((entry) => entry.rating > 0);
     },
 
     get heading(): string {
-      if (this.reviewId) {
-        return __('Edit your review', 'kirki-ecommerce');
+      if (this.isEditing) {
+        return _n('Edit your review', 'Edit your reviews', this.entries.length, 'kirki-ecommerce');
       }
 
       return this.entries.length > 1
@@ -75,7 +85,7 @@ export function reviewModal() {
     },
 
     get submitLabel(): string {
-      if (this.reviewId) {
+      if (this.isEditing) {
         return __('Save changes', 'kirki-ecommerce');
       }
 
@@ -104,8 +114,9 @@ export function reviewModal() {
       return ratingWords[rating];
     },
 
-    open({ products, review = null, orderNumber = '' }: ReviewWindow) {
-      this.entries = products.map((product) => ({
+    open({ products, orderNumber = '' }: ReviewWindow) {
+      this.entries = products.map(({ review, ...product }) => ({
+        review_id: review?.id ?? 0,
         product_id: product.id,
         product_title: product.title,
         image: product.image,
@@ -115,9 +126,9 @@ export function reviewModal() {
         content: review?.content ?? '',
         error: '',
       }));
-      this.reviewId = review?.id ?? 0;
       this.orderNumber = orderNumber;
       this.error = '';
+      this.isChanged = false;
       this.savedMessage = '';
       ((this as any).$root as HTMLDialogElement).showModal();
     },
@@ -128,7 +139,7 @@ export function reviewModal() {
 
     // The server prints the stars, the list and the buttons, so a saved review needs a fresh page.
     handleClosed() {
-      if (this.savedMessage) {
+      if (this.isChanged) {
         window.location.reload();
       }
     },
@@ -139,9 +150,9 @@ export function reviewModal() {
         entry.error =
           length > 0 && length < MIN_CONTENT_LENGTH
             ? sprintf(
-              __('Write at least %s characters, or leave this empty.', 'kirki-ecommerce'),
-              MIN_CONTENT_LENGTH,
-            )
+                __('Write at least %s characters, or leave this empty.', 'kirki-ecommerce'),
+                MIN_CONTENT_LENGTH,
+              )
             : '';
       });
 
@@ -159,15 +170,25 @@ export function reviewModal() {
       try {
         const payload = reviewPayload(this.entries);
 
-        if (this.reviewId) {
-          const { rating, title, content } = payload[0];
-          const { data } = await reviewsApi.update(this.reviewId, { rating, title, content });
-          this.savedMessage =
-            data.status === 'pending'
-              ? __('Your changes are saved and wait for approval.', 'kirki-ecommerce')
-              : __('Your changes are saved.', 'kirki-ecommerce');
+        if (this.isEditing) {
+          let isPending = false;
+
+          for (const [index, { rating, title, content }] of payload.entries()) {
+            const { data } = await reviewsApi.update(this.entries[index].review_id, {
+              rating,
+              title,
+              content,
+            });
+            this.isChanged = true;
+            isPending = isPending || data.status === 'pending';
+          }
+
+          this.savedMessage = isPending
+            ? __('Your changes are saved and wait for approval.', 'kirki-ecommerce')
+            : __('Your changes are saved.', 'kirki-ecommerce');
         } else {
           this.savedMessage = (await reviewsApi.create(payload, this.hpUrl)).message;
+          this.isChanged = true;
         }
       } catch (error) {
         const { message, errors } = error as Error & { errors?: Record<string, string[]> };

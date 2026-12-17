@@ -89,4 +89,4 @@ examples:
 docs: |-
   ## Delete Own Review
 
-  Deletes a review of the logged-in user, with its replies. The user can then write a new review for the product. A review of another user answers 404.
+  Deletes a review of the logged-in user, with its replies. The user can then write a new review for the product. A review of another user answers 404. A `hidden` or `spam` review answers 403.

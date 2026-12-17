@@ -54,3 +54,12 @@
 - [x] 7.3 Update the Bruno requests for the new parameters and the preference endpoint.
 - [x] 7.4 Run `composer phpcs:wporg` and `composer phpcs:hooks`, the full integration suite, and the `resources/site` build.
 - [x] 7.5 Verify: `npm run typecheck && npm test` in `resources/app/` passes. Ask the user to check the pages by eye, because this project does not use browser tests.
+
+## 8. Follow-ups after review
+
+- [x] 8.1 Show only the verified icon with a native tooltip, put the date directly below the name, and make both review buttons small and primary.
+- [x] 8.2 Show "Edited on" on the product page from `updated_at` (owner's decision: no new column), and keep `updated_at` on a status change.
+- [x] 8.3 Send an edit back to approval only when the title or text changed.
+- [x] 8.4 Refuse the delete of a hidden or spam review by its author.
+- [x] 8.5 Show "Update Your Review" on a delivered order when the review is older than that delivery.
+- [x] 8.6 Show rating-only reviews last in "Most recent", with a note in the row.

@@ -184,8 +184,8 @@ trait CreatesReviewFixtures
         ], $overrides));
 
         if ($created_at) {
-            // The creation time is not fillable, so it is set with a query.
-            Review::where('id', $review->id)->update(['created_at' => $created_at]);
+            // The times are not fillable, so they are set with a query.
+            Review::where('id', $review->id)->update(['created_at' => $created_at, 'updated_at' => $created_at]);
             $review = Review::find($review->id);
         }
 

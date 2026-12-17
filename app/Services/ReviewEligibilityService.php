@@ -210,7 +210,8 @@ class ReviewEligibilityService
      *
      * @param iterable $orders  Orders of the user, with their items.
      * @param int      $user_id WordPress user ID.
-     * @return array<int, array<string, mixed>> Order ID => `reviewed_count` and `products`, the waiting ones as product_summary() gives them.
+     * @return array<int, array<string, mixed>> Order ID => `reviewed_count`, `products` (the waiting ones as product_summary() gives
+     *                                          them) and `updatable_products` (the same, with the `review` that is older than this delivery).
      */
     public function order_review_states(iterable $orders, int $user_id)
     {
@@ -219,12 +220,14 @@ class ReviewEligibilityService
         }
 
         $product_ids_by_order = [];
+        $delivery_times = [];
 
         foreach ($orders as $order) {
             if ($order->fulfillment_status !== FulfillmentStatus::DELIVERED) {
                 continue;
             }
 
+            $delivery_times[(int) $order->id] = $this->timestamp($order->delivered_at);
             $product_ids_by_order[(int) $order->id] = array_unique(array_filter(array_map('intval', $order->items->pluck('product_id')->all())));
         }
 
@@ -240,7 +243,7 @@ class ReviewEligibilityService
             ->get()
             ->key_by('id')
             ->all();
-        $reviewed_ids = array_map('intval', Review::where('user_id', $user_id)->where_in('product_id', $all_product_ids)->pluck('product_id')->all());
+        $reviews = Review::where('user_id', $user_id)->where_in('product_id', $all_product_ids)->get()->key_by('product_id')->all();
         $states = [];
 
         foreach ($product_ids_by_order as $order_id => $product_ids) {
@@ -250,15 +253,40 @@ class ReviewEligibilityService
                 continue;
             }
 
-            $waiting_ids = array_diff($product_ids, $reviewed_ids);
+            $waiting_ids = array_filter($product_ids, fn($product_id) => !isset($reviews[$product_id]));
+            $updatable_ids = array_filter(
+                array_diff($product_ids, $waiting_ids),
+                fn($product_id) => $this->timestamp($reviews[$product_id]->updated_at ?: $reviews[$product_id]->created_at) < $delivery_times[$order_id]
+            );
 
             $states[$order_id] = [
                 'reviewed_count' => count($product_ids) - count($waiting_ids),
                 'products' => array_map(fn($product_id) => $this->product_summary($products[$product_id]), array_values($waiting_ids)),
+                'updatable_products' => array_map(fn($product_id) => $this->product_summary($products[$product_id]) + [
+                    'review' => [
+                        'id' => (int) $reviews[$product_id]->id,
+                        'rating' => (int) $reviews[$product_id]->rating,
+                        'title' => $reviews[$product_id]->title,
+                        'content' => $reviews[$product_id]->content,
+                    ],
+                ], array_values($updatable_ids)),
             ];
         }
 
         return $states;
+    }
+
+    /**
+     * Get the timestamp of a stored UTC time.
+     *
+     * @since 1.1.0
+     *
+     * @param mixed $time Date or string; empty gives 0.
+     * @return int
+     */
+    protected function timestamp($time)
+    {
+        return $time ? (int) strtotime($time . ' UTC') : 0;
     }
 
     /**

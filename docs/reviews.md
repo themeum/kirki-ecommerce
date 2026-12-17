@@ -135,7 +135,8 @@ are left out. The list is empty when reviews are off.
 **Rating and text.** A review has a rating from 1 to 5. The title is optional
 and up to 150 characters. The text is optional, but when it is given it must be
 20 to 1500 characters. All text is sanitized. A title or text of only spaces is
-stored as empty.
+stored as empty. A review with no title and no text is a **rating-only review**.
+It counts in the average, the bars and the total like any other review.
 
 **Author.** The name and email come from the customer's account. The request
 cannot set them. The email is saved in lower case and is never returned by a
@@ -153,12 +154,19 @@ section 4. It is all or nothing: if one entry is refused, no review is stored.
 Each review is linked to the customer's latest delivered item of that product.
 
 **Editing.** Only the author, only while logged in. The rating, title and text
-can change. The verified flag does not change. With `manual` moderation an edited
-review goes back to `pending`, unless it is `spam` or `hidden`. With `auto` it keeps its
-status. Another user's review answers 404.
+can change. The verified flag does not change. With `manual` moderation a review
+goes back to `pending` when its title or text changes, unless it is `spam` or
+`hidden`. A change of only the rating keeps the status. With `auto` the status
+never changes. Another user's review answers 404.
+
+**Edit date.** `updated_at` is the time of the author's last change. When it is
+later than `created_at`, the product page shows "Edited on ...". A save that
+changes nothing, and a status change by the merchant, do not change `updated_at`.
 
 **Deleting.** The author can delete their own review. A deleted review takes its
-replies with it and the author may write a new review for that product.
+replies with it and the author may write a new review for that product. A
+`hidden` or `spam` review answers **403**, because a new review would get past
+the merchant's decision. The merchant can still delete it.
 
 **Hooks.** Developers can listen to these actions:
 
@@ -206,13 +214,14 @@ A guest on a logged-in route gets **401**.
 | `limit`      | Page size. Default 10, no maximum.                                                       |
 | `format`     | `html` returns `results` as ready HTML rows. The visitor's own review is then left out of the rows and of `total`, because the product page shows it apart. |
 
-Reviews with the same sort value are listed newest first. `data` holds:
+Reviews with the same sort value are listed newest first. In a sort by
+`created_at`, rating-only reviews come after all written reviews. `data` holds:
 
 - `reviews`: the usual paginated list (`results`, `total`, `count`, `per_page`,
   `current_page`, `last_page`, `from`, `to`, `has_more_pages`). Each entry of
   `results` has `id`, `rating`, `title`, `content`, `author_name`,
-  `is_verified`, `created_at` and `replies`. There is no email, no status and no
-  user ID.
+  `is_verified`, `created_at`, `updated_at` (later than `created_at`
+  when the author edited the review) and `replies`. There is no email, no status and no user ID.
 - `summary`: `count`, `average` (one decimal place, `null` with no reviews),
   `breakdown` (the count for each rating from `5` to `1`) and `verified_count`.
   The summary covers all approved reviews and does not change with the filters.
@@ -240,8 +249,8 @@ Beside `reviews`, the request can hold `hp_url`, a honeypot. Leave it empty; see
 below.
 
 Answers **201** with the list of stored reviews (`id`, `product_id`, `rating`,
-`title`, `content`, `is_verified`, `status`, `created_at`, `updated_at`) and a
-message that says if the reviews are published or wait for approval. A missing
+`title`, `content`, `is_verified`, `status`, `created_at`, `updated_at`)
+and a message that says if the reviews are published or wait for approval. A missing
 or empty list, a product sent twice, or a bad field answers **422**. A refused
 entry answers 403, 404 or 409 as in section 4. The fields are checked first, so
 a request with a bad field answers 422 even when the customer could not review.
@@ -261,13 +270,16 @@ newest delivery first.
 
 `PUT /account/reviews/{id}` takes `rating` (required), `title` and `content`.
 `DELETE /account/reviews/{id}` deletes the review. Both answer **404** for a
-review of another user. See section 5 for the status rules after an edit.
+review of another user. `DELETE` answers **403** for a `hidden` or `spam` review.
+See section 5 for the status rules after an edit.
 
 ### 6.5 Review state of an order
 
-Each order of `GET /account/orders` has a `review` field: `reviewed_count` and
+Each order of `GET /account/orders` has a `review` field: `reviewed_count`,
 `products`, the products that wait for a review (`id`, `title`, `slug`, `image`
-as an address). It is `null` when the order is not delivered, when no product
+as an address), and `updatable_products`, the same fields with the customer's
+`review` (`id`, `rating`, `title`, `content`) when that review is older than the
+delivery of this order. It is `null` when the order is not delivered, when no product
 can be reviewed, or when reviews are off. Each product counts once.
 
 ### 6.6 Review request emails
@@ -473,7 +485,9 @@ page. The section has a summary with a bar for each rating, filters (All,
 Verified, 5 stars, Critical), a sort list, the store's replies, and **Load more
 reviews**, which adds five reviews at a time. "Critical" means 1 and 2 stars. A
 filter with no reviews is not shown. The customer's own review is above the
-list, with its status when it is not published, and with edit and delete.
+list, with its status when it is not published, and with edit and delete. A
+hidden or spam review has no delete. "Most recent" shows written reviews first
+and rating-only reviews last, with the note "Rating only, no written review".
 
 **Where a customer writes.** One window is used everywhere:
 
@@ -481,6 +495,7 @@ list, with its status when it is not published, and with edit and delete.
 | ----- | --------------------- |
 | Product page | This product |
 | Dashboard, orders page, order details | Every product of a delivered order that waits for a review. The customer can skip products. |
+| The same places, for a repeat order | **Update Your Review**: when no product waits, the reviews that are older than the delivery of this order. Other reviewed orders show only "Reviewed". |
 
 The public order tracking page has no review action. The product page shows the
 action that fits the visitor:

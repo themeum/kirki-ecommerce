@@ -41,8 +41,7 @@ $config = [
     'hasMore'      => $data['has_more'],
     'hasOwn'       => $own_review !== null,
     'reviewWindow' => [
-        'products' => [$product],
-        'review'   => $own_review ? array_intersect_key($own_review, array_flip(['id', 'rating', 'title', 'content'])) : null,
+        'products' => [$product + ['review' => $own_review ? array_intersect_key($own_review, array_flip(['id', 'rating', 'title', 'content'])) : null]],
     ],
 ];
 ?>
@@ -57,17 +56,17 @@ $config = [
             </h2>
 
             <?php if ($viewer['can_review']) : ?>
-                <button type="button" class="kecom-btn kecom-btn-primary" data-write-review x-on:click="openWindow()">
+                <button type="button" class="kecom-btn kecom-btn-primary kecom-btn-sm" data-write-review x-on:click="openWindow()">
                     <?php Icon::render('pen-line'); ?>
                     <?php esc_html_e('Write a Review', 'kirki-ecommerce'); ?>
                 </button>
             <?php elseif ($viewer['reason'] === ReviewIneligibleReason::LOGIN_REQUIRED) : ?>
-                <a class="kecom-btn kecom-btn-primary" href="<?php echo esc_url(Url::get_login_url(add_query_arg('write_review', 1, Url::get_product_url($product['slug'])))); ?>">
+                <a class="kecom-btn kecom-btn-primary kecom-btn-sm" href="<?php echo esc_url(Url::get_login_url(add_query_arg('write_review', 1, Url::get_product_url($product['slug'])))); ?>">
                     <?php Icon::render('pen-line'); ?>
                     <?php esc_html_e('Write a Review', 'kirki-ecommerce'); ?>
                 </a>
             <?php elseif ($own_review) : ?>
-                <button type="button" class="kecom-btn kecom-btn-outline" x-on:click="openWindow()">
+                <button type="button" class="kecom-btn kecom-btn-primary kecom-btn-sm" x-on:click="openWindow()">
                     <?php Icon::render('pen-line'); ?>
                     <?php esc_html_e('Edit Your Review', 'kirki-ecommerce'); ?>
                 </button>

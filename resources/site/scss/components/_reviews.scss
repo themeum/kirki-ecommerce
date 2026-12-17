@@ -254,14 +254,13 @@
   }
 
   &-verified {
-    @include typography(xs, medium, $text-success);
     display: inline-flex;
-    align-items: center;
-    gap: $spacing-2;
+    color: $text-success;
   }
 
   &-date {
     @include typography(sm, normal, $text-secondary);
+    display: block;
   }
 
   &-body {
@@ -273,8 +272,9 @@
 
   &-rating {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: $spacing-5;
+    gap: $spacing-2 $spacing-5;
   }
 
   &-title {

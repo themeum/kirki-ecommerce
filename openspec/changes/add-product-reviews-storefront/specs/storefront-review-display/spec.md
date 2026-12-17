@@ -28,7 +28,7 @@ The product page SHALL show the stars, the average with one decimal place, and t
 - **THEN** the page shows the stars, "4.3" and "12 reviews", and a click moves to the Customer Reviews section
 
 ### Requirement: Customer Reviews section
-While reviews are on, the product page SHALL have a separate Customer Reviews section below the product tabs. It SHALL show the total, the average, and a bar with the count for each rating from 5 to 1. Each review SHALL show the author name, a Verified Buyer mark when it is verified, the date, the stars, the title and text when they exist, and the replies of the store, oldest first. The first page of reviews SHALL be in the HTML that the server sends.
+While reviews are on, the product page SHALL have a separate Customer Reviews section below the product tabs. It SHALL show the total, the average, and a bar with the count for each rating from 5 to 1. Each review SHALL show the author name, a Verified Buyer icon with a tooltip when it is verified, the date, the date of the last edit when the author changed it, the stars, the title and text when they exist or the note "Rating only, no written review", and the replies of the store, oldest first. The first page of reviews SHALL be in the HTML that the server sends.
 
 #### Scenario: Section with reviews
 - **WHEN** a shopper opens a product with published reviews
@@ -46,6 +46,10 @@ While reviews are on, the product page SHALL have a separate Customer Reviews se
 - **WHEN** a review has a reply
 - **THEN** the reply shows under the review with the store name and its date, and never the name of the administrator
 
+#### Scenario: Edited review
+- **WHEN** the author changed the rating, title or text of a published review
+- **THEN** the review shows "Edited on" with the date of the change, below its original date
+
 #### Scenario: HTML in a review
 - **WHEN** a review title or text holds HTML or script code
 - **THEN** it shows as plain text
@@ -62,7 +66,7 @@ The section SHALL show five reviews first. While more reviews match, a "Load mor
 - **THEN** the shown reviews stay, an error message shows, and the shopper can try again
 
 ### Requirement: Filter and sort the reviews
-The section SHALL have the filters All, Verified, 5 stars and Critical (1 and 2 stars), each with its count. All SHALL always show; another filter SHALL show only when its count is above zero. A click on a rating bar SHALL filter by that rating. The shopper SHALL be able to sort by most recent (the default), highest rated and lowest rated. A new filter or sort SHALL start again with the first five reviews. The summary SHALL NOT change with the filter.
+The section SHALL have the filters All, Verified, 5 stars and Critical (1 and 2 stars), each with its count. All SHALL always show; another filter SHALL show only when its count is above zero. A click on a rating bar SHALL filter by that rating. The shopper SHALL be able to sort by most recent (the default), highest rated and lowest rated. Most recent SHALL show reviews with a title or text first, and rating-only reviews last. A new filter or sort SHALL start again with the first five reviews. The summary SHALL NOT change with the filter.
 
 #### Scenario: Critical reviews
 - **WHEN** a shopper chooses Critical
@@ -71,6 +75,10 @@ The section SHALL have the filters All, Verified, 5 stars and Critical (1 and 2 
 #### Scenario: Rating bar
 - **WHEN** a shopper clicks the bar of 4 stars
 - **THEN** only 4-star reviews show
+
+#### Scenario: Rating-only reviews
+- **WHEN** a product has a written review and a newer review with only a rating
+- **THEN** the written review shows first, and both count in the average, the bars and the total
 
 #### Scenario: Sort
 - **WHEN** a shopper chooses "Highest rated"

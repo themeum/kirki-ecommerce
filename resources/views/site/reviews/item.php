@@ -21,6 +21,8 @@ use function Kirki\Ecommerce\Framework\include_view;
 $review = $data['review'];
 $is_own = !empty($data['is_own']);
 $status = $review['status'] ?? ReviewStatus::APPROVED;
+$is_edited = $review['updated_at'] && strtotime($review['updated_at'] . ' UTC') > strtotime($review['created_at'] . ' UTC');
+$is_rejected = in_array($status, [ReviewStatus::SPAM, ReviewStatus::HIDDEN], true);
 
 $format_date = fn($date) => wp_date(get_option('date_format'), strtotime($date . ' UTC'));
 ?>
@@ -32,21 +34,29 @@ $format_date = fn($date) => wp_date(get_option('date_format'), strtotime($date .
                 <span class="kecom-review-muted"><?php esc_html_e('(you)', 'kirki-ecommerce'); ?></span>
             <?php endif; ?>
             <?php if ($review['is_verified']) : ?>
-                <span class="kecom-review-verified">
-                    <?php Icon::render('badge-check', ['size' => 16]); ?>
-                    <?php esc_html_e('Verified Buyer', 'kirki-ecommerce'); ?>
+                <span class="kecom-review-verified" role="img" aria-label="<?php esc_attr_e('Verified Buyer', 'kirki-ecommerce'); ?>" title="<?php esc_attr_e('Verified Buyer', 'kirki-ecommerce'); ?>">
+                    <?php Icon::render('badge-check'); ?>
                 </span>
             <?php endif; ?>
         </div>
         <time class="kecom-review-date" datetime="<?php echo esc_attr($review['created_at']); ?>"><?php echo esc_html($format_date($review['created_at'])); ?></time>
+        <?php if ($is_edited) : ?>
+            <time class="kecom-review-date" datetime="<?php echo esc_attr($review['updated_at']); ?>">
+                <?php /* translators: %s: date */ ?>
+                <?php printf(esc_html__('Edited on %s', 'kirki-ecommerce'), esc_html($format_date($review['updated_at']))); ?>
+            </time>
+        <?php endif; ?>
     </div>
 
     <div class="kecom-review-body">
         <div class="kecom-review-rating">
             <?php include_view('site.reviews.stars', ['rating' => $review['rating']]); ?>
+            <?php if (empty($review['title']) && empty($review['content'])) : ?>
+                <span class="kecom-review-muted"><?php esc_html_e('Rating only, no written review', 'kirki-ecommerce'); ?></span>
+            <?php endif; ?>
             <?php if ($status === ReviewStatus::PENDING) : ?>
                 <span class="kecom-badge kecom-badge-caution-light"><?php esc_html_e('Waiting for approval', 'kirki-ecommerce'); ?></span>
-            <?php elseif ($status !== ReviewStatus::APPROVED) : ?>
+            <?php elseif ($is_rejected) : ?>
                 <span class="kecom-badge kecom-badge-default"><?php esc_html_e('Not published', 'kirki-ecommerce'); ?></span>
             <?php endif; ?>
         </div>
@@ -64,10 +74,12 @@ $format_date = fn($date) => wp_date(get_option('date_format'), strtotime($date .
                     <?php Icon::render('pen-line', ['size' => 14]); ?>
                     <?php esc_html_e('Change your review', 'kirki-ecommerce'); ?>
                 </button>
-                <button type="button" class="kecom-review-link kecom-review-link-critical" x-on:click="$refs.deleteDialog.showModal()">
-                    <?php Icon::render('trash-2', ['size' => 14]); ?>
-                    <?php esc_html_e('Delete', 'kirki-ecommerce'); ?>
-                </button>
+                <?php if (!$is_rejected) : ?>
+                    <button type="button" class="kecom-review-link kecom-review-link-critical" x-on:click="$refs.deleteDialog.showModal()">
+                        <?php Icon::render('trash-2', ['size' => 14]); ?>
+                        <?php esc_html_e('Delete', 'kirki-ecommerce'); ?>
+                    </button>
+                <?php endif; ?>
             </div>
         <?php endif; ?>
 

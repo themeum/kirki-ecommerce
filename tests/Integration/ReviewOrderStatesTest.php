@@ -6,6 +6,7 @@ use Kirki\Ecommerce\App\Constants\Order\FulfillmentStatus;
 use Kirki\Ecommerce\App\Constants\Product\ProductStatus;
 use Kirki\Ecommerce\App\Constants\Review\ReviewStatus;
 use Kirki\Ecommerce\App\Models\Order;
+use Kirki\Ecommerce\App\Models\Review;
 use Kirki\Ecommerce\App\Services\ReviewEligibilityService;
 use Kirki\Ecommerce\Tests\Support\CreatesReviewFixtures;
 use Kirki\Ecommerce\Tests\Support\CreatesTestProducts;
@@ -78,6 +79,26 @@ class ReviewOrderStatesTest extends RestTestCase
         $state = $this->states([$order])[$order->id];
         $this->assertSame(3, $state['reviewed_count']);
         $this->assertSame([], $state['products']);
+    }
+
+    public function test_repeat_order_lists_the_reviews_older_than_its_delivery(): void
+    {
+        $at = fn($days) => gmdate('Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS);
+        $first = $this->create_order_for_user($this->user_id, [$this->product_ids[0]], ['delivered_at' => $at(30)]);
+        $repeat = $this->create_order_for_user($this->user_id, [$this->product_ids[0], $this->product_ids[1]], ['delivered_at' => $at(5)]);
+        $old = $this->make_review($this->product_ids[0], ['user_id' => $this->user_id, 'title' => 'Old review', 'created_at' => $at(20)]);
+        $this->make_review($this->product_ids[1], ['user_id' => $this->user_id, 'created_at' => $at(2)]);
+
+        $states = $this->states([$first, $repeat]);
+        $this->assertSame([], $states[$first->id]['updatable_products']);
+        $this->assertSame([$this->product_ids[0]], array_column($states[$repeat->id]['updatable_products'], 'id'));
+        $this->assertSame(
+            ['id' => (int) $old->id, 'rating' => 5, 'title' => 'Old review'],
+            array_diff_key($states[$repeat->id]['updatable_products'][0]['review'], ['content' => 0])
+        );
+
+        Review::where('id', $old->id)->update(['updated_at' => $at(1)]);
+        $this->assertSame([], $this->states([$repeat])[$repeat->id]['updatable_products']);
     }
 
     public function test_a_product_counts_once_and_unavailable_products_do_not_count(): void

@@ -75,8 +75,8 @@ class ReviewService
      * Get a page of the approved reviews of a product, with their replies.
      *
      * Filters by rating, by highest rating and by verified. Sorts by creation time or rating, and falls back to newest first for
-     * any other field. Reviews with an equal sort value are newest first. The replies of the whole page load
-     * in one query, oldest reply first.
+     * any other field. In a sort by creation time, reviews with no title and no text come after the written ones. Reviews with
+     * an equal sort value are newest first. The replies of the whole page load in one query, oldest reply first.
      *
      * @since 1.1.0
      *
@@ -108,6 +108,10 @@ class ReviewService
 
         if ($filters->verified) {
             $query->where('is_verified', 1);
+        }
+
+        if ($filters->sort_by !== 'rating') {
+            $query->order_by_raw('(title IS NULL AND content IS NULL)');
         }
 
         $query = $this->apply_sorting($query, $filters);
@@ -471,7 +475,8 @@ class ReviewService
     /**
      * Change the rating, title and text of a review.
      *
-     * Under manual moderation an edited review goes back to pending, unless it is spam. The verified flag does not change.
+     * Under manual moderation a changed title or text sends the review back to pending, unless the merchant rejected it.
+     * A save that changes nothing stores nothing, so `updated_at` is the time of the author's last change. The verified flag does not change.
      *
      * @since 1.1.0
      *
@@ -489,7 +494,13 @@ class ReviewService
             'content' => $this->nullable_text($dto->content),
         ];
 
-        if (!in_array($review->status, [ReviewStatus::SPAM, ReviewStatus::HIDDEN], true) && $this->initial_status() !== ReviewStatus::APPROVED) {
+        $is_text_changed = $values['title'] !== $review->title || $values['content'] !== $review->content;
+
+        if (!$is_text_changed && $values['rating'] === $review->rating) {
+            return $review;
+        }
+
+        if ($is_text_changed && !$review->is_rejected() && $this->initial_status() !== ReviewStatus::APPROVED) {
             $values['status'] = ReviewStatus::PENDING;
         }
 
@@ -500,6 +511,8 @@ class ReviewService
 
     /**
      * Set the status of a review.
+     *
+     * It leaves `updated_at` as it is, because the storefront shows that time as the author's last edit.
      *
      * @since 1.1.0
      *
@@ -513,7 +526,9 @@ class ReviewService
         $review = $this->find_or_fail($id);
 
         if ($review->status !== $status) {
-            $review->update(['status' => $status]);
+            // A query update does not touch the timestamps; a model update does.
+            Review::where('id', $review->id)->update(['status' => $status]);
+            $review->status = $status;
         }
 
         return $review;

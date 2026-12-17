@@ -119,7 +119,9 @@ export function productReviews(config: ProductReviewsConfig) {
     },
 
     async deleteReview() {
-      if (!config.reviewWindow.review || this.isDeleting) {
+      const { review } = config.reviewWindow.products[0];
+
+      if (!review || this.isDeleting) {
         return;
       }
 
@@ -127,7 +129,7 @@ export function productReviews(config: ProductReviewsConfig) {
       this.deleteError = '';
 
       try {
-        await reviewsApi.delete(config.reviewWindow.review.id);
+        await reviewsApi.delete(review.id);
         window.location.reload();
       } catch (error) {
         this.deleteError = (error as Error).message;

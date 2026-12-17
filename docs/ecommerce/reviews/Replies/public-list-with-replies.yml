@@ -61,6 +61,7 @@ examples:
                     "author_name": "Sarah Johnson",
                     "is_verified": false,
                     "created_at": "2026-12-02T07:37:39.000000Z",
+                    "updated_at": "2026-12-02T07:37:39.000000Z",
                     "replies": [
                       {
                         "id": 1,

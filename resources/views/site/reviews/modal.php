@@ -32,7 +32,7 @@ if (!is_user_logged_in() || !app(ReviewService::class)->is_enabled()) {
         </div>
 
         <div class="kecom-modal-body" x-show="!savedMessage">
-            <p class="kecom-review-muted" x-show="entries.length > 1"><?php esc_html_e('Rate the products you want. Products with no rating are skipped.', 'kirki-ecommerce'); ?></p>
+            <p class="kecom-review-muted" x-show="entries.length > 1 && !isEditing"><?php esc_html_e('Rate the products you want. Products with no rating are skipped.', 'kirki-ecommerce'); ?></p>
 
             <template x-for="(entry, index) in entries" x-bind:key="entry.product_id">
                 <div class="kecom-review-entry">

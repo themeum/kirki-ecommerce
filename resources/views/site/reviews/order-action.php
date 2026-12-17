@@ -24,6 +24,16 @@ if (empty($state)) {
 $reviewed_count = (int) $state['reviewed_count'];
 $total          = $reviewed_count + count($state['products']);
 
+if (empty($state['products']) && !empty($state['updatable_products'])) :
+    $window = ['products' => $state['updatable_products']];
+    ?>
+    <button type="button" class="kecom-btn kecom-btn-secondary kecom-btn-sm" x-data x-on:click="$dispatch('kecom-review-open', <?php echo esc_attr(wp_json_encode($window)); ?>)">
+        <?php echo esc_html(_n('Update Your Review', 'Update Your Reviews', count($state['updatable_products']), 'kirki-ecommerce')); ?>
+    </button>
+    <?php
+    return;
+endif;
+
 if (empty($state['products'])) : ?>
     <span class="kecom-order-reviewed">
         <?php Icon::render('check'); ?>

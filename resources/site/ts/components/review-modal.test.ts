@@ -71,8 +71,12 @@ describe('reviewModal', () => {
 
   it('fills the window with the own review and updates it', async () => {
     const modal = openModal({
-      products: [PRODUCTS[0]],
-      review: { id: 9, rating: 2, title: null, content: 'The shade has a small scratch.' },
+      products: [
+        {
+          ...PRODUCTS[0],
+          review: { id: 9, rating: 2, title: null, content: 'The shade has a small scratch.' },
+        },
+      ],
     });
     update.mockResolvedValueOnce({
       data: { id: 9, rating: 4, title: null, content: null, status: 'pending' },
@@ -88,6 +92,32 @@ describe('reviewModal', () => {
       content: 'The shade has a small scratch.',
     });
     expect(modal.savedMessage).toContain('approval');
+  });
+
+  it('updates each review of a repeat order, and reloads after a part of them is saved', async () => {
+    const reload = vi.fn();
+    Object.assign(window, { location: { reload } });
+    const review = { rating: 5, title: null, content: null };
+    const modal = openModal({
+      products: [
+        { ...PRODUCTS[0], review: { id: 9, ...review } },
+        { ...PRODUCTS[1], review: { id: 10, ...review } },
+      ],
+    });
+    update
+      .mockResolvedValueOnce({ data: { status: 'approved' }, message: 'ok' })
+      .mockRejectedValueOnce(new Error('offline'));
+    modal.entries[1].rating = 2;
+
+    await modal.submit();
+
+    expect(update.mock.calls.map(([id, fields]) => [id, fields.rating])).toEqual([
+      [9, 5],
+      [10, 2],
+    ]);
+    expect([modal.error, modal.savedMessage]).toEqual(['offline', '']);
+    modal.handleClosed();
+    expect(reload).toHaveBeenCalledOnce();
   });
 
   it('keeps the text and shows the message when the server refuses', async () => {

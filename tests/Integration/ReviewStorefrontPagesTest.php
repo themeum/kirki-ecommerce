@@ -9,6 +9,7 @@ use Kirki\Ecommerce\App\Http\Controllers\Site\AccountController;
 use Kirki\Ecommerce\App\Http\Controllers\Site\SiteController;
 use Kirki\Ecommerce\App\Http\Middlewares\SiteAuthMiddleware;
 use Kirki\Ecommerce\App\Models\Product;
+use Kirki\Ecommerce\App\Models\Review;
 use Kirki\Ecommerce\App\Models\ReviewReply;
 use Kirki\Ecommerce\App\Services\OrderActivityService;
 use Kirki\Ecommerce\App\Services\OrderService;
@@ -131,7 +132,7 @@ class ReviewStorefrontPagesTest extends RestTestCase
         $this->assertStringContainsString('Published 6', $html);
         $this->assertStringNotContainsString('Published 1<', $html);
         $this->assertStringNotContainsString('Secret pending', $html);
-        $this->assertStringContainsString('Verified Buyer', $html);
+        $this->assertStringContainsString('title="Verified Buyer"', $html);
         $this->assertStringContainsString('Corner Shop', $html);
         $this->assertStringNotContainsString('Hidden Admin', $html);
         $this->assertStringNotContainsString('Critical', $html);
@@ -197,16 +198,41 @@ class ReviewStorefrontPagesTest extends RestTestCase
         $this->assertStringContainsString('Edit Your Review', $html);
         $this->assertStringContainsString('Based on 2 reviews', $html);
 
-        $own->update(['status' => ReviewStatus::PENDING]);
+        $set = fn($values) => Review::where('id', $own->id)->update($values);
+        $set(['status' => ReviewStatus::PENDING]);
         $html = $this->section();
         $this->assertStringContainsString('Waiting for approval', $html);
         $this->assertStringContainsString('Based on 1 review', $html);
 
-        $own->update(['status' => ReviewStatus::SPAM]);
-        $this->assertStringContainsString('Not published', $this->section());
+        $this->assertStringContainsString('kecom-review-link-critical', $html);
+        $this->assertStringNotContainsString('Edited on', $html);
+
+        $set(['status' => ReviewStatus::SPAM, 'updated_at' => gmdate('Y-m-d H:i:s', time() + DAY_IN_SECONDS)]);
+        $html = $this->section();
+        $this->assertStringContainsString('Not published', $html);
+        $this->assertStringContainsString('Edited on', $html);
+        $this->assertStringNotContainsString('kecom-review-link-critical', $html);
 
         $this->login_as_shopper();
         $this->assertStringNotContainsString('My review', $this->section());
+    }
+
+    public function test_rating_only_reviews_come_last_in_most_recent_and_have_a_note(): void
+    {
+        $this->make_review($this->product_id, ['title' => 'Written review', 'content' => null, 'rating' => 4]);
+        $this->make_review($this->product_id, ['title' => null, 'content' => null, 'rating' => 2]);
+
+        $html = $this->section();
+        $this->assertSame(1, substr_count($html, 'Rating only, no written review'));
+        $this->assertLessThan(strpos($html, 'Rating only, no written review'), strpos($html, 'Written review'));
+        $this->assertStringContainsString('Based on 2 reviews', $html);
+
+        $ratings = fn($params) => array_column(
+            $this->assert_api_success($this->request('GET', "products/{$this->product_id}/reviews", $params))['data']['reviews']['results'],
+            'rating'
+        );
+        $this->assertSame([4, 2], $ratings([]));
+        $this->assertSame([2, 4], $ratings(['sort_by' => 'rating', 'sort_order' => 'asc']));
     }
 
     public function test_list_answers_the_next_page_as_html(): void
@@ -248,6 +274,9 @@ class ReviewStorefrontPagesTest extends RestTestCase
         $html = $rows();
         $this->assertStringContainsString('Reviewed', $html);
         $this->assertStringNotContainsString('data-write-review', $html);
+
+        Review::where('user_id', $user_id)->update(['created_at' => gmdate('Y-m-d H:i:s', time() - WEEK_IN_SECONDS), 'updated_at' => gmdate('Y-m-d H:i:s', time() - WEEK_IN_SECONDS)]);
+        $this->assertStringContainsString('Update Your Review', $rows());
 
         $this->configure_reviews(['is_enabled_reviews' => false]);
         $this->assertStringNotContainsString('Reviewed', $rows());

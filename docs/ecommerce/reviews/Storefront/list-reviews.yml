@@ -109,6 +109,7 @@ examples:
                     "author_name": "Sarah Johnson",
                     "is_verified": false,
                     "created_at": "2026-12-02T07:37:39.000000Z",
+                    "updated_at": "2026-12-02T07:37:39.000000Z",
                     "replies": [
                       {
                         "id": 1,
@@ -208,7 +209,7 @@ docs: |-
   - `format`: `html` returns `results` as HTML rows, without the visitor's own review.
   - `sort_by`: `created_at` (default) or `rating`. `sort_order`: `asc` or `desc` (default).
   - `page` and `limit` page the list. The default `limit` is 10, and there is no maximum.
-  - Each review has `id`, `rating`, `title`, `content`, `author_name`, `is_verified`, `created_at` and `replies`. There is no email, status or user ID.
+  - Each review has `id`, `rating`, `title`, `content`, `author_name`, `is_verified`, `created_at`, `updated_at` and `replies`. There is no email, status or user ID.
   - `summary` covers all approved reviews and does not change with the filters.
   - `viewer` tells what the current visitor can do: `can_review`, `reason` (`disabled`, `product_unavailable`, `login_required`, `already_reviewed` or `purchase_required`, or `null`), `would_be_verified` and `own_review` (the visitor's review with its `status`, or `null`). A guest gets `login_required`.
   - A missing or unpublished product answers 404. When reviews are off, the list is empty.
