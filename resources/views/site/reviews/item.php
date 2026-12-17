@@ -65,7 +65,11 @@ $format_date = fn($date) => wp_date(get_option('date_format'), strtotime($date .
             <h3 class="kecom-review-title"><?php echo esc_html($review['title']); ?></h3>
         <?php endif; ?>
         <?php if (!empty($review['content'])) : ?>
-            <p class="kecom-review-text"><?php echo nl2br(esc_html($review['content'])); ?></p>
+            <?php $text_id = 'kecom-review-text-' . (int) $review['id']; ?>
+            <div class="kecom-review-content" x-data="{ isLong: false, isOpen: false }" x-init="$nextTick(() => isLong = $refs.text.scrollHeight > $refs.text.clientHeight + 1)">
+                <p class="kecom-review-text kecom-review-text-clamped" id="<?php echo esc_attr($text_id); ?>" x-ref="text" x-bind:class="{ 'kecom-review-text-clamped': !isOpen }"><?php echo nl2br(esc_html($review['content'])); ?></p>
+                <button type="button" class="kecom-btn kecom-btn-link kecom-btn-sm" aria-controls="<?php echo esc_attr($text_id); ?>" x-show="isLong" x-cloak x-bind:aria-expanded="isOpen" x-on:click="isOpen = !isOpen" x-text="isOpen ? '<?php echo esc_js(__('Read less', 'kirki-ecommerce')); ?>' : '<?php echo esc_js(__('Read more', 'kirki-ecommerce')); ?>'"><?php esc_html_e('Read more', 'kirki-ecommerce'); ?></button>
+            </div>
         <?php endif; ?>
 
         <?php if ($is_own) : ?>

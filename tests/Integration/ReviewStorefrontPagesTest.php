@@ -146,6 +146,8 @@ class ReviewStorefrontPagesTest extends RestTestCase
 
         $this->assertStringNotContainsString('<script>alert', $html);
         $this->assertStringContainsString('&lt;b&gt;Bold&lt;/b&gt;', $html);
+        $this->assertStringContainsString('Read more', $html);
+        $this->assertStringContainsString("'Read less'", $html);
     }
 
     public function test_section_without_reviews_and_with_reviews_off(): void

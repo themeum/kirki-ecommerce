@@ -45,6 +45,7 @@ const Review = () => {
           </ActionGroup>
         </Flex>
       </CardHeader>
+      {isEnabled && <Separator />}
       {isEnabled && (
         <CardContent>
           <Flex direction="column" gap={4}>
@@ -52,7 +53,7 @@ const Review = () => {
               name="review_permission"
               label={__('Who can review', 'kirki-ecommerce')}
               options={permissionOptions}
-              description={
+              infoText={
                 permission === 'logged_in'
                   ? __(
                       'Customers who bought the product still get a Verified buyer mark.',
@@ -64,12 +65,11 @@ const Review = () => {
                     )
               }
             />
-            <Separator negativeMargin={16} />
             <SwitchField<ProductsSettingsFormInput>
               name="is_review_before_publishing"
               label={__('Review before publishing', 'kirki-ecommerce')}
               description={__(
-                'New reviews stay Pending until you publish them from the Reviews page. When off, reviews are published right away.',
+                'New reviews stay Pending until you publish them from the Reviews page.',
                 'kirki-ecommerce',
               )}
             />
