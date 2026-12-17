@@ -53,15 +53,4 @@ export const reviewsApi = {
       method: 'DELETE',
     });
   },
-
-  updateEmailPreference(
-    userId: number,
-    token: string,
-    isSubscribed: boolean,
-  ): Promise<ReviewResponse<{ is_subscribed: boolean }>> {
-    return apiRequest<ReviewResponse<{ is_subscribed: boolean }>>(ENDPOINTS.reviewEmailPreference, {
-      method: 'POST',
-      body: { user_id: userId, token, is_subscribed: isSubscribed },
-    });
-  },
 };

@@ -189,8 +189,8 @@ must be on too (see [Product Reviews](reviews.md)).
   its button opens the review window on the order page. A customer who is not
   logged in logs in first.
 - **Everything is checked again when the wait is over.** The email is not sent
-  when the template or reviews are off, the order is no longer delivered, the
-  customer unsubscribed, or every product has a review.
+  when the template or reviews are off, the order is no longer delivered, or
+  every product has a review.
 - **One reminder at most.** It uses the same text and lists only the products
   that still have no review.
 - **No email for old orders.** Orders that were delivered before you turned the
@@ -201,12 +201,6 @@ must be on too (see [Product Reviews](reviews.md)).
   the next WP-Cron run.
 - **Restore to Default** also restores the wait and the reminder, and turns the
   email off, because off is the default.
-
-**Unsubscribe.** Each email has an "Unsubscribe from review requests" link in the
-footer, also when you change the content. The link opens a page with a button,
-because some mail programs open links by themselves. The same page starts the
-emails again. The choice is stored in the user meta
-`kecom_review_emails_unsubscribed`. Order emails do not change.
 
 Keep the text neutral. Do not ask for a good rating and do not offer a reward for
 one: many countries have rules against it.

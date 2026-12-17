@@ -21,7 +21,6 @@ use Kirki\Ecommerce\App\Constants\Review\ReviewStatus;
 use Kirki\Ecommerce\App\DTO\Review\CreateReviewDTO;
 use Kirki\Ecommerce\App\DTO\Review\ReviewListFilterDTO;
 use Kirki\Ecommerce\App\DTO\Review\UpdateReviewDTO;
-use Kirki\Ecommerce\App\Http\Requests\Review\ReviewEmailPreferenceRequest;
 use Kirki\Ecommerce\App\Http\Requests\Review\ReviewListRequest;
 use Kirki\Ecommerce\App\Http\Requests\Review\ReviewsCreateRequest;
 use Kirki\Ecommerce\App\Http\Requests\Review\ReviewUpdateRequest;
@@ -31,7 +30,6 @@ use Kirki\Ecommerce\App\Resources\Review\ReviewListResource;
 use Kirki\Ecommerce\App\Services\ProductService;
 use Kirki\Ecommerce\App\Services\ReviewEligibilityService;
 use Kirki\Ecommerce\App\Services\ReviewService;
-use Kirki\Ecommerce\App\Supports\ReviewEmailPreference;
 use Kirki\Ecommerce\Framework\Collections\Collection;
 use Kirki\Ecommerce\Framework\Database\Query\Paginator;
 use Kirki\Ecommerce\Framework\Http\Request;
@@ -208,32 +206,4 @@ class ReviewController
         ]);
     }
 
-    /**
-     * Stop or start the review request emails for the customer of a signed link.
-     *
-     * The signature from the email replaces the login. A wrong one answers 403 and tells nothing about the user.
-     *
-     * @since 1.1.0
-     *
-     * @param ReviewEmailPreferenceRequest $request The signed link and the choice.
-     * @return \Kirki\Ecommerce\Framework\Http\JsonResponse
-     */
-    public function update_email_preference(ReviewEmailPreferenceRequest $request)
-    {
-        $data = $request->sanitized();
-        $user = ReviewEmailPreference::find_user($data['user_id'], $data['token']);
-
-        if (!$user) {
-            return response()->json([
-                'message' => __('This link is not valid.', 'kirki-ecommerce'),
-            ], Response::FORBIDDEN);
-        }
-
-        $user->set_review_emails_subscription($data['is_subscribed']);
-
-        return response()->json([
-            'data' => ['is_subscribed' => $data['is_subscribed']],
-            'message' => __('Your choice is saved.', 'kirki-ecommerce'),
-        ]);
-    }
 }

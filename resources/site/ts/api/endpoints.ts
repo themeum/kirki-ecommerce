@@ -26,7 +26,6 @@ export const ENDPOINTS = {
     reviewSingle: (id: number) => `/account/reviews/${id}`,
     resendVerificationEmail: '/account/resend-verification-email',
   },
-  reviewEmailPreference: '/review-emails/preference',
   products: {
     reviews: (id: number) => `/products/${id}/reviews`,
   },

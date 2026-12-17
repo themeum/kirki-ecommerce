@@ -193,7 +193,6 @@ a review `{id}` must be digits.
 | `GET /products/{id}/reviews`      | public               | Page of approved reviews, summary, and the `viewer`. |
 | `POST /account/reviews`           | logged in, throttled | Submit one or more reviews.                          |
 | `GET /account/reviewable-items`   | logged in            | Delivered items that wait for a review.              |
-| `POST /review-emails/preference`  | signed link, throttled | Stop or start the review request emails.           |
 | `PUT /account/reviews/{id}`       | logged in            | Edit your own review.                                |
 | `DELETE /account/reviews/{id}`    | logged in            | Delete your own review.                              |
 
@@ -281,13 +280,6 @@ as an address), and `updatable_products`, the same fields with the customer's
 `review` (`id`, `rating`, `title`, `content`) when that review is older than the
 delivery of this order. It is `null` when the order is not delivered, when no product
 can be reviewed, or when reviews are off. Each product counts once.
-
-### 6.6 Review request emails
-
-`POST /review-emails/preference` takes `user_id`, `token` and `is_subscribed`.
-The token is the signature in the unsubscribe link of the email, so no login is
-needed. A wrong token answers **403** and changes nothing. Each visitor can send
-10 requests per minute.
 
 ---
 

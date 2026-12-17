@@ -42,10 +42,6 @@ Route::site(function () {
         ->middleware(PrivacyHeadersMiddleware::class)
         ->name('order_tracking');
 
-    Route::get('/kirki-ecommerce-review-emails/{id}/{token}', [SiteController::class, 'review_emails_page'])
-        ->middleware(PrivacyHeadersMiddleware::class)
-        ->name('review_emails');
-
     Route::get($cart_page_id, [SiteController::class, 'cart_page'])
         ->middleware(PrivacyHeadersMiddleware::class)
         ->name('cart')

@@ -6,15 +6,11 @@ use Kirki\Ecommerce\App\Constants\Order\FulfillmentStatus;
 use Kirki\Ecommerce\App\Constants\OptionKeys;
 use Kirki\Ecommerce\App\Constants\Product\ProductStatus;
 use Kirki\Ecommerce\App\Events\Order\OrderDeliveredEvent;
-use Kirki\Ecommerce\App\Http\Controllers\Site\SiteController;
 use Kirki\Ecommerce\App\Jobs\SendOrderMailJob;
 use Kirki\Ecommerce\App\Jobs\SendReviewRequestJob;
 use Kirki\Ecommerce\App\Listeners\Order\SendOrderDeliveredNotificationsListener;
 use Kirki\Ecommerce\App\Models\Order;
 use Kirki\Ecommerce\App\Supports\Facades\Settings;
-use Kirki\Ecommerce\App\Supports\ReviewEmailPreference;
-use Kirki\Ecommerce\App\Wordpress\User;
-use Kirki\Ecommerce\Framework\Http\Request;
 use Kirki\Ecommerce\Framework\Queue\QueueFake;
 use Kirki\Ecommerce\Framework\Queue\QueueManager;
 use Kirki\Ecommerce\Framework\Supports\Facades\Option;
@@ -23,10 +19,8 @@ use Kirki\Ecommerce\Tests\Support\CreatesReviewFixtures;
 use Kirki\Ecommerce\Tests\Support\CreatesTestProducts;
 use Kirki\Ecommerce\Tests\Support\RestTestCase;
 
-use function Kirki\Ecommerce\Framework\app;
-
 /**
- * The review request email: its settings, when it is sent, the reminder and the unsubscribe link.
+ * The review request email: its settings, when it is sent, and the reminder.
  */
 class ReviewRequestEmailTest extends RestTestCase
 {
@@ -172,12 +166,12 @@ class ReviewRequestEmailTest extends RestTestCase
 
         $this->assertStringContainsString('Sample Product', $html);
         $this->assertStringContainsString('Write a Review', $html);
-        $this->assertStringContainsString('Unsubscribe from review requests', $html);
+        $this->assertStringNotContainsString('Unsubscribe', $html);
         $this->assertDoesNotMatchRegularExpression('/\{[a-z_]+\}/', wp_strip_all_tags($html));
 
         $response = $this->request('POST', 'settings/email/customer/order/review_request/preview/test-mail', ['subject' => 'Try', 'message' => 'Only text']);
         $this->assertSame(200, $response->get_status());
-        $this->assertStringContainsString('Unsubscribe from review requests', $this->sent_body());
+        $this->assertStringNotContainsString('Unsubscribe', $this->sent_body());
 
         $this->configure_template(['delay_value' => 9]);
         $restored = $this->assert_api_success($this->request('POST', 'settings/email/customer/order/review_request/restore'))['data'];
@@ -230,7 +224,6 @@ class ReviewRequestEmailTest extends RestTestCase
         $this->assertStringNotContainsString('Wooden Lamp', $body);
         $this->assertStringContainsString($this->order->uuid, $body);
         $this->assertStringContainsString('write_review=1', $body);
-        $this->assertStringContainsString(ReviewEmailPreference::get_url($this->user_id), $body);
         $this->assertSame('buyer@example.com', tests_retrieve_phpmailer_instance()->get_recipient('to')->address);
         $this->queue->assert_not_pushed(SendReviewRequestJob::class);
     }
@@ -252,9 +245,6 @@ class ReviewRequestEmailTest extends RestTestCase
             case 'not delivered':
                 $this->order->update(['fulfillment_status' => FulfillmentStatus::SHIPPED]);
                 break;
-            case 'unsubscribed':
-                (new User($this->user_id))->set_review_emails_subscription(false);
-                break;
             case 'all reviewed':
                 foreach ($this->product_ids as $product_id) {
                     $this->make_review($product_id, ['user_id' => $this->user_id]);
@@ -270,7 +260,7 @@ class ReviewRequestEmailTest extends RestTestCase
 
     public function provide_changes_during_the_wait(): array
     {
-        return [['template off'], ['reviews off'], ['not delivered'], ['unsubscribed'], ['all reviewed']];
+        return [['template off'], ['reviews off'], ['not delivered'], ['all reviewed']];
     }
 
     public function test_one_reminder_lists_only_the_products_that_still_wait(): void
@@ -297,32 +287,4 @@ class ReviewRequestEmailTest extends RestTestCase
         $this->assertSame('', $this->sent_body());
     }
 
-    public function test_unsubscribe_link_changes_the_choice_only_with_the_button(): void
-    {
-        $this->logout();
-        $url = ReviewEmailPreference::get_url($this->user_id);
-        $this->assertSame(1, preg_match('~/(\d+)/([a-f0-9]+)/?$~', $url, $matches), $url);
-        $token = $matches[2];
-        $page = fn($token) => (string) app(SiteController::class)->review_emails_page((new Request())->merge(['id' => $this->user_id, 'token' => $token]))->render();
-        $save = fn($token, $is_subscribed) => $this->request('POST', 'review-emails/preference', [
-            'user_id' => $this->user_id,
-            'token' => $token,
-            'is_subscribed' => $is_subscribed,
-        ]);
-        $is_unsubscribed = fn() => (new User($this->user_id))->is_unsubscribed_from_review_emails();
-
-        $this->assertStringContainsString('reviewEmails(', $page($token));
-        $this->assertFalse($is_unsubscribed());
-
-        $this->assertSame(403, $save('wrong', false)->get_status());
-        $this->assertStringContainsString('This link is not valid', $page('wrong'));
-        $this->assertStringNotContainsString('reviewEmails(', $page('wrong'));
-        $this->assertFalse($is_unsubscribed());
-
-        $this->assert_api_success($save($token, false));
-        $this->assertTrue($is_unsubscribed());
-
-        $this->assert_api_success($save($token, true));
-        $this->assertFalse($is_unsubscribed());
-    }
 }

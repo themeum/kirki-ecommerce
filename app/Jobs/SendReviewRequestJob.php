@@ -9,7 +9,6 @@ use Kirki\Ecommerce\App\Mails\Customers\CustomerReviewRequestMail;
 use Kirki\Ecommerce\App\Models\Order;
 use Kirki\Ecommerce\App\Services\ReviewEligibilityService;
 use Kirki\Ecommerce\App\Supports\Facades\Settings;
-use Kirki\Ecommerce\App\Wordpress\User;
 use Kirki\Ecommerce\Framework\Contracts\ShouldQueue;
 use Kirki\Ecommerce\Framework\Queue\Concerns\Queueable;
 use Kirki\Ecommerce\Framework\Queue\Concerns\SerializesModels;
@@ -101,7 +100,7 @@ class SendReviewRequestJob implements ShouldQueue
             return;
         }
 
-        if (!$user_id || !$this->can_send(CustomerReviewRequestMail::class, $email) || (new User($user_id))->is_unsubscribed_from_review_emails()) {
+        if (!$user_id || !$this->can_send(CustomerReviewRequestMail::class, $email)) {
             return;
         }
 

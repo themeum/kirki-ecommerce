@@ -464,26 +464,3 @@
   position: absolute;
   inset-inline-start: -9999px;
 }
-
-// ── Unsubscribe page ─────────────────────────────────────────────────────────
-
-.kecom-review-emails {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: $spacing-8;
-  max-width: 560px;
-  margin: 0 auto;
-  padding: $spacing-18 $spacing-8;
-  text-align: center;
-
-  h1 {
-    @include typography(2xl, semibold);
-    margin: 0;
-  }
-
-  p {
-    @include typography(base, normal, $text-secondary);
-    margin: 0;
-  }
-}

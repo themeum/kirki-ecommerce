@@ -49,10 +49,10 @@ The guest button links to `Url::get_login_url()` with the product URL and `?writ
 The default entry in `email.json` has four extra keys: `delay_value` 3, `delay_unit` `days`, `is_reminder_enabled` false, `reminder_days` 5. `EmailSettings::to_array()` returns every extra key that the default entry of a template has, from the stored value or else the default. The other templates have no extra keys, so their shape does not change. The rules and filters for these keys are added for this template only. In the admin editor the form schema sends them only when the loaded template has them.
 
 ### 9. Sending
-`SendOrderDeliveredNotificationsListener` also queues a new `SendReviewRequestJob` with the delay, when reviews and the template are on and the customer has a login. The job checks everything again when it runs (reviews on, template on, order still delivered, not unsubscribed, products that wait). After the first email it queues itself one more time as the reminder, if the reminder is on. So a reminder that is turned on later applies to first emails sent after that. The customer's login comes from the new `Order::get_customer_user_id()`, because `empty($order->customer->user_id)` is true while the relation is not loaded. Alternative: a daily task that searches for due orders. Rejected: it needs a "sent" mark on each order, and it would email old orders.
+`SendOrderDeliveredNotificationsListener` also queues a new `SendReviewRequestJob` with the delay, when reviews and the template are on and the customer has a login. The job checks everything again when it runs (reviews on, template on, order still delivered, products that wait). After the first email it queues itself one more time as the reminder, if the reminder is on. So a reminder that is turned on later applies to first emails sent after that. The customer's login comes from the new `Order::get_customer_user_id()`, because `empty($order->customer->user_id)` is true while the relation is not loaded. Alternative: a daily task that searches for due orders. Rejected: it needs a "sent" mark on each order, and it would email old orders.
 
-### 10. Unsubscribe
-The link holds the user ID and a `wp_hash()` signature of a fixed purpose string and the ID, so no token is stored. The public site route `kirki-ecommerce-review-emails/{id}/{token}` shows the state and one button. The button calls `POST /review-emails/preference` (throttled), which checks the signature with `hash_equals()` and sets or deletes the user meta `kecom_review_emails_unsubscribed`. The page gets the privacy headers. `CustomerReviewRequestMail` adds the link to the footer of the default template, not to the message, so the merchant cannot remove it by accident.
+### 10. No unsubscribe link
+The email has no unsubscribe link and no unsubscribe page, the same as the other customer emails of the store. A merchant who does not want to send it turns the template off. An unsubscribe link only on this email would act differently from all the other emails. Alternative: a signed link and a user meta value that stops this one email. Rejected for that reason.
 
 ### 11. Default email text
 - Subject: `How was your order from {store_name}?`
@@ -71,7 +71,7 @@ The button label is "Write a Review". The reminder uses the same text, so the me
 - [A page cache can serve the guest version to customers] → Caches normally skip logged-in visitors. The server checks every submit.
 - [WP-Cron runs late on a quiet store] → The email goes out at the next run. The docs say that the wait is a minimum.
 - [A customer with two delivered orders of the same product can get two emails] → The second one is skipped when the product is reviewed by then.
-- [If `wp_salt` changes, old unsubscribe links stop working] → The page shows an error. The next email has a valid link.
+- [A customer cannot stop only this email] → The merchant turns the template off, or leaves it off, which is the default.
 
 ## Migration Plan
 

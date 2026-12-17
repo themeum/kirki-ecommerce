@@ -46,7 +46,7 @@ The editor SHALL have a "Send one reminder" switch, off by default, and the numb
 - **THEN** it is not sent
 
 ### Requirement: When and to whom the email is sent
-The email SHALL be queued once, when an order becomes delivered, if reviews and the template are on. It SHALL go only to a customer with a login. When the wait is over, it SHALL be sent only if reviews and the template are still on, the order is still delivered, the customer did not unsubscribe, and at least one product of the order can still get a review from this customer. An order that was delivered before the merchant turned the email on SHALL NOT get one.
+The email SHALL be queued once, when an order becomes delivered, if reviews and the template are on. It SHALL go only to a customer with a login. When the wait is over, it SHALL be sent only if reviews and the template are still on, the order is still delivered, and at least one product of the order can still get a review from this customer. An order that was delivered before the merchant turned the email on SHALL NOT get one.
 
 #### Scenario: Guest order
 - **WHEN** an order of a customer without a login is delivered
@@ -78,19 +78,3 @@ The email SHALL list the products that wait for a review and have one review but
 #### Scenario: Logged-out customer
 - **WHEN** the customer clicks the button and logs in
 - **THEN** the same page opens with the review window
-
-### Requirement: Unsubscribe from review requests
-Each review request and reminder SHALL have an "Unsubscribe from review requests" link that works without a login. It SHALL stay in the email also when the merchant changes the content. The link SHALL open a page with a button that stops the emails. Opening the link alone SHALL NOT change anything, because mail programs open links by themselves. The page SHALL offer a button to start the emails again. Order emails SHALL NOT change.
-
-#### Scenario: Unsubscribe
-- **WHEN** the customer opens the link and confirms
-- **THEN** waiting and future review requests are not sent to this customer
-- **AND** the customer still gets order emails
-
-#### Scenario: Subscribe again
-- **WHEN** the customer clicks "Subscribe again" on that page
-- **THEN** review requests for later deliveries are sent again
-
-#### Scenario: Changed link
-- **WHEN** the signature in the link is wrong
-- **THEN** nothing changes and the page shows an error, with no information about any customer

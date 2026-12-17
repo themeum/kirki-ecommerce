@@ -36,8 +36,8 @@
 - [x] 5.1 Add `CustomerOrderNotification::REVIEW_REQUEST`, the default entry in `email.json` (off, text of design decision 11, shortcodes, four extra keys), the extra keys in `EmailSettings::to_array()`, and the rules and filters in `SettingsUpdateRequest` for this template only.
 - [x] 5.2 Add `CustomerReviewRequestMail`, the `emails.parts.order.review-items` view and the entry in `EmailPreviewService`.
 - [x] 5.3 Add `SendReviewRequestJob` and queue it in `SendOrderDeliveredNotificationsListener` (design decision 9).
-- [x] 5.4 Add the unsubscribe link, page, route and endpoint (design decision 10).
-- [x] 5.5 Integration tests: a stored email option without the new entry reads as off with the defaults and is not rewritten; other templates keep their shape; save and 422 cases of the extra keys; restore default; preview and test email; wait in days and hours; every skip case of the spec; the reminder; the delivered email is unchanged; unsubscribe, subscribe again, wrong signature, and opening the link changes nothing.
+- [x] 5.4 No unsubscribe link, page, route or endpoint (design decision 10).
+- [x] 5.5 Integration tests: a stored email option without the new entry reads as off with the defaults and is not rewritten; other templates keep their shape; save and 422 cases of the extra keys; restore default; preview and test email; wait in days and hours; every skip case of the spec; the reminder; the delivered email is unchanged; the email has no unsubscribe link.
 - [x] 5.6 Verify: `bash kirki-ecommerce-test integration` passes completely; `npm run typecheck && npm test` in `resources/app/` passes.
 
 ## 6. Review request email: admin editor
@@ -50,8 +50,8 @@
 ## 7. Docs and final checks
 
 - [x] 7.1 Update `docs/reviews.md`: storefront display, where customers write, reviews off, `max_rating`, `format=html`, the `review` field of orders, partials for themes, structured data, and the "Where this differs from WooCommerce" section.
-- [x] 7.2 Update `docs/emails.md`: the email table, the wait, the reminder, unsubscribe, and extra keys for a template.
-- [x] 7.3 Update the Bruno requests for the new parameters and the preference endpoint.
+- [x] 7.2 Update `docs/emails.md`: the email table, the wait, the reminder, and extra keys for a template.
+- [x] 7.3 Update the Bruno requests for the new parameters.
 - [x] 7.4 Run `composer phpcs:wporg` and `composer phpcs:hooks`, the full integration suite, and the `resources/site` build.
 - [x] 7.5 Verify: `npm run typecheck && npm test` in `resources/app/` passes. Ask the user to check the pages by eye, because this project does not use browser tests.
 

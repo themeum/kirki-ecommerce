@@ -7,7 +7,6 @@ defined('ABSPATH') || exit;
 use Kirki\Ecommerce\App\Mails\Mailer;
 use Kirki\Ecommerce\App\Models\Order;
 use Kirki\Ecommerce\App\Resources\Order\OrderResource;
-use Kirki\Ecommerce\App\Supports\ReviewEmailPreference;
 use Kirki\Ecommerce\App\Supports\Url;
 
 use function Kirki\Ecommerce\Framework\collection;
@@ -49,28 +48,6 @@ class CustomerReviewRequestMail extends Mailer
     public function option_key()
     {
         return static::OPTION_KEY;
-    }
-
-    /**
-     * Add the unsubscribe link to the footer, so it stays in the email whatever text the merchant writes.
-     *
-     * @since 1.1.0
-     *
-     * @return array<string, mixed>
-     */
-    protected function get_default_template_settings()
-    {
-        $default_template = parent::get_default_template_settings();
-        $user_id = $this->order->get_customer_user_id();
-
-        $default_template['footer'] = sprintf(
-            '%s<p><a href="%s">%s</a></p>',
-            $default_template['footer'] ?? '',
-            esc_url($user_id ? ReviewEmailPreference::get_url($user_id) : '#'),
-            esc_html__('Unsubscribe from review requests', 'kirki-ecommerce')
-        );
-
-        return $default_template;
     }
 
     /**

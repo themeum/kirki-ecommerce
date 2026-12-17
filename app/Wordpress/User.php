@@ -32,15 +32,6 @@ class User extends FrameworkUser
     public const META_EMAIL_VERIFIED = 'kecom_is_email_verified';
 
     /**
-     * User meta key that is set while the user does not want review request emails.
-     *
-     * @since 1.1.0
-     *
-     * @var string
-     */
-    public const META_REVIEW_EMAILS_UNSUBSCRIBED = 'kecom_review_emails_unsubscribed';
-
-    /**
      * User meta key for email verification token.
      *
      * @since 1.0.0
@@ -111,36 +102,6 @@ class User extends FrameworkUser
         }
 
         return null;
-    }
-
-    /**
-     * Check if the user stopped the review request emails.
-     *
-     * @since 1.1.0
-     *
-     * @return bool
-     */
-    public function is_unsubscribed_from_review_emails()
-    {
-        return (bool) get_user_meta($this->get_id(), static::META_REVIEW_EMAILS_UNSUBSCRIBED, true);
-    }
-
-    /**
-     * Stop or start the review request emails for the user.
-     *
-     * @since 1.1.0
-     *
-     * @param bool $is_subscribed Whether the user wants the emails.
-     * @return void
-     */
-    public function set_review_emails_subscription(bool $is_subscribed)
-    {
-        if ($is_subscribed) {
-            delete_user_meta($this->get_id(), static::META_REVIEW_EMAILS_UNSUBSCRIBED);
-            return;
-        }
-
-        update_user_meta($this->get_id(), static::META_REVIEW_EMAILS_UNSUBSCRIBED, 1);
     }
 
     /**
