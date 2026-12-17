@@ -52,6 +52,11 @@ site. Run the command again after you change a file, because the cache keeps the
 copy it read. The command needs this source folder, so it works only in a
 repository checkout, not with the plugin zip.
 
+The developer command `wp kirki db:seed` also reads this data. It creates the attributes
+and products of **every** industry, and then orders and reviews for them. Its coupons, carts
+and sample order name some products by slug or SKU (`database/seeders/`), so the seeding
+stops when you remove one of these products.
+
 ---
 
 ## 2. Layout

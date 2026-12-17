@@ -1,5 +1,6 @@
 // Design Tokens - Colors
-// Sourced from app/theme/index.ts primitiveColors
+// Sourced from app/theme/index.ts primitiveColors. Transparent colors there are
+// written here as the solid color that they give on white.
 // CSS vars use --kecom-* prefix; SCSS vars are the authored interface.
 
 @use './variables' as *;
@@ -9,63 +10,65 @@
 // =============================================================================
 
 // Brand colors
-$_brand-1: hsl(214 100% 54%);
-$_brand-2: hsl(214 83% 50%);
-$_brand-3: hsl(214 100% 85%);
-$_brand-4: hsl(214 100% 89%);
-$_brand-5: hsl(214 100% 95%);
+$_brand-1: rgb(22, 123, 255);
+$_brand-2: rgb(22, 112, 231);
+$_brand-3: rgb(227, 239, 255);
+$_brand-4: rgb(199, 223, 255);
+$_brand-5: rgb(180, 213, 255);
 
 // Blue colors
-$_blue-1: hsl(187 100% 93%);
-$_blue-2: hsl(205 100% 40%);
-$_blue-3: hsl(220 100% 50%);
+$_blue-1: rgb(196, 248, 255);
+$_blue-2: rgb(0, 120, 206);
+$_blue-3: rgb(0, 85, 255);
 
 // Gray colors
-$_gray-1: hsl(0 0% 100%);
-$_gray-2: hsl(255 30% 98%);
-$_gray-3: hsl(255 30% 98%);
-$_gray-4: hsl(250 26% 97%);
-$_gray-5: hsl(248 23% 96%);
-$_gray-6: hsl(248 20% 94%);
-$_gray-7: hsl(248 16% 93%);
-$_gray-8: hsl(252 14% 90%);
-$_gray-9: hsl(246 12% 84%);
-$_gray-10: hsl(250 13% 81%);
-$_gray-11: hsl(249 10% 72%);
-$_gray-12: hsl(249 6% 55%);
-$_gray-13: hsl(250 6% 39%);
-$_gray-14: hsl(252 6% 30%);
-$_gray-15: hsl(255 4% 20%);
-$_gray-16: hsl(270 4% 11%);
+$_gray-1: rgb(255, 255, 255);
+$_gray-2: rgb(245, 245, 245);
+$_gray-3: rgb(235, 235, 235);
+$_gray-4: rgb(224, 224, 224);
+$_gray-5: rgb(214, 214, 214);
+$_gray-6: rgb(204, 204, 204);
+$_gray-7: rgb(194, 194, 194);
+$_gray-8: rgb(173, 173, 173);
+$_gray-9: rgb(158, 158, 158);
+$_gray-10: rgb(143, 143, 143);
+$_gray-11: rgb(128, 128, 128);
+$_gray-12: rgb(112, 112, 112);
+$_gray-13: rgb(92, 92, 92);
+$_gray-14: rgb(71, 71, 71);
+$_gray-15: rgb(51, 51, 51);
+$_gray-16: rgb(0, 0, 0);
 
 // Green colors
-$_green-1: hsl(141 100% 95%);
-$_green-3: hsl(145 36% 44%);
-$_green-4: hsl(145 47% 37%);
-$_green-5: hsl(134 61% 41%);
-$_green-6: hsl(134 61% 28%);
+$_green-1: rgb(214, 249, 220);
+$_green-3: rgb(71, 151, 84);
+$_green-4: rgb(51, 140, 66);
+$_green-5: rgb(40, 167, 61);
+$_green-6: rgb(28, 115, 42);
 
 // Red colors
-$_red-1: hsl(2 100% 95%);
-$_red-2: hsl(0 70% 71%);
-$_red-3: hsl(0 100% 42%);
+$_red-1: rgb(252, 235, 235);
+$_red-2: rgb(248, 214, 214);
+$_red-3: rgb(212, 0, 0);
+$_red-4: rgb(204, 0, 0);
 
 // Orange colors
-$_orange-1: hsl(38 100% 92%);
-$_orange-2: hsl(42 100% 18%);
+$_orange-1: rgb(255, 235, 214);
+$_orange-2: rgb(133, 72, 7);
 
 // Pink colors
-$_pink-1: hsl(311 100% 65%);
-$_pink-2: hsl(311 100% 53%);
+$_pink-1: rgb(255, 77, 222);
+$_pink-2: rgb(255, 16, 211);
 
 // Violet colors
-$_violet-1: hsl(248 92% 95%);
-$_violet-2: hsl(266 100% 64%);
-$_violet-3: hsl(248 79% 96%);
+$_violet-1: rgb(222, 208, 255);
+$_violet-2: rgb(90, 18, 255);
+$_violet-3: rgb(235, 227, 255);
 
 // Yellow colors
-$_yellow-1: hsl(61 100% 89%);
-$_yellow-2: hsl(54 100% 15%);
+$_yellow-1: rgb(255, 251, 173);
+$_yellow-2: rgb(127, 121, 0);
+$_yellow-3: rgb(245, 165, 36);
 
 // Special purpose colors
 $_neutral-surface: #e9e9e9;
@@ -76,13 +79,14 @@ $_text-muted: #71717a;
 $_text-dark: #333333;
 $_settings-hover: #dedaf4;
 $_placeholder-surface: #f7f7f7;
+$_surface-alt: #fafafa;
 $_border-alt: #e6e6e6;
 $_gallery-border: #e4e4e7;
 $_border-muted: #d2d4d8;
 $_gallery-hover: #f7f4ff;
-$_shipping-box-light: #ceaaff;
-$_shipping-box-mid: #bf84e9;
-$_shipping-box-dark: #9663b6;
+$_shipping-box-light: rgb(232, 232, 232);
+$_shipping-box-mid: rgb(209, 209, 209);
+$_shipping-box-dark: rgb(155, 155, 155);
 
 // =============================================================================
 // SEMANTIC COLOR TOKENS
@@ -100,14 +104,15 @@ $background-fill-caution-secondary: var(
   #{$_yellow-1}
 );
 $background-fill-critical: var(#{$css-var-prefix}-background-fill-critical, #{$_red-3});
-$background-fill-critical-hover: var(#{$css-var-prefix}-background-fill-critical, #{$_red-2});
+$background-fill-critical-hover: var(#{$css-var-prefix}-background-fill-critical, #{$_red-4});
 $background-fill-critical-secondary: var(
   #{$css-var-prefix}-background-fill-critical-secondary,
   #{$_red-1}
 );
-$background-fill-disabled: var(#{$css-var-prefix}-background-fill-disabled, #{$_gray-12});
-$background-fill-hover: var(#{$css-var-prefix}-background-fill-hover, #{$_gray-6});
-$background-fill-secondary: var(#{$css-var-prefix}-background-fill-secondary, #{$_brand-5});
+$background-fill-disabled: var(#{$css-var-prefix}-background-fill-disabled, #{$_gray-11});
+$background-fill-highlight: var(#{$css-var-prefix}-background-fill-highlight, #{$_yellow-3});
+$background-fill-hover: var(#{$css-var-prefix}-background-fill-hover, #{$_gray-2});
+$background-fill-secondary: var(#{$css-var-prefix}-background-fill-secondary, #{$_brand-3});
 $background-fill-secondary-hover: var(
   #{$css-var-prefix}-background-fill-secondary-hover,
   #{$_brand-4}
@@ -126,7 +131,7 @@ $background-fill-special-secondary: var(
   #{$css-var-prefix}-background-fill-special-secondary,
   #{$_blue-1}
 );
-$background-fill-success: var(#{$css-var-prefix}-background-fill-success, #{$_green-6});
+$background-fill-success: var(#{$css-var-prefix}-background-fill-success, #{$_green-5});
 $background-fill-success-secondary: var(
   #{$css-var-prefix}-background-fill-success-secondary,
   #{$_green-1}
@@ -143,11 +148,16 @@ $background-fill-warning-secondary: var(
 );
 $background-inverse: var(#{$css-var-prefix}-background-inverse, #{$_gray-16});
 $background-surface: var(#{$css-var-prefix}-background-surface, #{$_gray-1});
-$background-surface-alt: var(#{$css-var-prefix}-background-surface-alt, #{$_gray-2});
-$background-surface-disabled: var(#{$css-var-prefix}-background-surface-disabled, #{$_gray-9});
-$background-surface-secondary: var(#{$css-var-prefix}-background-surface-secondary, #{$_gray-4});
+// Alt, secondary and tertiary are lighter than the merchant grays, which are too dark
+// for full page backgrounds.
+$background-surface-alt: var(#{$css-var-prefix}-background-surface-alt, #{$_surface-alt});
+$background-surface-disabled: var(#{$css-var-prefix}-background-surface-disabled, #{$_gray-8});
+$background-surface-secondary: var(
+  #{$css-var-prefix}-background-surface-secondary,
+  #{$_placeholder-surface}
+);
 $background-surface-subdued: var(#{$css-var-prefix}-background-surface-subdued, #{$_gray-7});
-$background-surface-tertiary: var(#{$css-var-prefix}-background-surface-tertiary, #{$_gray-5});
+$background-surface-tertiary: var(#{$css-var-prefix}-background-surface-tertiary, #{$_gray-2});
 $background-button-tertiary: var(
   #{$css-var-prefix}-background-button-tertiary,
   #{$_button-tertiary}
@@ -166,25 +176,26 @@ $background-neutral-surface: var(
 $background-badge-draft: var(#{$css-var-prefix}-background-badge-draft, #{$_badge-draft});
 
 // Border
-$border-default: var(#{$css-var-prefix}-border-default, #{$_gray-8});
-$border-critical: var(#{$css-var-prefix}-border-critical, #{$_red-2});
-$border-disabled: var(#{$css-var-prefix}-border-disabled, #{$_gray-10});
-$border-hover: var(#{$css-var-prefix}-border-hover, #{$_gray-12});
-$border-inverse: var(#{$css-var-prefix}-border-inverse, #{$_gray-16});
-$border-ring: var(#{$css-var-prefix}-border-ring, #{$_gray-14});
-$border-secondary: var(#{$css-var-prefix}-border-secondary, #{$_gray-6});
-$border-tertiary: var(#{$css-var-prefix}-border-tertiary, #{$_gray-5});
+$border-default: var(#{$css-var-prefix}-border-default, #{$_gray-4});
+$border-critical: var(#{$css-var-prefix}-border-critical, #{$_red-1});
+$border-disabled: var(#{$css-var-prefix}-border-disabled, #{$_gray-6});
+$border-hover: var(#{$css-var-prefix}-border-hover, #{$_gray-5});
+$border-inverse: var(#{$css-var-prefix}-border-inverse, #{$_gray-15});
+$border-ring: var(#{$css-var-prefix}-border-ring, #{$_brand-3});
+$border-secondary: var(#{$css-var-prefix}-border-secondary, #{$_gray-3});
+$border-tertiary: var(#{$css-var-prefix}-border-tertiary, #{$_gray-2});
 $border-alt: var(#{$css-var-prefix}-border-alt, #{$_border-alt});
 $border-gallery: var(#{$css-var-prefix}-border-gallery, #{$_gallery-border});
 $border-muted: var(#{$css-var-prefix}-border-muted, #{$_border-muted});
 
 // Icon
-$icon-brand: var(#{$css-var-prefix}-icon-brand, #{$_green-4});
+$icon-brand: var(#{$css-var-prefix}-icon-brand, #{$_brand-1});
 $icon-caution: var(#{$css-var-prefix}-icon-caution, #{$_yellow-2});
 $icon-critical: var(#{$css-var-prefix}-icon-critical, #{$_red-3});
 $icon-disabled: var(#{$css-var-prefix}-icon-disabled, #{$_gray-11});
-$icon-emphasis: var(#{$css-var-prefix}-icon-emphasis, #{$_blue-3});
-$icon-inverse: var(#{$css-var-prefix}-icon-inverse, #{$_gray-5});
+$icon-emphasis: var(#{$css-var-prefix}-icon-emphasis, #{$_brand-1});
+$icon-highlight: var(#{$css-var-prefix}-icon-highlight, #{$_yellow-3});
+$icon-inverse: var(#{$css-var-prefix}-icon-inverse, #{$_gray-1});
 $icon-primary: var(#{$css-var-prefix}-icon-primary, #{$_gray-14});
 $icon-primary-active: var(#{$css-var-prefix}-icon-primary-active, #{$_gray-16});
 $icon-primary-hover: var(#{$css-var-prefix}-icon-primary-hover, #{$_gray-15});
@@ -196,18 +207,19 @@ $icon-success: var(#{$css-var-prefix}-icon-success, #{$_green-5});
 $icon-warning: var(#{$css-var-prefix}-icon-warning, #{$_orange-2});
 
 // Text
-$text-brand: var(#{$css-var-prefix}-text-brand, #{$_green-4});
+$text-brand: var(#{$css-var-prefix}-text-brand, #{$_brand-1});
 $text-caution: var(#{$css-var-prefix}-text-caution, #{$_yellow-2});
 $text-critical: var(#{$css-var-prefix}-text-critical, #{$_red-3});
-$text-disabled: var(#{$css-var-prefix}-text-disabled, #{$_gray-11});
-$text-emphasis: var(#{$css-var-prefix}-text-emphasis, #{$_blue-3});
+$text-disabled: var(#{$css-var-prefix}-text-disabled, #{$_gray-8});
+$text-emphasis: var(#{$css-var-prefix}-text-emphasis, #{$_brand-1});
 $text-light: var(#{$css-var-prefix}-text-light, #{$_gray-1});
-$text-primary: var(#{$css-var-prefix}-text-primary, #{$_gray-15});
-$text-secondary: var(#{$css-var-prefix}-text-secondary, #{$_gray-13});
+$text-primary: var(#{$css-var-prefix}-text-primary, #{$_gray-16});
+$text-secondary: var(#{$css-var-prefix}-text-secondary, #{$_gray-14});
 $text-special: var(#{$css-var-prefix}-text-special, #{$_pink-2});
 $text-special2: var(#{$css-var-prefix}-text-special2, #{$_blue-2});
 $text-special3: var(#{$css-var-prefix}-text-special3, #{$_violet-2});
 $text-subdued: var(#{$css-var-prefix}-text-subdued, #{$_gray-12});
+// Darker than the merchant green-5, which is too pale for small text on soft green.
 $text-success: var(#{$css-var-prefix}-text-success, #{$_green-6});
 $text-warning: var(#{$css-var-prefix}-text-warning, #{$_orange-2});
 $text-muted: var(#{$css-var-prefix}-text-muted, #{$_text-muted});
