@@ -66,14 +66,12 @@ export const findDrawerPanel = (trigger, { includeInline = true } = {}) => {
 	const matchers = {
 		authored: (element) => element.properties?.customAttributes?.['data-filter-drawer-panel'],
 		dedicated: (element) => element.properties?.type === 'filter-panel',
-		frame: (element) => !isOverlay(element) &&
-			kirki.getCanvasElement(element.parentId)?.properties?.customAttributes?.['data-filter-drawer-frame'],
 		inline: (element) => isInlinePanel(element) && !element.properties?.customAttributes?.['data-filter-drawer-frame'],
 	};
 	const sectionIndex = ancestors.findIndex((element) => (element.properties?.tag || element.name) === 'section');
 	return resolveDrawerPanel({
 		linkedPanel: linkedPanel?.id && !triggerBranch.has(linkedPanel.id) ? linkedPanel : null,
-		scopes: ancestors.slice(sectionIndex),
+		scopes: ancestors.slice(sectionIndex, sectionIndex === -1 ? undefined : sectionIndex + 1),
 		findCandidates: (scope, type) => findPanels(scope, (element) =>
 			!triggerBranch.has(element.id) && matchers[type](element),
 		),

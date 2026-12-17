@@ -1,4 +1,7 @@
-import { DRAWER_TRIGGER_SELECTOR, PANEL_SELECTOR, WRAPPER_SELECTOR } from './constants';
+import {
+	DRAWER_FRAME_SELECTOR, DRAWER_PANEL_SELECTOR, DRAWER_TRIGGER_SELECTOR, FILTER_OVERLAY_SELECTOR,
+	INLINE_FILTERS_SELECTOR, PANEL_SELECTOR, WRAPPER_SELECTOR,
+} from './constants';
 import { isShownOnViewport } from './viewport';
 import { getSettings } from '../globalAssets/settings';
 import { closeGlobalAsset, openMountedAsset } from '../globalAssets/globalAssets';
@@ -13,21 +16,17 @@ import { refreshSummaries } from './summary';
 
 const findElement = (id) => id && document.querySelector(`[data-kirki="${CSS.escape(id)}"]`);
 
-const INLINE_SELECTOR = '[kirki-ecom-wrapper="filters-section"]';
-const AUTHORED_PANEL_SELECTOR = '[data-filter-drawer-panel]';
-const DRAWER_FRAME_SELECTOR = '[data-filter-drawer-frame]';
-const OVERLAY_SELECTOR = ':scope > [kirki-ecom-meta="overlay"]';
+const OVERLAY_SELECTOR = `:scope > ${FILTER_OVERLAY_SELECTOR}`;
 const DRAWER_ASSET_ID = 'filter-drawer';
 const PANEL_SELECTORS = {
-	authored: AUTHORED_PANEL_SELECTOR,
+	authored: DRAWER_PANEL_SELECTOR,
 	dedicated: PANEL_SELECTOR,
-	frame: `${DRAWER_FRAME_SELECTOR} > :not([kirki-ecom-meta="overlay"])`,
-	inline: `${INLINE_SELECTOR}:not(${DRAWER_FRAME_SELECTOR})`,
+	inline: `${INLINE_FILTERS_SELECTOR}:not(${DRAWER_FRAME_SELECTOR})`,
 };
 
 const drawerTargets = new WeakMap();
 const knownTriggers = new Set();
-const sourceInitialState = new WeakMap();
+const hiddenSources = new Set();
 const hiddenInlinePanels = new Set();
 
 const makeDrawerTarget = (panel, trigger) => {
@@ -36,20 +35,18 @@ const makeDrawerTarget = (panel, trigger) => {
 	const overlay = panel.querySelector(OVERLAY_SELECTOR) || parent?.querySelector(OVERLAY_SELECTOR);
 	const source = (parent?.matches(DRAWER_FRAME_SELECTOR) || parent?.querySelector(OVERLAY_SELECTOR)) &&
 		!parent.contains(trigger) ? parent : panel;
-	return { panel, source, overlay };
+	const section = source.closest('section');
+	const inlinePanels = section ? [...section.querySelectorAll(PANEL_SELECTORS.inline)].filter((inline) =>
+		inline.closest('section') === section && !inline.querySelector(DRAWER_TRIGGER_SELECTOR),
+	) : [];
+	return { panel, source, overlay, inlinePanels };
 };
-
-function* getPanelScopes(trigger) {
-	for (let scope = trigger.closest('section') || document.body; scope; scope = scope.parentElement) {
-		yield scope;
-	}
-}
 
 const resolveDrawer = (trigger) => {
 	const linkedPanel = findElement(trigger.dataset.filterDrawerPanelId);
 	const panel = resolveDrawerPanel({
 		linkedPanel: linkedPanel && !linkedPanel.contains(trigger) ? linkedPanel : null,
-		scopes: getPanelScopes(trigger),
+		scopes: [trigger.closest('section') || document.body],
 		findCandidates: (scope, type) => [...scope.querySelectorAll(PANEL_SELECTORS[type])]
 			.filter((candidate) => !candidate.contains(trigger)),
 	});
@@ -94,7 +91,8 @@ export const closeFilterDrawer = (drawer) => {
 };
 
 export const syncDrawerTriggers = () => {
-	const sectionsWithDrawers = new Set();
+	const nextHiddenPanels = new Set();
+	const nextHiddenSources = new Set();
 	knownTriggers.forEach((trigger) => {
 		if (!trigger.isConnected) {
 			knownTriggers.delete(trigger);
@@ -102,21 +100,27 @@ export const syncDrawerTriggers = () => {
 		}
 		const visible = isShown(trigger);
 		trigger.dataset.filterTriggerVisible = String(visible);
-		const section = drawerTargets.get(trigger)?.source.closest('section');
-		if (section && visible && !trigger.hasAttribute('disabled')) {
-			sectionsWithDrawers.add(section);
+		if (visible && !trigger.hasAttribute('disabled')) {
+			const target = drawerTargets.get(trigger);
+			target?.inlinePanels.forEach((panel) => nextHiddenPanels.add(panel));
+			if (target && !target.source.matches(PANEL_SELECTORS.inline)) nextHiddenSources.add(target.source);
 		}
 	});
 
-	const nextHiddenPanels = new Set();
-	sectionsWithDrawers.forEach((section) => {
-		section.querySelectorAll(INLINE_SELECTOR).forEach((panel) => {
-			if (panel.closest('section') !== section || panel.hasAttribute('data-filter-drawer-frame') ||
-				panel.querySelector(DRAWER_TRIGGER_SELECTOR)) return;
-			panel.setAttribute('data-filter-inline-hidden', '');
-			nextHiddenPanels.add(panel);
+	if (!openAssets.has(DRAWER_ASSET_ID)) {
+		hiddenSources.forEach((source) => {
+			if (nextHiddenSources.has(source)) return;
+			source.removeAttribute('data-filter-drawer-source');
+			hiddenSources.delete(source);
 		});
-	});
+		nextHiddenSources.forEach((source) => {
+			if (source.hasAttribute('data-filter-drawer-source')) return;
+			source.setAttribute('data-filter-drawer-source', '');
+			hiddenSources.add(source);
+		});
+	}
+
+	nextHiddenPanels.forEach((panel) => panel.setAttribute('data-filter-inline-hidden', ''));
 	hiddenInlinePanels.forEach((panel) => {
 		if (!nextHiddenPanels.has(panel)) panel.removeAttribute('data-filter-inline-hidden');
 	});
@@ -129,22 +133,7 @@ export const initDrawerTriggers = () => {
 
 	document.querySelectorAll(DRAWER_TRIGGER_SELECTOR).forEach((trigger) => {
 		knownTriggers.add(trigger);
-		if (!drawerTargets.has(trigger) || !drawerTargets.get(trigger)?.panel?.isConnected) {
-			drawerTargets.set(trigger, resolveDrawer(trigger));
-		}
-	});
-	const sourceVisibility = new Map();
-	knownTriggers.forEach((trigger) => {
-		if (!trigger.isConnected) return;
-		const target = drawerTargets.get(trigger);
-		const source = target?.source;
-		if (!source || (source.matches(INLINE_SELECTOR) && !source.hasAttribute('data-filter-drawer-frame'))) return;
-		sourceVisibility.set(source, (sourceVisibility.get(source) || false) || (isShown(trigger) && !trigger.disabled));
-	});
-	sourceVisibility.forEach((visible, source) => {
-		if (!sourceInitialState.has(source)) sourceInitialState.set(source, source.hasAttribute('data-filter-drawer-source'));
-		if (visible) source.setAttribute('data-filter-drawer-source', '');
-		else if (!sourceInitialState.get(source)) source.removeAttribute('data-filter-drawer-source');
+		drawerTargets.set(trigger, resolveDrawer(trigger));
 	});
 	syncDrawerTriggers();
 };
@@ -227,10 +216,8 @@ document.addEventListener('click', (event) => {
 	const trigger = event.target?.closest?.(DRAWER_TRIGGER_SELECTOR);
 	if (!trigger || trigger.hasAttribute('disabled') || !isShown(trigger) || openAssets.has(DRAWER_ASSET_ID)) return;
 
-	// Use the panel in its restored position, especially when another trigger just closed it.
-	const drawer = resolveDrawer(trigger);
-	if (!drawer) return;
-	drawerTargets.set(trigger, drawer);
+	const drawer = drawerTargets.get(trigger);
+	if (!drawer?.panel.isConnected) return;
 
 	event.preventDefault();
 	event.stopPropagation();

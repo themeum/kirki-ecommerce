@@ -40,7 +40,10 @@
  *   search        the product search box (?q=)
  */
 import './events/handleEvents';
-import { APPLY_SELECTOR, DRAWER_TRIGGER_SELECTOR, PANEL_SELECTOR, URL_PARAM, WRAPPER_SELECTOR } from './constants';
+import {
+	APPLY_SELECTOR, DRAWER_FRAME_SELECTOR, DRAWER_PANEL_SELECTOR, DRAWER_TRIGGER_SELECTOR, FILTER_OVERLAY_SELECTOR,
+	INLINE_FILTERS_SELECTOR, PANEL_SELECTOR, URL_PARAM, WRAPPER_SELECTOR,
+} from './constants';
 import { getCollections, getProductCollections, getTargetCollections } from './collections';
 import { getFilters, getFilterValues, getUrlValues, setFilterValues } from './store';
 import { getWrapperSelection } from './selection';
@@ -50,6 +53,11 @@ import { initDrawerTriggers, syncDrawerTriggers } from './drawer';
 import { syncApplyButtons } from './panel';
 import { refreshApplyButtons, refreshSummaries } from './summary';
 import { initSearch } from './search';
+
+const DRAWER_STRUCTURE_SELECTOR = [
+	DRAWER_TRIGGER_SELECTOR, DRAWER_PANEL_SELECTOR, DRAWER_FRAME_SELECTOR,
+	PANEL_SELECTOR, INLINE_FILTERS_SELECTOR, FILTER_OVERLAY_SELECTOR,
+].join(', ');
 
 /**
  * The last filter of a group has no divider: each filter draws its own border-bottom from its asset
@@ -137,10 +145,6 @@ const initWrappersIn = (root) => {
 	const panels = [...(root.querySelectorAll?.(PANEL_SELECTOR) || [])];
 	if (root.matches?.(PANEL_SELECTOR)) panels.push(root);
 
-	const drawerContent = `${DRAWER_TRIGGER_SELECTOR}, ${PANEL_SELECTOR}, ${WRAPPER_SELECTOR}`;
-	if (root.matches?.(drawerContent) || root.querySelector?.(drawerContent)) {
-		initDrawerTriggers();
-	}
 	if (panels.length || root.querySelector?.(APPLY_SELECTOR) || root.matches?.(APPLY_SELECTOR)) {
 		syncApplyButtons();
 		refreshApplyButtons();
@@ -151,6 +155,7 @@ const initWrappersIn = (root) => {
 try {
 	seedUrlOnlyFilters();
 	initWrappersIn(document);
+	initDrawerTriggers();
 	initSearch();
 	// ponytail: a draft left when the screen grows past the panel's breakpoint stays unapplied until the next change.
 	window.addEventListener('resize', syncDrawerTriggers);
@@ -162,8 +167,8 @@ try {
 				if (node.nodeType === Node.ELEMENT_NODE) initWrappersIn(node);
 			});
 		});
-		if (mutations.some((mutation) => [...mutation.removedNodes].some((node) =>
-			node.matches?.(DRAWER_TRIGGER_SELECTOR) || node.querySelector?.(DRAWER_TRIGGER_SELECTOR),
+		if (mutations.some((mutation) => [...mutation.addedNodes, ...mutation.removedNodes].some((node) =>
+			node.matches?.(DRAWER_STRUCTURE_SELECTOR) || node.querySelector?.(DRAWER_STRUCTURE_SELECTOR),
 		))) {
 			initDrawerTriggers();
 		}

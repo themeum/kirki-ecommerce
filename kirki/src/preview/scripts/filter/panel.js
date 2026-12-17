@@ -23,7 +23,7 @@ import { isShownOnViewport } from './viewport';
 export const resolveDrawerPanel = ({ linkedPanel, scopes, findCandidates, includeInline = true }) => {
 	if (linkedPanel) return linkedPanel;
 
-	const types = ['authored', 'dedicated', 'frame'];
+	const types = ['authored', 'dedicated'];
 	if (includeInline) types.push('inline');
 
 	for (const scope of scopes) {
