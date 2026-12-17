@@ -18,9 +18,11 @@ use Kirki\Ecommerce\App\Supports\Url;
 use Kirki\Ecommerce\Framework\Collections\Collection;
 use Kirki\Ecommerce\Framework\Database\Query\QueryBuilder;
 use Kirki\Ecommerce\Framework\Exceptions\HttpException;
+use Kirki\Ecommerce\Framework\Http\Response;
 use Kirki\Ecommerce\Framework\Supports\MediaAttachment;
 
 use function Kirki\Ecommerce\Framework\collection;
+use function Kirki\Ecommerce\Framework\throw_anyway;
 use function Kirki\Ecommerce\Framework\throw_if;
 
 /**
@@ -97,7 +99,7 @@ class ReviewEligibilityService
         $statuses = ReviewIneligibleReason::get_statuses();
         $messages = ReviewIneligibleReason::get_messages();
 
-        throw_if(true, $messages[$reason] ?? __('You cannot review this product.', 'kirki-ecommerce'), HttpException::class, $statuses[$reason] ?? 403);
+        throw_anyway($messages[$reason] ?? __('You cannot review this product.', 'kirki-ecommerce'), HttpException::class, $statuses[$reason] ?? Response::FORBIDDEN);
     }
 
     /**
