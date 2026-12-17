@@ -9,20 +9,20 @@ use Kirki\Ecommerce\Framework\DTO;
 /**
  * Data object for writing a new product review.
  *
- * @since 1.0.4
+ * @since 1.1.0
  */
 class CreateReviewDTO extends DTO
 {
     /** @var int */
     public $product_id = 0;
 
-    /** @var int WordPress user ID; 0 for a guest. */
+    /** @var int WordPress user ID of the author. */
     public $user_id = 0;
 
-    /** @var string|null Guest name; a logged-in user's name comes from the account. */
+    /** @var string|null Author name, set from the account by the action. */
     public $author_name;
 
-    /** @var string|null Guest email; a logged-in user's email comes from the account. */
+    /** @var string|null Author email, set from the account by the action. */
     public $author_email;
 
     /** @var int */
@@ -34,6 +34,6 @@ class CreateReviewDTO extends DTO
     /** @var string|null */
     public $content;
 
-    /** @var int|null Order item to verify against, set only by code that already checked the order. */
+    /** @var int|null Delivered order item the review is verified against, set by the action. */
     public $order_item_id;
 }

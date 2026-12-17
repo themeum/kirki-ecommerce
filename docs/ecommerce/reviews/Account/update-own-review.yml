@@ -141,5 +141,6 @@ docs: |-
   Edits a review of the logged-in user. `rating` is required. `title` and `content` follow the rules of **submit review**.
 
   - The verified flag does not change.
-  - With `manual` moderation, an edited review goes back to `pending`, unless it is `spam` or `hidden`. With `auto` it keeps its status.
+  - With `manual` moderation, a changed title or text sends the review back to `pending`, unless it is `spam` or `hidden`. A change of only the rating keeps the status. With `auto` the status never changes.
+  - `updated_at` is the time of the last real change. A save with no change keeps it.
   - A review of another user answers 404, like a review that does not exist.

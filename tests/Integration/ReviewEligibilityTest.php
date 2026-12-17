@@ -26,7 +26,7 @@ class ReviewEligibilityTest extends RestTestCase
      * Get the service under test.
      *
      * @return ReviewEligibilityService
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function service(): ReviewEligibilityService
     {
@@ -37,7 +37,7 @@ class ReviewEligibilityTest extends RestTestCase
      * Create a published product and return its ID.
      *
      * @return int
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function published_product(): int
     {
@@ -48,7 +48,7 @@ class ReviewEligibilityTest extends RestTestCase
      * Reviews turned off give the disabled reason.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_disabled_when_reviews_are_off(): void
     {
@@ -64,7 +64,7 @@ class ReviewEligibilityTest extends RestTestCase
      * A draft product gives the product unavailable reason.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_product_unavailable_for_a_draft_or_missing_product(): void
     {
@@ -79,7 +79,7 @@ class ReviewEligibilityTest extends RestTestCase
      * A guest needs a login when the permission is logged in.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_guest_needs_login_when_permission_is_logged_in(): void
     {
@@ -95,7 +95,7 @@ class ReviewEligibilityTest extends RestTestCase
      * A guest needs a login when the permission is verified buyers.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_guest_needs_login_when_permission_is_verified_buyers(): void
     {
@@ -105,28 +105,10 @@ class ReviewEligibilityTest extends RestTestCase
     }
 
     /**
-     * A guest can review when anyone may, and must send name and email.
+     * A logged-in user can review under the logged in permission.
      *
      * @return void
-     * @since 1.0.4
-     */
-    public function test_guest_can_review_when_anyone_may(): void
-    {
-        $this->configure_reviews(['review_permission' => 'anyone']);
-
-        $result = $this->service()->check($this->published_product(), 0);
-
-        $this->assertTrue($result->can_review);
-        $this->assertNull($result->reason);
-        $this->assertTrue($result->requires_guest_fields);
-        $this->assertFalse($result->would_be_verified);
-    }
-
-    /**
-     * A logged-in user can review under the logged in permission and needs no guest fields.
-     *
-     * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_logged_in_user_can_review_when_login_is_enough(): void
     {
@@ -135,7 +117,6 @@ class ReviewEligibilityTest extends RestTestCase
         $result = $this->service()->check($this->published_product(), $this->create_shopper());
 
         $this->assertTrue($result->can_review);
-        $this->assertFalse($result->requires_guest_fields);
         $this->assertFalse($result->would_be_verified);
     }
 
@@ -143,7 +124,7 @@ class ReviewEligibilityTest extends RestTestCase
      * A user with no purchase gets the purchase required reason.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_user_without_a_purchase_is_refused_under_verified_buyers(): void
     {
@@ -159,7 +140,7 @@ class ReviewEligibilityTest extends RestTestCase
      * A user with a delivered order can review and would be verified.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_user_with_a_delivered_order_is_a_verified_buyer(): void
     {
@@ -179,7 +160,7 @@ class ReviewEligibilityTest extends RestTestCase
      * A shipped but not delivered order does not make a verified buyer.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_shipped_order_is_not_enough(): void
     {
@@ -195,7 +176,7 @@ class ReviewEligibilityTest extends RestTestCase
      * A delivered order makes a verified buyer, even when its payment failed or was refunded.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_payment_status_does_not_matter_after_delivery(): void
     {
@@ -212,7 +193,7 @@ class ReviewEligibilityTest extends RestTestCase
      * A delivered order for another product does not count.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_order_for_another_product_does_not_count(): void
     {
@@ -229,7 +210,7 @@ class ReviewEligibilityTest extends RestTestCase
      * The most recently delivered item is the one a review is verified against.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_most_recent_delivery_wins(): void
     {
@@ -247,7 +228,7 @@ class ReviewEligibilityTest extends RestTestCase
      * Another user's order does not count for this user.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_another_users_order_does_not_count(): void
     {
@@ -262,7 +243,7 @@ class ReviewEligibilityTest extends RestTestCase
      * A guest order merged into the account counts for the user.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_merged_guest_order_counts_for_the_user(): void
     {
@@ -300,7 +281,7 @@ class ReviewEligibilityTest extends RestTestCase
      * A buyer gets the verified flag under a looser permission too.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_buyer_would_be_verified_under_a_looser_permission(): void
     {
@@ -316,7 +297,7 @@ class ReviewEligibilityTest extends RestTestCase
      * A user who already reviewed gets the already reviewed reason and their review.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_user_who_already_reviewed_is_refused_with_their_review(): void
     {
@@ -336,7 +317,7 @@ class ReviewEligibilityTest extends RestTestCase
      * A refused submit answers the status of its reason.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_assert_can_review_throws_the_status_of_the_reason(): void
     {
@@ -371,20 +352,24 @@ class ReviewEligibilityTest extends RestTestCase
      * An unknown stored permission falls back to the strictest rule.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_unknown_stored_permission_falls_back_to_verified_buyers(): void
     {
-        $this->configure_reviews(['review_permission' => 'bogus']);
+        foreach (['bogus', 'anyone'] as $stored) {
+            $this->configure_reviews(['review_permission' => $stored]);
 
-        $this->assertSame('verified_buyers', $this->service()->permission());
+            $this->assertSame('verified_buyers', $this->service()->permission(), $stored);
+            $this->assertSame(ReviewIneligibleReason::LOGIN_REQUIRED, $this->service()->check($this->published_product(), 0)->reason, $stored);
+            $this->assertSame(ReviewIneligibleReason::PURCHASE_REQUIRED, $this->service()->check($this->published_product(), $this->create_shopper())->reason, $stored);
+        }
     }
 
     /**
      * Delivered unreviewed items show once per product, newest delivery first.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_reviewable_items_list_one_entry_per_product(): void
     {
@@ -412,7 +397,7 @@ class ReviewEligibilityTest extends RestTestCase
      * Reviewed, unpublished and undelivered products are left out of the list.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_reviewable_items_leave_out_reviewed_unpublished_and_undelivered(): void
     {
@@ -436,7 +421,7 @@ class ReviewEligibilityTest extends RestTestCase
      * The list is empty when reviews are off or the user is a guest.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_reviewable_items_are_empty_when_reviews_are_off_or_for_a_guest(): void
     {

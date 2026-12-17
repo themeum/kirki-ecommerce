@@ -9,13 +9,12 @@ use Kirki\Ecommerce\Framework\Concerns\HasConstants;
 /**
  * Who may write a product review, as set in the product settings.
  *
- * @since 1.0.4
+ * @since 1.1.0
  */
 final class ReviewPermission
 {
     use HasConstants;
 
-    const ANYONE = 'anyone';
     const LOGGED_IN = 'logged_in';
     const VERIFIED_BUYERS = 'verified_buyers';
 }

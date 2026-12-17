@@ -6,13 +6,17 @@ defined('ABSPATH') || exit;
 
 use Kirki\Ecommerce\App\Concerns\HasSortableColumns;
 use Kirki\Ecommerce\App\Constants\Pagination;
+use Kirki\Ecommerce\App\Constants\Review\ReviewIneligibleReason;
 use Kirki\Ecommerce\App\Constants\Review\ReviewModeration;
 use Kirki\Ecommerce\App\Constants\Review\ReviewStatus;
 use Kirki\Ecommerce\App\DTO\Review\AdminReviewListFilterDTO;
 use Kirki\Ecommerce\App\DTO\Review\CreateReviewDTO;
 use Kirki\Ecommerce\App\DTO\Review\ReviewListFilterDTO;
 use Kirki\Ecommerce\App\DTO\Review\UpdateReviewDTO;
+use Kirki\Ecommerce\App\Models\Product;
 use Kirki\Ecommerce\App\Models\Review;
+use Kirki\Ecommerce\App\Resources\Review\ReviewEligibilityResource;
+use Kirki\Ecommerce\App\Resources\Review\ReviewResource;
 use Kirki\Ecommerce\App\Supports\Facades\Settings;
 use Kirki\Ecommerce\App\Supports\ListPaginator;
 use Kirki\Ecommerce\Framework\Collections\Collection;
@@ -23,6 +27,7 @@ use Kirki\Ecommerce\Framework\Exceptions\NotFoundException;
 use Kirki\Ecommerce\Framework\Exceptions\UniqueConstraintViolationException;
 use Kirki\Ecommerce\Framework\Http\Response;
 
+use function Kirki\Ecommerce\Framework\app;
 use function Kirki\Ecommerce\Framework\throw_if;
 
 /**
@@ -30,16 +35,23 @@ use function Kirki\Ecommerce\Framework\throw_if;
  *
  * This service only talks to the database. The actions that call it fire the developer hooks.
  *
- * @since 1.0.4
+ * @since 1.1.0
  */
 class ReviewService
 {
     use HasSortableColumns;
 
     /**
+     * Reviews the product page shows first, and adds with each "Load more reviews".
+     *
+     * @var int
+     */
+    const STOREFRONT_PAGE_SIZE = 5;
+
+    /**
      * @inheritDoc
      *
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function sortable_columns()
     {
@@ -52,7 +64,7 @@ class ReviewService
     /**
      * @inheritDoc
      *
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function default_sort_by()
     {
@@ -62,17 +74,18 @@ class ReviewService
     /**
      * Get a page of the approved reviews of a product, with their replies.
      *
-     * Filters by rating and by verified. Sorts by creation time or rating, and falls back to newest first for
-     * any other field. Reviews with an equal sort value are newest first. The replies of the whole page load
-     * in one query, oldest reply first.
+     * Filters by rating, by highest rating and by verified. Sorts by creation time or rating, and falls back to newest first for
+     * any other field. In a sort by creation time, reviews with no title and no text come after the written ones. Reviews with
+     * an equal sort value are newest first. The replies of the whole page load in one query, oldest reply first.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
-     * @param int                 $product_id Product ID.
-     * @param ReviewListFilterDTO $filters    Filters, sort and page.
+     * @param int                 $product_id     Product ID.
+     * @param ReviewListFilterDTO $filters        Filters, sort and page.
+     * @param int                 $except_user_id User whose own review is left out; 0 leaves out nothing.
      * @return Paginator
      */
-    public function paginated_for_product(int $product_id, ReviewListFilterDTO $filters)
+    public function paginated_for_product(int $product_id, ReviewListFilterDTO $filters, int $except_user_id = 0)
     {
         $query = Review::query()
             ->approved()
@@ -85,8 +98,20 @@ class ReviewService
             $query->where('rating', $filters->rating);
         }
 
+        if ($filters->max_rating) {
+            $query->where('rating', '<=', $filters->max_rating);
+        }
+
+        if ($except_user_id > 0) {
+            $query->where(fn($reviews) => $reviews->where_null('user_id')->or_where('user_id', '!=', $except_user_id));
+        }
+
         if ($filters->verified) {
             $query->where('is_verified', 1);
+        }
+
+        if ($filters->sort_by !== 'rating') {
+            $query->order_by_raw('(title IS NULL AND content IS NULL)');
         }
 
         $query = $this->apply_sorting($query, $filters);
@@ -99,9 +124,47 @@ class ReviewService
     }
 
     /**
+     * Get the data of the Customer Reviews section on the product page.
+     *
+     * The visitor's own review is apart from the list, also when it is not published.
+     *
+     * @since 1.1.0
+     *
+     * @param Product $product The product of the page, with its media.
+     * @param int     $user_id WordPress user ID; 0 for a guest.
+     * @return array<string, mixed>|null Null when reviews are off.
+     */
+    public function storefront_section(Product $product, int $user_id = 0)
+    {
+        if (!$this->is_enabled()) {
+            return null;
+        }
+
+        $product_id = (int) $product->id;
+        $eligibility = app(ReviewEligibilityService::class);
+        $viewer = $eligibility->check($product_id, $user_id);
+        $filters = new ReviewListFilterDTO();
+        $filters->limit = static::STOREFRONT_PAGE_SIZE;
+        $reviews = $this->paginated_for_product($product_id, $filters, $user_id);
+        $open_order = $viewer->reason === ReviewIneligibleReason::PURCHASE_REQUIRED ? $eligibility->find_open_order($product_id, $user_id) : null;
+
+        return [
+            'product' => $eligibility->product_summary($product),
+            'summary' => $this->summary($product_id),
+            'reviews' => ReviewResource::collection($reviews->items()->all()),
+            'page_size' => static::STOREFRONT_PAGE_SIZE,
+            'total' => $reviews->total(),
+            'has_more' => $reviews->total() > static::STOREFRONT_PAGE_SIZE,
+            'viewer' => ReviewEligibilityResource::make($viewer),
+            'own_review' => $viewer->own_review ? ReviewResource::make($viewer->own_review) + ['status' => $viewer->own_review->status] : null,
+            'open_order' => $open_order ? ['uuid' => $open_order->uuid, 'order_number' => $open_order->order_number] : null,
+        ];
+    }
+
+    /**
      * Get the summary of a product that shows no reviews: count 0, average null and every rating at 0.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @return array<string, mixed> Same keys as summary().
      */
@@ -121,7 +184,7 @@ class ReviewService
      * One aggregate query gives the count, the average rounded to one decimal place, the count of each rating
      * and the count of verified reviews. The average is null when there is no approved review.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param int $product_id Product ID.
      * @return array<string, mixed> Keys `count`, `average`, `breakdown` (rating => count) and `verified_count`.
@@ -135,9 +198,9 @@ class ReviewService
      * Get the rating summary of the whole store from all approved reviews, with the two admin work counters.
      *
      * `pending_count` is the number of reviews that wait to be published. `needs_reply_count` is the number
-     * of approved reviews with rating 1 or 2 that have no reply.
+     * of approved reviews that have no reply, at any rating.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @return array<string, mixed> Same keys as summary(), plus `pending_count` and `needs_reply_count`.
      */
@@ -148,7 +211,6 @@ class ReviewService
         $summary['pending_count'] = Review::where('status', ReviewStatus::PENDING)->count();
         $summary['needs_reply_count'] = Review::query()
             ->approved()
-            ->where('rating', '<=', 2)
             ->where_not_has('replies')
             ->count();
 
@@ -158,24 +220,29 @@ class ReviewService
     /**
      * Get a page of reviews of all products for the admin list.
      *
-     * Without a status filter every status except spam is listed. The filters combine with the search over
-     * the title, text, author name and author email. Each review has its product and its reply count.
+     * Without a status filter every status except spam is listed. The need-a-reply filter lists approved reviews
+     * with no reply and overrides the status filter. The filters combine with the search over
+     * the title, text, author name and author email. Each review has its product, its order and its replies.
      * Reviews with an equal sort value are newest first.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
-     * @param AdminReviewListFilterDTO $filters Status, rating, product, search, sort and page.
+     * @param AdminReviewListFilterDTO $filters Status, need a reply, rating, product, search, sort and page.
      * @return Paginator
      */
     public function paginated(AdminReviewListFilterDTO $filters)
     {
         $query = Review::query()
-            ->with('product')
-            ->with_count('replies')
-            ->when($filters->status, function (QueryBuilder $query, $status) {
-                return $query->where('status', $status);
-            }, function (QueryBuilder $query) {
-                return $query->where_not('status', ReviewStatus::SPAM);
+            ->with('product.media', 'order_item.order')
+            ->with(['replies' => function ($replies) {
+                $replies->order_by('id', 'asc');
+            }])
+            ->when($filters->needs_reply, function (QueryBuilder $query) {
+                return $query->approved()->where_not_has('replies');
+            }, function (QueryBuilder $query) use ($filters) {
+                return $filters->status
+                    ? $query->where('status', $filters->status)
+                    : $query->where_not('status', ReviewStatus::SPAM);
             })
             ->when($filters->rating, function (QueryBuilder $query, $rating) {
                 return $query->where('rating', $rating);
@@ -203,7 +270,7 @@ class ReviewService
      *
      * The numbers do not depend on any list filter. `all` is every status except spam.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @return array<string, int> Keys `all`, `pending`, `approved`, `spam` and `hidden`.
      */
@@ -230,7 +297,7 @@ class ReviewService
      * One query gives the count, the average rounded to one decimal place, the count of each rating and the
      * count of verified reviews. The average is null when the query selects no review.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param QueryBuilder $query A review query already limited to the approved reviews to summarize.
      * @return array<string, mixed> Keys `count`, `average`, `breakdown` (rating => count) and `verified_count`.
@@ -263,12 +330,12 @@ class ReviewService
     }
 
     /**
-     * Get the number of approved reviews of a product from the aggregates that ProductService::paginated() loads.
+     * Get the number of approved reviews of a product from the aggregates that the product and wishlist lists load.
      *
      * The number is 0 when the aggregates were not loaded, so a product that comes from another list, or a store
      * with reviews off, shows no reviews.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param object $product The product model.
      * @return int
@@ -279,9 +346,9 @@ class ReviewService
     }
 
     /**
-     * Get the average rating of a product from the aggregates that ProductService::paginated() loads.
+     * Get the average rating of a product from the aggregates that the product and wishlist lists load.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param object $product The product model.
      * @return float|null The average to one decimal place, or null when there is no approved review.
@@ -294,7 +361,7 @@ class ReviewService
     /**
      * Check whether reviews are turned on.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @return bool
      */
@@ -308,7 +375,7 @@ class ReviewService
      *
      * Anything but `auto` holds the review as pending, so an unknown stored value is the safe choice.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @return string One of ReviewStatus.
      */
@@ -322,7 +389,7 @@ class ReviewService
     /**
      * Find a review by ID.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param int $id Review ID.
      * @return Review
@@ -342,7 +409,7 @@ class ReviewService
      *
      * An ID that matches no review is left out.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param int[] $ids Review IDs.
      * @return Collection Collection of Review models.
@@ -353,35 +420,11 @@ class ReviewService
     }
 
     /**
-     * Find a review by ID with its product and its replies, oldest reply first.
-     *
-     * @since 1.0.4
-     *
-     * @param int $id Review ID.
-     * @return Review
-     * @throws NotFoundException When the review does not exist.
-     */
-    public function find_with_replies_or_fail(int $id)
-    {
-        $review = Review::query()
-            ->with('product')
-            ->with(['replies' => function ($replies) {
-                $replies->order_by('id', 'asc');
-            }])
-            ->where('id', $id)
-            ->first();
-
-        throw_if(!$review, __('Review not found.', 'kirki-ecommerce'), NotFoundException::class, Response::NOT_FOUND);
-
-        return $review;
-    }
-
-    /**
      * Find a review by ID that belongs to a user.
      *
      * A review of another user answers the same 404 as a missing one.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param int $id      Review ID.
      * @param int $user_id WordPress user ID.
@@ -398,27 +441,11 @@ class ReviewService
     }
 
     /**
-     * Check whether a product already has a review written with an email.
-     *
-     * The comparison ignores letter case.
-     *
-     * @since 1.0.4
-     *
-     * @param int    $product_id Product ID.
-     * @param string $email      Author email.
-     * @return bool
-     */
-    public function email_has_reviewed(int $product_id, string $email)
-    {
-        return Review::where(['product_id' => $product_id, 'author_email' => $this->normalize_email($email)])->exists();
-    }
-
-    /**
      * Store a new review.
      *
      * The first status follows the moderation setting. The caller has already checked who may review.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param CreateReviewDTO $dto         Review data with the author name and email already resolved.
      * @param bool            $is_verified Whether the author has a delivered purchase of the product.
@@ -448,9 +475,10 @@ class ReviewService
     /**
      * Change the rating, title and text of a review.
      *
-     * Under manual moderation an edited review goes back to pending, unless it is spam. The verified flag does not change.
+     * Under manual moderation a changed title or text sends the review back to pending, unless the merchant rejected it.
+     * A save that changes nothing stores nothing, so `updated_at` is the time of the author's last change. The verified flag does not change.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param UpdateReviewDTO $dto The review ID and the new values.
      * @return Review The saved review.
@@ -466,7 +494,13 @@ class ReviewService
             'content' => $this->nullable_text($dto->content),
         ];
 
-        if (!in_array($review->status, [ReviewStatus::SPAM, ReviewStatus::HIDDEN], true) && $this->initial_status() !== ReviewStatus::APPROVED) {
+        $is_text_changed = $values['title'] !== $review->title || $values['content'] !== $review->content;
+
+        if (!$is_text_changed && $values['rating'] === $review->rating) {
+            return $review;
+        }
+
+        if ($is_text_changed && !$review->is_rejected() && $this->initial_status() !== ReviewStatus::APPROVED) {
             $values['status'] = ReviewStatus::PENDING;
         }
 
@@ -478,7 +512,9 @@ class ReviewService
     /**
      * Set the status of a review.
      *
-     * @since 1.0.4
+     * It leaves `updated_at` as it is, because the storefront shows that time as the author's last edit.
+     *
+     * @since 1.1.0
      *
      * @param int    $id     Review ID.
      * @param string $status One of ReviewStatus.
@@ -490,7 +526,9 @@ class ReviewService
         $review = $this->find_or_fail($id);
 
         if ($review->status !== $status) {
-            $review->update(['status' => $status]);
+            // A query update does not touch the timestamps; a model update does.
+            Review::where('id', $review->id)->update(['status' => $status]);
+            $review->status = $status;
         }
 
         return $review;
@@ -499,7 +537,7 @@ class ReviewService
     /**
      * Delete a review; its replies go with it.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param int $id Review ID.
      * @return bool Always true; failure is signalled by an exception.
@@ -515,7 +553,7 @@ class ReviewService
     /**
      * Trim and lower-case an email, so one address cannot hold two reviews by changing letter case.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param string $email The email.
      * @return string
@@ -528,7 +566,7 @@ class ReviewService
     /**
      * Trim a text value and turn an empty one into null.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param string|null $value The text.
      * @return string|null

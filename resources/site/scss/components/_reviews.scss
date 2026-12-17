@@ -1,0 +1,469 @@
+// Component - Reviews
+// .kecom-stars      Read-only star row, gold over gray
+// .kecom-rating     Stars with the average or the count beside them
+// .kecom-reviews    Customer Reviews section of the product page
+// .kecom-review     One review
+// .kecom-review-dialog  Review window and delete confirmation
+
+@use '../tokens' as *;
+@use '../mixins' as *;
+
+// ── Stars ────────────────────────────────────────────────────────────────────
+
+.kecom-stars {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  color: $border-default;
+
+  &-row {
+    display: inline-flex;
+
+    svg {
+      flex: none;
+      display: block;
+    }
+  }
+
+  &-fill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    overflow: hidden;
+    color: $icon-highlight;
+  }
+}
+
+.kecom-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-3;
+  width: fit-content;
+  text-decoration: none;
+
+  &-average {
+    @include typography(base, medium);
+  }
+
+  &-count {
+    @include typography(sm, normal, $text-secondary);
+  }
+
+  &:hover .kecom-rating-count {
+    color: $text-primary;
+  }
+}
+
+.kecom-product-card-body .kecom-rating:hover .kecom-rating-count {
+  color: $text-secondary;
+}
+
+// ── Section ──────────────────────────────────────────────────────────────────
+
+.kecom-reviews {
+  padding-block: $spacing-18;
+  scroll-margin-top: $spacing-16;
+
+  &-head {
+    @include flex-between;
+    flex-wrap: wrap;
+    gap: $spacing-8;
+    margin-bottom: $spacing-10;
+  }
+
+  &-heading {
+    @include typography(2xl, semibold);
+    margin: 0;
+  }
+
+  &-note {
+    @include typography(base, normal, $text-secondary);
+    display: flex;
+    align-items: center;
+    gap: $spacing-4;
+    margin: 0;
+    max-width: 440px;
+    padding: $spacing-4 $spacing-6;
+    border-radius: $radius-lg;
+    background-color: $background-surface-alt;
+
+    svg {
+      flex: none;
+    }
+
+    a {
+      color: $text-primary;
+      white-space: nowrap;
+    }
+  }
+
+  &-summary {
+    @include flex-between;
+    gap: $spacing-12;
+    padding: $spacing-10 $spacing-12;
+    margin-bottom: $spacing-10;
+    border: 1px solid $border-secondary;
+    border-radius: $radius-xl;
+
+    @include breakpoint-down(md) {
+      flex-direction: column;
+      align-items: stretch;
+      padding: $spacing-8;
+    }
+  }
+
+  &-overall {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $spacing-4;
+  }
+
+  &-score {
+    display: flex;
+    align-items: baseline;
+    gap: $spacing-2;
+
+    strong {
+      @include typography(4xl, semibold);
+    }
+  }
+
+  &-bars {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-2;
+    width: 100%;
+    max-width: 500px;
+
+    @include breakpoint-down(md) {
+      max-width: none;
+    }
+  }
+
+  &-bar {
+    @include button-reset;
+    @include typography(base, medium);
+    display: flex;
+    align-items: center;
+    gap: $spacing-4;
+    width: 100%;
+    padding: $spacing-2;
+    border-radius: $radius-sm;
+    cursor: pointer;
+
+    > svg {
+      flex: none;
+      color: $icon-highlight;
+    }
+
+    &:hover,
+    &[aria-pressed='true'] {
+      background-color: $background-surface-secondary;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  &-bar-track {
+    flex: 1;
+    height: 8px;
+    border-radius: $radius-full;
+    background-color: $background-surface-secondary;
+    overflow: hidden;
+  }
+
+  &-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: $radius-full;
+    background-color: $background-fill-highlight;
+  }
+
+  &-bar-count {
+    min-width: 32px;
+    text-align: end;
+    color: $text-secondary;
+  }
+
+  &-toolbar {
+    @include flex-between;
+    flex-wrap: wrap;
+    gap: $spacing-6;
+  }
+
+  &-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-4;
+
+    .kecom-btn.kecom-btn[aria-pressed='true'] {
+      background-color: $background-fill-brand;
+      border-color: $background-fill-brand;
+      color: $text-light;
+    }
+  }
+
+  &-sort.kecom-select.kecom-select {
+    width: auto;
+    padding-inline-end: $spacing-13;
+  }
+
+  &-empty {
+    @include typography(base, normal, $text-secondary);
+    margin: 0;
+    padding-block: $spacing-16;
+    text-align: center;
+  }
+
+  &-foot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $spacing-6;
+    padding-top: $spacing-10;
+  }
+}
+
+// ── One review ───────────────────────────────────────────────────────────────
+
+.kecom-review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: $spacing-8 $spacing-16;
+  padding-block: $spacing-10;
+  border-bottom: 1px solid $border-default;
+
+  @include breakpoint-down(md) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  &-muted {
+    @include typography(sm, normal, $text-secondary);
+  }
+
+  &-name {
+    @include typography(base, semibold);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $spacing-1 $spacing-4;
+    overflow-wrap: anywhere;
+  }
+
+  &-verified {
+    display: inline-flex;
+    color: $text-success;
+  }
+
+  &-date {
+    @include typography(sm, normal, $text-secondary);
+    display: block;
+  }
+
+  &-body {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-4;
+    min-width: 0;
+  }
+
+  &-rating {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $spacing-2 $spacing-5;
+  }
+
+  &-title {
+    @include typography(md, semibold);
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &-text {
+    @include typography(base, normal);
+    margin: 0;
+    overflow-wrap: anywhere;
+
+    &-clamped {
+      @include text-clamp(5);
+    }
+  }
+
+  &-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $spacing-2;
+  }
+
+  &-actions {
+    display: flex;
+    gap: $spacing-8;
+  }
+
+  &-link {
+    @include button-reset;
+    @include typography(sm, medium);
+    display: inline-flex;
+    align-items: center;
+    gap: $spacing-2;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &-critical {
+      color: $text-critical;
+    }
+  }
+
+  &-reply {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-2;
+    padding: $spacing-7 $spacing-8;
+    border-radius: $radius-xl;
+    background-color: $background-surface-alt;
+
+    &-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: $spacing-4;
+    }
+
+    &-name {
+      @include typography(base, semibold);
+    }
+  }
+}
+
+.kecom-order-reviewed {
+  @include typography(sm, medium, $text-success);
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+  padding: $spacing-2 $spacing-4;
+  border-radius: $radius-md;
+  background-color: $background-fill-success-secondary;
+  white-space: nowrap;
+}
+
+// ── Review window ────────────────────────────────────────────────────────────
+
+.kecom-review-dialog.kecom-modal-content {
+  position: fixed;
+  inset: 0;
+  height: fit-content;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  color: $text-primary;
+
+  &:not([open]) {
+    display: none;
+  }
+
+  &::backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(2px);
+  }
+}
+
+.kecom-review-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0;
+
+  .kecom-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-8;
+
+    > p {
+      margin: 0;
+    }
+  }
+}
+
+.kecom-review-entry {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-8;
+
+  & + & {
+    padding-top: $spacing-8;
+    border-top: 1px solid $border-default;
+  }
+
+  &-product {
+    display: flex;
+    align-items: center;
+    gap: $spacing-6;
+
+    img {
+      flex: none;
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: $radius-lg;
+    }
+  }
+
+  &-title {
+    @include typography(base, semibold);
+    overflow-wrap: anywhere;
+  }
+
+  &-fields {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-8;
+  }
+}
+
+.kecom-review-stars {
+  display: flex;
+  align-items: center;
+  margin: $spacing-2 0 0;
+  padding: 0;
+  border: 0;
+
+  label {
+    position: relative;
+    color: $border-default;
+    cursor: pointer;
+    border-radius: $radius-sm;
+
+    &.active {
+      color: $icon-highlight;
+    }
+
+    &:has(:focus-visible) {
+      @include focus-ring;
+    }
+  }
+
+  svg {
+    display: block;
+  }
+
+  .kecom-review-muted {
+    margin-inline-start: $spacing-4;
+  }
+}
+
+.kecom-review-hp {
+  position: absolute;
+  inset-inline-start: -9999px;
+}

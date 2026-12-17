@@ -103,7 +103,7 @@ return [
     AddIsCombinableToCouponsTable::class,
     AddMethodToOrderCouponsTable::class,
 
-    // Since v1.0.4
+    // Since v1.1.0
     CreateReviewsTable::class,
     CreateReviewRepliesTable::class,
 ];

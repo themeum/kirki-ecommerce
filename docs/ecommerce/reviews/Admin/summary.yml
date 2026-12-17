@@ -90,6 +90,6 @@ docs: |-
   Returns the rating numbers of all approved reviews of the store (`count`, `average`, `breakdown`, `verified_count`) and two counters:
 
   - `pending_count`: reviews that wait to be published.
-  - `needs_reply_count`: approved reviews with a rating of 1 or 2 that have no reply.
+  - `needs_reply_count`: approved reviews with no reply, at any rating.
 
   Spam and pending reviews are not in the rating numbers.

@@ -11,7 +11,7 @@ use Kirki\Ecommerce\Framework\Database\Query\QueryBuilder;
 /**
  * Model for a review a shopper wrote for a product.
  *
- * @since 1.0.4
+ * @since 1.1.0
  */
 class Review extends Model
 {
@@ -47,7 +47,7 @@ class Review extends Model
     /**
      * Define the reviewed product.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @return \Kirki\Ecommerce\Framework\Database\Query\Relations\BelongsTo
      */
@@ -59,7 +59,7 @@ class Review extends Model
     /**
      * Define the order item the review was verified against, which is null for an unverified review or a deleted item.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @return \Kirki\Ecommerce\Framework\Database\Query\Relations\BelongsTo
      */
@@ -71,7 +71,7 @@ class Review extends Model
     /**
      * Define the replies the store wrote to this review.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @return \Kirki\Ecommerce\Framework\Database\Query\Relations\HasMany
      */
@@ -81,9 +81,21 @@ class Review extends Model
     }
 
     /**
+     * Check whether the merchant rejected the review, so its author cannot publish it again.
+     *
+     * @since 1.1.0
+     *
+     * @return bool
+     */
+    public function is_rejected()
+    {
+        return in_array($this->status, [ReviewStatus::SPAM, ReviewStatus::HIDDEN], true);
+    }
+
+    /**
      * Limit the query to approved reviews, the only ones shoppers see and ratings count.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param QueryBuilder $query The query being built.
      * @return QueryBuilder

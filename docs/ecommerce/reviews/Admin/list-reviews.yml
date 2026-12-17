@@ -50,6 +50,10 @@ runtime:
           expect(review.status).to.equal('pending');
           expect(review.customer).to.have.all.keys('name', 'email', 'user_id');
           expect(review.product.id).to.equal(Number(bru.getVar('review_product_id')));
+          expect(review.product).to.include.keys('id', 'title', 'slug', 'image');
+          expect(review).to.include.keys('order', 'has_reply', 'replies');
+          expect(review).to.not.have.property('reply_count');
+          expect(review.replies).to.deep.equal([]);
         });
 
         test('returns the count of every status', function () {
@@ -95,18 +99,26 @@ examples:
                     "content": "Soft, warm and well made. I wear it every day.",
                     "is_verified": false,
                     "order_item_id": null,
+                    "order": null,
                     "product": {
                       "id": 32,
                       "title": "H&M Silk Scarf",
-                      "slug": "hm-silk-scarf"
+                      "slug": "hm-silk-scarf",
+                      "image": {
+                        "id": "38",
+                        "filename": "hm-silk-scarf.jpg",
+                        "url": "http://example.com/wp-content/uploads/2026/12/hm-silk-scarf.jpg",
+                        "mime": "image/jpeg",
+                        "type": "image"
+                      }
                     },
                     "customer": {
                       "name": "Sarah Johnson",
                       "email": "sarah.johnson@example.com",
                       "user_id": 5
                     },
-                    "reply_count": 0,
                     "has_reply": false,
+                    "replies": [],
                     "created_at": "2026-12-02T07:37:39.000000Z",
                     "updated_at": "2026-12-02T07:37:39.000000Z"
                   }
@@ -187,8 +199,10 @@ docs: |-
   Lists the reviews of any status. Only administrators can use it.
 
   - `status`: `pending`, `approved`, `spam` or `hidden`. Without it, `spam` reviews are not listed.
+  - `needs_reply`: `1` lists approved reviews with no reply, at any rating. It replaces `status`.
   - `rating`, `product_id`: filters. `search`: text in the title, text, author name or author email. The filters and the search combine.
   - `sort_by`: `created_at` (default) or `rating`. `sort_order`: `asc` or `desc` (default). `page` and `limit` page the list; there is no maximum for `limit`.
   - `reviews.has_records` is `true` when the store has any review, also when the filters match none.
   - `counts` holds the number of reviews for each status. `all` counts every status except `spam`. The counts do not change with the filters or the search.
+  - Each review has `order` (`id`, `order_number`, or `null` when there is no delivered order item), `has_reply` and `replies` (oldest first, or an empty list).
   - This is the only API that shows the author email.

@@ -298,7 +298,7 @@
     }
 
     &.selected {
-      outline: 1px solid $border-ring;
+      outline: 1px solid $border-inverse;
       border-color: $background-surface;
     }
 

@@ -101,6 +101,11 @@ class OrderService
 
         $orders = $this->paginated_orders($dto);
         $orders_resource = OrderListResource::paginated($orders);
+        $review_states = app(ReviewEligibilityService::class)->order_review_states($orders->items(), (int) user()->get_id());
+
+        foreach ($orders_resource['results'] as $index => $order) {
+            $orders_resource['results'][$index]['review'] = $review_states[$order['id']] ?? null;
+        }
 
         return [
             'orders' => $orders_resource,
@@ -158,20 +163,6 @@ class OrderService
     {
         $order_item = OrderItem::create($dto->to_array());
         return $order_item;
-    }
-
-    /**
-     * Find the item of an order for a product.
-     *
-     * @since 1.0.4
-     *
-     * @param int $order_id   Order ID.
-     * @param int $product_id Product ID.
-     * @return OrderItem|null Null when the order has no item for the product.
-     */
-    public function find_order_item_by_product(int $order_id, int $product_id)
-    {
-        return OrderItem::where(['order_id' => $order_id, 'product_id' => $product_id])->first();
     }
 
     /**
