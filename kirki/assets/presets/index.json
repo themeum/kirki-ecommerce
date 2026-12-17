@@ -9,7 +9,7 @@
         "title": "Cart",
         "order": 40
       },
-      "title": "Add to carts",
+      "title": "Add to cart",
       "type": "element",
       "visibility": false,
       "variants": [
