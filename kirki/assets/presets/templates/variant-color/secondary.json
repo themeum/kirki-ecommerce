@@ -5,10 +5,14 @@
 			"id": "k-vcs00001",
 			"name": "states",
 			"title": "States",
-			"children": ["k-vcs00002"],
+			"children": [
+				"k-vcs00002"
+			],
 			"collapse": false,
 			"parentId": "body",
-			"styleIds": ["k-vss00001"],
+			"styleIds": [
+				"k-vss00001"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div",
@@ -24,10 +28,14 @@
 			"name": "kirki-ecom-item",
 			"title": "Color variant selector",
 			"source": "KirkiEcommerce",
-			"children": ["k-vcs00003"],
+			"children": [
+				"k-vcs00003"
+			],
 			"collapse": false,
 			"parentId": "k-vcs00001",
-			"styleIds": ["k-vss00002"],
+			"styleIds": [
+				"k-vss00002"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div",
@@ -46,10 +54,16 @@
 			"name": "kirki-ecom-items",
 			"title": "Color swatches",
 			"source": "KirkiEcommerce",
-			"children": ["k-vcs00007", "k-vcs00007-default", "k-vcs00007-disabled"],
+			"children": [
+				"k-vcs00007",
+				"k-vcs00007-default",
+				"k-vcs00007-disabled"
+			],
 			"collapse": false,
 			"parentId": "k-vcs00002",
-			"styleIds": ["k-vss00003"],
+			"styleIds": [
+				"k-vss00003"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div",
@@ -63,10 +77,14 @@
 			"name": "kirki-ecom-item",
 			"title": "Color variant item",
 			"source": "KirkiEcommerce",
-			"children": ["k-vcs00007-name"],
+			"children": [
+				"k-vcs00007-name"
+			],
 			"collapse": false,
 			"parentId": "k-vcs00003",
-			"styleIds": ["k-vss00007"],
+			"styleIds": [
+				"k-vss00007"
+			],
 			"className": "",
 			"properties": {
 				"tag": "button",
@@ -90,12 +108,16 @@
 			"source": "KirkiEcommerce",
 			"collapse": false,
 			"parentId": "k-vcs00007",
-			"styleIds": ["k-vss00007-active-name"],
+			"styleIds": [
+				"k-vss00007-active-name"
+			],
 			"className": "",
 			"properties": {
 				"tag": "span",
 				"type": "variant-value",
-				"contents": ["Blue"]
+				"contents": [
+					"Blue"
+				]
 			},
 			"visibility": true,
 			"customTitle": "Variant name"
@@ -105,10 +127,14 @@
 			"name": "kirki-ecom-item",
 			"title": "Color variant item (default)",
 			"source": "KirkiEcommerce",
-			"children": ["k-vcs00007-default-name"],
+			"children": [
+				"k-vcs00007-default-name"
+			],
 			"collapse": false,
 			"parentId": "k-vcs00003",
-			"styleIds": ["k-vss00007-default"],
+			"styleIds": [
+				"k-vss00007-default"
+			],
 			"className": "",
 			"properties": {
 				"tag": "button",
@@ -132,12 +158,16 @@
 			"source": "KirkiEcommerce",
 			"collapse": false,
 			"parentId": "k-vcs00007-default",
-			"styleIds": ["k-vss00007-default-name"],
+			"styleIds": [
+				"k-vss00007-default-name"
+			],
 			"className": "",
 			"properties": {
 				"tag": "span",
 				"type": "variant-value",
-				"contents": ["Blue"]
+				"contents": [
+					"Blue"
+				]
 			},
 			"visibility": true,
 			"customTitle": "Variant name"
@@ -147,10 +177,14 @@
 			"name": "kirki-ecom-item",
 			"title": "Color variant item (disabled)",
 			"source": "KirkiEcommerce",
-			"children": ["k-vcs00007-disabled-name"],
+			"children": [
+				"k-vcs00007-disabled-name"
+			],
 			"collapse": false,
 			"parentId": "k-vcs00003",
-			"styleIds": ["k-vss00007-disabled"],
+			"styleIds": [
+				"k-vss00007-disabled"
+			],
 			"className": "",
 			"properties": {
 				"tag": "button",
@@ -174,12 +208,16 @@
 			"source": "KirkiEcommerce",
 			"collapse": false,
 			"parentId": "k-vcs00007-disabled",
-			"styleIds": ["k-vss00007-disabled-name"],
+			"styleIds": [
+				"k-vss00007-disabled-name"
+			],
 			"className": "",
 			"properties": {
 				"tag": "span",
 				"type": "variant-value",
-				"contents": ["Blue"]
+				"contents": [
+					"Blue"
+				]
 			},
 			"visibility": true,
 			"customTitle": "Variant name"

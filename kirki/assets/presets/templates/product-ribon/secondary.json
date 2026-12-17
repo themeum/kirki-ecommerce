@@ -15,9 +15,14 @@
 			"className": "",
 			"id": "k-prb71e5a03",
 			"parentId": "body",
-			"styleIds": ["k-prs71e5a03"],
+			"styleIds": [
+				"k-prs71e5a03"
+			],
 			"customTitle": "Product ribbon states",
-			"children": ["k-prb0c92f68", "k-prb9c34d15"]
+			"children": [
+				"k-prb0c92f68",
+				"k-prb9c34d15"
+			]
 		},
 		"k-prb0c92f68": {
 			"visibility": true,
@@ -28,13 +33,17 @@
 				"tag": "span",
 				"type": "ribbon",
 				"state": "default",
-				"contents": ["SALE"]
+				"contents": [
+					"SALE"
+				]
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-prb0c92f68",
 			"parentId": "k-prb71e5a03",
-			"styleIds": ["k-prs0c92f68"],
+			"styleIds": [
+				"k-prs0c92f68"
+			],
 			"customTitle": "Default"
 		},
 		"k-prb9c34d15": {
@@ -45,13 +54,17 @@
 			"properties": {
 				"tag": "span",
 				"state": "out-of-stock",
-				"contents": ["Out of Stock"]
+				"contents": [
+					"Out of Stock"
+				]
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-prb9c34d15",
 			"parentId": "k-prb71e5a03",
-			"styleIds": ["k-prs9c34d15"],
+			"styleIds": [
+				"k-prs9c34d15"
+			],
 			"customTitle": "Stock out"
 		}
 	},
