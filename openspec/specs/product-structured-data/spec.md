@@ -2,7 +2,9 @@
 
 ## Purpose
 Defines the schema.org Product structured data (JSON-LD) printed on the single product page, so search engines can show price, availability and brand in rich results.
+
 ## Requirements
+
 ### Requirement: Product JSON-LD block
 The single product page SHALL print one `application/ld+json` script that holds a schema.org `Product`, with `@context`, `@type` and `url` always present. Other fields are the fixed field set filled from the product data. Values MUST use the same fallbacks as the visible tags, and the script MUST be valid JSON that cannot close its own script tag.
 
@@ -72,11 +74,11 @@ Each offer SHALL set `availability` to a schema.org value from the product avail
 - **THEN** its availability is `https://schema.org/BackOrder`
 
 ### Requirement: No invented data
-The JSON-LD SHALL NOT include `aggregateRating` or `review`, because the plugin stores no reviews. It MUST NOT include any value that is not shown to or set by the merchant, except the fixed `itemCondition` `NewCondition`.
+The JSON-LD SHALL NOT include single `review` items. The rating MUST come only from published reviews. The JSON-LD MUST NOT include any value that is not shown to or set by the merchant, except the fixed `itemCondition` `NewCondition`.
 
 #### Scenario: Reviews
 - **WHEN** any product page is printed
-- **THEN** the JSON-LD has no `aggregateRating` and no `review` key
+- **THEN** the JSON-LD has no `review` key, and `aggregateRating` only as the rating requirement defines
 
 ### Requirement: Extensible and disable-able output
 The plugin SHALL let site code change the final JSON-LD data before printing, and SHALL print nothing when the SEO head output is disabled.
@@ -86,7 +88,7 @@ The plugin SHALL let site code change the final JSON-LD data before printing, an
 - **THEN** the printed JSON-LD contains that field
 
 ### Requirement: Fixed field set from product data
-The JSON-LD SHALL print the same field set for every product: Product `name`, `description`, `image`, `sku`, `gtin`, `category`, `brand` and `offers`, as the other requirements define. Each value SHALL come from the product data, its variants, brand, categories, the resolved SEO values, or the site name. A field with no data MUST be left out, not printed as empty. No store setting or per-product setting SHALL change which fields are printed; site code changes the output only through the structured data filter.
+The JSON-LD SHALL print the same field set for every product: Product `name`, `description`, `image`, `sku`, `gtin`, `category`, `brand`, `aggregateRating` and `offers`, as the other requirements define. Each value SHALL come from the product data, its variants, brand, categories, published reviews, the resolved SEO values, or the site name. A field with no data MUST be left out, not printed as empty. No store setting or per-product setting SHALL change which fields are printed, except that turning reviews off removes `aggregateRating`; site code changes the output only through the structured data filter.
 
 #### Scenario: All data present
 - **WHEN** a product has a title, description, image, a default variant with an SKU and a 13 digit barcode, a brand with a logo, a category, and one visible variant with a price
@@ -96,3 +98,17 @@ The JSON-LD SHALL print the same field set for every product: Product `name`, `d
 - **WHEN** a product has no image and no category
 - **THEN** the JSON-LD has no `image` key and no `category` key
 
+### Requirement: Rating in the structured data
+The JSON-LD SHALL include `aggregateRating` with `ratingValue`, `reviewCount`, `bestRating` 5 and `worstRating` 1 when reviews are on and the product has at least one published review. The numbers MUST be the same as those on the page.
+
+#### Scenario: Product with published reviews
+- **WHEN** a product has 12 published reviews with an average of 4.3
+- **THEN** `aggregateRating` has `ratingValue` 4.3 and `reviewCount` 12
+
+#### Scenario: No published review
+- **WHEN** a product has only pending reviews, or none
+- **THEN** the JSON-LD has no `aggregateRating` key
+
+#### Scenario: Reviews are off
+- **WHEN** the merchant turns reviews off
+- **THEN** the JSON-LD has no `aggregateRating` key

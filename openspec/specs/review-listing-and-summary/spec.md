@@ -7,11 +7,11 @@ Defines what a shopper can read about reviews: the public review list of one pro
 ## Requirements
 
 ### Requirement: Public review list of a product
-The system SHALL provide a public endpoint that returns the approved reviews of one published product, one page at a time. Each review SHALL hold its ID, rating, title, text, author name, verified flag, creation time, and its replies. The reviews SHALL be one paginated list under the key `reviews`, with the pagination data beside the results. The response SHALL also hold the rating summary of the product. A product that is missing or not published SHALL answer 404.
+The system SHALL provide a public endpoint that returns the approved reviews of one published product, one page at a time. Each review SHALL hold its ID, rating, title, text, author name, verified flag, creation time, and its replies. The reviews SHALL be one paginated list under the key `reviews`, with the pagination data beside the results. The response SHALL also hold the rating summary of the product, a flag that tells whether reviews are on, and the `viewer` block for the current visitor. The response SHALL NOT hold a star-rating flag, because every review has a star rating. A product that is missing or not published SHALL answer 404.
 
 #### Scenario: List with reviews
 - **WHEN** a visitor requests the reviews of a published product that has three approved reviews
-- **THEN** the response has a paginated `reviews` list with the three reviews, and the summary
+- **THEN** the response has a paginated `reviews` list with the three reviews, the summary, and the `viewer` block
 
 #### Scenario: Hidden reviews are not listed
 - **WHEN** the product also has a `pending` review and a `spam` review
@@ -25,8 +25,12 @@ The system SHALL provide a public endpoint that returns the approved reviews of 
 - **WHEN** `is_enabled_reviews` is off
 - **THEN** the response has no reviews, a zero summary, and a flag that tells the storefront that reviews are off
 
+#### Scenario: Own pending review
+- **WHEN** a logged-in customer has a pending review on the product
+- **THEN** the review is not in the `reviews` list and is in the `viewer` block as their own review
+
 ### Requirement: The list can be filtered and sorted
-The system SHALL let the visitor filter the list by one rating from 1 to 5, and by verified reviews only, and sort it by creation time or by rating in either direction. The default order SHALL be newest first. An unknown sort field or direction SHALL fall back to the default order. The page size SHALL have a default and a maximum.
+The system SHALL let the visitor filter the list by one rating from 1 to 5, and by verified reviews only, and sort it by creation time or by rating in either direction. The default order SHALL be newest first. In an order by creation time, reviews with no title and no text SHALL come after all other reviews. An unknown sort field or direction SHALL fall back to the default order. The page size SHALL have a default and a maximum.
 
 #### Scenario: Filter by rating
 - **WHEN** a visitor filters by rating 5
@@ -86,3 +90,21 @@ The storefront shop list and single product responses SHALL include the average 
 #### Scenario: Existing consumers are not broken
 - **WHEN** a client reads the shop list response that it read before this change
 - **THEN** every field that existed before keeps its name and value, and the rating fields are additions
+
+### Requirement: The list can be limited to low ratings
+The public review list SHALL accept a highest rating from 1 to 5 and then return only reviews with that rating or lower. Another value SHALL answer 422. Without it the list does not change.
+
+#### Scenario: Critical reviews
+- **WHEN** a visitor asks for reviews with a highest rating of 2
+- **THEN** only approved reviews with rating 1 or 2 are listed, and the summary does not change
+
+### Requirement: The list can answer with rendered HTML
+The public review list SHALL accept `format=html` and then return the reviews of the page as the same HTML that the product page shows, with the total and whether more pages exist. The data SHALL obey the same rules as the normal answer. Without it the answer does not change.
+
+#### Scenario: Second page as HTML
+- **WHEN** the product page asks for page 2 with five reviews per page and `format=html`
+- **THEN** the answer holds the HTML of reviews 6 to 10, the total and the more-pages flag
+
+#### Scenario: Own review
+- **WHEN** a logged-in customer with a published review asks for the list with `format=html`
+- **THEN** the customer's own review is not in the rows, because the page shows it first

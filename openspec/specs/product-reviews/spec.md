@@ -65,64 +65,39 @@ The system SHALL accept a new review only when the `is_enabled_reviews` setting 
 - **WHEN** a shopper submits a review for a draft or missing product
 - **THEN** the system answers 404 and stores nothing
 
-### Requirement: One review per shopper and product
-The system SHALL keep at most one review for each product and logged-in user, and at most one review for each product and author email. The email comparison SHALL ignore letter case. A second submission SHALL be refused with 409, whatever the status of the first review.
-
-#### Scenario: Logged-in user reviews twice
-- **WHEN** a logged-in user who already has a review on a product submits another
-- **THEN** the system answers 409 and keeps the first review
-
-#### Scenario: Guest reuses an email
-- **WHEN** a guest submits a review with an email that already has a review on that product, in any letter case
-- **THEN** the system answers 409
-
-#### Scenario: Two submissions at the same moment
-- **WHEN** two requests from the same user for one product run at the same time
-- **THEN** the database allows only one review and the other request answers 409
-
-### Requirement: Guests give a name and email
-When the visitor is not logged in and the permission setting allows guests, the system SHALL require an author name and a valid author email. When the visitor is logged in, the system SHALL take the name and email from the user account and ignore name and email in the request.
-
-#### Scenario: Guest without email
-- **WHEN** a guest submits a review without an email
-- **THEN** the system answers 422
-
-#### Scenario: Logged-in user sends another name
-- **WHEN** a logged-in user submits a review with a different name in the body
-- **THEN** the review shows the name from the user account
-
 ### Requirement: Bots are stopped on public submit
-The system SHALL limit review submissions per visitor, and SHALL reject a submission that fills the hidden honeypot field. A rejected honeypot submission SHALL NOT store a review.
+The system SHALL limit review submit requests per visitor, and SHALL reject a submit request that fills the hidden honeypot field. A rejected honeypot request SHALL NOT store a review.
 
 #### Scenario: Honeypot is filled
-- **WHEN** a submission has a value in the honeypot field
+- **WHEN** a submit request has a value in the honeypot field
 - **THEN** the system stores nothing and does not tell the sender why
 
 #### Scenario: Too many submissions
-- **WHEN** a visitor sends more submissions than the limit in the time window
+- **WHEN** a visitor sends more submit requests than the limit in the time window
 - **THEN** the system answers 429
 
-### Requirement: A shopper can review several delivered items of one order
-The system SHALL accept one request that holds a review for each of several products of one order of the logged-in customer. The system SHALL apply the same rules as for a single review to each entry. The request SHALL succeed for all entries or for none.
-
-#### Scenario: Two items reviewed from one order
-- **WHEN** a customer sends reviews for two delivered products of their order
-- **THEN** the system stores two reviews, each linked to its order item and marked verified
-
-#### Scenario: One entry is not valid
-- **WHEN** one entry has a rating of 0
-- **THEN** the system answers 422 and stores none of the entries
-
-#### Scenario: Product is not in the order
-- **WHEN** an entry names a product that is not in that order, or the order belongs to another customer
-- **THEN** the system answers 404 and stores nothing
-
 ### Requirement: A logged-in author can edit and delete their own review
-The system SHALL let a logged-in user change the rating, title and text of their own review, and delete it. The verified flag SHALL NOT change on edit. When `review_moderation` is `manual`, an edited review SHALL return to `pending`, unless its status is `spam` or `hidden`, which SHALL stay. Deleting a review SHALL delete its replies and SHALL let the user write a new review for that product.
+The system SHALL let a logged-in user change the rating, title and text of their own review, and delete it. The verified flag SHALL NOT change on edit. When `review_moderation` is `manual`, a review whose title or text changes SHALL return to `pending`, unless its status is `spam` or `hidden`, which SHALL stay. A change of only the rating SHALL keep the status. The update time of a review SHALL be the time of the author's last change of the rating, title or text; a status change by the merchant SHALL NOT change it. An author SHALL NOT be able to delete a review with the status `spam` or `hidden`. Deleting a review SHALL delete its replies and SHALL let the user write a new review for that product.
 
 #### Scenario: Edit under manual moderation
-- **WHEN** a user edits their approved review and `review_moderation` is `manual`
+- **WHEN** a user changes the title or text of their approved review and `review_moderation` is `manual`
 - **THEN** the review is saved with the new text and its status is `pending`
+
+#### Scenario: Only the rating changes
+- **WHEN** a user changes only the rating of their approved review and `review_moderation` is `manual`
+- **THEN** the review stays `approved` with the new rating and an edit time
+
+#### Scenario: Save with no change
+- **WHEN** a user saves their review with the same rating, title and text
+- **THEN** the status and the edit time do not change
+
+#### Scenario: Merchant changes the status
+- **WHEN** a merchant approves, hides or marks a review as spam
+- **THEN** the update time of the review does not change
+
+#### Scenario: Delete a rejected review
+- **WHEN** a user deletes their own review that is `spam` or `hidden`
+- **THEN** the system answers 403 and keeps the review
 
 #### Scenario: Edit under automatic moderation
 - **WHEN** a user edits their approved review and `review_moderation` is `auto`
@@ -146,3 +121,48 @@ The system SHALL fire a developer action when a review is created, when its stat
 #### Scenario: Status changes
 - **WHEN** an admin changes a review from `pending` to `approved`
 - **THEN** the status action fires with the review and the previous status `pending`
+
+### Requirement: One review per customer and product
+The system SHALL keep at most one review for each product and logged-in user. A second submission SHALL be refused with 409, whatever the status of the first review.
+
+#### Scenario: Customer reviews twice
+- **WHEN** a logged-in customer who already has a review on a product submits another
+- **THEN** the system answers 409 and keeps the first review
+
+#### Scenario: Two submissions at the same moment
+- **WHEN** two requests from the same user for one product run at the same time
+- **THEN** the database allows only one review and the other request answers 409
+
+### Requirement: Name and email come from the account
+Only a logged-in user SHALL be able to submit a review. The system SHALL take the author name and email from the user account and SHALL ignore a name or email in the request. A guest SHALL get 401.
+
+#### Scenario: Guest submits
+- **WHEN** a visitor who is not logged in submits a review
+- **THEN** the system answers 401 and stores nothing
+
+#### Scenario: Logged-in user sends another name
+- **WHEN** a logged-in user submits a review with a different name in the body
+- **THEN** the review shows the name from the user account
+
+### Requirement: One submit request holds one or more reviews
+The system SHALL accept one submit request from a logged-in customer with a list of one or more reviews, each for a different product. The system SHALL apply the same rules to each entry as to a single review, and SHALL find the verified purchase of each product on its own. The request SHALL store all entries or none. The response SHALL list the stored reviews, and its message SHALL say whether they are published or wait for approval.
+
+#### Scenario: One review from the product page
+- **WHEN** a customer sends a list with one review for a product they may review
+- **THEN** the system stores one review and answers 201 with it
+
+#### Scenario: Two items of one order
+- **WHEN** a customer sends reviews for two delivered products of their order
+- **THEN** the system stores two reviews, each marked verified and linked to its order item
+
+#### Scenario: One entry is not valid
+- **WHEN** one entry has a rating of 0
+- **THEN** the system answers 422 and stores none of the entries
+
+#### Scenario: One entry is not allowed
+- **WHEN** one entry is for a product the customer already reviewed
+- **THEN** the system answers 409 and stores none of the entries
+
+#### Scenario: Same product twice
+- **WHEN** two entries name the same product
+- **THEN** the system answers 422 and stores nothing
