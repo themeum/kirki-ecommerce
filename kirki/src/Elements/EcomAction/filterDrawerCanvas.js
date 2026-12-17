@@ -118,7 +118,7 @@ const getDesktopInlineStyles = (trigger, settings, panel, elementSelector) => {
 };
 
 const getDrawerCanvasStyles = (trigger, settings, styleSheet) => {
-	const panel = findDrawerPanel(trigger, { includeInline: false });
+	const panel = findDrawerPanel(trigger);
 	const elementSelector = (id) => `[data-kirki=${CSS.escape(id)}]`;
 	const overlayParentId = panel && getDrawerOverlayParentId(trigger, panel);
 	const inlineStyles = getDesktopInlineStyles(trigger, settings, panel, elementSelector);
@@ -164,7 +164,7 @@ const getDrawerCanvasStyles = (trigger, settings, styleSheet) => {
 	if (!frameSelector) return `${inlineStyles}\n${panelSelector} { ${visible} }\n${hiddenOverlays}\n${visibilityRules}`;
 
 	// The legacy frame has no drawer positioning at desktop widths.
-	const right = (settings?.position?.x ?? settings?.position) === 'right';
+	const right = settings?.position?.x === 'right';
 	const frameElement = elementSelector(frame.id);
 	return `
 		${inlineStyles}

@@ -4,10 +4,6 @@
 	display: none !important;
 }
 
-html:has(.kirki-filter-drawer[data-open]) {
-	overflow: hidden;
-}
-
 [kirki-ecom-action="filter-button"][data-filter-show-on][data-filter-trigger-visible="false"] {
 	display: none !important;
 }
@@ -87,16 +83,11 @@ html:has(.kirki-filter-drawer[data-open]) {
 		}
 	}
 
-	&[data-close-button="false"] [data-ecom-close] {
+	&[data-close-button='false'] [data-ecom-close] {
 		display: none !important;
 	}
 }
 
 [data-filter-drawer-overlay]:not(.kirki-filter-drawer [data-filter-drawer-overlay]) {
 	display: none !important;
-}
-
-.kirki-filter-drawer-close {
-	display: block;
-	margin-inline-start: auto;
 }

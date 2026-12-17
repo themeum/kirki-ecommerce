@@ -1,11 +1,9 @@
-const FALLBACK_WIDTHS = { tablet: 991, mobileLandscape: 767, mobile: 575 };
-
 export const getDrawerViewport = (properties, viewports) => {
 	const { settings } = properties ?? {};
 	return settings?.drawerBreakpoint || (viewports?.tablet ? 'tablet' : 'md');
 };
 
-const getDrawerViewportWidth = (id, viewports) => viewports?.[id]?.value ?? FALLBACK_WIDTHS[id];
+const getDrawerViewportWidth = (id, viewports) => viewports?.[id]?.value;
 
 export const isDrawerViewportVisible = (showOn, width, viewports) =>
 	showOn === 'md' || width <= getDrawerViewportWidth(showOn, viewports);

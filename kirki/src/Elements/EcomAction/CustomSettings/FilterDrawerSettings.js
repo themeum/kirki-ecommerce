@@ -95,7 +95,7 @@ const FilterDrawerSettings = () => {
 				<Label name={__('Position', 'kirki-ecommerce')} />
 				<Select
 					options={POSITION_OPTIONS}
-					value={position.x || (typeof position === 'string' ? position : 'left')}
+					value={position.x || 'left'}
 					onChange={(_, value) => update({ position: { x: value } })}
 					size="sm"
 				/>

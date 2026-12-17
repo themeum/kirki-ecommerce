@@ -18,8 +18,7 @@ class FilterButtonAction extends EcomAction
         $tags->set_attribute('type', 'button');
         $properties = $this->element['properties'] ?? [];
         $settings   = $properties['settings'] ?? [];
-        // Read legacy saved strings, but always emit the canonical { x } shape.
-        $position   = $settings['position']['x'] ?? $settings['position'] ?? 'left';
+        $position   = $settings['position']['x'] ?? 'left';
         $show_on    = $settings['drawerBreakpoint'] ?? '';
         if ('' === $show_on) {
             $show_on = isset(GlobalData::get_view_port_list()['tablet']) ? 'tablet' : 'md';

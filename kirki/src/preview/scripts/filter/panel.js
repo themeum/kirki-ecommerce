@@ -17,6 +17,7 @@ import {
 } from './constants';
 import { getPicked } from './store';
 import { getWrapperSelection } from './selection';
+import { isShownOnViewport } from './viewport';
 
 /**
  * @param {Element} element
@@ -43,8 +44,7 @@ const isShown = (button) => {
 	const applyOn = button.dataset.applyOn || '';
 	if (applyOn === 'md') return true;
 
-	const viewport = window.kirkiViewports?.[applyOn];
-	return Boolean(viewport) && window.innerWidth <= viewport.value;
+	return isShownOnViewport(applyOn, window.innerWidth);
 };
 
 /**

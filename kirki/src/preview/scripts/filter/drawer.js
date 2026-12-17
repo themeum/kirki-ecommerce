@@ -1,7 +1,8 @@
-import { DRAWER_TRIGGER_SELECTOR, PANEL_SELECTOR, WRAPPER_SELECTOR } from './constants';
-import { isDrawerViewportVisible } from '../../../Elements/EcomAction/filterDrawerViewport';
+import { APPLY_SELECTOR, DRAWER_TRIGGER_SELECTOR, PANEL_SELECTOR, WRAPPER_SELECTOR } from './constants';
+import { isShownOnViewport } from './viewport';
 import { getSettings } from '../globalAssets/settings';
 import { applySettingsStyles, playEnterAnimation, showAsset } from '../globalAssets/styles/globalAssetStyles';
+import { holdPageScroll, releasePageScroll } from '../globalAssets/scrollLock';
 import { getFilterValues } from './store';
 import { getTargetCollections } from './collections';
 import { rerenderOptions } from './options';
@@ -37,18 +38,21 @@ const resolveDrawer = (trigger) => {
 
 	const section = trigger.closest('section');
 	if (!section) return null;
+	const inlinePanels = [...section.querySelectorAll(INLINE_SELECTOR)].filter((panel) => !panel.contains(trigger));
+	if (inlinePanels.length === 1 && inlinePanels[0].querySelector(APPLY_SELECTOR)) {
+		return makeDrawerTarget(inlinePanels[0], trigger);
+	}
 	const panels = [...section.querySelectorAll(DRAWER_PANEL_SELECTOR)].filter((panel) => !panel.contains(trigger));
 	if (panels.length === 1) {
 		return makeDrawerTarget(panels[0], trigger);
 	}
 
-	const inlinePanels = [...section.querySelectorAll(INLINE_SELECTOR)].filter((panel) => !panel.contains(trigger));
 	if (inlinePanels.length === 1) return makeDrawerTarget(inlinePanels[0], trigger);
 	return null;
 };
 
 const isShown = (trigger) =>
-	isDrawerViewportVisible(
+	isShownOnViewport(
 		trigger.dataset.filterShowOn || 'md',
 		window.innerWidth,
 		window.kirkiViewports,
@@ -56,10 +60,10 @@ const isShown = (trigger) =>
 
 const syncDrawerWidth = (drawer) => {
 	drawer.toggleAttribute('data-full-width',
-		isDrawerViewportVisible('mobileLandscape', window.innerWidth, window.kirkiViewports),
+		isShownOnViewport('mobileLandscape', window.innerWidth, window.kirkiViewports),
 	);
 	drawer.toggleAttribute('data-desktop',
-		!isDrawerViewportVisible('tablet', window.innerWidth, window.kirkiViewports),
+		!isShownOnViewport('tablet', window.innerWidth, window.kirkiViewports),
 	);
 };
 
@@ -87,7 +91,6 @@ export const closeFilterDrawer = (drawer) => {
 };
 
 export const syncDrawerTriggers = () => {
-	const sourceVisibility = new Map();
 	knownTriggers.forEach((trigger) => {
 		if (!trigger.isConnected) {
 			knownTriggers.delete(trigger);
@@ -95,13 +98,6 @@ export const syncDrawerTriggers = () => {
 		}
 		const visible = isShown(trigger);
 		trigger.dataset.filterTriggerVisible = String(visible);
-		const target = drawerTargets.get(trigger);
-		if (target?.source) sourceVisibility.set(target.source, (sourceVisibility.get(target.source) || false) || (visible && !trigger.disabled));
-	});
-	sourceVisibility.forEach((visible, source) => {
-		if (!sourceInitialState.has(source)) sourceInitialState.set(source, source.hasAttribute('data-filter-drawer-source'));
-		if (visible) source.setAttribute('data-filter-drawer-source', '');
-		else if (!sourceInitialState.get(source)) source.removeAttribute('data-filter-drawer-source');
 	});
 };
 
@@ -111,6 +107,19 @@ export const initDrawerTriggers = () => {
 		if (!drawerTargets.has(trigger) || !drawerTargets.get(trigger)?.panel?.isConnected) {
 			drawerTargets.set(trigger, resolveDrawer(trigger));
 		}
+	});
+	const sourceVisibility = new Map();
+	knownTriggers.forEach((trigger) => {
+		if (!trigger.isConnected) return;
+		const target = drawerTargets.get(trigger);
+		if (target?.source) sourceVisibility.set(target.source,
+			(sourceVisibility.get(target.source) || false) || (isShown(trigger) && !trigger.disabled),
+		);
+	});
+	sourceVisibility.forEach((visible, source) => {
+		if (!sourceInitialState.has(source)) sourceInitialState.set(source, source.hasAttribute('data-filter-drawer-source'));
+		if (visible) source.setAttribute('data-filter-drawer-source', '');
+		else if (!sourceInitialState.get(source)) source.removeAttribute('data-filter-drawer-source');
 	});
 	syncDrawerTriggers();
 };
@@ -161,7 +170,6 @@ const openFilterDrawer = (trigger, { panel, source, overlay: authoredOverlay }) 
 	if (source) addDesktopDrawerStyles(drawer);
 
 	const overlay = settings.overlayBackground ? authoredOverlay : null;
-	if (authoredOverlay) delete drawer.dataset.overlay;
 	const originalOverlayHidden = authoredOverlay?.hidden;
 	let overlayPosition;
 	if (overlay) {
@@ -171,29 +179,12 @@ const openFilterDrawer = (trigger, { panel, source, overlay: authoredOverlay }) 
 	}
 
 	const closeControl = findDesignedCloseControl(panel);
-	const originalCloseControlHidden = closeControl?.hidden;
-	let fallbackClose;
-	if (!closeControl && settings.closeButton === true) {
-		fallbackClose = document.createElement('button');
-		fallbackClose.type = 'button';
-		fallbackClose.className = 'kirki-filter-drawer-close';
-		fallbackClose.setAttribute('data-ecom-close', 'true');
-		fallbackClose.setAttribute('aria-label', heading?.textContent.trim()
-			? `Close ${heading.textContent.trim()}`
-			: 'Close filters');
-		fallbackClose.textContent = '×';
-		panel.prepend(fallbackClose);
-	}
-	if (closeControl && settings.closeButton === false) closeControl.hidden = true;
-
 	const background = [...document.body.children].filter((element) => !element.inert);
 	const close = () => {
 		document.removeEventListener('keydown', onKeyDown, true);
-		overlay?.removeEventListener('click', onOverlayClick, true);
-		if (closeControl) closeControl.hidden = originalCloseControlHidden;
+		releasePageScroll();
 		if (settings.apply === 'view-result') restoreDraft(panel);
 		panel.removeAttribute('data-filter-drawer-content');
-		fallbackClose?.remove();
 		if (!sourceWasHidden) source?.removeAttribute('data-filter-drawer-source');
 		if (overlayPosition) {
 			overlayPosition.replaceWith(overlay);
@@ -212,7 +203,7 @@ const openFilterDrawer = (trigger, { panel, source, overlay: authoredOverlay }) 
 	};
 
 	drawer.addEventListener('click', (event) => {
-		if (settings.closeButton !== false && closeControl?.contains(event.target)) {
+		if (closeControl?.contains(event.target)) {
 			event.preventDefault();
 			event.stopPropagation();
 			close();
@@ -220,13 +211,6 @@ const openFilterDrawer = (trigger, { panel, source, overlay: authoredOverlay }) 
 			close();
 		}
 	}, true);
-	const onOverlayClick = (event) => {
-		if (!settings.closeOnClickOutside) return;
-		event.preventDefault();
-		event.stopPropagation();
-		close();
-	};
-	overlay?.addEventListener('click', onOverlayClick, true);
 	const onKeyDown = (event) => {
 		if (event.key === 'Escape') {
 			event.preventDefault();
@@ -249,7 +233,7 @@ const openFilterDrawer = (trigger, { panel, source, overlay: authoredOverlay }) 
 			return;
 		}
 		const control = event.target.closest?.(CLOSE_CONTROL_SELECTOR);
-		if (!control || !panel.contains(control) || control.matches('button, input') || settings.closeButton === false) return;
+		if (!control || !panel.contains(control) || control.matches('button, input')) return;
 		if (event.key === 'Enter' || event.key === ' ') {
 			event.preventDefault();
 			control.click();
@@ -259,6 +243,7 @@ const openFilterDrawer = (trigger, { panel, source, overlay: authoredOverlay }) 
 	document.body.append(drawer);
 	background.forEach((element) => { element.inert = true; });
 	showAsset(drawer);
+	holdPageScroll(drawer);
 	playEnterAnimation(drawer);
 	trigger.setAttribute('aria-expanded', 'true');
 	openDrawer = { drawer, trigger, close };
