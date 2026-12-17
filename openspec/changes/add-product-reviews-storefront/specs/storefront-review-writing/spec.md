@@ -37,9 +37,9 @@ The dashboard order list, the orders page and the order details page SHALL show 
 | State of the order's products | Shown |
 | --- | --- |
 | None reviewed | "Write a Review" button |
-| Some reviewed | "Reviewed 1 of 3" button that opens the window for the rest |
+| Some reviewed | "Write a Review" button that opens the window for the rest |
 | All reviewed, and a review is older than the delivery of this order | "Update Your Review" button that opens the window with those reviews |
-| All reviewed, in every other case | "Reviewed" mark, with no button |
+| All reviewed, in every other case | "Reviewed · 5★" badge with the average of the customer's ratings for the order, and no button |
 
 #### Scenario: Order not delivered
 - **WHEN** an order is processing or shipped
@@ -47,7 +47,7 @@ The dashboard order list, the orders page and the order details page SHALL show 
 
 #### Scenario: Product reviewed from another place
 - **WHEN** the customer already reviewed the only product of a delivered order on the product page
-- **THEN** the order shows "Reviewed"
+- **THEN** the order shows the "Reviewed" badge with the rating of that review
 
 #### Scenario: Repeat order
 - **WHEN** the customer buys a reviewed product again and the new order is delivered

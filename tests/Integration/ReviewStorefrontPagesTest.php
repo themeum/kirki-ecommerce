@@ -272,9 +272,10 @@ class ReviewStorefrontPagesTest extends RestTestCase
         $order->update(['fulfillment_status' => FulfillmentStatus::DELIVERED, 'delivered_at' => gmdate('Y-m-d H:i:s')]);
         $this->assertStringContainsString('Write a Review', $rows());
 
-        $this->make_review($this->product_id, ['user_id' => $user_id]);
+        $this->make_review($this->product_id, ['user_id' => $user_id, 'rating' => 4]);
         $html = $rows();
         $this->assertStringContainsString('Reviewed', $html);
+        $this->assertStringContainsString('Rated 4 out of 5', $html);
         $this->assertStringNotContainsString('data-write-review', $html);
 
         Review::where('user_id', $user_id)->update(['created_at' => gmdate('Y-m-d H:i:s', time() - WEEK_IN_SECONDS), 'updated_at' => gmdate('Y-m-d H:i:s', time() - WEEK_IN_SECONDS)]);
@@ -284,7 +285,7 @@ class ReviewStorefrontPagesTest extends RestTestCase
         $this->assertStringNotContainsString('Reviewed', $rows());
     }
 
-    public function test_partly_reviewed_order_shows_the_progress(): void
+    public function test_partly_reviewed_order_shows_write_a_review(): void
     {
         $this->login_as_admin();
         $second_id = (int) $this->create_product(['status' => ProductStatus::PUBLISHED])['id'];
@@ -295,7 +296,8 @@ class ReviewStorefrontPagesTest extends RestTestCase
         $state = app(ReviewEligibilityService::class)->order_review_states([$order], $user_id)[$order->id];
         $html = $this->render('site.reviews.order-action', ['review' => $state, 'order_number' => $order->order_number]);
 
-        $this->assertStringContainsString('Reviewed 1 of 2', $html);
+        $this->assertStringContainsString('Write a Review', $html);
+        $this->assertStringNotContainsString('Reviewed', $html);
         $this->assertStringContainsString('data-write-review', $html);
         $this->assertSame('', trim($this->render('site.reviews.order-action', ['review' => null])));
     }

@@ -212,7 +212,8 @@ class ReviewEligibilityService
      *
      * @param iterable $orders  Orders of the user, with their items.
      * @param int      $user_id WordPress user ID.
-     * @return array<int, array<string, mixed>> Order ID => `reviewed_count`, `products` (the waiting ones as product_summary() gives
+     * @return array<int, array<string, mixed>> Order ID => `reviewed_count`, `rating` (the average of the user's ratings for the
+     *                                          reviewed products, null when none), `products` (the waiting ones as product_summary() gives
      *                                          them) and `updatable_products` (the same, with the `review` that is older than this delivery).
      */
     public function order_review_states(iterable $orders, int $user_id)
@@ -261,8 +262,11 @@ class ReviewEligibilityService
                 fn($product_id) => $this->timestamp($reviews[$product_id]->updated_at ?: $reviews[$product_id]->created_at) < $delivery_times[$order_id]
             );
 
+            $ratings = array_map(fn($product_id) => (int) $reviews[$product_id]->rating, array_diff($product_ids, $waiting_ids));
+
             $states[$order_id] = [
-                'reviewed_count' => count($product_ids) - count($waiting_ids),
+                'reviewed_count' => count($ratings),
+                'rating' => $ratings ? round(array_sum($ratings) / count($ratings), 1) : null,
                 'products' => array_map(fn($product_id) => $this->product_summary($products[$product_id]), array_values($waiting_ids)),
                 'updatable_products' => array_map(fn($product_id) => $this->product_summary($products[$product_id]) + [
                     'review' => [

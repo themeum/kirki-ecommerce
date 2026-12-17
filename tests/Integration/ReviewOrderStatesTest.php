@@ -65,6 +65,7 @@ class ReviewOrderStatesTest extends RestTestCase
 
         $state = $this->states([$order])[$order->id];
         $this->assertSame(0, $state['reviewed_count']);
+        $this->assertNull($state['rating']);
         $this->assertEqualsCanonicalizing($this->product_ids, array_column($state['products'], 'id'));
         $this->assertNotEmpty($state['products'][0]['title']);
         $this->assertNotEmpty($state['products'][0]['image']);
@@ -74,10 +75,11 @@ class ReviewOrderStatesTest extends RestTestCase
         $this->assertSame(1, $state['reviewed_count']);
         $this->assertCount(2, $state['products']);
 
-        $this->make_review($this->product_ids[1], ['user_id' => $this->user_id]);
-        $this->make_review($this->product_ids[2], ['user_id' => $this->user_id]);
+        $this->make_review($this->product_ids[1], ['user_id' => $this->user_id, 'rating' => 4]);
+        $this->make_review($this->product_ids[2], ['user_id' => $this->user_id, 'rating' => 4]);
         $state = $this->states([$order])[$order->id];
         $this->assertSame(3, $state['reviewed_count']);
+        $this->assertSame(4.3, $state['rating']);
         $this->assertSame([], $state['products']);
     }
 

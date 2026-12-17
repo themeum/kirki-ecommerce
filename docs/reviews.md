@@ -275,7 +275,8 @@ See section 5 for the status rules after an edit.
 ### 6.5 Review state of an order
 
 Each order of `GET /account/orders` has a `review` field: `reviewed_count`,
-`products`, the products that wait for a review (`id`, `title`, `slug`, `image`
+`rating` (the average of the customer's ratings for the reviewed products, with one
+decimal, `null` when none), `products`, the products that wait for a review (`id`, `title`, `slug`, `image`
 as an address), and `updatable_products`, the same fields with the customer's
 `review` (`id`, `rating`, `title`, `content`) when that review is older than the
 delivery of this order. It is `null` when the order is not delivered, when no product
@@ -487,7 +488,7 @@ and rating-only reviews last, with the note "Rating only, no written review".
 | ----- | --------------------- |
 | Product page | This product |
 | Dashboard, orders page, order details | Every product of a delivered order that waits for a review. The customer can skip products. |
-| The same places, for a repeat order | **Update Your Review**: when no product waits, the reviews that are older than the delivery of this order. Other reviewed orders show only "Reviewed". |
+| The same places, for a repeat order | **Update Your Review**: when no product waits, the reviews that are older than the delivery of this order. Other reviewed orders show the badge "Reviewed · 4.5★" with the customer's average rating. When only some products wait, the button is still "Write a Review". |
 
 The public order tracking page has no review action. The product page shows the
 action that fits the visitor:

@@ -21,9 +21,6 @@ if (empty($state)) {
     return;
 }
 
-$reviewed_count = (int) $state['reviewed_count'];
-$total          = $reviewed_count + count($state['products']);
-
 if (empty($state['products']) && !empty($state['updatable_products'])) :
     $window = ['products' => $state['updatable_products']];
     ?>
@@ -34,10 +31,17 @@ if (empty($state['products']) && !empty($state['updatable_products'])) :
     return;
 endif;
 
-if (empty($state['products'])) : ?>
+if (empty($state['products'])) :
+    $rating = (float) ($state['rating'] ?? 0);
+    $rating_text = number_format_i18n($rating, floor($rating) === $rating ? 0 : 1);
+    ?>
     <span class="kecom-order-reviewed">
         <?php Icon::render('check'); ?>
         <?php esc_html_e('Reviewed', 'kirki-ecommerce'); ?>
+        <span aria-hidden="true">&middot; <?php echo esc_html($rating_text); ?></span>
+        <?php Icon::render('star', ['size' => 14]); ?>
+        <?php /* translators: %s: rating, for example 4.5 */ ?>
+        <span class="kecom-sr-only"><?php echo esc_html(sprintf(__('Rated %s out of 5', 'kirki-ecommerce'), $rating_text)); ?></span>
     </span>
     <?php
     return;
@@ -46,12 +50,5 @@ endif;
 $window = ['products' => $state['products'], 'orderNumber' => $data['order_number'] ?? ''];
 ?>
 <button type="button" class="kecom-btn kecom-btn-secondary kecom-btn-sm" data-write-review x-data x-on:click="$dispatch('kecom-review-open', <?php echo esc_attr(wp_json_encode($window)); ?>)">
-    <?php
-    if ($reviewed_count > 0) {
-        /* translators: 1: number of reviewed products; 2: number of products in the order */
-        printf(esc_html__('Reviewed %1$s of %2$s', 'kirki-ecommerce'), esc_html(number_format_i18n($reviewed_count)), esc_html(number_format_i18n($total)));
-    } else {
-        esc_html_e('Write a Review', 'kirki-ecommerce');
-    }
-    ?>
+    <?php esc_html_e('Write a Review', 'kirki-ecommerce'); ?>
 </button>
