@@ -8,7 +8,7 @@ import { getTargetCollections } from './collections';
 import { rerenderOptions } from './options';
 import { getWrapperSelection } from './selection';
 import { writeSelection } from './sync';
-import { syncApplyButtons } from './panel';
+import { resolveDrawerPanel, syncApplyButtons } from './panel';
 import { refreshSummaries } from './summary';
 
 const findElement = (id) => id && document.querySelector(`[data-kirki="${CSS.escape(id)}"]`);
@@ -18,6 +18,12 @@ const AUTHORED_PANEL_SELECTOR = '[data-filter-drawer-panel]';
 const DRAWER_FRAME_SELECTOR = '[data-filter-drawer-frame]';
 const OVERLAY_SELECTOR = ':scope > [kirki-ecom-meta="overlay"]';
 const DRAWER_ASSET_ID = 'filter-drawer';
+const PANEL_SELECTORS = {
+	authored: AUTHORED_PANEL_SELECTOR,
+	dedicated: PANEL_SELECTOR,
+	frame: `${DRAWER_FRAME_SELECTOR} > :not([kirki-ecom-meta="overlay"])`,
+	inline: `${INLINE_SELECTOR}:not(${DRAWER_FRAME_SELECTOR})`,
+};
 
 const drawerTargets = new WeakMap();
 const knownTriggers = new Set();
@@ -33,22 +39,21 @@ const makeDrawerTarget = (panel, trigger) => {
 	return { panel, source, overlay };
 };
 
+function* getPanelScopes(trigger) {
+	for (let scope = trigger.closest('section') || document.body; scope; scope = scope.parentElement) {
+		yield scope;
+	}
+}
+
 const resolveDrawer = (trigger) => {
 	const linkedPanel = findElement(trigger.dataset.filterDrawerPanelId);
-	if (linkedPanel && linkedPanel !== trigger && !linkedPanel.contains(trigger)) {
-		return makeDrawerTarget(linkedPanel, trigger);
-	}
-
-	for (let scope = trigger.closest('section') || document.body; scope; scope = scope.parentElement) {
-		for (const selector of [AUTHORED_PANEL_SELECTOR, PANEL_SELECTOR,
-			`${DRAWER_FRAME_SELECTOR} > :not([kirki-ecom-meta="overlay"])`,
-			`${INLINE_SELECTOR}:not(${DRAWER_FRAME_SELECTOR})`]) {
-			const panels = [...scope.querySelectorAll(selector)].filter((panel) => !panel.contains(trigger));
-			if (panels.length === 1) return makeDrawerTarget(panels[0], trigger);
-			if (panels.length > 1) return null;
-		}
-	}
-	return null;
+	const panel = resolveDrawerPanel({
+		linkedPanel: linkedPanel && !linkedPanel.contains(trigger) ? linkedPanel : null,
+		scopes: getPanelScopes(trigger),
+		findCandidates: (scope, type) => [...scope.querySelectorAll(PANEL_SELECTORS[type])]
+			.filter((candidate) => !candidate.contains(trigger)),
+	});
+	return makeDrawerTarget(panel, trigger);
 };
 
 const isShown = (trigger) =>

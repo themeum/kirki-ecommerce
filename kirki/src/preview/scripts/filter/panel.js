@@ -19,6 +19,23 @@ import { getPicked } from './store';
 import { getWrapperSelection } from './selection';
 import { isShownOnViewport } from './viewport';
 
+/** Resolve the nearest drawer panel using the caller's canvas or DOM tree access. */
+export const resolveDrawerPanel = ({ linkedPanel, scopes, findCandidates, includeInline = true }) => {
+	if (linkedPanel) return linkedPanel;
+
+	const types = ['authored', 'dedicated', 'frame'];
+	if (includeInline) types.push('inline');
+
+	for (const scope of scopes) {
+		for (const type of types) {
+			const panels = findCandidates(scope, type);
+			if (panels.length === 1) return panels[0];
+			if (panels.length > 1) return null;
+		}
+	}
+	return null;
+};
+
 /**
  * @param {Element} element
  * @returns {HTMLElement|Document} The drawer or filter panel the element is in, or the page.
