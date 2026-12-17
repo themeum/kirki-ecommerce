@@ -444,6 +444,34 @@ class ReviewAdminApiTest extends RestTestCase
     }
 
     /**
+     * Status changes and replies keep `updated_at`, so the storefront shows "Edited on" only for an edit by the author.
+     *
+     * @return void
+     * @since 1.1.0
+     */
+    public function test_merchant_actions_keep_the_edit_date(): void
+    {
+        $product_id = $this->published_product();
+        $written_at = gmdate('Y-m-d H:i:s', time() - DAY_IN_SECONDS);
+        $review = $this->make_review($product_id, ['title' => 'Soft fabric', 'status' => ReviewStatus::PENDING, 'created_at' => $written_at]);
+
+        foreach (['approve', 'hide', 'spam', 'unapprove', 'approve'] as $action) {
+            $this->assert_api_success($this->request('POST', 'reviews/bulk', ['action' => $action, 'ids' => [$review->id]]));
+        }
+
+        $reply_id = (int) $this->assert_api_success($this->request('POST', "reviews/{$review->id}/replies", ['content' => 'Thank you.']), 201)['data']['id'];
+        $this->assert_api_success($this->request('PUT', "reviews/{$review->id}/replies/{$reply_id}", ['content' => 'Thank you again.']));
+        $this->assert_api_success($this->request('POST', "reviews/{$review->id}/replies", ['content' => 'One more note.']), 201);
+        $this->assert_api_success($this->request('DELETE', "reviews/{$review->id}/replies/{$reply_id}"));
+
+        $this->assertSame($written_at, (string) Review::find($review->id)->updated_at);
+
+        $html = $this->assert_api_success($this->request('GET', "products/{$product_id}/reviews", ['format' => 'html']))['data']['reviews']['results'];
+        $this->assertStringContainsString('Soft fabric', $html);
+        $this->assertStringNotContainsString('Edited on', $html);
+    }
+
+    /**
      * Setting the status a review already has succeeds and fires no hook.
      *
      * @return void
