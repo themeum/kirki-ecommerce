@@ -46,6 +46,8 @@ trait RendersLibraryAsset
                 (string) ($reference['assetId'] ?? '')
             );
             $template = $this->selected_template($asset, (string) ($reference['assetVariantId'] ?? ''));
+            // New ids per render, so the same asset can appear more than once on a page.
+            $template = apply_filters('kirki_regenerate_element_ids', $template);
 
             return is_array($template) ? $template : [];
         } catch (\Throwable $error) {

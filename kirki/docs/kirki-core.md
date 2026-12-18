@@ -135,6 +135,9 @@ What this means for module work:
 - Sites keep the old accepted row until the user updates or resets the asset in the Library. To check what a
   site has, read the row (see section 10).
 - Do not write code that depends on block positions or ids inside a template. Users edit templates.
+- `RendersLibraryAsset` gives each rendered template new element ids through Kirki's filter
+  `kirki_regenerate_element_ids` (`['blocks', 'styles', 'root']` in, same shape out), so the same asset can
+  appear more than once on a page. Without that filter the template keeps its stored ids.
 
 REST routes (`kirki/v1`): `GET /library-assets`, `POST /library-assets/sync`, `GET|POST /library-assets/template`,
 `GET /library-assets/preview`, `POST /library-assets/preview-batch`, `POST /library-assets/apply-update`,

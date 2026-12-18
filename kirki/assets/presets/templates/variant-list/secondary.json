@@ -5,10 +5,14 @@
 			"id": "k-vls00001",
 			"name": "states",
 			"title": "States",
-			"children": ["k-vls00002"],
+			"children": [
+				"k-vls00002"
+			],
 			"collapse": false,
 			"parentId": "body",
-			"styleIds": ["k-vas00001"],
+			"styleIds": [
+				"k-vas00001"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div",
@@ -24,10 +28,14 @@
 			"name": "kirki-ecom-item",
 			"title": "List variant selector",
 			"source": "KirkiEcommerce",
-			"children": ["k-vls00003"],
+			"children": [
+				"k-vls00003"
+			],
 			"collapse": false,
 			"parentId": "k-vls00001",
-			"styleIds": ["k-vas00002"],
+			"styleIds": [
+				"k-vas00002"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div",
@@ -46,10 +54,16 @@
 			"name": "kirki-ecom-items",
 			"title": "Size options",
 			"source": "KirkiEcommerce",
-			"children": ["k-vls00010", "k-vls00012", "k-vls00013"],
+			"children": [
+				"k-vls00010",
+				"k-vls00012",
+				"k-vls00013"
+			],
 			"collapse": false,
 			"parentId": "k-vls00002",
-			"styleIds": ["k-vas00003"],
+			"styleIds": [
+				"k-vas00003"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div",
@@ -63,10 +77,14 @@
 			"name": "kirki-ecom-item",
 			"title": "Size variant item",
 			"source": "KirkiEcommerce",
-			"children": ["k-vls00011"],
+			"children": [
+				"k-vls00011"
+			],
 			"collapse": false,
 			"parentId": "k-vls00003",
-			"styleIds": ["k-vas00010"],
+			"styleIds": [
+				"k-vas00010"
+			],
 			"className": "",
 			"properties": {
 				"tag": "button",
@@ -90,12 +108,16 @@
 			"source": "KirkiEcommerce",
 			"collapse": false,
 			"parentId": "k-vls00010",
-			"styleIds": ["k-vas00011"],
+			"styleIds": [
+				"k-vas00011"
+			],
 			"className": "",
 			"properties": {
 				"tag": "span",
 				"type": "variant-value",
-				"contents": ["L"]
+				"contents": [
+					"L"
+				]
 			},
 			"visibility": true,
 			"customTitle": "Variant value"
@@ -105,10 +127,14 @@
 			"name": "kirki-ecom-item",
 			"title": "Size variant item (default)",
 			"source": "KirkiEcommerce",
-			"children": ["k-vls00014"],
+			"children": [
+				"k-vls00014"
+			],
 			"collapse": false,
 			"parentId": "k-vls00003",
-			"styleIds": ["k-vas00012"],
+			"styleIds": [
+				"k-vas00012"
+			],
 			"className": "",
 			"properties": {
 				"tag": "button",
@@ -132,12 +158,16 @@
 			"source": "KirkiEcommerce",
 			"collapse": false,
 			"parentId": "k-vls00012",
-			"styleIds": ["k-vas00011"],
+			"styleIds": [
+				"k-vas00011"
+			],
 			"className": "",
 			"properties": {
 				"tag": "span",
 				"type": "variant-value",
-				"contents": ["M"]
+				"contents": [
+					"M"
+				]
 			},
 			"visibility": true,
 			"customTitle": "Variant value"
@@ -147,10 +177,15 @@
 			"name": "kirki-ecom-item",
 			"title": "Size variant item (disabled)",
 			"source": "KirkiEcommerce",
-			"children": ["k-vls00015", "k-d9wet51z"],
+			"children": [
+				"k-vls00015",
+				"k-d9wet51z"
+			],
 			"collapse": false,
 			"parentId": "k-vls00003",
-			"styleIds": ["k-vas00013"],
+			"styleIds": [
+				"k-vas00013"
+			],
 			"className": "",
 			"properties": {
 				"tag": "button",
@@ -174,12 +209,16 @@
 			"source": "KirkiEcommerce",
 			"collapse": false,
 			"parentId": "k-vls00013",
-			"styleIds": ["k-vas00011"],
+			"styleIds": [
+				"k-vas00011"
+			],
 			"className": "",
 			"properties": {
 				"tag": "span",
 				"type": "variant-value",
-				"contents": ["S"]
+				"contents": [
+					"S"
+				]
 			},
 			"visibility": true,
 			"customTitle": "Variant value"
@@ -192,7 +231,9 @@
 			"children": [],
 			"collapse": false,
 			"parentId": "k-vls00013",
-			"styleIds": ["k-a64e6odo"],
+			"styleIds": [
+				"k-a64e6odo"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div"

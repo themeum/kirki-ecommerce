@@ -10,6 +10,9 @@ For a code-level walkthrough of every ecommerce node and library Instance in the
 kirki/
   routes/api.php                    REST routes (kirki/ecommerce/v1), loaded by the plugin's router
   conf.js                           Insert-panel prebuilt URL from localized PHP data
+  package.json, vite.config.js      Build: `npm install && npm run build` here (or `npm run dev:kirki` from the
+                                    plugin root). Writes ../assets/js/kirki-{editor,preview}.min.js and
+                                    ../assets/css/kirki-preview.min.css. node_modules/ is gitignored and not shipped.
   docs/ecommerce-module.md          How the module works (agent and developer reference)
   docs/kirki-core.md                What the module uses from Kirki core
   docs/product-details.md           Product Details prebuilt code walkthrough
@@ -24,8 +27,6 @@ kirki/
       index.json                    Library provider catalog and variants
       templates/create.md          Instructions for authoring template JSON
       templates/                    Editable Builder templates by asset
-    js/editor.min.js                Built editor bundle
-    js/preview.min.js               Built frontend bundle
   core/
     KirkiCore.php                   bootstrap(): module constants and every add_action / add_filter
     Asset.php                       Editor and preview scripts (wp_kirki_ecommerce), is_editor()

@@ -12,7 +12,7 @@ defined('ABSPATH') || exit;
  * Editor page (?action=kirki): assets/js/kirki-editor.min.js.
  * Canvas iframe (?action=kirki&load_for=kirki-iframe): nothing.
  * Every other page where Kirki loads its frontend script: assets/js/kirki-preview.min.js and
- * assets/css/kirki-preview.min.css. All three are built by resources/kirki.
+ * assets/css/kirki-preview.min.css. All three are built by kirki/ (npm run build).
  * Both scripts get window.wp_kirki_ecommerce.
  */
 class Asset

@@ -915,7 +915,7 @@
 			"type": "class",
 			"name": "k tcd4xscx",
 			"variant": {
-				"md": "border-radius:12px;overflow:hidden;width:100%;aspect-ratio:0.8;undefined:[object Object];object-fit:cover;flex-shrink:1;margin:0px;"
+				"md": "border-radius:12px;overflow:hidden;width:100%;aspect-ratio:0.8;object-fit:cover;flex-shrink:1;margin:0px;"
 			},
 			"isGlobalStyle": false
 		},

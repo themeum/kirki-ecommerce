@@ -2,7 +2,7 @@
   "scripts": {
     "dev:app": "npm run dev --prefix resources/app",
     "dev:site": "npm run dev --prefix resources/site",
-    "dev:kirki": "npm run dev --prefix resources/kirki",
+    "dev:kirki": "npm run dev --prefix kirki",
     "dev": "npm run dev:app & npm run dev:site & npm run dev:kirki",
     "make:package": "bash bin/make-package.sh",
     "make:pot": "bash bin/make-pot.sh",

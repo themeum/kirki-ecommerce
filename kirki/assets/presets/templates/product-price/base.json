@@ -15,9 +15,14 @@
 			"className": "",
 			"id": "k-06c6dc777a",
 			"parentId": "body",
-			"styleIds": ["k-a4caa29c4a"],
+			"styleIds": [
+				"k-a4caa29c4a"
+			],
 			"customTitle": "Product price states",
-			"children": ["k-7a33ed426c", "k-5162b74332"]
+			"children": [
+				"k-7a33ed426c",
+				"k-5162b74332"
+			]
 		},
 		"k-7a33ed426c": {
 			"visibility": true,
@@ -32,9 +37,13 @@
 			"source": "kirki",
 			"id": "k-7a33ed426c",
 			"parentId": "k-06c6dc777a",
-			"styleIds": ["k-d19735661f"],
+			"styleIds": [
+				"k-d19735661f"
+			],
 			"customTitle": "Regular price only",
-			"children": ["k-e8d14ea432"]
+			"children": [
+				"k-e8d14ea432"
+			]
 		},
 		"k-e8d14ea432": {
 			"visibility": true,
@@ -49,9 +58,14 @@
 			"source": "KirkiEcommerce",
 			"id": "k-e8d14ea432",
 			"parentId": "k-7a33ed426c",
-			"styleIds": ["k-5a5627db25"],
+			"styleIds": [
+				"k-5a5627db25"
+			],
 			"customTitle": "Regular price",
-			"children": ["k-fa635a35c0", "k-d8398c4022"]
+			"children": [
+				"k-fa635a35c0",
+				"k-d8398c4022"
+			]
 		},
 		"k-fa635a35c0": {
 			"visibility": true,
@@ -61,13 +75,17 @@
 			"properties": {
 				"tag": "span",
 				"type": "currency-symbol",
-				"contents": ["$"]
+				"contents": [
+					"$"
+				]
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-fa635a35c0",
 			"parentId": "k-e8d14ea432",
-			"styleIds": ["k-e6f6244db9"],
+			"styleIds": [
+				"k-e6f6244db9"
+			],
 			"customTitle": "Currency symbol"
 		},
 		"k-d8398c4022": {
@@ -78,13 +96,17 @@
 			"properties": {
 				"tag": "span",
 				"type": "regular-price-amount",
-				"contents": ["68.00"]
+				"contents": [
+					"68.00"
+				]
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-d8398c4022",
 			"parentId": "k-e8d14ea432",
-			"styleIds": ["k-a5240a5d54"],
+			"styleIds": [
+				"k-a5240a5d54"
+			],
 			"customTitle": "Regular price amount"
 		},
 		"k-5162b74332": {
@@ -100,9 +122,15 @@
 			"source": "kirki",
 			"id": "k-5162b74332",
 			"parentId": "k-06c6dc777a",
-			"styleIds": ["k-283943b1b3"],
+			"styleIds": [
+				"k-283943b1b3"
+			],
 			"customTitle": "Sale price and savings",
-			"children": ["k-b721f24a36", "k-ad1e2da5b1", "k-965a2ae83f"]
+			"children": [
+				"k-b721f24a36",
+				"k-ad1e2da5b1",
+				"k-965a2ae83f"
+			]
 		},
 		"k-b721f24a36": {
 			"visibility": true,
@@ -117,9 +145,14 @@
 			"source": "KirkiEcommerce",
 			"id": "k-b721f24a36",
 			"parentId": "k-5162b74332",
-			"styleIds": ["k-5a5627db25"],
+			"styleIds": [
+				"k-5a5627db25"
+			],
 			"customTitle": "Sale price",
-			"children": ["k-489efc506f", "k-c4bed21569"]
+			"children": [
+				"k-489efc506f",
+				"k-c4bed21569"
+			]
 		},
 		"k-489efc506f": {
 			"visibility": true,
@@ -129,13 +162,17 @@
 			"properties": {
 				"tag": "span",
 				"type": "currency-symbol",
-				"contents": ["$"]
+				"contents": [
+					"$"
+				]
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-489efc506f",
 			"parentId": "k-b721f24a36",
-			"styleIds": ["k-3367685ea0"],
+			"styleIds": [
+				"k-3367685ea0"
+			],
 			"customTitle": "Currency symbol"
 		},
 		"k-c4bed21569": {
@@ -146,13 +183,17 @@
 			"properties": {
 				"tag": "span",
 				"type": "sale-price-amount",
-				"contents": ["68.00"]
+				"contents": [
+					"68.00"
+				]
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-c4bed21569",
 			"parentId": "k-b721f24a36",
-			"styleIds": ["k-fd64ac0d95"],
+			"styleIds": [
+				"k-fd64ac0d95"
+			],
 			"customTitle": "Sale price amount"
 		},
 		"k-ad1e2da5b1": {
@@ -168,9 +209,14 @@
 			"source": "KirkiEcommerce",
 			"id": "k-ad1e2da5b1",
 			"parentId": "k-5162b74332",
-			"styleIds": ["k-5a5627db25"],
+			"styleIds": [
+				"k-5a5627db25"
+			],
 			"customTitle": "Regular price",
-			"children": ["k-b4f9ca63cc", "k-be57e68bd7"]
+			"children": [
+				"k-b4f9ca63cc",
+				"k-be57e68bd7"
+			]
 		},
 		"k-b4f9ca63cc": {
 			"visibility": true,
@@ -180,13 +226,17 @@
 			"properties": {
 				"tag": "span",
 				"type": "currency-symbol",
-				"contents": ["$"]
+				"contents": [
+					"$"
+				]
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-b4f9ca63cc",
 			"parentId": "k-ad1e2da5b1",
-			"styleIds": ["k-197e9ec65a"],
+			"styleIds": [
+				"k-197e9ec65a"
+			],
 			"customTitle": "Currency symbol"
 		},
 		"k-be57e68bd7": {
@@ -197,13 +247,17 @@
 			"properties": {
 				"tag": "span",
 				"type": "regular-price-amount",
-				"contents": ["80.00"]
+				"contents": [
+					"80.00"
+				]
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-be57e68bd7",
 			"parentId": "k-ad1e2da5b1",
-			"styleIds": ["k-0bead62820"],
+			"styleIds": [
+				"k-0bead62820"
+			],
 			"customTitle": "Regular price amount"
 		},
 		"k-965a2ae83f": {
@@ -218,9 +272,14 @@
 			"source": "kirki",
 			"id": "k-965a2ae83f",
 			"parentId": "k-5162b74332",
-			"styleIds": ["k-1418b7ac99"],
+			"styleIds": [
+				"k-1418b7ac99"
+			],
 			"customTitle": "Savings badge",
-			"children": ["k-ae6efd84ed", "k-63d0812934"]
+			"children": [
+				"k-ae6efd84ed",
+				"k-63d0812934"
+			]
 		},
 		"k-ae6efd84ed": {
 			"visibility": true,
@@ -229,13 +288,17 @@
 			"title": "Savings label",
 			"properties": {
 				"tag": "span",
-				"contents": ["SAVE"]
+				"contents": [
+					"SAVE"
+				]
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-ae6efd84ed",
 			"parentId": "k-965a2ae83f",
-			"styleIds": ["k-cb0e3af8b3"],
+			"styleIds": [
+				"k-cb0e3af8b3"
+			],
 			"customTitle": "Savings label"
 		},
 		"k-63d0812934": {
@@ -246,13 +309,17 @@
 			"properties": {
 				"tag": "span",
 				"type": "discount-amount",
-				"contents": ["16%"]
+				"contents": [
+					"16%"
+				]
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-63d0812934",
 			"parentId": "k-965a2ae83f",
-			"styleIds": ["k-f50707aedb"],
+			"styleIds": [
+				"k-f50707aedb"
+			],
 			"customTitle": "Discount amount"
 		}
 	},
