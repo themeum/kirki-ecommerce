@@ -88,6 +88,8 @@ export const ProductSettingsSchema = z
     display_layout: z.string().nullish(),
     is_enabled_reviews: z.boolean().nullish(),
     is_enabled_star_ratings: z.boolean().nullish(),
+    review_permission: z.string().nullish(),
+    review_moderation: z.string().nullish(),
     low_stock_threshold: z.number().nullish(),
   })
   .passthrough();
@@ -134,6 +136,10 @@ export const EmailNotificationSchema = z
     heading: z.string().nullish(),
     message: z.string().nullish(),
     shortcodes: z.array(z.object({ label: z.string(), value: z.string() })).nullish(),
+    delay_value: z.number().nullish(),
+    delay_unit: z.string().nullish(),
+    is_reminder_enabled: z.boolean().nullish(),
+    reminder_days: z.number().nullish(),
   })
   .passthrough();
 

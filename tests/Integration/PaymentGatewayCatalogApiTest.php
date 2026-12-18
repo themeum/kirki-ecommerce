@@ -2,11 +2,18 @@
 
 namespace Kirki\Ecommerce\Tests\Integration;
 
+use Kirki\Ecommerce\App\Constants\Hooks\DevHookNames;
+use Kirki\Ecommerce\App\Constants\OptionKeys;
 use Kirki\Ecommerce\App\Payment\PaymentGatewayCatalog;
+use Kirki\Ecommerce\App\Payment\PaymentManager;
+use Kirki\Ecommerce\App\Payment\PaymentProvider;
 use Kirki\Ecommerce\App\Payment\Facades\Payment;
 use Kirki\Ecommerce\Framework\Supports\Facades\Cache;
+use Kirki\Ecommerce\Framework\Supports\Facades\Option;
 use ZipArchive;
 use Kirki\Ecommerce\Tests\Support\RestTestCase;
+
+use function Kirki\Ecommerce\App\settings;
 
 class PaymentGatewayCatalogApiTest extends RestTestCase
 {
@@ -169,15 +176,16 @@ class PaymentGatewayCatalogApiTest extends RestTestCase
 
     public function test_listing_has_the_update_state_of_installed_gateways(): void
     {
+        $this->register_standin();
         $this->install_fake_plugin('1.0.0');
-        $this->fake_update_server('1.0.1');
+        $this->fake_update_server('1.0.1', ['id' => 'standin']);
 
         $data = $this->assert_api_success($this->request('GET', 'online-payments/installable'));
         $by_id = array_column($data['data'], null, 'id');
 
-        $this->assertSame('1.0.0', $by_id['paypal']['installed_version']);
-        $this->assertTrue($by_id['paypal']['update_available']);
-        $this->assertNull($by_id['paypal']['update_blocked_reason']);
+        $this->assertSame('1.0.0', $by_id['standin']['installed_version']);
+        $this->assertTrue($by_id['standin']['update_available']);
+        $this->assertNull($by_id['standin']['update_blocked_reason']);
 
         $this->assertNull($by_id['fakepay']['installed_version']);
         $this->assertFalse($by_id['fakepay']['update_available']);
@@ -186,16 +194,17 @@ class PaymentGatewayCatalogApiTest extends RestTestCase
 
     public function test_listing_reports_a_blocked_update(): void
     {
+        $this->register_standin();
         $this->install_fake_plugin('1.0.0');
-        $this->fake_update_server('1.0.1', ['requires_kirki_ecommerce' => '99.0.0']);
+        $this->fake_update_server('1.0.1', ['id' => 'standin', 'requires_kirki_ecommerce' => '99.0.0']);
 
         $data = $this->assert_api_success($this->request('GET', 'online-payments/installable'));
         $by_id = array_column($data['data'], null, 'id');
 
-        $this->assertFalse($by_id['paypal']['update_available']);
+        $this->assertFalse($by_id['standin']['update_available']);
         $this->assertSame(
             'This update needs Kirki eCommerce 99.0.0 or newer (you have ' . KIRKI_ECOMMERCE_VERSION . '). Update Kirki eCommerce first, then update this gateway.',
-            $by_id['paypal']['update_blocked_reason']
+            $by_id['standin']['update_blocked_reason']
         );
     }
 
@@ -297,8 +306,119 @@ class PaymentGatewayCatalogApiTest extends RestTestCase
         $this->assert_api_error($this->request('DELETE', 'online-payments/nope'), 404);
     }
 
-    public function test_remove_rejects_a_built_in_gateway(): void
+    public function test_remove_hides_paypal_and_keeps_its_settings(): void
     {
-        $this->assert_api_error($this->request('DELETE', 'online-payments/paypal'), 400);
+        $this->configure_paypal();
+        $saved = Option::get('paypal');
+
+        $this->assertSame(200, $this->request('DELETE', 'online-payments/paypal')->get_status());
+        $this->start_new_request();
+
+        $this->assertSame(['paypal'], settings(OptionKeys::PAYMENT_SETTINGS)->get('removed_providers'));
+        $this->assertSame($saved, Option::get('paypal'));
+        $this->assertNull(Payment::get_provider('paypal'));
+
+        $listed = $this->assert_api_success($this->request('GET', 'online-payments'));
+        $this->assertNotContains('paypal', array_column($listed['data'], 'id'));
+    }
+
+    public function test_remove_twice_is_not_found(): void
+    {
+        $this->assertSame(200, $this->request('DELETE', 'online-payments/paypal')->get_status());
+        $this->start_new_request();
+
+        $this->assert_api_error($this->request('DELETE', 'online-payments/paypal'), 404);
+    }
+
+    public function test_listing_has_one_bundled_paypal_entry_that_follows_removal(): void
+    {
+        $this->fake_server(hash('sha256', static::ZIP_BODY));
+
+        $data = $this->assert_api_success($this->request('GET', 'online-payments/installable'));
+        $paypal = array_values(array_filter($data['data'], fn($gateway) => $gateway['id'] === 'paypal'));
+
+        $this->assertCount(1, $paypal);
+        $this->assertTrue($paypal[0]['is_installed']);
+        $this->assertSame(Payment::get_provider('paypal')->icon(), $paypal[0]['icon']);
+        $this->assertNull($paypal[0]['installed_version']);
+        $this->assertFalse($paypal[0]['update_available']);
+
+        $this->assertSame(200, $this->request('DELETE', 'online-payments/paypal')->get_status());
+        $this->start_new_request();
+
+        $data = $this->assert_api_success($this->request('GET', 'online-payments/installable'));
+        $by_id = array_column($data['data'], null, 'id');
+
+        $this->assertFalse($by_id['paypal']['is_installed']);
+    }
+
+    public function test_install_adds_paypal_back_without_the_catalog(): void
+    {
+        $this->configure_paypal();
+        $settings_before = Payment::get_provider('paypal')->settings();
+
+        $this->assertSame(200, $this->request('DELETE', 'online-payments/paypal')->get_status());
+        $this->start_new_request();
+
+        $requests = [];
+        add_filter('pre_http_request', function ($reply, $args, $url) use (&$requests) {
+            $requests[] = $url;
+
+            return new \WP_Error('offline', 'offline');
+        }, 10, 3);
+
+        $data = $this->assert_api_success($this->request('POST', 'online-payments/install', ['id' => 'paypal']));
+        $this->start_new_request();
+
+        $this->assertSame('paypal', $data['data']['id']);
+        $this->assertSame([], $requests);
+        $this->assertSame([], settings(OptionKeys::PAYMENT_SETTINGS)->get('removed_providers'));
+        $this->assertTrue(Payment::get_provider('paypal')->enabled());
+        $this->assertSame($settings_before, Payment::get_provider('paypal')->settings());
+    }
+
+    public function test_listing_fails_when_the_server_is_down_and_paypal_is_removed(): void
+    {
+        $this->assertSame(200, $this->request('DELETE', 'online-payments/paypal')->get_status());
+        $this->start_new_request();
+        $this->fake_server(str_repeat('a', 64), true);
+
+        $this->assert_api_error($this->request('GET', 'online-payments/installable'), 503);
+    }
+
+    /**
+     * Save PayPal credentials and enable it, as a merchant would.
+     */
+    protected function configure_paypal(): void
+    {
+        $this->assert_api_success($this->request('PUT', 'online-payments/paypal', [
+            'data' => ['client_id' => 'client-123', 'client_secret' => 'secret-456'],
+        ]));
+        $this->assert_api_success($this->request('PATCH', 'online-payments/paypal', ['is_enabled' => true]));
+    }
+
+    /**
+     * Register an online gateway that stands in for an installed gateway plugin.
+     */
+    protected function register_standin(): void
+    {
+        add_filter(DevHookNames::PAYMENT_PROVIDERS, function ($providers) {
+            $providers[] = PaymentProvider::make(['id' => 'standin', 'name' => 'Stand-in']);
+
+            return $providers;
+        });
+
+        $this->start_new_request();
+    }
+
+    /**
+     * Drop the in-memory state, so the next call reads the database like a new request.
+     */
+    protected function start_new_request(): void
+    {
+        static::forget_singleton(PaymentManager::class);
+        $this->reset_facade_cache();
+        $this->reset_settings_factory_cache();
+        $this->reset_option_manager_cache();
     }
 }

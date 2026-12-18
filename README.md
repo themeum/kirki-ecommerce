@@ -21,7 +21,7 @@ chmod +x wpcli kirki-ecommerce-test bin/dev-up bin/dev-urls docker/scripts/*.sh
 source docker/scripts/dev-env.sh   # re-run in new terminals
 
 composer install   # installs deps and scopes themeum/framework into vendor/libraries/framework
-cd payments/kirki-stripe && composer install && cd ../..
+cd payments/kirki-ecommerce-stripe && composer install && cd ../..
 
 bin/dev-up --build                      # creates .env, picks free ports, runs docker compose up -d
 docker compose logs -f wordpress-init   # first run only — wait for WP install
@@ -119,8 +119,18 @@ wpcli help kirki
 ```bash
 wpcli kirki migrate
 wpcli kirki migrate:fresh --seed
-wpcli kirki db:seed --class=ProductsSeeder
+wpcli kirki presets:cache   # optional: seed from the local preset files, without the bucket
 ```
+
+The seeder fills a store with the sample products of every industry, their attributes and
+images from the preset bucket (see [`docs/preset-data.md`](docs/preset-data.md)), and adds
+coupons, about five years of orders, and product reviews in every status. The first run
+downloads 352 images, so it is slow. Later runs on the same site use them again. With
+`presets:cache`, the product data comes from this repository, but images still download.
+
+Check the plugin log after a seeding. When a seeder fails, `db:seed` still prints
+"Seeder run successfully", and the error is only in the log. `--class` has no effect at
+this time, because the command always runs `DatabaseSeeder`.
 
 The seeders in `database/seeders/` are development tools. They are autoloaded only by
 `autoload-dev`, they run only in development mode, and `npm run make:package` does not

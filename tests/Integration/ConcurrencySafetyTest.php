@@ -29,11 +29,26 @@ use Kirki\Ecommerce\App\Supports\OrderNumberGenerator;
 use Kirki\Ecommerce\Framework\Supports\Facades\Date;
 use Kirki\Ecommerce\Framework\Supports\Facades\DB;
 use Kirki\Ecommerce\Framework\Exceptions\ValidationException;
+use Kirki\Ecommerce\App\Facades\Money;
+use Kirki\Ecommerce\Payments\Afterpay;
 use Kirki\Ecommerce\Payments\Amazonpay;
 use Kirki\Ecommerce\Payments\AmazonpayClient;
 use Kirki\Ecommerce\Payments\AmazonpaySigner;
+use Kirki\Ecommerce\Payments\Billplz;
+use Kirki\Ecommerce\Payments\Braintree;
+use Kirki\Ecommerce\Payments\BraintreeClient;
+use Kirki\Ecommerce\Payments\Mercadopago;
+use Kirki\Ecommerce\Payments\MercadopagoClient;
+use Kirki\Ecommerce\Payments\Paytabs;
+use Kirki\Ecommerce\Payments\PaytabsClient;
+use Kirki\Ecommerce\Payments\Revolut;
+use Kirki\Ecommerce\Payments\RevolutClient;
+use Kirki\Ecommerce\Payments\Xendit;
+use Kirki\Ecommerce\Payments\XenditClient;
+use Kirki\Ecommerce\Payments\XenditTransactionBuilder;
 use Kirki\Ecommerce\Payments\Bkash;
 use Kirki\Ecommerce\Payments\BkashRejectedException;
+use Kirki\Ecommerce\Payments\Clearpay;
 use Kirki\Ecommerce\Payments\Sslcommerz;
 use Kirki\Ecommerce\Payments\SslcommerzClient;
 use Kirki\Ecommerce\Framework\Supports\Facades\Option;
@@ -525,7 +540,7 @@ class ConcurrencySafetyTest extends RestTestCase
     protected function bkash_provider()
     {
         foreach (['BkashConstant', 'BkashRejectedException', 'BkashUnknownResultException', 'BkashClient', 'BkashTransactionBuilder', 'BkashPaymentCheckJob', 'Bkash'] as $class) {
-            require_once dirname(__DIR__, 2) . '/payments/kirki-bkash/src/' . $class . '.php';
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-bkash/src/' . $class . '.php';
         }
 
         return new class extends Bkash {
@@ -626,7 +641,7 @@ class ConcurrencySafetyTest extends RestTestCase
     protected function sslcommerz_provider()
     {
         foreach (['SslcommerzConstant', 'SslcommerzRejectedException', 'SslcommerzUnknownResultException', 'SslcommerzClient', 'SslcommerzTransactionBuilder', 'SslcommerzPaymentCheckJob', 'SslcommerzRefundCheckJob', 'Sslcommerz'] as $class) {
-            require_once dirname(__DIR__, 2) . '/payments/kirki-sslcommerz/src/' . $class . '.php';
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-sslcommerz/src/' . $class . '.php';
         }
 
         return new class extends Sslcommerz {
@@ -650,9 +665,7 @@ class ConcurrencySafetyTest extends RestTestCase
                 };
             }
 
-            protected function dispatch_refund_check(int $order_id, int $refund_id, int $check, int $delay): void
-            {
-            }
+            protected function dispatch_refund_check(int $order_id, int $refund_id, int $check, int $delay): void {}
         };
     }
 
@@ -775,7 +788,7 @@ class ConcurrencySafetyTest extends RestTestCase
     protected function amazon_pay_provider()
     {
         foreach (['AmazonpayConstant', 'AmazonpayRejectedException', 'AmazonpayUnknownResultException', 'AmazonpaySigner', 'AmazonpayClient', 'AmazonpayTransactionBuilder', 'AmazonpayNotificationVerifier', 'AmazonpayPaymentCheckJob', 'AmazonpayRefundCheckJob', 'Amazonpay'] as $class) {
-            require_once dirname(__DIR__, 2) . '/payments/kirki-amazon-pay/src/' . $class . '.php';
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-amazon-pay/src/' . $class . '.php';
         }
 
         return new class extends Amazonpay {
@@ -799,9 +812,7 @@ class ConcurrencySafetyTest extends RestTestCase
                 };
             }
 
-            protected function dispatch_refund_check(int $order_id, int $refund_id, int $check, int $delay): void
-            {
-            }
+            protected function dispatch_refund_check(int $order_id, int $refund_id, int $check, int $delay): void {}
         };
     }
 
@@ -824,6 +835,842 @@ class ConcurrencySafetyTest extends RestTestCase
             'statusDetails' => ['state' => 'Captured', 'reasonCode' => $reason_code],
             'releaseEnvironment' => 'Sandbox',
         ];
+    }
+
+    /**
+     * The real Afterpay provider registers under its own ID as an online provider.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_afterpay_provider_has_its_id(): void
+    {
+        $provider = $this->afterpay_provider();
+
+        $this->assertSame('afterpay', $provider->id());
+        $this->assertFalse($provider->is_offline());
+        $this->assertSame('Afterpay', $provider->title());
+    }
+
+    /**
+     * Two Afterpay confirmations of one approved payment settle the order once.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_two_afterpay_settlements_of_one_payment_apply_once(): void
+    {
+        $id = $this->create_order()['id'];
+        OrderFacade::set_payment_metadata($id, wp_json_encode(['token' => 'TOKEN-1', 'started' => time()]));
+        $order = Order::find($id);
+        $payment = [
+            'id' => 'AP-1',
+            'token' => 'TOKEN-1',
+            'status' => 'APPROVED',
+            'paymentState' => 'CAPTURED',
+            'originalAmount' => ['amount' => number_format($order->invoiced_total / 100, 2, '.', ''), 'currency' => $order->currency_code],
+        ];
+        $provider = $this->afterpay_provider();
+
+        $this->assertSame('paid', $provider->settle($id, $payment));
+        $paid_at = Order::find($id)->paid_at;
+        $this->assertSame('already_paid', $provider->settle($id, $payment));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertEquals($paid_at, Order::find($id)->paid_at);
+        $this->assertSame('AP-1', Order::find($id)->payment_transaction_id);
+        $this->assertSame('TOKEN-1', Order::find($id)->payment_metadata['gateway']['token']);
+        $this->assertSame('CAPTURED', Order::find($id)->payment_metadata['gateway']['paymentState']);
+        $this->assertSame(1, $this->payment_completed_count($id));
+    }
+
+    /**
+     * Make an Afterpay provider that exposes its settlement path.
+     *
+     * @return Afterpay
+     * @since 1.0.0
+     */
+    protected function afterpay_provider()
+    {
+        foreach (['AfterpayConstant', 'AfterpayRejectedException', 'AfterpayUnknownResultException', 'AfterpayClient', 'AfterpayTransactionBuilder', 'AfterpayPaymentCheckJob', 'AfterpayRefundCheckJob', 'Afterpay'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-afterpay/src/' . $class . '.php';
+        }
+
+        return new class extends Afterpay {
+            public function settle(int $order_id, array $payment): string
+            {
+                return $this->apply_settlement($order_id, (string) $payment['token'], $payment);
+            }
+
+            public function settings_key(): string
+            {
+                return (string) $this->settings_key;
+            }
+        };
+    }
+
+    /**
+     * The real Clearpay provider registers under its own ID as an online provider.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_clearpay_provider_has_its_id(): void
+    {
+        $provider = $this->clearpay_provider();
+
+        $this->assertSame('clearpay', $provider->id());
+        $this->assertFalse($provider->is_offline());
+        $this->assertSame('Clearpay', $provider->title());
+        $this->assertSame(['GBP'], $provider->supported_currencies());
+    }
+
+    /**
+     * Two Clearpay confirmations of one approved payment settle the order once.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_two_clearpay_settlements_of_one_payment_apply_once(): void
+    {
+        $id = $this->create_order()['id'];
+        OrderFacade::set_payment_metadata($id, wp_json_encode(['token' => 'TOKEN-1', 'started' => time()]));
+        $order = Order::find($id);
+        $payment = [
+            'id' => 'CP-1',
+            'token' => 'TOKEN-1',
+            'status' => 'APPROVED',
+            'paymentState' => 'CAPTURED',
+            'originalAmount' => ['amount' => number_format($order->invoiced_total / 100, 2, '.', ''), 'currency' => $order->currency_code],
+        ];
+        $provider = $this->clearpay_provider();
+
+        $this->assertSame('paid', $provider->settle($id, $payment));
+        $paid_at = Order::find($id)->paid_at;
+        $this->assertSame('already_paid', $provider->settle($id, $payment));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertEquals($paid_at, Order::find($id)->paid_at);
+        $this->assertSame('CP-1', Order::find($id)->payment_transaction_id);
+        $this->assertSame(1, $this->payment_completed_count($id));
+    }
+
+    /**
+     * With both add-ons loaded, each provider has its own class and settings key.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_afterpay_and_clearpay_load_together_with_their_own_settings(): void
+    {
+        $afterpay = $this->afterpay_provider();
+        $clearpay = $this->clearpay_provider();
+
+        $this->assertInstanceOf(Afterpay::class, $afterpay);
+        $this->assertNotInstanceOf(Clearpay::class, $afterpay);
+        $this->assertInstanceOf(Clearpay::class, $clearpay);
+        $this->assertNotInstanceOf(Afterpay::class, $clearpay);
+        $this->assertSame('afterpay', $afterpay->settings_key());
+        $this->assertSame('clearpay', $clearpay->settings_key());
+    }
+
+    /**
+     * Make a Clearpay provider that exposes its settlement path.
+     *
+     * @return Clearpay
+     * @since 1.0.0
+     */
+    protected function clearpay_provider()
+    {
+        foreach (['ClearpayConstant', 'ClearpayRejectedException', 'ClearpayUnknownResultException', 'ClearpayClient', 'ClearpayTransactionBuilder', 'ClearpayPaymentCheckJob', 'ClearpayRefundCheckJob', 'Clearpay'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-clearpay/src/' . $class . '.php';
+        }
+
+        return new class extends Clearpay {
+            public function settle(int $order_id, array $payment): string
+            {
+                return $this->apply_settlement($order_id, (string) $payment['token'], $payment);
+            }
+
+            public function settings_key(): string
+            {
+                return (string) $this->settings_key;
+            }
+        };
+    }
+
+    /**
+     * The real Braintree provider registers under its own ID as an online provider.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_braintree_provider_has_its_id(): void
+    {
+        $provider = $this->braintree_provider();
+
+        $this->assertSame('braintree', $provider->id());
+        $this->assertFalse($provider->is_offline());
+    }
+
+    /**
+     * Two Braintree confirmations of one captured transaction settle the order once.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_two_braintree_settlements_of_one_transaction_apply_once(): void
+    {
+        $id = $this->create_order()['id'];
+        OrderFacade::set_payment_metadata($id, wp_json_encode(['attempt' => $id . '-a1b2c3d4e5f6']));
+        $transaction = $this->braintree_transaction($id, 'APPROVE');
+        $provider = $this->braintree_provider();
+
+        $this->assertSame('paid', $provider->settle($id, $transaction));
+        $paid_at = Order::find($id)->paid_at;
+        $this->assertSame('already_paid', $provider->settle($id, $transaction));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertEquals($paid_at, Order::find($id)->paid_at);
+        $this->assertSame('dHJhbnNhY3Rpb25fMQ', Order::find($id)->payment_transaction_id);
+        $this->assertSame($id . '-a1b2c3d4e5f6', Order::find($id)->payment_metadata['gateway']['attempt']);
+        $this->assertSame('dHJhbnNhY3Rpb25fMQ', Order::find($id)->payment_metadata['gateway']['transaction_id']);
+        $this->assertSame(1, $this->payment_completed_count($id));
+    }
+
+    /**
+     * A Braintree transaction under fraud review ends paid and on hold, from a pending and from a failed order.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_reviewed_braintree_transaction_ends_paid_and_on_hold(): void
+    {
+        $pending = $this->create_order()['id'];
+        $failed = $this->create_order()['id'];
+        OrderFacade::mark_payment_as_failed($failed);
+
+        foreach ([$pending, $failed] as $id) {
+            $this->assertSame('paid', $this->braintree_provider()->settle($id, $this->braintree_transaction($id, 'REVIEW')));
+            $this->assertSame(OrderStatus::ON_HOLD_PAID, Order::find($id)->order_status);
+        }
+    }
+
+    /**
+     * An accepted Braintree refund stays pending with its reference, and a check completes it.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_braintree_refund_stays_pending_until_a_check_completes_it(): void
+    {
+        $id = $this->create_order()['id'];
+        $this->make_refundable($id);
+        $order = Order::find($id);
+        $order->payment_transaction_id = 'dHJhbnNhY3Rpb25fMQ';
+        $amount = $this->refundable_minor($id);
+        $provider = $this->braintree_provider();
+
+        DB::begin_transaction();
+        $refund = $order->refunds()->create(['invoiced_amount' => $amount, 'reason' => 'Test', 'refund_type' => 'full', 'created_at' => Date::now()]);
+        $this->assertTrue($provider->refund($order, $refund));
+        DB::commit();
+
+        $stored = Order::find($id)->refunds->first();
+        $this->assertSame(RefundStatus::PENDING, $stored->status);
+        $this->assertSame('cmVmdW5kXzE', $stored->refund_id);
+
+        $provider->run_refund_check($id, (int) $stored->id, 0);
+
+        $stored = Order::find($id)->refunds->first();
+        $this->assertSame(RefundStatus::COMPLETED, $stored->status);
+        $this->assertSame('cmVmdW5kXzE', $stored->refund_id);
+    }
+
+    /**
+     * Make a Braintree provider that exposes its settlement path and answers refunds itself.
+     *
+     * @return Braintree
+     * @since 1.0.0
+     */
+    protected function braintree_provider()
+    {
+        foreach (['BraintreeConstant', 'BraintreeQuery', 'BraintreeRejectedException', 'BraintreeUnknownResultException', 'BraintreeClient', 'BraintreeTransactionBuilder', 'BraintreeCheckout', 'BraintreeWebhookVerifier', 'BraintreePaymentCheckJob', 'BraintreeRefundCheckJob', 'Braintree'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-braintree/src/' . $class . '.php';
+        }
+
+        return new class extends Braintree {
+            public function settle(int $order_id, array $transaction): string
+            {
+                return $this->apply_settlement($order_id, $transaction);
+            }
+
+            protected function get_client(): BraintreeClient
+            {
+                return new class('PK', 'SK', true) extends BraintreeClient {
+                    public function reverse_transaction(array $input): array
+                    {
+                        return ['__typename' => 'Refund', 'id' => 'cmVmdW5kXzE', 'status' => 'SUBMITTED_FOR_SETTLEMENT'];
+                    }
+
+                    public function refund_transaction(array $input): array
+                    {
+                        return ['id' => 'cmVmdW5kXzE', 'status' => 'SUBMITTED_FOR_SETTLEMENT'];
+                    }
+
+                    protected function send(string $document, array $variables = []): array
+                    {
+                        throw new \RuntimeException('The test client makes no HTTP call.');
+                    }
+
+                    public function get_node(string $id): ?array
+                    {
+                        return ['__typename' => 'Refund', 'id' => $id, 'status' => 'SETTLED'];
+                    }
+                };
+            }
+
+            protected function dispatch_refund_check(int $order_id, int $refund_id, int $check, int $delay): void {}
+        };
+    }
+
+    /**
+     * Make a Braintree captured transaction that matches an order.
+     *
+     * @param int    $order_id      Order ID.
+     * @param string $risk_decision The Braintree risk decision.
+     * @return array<string, mixed>
+     * @since 1.0.0
+     */
+    protected function braintree_transaction(int $order_id, string $risk_decision): array
+    {
+        $order = Order::find($order_id);
+
+        return [
+            'id' => 'dHJhbnNhY3Rpb25fMQ',
+            'legacyId' => 'abc123',
+            'status' => 'SUBMITTED_FOR_SETTLEMENT',
+            'orderId' => $order_id . '-a1b2c3d4e5f6',
+            'amount' => ['value' => number_format($order->invoiced_total / 100, 2, '.', ''), 'currencyCode' => $order->currency_code],
+            'riskData' => ['decision' => $risk_decision],
+            'paymentMethodSnapshot' => ['__typename' => 'CreditCardTransactionDetails', 'creditCard' => ['brandCode' => 'VISA', 'last4' => '1111']],
+        ];
+    }
+
+    /**
+     * The real Mercado Pago provider registers under its own ID as an online provider.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_mercado_pago_provider_has_its_id(): void
+    {
+        $provider = $this->mercado_pago_provider();
+
+        $this->assertSame('mercado-pago', $provider->id());
+        $this->assertFalse($provider->is_offline());
+    }
+
+    /**
+     * Two Mercado Pago confirmations of one approved payment settle the order once.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_two_mercado_pago_settlements_of_one_payment_apply_once(): void
+    {
+        $id = $this->create_order()['id'];
+        OrderFacade::set_payment_metadata($id, wp_json_encode(['reference' => $id . '-a1b2c3d4e5f6']));
+        $order = Order::find($id);
+        $payment = [
+            'id' => 123456789,
+            'status' => 'approved',
+            'external_reference' => $id . '-a1b2c3d4e5f6',
+            'transaction_amount' => (float) number_format($order->invoiced_total / 100, 2, '.', ''),
+            'currency_id' => $order->currency_code,
+            'live_mode' => false,
+        ];
+        $provider = $this->mercado_pago_provider();
+
+        $this->assertSame('paid', $provider->settle($id, $payment));
+        $paid_at = Order::find($id)->paid_at;
+        $this->assertSame('already_paid', $provider->settle($id, $payment));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertEquals($paid_at, Order::find($id)->paid_at);
+        $this->assertSame('123456789', Order::find($id)->payment_transaction_id);
+        $this->assertSame($id . '-a1b2c3d4e5f6', Order::find($id)->payment_metadata['gateway']['reference']);
+        $this->assertSame('123456789', Order::find($id)->payment_metadata['gateway']['payment_id']);
+        $this->assertSame(1, $this->payment_completed_count($id));
+    }
+
+    /**
+     * An accepted Mercado Pago refund stays pending with its reference, and a check completes it.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_mercado_pago_refund_stays_pending_until_a_check_completes_it(): void
+    {
+        $id = $this->create_order()['id'];
+        $this->make_refundable($id);
+        OrderFacade::set_transaction_id($id, '123456789');
+        $order = Order::find($id);
+        $amount = $this->refundable_minor($id);
+        $provider = $this->mercado_pago_provider();
+
+        DB::begin_transaction();
+        $refund = $order->refunds()->create(['invoiced_amount' => $amount, 'reason' => 'Test', 'refund_type' => 'full', 'created_at' => Date::now()]);
+        $this->assertTrue($provider->refund($order, $refund));
+        DB::commit();
+
+        $stored = Order::find($id)->refunds->first();
+        $this->assertSame(RefundStatus::PENDING, $stored->status);
+        $this->assertSame('9001', $stored->refund_id);
+
+        $provider->run_refund_check($id, (int) $stored->id, 0);
+
+        $this->assertSame(RefundStatus::COMPLETED, Order::find($id)->refunds->first()->status);
+    }
+
+    /**
+     * Make a Mercado Pago provider that exposes its settlement path and answers refunds itself.
+     *
+     * @return Mercadopago
+     * @since 1.0.0
+     */
+    protected function mercado_pago_provider()
+    {
+        foreach (['MercadopagoConstant', 'MercadopagoRejectedException', 'MercadopagoUnknownResultException', 'MercadopagoClient', 'MercadopagoTransactionBuilder', 'MercadopagoSignature', 'MercadopagoPaymentCheckJob', 'MercadopagoRefundCheckJob', 'Mercadopago'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-mercado-pago/src/' . $class . '.php';
+        }
+
+        return new class extends Mercadopago {
+            public function settle(int $order_id, array $payment): string
+            {
+                return $this->apply_settlement($order_id, $payment);
+            }
+
+            protected function get_client(): MercadopagoClient
+            {
+                return new class('TOKEN') extends MercadopagoClient {
+                    public function create_refund(string $payment_id, ?string $amount, string $idempotency_key): array
+                    {
+                        return ['id' => 9001, 'status' => 'approved'];
+                    }
+
+                    public function get_refund(string $payment_id, string $refund_id): array
+                    {
+                        return ['id' => (int) $refund_id, 'status' => 'approved'];
+                    }
+                };
+            }
+
+            protected function dispatch_refund_check(int $order_id, int $refund_id, int $check, int $delay): void {}
+        };
+    }
+
+    /**
+     * The real Revolut provider registers under its own ID as an online provider.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_revolut_provider_has_its_id(): void
+    {
+        $provider = $this->revolut_provider();
+
+        $this->assertSame('revolut', $provider->id());
+        $this->assertFalse($provider->is_offline());
+    }
+
+    /**
+     * Two Revolut confirmations of one completed Revolut order settle the order once.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_two_revolut_settlements_of_one_payment_apply_once(): void
+    {
+        $id = $this->create_order()['id'];
+        $revolut_order_id = '6516e61c-d279-a454-a837-bc52ce55ed49';
+        OrderFacade::set_payment_metadata($id, wp_json_encode(['reference' => $id . '-a1b2c3d4e5f6', 'revolut_order_id' => $revolut_order_id]));
+        $order = Order::find($id);
+        $revolut_order = [
+            'id' => $revolut_order_id,
+            'type' => 'payment',
+            'state' => 'completed',
+            'amount' => (int) $order->invoiced_total,
+            'currency' => $order->currency_code,
+            'payments' => [['id' => 'payment-1', 'state' => 'captured', 'payment_method' => ['type' => 'card']]],
+        ];
+        $provider = $this->revolut_provider();
+
+        $this->assertSame('paid', $provider->settle($id, $revolut_order));
+        $paid_at = Order::find($id)->paid_at;
+        $this->assertSame('already_paid', $provider->settle($id, $revolut_order));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertEquals($paid_at, Order::find($id)->paid_at);
+        $this->assertSame($revolut_order_id, Order::find($id)->payment_transaction_id);
+        $this->assertSame($id . '-a1b2c3d4e5f6', Order::find($id)->payment_metadata['gateway']['reference']);
+        $this->assertSame('payment-1', Order::find($id)->payment_metadata['gateway']['payment_id']);
+        $this->assertSame(1, $this->payment_completed_count($id));
+    }
+
+    /**
+     * An accepted Revolut refund stays pending with its refund order ID, and its webhook completes it.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_revolut_refund_stays_pending_until_its_webhook_completes_it(): void
+    {
+        $id = $this->create_order()['id'];
+        $this->make_refundable($id);
+        OrderFacade::set_transaction_id($id, '6516e61c-d279-a454-a837-bc52ce55ed49');
+        Order::where('id', $id)->update(['payment_provider' => 'revolut']);
+        $order = Order::find($id);
+        $amount = $this->refundable_minor($id);
+        $provider = $this->revolut_provider();
+
+        DB::begin_transaction();
+        $refund = $order->refunds()->create(['invoiced_amount' => $amount, 'reason' => 'Test', 'refund_type' => 'full', 'created_at' => Date::now()]);
+        $this->assertTrue($provider->refund($order, $refund));
+        DB::commit();
+
+        $stored = Order::find($id)->refunds->first();
+        $this->assertSame(RefundStatus::PENDING, $stored->status);
+        $this->assertSame('6852e9a6-5cf0-ac65-8182-6a9c251011ce', $stored->refund_id);
+
+        $body = wp_json_encode(['event' => 'ORDER_COMPLETED', 'order_id' => $stored->refund_id, 'merchant_order_ext_ref' => $id . '-r-' . str_repeat('a', 24)]);
+        $this->assertTrue($provider->handle_notification($body, '', ''));
+
+        $this->assertSame(RefundStatus::COMPLETED, Order::find($id)->refunds->first()->status);
+    }
+
+    /**
+     * Make a Revolut provider that exposes its settlement path and answers refunds itself.
+     *
+     * @return Revolut
+     * @since 1.0.0
+     */
+    protected function revolut_provider()
+    {
+        foreach (['RevolutConstant', 'RevolutRejectedException', 'RevolutUnknownResultException', 'RevolutClient', 'RevolutTransactionBuilder', 'Revolut'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-revolut/src/' . $class . '.php';
+        }
+
+        return new class extends Revolut {
+            public function settle(int $order_id, array $revolut_order): string
+            {
+                return $this->apply_settlement($order_id, $revolut_order);
+            }
+
+            protected function get_client(): RevolutClient
+            {
+                return new class('sk_test', true) extends RevolutClient {
+                    public function create_refund(string $order_id, array $payload, string $idempotency_key): array
+                    {
+                        return ['id' => '6852e9a6-5cf0-ac65-8182-6a9c251011ce', 'type' => 'refund', 'state' => 'processing', 'payments' => [['state' => 'refund_validated']]];
+                    }
+
+                    public function get_order(string $order_id): array
+                    {
+                        return ['id' => $order_id, 'type' => 'refund', 'state' => 'completed'];
+                    }
+                };
+            }
+        };
+    }
+
+    /**
+     * A Flutterwave return and webhook for one payment settle the order once, and an accepted refund
+     * stays pending until the refund webhook completes it.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_flutterwave_payment_settles_once_and_its_webhook_completes_the_refund(): void
+    {
+        $id = $this->create_order()['id'];
+        Order::where('id', $id)->update(['payment_provider' => 'flutterwave']);
+        $reference = $id . '-a1b2c3d4e5f6';
+        OrderFacade::set_payment_metadata($id, wp_json_encode(['reference' => $reference]));
+        $order = Order::find($id);
+        $transaction = [
+            'id' => 285959875,
+            'tx_ref' => $reference,
+            'status' => 'successful',
+            'amount' => $order->invoiced_total / 100,
+            'currency' => $order->currency_code,
+        ];
+        $provider = $this->flutterwave_provider($transaction);
+        $this->assertSame('flutterwave', $provider->id());
+
+        $provider->handle_browser_return($reference, '285959875');
+        $this->assertTrue($provider->handle_notification(wp_json_encode(['event' => 'charge.completed', 'data' => $transaction]), 'test-hash'));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertSame('285959875', Order::find($id)->payment_transaction_id);
+        $this->assertSame(1, $this->payment_completed_count($id));
+
+        $this->make_refundable($id);
+        $order = Order::find($id);
+
+        DB::begin_transaction();
+        $refund = $order->refunds()->create(['invoiced_amount' => $this->refundable_minor($id), 'reason' => 'Test', 'refund_type' => 'full', 'created_at' => Date::now()]);
+        $this->assertTrue($provider->refund($order, $refund));
+        DB::commit();
+
+        $this->assertSame(RefundStatus::PENDING, Order::find($id)->refunds->first()->status);
+
+        $this->assertTrue($provider->handle_notification(wp_json_encode(['id' => 75923, 'status' => 'completed', 'TransactionId' => 285959875]), 'test-hash'));
+
+        $this->assertSame(RefundStatus::COMPLETED, Order::find($id)->refunds->first()->status);
+    }
+
+    /**
+     * Make a real Flutterwave provider whose API answers come from the test.
+     *
+     * @param array $transaction The transaction that the verify call returns.
+     * @return \Kirki\Ecommerce\Payments\Flutterwave
+     * @since 1.0.0
+     */
+    protected function flutterwave_provider(array $transaction)
+    {
+        foreach (['FlutterwaveConstant', 'FlutterwaveRejectedException', 'FlutterwaveUnknownResultException', 'FlutterwaveClient', 'FlutterwaveTransactionBuilder', 'Flutterwave'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-flutterwave/src/' . $class . '.php';
+        }
+
+        return new class($transaction) extends \Kirki\Ecommerce\Payments\Flutterwave {
+            protected $transaction;
+
+            public function __construct(array $transaction)
+            {
+                parent::__construct();
+
+                $this->transaction = $transaction;
+                $this->settings = ['secret_key' => 'FLWSECK_TEST-x', 'webhook_secret' => 'test-hash'];
+            }
+
+            protected function get_client(): \Kirki\Ecommerce\Payments\FlutterwaveClient
+            {
+                return new class($this->transaction) extends \Kirki\Ecommerce\Payments\FlutterwaveClient {
+                    protected $transaction;
+
+                    public function __construct(array $transaction)
+                    {
+                        $this->transaction = $transaction;
+                    }
+
+                    public function verify_transaction(string $transaction_id): array
+                    {
+                        return $this->transaction;
+                    }
+
+                    public function refund_transaction(string $transaction_id, string $amount): array
+                    {
+                        return ['id' => 75923, 'status' => 'completed'];
+                    }
+                };
+            }
+        };
+    }
+
+    /**
+     * A PayTabs return and webhook of one authorised transaction settle the order once.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_a_paytabs_return_and_webhook_settle_one_payment_once(): void
+    {
+        $id = $this->create_order()['id'];
+        $reference = $id . '-a1b2c3d4e5f6';
+        Order::where('id', $id)->update(['payment_provider' => 'paytabs']);
+        OrderFacade::set_payment_metadata($id, wp_json_encode(['reference' => $reference, 'tran_ref' => 'TST1']));
+        $order = Order::find($id);
+        $provider = $this->paytabs_provider([
+            'TST1' => [
+                'tran_ref' => 'TST1',
+                'tran_type' => 'Sale',
+                'cart_id' => $reference,
+                'cart_currency' => $order->currency_code,
+                'cart_amount' => (string) Money::from_minor((int) $order->invoiced_total, $order->currency_code)->getAmount(),
+                'payment_result' => ['response_status' => 'A'],
+            ],
+        ]);
+
+        $provider->handle_browser_return(['cartId' => $reference, 'tranRef' => 'TST1']);
+        $paid_at = Order::find($id)->paid_at;
+        $body = wp_json_encode(['tran_ref' => 'TST1', 'cart_id' => $reference]);
+        $this->assertTrue($provider->handle_notification($body, hash_hmac('sha256', $body, 'server-key')));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertEquals($paid_at, Order::find($id)->paid_at);
+        $this->assertSame('TST1', Order::find($id)->payment_transaction_id);
+        $this->assertSame($reference, Order::find($id)->payment_metadata['gateway']['reference']);
+        $this->assertSame(1, $this->payment_completed_count($id));
+    }
+
+    /**
+     * An accepted PayTabs refund stays pending with its reference, and its webhook completes it.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_paytabs_refund_stays_pending_until_its_webhook_completes_it(): void
+    {
+        $id = $this->create_order()['id'];
+        $this->make_refundable($id);
+        OrderFacade::set_transaction_id($id, 'TST1');
+        Order::where('id', $id)->update(['payment_provider' => 'paytabs']);
+        $order = Order::find($id);
+        $amount = $this->refundable_minor($id);
+        $reference = sprintf('R%d-0-%d', $id, $amount);
+        $provider = $this->paytabs_provider([
+            'TST2' => ['tran_ref' => 'TST2', 'tran_type' => 'Refund', 'cart_id' => $reference, 'payment_result' => ['response_status' => 'A']],
+        ]);
+
+        DB::begin_transaction();
+        $refund = $order->refunds()->create(['invoiced_amount' => $amount, 'reason' => 'Test', 'refund_type' => 'full', 'created_at' => Date::now()]);
+        $this->assertTrue($provider->refund($order, $refund));
+        DB::commit();
+
+        $this->assertSame(RefundStatus::PENDING, Order::find($id)->refunds->first()->status);
+        $this->assertSame('TST2', Order::find($id)->refunds->first()->refund_id);
+
+        $body = wp_json_encode(['tran_ref' => 'TST2', 'cart_id' => $reference]);
+        $this->assertTrue($provider->handle_notification($body, hash_hmac('sha256', $body, 'server-key')));
+
+        $this->assertSame(RefundStatus::COMPLETED, Order::find($id)->refunds->first()->status);
+    }
+
+    /**
+     * Make a PayTabs provider whose API answers from the given transactions. A refund request
+     * answers with the first one.
+     *
+     * @param array<string, array<string, mixed>> $transactions Transactions by their reference.
+     * @return Paytabs
+     * @since 1.0.0
+     */
+    protected function paytabs_provider(array $transactions)
+    {
+        foreach (['PaytabsConstant', 'PaytabsRejectedException', 'PaytabsUnknownResultException', 'PaytabsClient', 'PaytabsTransactionBuilder', 'Paytabs'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-paytabs/src/' . $class . '.php';
+        }
+
+        return new class($transactions) extends Paytabs {
+            protected $transactions;
+
+            public function __construct(array $transactions)
+            {
+                parent::__construct();
+
+                $this->transactions = $transactions;
+            }
+
+            protected function server_key(): string
+            {
+                return 'server-key';
+            }
+
+            protected function get_client(): PaytabsClient
+            {
+                return new class($this->transactions) extends PaytabsClient {
+                    protected $transactions;
+
+                    public function __construct(array $transactions)
+                    {
+                        $this->transactions = $transactions;
+                    }
+
+                    public function request(array $payload): array
+                    {
+                        return reset($this->transactions);
+                    }
+
+                    public function query_transaction(string $tran_ref): array
+                    {
+                        return $this->transactions[$tran_ref];
+                    }
+                };
+            }
+        };
+    }
+
+    /**
+     * The real Billplz provider registers under its own ID as an online provider with no webhook to set up.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_billplz_provider_has_its_id(): void
+    {
+        $provider = $this->billplz_provider();
+
+        $this->assertSame('billplz', $provider->id());
+        $this->assertFalse($provider->is_offline());
+        $this->assertFalse($provider->has_webhook());
+        $this->assertSame(['MYR'], $provider->supported_currencies());
+    }
+
+    /**
+     * Two Billplz confirmations of one paid bill settle the order once.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_two_billplz_settlements_of_one_bill_apply_once(): void
+    {
+        $id = $this->create_order()['id'];
+        $bill_id = 'e04e986d8f7bfaad';
+        Order::where('id', $id)->update(['currency_code' => 'MYR', 'payment_provider' => 'billplz']);
+        OrderFacade::set_transaction_id($id, 'billplz:' . $bill_id);
+        OrderFacade::set_payment_metadata($id, wp_json_encode(['bill_id' => $bill_id, 'collection_id' => 'testcollection']));
+        $order = Order::find($id);
+        $bill = [
+            'id' => $bill_id,
+            'collection_id' => 'testcollection',
+            'paid' => true,
+            'state' => 'paid',
+            'amount' => (int) $order->invoiced_total,
+            'paid_amount' => (int) $order->invoiced_total,
+            'paid_at' => '2026-12-17T15:15:09.000+08:00',
+        ];
+        $provider = $this->billplz_provider();
+
+        $this->assertSame('paid', $provider->settle($id, $bill));
+        $paid_at = Order::find($id)->paid_at;
+        $this->assertSame('already_paid', $provider->settle($id, $bill));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertEquals($paid_at, Order::find($id)->paid_at);
+        $this->assertSame($bill_id, Order::find($id)->payment_transaction_id);
+        $this->assertSame($bill_id, Order::find($id)->payment_metadata['gateway']['bill_id']);
+        $this->assertSame('paid', Order::find($id)->payment_metadata['gateway']['state']);
+        $this->assertSame(1, $this->payment_completed_count($id));
+    }
+
+    /**
+     * Make a Billplz provider that exposes its settlement path.
+     *
+     * @return Billplz
+     * @since 1.0.0
+     */
+    protected function billplz_provider()
+    {
+        foreach (['BillplzConstant', 'BillplzRejectedException', 'BillplzUnknownResultException', 'BillplzClient', 'BillplzTransactionBuilder', 'Billplz'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-billplz/src/' . $class . '.php';
+        }
+
+        return new class extends Billplz {
+            public function settle(int $order_id, array $bill): string
+            {
+                return $this->apply_settlement($order_id, $bill);
+            }
+        };
     }
 
     /**
@@ -1332,5 +2179,151 @@ class ConcurrencySafetyTest extends RestTestCase
             'billing_postal_code' => '10001',
             'billing_country' => 'US',
         ], $overrides);
+    }
+
+    /**
+     * The real Xendit provider registers under its own ID as an online provider.
+     *
+     * @return void
+     * @since 1.0.4
+     */
+    public function test_xendit_provider_has_its_id(): void
+    {
+        $provider = $this->xendit_provider();
+
+        $this->assertSame('xendit', $provider->id());
+        $this->assertFalse($provider->is_offline());
+    }
+
+    /**
+     * Two Xendit confirmations of one completed Xendit session settle the order once.
+     *
+     * @return void
+     * @since 1.0.4
+     */
+    public function test_two_xendit_confirmations_of_one_session_apply_once(): void
+    {
+        $id = $this->create_order()['id'];
+        Order::where('id', $id)->update(['payment_provider' => 'xendit']);
+        $order = Order::find($id);
+        $reference = $id . '-a1b2c3d4e5f6';
+        OrderFacade::set_payment_metadata($id, wp_json_encode([
+            'reference' => $reference,
+            'session_id' => 'ps-123',
+            'amount' => (int) $order->invoiced_total,
+            'currency' => $order->currency_code,
+        ]));
+        $session = [
+            'payment_session_id' => 'ps-123',
+            'status' => 'COMPLETED',
+            'reference_id' => $reference,
+            'amount' => XenditTransactionBuilder::decimal_amount((int) $order->invoiced_total, (string) $order->currency_code),
+            'currency' => $order->currency_code,
+            'payment_id' => 'py-456',
+        ];
+        $provider = $this->xendit_provider($session);
+        $body = wp_json_encode(['event' => 'payment_session.completed', 'data' => ['payment_session_id' => 'ps-123', 'reference_id' => $reference]]);
+
+        $this->assertTrue($provider->handle_notification($body));
+        $paid_at = Order::find($id)->paid_at;
+        $this->assertTrue($provider->handle_notification($body));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertEquals($paid_at, Order::find($id)->paid_at);
+        $this->assertSame('py-456', Order::find($id)->payment_transaction_id);
+        $this->assertSame($reference, Order::find($id)->payment_metadata['gateway']['reference']);
+        $this->assertSame('ps-123', Order::find($id)->payment_metadata['gateway']['session_id']);
+        $this->assertSame(1, $this->payment_completed_count($id));
+    }
+
+    /**
+     * An accepted Xendit refund stays pending with its refund ID, and its webhook completes it.
+     *
+     * @return void
+     * @since 1.0.4
+     */
+    public function test_xendit_refund_stays_pending_until_its_webhook_completes_it(): void
+    {
+        $id = $this->create_order()['id'];
+        $this->make_refundable($id);
+        OrderFacade::set_transaction_id($id, 'py-456');
+        Order::where('id', $id)->update(['payment_provider' => 'xendit']);
+        $order = Order::find($id);
+        $amount = $this->refundable_minor($id);
+        $provider = $this->xendit_provider();
+
+        DB::begin_transaction();
+        $refund = $order->refunds()->create(['invoiced_amount' => $amount, 'reason' => 'Test', 'refund_type' => 'full', 'created_at' => Date::now()]);
+        $this->assertTrue($provider->refund($order, $refund));
+        DB::commit();
+
+        $stored = Order::find($id)->refunds->first();
+        $this->assertSame(RefundStatus::PENDING, $stored->status);
+        $this->assertSame('rfd-123', $stored->refund_id);
+
+        $body = wp_json_encode(['event' => 'refund.succeeded', 'data' => ['refund_id' => $stored->refund_id, 'reference_id' => $id . '-r-' . str_repeat('a', 24)]]);
+        $this->assertTrue($provider->handle_notification($body));
+
+        $this->assertSame(RefundStatus::COMPLETED, Order::find($id)->refunds->first()->status);
+    }
+
+    /**
+     * Make a Xendit provider with a fake client that answers sessions and refunds itself.
+     *
+     * @param array<string, mixed> $session The session that the fake client returns.
+     * @return Xendit
+     * @since 1.0.4
+     */
+    protected function xendit_provider(array $session = [])
+    {
+        foreach (['XenditConstant', 'XenditRejectedException', 'XenditUnknownResultException', 'XenditClient', 'XenditTransactionBuilder', 'Xendit'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-xendit/src/' . $class . '.php';
+        }
+
+        return new class($session) extends Xendit {
+            /** @var array<string, mixed> */
+            protected array $fake_session;
+
+            public function __construct(array $session)
+            {
+                $this->fake_session = $session;
+
+                parent::__construct();
+
+                $this->settings['secret_key'] = 'sk_test';
+            }
+
+            protected function make_client(string $secret_key): XenditClient
+            {
+                $session = $this->fake_session;
+
+                return new class($secret_key, $session) extends XenditClient {
+                    /** @var array<string, mixed> */
+                    protected array $session;
+
+                    public function __construct(string $secret_key, array $session)
+                    {
+                        parent::__construct($secret_key);
+
+                        $this->session = $session;
+                    }
+
+                    public function get_session(string $session_id): array
+                    {
+                        return $this->session;
+                    }
+
+                    public function create_refund(array $payload): array
+                    {
+                        return ['id' => 'rfd-123', 'status' => 'PENDING'];
+                    }
+
+                    public function get_refund(string $refund_id): array
+                    {
+                        return ['id' => $refund_id, 'status' => 'SUCCEEDED'];
+                    }
+                };
+            }
+        };
     }
 }

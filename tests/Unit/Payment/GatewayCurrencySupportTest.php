@@ -15,7 +15,7 @@ use ReflectionClass;
 use RuntimeException;
 
 foreach (['AuthorizenetConstant', 'AuthorizenetTransactionBuilder', 'AuthorizenetClient', 'Authorizenet'] as $authorizenet_class) {
-    require_once dirname(__DIR__, 3) . '/payments/kirki-authorizenet/src/' . $authorizenet_class . '.php';
+    require_once dirname(__DIR__, 3) . '/payments/kirki-ecommerce-authorizenet/src/' . $authorizenet_class . '.php';
 }
 
 class GatewayCurrencySupportTest extends TestCase
@@ -94,7 +94,7 @@ class GatewayCurrencySupportTest extends TestCase
     {
         $base = dirname(__DIR__, 3) . '/payments/';
 
-        foreach (['kirki-payfast/src/PayfastConstant.php', 'kirki-payfast/src/Payfast.php', 'kirki-paymongo/src/PaymongoConstant.php', 'kirki-paymongo/src/Paymongo.php'] as $file) {
+        foreach (['kirki-ecommerce-payfast/src/PayfastConstant.php', 'kirki-ecommerce-payfast/src/Payfast.php', 'kirki-ecommerce-paymongo/src/PaymongoConstant.php', 'kirki-ecommerce-paymongo/src/Paymongo.php'] as $file) {
             require_once $base . $file;
         }
 

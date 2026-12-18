@@ -97,6 +97,36 @@ class GuestOrderMergeTest extends RestTestCase
     }
 
     /**
+     * A user whose email matches an unlinked customer is linked to that
+     * customer, and no second customer is created for the email.
+     *
+     * @return void
+     * @since 1.0.4
+     */
+    public function test_merge_links_unlinked_customer_with_the_same_email_without_creating_a_duplicate(): void
+    {
+        $email = $this->unique_email();
+
+        $dto = new CreateCustomerDTO();
+        $dto->first_name = 'Existing';
+        $dto->last_name = 'Person';
+        $dto->email = $email;
+        $dto->create_wordpress_user = false;
+        $unlinked_customer = app()->make(CustomerService::class)->create($dto);
+
+        $user_id = $this->create_wordpress_user($email, 'Ada', 'Lovelace');
+        $order = $this->create_guest_order($email);
+
+        app()->make(OrderService::class)->merge_guest_orders($user_id);
+
+        $customers = Customer::where('email', $email)->get();
+        $this->assertCount(1, $customers);
+        $this->assertSame((int) $unlinked_customer->id, (int) $customers->first()->id);
+        $this->assertSame($user_id, (int) $customers->first()->user_id);
+        $this->assertSame((int) $unlinked_customer->id, (int) Order::find($order->id)->customer_id);
+    }
+
+    /**
      * Build an email address that no other test has used.
      *
      * @return string

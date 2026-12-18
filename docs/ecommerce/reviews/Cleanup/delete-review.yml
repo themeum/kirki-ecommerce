@@ -1,0 +1,69 @@
+info:
+  name: delete review
+  type: http
+  seq: 1
+  tags:
+    - reviews
+
+http:
+  method: POST
+  url: "{{baseUrl}}/reviews/bulk"
+  body:
+    type: json
+    data: |-
+      {
+        "action": "delete",
+        "ids": [{{review_id}}]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('deletes the review of the run through the bulk route', function () {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.affected).to.equal(1);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: "Success - One review is deleted"
+    request:
+      url: "{{baseUrl}}/reviews/bulk"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "action": "delete",
+            "ids": [1]
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "affected": 1
+            },
+            "message": "Reviews updated successfully.",
+            "success": true
+          }
+
+docs: |-
+  ## Delete Review
+
+  There is no route to delete one review. Send `POST /reviews/bulk` with the `delete` action and one ID. The review and its replies are deleted, and the author can review the product again.

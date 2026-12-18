@@ -26,7 +26,7 @@ use Kirki\Ecommerce\Payments\SslcommerzUnknownResultException;
 use Kirki\Ecommerce\Tests\Unit\TestCase;
 
 foreach (['SslcommerzConstant', 'SslcommerzRejectedException', 'SslcommerzUnknownResultException', 'SslcommerzClient', 'SslcommerzTransactionBuilder', 'SslcommerzPaymentCheckJob', 'SslcommerzRefundCheckJob', 'Sslcommerz'] as $sslcommerz_class) {
-    require_once dirname(__DIR__, 3) . '/payments/kirki-sslcommerz/src/' . $sslcommerz_class . '.php';
+    require_once dirname(__DIR__, 3) . '/payments/kirki-ecommerce-sslcommerz/src/' . $sslcommerz_class . '.php';
 }
 
 class SslcommerzTest extends TestCase

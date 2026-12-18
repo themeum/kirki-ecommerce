@@ -257,6 +257,22 @@ export const CouponEmptyStateIcon = ({ height = 56, width = 56 }: IconDimensionP
   </svg>
 );
 
+export const ReviewEmptyStateIcon = ({ height = 56, width = 56 }: IconDimensionProps) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} fill="none">
+    <path
+      fill="#fff"
+      stroke="#dbdbdb"
+      strokeWidth="1.611"
+      d="M28 .806c10.421 0 17.136 1.725 21.28 5.848S55.194 17.49 55.194 28c0 10.514-1.745 17.225-5.875 21.347S38.476 55.194 28 55.194c-10.466 0-17.183-1.828-21.316-6.003C2.548 45.015.806 38.297.806 28c0-10.294 1.769-17.013 5.918-21.19C10.87 2.633 17.589.806 28 .806Z"
+    />
+    <path
+      fill="#f5f5f5"
+      d="M52.8 28c0 18.698-6.168 24.8-24.8 24.8C9.37 52.8 3.2 46.322 3.2 28 3.2 9.674 9.464 3.2 28 3.2S52.8 9.3 52.8 28"
+    />
+    <path fill="#bbb" strokeLinejoin="round" stroke="#bbb" strokeWidth="1.5" d="M28.00 16.60 L31.17 24.23 L39.41 24.89 L33.14 30.27 L35.05 38.31 L28.00 34.00 L20.95 38.31 L22.86 30.27 L16.59 24.89 L24.83 24.23Z" />
+  </svg>
+);
+
 export const OrderEmptyStateIcon = ({ height = 56, width = 56 }: IconDimensionProps) => (
   <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} fill="none">
     <path
@@ -276,6 +292,30 @@ export const OrderEmptyStateIcon = ({ height = 56, width = 56 }: IconDimensionPr
     <path
       fill="#bbb"
       d="M20.245 16.198a2.47 2.47 0 0 0 2.47 2.47h9.777a2.47 2.47 0 0 0 2.47-2.47v-.876h1.34a2.9 2.9 0 0 1 2.901 2.9v23.204a2.9 2.9 0 0 1-2.9 2.9H18.9a2.9 2.9 0 0 1-2.9-2.9V18.223a2.9 2.9 0 0 1 2.9-2.9h1.345zm2.04 19.91a1.45 1.45 0 1 0 0 2.901 1.45 1.45 0 0 0 0-2.902m4.35.483a.968.968 0 0 0 0 1.933h6.767a.967.967 0 1 0 0-1.933zm-4.35-6.284a1.45 1.45 0 1 0 0 2.901 1.45 1.45 0 0 0 0-2.901m4.35.483a.968.968 0 0 0-.684 1.65.97.97 0 0 0 .684.284h6.767a.967.967 0 1 0 0-1.934zm-4.35-6.284a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0-2.9m4.35.483a.967.967 0 0 0 0 1.934h6.767a.966.966 0 1 0 0-1.934z"
+    />
+  </svg>
+);
+
+export const PaymentEmptyStateIcon = ({ height = 56, width = 56 }: IconDimensionProps) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} fill="none">
+    <path
+      fill="#fff"
+      stroke="#dbdbdb"
+      strokeWidth="1.611"
+      d="M28 .806c10.421 0 17.136 1.725 21.28 5.848S55.194 17.49 55.194 28c0 10.514-1.745 17.225-5.875 21.347S38.476 55.194 28 55.194c-10.466 0-17.183-1.828-21.316-6.003C2.548 45.015.806 38.297.806 28c0-10.294 1.769-17.013 5.918-21.19C10.87 2.633 17.589.806 28 .806Z"
+    />
+    <path
+      fill="#f5f5f5"
+      d="M52.8 28c0 18.698-6.168 24.8-24.8 24.8C9.37 52.8 3.2 46.322 3.2 28 3.2 9.674 9.464 3.2 28 3.2S52.8 9.3 52.8 28"
+    />
+    <rect width="32" height="22" x="12" y="17" fill="#6b6b6b" rx="3.2" />
+    <rect width="32" height="4.5" x="12" y="21.5" fill="#f5f5f5" />
+    <rect width="8" height="2.4" x="16" y="31" fill="#f5f5f5" rx="1.2" />
+    <rect width="5" height="2.4" x="26" y="31" fill="#f5f5f5" rx="1.2" />
+    <circle cx="47.944" cy="47.944" r="8.056" fill="#6b6b6b" />
+    <path
+      fill="#fff"
+      d="M51.643 48.56H48.56v3.083a.617.617 0 0 1-1.232 0V48.56h-3.083a.617.617 0 0 1 0-1.232h3.083v-3.083a.616.616 0 1 1 1.232 0v3.083h3.083a.616.616 0 1 1 0 1.232"
     />
   </svg>
 );

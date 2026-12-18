@@ -88,7 +88,11 @@ const useFormatCurrency = () => {
       })
       .join('');
 
-    return position === 'before' ? `${symbol}${formatted}` : `${formatted}${symbol}`;
+    if (position !== 'before') {
+      return `${formatted}${symbol}`;
+    }
+
+    return formatted.startsWith('-') ? `-${symbol}${formatted.slice(1)}` : `${symbol}${formatted}`;
   };
 };
 
