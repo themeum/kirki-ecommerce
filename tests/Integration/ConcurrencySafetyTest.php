@@ -1382,6 +1382,100 @@ class ConcurrencySafetyTest extends RestTestCase
     }
 
     /**
+     * A Flutterwave return and webhook for one payment settle the order once, and an accepted refund
+     * stays pending until the refund webhook completes it.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_flutterwave_payment_settles_once_and_its_webhook_completes_the_refund(): void
+    {
+        $id = $this->create_order()['id'];
+        Order::where('id', $id)->update(['payment_provider' => 'flutterwave']);
+        $reference = $id . '-a1b2c3d4e5f6';
+        OrderFacade::set_payment_metadata($id, wp_json_encode(['reference' => $reference]));
+        $order = Order::find($id);
+        $transaction = [
+            'id' => 285959875,
+            'tx_ref' => $reference,
+            'status' => 'successful',
+            'amount' => $order->invoiced_total / 100,
+            'currency' => $order->currency_code,
+        ];
+        $provider = $this->flutterwave_provider($transaction);
+        $this->assertSame('flutterwave', $provider->id());
+
+        $provider->handle_browser_return($reference, '285959875');
+        $this->assertTrue($provider->handle_notification(wp_json_encode(['event' => 'charge.completed', 'data' => $transaction]), 'test-hash'));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertSame('285959875', Order::find($id)->payment_transaction_id);
+        $this->assertSame(1, $this->payment_completed_count($id));
+
+        $this->make_refundable($id);
+        $order = Order::find($id);
+
+        DB::begin_transaction();
+        $refund = $order->refunds()->create(['invoiced_amount' => $this->refundable_minor($id), 'reason' => 'Test', 'refund_type' => 'full', 'created_at' => Date::now()]);
+        $this->assertTrue($provider->refund($order, $refund));
+        DB::commit();
+
+        $this->assertSame(RefundStatus::PENDING, Order::find($id)->refunds->first()->status);
+
+        $this->assertTrue($provider->handle_notification(wp_json_encode(['id' => 75923, 'status' => 'completed', 'TransactionId' => 285959875]), 'test-hash'));
+
+        $this->assertSame(RefundStatus::COMPLETED, Order::find($id)->refunds->first()->status);
+    }
+
+    /**
+     * Make a real Flutterwave provider whose API answers come from the test.
+     *
+     * @param array $transaction The transaction that the verify call returns.
+     * @return \Kirki\Ecommerce\Payments\Flutterwave
+     * @since 1.0.0
+     */
+    protected function flutterwave_provider(array $transaction)
+    {
+        foreach (['FlutterwaveConstant', 'FlutterwaveRejectedException', 'FlutterwaveUnknownResultException', 'FlutterwaveClient', 'FlutterwaveTransactionBuilder', 'Flutterwave'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-flutterwave/src/' . $class . '.php';
+        }
+
+        return new class($transaction) extends \Kirki\Ecommerce\Payments\Flutterwave {
+            protected $transaction;
+
+            public function __construct(array $transaction)
+            {
+                parent::__construct();
+
+                $this->transaction = $transaction;
+                $this->settings = ['secret_key' => 'FLWSECK_TEST-x', 'webhook_secret' => 'test-hash'];
+            }
+
+            protected function get_client(): \Kirki\Ecommerce\Payments\FlutterwaveClient
+            {
+                return new class($this->transaction) extends \Kirki\Ecommerce\Payments\FlutterwaveClient {
+                    protected $transaction;
+
+                    public function __construct(array $transaction)
+                    {
+                        $this->transaction = $transaction;
+                    }
+
+                    public function verify_transaction(string $transaction_id): array
+                    {
+                        return $this->transaction;
+                    }
+
+                    public function refund_transaction(string $transaction_id, string $amount): array
+                    {
+                        return ['id' => 75923, 'status' => 'completed'];
+                    }
+                };
+            }
+        };
+    }
+
+    /**
      * A PayTabs return and webhook of one authorised transaction settle the order once.
      *
      * @return void
