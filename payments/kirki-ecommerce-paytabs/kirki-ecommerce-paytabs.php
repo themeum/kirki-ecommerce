@@ -4,7 +4,7 @@
  * Plugin Name:       Kirki eCommerce PayTabs
  * Description:       PayTabs payment gateway for Kirki eCommerce.
  * Version:           1.0.0
- * Order:             190
+ * Order:             210
  * Author:            Themeum
  * Author URI:        https://www.themeum.com
  * License:           GPL-2.0-or-later
