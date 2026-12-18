@@ -290,6 +290,11 @@
     gap: 0 $spacing-10;
   }
 
+  // 24px below the replies: the review's 8px gap plus this margin.
+  &-thread:has(> *) + &-actions {
+    margin-top: $spacing-5;
+  }
+
   // The reply menu sits in the card's top-right corner, the same distance from both edges.
   &-reply &-menu {
     position: absolute;
@@ -314,7 +319,6 @@
     display: inline-flex;
     align-items: center;
     gap: $spacing-4;
-    min-height: $spacing-15;
     cursor: pointer;
 
     &:hover {
