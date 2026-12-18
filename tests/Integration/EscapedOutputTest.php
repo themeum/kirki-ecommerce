@@ -109,9 +109,28 @@ class EscapedOutputTest extends WP_UnitTestCase
 
         $this->assertNotSame('', $printed);
         $this->assertSame(
-            preg_replace('/\s+/', '', strtolower(Icon::get('arrow-left', $options))),
-            preg_replace('/\s+/', '', strtolower($printed))
+            $this->with_sorted_attributes(Icon::get('arrow-left', $options)),
+            $this->with_sorted_attributes($printed)
         );
+    }
+
+    /**
+     * Normalize markup so that the order of the attributes does not matter. Newer WordPress versions
+     * print the attributes that wp_kses keeps in another order.
+     *
+     * @param string $markup The markup.
+     * @return string
+     */
+    protected function with_sorted_attributes(string $markup): string
+    {
+        $markup = preg_replace_callback('/<(\w+)((?:\s+[\w:-]+="[^"]*")+)\s*(\/?)>/', function (array $match): string {
+            preg_match_all('/[\w:-]+="[^"]*"/', $match[2], $attributes);
+            sort($attributes[0]);
+
+            return '<' . $match[1] . ' ' . implode(' ', $attributes[0]) . $match[3] . '>';
+        }, strtolower($markup));
+
+        return preg_replace('/\s+/', '', (string) $markup);
     }
 
     /**
@@ -156,7 +175,7 @@ class EscapedOutputTest extends WP_UnitTestCase
         $allowed = $this->call_protected(Template::class, 'get_block_markup_allowed_html');
         $output = wp_kses($markup, $allowed);
 
-        foreach (['x-data="dropdown(', 'x-on:click.outside="close()"', 'x-on:keydown.escape.window', 'x-ref="trigger"', 'x-bind:aria-expanded="isOpen"', 'x-bind:class=', 'x-show="isOpen"', 'x-transition:enter=', 'x-cloak', '<template x-for="item in filteredItems"', 'x-bind:key="item.value"', 'x-text="item.label"', 'x-on:kecom:cart-updated.document='] as $kept) {
+        foreach (['x-data="dropdown(', 'x-on:click.outside="close()"', 'x-on:keydown.escape.window', 'x-ref="trigger"', 'x-bind:aria-expanded="isOpen"', 'x-bind:class=', 'x-show="isOpen"', 'x-transition:enter=', 'x-cloak', 'x-for="item in filteredItems"', 'x-bind:key="item.value"', 'x-text="item.label"', 'x-on:kecom:cart-updated.document='] as $kept) {
             $this->assertStringContainsString($kept, $output);
         }
     }

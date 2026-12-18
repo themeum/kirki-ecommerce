@@ -1072,16 +1072,17 @@ class RevolutTest extends TestCase
     /**
      * @dataProvider wrong_signatures
      */
-    public function test_wrong_signature_is_logged_and_the_api_decides(string $signature, string $timestamp): void
+    public function test_wrong_signature_is_logged_and_rejected_without_a_change(string $signature, string $timestamp): void
     {
         $this->respond_order();
 
         $handled = $this->make_provider($this->settings(['webhook_secret' => static::SIGNING_SECRET]))
             ->handle_notification($this->event_body('ORDER_COMPLETED'), $signature, $timestamp);
 
-        $this->assertTrue($handled);
+        $this->assertFalse($handled);
         $this->assert_logged('warning', 'has no valid signature');
-        $this->assertSame(1, $this->count_order_calls('mark_payment_as_paid'));
+        $this->assertSame(0, $this->count_order_calls('mark_payment_as_paid'));
+        $this->assertSame([], $this->client_calls);
     }
 
     public function wrong_signatures(): array
@@ -1404,12 +1405,12 @@ class RevolutTest extends TestCase
         ];
     }
 
-    public function test_refund_webhook_of_a_processing_refund_changes_nothing(): void
+    public function test_refund_webhook_of_a_processing_refund_changes_nothing_and_asks_for_a_retry(): void
     {
         $this->seed_pending_refund();
         $this->respond('get_order:' . static::REFUND_ORDER_ID, $this->refund_order());
 
-        $this->assertTrue($this->make_provider()->handle_notification($this->refund_event_body(), '', ''));
+        $this->assertFalse($this->make_provider()->handle_notification($this->refund_event_body(), '', ''));
 
         $this->assertSame([], $this->refund_updates);
     }

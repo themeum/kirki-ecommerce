@@ -1,0 +1,69 @@
+info:
+  name: delete review again
+  type: http
+  seq: 2
+  tags:
+    - reviews
+
+http:
+  method: POST
+  url: "{{baseUrl}}/reviews/bulk"
+  body:
+    type: json
+    data: |-
+      {
+        "action": "delete",
+        "ids": [{{review_id}}]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('the review is gone, so a second delete changes nothing', function () {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.affected).to.equal(0);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: "Success - The ID matches no review. Nothing changes"
+    request:
+      url: "{{baseUrl}}/reviews/bulk"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "action": "delete",
+            "ids": [1]
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "affected": 0
+            },
+            "message": "Reviews updated successfully.",
+            "success": true
+          }
+
+docs: |-
+  ## Delete Review Again
+
+  Sends the same delete again. An ID that matches no review is ignored, so the answer is 200 with `affected` 0.

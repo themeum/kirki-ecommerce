@@ -22,6 +22,7 @@ use Kirki\Ecommerce\App\Resources\Wishlist\WishlistResource;
 use Kirki\Ecommerce\App\Services\AddressService;
 use Kirki\Ecommerce\App\Services\OrderActivityService;
 use Kirki\Ecommerce\App\Services\OrderService;
+use Kirki\Ecommerce\App\Services\ReviewEligibilityService;
 use Kirki\Ecommerce\App\Services\UserService;
 use Kirki\Ecommerce\App\Services\WishlistService;
 use Kirki\Ecommerce\App\Supports\Url;
@@ -177,7 +178,13 @@ class AccountController
         $activities_resource = OrderActivityResource::collection($activities);
 
 
-        return view('site.account.order-details', ['order' => $order_resource, 'activities' => $activities_resource])->layout(false);
+        $review_states = app(ReviewEligibilityService::class)->order_review_states([$order], (int) user()->get_id());
+
+        return view('site.account.order-details', [
+            'order' => $order_resource,
+            'activities' => $activities_resource,
+            'review' => $review_states[(int) $order->id] ?? null,
+        ])->layout(false);
     }
 
     /**
