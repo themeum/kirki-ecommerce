@@ -187,6 +187,11 @@ class ProductCollection extends CollectionSource
                     $filters['category_ids'] = $categories;
                 }
 
+                // Nested (Inherit) in a store collection's item: only that collection's products.
+                if (StoreCollectionCollection::ITEM_TYPE === $query->parent_type && $query->parent_id) {
+                    $filters['collection_id'] = (int) $query->parent_id;
+                }
+
                 // Storefront collection items receive the formatted prices from these product rows.
                 $field_filters = $this->field_filters_applied_by_source($query->filters);
 
