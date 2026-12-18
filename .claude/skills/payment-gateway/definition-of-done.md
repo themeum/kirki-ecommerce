@@ -144,7 +144,21 @@ Do not rediscover this each time.
   activate it: `docker compose --profile tools run --rm -T --entrypoint sh wpcli -c
   'ln -sfn /var/www/html/wp-content/plugins/kirki-ecommerce/payments/kirki-<slug>
   /var/www/html/wp-content/plugins/kirki-<slug> && wp --allow-root plugin activate
-  kirki-<slug>'`. Edits in `payments/` then show at once.
+  kirki-<slug>'`. Edits in `payments/` then show at once. **Trap:** `icon_url()` reads
+  the real path of the class file, so a symlinked add-on gets an empty icon (the real
+  path is inside `kirki-ecommerce/`, which has no `assets/logo.svg`). To see the logo
+  in the admin, deactivate, remove the link, `cp -R` the folder into
+  `wp-content/plugins/`, and activate. Copy it again after each code change.
+  `composer dump-autoload` in the add-on folder first, because `vendor/` is not in git.
+- `wp eval` takes code with no `<?php` tag. Run phpcs with `docker compose exec -T -w
+  /var/www/html/wp-content/plugins/kirki-ecommerce php php -d
+  auto_prepend_file=bootstrap/abspath.php vendor/bin/phpcs ...`: without `-w` the
+  container cannot find `vendor/bin/phpcs`. On macOS, `sed -i` needs `sed -i ''`.
+- The shared stub `wp_strip_all_tags` in `tests/Support/StubsWordPressFunctions.php`
+  mirrors WordPress core (script and style blocks go with their content).
+- The dev stack reads `KECOM_WEBHOOK_BASE_URL` from `.env` (default
+  `http://localhost:20100`). A gateway that calls the store back needs a public tunnel
+  URL there, and the gateway's own domain list may need the tunnel domain.
 - Save settings with `wp eval`: `$p = new Provider(); $p->save_settings([...]);
   $p->set_is_enabled(true);`. Call protected methods with `ReflectionMethod`.
   This tests the client, a token and a charge with a sandbox test nonce, with no

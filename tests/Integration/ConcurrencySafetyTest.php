@@ -38,6 +38,8 @@ use Kirki\Ecommerce\Payments\Braintree;
 use Kirki\Ecommerce\Payments\BraintreeClient;
 use Kirki\Ecommerce\Payments\Mercadopago;
 use Kirki\Ecommerce\Payments\MercadopagoClient;
+use Kirki\Ecommerce\Payments\Payhere;
+use Kirki\Ecommerce\Payments\PayhereTransactionBuilder;
 use Kirki\Ecommerce\Payments\Revolut;
 use Kirki\Ecommerce\Payments\RevolutClient;
 use Kirki\Ecommerce\Payments\Bkash;
@@ -1455,6 +1457,79 @@ class ConcurrencySafetyTest extends RestTestCase
             public function settle(int $order_id, array $bill): string
             {
                 return $this->apply_settlement($order_id, $bill);
+            }
+        };
+    }
+
+    /**
+     * The real PayHere provider registers under its own ID as an online provider with no webhook to set up.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_payhere_provider_has_its_id(): void
+    {
+        $provider = $this->payhere_provider();
+
+        $this->assertSame('payhere', $provider->id());
+        $this->assertFalse($provider->is_offline());
+        $this->assertFalse($provider->has_webhook());
+        $this->assertSame(['LKR', 'USD', 'EUR', 'GBP', 'AUD'], $provider->supported_currencies());
+    }
+
+    /**
+     * Two PayHere success notifications of one attempt settle the order once.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_two_payhere_settlements_of_one_attempt_apply_once(): void
+    {
+        $id = $this->create_order()['id'];
+        $attempt_id = $id . '-aabbccddeeff';
+        Order::where('id', $id)->update(['currency_code' => 'LKR', 'payment_provider' => 'payhere']);
+        $order = Order::find($id);
+        OrderFacade::set_payment_metadata($id, wp_json_encode(['order_id' => $attempt_id, 'amount' => (int) $order->invoiced_total, 'currency' => 'LKR']));
+        $payment = [
+            'merchant_id' => '1211149',
+            'order_id' => $attempt_id,
+            'payment_id' => '320025071278',
+            'payhere_amount' => PayhereTransactionBuilder::format_amount((int) $order->invoiced_total, 'LKR'),
+            'payhere_currency' => 'LKR',
+            'status_code' => '2',
+            'md5sig' => 'ignored',
+            'method' => 'VISA',
+        ];
+        $provider = $this->payhere_provider();
+
+        $this->assertSame('paid', $provider->settle($id, $payment));
+        $paid_at = Order::find($id)->paid_at;
+        $this->assertSame('already_paid', $provider->settle($id, $payment));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertEquals($paid_at, Order::find($id)->paid_at);
+        $this->assertSame('320025071278', Order::find($id)->payment_transaction_id);
+        $this->assertSame($attempt_id, Order::find($id)->payment_metadata['gateway']['order_id']);
+        $this->assertSame('320025071278', Order::find($id)->payment_metadata['gateway']['payment_id']);
+        $this->assertSame(1, $this->payment_completed_count($id));
+    }
+
+    /**
+     * Make a PayHere provider that exposes its settlement path. The real constructor runs.
+     *
+     * @return Payhere
+     * @since 1.0.0
+     */
+    protected function payhere_provider()
+    {
+        foreach (['PayhereConstant', 'PayhereRejectedException', 'PayhereUnknownResultException', 'PayhereSignature', 'PayhereClient', 'PayhereTransactionBuilder', 'Payhere'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-payhere/src/' . $class . '.php';
+        }
+
+        return new class extends Payhere {
+            public function settle(int $order_id, array $payment): string
+            {
+                return $this->apply_settlement($order_id, $payment);
             }
         };
     }

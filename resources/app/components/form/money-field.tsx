@@ -84,7 +84,7 @@ const MoneyField = <
               <NumberInput
                 id={fieldId}
                 value={field.value ?? ''}
-                style={{ textIndent: showSymbol ? '12px' : undefined }}
+                style={{ textIndent: showSymbol ? '18px' : undefined }}
                 placeholder={placeholder}
                 disabled={disabled}
                 onChange={(event) => {

@@ -147,7 +147,10 @@ if (!function_exists('remove_accents')) {
 if (!function_exists('wp_strip_all_tags')) {
     function wp_strip_all_tags($text, $remove_breaks = false)
     {
-        return trim(strip_tags((string) $text));
+        // Like WordPress core: script and style blocks go with their content, then the tags.
+        $text = (string) preg_replace('@<(script|style)[^>]*?>.*?</\\1>@si', '', (string) $text);
+
+        return trim(strip_tags($text));
     }
 }
 

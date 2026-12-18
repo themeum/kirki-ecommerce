@@ -255,6 +255,7 @@ to read the reason. A badge does not stop you from enabling the method.
 | Mercado Pago | One currency, from the Account Country setting: ARS, BRL, CLP, COP, MXN, PEN or UYU. With no country selected, no declaration |
 | Revolut | No declaration. Revolut refuses a currency that your account or the payment method does not accept |
 | Billplz | MYR |
+| PayHere | LKR, USD, EUR, GBP, AUD. A smaller PayHere plan takes fewer, and PayHere refuses the rest on its own page |
 | Other gateways | No declaration |
 
 The PayPal list is an upper limit. Your PayPal account can accept fewer currencies.

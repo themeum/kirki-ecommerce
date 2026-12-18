@@ -32,6 +32,25 @@ sandbox check tasks. Do not guess.
   with a small JSON script), and read the gateway's own WordPress.org plugin for
   details such as the webhook signature. Mark the source of each fact, and make
   every fact that you could not read in the docs a sandbox check.
+  A docs site behind a Cloudflare challenge (`support.payhere.lk`) answers 403 to
+  `curl` and to the fetch tool, but a real browser passes it: open the **live page**
+  in Orca's embedded browser (`orca tab create --url <url>`, then `orca exec --page
+  <id> --command read`; wait for the real text, because the first read is the
+  challenge page). Wayback snapshots (`web.archive.org/web/2026/<url>`) and the
+  gateway's own WordPress.org plugin are only a cross check: the PayHere snapshots
+  were 14 months old and missed a partial-refund field, a live IP allow-list and a
+  `Referer` rule. Always compare the "last updated" dates, and diff the live text
+  against any older source.
+- Does the gateway need a header or a value that the store page may suppress? PayHere
+  refuses a payment without a `Referer` header, and the checkout page is served with
+  `Referrer-Policy: no-referrer` (`PrivacyHeadersMiddleware`). Read the "error
+  handling" part of the docs for such rules (registered domain, host with `www`,
+  valid email and phone, no emojis or script tags in values).
+- Does one status code mean two things? PayHere sends `status` -1 for "no payments
+  found" and, with HTTP 401, for "access denied". Read the HTTP status first.
+- Do two docs pages of the same gateway disagree (PayHere "Refund Process" says full
+  refunds only, the Refund API page documents `amount`)? Take the newer, more
+  specific page, write the conflict in `design.md`, and make it a sandbox check.
 - Which webhook events exist for a paid, a failed or expired and a refunded
   state, for a payment and for a refund? Does a refund send its own events?
   What is the retry rule (how many times, how long apart, after which answer)?

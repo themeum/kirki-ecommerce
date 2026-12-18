@@ -126,7 +126,7 @@ that is maintained (Stripe); otherwise write the thin client.
  * Plugin Name:       Kirki eCommerce <Name>
  * Description:       <Name> payment gateway for Kirki eCommerce.
  * Version:           1.0.0
- * Order:             <next free multiple of 10; highest today is 190 (Billplz)>
+ * Order:             <next free multiple of 10; highest today is 200 (PayHere)>
  * Author:            Themeum
  * Author URI:        https://www.themeum.com/
  * License:           GPL-2.0-or-later
@@ -220,6 +220,35 @@ Other patterns in the repo:
   (`?sslcommerz_return=success|fail|cancel`). `webhook()` checks it and calls
   `->send()` on a 303 redirect for a browser POST return (`send()` ends the
   request). A GET return goes to `handle_return()`.
+- **Signed form whose return carries no state** (PayHere `notify_url` plus
+  `return_url`/`cancel_url`): the form is pattern C and the notification
+  (`md5sig` over the posted text, checked with `hash_equals`) is the only proof,
+  because the query API needs optional extra credentials, works only from allow-listed
+  domains or IPs, and shows successful payments only. Put the order UUID and a marker
+  (`payhere_return=success|cancel`, `payhere_order=<uuid>`) on the return URLs
+  yourself (not `order`, which WordPress reserves as a query var), and let a return
+  only choose the success or the failed page. Hash the amount **as posted** (never
+  re-format it). A signed `failed` message may fail the order when core lets a failed
+  order become paid later (`resources/data/order-state-matrix.json`): a decline then
+  a good try on one attempt still settles.
+- **Gateway that needs a `Referer` header** while the checkout page sends
+  `Referrer-Policy: no-referrer`: the `HTML` markup carries one constant inline script
+  (`<meta name="referrer" content="origin">` added to `document.head`; no order value
+  inside), because `renderPaymentGatewayHTML()` runs inline scripts before it submits
+  the form. The origin does not leak the order link. Check it in a real browser; if
+  it fails, stop and ask for a core header change.
+- **Gateway with a payment search but no refund status or refund webhook** (PayHere):
+  keep the refund row pending, store the gateway's refund number, and let a refund
+  check job read the payment status until it is `REFUNDED`. A full refund sends no
+  `amount`; a partial one sends the amount as decimal text (`Mercadopago::refund_amount()`).
+  An unclear result of a full refund is settled by reading the payment status; for a
+  partial refund the status proves nothing, so throw.
+- **Per-method refund limits**: refuse before any call when the stored `method` is on
+  the gateway's documented non-refundable list (a deny list, so unknown methods still
+  go to the gateway, which decides).
+- **No token cache for a rare path**: an OAuth token that lives 10 minutes and is needed
+  only for an admin refund and its checks is fetched once per client instance, with one
+  repeat after `invalid_token`. Never put a token or its `error_description` in a message.
 - **Fee**: `Order::set_payment_provider_fee($id, Money::to_minor($fee, $code))`
   when the gateway reports it.
 - **Signed requests (RSA)**: every API call carries a signature over a
