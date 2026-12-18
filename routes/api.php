@@ -318,6 +318,9 @@ Route::group([
     Route::get('/reviewable-items', [SiteReviewController::class, 'reviewable_items']);
     Route::put('/reviews/{id}', [SiteReviewController::class, 'update'])->where('id', '[\d]+');
     Route::delete('/reviews/{id}', [SiteReviewController::class, 'delete'])->where('id', '[\d]+');
+    Route::post('/reviews/{id}/replies', [SiteReviewController::class, 'add_reply'])->where('id', '[\d]+')->throttle(5, 1);
+    Route::put('/reviews/{id}/replies/{reply_id}', [SiteReviewController::class, 'update_reply'])->where(['id' => '[\d]+', 'reply_id' => '[\d]+']);
+    Route::delete('/reviews/{id}/replies/{reply_id}', [SiteReviewController::class, 'delete_reply'])->where(['id' => '[\d]+', 'reply_id' => '[\d]+']);
 
     // Resend verification email.
     Route::post('/resend-verification-email', [AccountController::class, 'resend_verification_email'])

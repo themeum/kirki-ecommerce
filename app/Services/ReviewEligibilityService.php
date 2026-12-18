@@ -65,7 +65,11 @@ class ReviewEligibilityService
         $order_item = $this->find_verified_order_item($product_id, $user_id);
         $result->order_item_id = $order_item ? (int) $order_item->id : null;
         $result->would_be_verified = $order_item !== null;
-        $result->own_review = Review::where(['product_id' => $product_id, 'user_id' => $user_id])->first();
+        $result->own_review = Review::where(['product_id' => $product_id, 'user_id' => $user_id])
+            ->with(['replies' => function ($replies) {
+                $replies->order_by('id', 'asc');
+            }])
+            ->first();
 
         if ($result->own_review) {
             return $this->refuse($result, ReviewIneligibleReason::ALREADY_REVIEWED);

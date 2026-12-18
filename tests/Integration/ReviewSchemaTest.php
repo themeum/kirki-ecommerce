@@ -2,6 +2,7 @@
 
 namespace Kirki\Ecommerce\Tests\Integration;
 
+use Kirki\Ecommerce\App\Constants\Review\ReviewReplyAuthor;
 use Kirki\Ecommerce\App\Constants\Review\ReviewStatus;
 use Kirki\Ecommerce\App\Models\Product;
 use Kirki\Ecommerce\App\Models\Review;
@@ -157,6 +158,26 @@ class ReviewSchemaTest extends RestTestCase
         $fresh = ReviewReply::find($reply->id);
         $this->assertNotNull($fresh);
         $this->assertEmpty($fresh->user_id);
+    }
+
+    /**
+     * A reply is a store reply by default, and a customer reply keeps its author type after the user is deleted.
+     *
+     * @return void
+     * @since 1.1.0
+     */
+    public function test_reply_author_type_defaults_to_store_and_survives_user_deletion(): void
+    {
+        $user_id = static::factory()->user->create(['role' => 'subscriber']);
+        $review = $this->make_review($this->create_product()['id'], ['user_id' => $user_id]);
+        $store = ReviewReply::create(['review_id' => $review->id, 'content' => 'Thanks']);
+        $customer = ReviewReply::create(['review_id' => $review->id, 'user_id' => $user_id, 'author_type' => ReviewReplyAuthor::CUSTOMER, 'content' => 'Fixed now']);
+
+        require_once ABSPATH . 'wp-admin/includes/user.php';
+        wp_delete_user($user_id);
+
+        $this->assertSame(ReviewReplyAuthor::STORE, ReviewReply::find($store->id)->author_type);
+        $this->assertSame(ReviewReplyAuthor::CUSTOMER, ReviewReply::find($customer->id)->author_type);
     }
 
     /**

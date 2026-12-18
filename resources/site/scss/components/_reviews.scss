@@ -3,7 +3,7 @@
 // .kecom-rating     Stars with the average or the count beside them
 // .kecom-reviews    Customer Reviews section of the product page
 // .kecom-review     One review
-// .kecom-review-dialog  Review window and delete confirmation
+// .kecom-review-dialog  Review window
 
 @use '../tokens' as *;
 @use '../mixins' as *;
@@ -61,109 +61,66 @@
 // ── Section ──────────────────────────────────────────────────────────────────
 
 .kecom-reviews {
-  padding-block: $spacing-18;
+  padding-block: $spacing-16;
   scroll-margin-top: $spacing-16;
 
-  &-head {
-    @include flex-between;
-    flex-wrap: wrap;
-    gap: $spacing-8;
-    margin-bottom: $spacing-10;
-  }
-
   &-heading {
-    @include typography(2xl, semibold);
-    margin: 0;
+    @include typography(2xl, bold);
+    margin: 0 0 $spacing-13;
   }
 
-  &-note {
-    @include typography(base, normal, $text-secondary);
+  &-layout {
     display: flex;
-    align-items: center;
-    gap: $spacing-4;
-    margin: 0;
-    max-width: 440px;
-    padding: $spacing-4 $spacing-6;
-    border-radius: $radius-lg;
-    background-color: $background-surface-alt;
-
-    svg {
-      flex: none;
-    }
-
-    a {
-      color: $text-primary;
-      white-space: nowrap;
-    }
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: $spacing-14 $spacing-16;
   }
 
-  &-summary {
-    @include flex-between;
-    gap: $spacing-12;
-    padding: $spacing-10 $spacing-12;
-    margin-bottom: $spacing-10;
-    border: 1px solid $border-secondary;
-    border-radius: $radius-xl;
+  &-aside {
+    flex: 1 1 340px;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-8;
+  }
 
-    @include breakpoint-down(md) {
-      flex-direction: column;
-      align-items: stretch;
-      padding: $spacing-8;
-    }
+  &-main {
+    flex: 999 1 560px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
   }
 
   &-overall {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: $spacing-4;
+    align-items: center;
+    gap: $spacing-8;
+
+    &-info {
+      display: flex;
+      flex-direction: column;
+      gap: $spacing-4;
+    }
   }
 
   &-score {
-    display: flex;
-    align-items: baseline;
-    gap: $spacing-2;
-
-    strong {
-      @include typography(4xl, semibold);
-    }
+    @include typography(4xl, bold);
+    line-height: 1;
   }
 
   &-bars {
     display: flex;
     flex-direction: column;
-    gap: $spacing-2;
-    width: 100%;
-    max-width: 500px;
-
-    @include breakpoint-down(md) {
-      max-width: none;
-    }
   }
 
   &-bar {
-    @include button-reset;
-    @include typography(base, medium);
+    @include typography(base, normal, $text-secondary);
     display: flex;
     align-items: center;
-    gap: $spacing-4;
-    width: 100%;
-    padding: $spacing-2;
-    border-radius: $radius-sm;
-    cursor: pointer;
+    gap: $spacing-6;
+    height: $spacing-10;
 
-    > svg {
-      flex: none;
-      color: $icon-highlight;
-    }
-
-    &:hover,
-    &[aria-pressed='true'] {
-      background-color: $background-surface-secondary;
-    }
-
-    &:focus-visible {
-      @include focus-ring;
+    > span:first-child {
+      flex: 0 0 $spacing-5;
     }
   }
 
@@ -179,113 +136,140 @@
     display: block;
     height: 100%;
     border-radius: $radius-full;
-    background-color: $background-fill-highlight;
+    background-color: $background-inverse;
   }
 
   &-bar-count {
-    min-width: 32px;
+    flex: 0 0 $spacing-10;
     text-align: end;
-    color: $text-secondary;
-  }
-
-  &-toolbar {
-    @include flex-between;
-    flex-wrap: wrap;
-    gap: $spacing-6;
-  }
-
-  &-filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: $spacing-4;
-
-    .kecom-btn.kecom-btn[aria-pressed='true'] {
-      background-color: $background-fill-brand;
-      border-color: $background-fill-brand;
-      color: $text-light;
-    }
-  }
-
-  &-sort.kecom-select.kecom-select {
-    width: auto;
-    padding-inline-end: $spacing-13;
   }
 
   &-empty {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-4;
+
+    &-title {
+      @include typography(lg, bold);
+    }
+  }
+
+  &-write.kecom-btn {
+    width: 100%;
+    border-radius: $radius-full;
+  }
+
+  &-note {
     @include typography(base, normal, $text-secondary);
+    display: flex;
+    align-items: center;
+    gap: $spacing-4;
     margin: 0;
-    padding-block: $spacing-16;
-    text-align: center;
+    padding: $spacing-4 $spacing-6;
+    border-radius: $radius-lg;
+    background-color: $background-surface-alt;
+
+    svg {
+      flex: none;
+    }
+
+    a {
+      color: $text-primary;
+      white-space: nowrap;
+    }
   }
 
   &-foot {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: $spacing-6;
-    padding-top: $spacing-10;
+    @include flex-between;
+    flex-wrap: wrap;
+    gap: $spacing-8;
   }
 }
 
 // ── One review ───────────────────────────────────────────────────────────────
 
 .kecom-review {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: $spacing-8 $spacing-16;
-  padding-block: $spacing-10;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+  padding-bottom: $spacing-12;
+  margin-bottom: $spacing-12;
   border-bottom: 1px solid $border-default;
 
-  @include breakpoint-down(md) {
-    grid-template-columns: minmax(0, 1fr);
+  &-view,
+  &-thread {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-2;
+  }
+
+  // The own review keeps an empty thread for new replies; hide it so it adds no gap.
+  &-thread:not(:has(> *)) {
+    display: none;
   }
 
   &-muted {
     @include typography(sm, normal, $text-secondary);
   }
 
-  &-name {
-    @include typography(base, semibold);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: $spacing-1 $spacing-4;
-    overflow-wrap: anywhere;
-  }
-
-  &-verified {
-    display: inline-flex;
-    color: $text-success;
-  }
-
-  &-date {
-    @include typography(sm, normal, $text-secondary);
-    display: block;
-  }
-
-  &-body {
-    display: flex;
-    flex-direction: column;
-    gap: $spacing-4;
-    min-width: 0;
-  }
-
   &-rating {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: $spacing-2 $spacing-5;
+    gap: $spacing-2 $spacing-4;
   }
 
   &-title {
-    @include typography(md, semibold);
-    margin: 0;
+    @include typography(lg, bold);
+    margin: $spacing-3 0 0;
     overflow-wrap: anywhere;
+  }
+
+  &-meta {
+    @include typography(sm, normal, $text-secondary);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $spacing-3 $spacing-4;
+    overflow-wrap: anywhere;
+
+    &-dot {
+      color: $text-secondary;
+    }
+  }
+
+  &-verified {
+    display: inline-flex;
+    align-items: center;
+    gap: $spacing-3;
+    color: $text-primary;
+
+    svg {
+      flex: none;
+      color: $text-success;
+
+      // A filled badge with a white check: the first path is the badge, the last one the check.
+      path:first-child {
+        fill: currentColor;
+      }
+
+      path:last-child {
+        stroke: $text-light;
+      }
+    }
+  }
+
+  &-chip {
+    @include typography(sm, bold);
+    padding: $spacing-1 $spacing-5;
+    border-radius: $radius-full;
+    background-color: $background-surface-secondary;
   }
 
   &-text {
     @include typography(base, normal);
     margin: 0;
+    max-width: 720px;
     overflow-wrap: anywhere;
 
     &-clamped {
@@ -302,15 +286,39 @@
 
   &-actions {
     display: flex;
-    gap: $spacing-8;
+    flex-wrap: wrap;
+    gap: 0 $spacing-10;
+  }
+
+  // 24px below the replies: the review's 8px gap plus this margin.
+  &-thread:has(> *) + &-actions {
+    margin-top: $spacing-5;
+  }
+
+  // The reply menu sits in the card's top-right corner, the same distance from both edges.
+  &-reply &-menu {
+    position: absolute;
+    top: $spacing-4;
+    inset-inline-end: $spacing-4;
+    margin: 0;
+
+    // On the gray reply card the fill hover does not show; no background token is darker, so use the nearest gray.
+    .kecom-btn-ghost.kecom-btn-ghost:hover:not(:disabled) {
+      background-color: $border-secondary;
+    }
+  }
+
+  // Room for the menu button, so a long name does not run under it.
+  &-reply &-meta {
+    padding-inline-end: $spacing-12;
   }
 
   &-link {
     @include button-reset;
-    @include typography(sm, medium);
+    @include typography(base, normal, $text-secondary);
     display: inline-flex;
     align-items: center;
-    gap: $spacing-2;
+    gap: $spacing-4;
     cursor: pointer;
 
     &:hover {
@@ -327,23 +335,97 @@
   }
 
   &-reply {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: $spacing-2;
-    padding: $spacing-7 $spacing-8;
+    gap: $spacing-3;
+    max-width: 720px;
+    padding: $spacing-8 $spacing-9;
+    margin-top: $spacing-3;
     border-radius: $radius-xl;
     background-color: $background-surface-alt;
+    box-sizing: border-box;
 
-    &-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: $spacing-4;
+    @media (hover: hover) {
+      .kecom-review-menu {
+        opacity: 0;
+        transition: opacity 0.15s ease;
+      }
+
+      &:hover .kecom-review-menu,
+      .kecom-review-menu:focus-within {
+        opacity: 1;
+      }
     }
 
     &-name {
-      @include typography(base, semibold);
+      @include typography(sm, bold);
     }
+
+    &-view {
+      display: flex;
+      flex-direction: column;
+      gap: $spacing-3;
+    }
+  }
+
+  // Inline edit and reply forms, and the delete confirm bar. Every text here uses the body size.
+  &-inline-form {
+    @include typography(base, normal);
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-7;
+    max-width: 720px;
+    padding: $spacing-9;
+    margin: $spacing-3 0 0;
+    border-radius: $radius-xl;
+    background-color: $background-surface-alt;
+    box-sizing: border-box;
+
+    .kecom-field-error {
+      margin: 0;
+    }
+  }
+
+  // The reply form sits in the thread with no box, aligned with the review text.
+  &-reply-form.kecom-review-inline-form {
+    padding: 0;
+    border-radius: 0;
+    background-color: transparent;
+  }
+
+  &-inline-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-6;
+  }
+
+  &-confirm {
+    @include typography(base, normal);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $spacing-6 $spacing-8;
+    max-width: 720px;
+    padding: $spacing-7 $spacing-9;
+    margin-top: $spacing-3;
+    border-radius: $radius-xl;
+    background-color: $background-surface-alt;
+    box-sizing: border-box;
+
+    &-text {
+      flex: 1 1 220px;
+    }
+
+    .kecom-field-error {
+      flex-basis: 100%;
+      margin: 0;
+    }
+  }
+
+  &-reply &-confirm {
+    padding: 0;
+    background-color: transparent;
   }
 }
 

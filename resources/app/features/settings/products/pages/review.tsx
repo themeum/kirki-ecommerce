@@ -69,7 +69,7 @@ const Review = () => {
               name="is_review_before_publishing"
               label={__('Review before publishing', 'kirki-ecommerce')}
               description={__(
-                'New reviews stay Pending until you publish them from the Reviews page.',
+                'New reviews with a title or text stay Pending until you publish them from the Reviews page. A star rating alone is published at once.',
                 'kirki-ecommerce',
               )}
             />

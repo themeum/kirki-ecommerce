@@ -31,8 +31,9 @@ to run them.
 2. Choose **Who can review** and turn **Review before publishing** on or off.
    See section 2.
 3. A logged-in customer who may review sends a review. With the default
-   moderation the review waits as `pending` until you publish it on the
-   **Reviews** page (section 10).
+   moderation a review with a title or text waits as `pending` until you
+   publish it on the **Reviews** page (section 10). A star rating alone is
+   published at once.
 
 ---
 
@@ -45,7 +46,7 @@ All review settings are in the product settings group (`product`).
 | `is_enabled_reviews`      | `true`, `false`                         | existing setting | Master switch. When off, nobody can review and no review data is shown. |
 | `is_enabled_star_ratings` | `true`, `false`                         | existing setting | Kept for stores that have it. No screen shows it and no review code reads it. |
 | `review_permission`       | `logged_in`, `verified_buyers`          | `verified_buyers` | Who may write a review.                                                 |
-| `review_moderation`       | `auto`, `manual`                        | `manual`         | `auto` publishes a new review at once. `manual` holds it as `pending`.  |
+| `review_moderation`       | `auto`, `manual`                        | `manual`         | `auto` publishes a new review at once. `manual` holds a review with a title or text as `pending`; a rating alone is published. |
 
 - `logged_in`: every logged-in customer can review.
 - `verified_buyers`: only a logged-in customer with a delivered order for the
@@ -81,11 +82,12 @@ Table `kirki_ecommerce_reviews`:
 
 Table `kirki_ecommerce_review_replies`:
 
-| Column      | Meaning                                                                               |
-| ----------- | ------------------------------------------------------------------------------------- |
-| `review_id` | The review that is answered. The reply is deleted with the review.                    |
-| `user_id`   | The administrator who wrote the reply. `NULL` after that user is deleted. The reply stays. |
-| `content`   | The reply text.                                                                       |
+| Column        | Meaning                                                                                  |
+| ------------- | ---------------------------------------------------------------------------------------- |
+| `review_id`   | The review that is answered. The reply is deleted with the review.                       |
+| `user_id`     | The user who wrote the reply. `NULL` after that user is deleted. The reply stays.        |
+| `author_type` | `store` (an administrator) or `customer` (the review author). It stays when the user is deleted. |
+| `content`     | The reply text.                                                                          |
 
 **One review per shopper.** The database enforces it with two unique keys:
 `(product_id, user_id)` for logged-in users and `(product_id, author_email)` for
@@ -143,7 +145,12 @@ cannot set them. The email is saved in lower case and is never returned by a
 storefront endpoint.
 
 **First status.** `review_moderation` decides it. `auto` publishes the review
-(`approved`). `manual` holds it as `pending` until a merchant approves it.
+(`approved`). `manual` holds a review with a title or text as `pending` until a
+merchant approves it. A review with only a rating (no title and no text) is
+published at once under `manual` too, because it holds nothing to check. The
+rule depends only on whether there is text, never on the number of stars. When
+one request stores several reviews, the message says they wait for approval if
+at least one of them is `pending`.
 
 **One review per shopper.** A second review for the same product is refused with
 **409**, whatever the status of the first one. Deleting a review frees the slot.
@@ -156,12 +163,14 @@ Each review is linked to the customer's latest delivered item of that product.
 **Editing.** Only the author, only while logged in. The rating, title and text
 can change. The verified flag does not change. With `manual` moderation a review
 goes back to `pending` when its title or text changes, unless it is `spam` or
-`hidden`. A change of only the rating keeps the status. With `auto` the status
+`hidden`. When the change removes the title and the text, the rating is
+published (`approved`), as a new rating-only review is. A change of only the
+rating keeps the status. With `auto` the status
 never changes. Another user's review answers 404.
 
-**Edit date.** `updated_at` is the time of the author's last change. When it is
-later than `created_at`, the product page shows "Edited on ...". A save that
+**Edit date.** `updated_at` is the time of the author's last change. A save that
 changes nothing, and a status change by the merchant, do not change `updated_at`.
+The product page does not show it.
 
 **Deleting.** The author can delete their own review. A deleted review takes its
 replies with it and the author may write a new review for that product. A
@@ -175,7 +184,7 @@ the merchant's decision. The merchant can still delete it.
 | `kirki_ecommerce_review_created`       | the review                         | A review is stored.                   |
 | `kirki_ecommerce_review_status_changed`| the review, the previous status    | The status changes.                   |
 | `kirki_ecommerce_review_deleted`       | the review                         | A review is deleted.                  |
-| `kirki_ecommerce_review_reply_created` | the reply, the review              | An administrator adds a reply. An edit does not fire it.  |
+| `kirki_ecommerce_review_reply_created` | the reply, the review              | An administrator or the review author adds a reply. An edit does not fire it. Read `author_type` on the reply to know who. |
 
 For a request that stores several reviews, the created action fires for each
 review after all of them are stored.
@@ -336,7 +345,7 @@ the list, and `POST /reviews/bulk` with one ID.
 | Parameter     | Meaning                                                                                              |
 | ------------- | ---------------------------------------------------------------------------------------------------- |
 | `status`      | `pending`, `approved`, `spam` or `hidden`. Another value answers **422**. Without it, `spam` is not listed.    |
-| `needs_reply` | `1` lists approved reviews with no reply, at any rating. It replaces `status`.                      |
+| `needs_reply` | `1` lists approved reviews with no reply, or whose newest reply is from the customer, at any rating. It replaces `status`. |
 | `rating`      | Only reviews with this rating, 1 to 5.                                                               |
 | `product_id`  | Only reviews of this product.                                                                        |
 | `search`      | Text found in the title, text, author name or author email.                                          |
@@ -367,7 +376,7 @@ is the only API that shows the author email.
 summary), and two counters:
 
 - `pending_count`: reviews that wait to be published.
-- `needs_reply_count`: approved reviews with no reply, at any rating.
+- `needs_reply_count`: approved reviews with no reply, or whose newest reply is from the customer, at any rating.
 
 Spam and pending reviews are not in the rating numbers.
 
@@ -394,7 +403,11 @@ deleted review frees the slot, so its author can review the product again.
 
 ## 9. Replies
 
-An administrator can answer a review. A review can hold more than one reply.
+An administrator can answer a review, and the author of a published review can
+answer under it. A review can hold more than one reply. Store replies and
+customer replies are one thread, oldest first.
+
+### 9.1 Store replies (admin API)
 
 | Method and path                           | Purpose           |
 | ----------------------------------------- | ----------------- |
@@ -408,26 +421,55 @@ These routes follow the rules of section 8: a guest gets **401**, a customer
 - **Text.** `content` is required, 1 to 1500 characters, and sanitized. An empty
   text, a text of only spaces, a text that is too long, or no text answers **422**.
 - **Add** answers **201** with the reply: `id`, `review_id`, `content`,
-  `user_id` and `author_name` (the administrator who wrote it), `created_at`,
-  `updated_at`. A review that does not exist answers **404**. The action
+  `author_type` (`store`), `user_id` and `author_name` (the administrator who
+  wrote it), `created_at`, `updated_at`. A review that does not exist answers **404**. The action
   `kirki_ecommerce_review_reply_created` fires once, with the reply and the
   review.
 - **Edit and delete** act on one reply and leave the other replies of the review.
   An edit does not change the author. A reply that does not exist, or that
   belongs to another review, answers **404**.
-- An approved review with at least one reply has `has_reply: true` and leaves
-  `needs_reply_count`.
+- **Customer replies.** An administrator can delete a customer reply, but an
+  edit of it answers **404**. The admin list shows it with `author_type: customer`.
+- `has_reply` is true when the review has at least one store reply. A review
+  leaves `needs_reply_count` when its newest reply is a store reply, and comes
+  back when the customer answers after it.
 
-**What shoppers see.** The public review list (section 6.1) holds the replies of
-each review, oldest first. A public reply has only `id`, `content`,
-`author_name` and `created_at`. The author is the store name from the general
+### 9.2 Customer replies (account API)
+
+The logged-in author of an **approved** review can reply under it, many times,
+and can edit and delete their own replies. A customer reply is public at once;
+there is no moderation of replies.
+
+| Method and path                                   | Purpose                              |
+| ------------------------------------------------- | ------------------------------------ |
+| `POST /account/reviews/{id}/replies`              | Add a reply. Five per minute at most. |
+| `PUT /account/reviews/{id}/replies/{reply_id}`    | Change the text of an own reply.     |
+| `DELETE /account/reviews/{id}/replies/{reply_id}` | Delete an own reply.                 |
+
+- **Text.** The same rules as a store reply: 1 to 1500 characters, sanitized.
+- **Who.** A guest gets **401**. A review of another customer answers **404**.
+  A review that is `pending`, `hidden` or `spam` answers **422** to an add.
+  While reviews are off, an add answers **403**. A store reply cannot be changed
+  or deleted here: it answers **404**.
+- **Answer.** Add (**201**) and edit answer `data.reply` (the public reply
+  shape, below) and `data.html`, the reply rendered as the author sees it, so a
+  page can show it without a reload. The action
+  `kirki_ecommerce_review_reply_created` fires for an add.
+
+### 9.3 What shoppers see
+
+The public review list (section 6.1) holds the replies of each review, oldest
+first. A public reply has only `id`, `content`, `author_type`, `author_name` and
+`created_at`. The author of a store reply is the store name from the general
 settings (`store_name`); the name, email and ID of the administrator are never
-public. The public list holds approved reviews only, so a reply under a `pending`,
+public. The author of a customer reply is the author name of the review. The
+author of a review also sees its replies while the review is not published. The public list holds approved reviews only, so a reply under a `pending`,
 `hidden` or `spam` review is not public. The replies of a whole page load with one query.
 
-**What is removed with what.** Deleting a review deletes its replies. Deleting
-the administrator who wrote a reply keeps the reply, and its `user_id` becomes
-empty.
+### 9.4 What is removed with what
+
+Deleting a review deletes its replies. Deleting the user who wrote a reply keeps
+the reply, its `user_id` becomes empty, and its `author_type` stays.
 
 ---
 
@@ -440,7 +482,8 @@ already exist.
 **Summary card.** The card shows the average rating, the published count, and a
 bar for each rating from 5 to 1. Click a bar to filter the table by that rating;
 click it again to clear the filter. Two tiles show the work: **To publish**
-(pending reviews) and **Need a reply** (published reviews with no reply). Click
+(pending reviews) and **Need a reply** (published reviews with no reply, or
+with a customer reply as the newest reply). Click
 a tile to filter the table; a tile with nothing to do shows "All caught up". The
 card is hidden while the store has no published review.
 
@@ -455,7 +498,7 @@ to many reviews; a delete asks first.
 
 **Review window.** Click a row to open it. It shows the product, the order
 link, the customer, the date and the full review. You can publish, hide, mark as
-spam or delete. You can write, edit and delete public replies. The box for a new reply is always
+spam or delete. You can write, edit and delete public replies. A customer reply shows the customer's name with a "Customer" label, and you can only delete it. The box for a new reply is always
 there, and an edit opens in the reply itself. For a pending
 review, **Publish and reply** does both. Replies are off for spam until you
 choose **Not spam**.
@@ -473,14 +516,31 @@ on is `manual`, off is `auto`).
 reviews in parentheses. A product without published reviews shows nothing.
 
 **Product page.** Under the price there is a row with the stars, the average and
-the count. It links to the **Customer Reviews** section at the bottom of the
-page. The section has a summary with a bar for each rating, filters (All,
-Verified, 5 stars, Critical), a sort list, the store's replies, and **Load more
-reviews**, which adds five reviews at a time. "Critical" means 1 and 2 stars. A
-filter with no reviews is not shown. The customer's own review is above the
-list, with its status when it is not published, and with edit and delete. A
-hidden or spam review has no delete. "Most recent" shows written reviews first
-and rating-only reviews last, with the note "Rating only, no written review".
+the count. It links to the **Customer reviews** section at the bottom of the
+page. The section has two columns, which stack on a narrow screen:
+
+- **Summary column.** The average, the stars, "Based on N reviews", a bar for
+  each rating from 5 to 1, and the review action of the visitor (table below).
+  The bars are not buttons. With no published review it shows "No reviews yet"
+  and "Be the first to review this product.", with no stars and no bars.
+- **List column.** The reviews, most recent first (written reviews before
+  rating-only reviews), and **Load more reviews**, which adds five reviews at a
+  time. There are no filters and no sort list. Each review shows the stars, the
+  title, the name, the date, "Verified purchase", the text with **Read more**
+  when it is long, and the thread of replies. A store reply is labelled "Reply
+  from {store name}"; a customer reply is labelled "Reply from {customer name}".
+
+**The customer's own review** is at the top of the list, with a "Your review"
+chip and its status when it is not published. **Reply**, **Edit** and
+**Delete** are below the text, and open in the card, with no dialog:
+
+- **Edit** opens a form in the card for the rating, the title and the text.
+  **Save changes** stores them and loads the page again.
+- **Delete** opens a bar in the card: **Delete review** or **Keep**. A hidden or
+  spam review has no delete.
+- **Reply** (only while the review is published) opens a reply box in the card.
+  Each reply of the customer has its own ellipsis menu with **Edit** and
+  **Delete**, and shows as "Your reply" to the customer. Escape closes an open form.
 
 **Where a customer writes.** One window is used everywhere:
 
@@ -495,9 +555,9 @@ action that fits the visitor:
 
 | Visitor | What the section shows |
 | ------- | ---------------------- |
-| Guest | **Write a Review**, which goes to the login page and comes back to the window |
-| Can review | **Write a Review** |
-| Already reviewed | **Edit Your Review** |
+| Guest | **Write a review**, which goes to the login page and comes back to the window |
+| Can review | **Write a review** |
+| Already reviewed | No button. The own review at the top of the list has the actions. |
 | Bought it, not delivered yet | A note with a link to the order |
 | Did not buy it, with `verified_buyers` | No button and no note |
 
@@ -523,7 +583,8 @@ use function Kirki\Ecommerce\Framework\include_view;
 // Stars. `count` is optional and is used for the screen reader text.
 include_view('site.reviews.stars', ['rating' => 4.5, 'count' => 12, 'size' => 16]);
 
-// The full section. The data is null when reviews are off.
+// The full section. The data is null when reviews are off. It uses the parts
+// `item`, `reply`, `reply-form`, `list`, `stars` and `modal`.
 $section = app(\Kirki\Ecommerce\App\Services\ReviewService::class)->storefront_section($product, get_current_user_id());
 
 if ($section) {
@@ -542,8 +603,14 @@ Do not expect parity with WooCommerce reviews. These are the gaps:
 - **No photos and no helpful votes.** A review holds a rating, a title and text.
 - **No guest reviews.** WooCommerce can let any visitor review. Here a customer
   must log in.
-- **Replies are not a discussion.** WooCommerce replies are comments, so shoppers
-  can answer too. Here only the store replies, under the store name.
+- **Replies are a short thread, not a discussion.** WooCommerce replies are
+  comments, so any shopper can answer any review, and the replies are moderated
+  like comments. Here only the store and the author of the review can reply,
+  the thread is flat (no reply to a reply), and customer replies are not
+  moderated: they are public at once. There is no email to the store when a
+  customer replies; use the "Need a reply" tile.
+- **No filters or sort on the product page.** The list is always most recent
+  first. The public API still takes the filter and sort parameters.
 - **Verified means delivered.** WooCommerce marks a review verified when the
   order has the product. Here the order must be **delivered**.
 - **One review per shopper and product.** WooCommerce lets one customer write
@@ -552,6 +619,9 @@ Do not expect parity with WooCommerce reviews. These are the gaps:
 - **The default is strict.** New stores start with `verified_buyers` and `manual`
   moderation. WooCommerce's default is that anyone can comment, with approval
   needed only when the store asks for it.
+- **A star rating alone skips approval.** With WooCommerce comment moderation
+  every review waits, also one with no text. Here `manual` holds only reviews
+  with a title or text.
 - **A rating is always required.** WooCommerce can allow a comment with no
   rating. Here there is no star switch: every review has a rating.
 - **No trash status.** The statuses are `pending`, `approved`, `spam` and `hidden`, and a

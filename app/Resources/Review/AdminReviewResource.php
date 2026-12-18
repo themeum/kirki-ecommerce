@@ -4,6 +4,7 @@ namespace Kirki\Ecommerce\App\Resources\Review;
 
 defined('ABSPATH') || exit;
 
+use Kirki\Ecommerce\App\Constants\Review\ReviewReplyAuthor;
 use Kirki\Ecommerce\Framework\Resource;
 use Kirki\Ecommerce\Framework\Supports\MediaAttachment;
 
@@ -53,7 +54,7 @@ class AdminReviewResource extends Resource
                 'email' => $this->author_email,
                 'user_id' => $this->user_id ? (int) $this->user_id : null,
             ],
-            'has_reply' => count($this->replies) > 0,
+            'has_reply' => $this->replies->some(fn($reply) => $reply->author_type !== ReviewReplyAuthor::CUSTOMER),
             'replies' => AdminReviewReplyResource::collection($this->replies),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
