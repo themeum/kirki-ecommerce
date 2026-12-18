@@ -14,6 +14,7 @@ class CollectionRegistry
      */
     protected const SOURCES = [
         ProductCollection::class,
+        StoreCollectionCollection::class,
         CategoryCollection::class,
         BrandCollection::class,
         WishlistCollection::class,
