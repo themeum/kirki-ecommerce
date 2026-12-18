@@ -37,7 +37,7 @@ When the store has at least one published review, the page SHALL show a summary 
 - **THEN** the summary card is not shown
 
 ### Requirement: Work tiles
-The summary card SHALL show a "To publish" tile with the number of pending reviews, and a "Need a reply" tile with the number of published reviews that have no reply. Clicking "To publish" SHALL filter the table to pending reviews. Clicking "Need a reply" SHALL filter the table to published reviews with no reply. A tile with a count of 0 SHALL show "All caught up" and SHALL NOT be clickable.
+The summary card SHALL show a "To publish" tile with the number of pending reviews, and a "Need a reply" tile with the number of published reviews that have no reply or whose newest reply is from the customer. Clicking "To publish" SHALL filter the table to pending reviews. Clicking "Need a reply" SHALL filter the table to those published reviews. A tile with a count of 0 SHALL show "All caught up" and SHALL NOT be clickable.
 
 #### Scenario: Jump to pending
 - **WHEN** the store has 7 pending reviews and the administrator clicks "To publish"
@@ -45,14 +45,14 @@ The summary card SHALL show a "To publish" tile with the number of pending revie
 
 #### Scenario: Jump to need a reply
 - **WHEN** the administrator clicks "Need a reply"
-- **THEN** the table lists only published reviews with no reply, at any rating
+- **THEN** the table lists only published reviews with no reply or with a customer reply as the newest reply, at any rating
 
 #### Scenario: Nothing to do
 - **WHEN** no review is pending
 - **THEN** the "To publish" tile shows "All caught up" and has no click action
 
 ### Requirement: Review table
-The page SHALL list reviews in a table, 20 per page, newest first. The columns SHALL be: the review (star row, a status badge when the review is not published, the title, the first line of the text, and a "Replied" mark when it has a reply), the product name, the customer name with a verified-buyer badge when the review is verified, the date, and a row menu. The status `approved` SHALL be shown as "Published". With no status filter, spam reviews SHALL NOT be listed. A deleted product SHALL show as "Deleted product".
+The page SHALL list reviews in a table, 20 per page, newest first. The columns SHALL be: the review (star row, a status badge when the review is not published, the title, the first line of the text, and a "Replied" mark when it has a store reply), the product name, the customer name with a verified-buyer badge when the review is verified, the date, and a row menu. The status `approved` SHALL be shown as "Published". With no status filter, spam reviews SHALL NOT be listed. A deleted product SHALL show as "Deleted product".
 
 #### Scenario: Pending row
 - **WHEN** a review is pending
@@ -65,6 +65,10 @@ The page SHALL list reviews in a table, 20 per page, newest first. The columns S
 #### Scenario: Verified customer
 - **WHEN** a review is verified
 - **THEN** the customer cell shows a verified-buyer badge with the label "Verified buyer"
+
+#### Scenario: Only a customer reply
+- **WHEN** a review has a customer reply and no store reply
+- **THEN** its row shows no "Replied" mark
 
 ### Requirement: Search reviews
 The page SHALL have a search box that searches the review title, the review text, the author name and the author email. The search SHALL combine with the filters and SHALL go to the first page.
@@ -130,7 +134,7 @@ Clicking a row, or a menu item that opens it, SHALL open a centred modal. The mo
 - **THEN** the modal shows "Order #1042" as a link to that order's page
 
 ### Requirement: Store replies in the modal
-The modal SHALL show every store reply under the review, oldest first, with the initials and name of the administrator who wrote it and the reply date. Edit and delete icon buttons SHALL show at the right of that line when the reply is hovered or has keyboard focus, and always on a touch screen. Edit SHALL open a text box in place of the reply text, with "Save reply" and "Cancel" buttons. Deleting a reply SHALL ask for a confirm.
+The modal SHALL show every reply under the review, oldest first. A store reply SHALL show the initials and name of the administrator who wrote it and the reply date. A customer reply SHALL show the initials and name of the review author, a "Customer" label, and the reply date. Edit and delete icon buttons SHALL show at the right of a store reply line when the reply is hovered or has keyboard focus, and always on a touch screen. A customer reply SHALL show only the delete icon button. Edit SHALL open a text box in place of the reply text, with "Save reply" and "Cancel" buttons. Deleting a reply SHALL ask for a confirm.
 
 Unless the review is spam, the modal SHALL always show a "Write a public reply" box after the replies, beside the initials of the current administrator, also when the review has replies and while a reply is being edited. The box SHALL be one line high while it is empty and not focused, SHALL expand to four lines when it is focused or has text, grow with longer text, and let the administrator change its height by dragging. The empty box SHALL show "Optional" when the review is pending or hidden. Saving an empty reply SHALL show an error on the box.
 
@@ -145,8 +149,12 @@ The footer SHALL show one primary button: for a pending or hidden review it is "
 - **THEN** the new reply shows after the first one, the modal stays open with an empty box, and the message "Reply posted" shows
 
 #### Scenario: Edit a reply
-- **WHEN** the administrator edits a reply and clicks "Save reply"
+- **WHEN** the administrator edits a store reply and clicks "Save reply"
 - **THEN** only that reply changes, the modal stays open, and the message "Reply updated" shows
+
+#### Scenario: Customer reply in the modal
+- **WHEN** a review has a customer reply by "Priya Shah"
+- **THEN** the reply shows "Priya Shah" with a "Customer" label and only a delete icon button
 
 #### Scenario: Spam review
 - **WHEN** the modal shows a spam review
