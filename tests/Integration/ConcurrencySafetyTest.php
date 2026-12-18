@@ -34,6 +34,7 @@ use Kirki\Ecommerce\Payments\Afterpay;
 use Kirki\Ecommerce\Payments\Amazonpay;
 use Kirki\Ecommerce\Payments\AmazonpayClient;
 use Kirki\Ecommerce\Payments\AmazonpaySigner;
+use Kirki\Ecommerce\Payments\Billplz;
 use Kirki\Ecommerce\Payments\Braintree;
 use Kirki\Ecommerce\Payments\BraintreeClient;
 use Kirki\Ecommerce\Payments\Mercadopago;
@@ -661,9 +662,7 @@ class ConcurrencySafetyTest extends RestTestCase
                 };
             }
 
-            protected function dispatch_refund_check(int $order_id, int $refund_id, int $check, int $delay): void
-            {
-            }
+            protected function dispatch_refund_check(int $order_id, int $refund_id, int $check, int $delay): void {}
         };
     }
 
@@ -810,9 +809,7 @@ class ConcurrencySafetyTest extends RestTestCase
                 };
             }
 
-            protected function dispatch_refund_check(int $order_id, int $refund_id, int $check, int $delay): void
-            {
-            }
+            protected function dispatch_refund_check(int $order_id, int $refund_id, int $check, int $delay): void {}
         };
     }
 
@@ -1130,9 +1127,7 @@ class ConcurrencySafetyTest extends RestTestCase
                 };
             }
 
-            protected function dispatch_refund_check(int $order_id, int $refund_id, int $check, int $delay): void
-            {
-            }
+            protected function dispatch_refund_check(int $order_id, int $refund_id, int $check, int $delay): void {}
         };
     }
 
@@ -1268,9 +1263,7 @@ class ConcurrencySafetyTest extends RestTestCase
                 };
             }
 
-            protected function dispatch_refund_check(int $order_id, int $refund_id, int $check, int $delay): void
-            {
-            }
+            protected function dispatch_refund_check(int $order_id, int $refund_id, int $check, int $delay): void {}
         };
     }
 
@@ -1506,6 +1499,79 @@ class ConcurrencySafetyTest extends RestTestCase
                         return $this->transactions[$tran_ref];
                     }
                 };
+            }
+        };
+    }
+
+    /**
+     * The real Billplz provider registers under its own ID as an online provider with no webhook to set up.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_billplz_provider_has_its_id(): void
+    {
+        $provider = $this->billplz_provider();
+
+        $this->assertSame('billplz', $provider->id());
+        $this->assertFalse($provider->is_offline());
+        $this->assertFalse($provider->has_webhook());
+        $this->assertSame(['MYR'], $provider->supported_currencies());
+    }
+
+    /**
+     * Two Billplz confirmations of one paid bill settle the order once.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_two_billplz_settlements_of_one_bill_apply_once(): void
+    {
+        $id = $this->create_order()['id'];
+        $bill_id = 'e04e986d8f7bfaad';
+        Order::where('id', $id)->update(['currency_code' => 'MYR', 'payment_provider' => 'billplz']);
+        OrderFacade::set_transaction_id($id, 'billplz:' . $bill_id);
+        OrderFacade::set_payment_metadata($id, wp_json_encode(['bill_id' => $bill_id, 'collection_id' => 'testcollection']));
+        $order = Order::find($id);
+        $bill = [
+            'id' => $bill_id,
+            'collection_id' => 'testcollection',
+            'paid' => true,
+            'state' => 'paid',
+            'amount' => (int) $order->invoiced_total,
+            'paid_amount' => (int) $order->invoiced_total,
+            'paid_at' => '2026-12-17T15:15:09.000+08:00',
+        ];
+        $provider = $this->billplz_provider();
+
+        $this->assertSame('paid', $provider->settle($id, $bill));
+        $paid_at = Order::find($id)->paid_at;
+        $this->assertSame('already_paid', $provider->settle($id, $bill));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertEquals($paid_at, Order::find($id)->paid_at);
+        $this->assertSame($bill_id, Order::find($id)->payment_transaction_id);
+        $this->assertSame($bill_id, Order::find($id)->payment_metadata['gateway']['bill_id']);
+        $this->assertSame('paid', Order::find($id)->payment_metadata['gateway']['state']);
+        $this->assertSame(1, $this->payment_completed_count($id));
+    }
+
+    /**
+     * Make a Billplz provider that exposes its settlement path.
+     *
+     * @return Billplz
+     * @since 1.0.0
+     */
+    protected function billplz_provider()
+    {
+        foreach (['BillplzConstant', 'BillplzRejectedException', 'BillplzUnknownResultException', 'BillplzClient', 'BillplzTransactionBuilder', 'Billplz'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-billplz/src/' . $class . '.php';
+        }
+
+        return new class extends Billplz {
+            public function settle(int $order_id, array $bill): string
+            {
+                return $this->apply_settlement($order_id, $bill);
             }
         };
     }

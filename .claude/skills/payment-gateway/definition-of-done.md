@@ -149,6 +149,12 @@ Do not rediscover this each time.
   $p->set_is_enabled(true);`. Call protected methods with `ReflectionMethod`.
   This tests the client, a token and a charge with a sandbox test nonce, with no
   browser and no product.
+- For an end-to-end run with the real client, write a temporary integration test
+  (extend `ConcurrencySafetyTest`: it has `create_order()`), read the credentials
+  from a temporary file next to it, and delete both when you finish. The test
+  calls `new <Name>()`, `save_settings()`, `set_is_enabled(true)`, `pay()`, drives
+  the simulator with PHP `curl`, and then calls `handle_return()` and `webhook()`
+  with `$_GET`/`$_POST` set. `git status` must show neither file.
 - Keep credentials in a file in the scratchpad, never in the repo, and delete the
   file when you finish. Ask the user to rotate keys that they pasted in chat.
 - Unit tests: `bash kirki-ecommerce-test unit --filter <Name>`. On the host,

@@ -1,0 +1,109 @@
+info:
+  name: restore settings
+  type: http
+  seq: 4
+  tags:
+    - reviews
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/settings"
+  body:
+    type: json
+    data: |-
+      {
+        "key": "product",
+        "data": {
+          "weight_unit": "kg",
+          "dimension_unit": "cm",
+          "is_enabled_reviews": true,
+          "is_enabled_star_ratings": true,
+          "review_permission": "verified_buyers",
+          "review_moderation": "manual",
+          "is_unit_price_visible": false,
+          "low_stock_threshold": 0
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        // Write the product settings back as they were before the run.
+        const original = bru.getVar('review_original_settings');
+        if (!original) {
+          bru.runner.skipRequest();
+        } else {
+          req.setBody({ key: 'product', data: JSON.parse(original) });
+        }
+    - type: tests
+      code: |-
+        test('the product settings are back as they were', function () {
+          expect(res.status).to.equal(200);
+          const original = JSON.parse(bru.getVar('review_original_settings'));
+          expect(res.body.data.review_permission).to.equal(original.review_permission);
+          expect(res.body.data.review_moderation).to.equal(original.review_moderation);
+          expect(res.body.data.is_enabled_reviews).to.equal(original.is_enabled_reviews);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: "Success - Settings saved"
+    request:
+      url: "{{baseUrl}}/settings"
+      method: PUT
+      body:
+        type: json
+        data: |-
+          {
+            "key": "product",
+            "data": {
+              "weight_unit": "kg",
+              "dimension_unit": "m",
+              "is_enabled_reviews": true,
+              "is_enabled_star_ratings": true,
+              "review_permission": "verified_buyers",
+              "review_moderation": "manual",
+              "is_unit_price_visible": true,
+              "low_stock_threshold": 0
+            }
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "shop_page": null,
+              "weight_unit": "kg",
+              "dimension_unit": "m",
+              "display_layout": null,
+              "is_enabled_reviews": true,
+              "is_enabled_star_ratings": true,
+              "review_permission": "verified_buyers",
+              "review_moderation": "manual",
+              "is_unit_price_visible": true,
+              "low_stock_threshold": 0
+            },
+            "message": "Settings saved",
+            "success": true
+          }
+
+docs: |-
+  ## Restore Settings
+
+  The last request of the **Reviews** run. It writes the product settings saved by **read product settings** back, so the run leaves the review settings as it found them.
+  The request is skipped when that request did not run.

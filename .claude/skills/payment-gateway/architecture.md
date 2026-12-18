@@ -126,7 +126,7 @@ that is maintained (Stripe); otherwise write the thin client.
  * Plugin Name:       Kirki eCommerce <Name>
  * Description:       <Name> payment gateway for Kirki eCommerce.
  * Version:           1.0.0
- * Order:             <next free multiple of 10; highest today is 180 (Revolut)>
+ * Order:             <next free multiple of 10; highest today is 190 (Billplz)>
  * Author:            Themeum
  * Author URI:        https://www.themeum.com/
  * License:           GPL-2.0-or-later
@@ -279,6 +279,24 @@ JSON_HEX_APOS | JSON_HEX_QUOT)`.
   `Order::set_transaction_id()` and find the order with
   `Order::find_by_transaction_id()`. Settlement replaces it with the real
   transaction ID, and `refund()` must refuse the prefix (Braintree `lpm:`).
+  Billplz does the same with `billplz:<bill id>`, and settlement writes the plain
+  bill id. The lookup then tries both forms, and checks that the order's stored
+  bill id equals the incoming one with `hash_equals`.
+- **Callback and return URL set on each request** (Billplz `callback_url` and
+  `redirect_url` on every bill): the merchant has no webhook to set up, so
+  override `has_webhook()` to return `false`. Send `webhook_url()` for both URLs:
+  POST goes to `webhook()`, GET goes to `handle_return()`. A gateway that
+  appends its own query arguments to a URL that already holds `?` (plain
+  permalinks) must be tested for that: Billplz appends with `&` and works. PHP
+  turns `billplz[id]=x` into an array, so read it with
+  `Superglobals::query('billplz', [], Sanitizer::ARRAY)`.
+- **Hosted page that stays payable after a failure** (Billplz bill stays `due`):
+  never fail the order from a return or a callback; a return of an unpaid bill
+  goes to the failed page and changes nothing (Mercado Pago model).
+- **Signed callback that the query makes unnecessary** (Billplz X Signature):
+  when the lookup needs a stored id and the query API decides with the secret
+  key, skip the extra signature secret. Write the reason in `design.md` and the
+  doc ("Where this differs from ...").
 - **XML webhook payloads**: SimpleXML expands internal entities even without
   `LIBXML_NOENT`. Refuse a payload that has a `<!DOCTYPE`, and parse with
   `LIBXML_NONET`.
