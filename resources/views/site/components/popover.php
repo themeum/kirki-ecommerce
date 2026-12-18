@@ -18,6 +18,7 @@
  *                                        'label'          => string,
  *                                        'click'          => string (Alpine click handler),
  *                                        'href'           => string (optional URL),
+ *                                        'icon'           => string (optional icon name shown before the label),
  *                                        'class'          => string (optional CSS classes),
  *                                        'bind_class'     => string (optional Alpine :class expression),
  *                                        'bind_disable'   => string (optional Alpine :disabled expression),
@@ -102,6 +103,9 @@ $items         = $data['items'] ?? [];
                             x-on:click="<?php echo esc_attr($item['click']); ?>; close()"
                         <?php endif; ?>
                     >
+                    <?php if (!empty($item['icon'])) : ?>
+                        <?php Icon::render($item['icon'], ['size' => 14]); ?>
+                    <?php endif; ?>
                         <?php echo esc_html($item['label']); ?>
                     </a>
                 <?php else : ?>
@@ -118,6 +122,9 @@ $items         = $data['items'] ?? [];
                             x-bind:disabled="<?php echo esc_attr($item['bind_disable']); ?>"
                         <?php endif; ?>
                     >
+                    <?php if (!empty($item['icon'])) : ?>
+                        <?php Icon::render($item['icon'], ['size' => 14]); ?>
+                    <?php endif; ?>
                         <?php echo esc_html($item['label']); ?>
                     </button>
                 <?php endif; ?>

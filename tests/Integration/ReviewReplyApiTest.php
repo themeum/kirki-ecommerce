@@ -4,6 +4,7 @@ namespace Kirki\Ecommerce\Tests\Integration;
 
 use Kirki\Ecommerce\App\Constants\Hooks\DevHookNames;
 use Kirki\Ecommerce\App\Constants\Product\ProductStatus;
+use Kirki\Ecommerce\App\Constants\Review\ReviewReplyAuthor;
 use Kirki\Ecommerce\App\Constants\Review\ReviewStatus;
 use Kirki\Ecommerce\App\Models\Review;
 use Kirki\Ecommerce\App\Models\ReviewReply;
@@ -237,7 +238,28 @@ class ReviewReplyApiTest extends RestTestCase
         $this->assertSame(['Acme', 'Acme'], array_column($replies, 'author_name'));
         $this->assertStringNotContainsString('Secret Admin', $json);
         $this->assertStringNotContainsString('secret-admin@example.com', $json);
-        $this->assertSame(['id', 'content', 'author_name', 'created_at'], array_keys($replies[0]));
+        $this->assertSame(['id', 'content', 'author_type', 'author_name', 'created_at'], array_keys($replies[0]));
+        $this->assertSame(['store', 'store'], array_column($replies, 'author_type'));
+    }
+
+    /**
+     * A customer reply shows in the public list with the author name of the review.
+     *
+     * @return void
+     * @since 1.1.0
+     */
+    public function test_public_customer_reply_has_the_review_author_name(): void
+    {
+        Settings::update('general.store_name', 'Acme');
+        $product_id = $this->published_product();
+        $review = $this->make_review($product_id, ['author_name' => 'Priya Shah']);
+        ReviewReply::create(['review_id' => $review->id, 'content' => 'Store answer']);
+        ReviewReply::create(['review_id' => $review->id, 'author_type' => ReviewReplyAuthor::CUSTOMER, 'content' => 'Follow-up']);
+
+        $replies = $this->public_list($product_id)['reviews']['results'][0]['replies'];
+
+        $this->assertSame(['Acme', 'Priya Shah'], array_column($replies, 'author_name'));
+        $this->assertSame(['store', 'customer'], array_column($replies, 'author_type'));
     }
 
     /**
@@ -319,5 +341,103 @@ class ReviewReplyApiTest extends RestTestCase
 
         $this->assert_api_success($this->request('POST', 'reviews/bulk', ['action' => 'delete', 'ids' => [$review->id]]));
         $this->assertSame(0, ReviewReply::where('review_id', $review->id)->count());
+    }
+
+    /**
+     * Log in a new shopper and give them an approved review of a new product.
+     *
+     * @param array<string, mixed> $overrides Review fields.
+     * @return Review
+     * @since 1.1.0
+     */
+    protected function own_review(array $overrides = []): Review
+    {
+        $product_id = $this->published_product();
+        $user_id = $this->create_shopper();
+        wp_set_current_user($user_id);
+
+        return $this->make_review($product_id, array_merge(['user_id' => $user_id, 'author_name' => 'Priya Shah'], $overrides));
+    }
+
+    /**
+     * A customer adds, edits and deletes their own replies; the store reply stays and the hook fires.
+     *
+     * @return void
+     * @since 1.1.0
+     */
+    public function test_customer_adds_edits_and_deletes_own_reply(): void
+    {
+        $review = $this->own_review();
+        $store = ReviewReply::create(['review_id' => $review->id, 'content' => 'Store answer']);
+
+        $payload = $this->assert_api_success($this->request('POST', "account/reviews/{$review->id}/replies", ['content' => 'Thanks, it fits']), 201);
+        $reply_id = $payload['data']['reply']['id'];
+        $this->assertSame('customer', $payload['data']['reply']['author_type']);
+        $this->assertSame('Priya Shah', $payload['data']['reply']['author_name']);
+        $this->assertStringContainsString('Your reply', $payload['data']['html']);
+        $this->assertStringContainsString('Thanks, it fits', $payload['data']['html']);
+        $this->assertSame(ReviewReplyAuthor::CUSTOMER, ReviewReply::find($reply_id)->author_type);
+        $this->assertSame(get_current_user_id(), (int) ReviewReply::find($reply_id)->user_id);
+        $this->assertCount(1, $this->reply_hook_calls);
+
+        $this->assert_api_success($this->request('POST', "account/reviews/{$review->id}/replies", ['content' => 'One more thing']), 201);
+        $this->assertSame(3, ReviewReply::where('review_id', $review->id)->count());
+
+        $payload = $this->assert_api_success($this->request('PUT', "account/reviews/{$review->id}/replies/{$reply_id}", ['content' => 'Edited']));
+        $this->assertStringContainsString('Edited', $payload['data']['html']);
+        $this->assertSame('Edited', ReviewReply::find($reply_id)->content);
+
+        $this->assert_api_success($this->request('DELETE', "account/reviews/{$review->id}/replies/{$reply_id}"));
+        $this->assertNull(ReviewReply::find($reply_id));
+        $this->assertSame('Store answer', ReviewReply::find($store->id)->content);
+    }
+
+    /**
+     * A customer reply needs the user's own published review, text and a login.
+     *
+     * @return void
+     * @since 1.1.0
+     */
+    public function test_customer_reply_is_refused_outside_their_own_published_review(): void
+    {
+        $other = $this->make_review($this->published_product());
+        $review = $this->own_review(['status' => ReviewStatus::PENDING]);
+
+        $this->assert_api_error($this->request('POST', "account/reviews/{$other->id}/replies", ['content' => 'Hi']), 404);
+        $this->assert_api_error($this->request('POST', "account/reviews/{$review->id}/replies", ['content' => 'Hi']), 422);
+
+        Review::where('id', $review->id)->update(['status' => ReviewStatus::APPROVED]);
+        $this->assert_validation_error($this->request('POST', "account/reviews/{$review->id}/replies", ['content' => '   ']));
+
+        $this->logout();
+        $this->assert_api_error($this->request('POST', "account/reviews/{$review->id}/replies", ['content' => 'Hi']), 401);
+
+        $this->assertSame(0, ReviewReply::count());
+        $this->assertCount(0, $this->reply_hook_calls);
+    }
+
+    /**
+     * A customer cannot change or delete a store reply, and an administrator cannot edit a customer reply but can delete it.
+     *
+     * @return void
+     * @since 1.1.0
+     */
+    public function test_each_author_keeps_to_its_own_replies(): void
+    {
+        $admin_id = get_current_user_id();
+        $review = $this->own_review();
+        $store = ReviewReply::create(['review_id' => $review->id, 'content' => 'Store answer']);
+        $customer = ReviewReply::create(['review_id' => $review->id, 'author_type' => ReviewReplyAuthor::CUSTOMER, 'content' => 'Mine']);
+
+        $this->assert_api_error($this->request('PUT', "account/reviews/{$review->id}/replies/{$store->id}", ['content' => 'Changed']), 404);
+        $this->assert_api_error($this->request('DELETE', "account/reviews/{$review->id}/replies/{$store->id}"), 404);
+        $this->assertSame('Store answer', ReviewReply::find($store->id)->content);
+
+        wp_set_current_user($admin_id);
+        $this->assert_api_error($this->request('PUT', "reviews/{$review->id}/replies/{$customer->id}", ['content' => 'Changed']), 404);
+        $this->assertSame('Mine', ReviewReply::find($customer->id)->content);
+
+        $this->assert_api_success($this->request('DELETE', "reviews/{$review->id}/replies/{$customer->id}"));
+        $this->assertNull(ReviewReply::find($customer->id));
     }
 }

@@ -9,6 +9,7 @@ const ReviewReplySchema = z.object({
   id: z.number(),
   review_id: z.number(),
   content: z.string(),
+  author_type: z.enum(['store', 'customer']),
   user_id: z.number().nullable(),
   author_name: z.string().nullable(),
   created_at: z.string().nullable(),

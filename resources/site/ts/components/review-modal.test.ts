@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { reviewModal, SAVED_MESSAGE_KEY } from './review-modal';
+import { reviewContentError, reviewModal, SAVED_MESSAGE_KEY } from './review-modal';
 
 const { create, update, success } = vi.hoisted(() => ({
   create: vi.fn(),
@@ -160,5 +160,13 @@ describe('reviewModal', () => {
     expect(modal.error).toBe('You have already reviewed this product.');
     expect(modal.entries[0].title).toBe('Broken');
     expect((modal as any).$root.close).not.toHaveBeenCalled();
+  });
+});
+
+describe('reviewContentError', () => {
+  it('accepts an empty text or 20 characters, and refuses a shorter text', () => {
+    expect(reviewContentError('   ')).toBe('');
+    expect(reviewContentError('x'.repeat(20))).toBe('');
+    expect(reviewContentError('Too short')).toContain('20');
   });
 });

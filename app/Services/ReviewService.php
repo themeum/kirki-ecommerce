@@ -198,7 +198,7 @@ class ReviewService
      * Get the rating summary of the whole store from all approved reviews, with the two admin work counters.
      *
      * `pending_count` is the number of reviews that wait to be published. `needs_reply_count` is the number
-     * of approved reviews that have no reply, at any rating.
+     * of approved reviews, at any rating, that have no reply or whose newest reply is from the customer.
      *
      * @since 1.1.0
      *
@@ -209,10 +209,7 @@ class ReviewService
         $summary = $this->rating_summary(Review::query()->approved());
 
         $summary['pending_count'] = Review::where('status', ReviewStatus::PENDING)->count();
-        $summary['needs_reply_count'] = Review::query()
-            ->approved()
-            ->where_not_has('replies')
-            ->count();
+        $summary['needs_reply_count'] = Review::query()->needs_reply()->count();
 
         return $summary;
     }
@@ -221,7 +218,7 @@ class ReviewService
      * Get a page of reviews of all products for the admin list.
      *
      * Without a status filter every status except spam is listed. The need-a-reply filter lists approved reviews
-     * with no reply and overrides the status filter. The filters combine with the search over
+     * with no reply or with a customer reply as the newest reply, and overrides the status filter. The filters combine with the search over
      * the title, text, author name and author email. Each review has its product, its order and its replies.
      * Reviews with an equal sort value are newest first.
      *
@@ -238,7 +235,7 @@ class ReviewService
                 $replies->order_by('id', 'asc');
             }])
             ->when($filters->needs_reply, function (QueryBuilder $query) {
-                return $query->approved()->where_not_has('replies');
+                return $query->needs_reply();
             }, function (QueryBuilder $query) use ($filters) {
                 return $filters->status
                     ? $query->where('status', $filters->status)
@@ -373,17 +370,19 @@ class ReviewService
     /**
      * Get the status a new review gets, from the moderation setting.
      *
-     * Anything but `auto` holds the review as pending, so an unknown stored value is the safe choice.
+     * Anything but `auto` holds a review with a title or text as pending, so an unknown stored value is the safe choice.
+     * A rating with no title and no text has nothing to check, so it is approved under any setting.
      *
      * @since 1.1.0
      *
+     * @param bool $has_text Whether the review has a title or text.
      * @return string One of ReviewStatus.
      */
-    public function initial_status()
+    public function initial_status(bool $has_text = true)
     {
         $moderation = (string) Settings::get('product.review_moderation', ReviewModeration::MANUAL);
 
-        return $moderation === ReviewModeration::AUTO ? ReviewStatus::APPROVED : ReviewStatus::PENDING;
+        return $moderation === ReviewModeration::AUTO || !$has_text ? ReviewStatus::APPROVED : ReviewStatus::PENDING;
     }
 
     /**
@@ -443,7 +442,8 @@ class ReviewService
     /**
      * Store a new review.
      *
-     * The first status follows the moderation setting. The caller has already checked who may review.
+     * The first status follows the moderation setting, and a rating with no title and no text is approved at once.
+     * The caller has already checked who may review.
      *
      * @since 1.1.0
      *
@@ -454,6 +454,9 @@ class ReviewService
      */
     public function create(CreateReviewDTO $dto, bool $is_verified = false)
     {
+        $title = $this->nullable_text($dto->title);
+        $content = $this->nullable_text($dto->content);
+
         try {
             return Review::create([
                 'product_id' => (int) $dto->product_id,
@@ -462,10 +465,10 @@ class ReviewService
                 'author_name' => (string) $dto->author_name,
                 'author_email' => $this->normalize_email((string) $dto->author_email),
                 'rating' => (int) $dto->rating,
-                'title' => $this->nullable_text($dto->title),
-                'content' => $this->nullable_text($dto->content),
+                'title' => $title,
+                'content' => $content,
                 'is_verified' => $is_verified,
-                'status' => $this->initial_status(),
+                'status' => $this->initial_status($title !== null || $content !== null),
             ]);
         } catch (UniqueConstraintViolationException $exception) {
             throw_if(true, __('You have already reviewed this product.', 'kirki-ecommerce'), HttpException::class, Response::CONFLICT);
@@ -476,6 +479,7 @@ class ReviewService
      * Change the rating, title and text of a review.
      *
      * Under manual moderation a changed title or text sends the review back to pending, unless the merchant rejected it.
+     * A review that has no title and no text after the change is approved, as a new rating-only review is.
      * A save that changes nothing stores nothing, so `updated_at` is the time of the author's last change. The verified flag does not change.
      *
      * @since 1.1.0
@@ -501,7 +505,7 @@ class ReviewService
         }
 
         if ($is_text_changed && !$review->is_rejected() && $this->initial_status() !== ReviewStatus::APPROVED) {
-            $values['status'] = ReviewStatus::PENDING;
+            $values['status'] = $this->initial_status($values['title'] !== null || $values['content'] !== null);
         }
 
         $review->update($values);

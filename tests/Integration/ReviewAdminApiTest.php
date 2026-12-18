@@ -5,6 +5,7 @@ namespace Kirki\Ecommerce\Tests\Integration;
 use Kirki\Ecommerce\App\Actions\Review\BulkReviewAction;
 use Kirki\Ecommerce\App\Constants\Hooks\DevHookNames;
 use Kirki\Ecommerce\App\Constants\Product\ProductStatus;
+use Kirki\Ecommerce\App\Constants\Review\ReviewReplyAuthor;
 use Kirki\Ecommerce\App\Constants\Review\ReviewStatus;
 use Kirki\Ecommerce\App\Models\Review;
 use Kirki\Ecommerce\App\Models\ReviewReply;
@@ -215,6 +216,44 @@ class ReviewAdminApiTest extends RestTestCase
             sort($ids);
             return $ids;
         })());
+    }
+
+    /**
+     * Need a reply follows the newest reply: no reply and a customer reply last count; a store reply last does not.
+     *
+     * @return void
+     * @since 1.1.0
+     */
+    public function test_needs_reply_follows_the_newest_reply_author(): void
+    {
+        $product_id = $this->published_product();
+        $reply = function (Review $review, string $author_type) {
+            ReviewReply::create(['review_id' => $review->id, 'author_type' => $author_type, 'content' => 'Text']);
+        };
+
+        $none = $this->make_review($product_id);
+        $store_only = $this->make_review($product_id);
+        $reply($store_only, ReviewReplyAuthor::STORE);
+        $customer_last = $this->make_review($product_id);
+        $reply($customer_last, ReviewReplyAuthor::STORE);
+        $reply($customer_last, ReviewReplyAuthor::CUSTOMER);
+        $customer_only = $this->make_review($product_id);
+        $reply($customer_only, ReviewReplyAuthor::CUSTOMER);
+        $store_after_customer = $this->make_review($product_id);
+        $reply($store_after_customer, ReviewReplyAuthor::CUSTOMER);
+        $reply($store_after_customer, ReviewReplyAuthor::STORE);
+
+        $ids = $this->admin_ids(['needs_reply' => 1]);
+        sort($ids);
+        $expected = [(int) $none->id, (int) $customer_last->id, (int) $customer_only->id];
+        sort($expected);
+
+        $this->assertSame($expected, $ids);
+        $this->assertSame(3, $this->assert_api_success($this->request('GET', 'reviews/summary'))['data']['needs_reply_count']);
+
+        $entries = array_column($this->assert_api_success($this->request('GET', 'reviews'))['data']['reviews']['results'], 'has_reply', 'id');
+        $this->assertFalse($entries[$customer_only->id]);
+        $this->assertTrue($entries[$customer_last->id]);
     }
 
     /**

@@ -1,23 +1,39 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { productReviews, reviewListParams } from './product-reviews';
+import { LIST_PARAMS, ownReview, productReviews } from './product-reviews';
 
-const { getRows, toastError } = vi.hoisted(() => ({ getRows: vi.fn(), toastError: vi.fn() }));
+const { getRows, update, remove, createReply, updateReply, deleteReply, toastError } = vi.hoisted(
+  () => ({
+    getRows: vi.fn(),
+    update: vi.fn(),
+    remove: vi.fn(),
+    createReply: vi.fn(),
+    updateReply: vi.fn(),
+    deleteReply: vi.fn(),
+    toastError: vi.fn(),
+  }),
+);
 
-vi.mock('../api/reviews', () => ({ reviewsApi: { getRows } }));
+vi.mock('../api/reviews', () => ({
+  reviewsApi: { getRows, update, delete: remove, createReply, updateReply, deleteReply },
+}));
 vi.mock('../services/toast/runtime', () => ({ toastManager: { error: toastError } }));
 
 function rows(html: string, total: number, hasMore: boolean) {
   return { data: { reviews: { results: html, total, has_more_pages: hasMore } } };
 }
 
-function makeSection(overrides: Record<string, unknown> = {}) {
-  const list = {
-    innerHTML: 'first page',
-    insertAdjacentHTML(_position: string, html: string) {
-      this.innerHTML += html;
+function htmlBox(html = '') {
+  return {
+    innerHTML: html,
+    insertAdjacentHTML(_position: string, more: string) {
+      this.innerHTML += more;
     },
   };
+}
+
+function makeSection() {
+  const list = htmlBox('first page');
   const section = productReviews({
     productId: 7,
     pageSize: 5,
@@ -25,63 +41,37 @@ function makeSection(overrides: Record<string, unknown> = {}) {
     hasMore: true,
     hasOwn: false,
     reviewWindow: { products: [] },
-    ...overrides,
   });
   Object.assign(section, { $refs: { list } });
 
   return { section, list };
 }
 
-describe('reviewListParams', () => {
-  it.each([
-    ['all', {}],
-    ['verified', { verified: 1 }],
-    ['five', { rating: 5 }],
-    ['critical', { max_rating: 2 }],
-    ['4', { rating: 4 }],
-  ])('maps the %s filter', (filter, expected) => {
-    expect(reviewListParams(filter, 'recent', 1, 5)).toEqual({
-      ...expected,
-      sort_by: 'created_at',
-      sort_order: 'desc',
-      page: 1,
-      limit: 5,
-    });
-  });
+function makeOwn() {
+  const replies = htmlBox('<store reply>');
+  const own = ownReview({ id: 9, rating: 4, title: 'Good lamp', content: null });
+  Object.assign(own, { $refs: { replies } });
 
-  it('maps the rating sorts', () => {
-    expect(reviewListParams('all', 'highest', 2, 5)).toMatchObject({ sort_by: 'rating', sort_order: 'desc', page: 2 });
-    expect(reviewListParams('all', 'lowest', 1, 5)).toMatchObject({ sort_by: 'rating', sort_order: 'asc' });
-  });
-});
+  return { own, replies };
+}
 
 describe('productReviews', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('adds the next page under the shown reviews', async () => {
+  it('adds the next page under the shown reviews, most recent first', async () => {
     const { section, list } = makeSection();
-    getRows.mockResolvedValueOnce(rows('|second', 12, true)).mockResolvedValueOnce(rows('|third', 12, false));
+    getRows
+      .mockResolvedValueOnce(rows('|second', 12, true))
+      .mockResolvedValueOnce(rows('|third', 12, false));
 
     await section.loadMore();
+    expect(getRows).toHaveBeenLastCalledWith(7, { ...LIST_PARAMS, page: 2, limit: 5 });
     expect(list.innerHTML).toBe('first page|second');
     expect(section.page).toBe(2);
 
     await section.loadMore();
     expect(list.innerHTML).toBe('first page|second|third');
     expect(section.hasMore).toBe(false);
-  });
-
-  it('starts again at page one with a filter, and a second click clears it', async () => {
-    const { section, list } = makeSection();
-    section.page = 2;
-    getRows.mockResolvedValueOnce(rows('critical', 1, false)).mockResolvedValueOnce(rows('all', 12, true));
-
-    await section.setFilter('critical');
-    expect(list.innerHTML).toBe('critical');
-    expect([section.page, section.total, section.filter]).toEqual([1, 1, 'critical']);
-
-    await section.setFilter('critical');
-    expect(section.filter).toBe('all');
   });
 
   it('keeps the shown reviews and the state when loading fails', async () => {
@@ -94,20 +84,118 @@ describe('productReviews', () => {
     expect([section.page, section.hasMore, section.isLoading]).toEqual([1, true, false]);
     expect(toastError).toHaveBeenCalledOnce();
   });
+});
 
-  it('ignores an old answer that arrives after a newer one', async () => {
-    const { section, list } = makeSection();
-    let answerOld!: (value: ReturnType<typeof rows>) => void;
-    getRows
-      .mockReturnValueOnce(new Promise((resolve) => (answerOld = resolve)))
-      .mockResolvedValueOnce(rows('new', 3, false));
+describe('ownReview', () => {
+  const node = { replaceWith: vi.fn(), remove: vi.fn() };
 
-    const old = section.setFilter('five');
-    await section.setFilter('verified');
-    answerOld(rows('old', 9, true));
-    await old;
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubGlobal('document', {
+      getElementById: vi.fn(() => node),
+      createElement: () => ({ innerHTML: '', content: 'new node' }),
+    });
+  });
 
-    expect(list.innerHTML).toBe('new');
-    expect(section.filter).toBe('verified');
+  it('opens one inline form at a time and Cancel restores the review', () => {
+    const { own } = makeOwn();
+
+    own.openForm('edit');
+    own.title = 'Changed';
+    own.editReply(3, 'Old text');
+
+    expect([own.mode, own.editingReplyId, own.replyDraft, own.title]).toEqual([
+      'reply-edit',
+      3,
+      'Old text',
+      'Good lamp',
+    ]);
+
+    own.closeForms();
+    expect([own.mode, own.editingReplyId, own.replyDraft]).toEqual(['view', 0, '']);
+  });
+
+  it('adds a new reply at the end of the thread and closes the form', async () => {
+    const { own, replies } = makeOwn();
+    createReply.mockResolvedValueOnce({ data: { reply: { id: 5 }, html: '<my reply>' } });
+
+    own.openForm('reply');
+    own.replyDraft = '  Thanks  ';
+    await own.saveReply();
+
+    expect(createReply).toHaveBeenCalledWith(9, 'Thanks');
+    expect(replies.innerHTML).toBe('<store reply><my reply>');
+    expect(own.mode).toBe('view');
+  });
+
+  it('replaces an edited reply and removes a deleted one', async () => {
+    const { own } = makeOwn();
+    updateReply.mockResolvedValueOnce({ data: { reply: { id: 3 }, html: '<edited>' } });
+    deleteReply.mockResolvedValueOnce({ data: true });
+
+    own.editReply(3, 'Old');
+    own.replyDraft = 'New';
+    await own.saveReply();
+    expect(updateReply).toHaveBeenCalledWith(9, 3, 'New');
+    expect(node.replaceWith).toHaveBeenCalledWith('new node');
+
+    own.askDeleteReply(3);
+    await own.deleteReply(3);
+    expect(deleteReply).toHaveBeenCalledWith(9, 3);
+    expect(node.remove).toHaveBeenCalledOnce();
+    expect(own.mode).toBe('view');
+  });
+
+  it('keeps the typed reply and shows the error when the server refuses', async () => {
+    const { own, replies } = makeOwn();
+    createReply.mockRejectedValueOnce(new Error('You can reply only to a published review.'));
+
+    own.openForm('reply');
+    own.replyDraft = 'Thanks';
+    await own.saveReply();
+
+    expect([own.mode, own.replyDraft, own.error, own.isSaving]).toEqual([
+      'reply',
+      'Thanks',
+      'You can reply only to a published review.',
+      false,
+    ]);
+    expect(replies.innerHTML).toBe('<store reply>');
+  });
+
+  it('does not send an empty reply', async () => {
+    const { own } = makeOwn();
+
+    own.openForm('reply');
+    own.replyDraft = '   ';
+    await own.saveReply();
+
+    expect(createReply).not.toHaveBeenCalled();
+  });
+
+  it('checks the text before an edit is saved, then saves and reloads', async () => {
+    const reload = vi.fn();
+    const setItem = vi.fn();
+    Object.assign(window, { location: { reload }, sessionStorage: { setItem } });
+    update.mockResolvedValueOnce({ data: { status: 'pending' } });
+    const { own } = makeOwn();
+
+    own.openForm('edit');
+    own.content = 'Too short';
+    await own.saveReview();
+    expect(update).not.toHaveBeenCalled();
+    expect(own.contentError).not.toBe('');
+
+    own.content = 'The light is even across the whole desk.';
+    own.rating = 5;
+    await own.saveReview();
+
+    expect(update).toHaveBeenCalledWith(9, {
+      rating: 5,
+      title: 'Good lamp',
+      content: 'The light is even across the whole desk.',
+    });
+    expect(setItem.mock.calls[0][1]).toContain('approval');
+    expect(reload).toHaveBeenCalledOnce();
   });
 });

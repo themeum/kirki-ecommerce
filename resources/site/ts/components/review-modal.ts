@@ -37,6 +37,19 @@ type ReviewFormEntry = {
   error: string;
 };
 
+/** The error for a review text, or '' when it is empty or long enough. */
+export function reviewContentError(content: string): string {
+  const { __, sprintf } = window.wp.i18n;
+  const length = content.trim().length;
+
+  return length > 0 && length < MIN_CONTENT_LENGTH
+    ? sprintf(
+        __('Write at least %s characters, or leave this empty.', 'kirki-ecommerce'),
+        MIN_CONTENT_LENGTH,
+      )
+    : '';
+}
+
 export function reviewPayload(entries: ReviewFormEntry[]): ReviewEntry[] {
   return entries
     .filter((entry) => entry.rating > 0)
@@ -154,14 +167,7 @@ export function reviewModal() {
 
     validate(): boolean {
       this.ratedEntries.forEach((entry) => {
-        const length = entry.content.trim().length;
-        entry.error =
-          length > 0 && length < MIN_CONTENT_LENGTH
-            ? sprintf(
-                __('Write at least %s characters, or leave this empty.', 'kirki-ecommerce'),
-                MIN_CONTENT_LENGTH,
-              )
-            : '';
+        entry.error = reviewContentError(entry.content);
       });
 
       return this.ratedEntries.every((entry) => !entry.error);

@@ -136,7 +136,7 @@ const ReviewModal = ({ review, isReplyFocused, onClose }: ReviewModalProps) => {
       content: parsed.content,
       message: __('Reply posted', 'kirki-ecommerce'),
     });
-    form.reset({ content: '' });
+    onClose();
   });
 
   const publishAndReply = form.handleSubmit(async (values) => {
@@ -255,6 +255,7 @@ const ReviewModal = ({ review, isReplyFocused, onClose }: ReviewModalProps) => {
                   <ReviewReply
                     key={reply.id}
                     reply={reply}
+                    customerName={customerName}
                     onDelete={() => handleDeleteReply(reply.id)}
                   />
                 ))}

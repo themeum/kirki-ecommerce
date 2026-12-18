@@ -22,17 +22,22 @@ import { __ } from '@/wpi18n';
 
 type ReviewReplyProps = {
   reply: ReviewReplyData;
+  /** Name of the review author, shown for a customer reply. */
+  customerName: string;
   onDelete: () => void;
 };
 
-const ReviewReply = ({ reply, onDelete }: ReviewReplyProps) => {
+const ReviewReply = ({ reply, customerName, onDelete }: ReviewReplyProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const saveReplyMutation = useSaveReviewReplyMutation();
   const form = useForm<ReviewReplyFormInput>({
     resolver: zodResolver(ReviewReplyFormSchema),
     defaultValues: { content: reply.content },
   });
-  const authorName = reply.author_name || __('Admin', 'kirki-ecommerce');
+  const isCustomer = reply.author_type === 'customer';
+  const authorName = isCustomer
+    ? customerName
+    : reply.author_name || __('Admin', 'kirki-ecommerce');
 
   useEffect(() => {
     if (isEditing) {
@@ -58,10 +63,20 @@ const ReviewReply = ({ reply, onDelete }: ReviewReplyProps) => {
   });
 
   return (
-    <ReviewThreadItem author="store" name={authorName} isConnected>
-      <section css={scoped(styles.reply)} aria-label={__('Store reply', 'kirki-ecommerce')}>
+    <ReviewThreadItem author={isCustomer ? 'customer' : 'store'} name={authorName} isConnected>
+      <section
+        css={scoped(styles.reply)}
+        aria-label={
+          isCustomer
+            ? __('Customer reply', 'kirki-ecommerce')
+            : __('Store reply', 'kirki-ecommerce')
+        }
+      >
         <div css={scoped(styles.head)}>
           <span>{authorName}</span>
+          {isCustomer && (
+            <span css={scoped(styles.date)}>· {__('Customer', 'kirki-ecommerce')}</span>
+          )}
           {reply.created_at && (
             <span css={scoped(styles.date)}>
               · {format(new Date(reply.created_at), DATE_FORMATS.HUMAN_READABLE)}
@@ -69,15 +84,17 @@ const ReviewReply = ({ reply, onDelete }: ReviewReplyProps) => {
           )}
           {!isEditing && (
             <ActionGroup>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={__('Edit reply', 'kirki-ecommerce')}
-                cssOverride={styles.action}
-                onClick={handleEdit}
-              >
-                <Pencil aria-hidden="true" />
-              </Button>
+              {!isCustomer && (
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={__('Edit reply', 'kirki-ecommerce')}
+                  cssOverride={styles.action}
+                  onClick={handleEdit}
+                >
+                  <Pencil aria-hidden="true" />
+                </Button>
+              )}
               <Button
                 variant="ghost"
                 size="icon-sm"
