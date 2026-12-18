@@ -64,7 +64,7 @@ class SampleDataImporter
      * @param array<int, array<string, mixed>> ...$lists Attribute definitions, common ones first.
      * @return array<string, array<string, mixed>> Definitions keyed by slug.
      */
-    protected function merge_attributes(array ...$lists)
+    public function merge_attributes(array ...$lists)
     {
         $merged = [];
 

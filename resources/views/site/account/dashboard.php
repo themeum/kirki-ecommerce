@@ -188,4 +188,5 @@ $has_sent_verification = !empty($verification_sent_at);
     </div>
 </div>
 
+<?php include_view('site.reviews.modal'); ?>
 <?php Template::get_footer(); ?>
