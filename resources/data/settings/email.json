@@ -598,6 +598,58 @@
             "value": "{store_address}"
           }
         ]
+      },
+      "review_request": {
+        "is_enabled": false,
+        "subject": "How was your order from {store_name}?",
+        "heading": "What do you think of your purchase?",
+        "message": "<div><span style=\"font-size: 13px;\">Hi {customer_name},</span></div><div><span style=\"font-size: 13px;\">Your order {order_number} has been delivered. We hope everything arrived in good condition.</span></div><div><span style=\"font-size: 13px;\">Would you share your honest opinion? A few words about quality, fit or daily use help other shoppers choose, and help us improve.</span></div><div>{review_items}</div><div>{review_button}</div><div><span style=\"font-size: 13px;\">It takes about a minute. If something is wrong with your order, contact us at {store_email} and we will help.</span></div>",
+        "delay_value": 3,
+        "delay_unit": "days",
+        "is_reminder_enabled": false,
+        "reminder_days": 5,
+        "shortcodes": [
+          {
+            "label": "Products to Review",
+            "value": "{review_items}"
+          },
+          {
+            "label": "Review Button",
+            "value": "{review_button}"
+          },
+          {
+            "label": "Order Number",
+            "value": "{order_number}"
+          },
+          {
+            "label": "Order Date",
+            "value": "{order_date}"
+          },
+          {
+            "label": "Customer Name",
+            "value": "{customer_name}"
+          },
+          {
+            "label": "Site Title",
+            "value": "{site_title}"
+          },
+          {
+            "label": "Store Name",
+            "value": "{store_name}"
+          },
+          {
+            "label": "Store Email",
+            "value": "{store_email}"
+          },
+          {
+            "label": "Store Phone",
+            "value": "{store_phone}"
+          },
+          {
+            "label": "Store Address",
+            "value": "{store_address}"
+          }
+        ]
       }
     },
     "user_notifications": {

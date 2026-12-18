@@ -17,6 +17,7 @@ use Kirki\Ecommerce\App\Supports\Icon;
 use Kirki\Ecommerce\App\Supports\Url;
 use Kirki\Ecommerce\App\Supports\Utils;
 
+use function Kirki\Ecommerce\Framework\include_view;
 use function Kirki\Ecommerce\Framework\Polyfill\array_find;
 
 $fallback_image_url = Url::get_product_fallback_image();
@@ -73,6 +74,7 @@ $billing_state = array_find($billing_country['states'] ?? [], fn($item) => $item
                 </div>
             </div>
         </div>
+        <?php include_view('site.reviews.order-action', ['review' => $data['review'] ?? null, 'order_number' => $order['order_number'] ?? '']); ?>
     </div>
 
     <!-- 2-Column Content Grid -->
