@@ -12,6 +12,7 @@ use Kirki\Ecommerce\App\Services\ProductService;
 use Kirki\Ecommerce\App\Supports\Currency;
 use Kirki\Ecommerce\App\Supports\ProductSeo;
 use Kirki\Ecommerce\Framework\Database\Query\QueryBuilder;
+use Kirki\EcommerceElements\Collections\ProductFieldFilterQuery;
 
 use function Kirki\Ecommerce\Framework\app;
 
@@ -130,11 +131,15 @@ class ProductResource
      *
      * @param ProductFilters $filters    ProductListFilterDTO fields.
      * @param int            $exclude_id A product left out of the list (related products hide the one they are shown on).
+     * @param array          $field_filters Kirki collection field filters ProductFieldFilterQuery can run in SQL.
      * @return array{0: list<Product>, 1: int} The page's products and the total of all pages.
      */
-    public static function paginate(array $filters, int $exclude_id = 0): array
+    public static function paginate(array $filters, int $exclude_id = 0, array $field_filters = []): array
     {
-        $service   = $exclude_id ? static::service_without($exclude_id) : app(ProductService::class);
+        $needs_extra_rules = $exclude_id || $field_filters;
+        $service   = $needs_extra_rules
+            ? static::service_with_extra_rules($exclude_id, $field_filters)
+            : app(ProductService::class);
         $paginator = $service->paginate_with_variants(ProductListFilterDTO::from_array($filters));
         $rows      = ProductListWithVariantsResource::paginated($paginator);
         $models    = $paginator->items()->all();
@@ -254,26 +259,35 @@ class ProductResource
     }
 
     /**
-     * The product service, with one product left out of its list query. Excluding it in SQL keeps
-     * every page and the total exact. ProductListFilterDTO has no "exclude" filter, so the subclass
-     * adds the condition.
+     * The product service with extra rules in its list query: leave one product out, and apply
+     * Kirki collection field filters. Doing both in SQL keeps every page and the total exact.
+     * ProductListFilterDTO has neither, so the subclass adds the conditions.
      *
-     * @param int $product_id
+     * @param int   $excluded_product_id 0 to keep every product.
+     * @param array $field_filters       Kirki collection field filters, [] for none.
      * @return ProductService
      */
-    protected static function service_without(int $product_id): ProductService
+    protected static function service_with_extra_rules(int $excluded_product_id, array $field_filters): ProductService
     {
-        return new class ($product_id) extends ProductService {
-            protected $product_id;
+        return new class ($excluded_product_id, $field_filters) extends ProductService {
+            protected $excluded_product_id;
+            protected $field_filters;
 
-            public function __construct($product_id)
+            public function __construct($excluded_product_id, $field_filters)
             {
-                $this->product_id = $product_id;
+                $this->excluded_product_id = $excluded_product_id;
+                $this->field_filters       = $field_filters;
             }
 
             protected function apply_filters(QueryBuilder $query, ProductListFilterDTO $filters)
             {
-                return parent::apply_filters($query, $filters)->where_not('id', $this->product_id);
+                $query = parent::apply_filters($query, $filters);
+
+                if ($this->excluded_product_id) {
+                    $query->where_not('id', $this->excluded_product_id);
+                }
+
+                return ProductFieldFilterQuery::apply($query, $this->field_filters);
             }
         };
     }

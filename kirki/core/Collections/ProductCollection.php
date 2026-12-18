@@ -139,6 +139,15 @@ class ProductCollection extends CollectionSource
         ];
     }
 
+    /**
+     * Filters on stored product columns and inventory run in the product query.
+     * Kirki checks the others (formatted prices, dates, SEO, ...) in PHP.
+     */
+    public function field_filters_applied_by_source(array $field_filters)
+    {
+        return ProductFieldFilterQuery::supported_filters($field_filters);
+    }
+
     public function items(CollectionQuery $query)
     {
         $related = $this->related_filters($query);
@@ -179,7 +188,9 @@ class ProductCollection extends CollectionSource
                 }
 
                 // Storefront collection items receive the formatted prices from these product rows.
-                return ProductResource::paginate($filters, $exclude_id);
+                $field_filters = $this->field_filters_applied_by_source($query->filters);
+
+                return ProductResource::paginate($filters, $exclude_id, $field_filters);
             }
         );
     }
