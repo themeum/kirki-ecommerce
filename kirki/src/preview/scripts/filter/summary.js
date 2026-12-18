@@ -91,9 +91,13 @@ export const refreshSummaries = (root = document) => {
 
 	root.querySelectorAll('[kirki-ecom-meta="filter-result-count"]').forEach(async (meta) => {
 		const stillLatest = isLatest(meta);
+		const picked = getShownPicked(meta);
+		const label = meta.dataset.filterResultCountLabel;
 		try {
-			const total = await count(requests, getDraftPicked(getScope(meta)));
-			if (stillLatest()) meta.textContent = String(total);
+			const total = await count(requests, picked);
+			if (stillLatest()) {
+				meta.textContent = label ? label.replace('%s', String(total)) : String(total);
+			}
 		} catch (error) {
 			console.error(error);
 		}

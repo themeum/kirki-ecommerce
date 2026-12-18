@@ -1,9 +1,10 @@
 /** A close button closes its asset; a click outside closes the assets set to close that way. */
-import { ASSET_ATTRIBUTE, closeGlobalAsset, getGlobalAsset } from '../globalAssets';
+import { closeGlobalAsset } from '../globalAssets';
 import { closesOnClickOutside } from '../settings';
 import { openAssets } from '../openAssets';
 
 const CLOSE_SELECTOR = '[data-ecom-close]';
+const OVERLAY_SELECTOR = '[kirki-ecom-meta="overlay"]';
 
 /**
  * @param {Element} target The clicked element.
@@ -15,25 +16,22 @@ const closeFromCloseButton = (target) => {
 		return false;
 	}
 
-	const container = closeButton.closest(`[${ASSET_ATTRIBUTE}]`);
-	if (!container) {
-		return false;
+	for (const [assetId, { container }] of openAssets) {
+		if (container.contains(closeButton)) {
+			closeGlobalAsset(assetId);
+			return true;
+		}
 	}
-
-	closeGlobalAsset(container.getAttribute(ASSET_ATTRIBUTE));
-	return true;
+	return false;
 };
 
 /** @param {Element} target The clicked element. */
 const closeOnClickOutside = (target) => {
 	openAssets.forEach((openAsset, assetId) => {
-		const container = getGlobalAsset(assetId);
-		if (!container) {
-			return;
-		}
+		const { container } = openAsset;
 
-		// A click on the container itself or on its overlay meta (toggleOverlay) is a click outside the panel.
-		const clickedOverlay = target === container || target.matches('[kirki-ecom-meta="overlay"]');
+		const overlay = target.closest(OVERLAY_SELECTOR);
+		const clickedOverlay = target === container || (overlay && container.contains(overlay));
 		const clickedInside = container.contains(target) && !clickedOverlay;
 		const clickedTrigger = openAsset.trigger && openAsset.trigger.contains(target);
 

@@ -1,0 +1,187 @@
+// Keep the original filter sections hidden while the drawer presentation is active.
+[data-filter-drawer-source]:not([data-filter-drawer-content]),
+[data-filter-inline-hidden]:not([data-filter-drawer-content]) {
+	display: none !important;
+}
+
+[kirki-ecom-action="filter-button"][data-filter-show-on][data-filter-trigger-visible="false"] {
+	display: none !important;
+}
+
+[kirki-ecom-action="filter-button"][data-filter-trigger-visible="true"] {
+	display: inline-flex !important;
+	background-color: #ffffff;
+}
+
+.kirki-filter-drawer {
+	box-sizing: border-box;
+	position: fixed;
+	inset: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	max-height: none;
+	overflow: hidden;
+	background: transparent;
+	z-index: 9999;
+
+	&[data-overlay]:not(:has(> [kirki-ecom-meta="overlay"])) {
+		background: rgba(0, 0, 0, 0.4);
+	}
+
+	> [kirki-ecom-meta="overlay"] {
+		position: absolute !important;
+		inset: 0 !important;
+		width: 100% !important;
+		height: 100% !important;
+		z-index: 0 !important;
+		transform: none !important;
+		translate: none !important;
+	}
+
+	[data-filter-drawer-content] {
+		box-sizing: border-box;
+		display: block !important;
+		position: relative !important;
+		inset: auto !important;
+		transform: none !important;
+		translate: none;
+		width: min(100%, 340px) !important;
+		height: 100% !important;
+		visibility: visible !important;
+		overflow: auto;
+		overscroll-behavior: contain;
+		background-color: white;
+		z-index: 1;
+
+		> [kirki-ecom-meta="overlay"] {
+			display: none !important;
+		}
+	}
+
+	&[data-position-x="right"] [data-filter-drawer-content] {
+		margin-left: auto;
+		margin-right: 0;
+	}
+
+	&[data-full-width] [data-filter-drawer-content] {
+		width: 100% !important;
+		max-width: none !important;
+		margin-inline: 0 !important;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		&[data-open][data-enter] > [data-filter-drawer-content] {
+			animation: kirki-filter-drawer-enter 250ms ease both !important;
+		}
+
+		&[data-position-x="right"] > [data-filter-drawer-content] {
+			--kirki-filter-drawer-enter-x: 80px;
+		}
+	}
+
+	&[data-close-button='false'] [data-ecom-close] {
+		display: none !important;
+	}
+}
+
+@keyframes kirki-filter-drawer-enter {
+	from {
+		opacity: 0;
+		translate: var(--kirki-filter-drawer-enter-x, -80px);
+	}
+
+	to {
+		opacity: 1;
+		translate: none;
+	}
+}
+
+[data-filter-drawer-overlay]:not(.kirki-filter-drawer [data-filter-drawer-overlay]) {
+	display: none !important;
+}
+
+// Defaults for the shop drawer, including pages saved with tablet-only layout.
+:where([data-filter-drawer-panel]) {
+	padding-block: 20px;
+}
+
+:where([data-filter-drawer-panel] > :first-child:has([data-ecom-close])) {
+	justify-content: space-between;
+	padding: 0 24px 20px;
+	border-block-end: 1px solid #dedee3;
+}
+
+:where([data-filter-drawer-panel] > :first-child [data-ecom-close]) {
+	width: 20px;
+	height: 20px;
+	flex: none;
+	cursor: pointer;
+}
+
+[data-filter-drawer-canvas] {
+	[data-filter-canvas-trigger='false'],
+	[data-filter-canvas-inline-hidden],
+	[data-filter-drawer-frame]:not([data-filter-canvas-frame='show']),
+	[data-filter-drawer-panel]:not([data-filter-canvas-panel='show']),
+	[data-filter-canvas-panel='hide'],
+	[data-filter-canvas-frame='hide'],
+	[data-filter-canvas-panel][data-filter-canvas-apply='false'] [data-filter-apply-button],
+	[data-filter-canvas-panel][data-filter-canvas-close='false'] [data-ecom-close],
+	[data-filter-canvas-overlay='false'] > [data-filter-drawer-overlay] {
+		display: none !important;
+	}
+
+	[data-filter-canvas-trigger='true'] {
+		display: inline-flex !important;
+	}
+
+	[data-filter-canvas-panel='show'],
+	[data-filter-canvas-frame='show'],
+	[data-filter-canvas-overlay='true'] > [data-filter-drawer-overlay] {
+		display: block !important;
+		visibility: visible !important;
+		transform: none !important;
+		translate: none !important;
+		animation: none !important;
+		transition: none !important;
+	}
+
+	[data-kirki]:has(> [data-filter-canvas-frame='show']) {
+		position: relative;
+	}
+
+	[data-filter-canvas-frame='show'] {
+		position: absolute !important;
+		inset: 0 !important;
+		width: auto !important;
+		height: auto !important;
+		z-index: 10 !important;
+		pointer-events: none !important;
+
+		> [data-filter-canvas-panel='show'] {
+			position: absolute !important;
+			inset: 0 auto auto 0 !important;
+			width: min(100%, 340px) !important;
+			max-width: 100%;
+			min-height: 100%;
+			background-color: white;
+			pointer-events: auto !important;
+			z-index: 1 !important;
+		}
+
+		> [data-filter-canvas-panel='show'][data-filter-canvas-side='right'] {
+			inset: 0 0 auto auto !important;
+		}
+	}
+
+	[data-filter-canvas-overlay='true'] > [data-filter-drawer-overlay] {
+		position: absolute !important;
+		inset: 0 !important;
+		width: auto !important;
+		height: auto !important;
+	}
+}
