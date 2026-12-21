@@ -295,7 +295,7 @@ const styles = defineStyles({
   },
   tileActive: {
     '&, &:hover': {
-      backgroundColor: theme.colors.background.fillSecondary,
+      backgroundColor: theme.colors.background.solidSurfaceSecondary,
     },
   },
   tileIcon: {
