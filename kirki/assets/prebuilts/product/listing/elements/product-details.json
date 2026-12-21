@@ -2898,8 +2898,8 @@
 			"type": "class",
 			"name": "k 5d99dtje",
 			"variant": {
-				"md": "display:grid;align-items:flex-start;gap:5%;row-gap:16px;column-gap:16px;width:100%;max-width:1844px;height:max-content;box-sizing:border-box;color:#080808;font-family:Arial, sans-serif;grid-template-columns:minmax(0px, 1fr) minmax(0px, 1fr);grid-template-rows:minmax(0px, 1fr);grid-template-areas:\". .\";flex-shrink:0;min-height:0.0001px;padding:28px 24px 28px 24px;margin:0px auto 0px auto;",
-				"tablet": "flex-direction:column;gap:36px;row-gap:36px;column-gap:36px;padding:24px;grid-template-columns:minmax(0px, 1fr);grid-template-rows:auto;grid-template-areas:\".\";",
+				"md": "display:flex;flex-direction:column;align-items:stretch;row-gap:64px;width:100%;max-width:1844px;height:max-content;box-sizing:border-box;color:#080808;font-family:Arial, sans-serif;padding:28px 24px 28px 24px;margin:0px auto 0px auto;",
+				"tablet": "gap:36px;padding:24px;",
 				"mobile": "gap:24px;row-gap:24px;column-gap:24px;padding:16px;"
 			}
 		},
