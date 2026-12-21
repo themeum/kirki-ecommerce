@@ -530,7 +530,7 @@ Product page (template, itemType kirki_ecommerce_product)
 ├─ kirki-ecom-meta  type: rating-count      "(12 reviews)"
 ├─ kirki-ecom-wrapper type: filter-rating   key review_rating: the breakdown, one row per star value
 │  └─ item asset filter-rating-item         kirki-ecom-item rating-option: data-rating, --kecom-rating-percent
-│     ├─ kirki-ecom-meta filter-title / filter-count / rating-percent
+│     ├─ kirki-ecom-meta filter-title / filter-count; bar fill width: var(--kecom-rating-percent)
 ├─ kirki-ecom-wrapper type: filter-list     key review_verified: "Verified buyers"
 ├─ kirki-ecom-wrapper type: sort            key review_sort: newest, oldest, highest, lowest
 ├─ kirki-ecom-action type: submit-review     states write / login / blocked (action-state children)
