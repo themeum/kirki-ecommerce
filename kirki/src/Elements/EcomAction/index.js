@@ -5,8 +5,10 @@ import { getCartItemSettings, removeHyphenAndCapitalize } from '../utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 import { isArrowHidden } from '../EcomItems/CustomSettings/Gallery/galleryArrows';
+import { mountDrawerCanvas } from './filterDrawerCanvas';
 
 const { kirki } = window;
+const { __ } = window.wp.i18n;
 
 // Action types with their own defaults, one file each (properties.type -> definition).
 const ACTION_TYPES = {
@@ -46,12 +48,27 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 		);
 	}
 
+	const isFilterButton = properties.type === 'filter-button';
+	let removeDrawerCanvas;
+
+	const setFilterButtonRef = (node) => {
+		if (typeof elementRef === 'function') elementRef(node);
+		else if (elementRef) elementRef.current = node;
+
+		removeDrawerCanvas?.();
+
+		if (!node) return;
+
+		removeDrawerCanvas = mountDrawerCanvas(node, element);
+	};
+
 	return (
 		<Tag
 			{...kirki.getAllAttributes(element)}
+			data-filter-apply-button={properties.type === 'filter-apply' ? '' : undefined}
 			type={Tag === 'button' ? 'button' : undefined}
 			className={className}
-			ref={elementRef}
+			ref={isFilterButton ? setFilterButtonRef : elementRef}
 		>
 			{element?.children?.length ? renderChildren?.() : 'Hello world'}
 		</Tag>
@@ -73,6 +90,10 @@ const getTitle = (element) => {
 
 		case 'product-view-toggle':
 			elementName = 'Products view toggle';
+			break;
+
+		case 'filter-button':
+			elementName = __('Drawer settings', 'kirki-ecommerce');
 			break;
 
 		case 'submit-review':

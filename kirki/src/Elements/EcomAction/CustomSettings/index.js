@@ -13,6 +13,7 @@ import QuantityInputSettings from './QuantityInputSettings';
 import FilterSettings from './FilterSettings';
 import CheckoutSettings from './CheckoutSettings';
 import FilterApplySettings from './FilterApplySettings';
+import FilterDrawerSettings from './FilterDrawerSettings';
 import ProductSearchSettings from './ProductSearchSettings';
 
 const { kirki } = window;
@@ -34,6 +35,7 @@ const ACTION_SETTINGS = {
 	'submit-review': { Component: SubmitReviewSettings },
 	'product-view-toggle': { Component: ProductViewSettings },
 	'filter-apply': { Component: FilterApplySettings },
+	'filter-button': { Component: FilterDrawerSettings },
 	'product-search': { Component: ProductSearchSettings },
 };
 
