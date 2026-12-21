@@ -11,7 +11,6 @@ import QuantityAddSettings from './QuantityAddSettings';
 import QuantitySubtractSettings from './QuantitySubtractSettings';
 import QuantityInputSettings from './QuantityInputSettings';
 import FilterSettings from './FilterSettings';
-import FiltersButtonSettings from './FiltersButtonSettings';
 import CheckoutSettings from './CheckoutSettings';
 import FilterApplySettings from './FilterApplySettings';
 import ProductSearchSettings from './ProductSearchSettings';
@@ -30,7 +29,6 @@ const ACTION_SETTINGS = {
 	'quantity-subtract': { Component: QuantitySubtractSettings },
 	'quantity-input': { Component: QuantityInputSettings },
 	filter: { Component: FilterSettings },
-	'filters-button': { Component: FiltersButtonSettings },
 	'quick-view': { Component: QuickViewSettings },
 	checkout: { Component: CheckoutSettings },
 	'submit-review': { Component: SubmitReviewSettings },
