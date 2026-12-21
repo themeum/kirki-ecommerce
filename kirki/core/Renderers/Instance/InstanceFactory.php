@@ -18,6 +18,7 @@ class InstanceFactory
         'add-to-wishlist'  => AddToWishlistInstance::class,
         'cart-item'        => CartItemInstance::class,
         'cart-wrapper'     => CartWrapperInstance::class,
+        'form'             => FormInstance::class,
         'free-shipping'    => FreeShippingInstance::class,
         'product-price'    => ProductPriceInstance::class,
         'product-ribon'    => ProductRibbonInstance::class,

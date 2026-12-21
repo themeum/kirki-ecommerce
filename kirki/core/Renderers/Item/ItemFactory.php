@@ -25,7 +25,6 @@ class ItemFactory
     protected const ITEMS = [
         'product'         => ProductItem::class,
         'filter-apply-state' => FilterApplyStateItem::class,
-        'form-state'      => FormStateItem::class,
         'action-state'    => ActionStateItem::class,
         'cart'            => CartItem::class,
         'currency-option' => CurrencyOptionItem::class,

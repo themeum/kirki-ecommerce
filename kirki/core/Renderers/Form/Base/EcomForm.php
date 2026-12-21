@@ -4,7 +4,6 @@
 
 namespace Kirki\EcommerceElements\Renderers\Form\Base;
 
-use Kirki\EcommerceElements\Asset;
 use WP_HTML_Tag_Processor;
 
 defined('ABSPATH') || exit;
@@ -22,7 +21,7 @@ defined('ABSPATH') || exit;
  *   │  ├─ kirki-ecom-meta   type: field-error       properties.field = 'content'
  *   │  └─ kirki-ecom-meta   type: field-count       properties.field = 'content'
  *   ├─ kirki-ecom-action    type: form-submit
- *   └─ kirki-ecom-item      type: form-state        properties.state = default | submitting | success | fail
+ *   └─ instance             assetId: form    states: default | submitting | success | fail (FormInstance)
  *
  * The children get the form context as the `ecom_form` render option, see context(). A subclass
  * lists its fields (fields()) and its endpoint (endpoint(), method()), and may fill values (values()).
@@ -70,7 +69,7 @@ class EcomForm
     }
 
     /**
-     * The form context its children read (EcomInput, the field metas, FormStateItem).
+     * The form context its children read (EcomInput, the field metas).
      *
      * @param array $options Render options.
      * @return array {
@@ -80,8 +79,6 @@ class EcomForm
      *     @type string $endpoint Full REST URL (Helpers\UrlHelper::api()), e.g. '.../kirki/ecommerce/v1/account/reviews'.
      *     @type string $method   'POST', 'PUT', ...
      *     @type array  $body     How the script wraps the fields, see body(); [] sends them flat.
-     *     @type string $state    The state shown on load: 'default', or on the canvas the one picked in
-     *                            the form's settings (settings.state), so each state can be designed.
      * }
      */
     public function context(array $options): array
@@ -93,9 +90,6 @@ class EcomForm
             'endpoint' => $this->endpoint($options),
             'method'   => $this->method($options),
             'body'     => $this->body($options),
-            'state'    => Asset::is_library_preview()
-                ? (string) ($this->element['properties']['settings']['state'] ?? 'default')
-                : 'default',
         ];
     }
 

@@ -248,8 +248,8 @@ Classes under `Kirki\EcommerceElements\` load through Kirki eCommerce's Composer
 
 - Actions, items and item groups override `decorate(WP_HTML_Tag_Processor $tags, array $options)`.
 - Instances: `EcomInstance` renders the accepted template inside the instance element with the current options;
-  `AddToCartInstance` / `QuantityStepperInstance` override `asset_html()` and use `render_states()` to output every
-  state with `data-ecom-state*` attributes.
+  `AddToCartInstance` / `QuantityStepperInstance` / `FormInstance` override `asset_html()` and use
+  `render_states()` to output every state with `data-ecom-state*` (forms: `data-form-state`) attributes.
 - Free shipping (`free-shipping` asset, an `instance` in the floating cart): states `pending` and `reached`.
   `CartResource::current( $token, true )` adds `free_shipping` to the cart; only `CartWrapperInstance` and
   `GlobalAssetController` (for `floating-cart`) ask for it.
@@ -635,16 +635,23 @@ kirki-ecom-form       type: review          <form kirki-ecom-form="review" noval
 ├─ kirki-ecom-meta      type: form-message  the server's message after a submit (aria-live)
 ├─ kirki-ecom-action    type: form-submit   <button type="submit">
 ├─ kirki-ecom-action    type: form-cancel   resets the form, closes the global asset it is in
-└─ kirki-ecom-item      type: form-state    state: default | submitting | success | fail
+├─ kirki-ecom-action    type: form-retry    leaves the fail state, keeps the typed values
+└─ instance             assetId: form   a `states` root: default (empty) | submitting | success | fail
 ```
 
 - PHP: `FormFactory` picks the class by `properties.type` (`Renderers/Form/`). `EcomForm::context()` gives the
   children the `ecom_form` render option: `fields` (field => rules: `required`, `minlength`, `maxlength`, `min`,
   `max`), `values`, `endpoint`, `method`. `EcomInput` (`Renderers/Input/`) sets `name`, `id`, `type`, `value` and
   the rules from it. `FieldMeta` fills `field-error`, `field-count`, `rating-label` and `form-message`.
-  `FormStateItem` hides every state but the form context's `state`: `default` on a page, the state picked in the
-  form's settings (`settings.state`) on the canvas. A form with a honeypot (`EcomForm::honeypot()`) gets a hidden text input that people leave
-  empty.
+  The form states are an instance of the `form` library asset (`templates/form/base.json`), like
+  add to cart: the right panel of the form has no "State" setting. Edit the messages in Library Edit, where Kirki
+  shows every state of the `states` root one under the other. `FormInstance` renders every state on the page as
+  `data-form-state`, hides all but `default` (`data-element_hide`), and `form.js` switches them. The metas inside
+  (`form-message`) read the form from the `ecom_form` render option. A form with a honeypot (`EcomForm::honeypot()`)
+  gets a hidden text input that people leave empty.
+  The `form` template follows the Figma states: `submitting` (a blue "Submitting…" bar), `success` (a box with the
+  server message and a `form-cancel` "Done" button) and `fail` (a box with the server message and a `form-retry`
+  "Try again" button). The "title too short" design is not a state: it is the `field-error` meta under the field.
 - Script (`src/preview/scripts/form/form.js`): on submit it checks the same rules in the browser, sends the
   form as JSON to `data-endpoint` (a full URL from `UrlHelper`) with `X-WP-Nonce`, shows the states, and puts the first message of
   each field of a 422 answer (`errors`) in its `field-error` meta. On success it dispatches

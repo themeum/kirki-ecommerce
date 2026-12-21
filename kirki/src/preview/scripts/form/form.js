@@ -173,8 +173,17 @@ const handleInput = (event) => {
 	}
 };
 
+/** form-retry: leaves the fail state and keeps the typed values. */
+const handleRetry = (event) => {
+	const form = event.target.closest?.('[kirki-ecom-action="form-retry"]')?.closest(FORM_SELECTOR);
+	if (!form) return;
+	setMessage(form, '');
+	setState(form, 'default');
+};
+
 /** form-cancel: resets the form and closes the global asset (popup) it is in. */
 const handleClick = (event) => {
+	handleRetry(event);
 	const button = event.target.closest?.('[kirki-ecom-action="form-cancel"]');
 	const form = button?.closest(FORM_SELECTOR);
 	if (!form) return;

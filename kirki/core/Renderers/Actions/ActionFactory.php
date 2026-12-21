@@ -47,6 +47,7 @@ class ActionFactory
         'product-search-clear' => ProductSearchAction::class,
         'form-submit'          => FormButtonAction::class,
         'form-cancel'          => FormButtonAction::class,
+        'form-retry'           => FormButtonAction::class,
         'submit-review'        => SubmitReviewAction::class,
         'delete-review'        => DeleteReviewAction::class,
         'edit-review'          => EditReviewAction::class,

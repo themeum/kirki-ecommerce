@@ -16,14 +16,6 @@ export const FORMS = {
 	},
 };
 
-/** States of a form's feedback (kirki-ecom-item form-state). */
-export const FORM_STATES = [
-	{ value: 'default', title: __('Default', 'kirki-ecommerce') },
-	{ value: 'submitting', title: __('Submitting', 'kirki-ecommerce') },
-	{ value: 'success', title: __('Success', 'kirki-ecommerce') },
-	{ value: 'fail', title: __('Fail', 'kirki-ecommerce') },
-];
-
 /** The kirki-ecom-form an element is in, null when none. */
 export const getClosestForm = (element) => {
 	let parentId = element?.parentId;
