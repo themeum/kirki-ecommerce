@@ -1,5 +1,5 @@
 import React from 'react';
-import { currentCurrency } from '../../utils/currencyCanvas';
+import { useCurrencyCanvas } from '../../utils/currencyCanvas';
 import CustomSettings from './CustomSettings';
 import { getVariantSettings, removeHyphenAndCapitalize } from '../utils';
 import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
@@ -9,6 +9,7 @@ const { kirki } = window;
 
 const EcomItem = ({ elementId, className, elementRef, renderChildren, otherProps }) => {
 	const element = kirki.getCanvasElement(elementId);
+	const { currentCurrency } = useCurrencyCanvas(element?.properties?.type === 'currency-option');
 	if (
 		['variant-color', 'variant-list'].includes(element?.properties?.type) &&
 		element?.properties?.settings?.state === 'disabled' &&
