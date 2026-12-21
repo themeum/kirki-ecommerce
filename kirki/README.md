@@ -32,7 +32,7 @@ kirki/
     Asset.php                       Editor and preview scripts (wp_kirki_ecommerce), is_editor()
     LibraryProvider.php             Registers the kirki-ecommerce library source
     TemplateInclude.php             Store pages render their utility page; page type constants
-    Http/Controllers/               FilterController, GlobalAssetController, LibraryAssetController
+    Http/Controllers/               CurrencyController, FilterController, GlobalAssetController, LibraryAssetController
     GlobalAssets/                   Global asset registry and renderer
     ElementGenerator.php            Dispatches ecommerce source elements
     Resource/                       namespace Kirki\EcommerceElements\Resource: the ONLY code that calls the
@@ -83,7 +83,7 @@ These Insert-panel prebuilts are separate from the accepted library assets in `a
 
 ### Currency dropdown
 
-The **Currency** prebuilt lives at `assets/prebuilts/product/listing/elements/currency.json`. Its `currency-dropdown` wrapper shows the visitor's currency in the toggle and repeats the `currency-option` item for each active store currency. The storefront hides the dropdown when fewer than two currencies are active. The Builder canvas uses the currency list and current currency code from `window.wp_kirki_ecommerce`.
+The **Currency** prebuilt lives at `assets/prebuilts/product/listing/elements/currency.json`. Its `currency-dropdown` wrapper shows the visitor's currency in the toggle and repeats the `currency-option` item for each active store currency. The storefront hides the dropdown when fewer than two currencies are active. The Builder canvas loads the currency list, current currency code and symbol position from `GET /builder-currencies` through `src/utils/currencyCanvas.js`.
 
 On the storefront, selecting a currency sets the `kecom_currency` cookie and reloads the page so the shop plugin can display prices in that currency. When switching currencies with an active price range, the script clears `filter[price]` and the `page` parameter so the old range is never applied in the new currency. An outside click or Escape closes the dropdown. Escape also clears focus from the toggle or a focused option inside it.
 
