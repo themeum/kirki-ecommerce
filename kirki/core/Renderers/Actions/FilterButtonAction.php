@@ -31,9 +31,6 @@ class FilterButtonAction extends EcomAction
         $tags->set_attribute('aria-haspopup', 'dialog');
         $tags->set_attribute('aria-expanded', 'false');
         $tags->set_attribute('data-filter-show-on', sanitize_text_field((string) $show_on));
-        if (!empty($settings['drawerPanelId'])) {
-            $tags->set_attribute('data-filter-drawer-panel-id', sanitize_text_field((string) $settings['drawerPanelId']));
-        }
         $tags->set_attribute('data-ecom-settings', wp_json_encode(
             [
                 'position'            => ['x' => 'right' === $position ? 'right' : 'left'],

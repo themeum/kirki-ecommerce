@@ -14,8 +14,6 @@ import { writeSelection } from './sync';
 import { resolveDrawerPanel, syncApplyButtons } from './panel';
 import { refreshSummaries } from './summary';
 
-const findElement = (id) => id && document.querySelector(`[data-kirki="${CSS.escape(id)}"]`);
-
 const OVERLAY_SELECTOR = `:scope > ${FILTER_OVERLAY_SELECTOR}`;
 const DRAWER_ASSET_ID = 'filter-drawer';
 const PANEL_SELECTORS = {
@@ -43,9 +41,7 @@ const makeDrawerTarget = (panel, trigger) => {
 };
 
 const resolveDrawer = (trigger) => {
-	const linkedPanel = findElement(trigger.dataset.filterDrawerPanelId);
 	const panel = resolveDrawerPanel({
-		linkedPanel: linkedPanel && !linkedPanel.contains(trigger) ? linkedPanel : null,
 		scopes: [trigger.closest('section') || document.body],
 		findCandidates: (scope, type) => [...scope.querySelectorAll(PANEL_SELECTORS[type])]
 			.filter((candidate) => !candidate.contains(trigger)),

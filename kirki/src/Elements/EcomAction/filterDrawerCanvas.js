@@ -79,8 +79,6 @@ const isDrawerFrame = (element) =>
 		element.children?.some((id) => isOverlay(kirki.getCanvasElement(id))));
 
 export const findDrawerPanel = (trigger, { includeInline = true } = {}) => {
-	const panelId = trigger?.properties?.settings?.drawerPanelId;
-	const linkedPanel = panelId && kirki.getCanvasElement(panelId);
 	const ancestors = [...getParentElements(trigger)];
 	const triggerBranch = new Set([trigger?.id, ...ancestors.map((element) => element.id)]);
 	const matchers = {
@@ -90,7 +88,6 @@ export const findDrawerPanel = (trigger, { includeInline = true } = {}) => {
 	};
 	const sectionIndex = ancestors.findIndex((element) => (element.properties?.tag || element.name) === 'section');
 	return resolveDrawerPanel({
-		linkedPanel: linkedPanel?.id && !triggerBranch.has(linkedPanel.id) ? linkedPanel : null,
 		scopes: ancestors.slice(sectionIndex, sectionIndex === -1 ? undefined : sectionIndex + 1),
 		findCandidates: (scope, type) => findPanels(scope, (element) =>
 			!triggerBranch.has(element.id) && matchers[type](element),
@@ -140,7 +137,7 @@ export const mountDrawerCanvas = (node, trigger) => {
 
 		const scope = node.closest('[data-device-id]') || doc;
 		const locate = (id) => scope.querySelector(`[data-kirki="${CSS.escape(id)}"]`);
-		const panel = shown && findDrawerPanel({ ...current, properties: { ...current.properties, settings } });
+		const panel = shown && findDrawerPanel(current);
 		const panelNode = panel && locate(panel.id);
 		const next = new Set();
 		const mark = (element, state) => {

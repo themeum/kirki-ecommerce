@@ -461,6 +461,8 @@ Pieces designed with Kirki elements (Insert panel "Filter Panel"; the panel's to
   shows, it keeps its own styles, so a template must not hide it with `display:none`. "Close button" off hides
   `[data-ecom-close]` only while a click outside can close the drawer: at full width, or with "Close when click
   outside" off, it still shows. A panel without a close button gets one while the drawer is open.
+  The button finds its panel by itself, on the page and the canvas (`resolveDrawerPanel()`, panel.js): the one drawer
+  panel, else filter panel, else `filters-section` of its section. With two of the same kind it opens nothing.
   A panel designed as the drawer (`data-filter-drawer-panel`, the shop template's) keeps its own width above mobile
   landscape; any other panel opens 340px wide. Both keep their own background.
   "Drawer" Show / Hide only previews it on the canvas: `filterDrawerCanvas.js` sets temporary inline styles on the

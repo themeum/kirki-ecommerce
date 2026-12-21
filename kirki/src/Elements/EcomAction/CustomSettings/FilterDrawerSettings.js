@@ -55,14 +55,10 @@ const FilterDrawerSettings = () => {
 	};
 
 	const handleApplyChange = (_, value) => {
-		if (value !== 'view-result') {
-			update({ apply: value });
-			return;
+		if (value === 'view-result') {
+			ensureDrawerApplyButton(findDrawerPanel(kirki.getCanvasElement(elementId)));
 		}
-
-		const panel = findDrawerPanel(kirki.getCanvasElement(elementId));
-		ensureDrawerApplyButton(panel);
-		update({ apply: value, ...(panel && { drawerPanelId: panel.id }) });
+		update({ apply: value });
 	};
 
 	const handleOverlayBackgroundChange = (value) => {
