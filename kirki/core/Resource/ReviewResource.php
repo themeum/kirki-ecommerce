@@ -5,6 +5,7 @@
 namespace Kirki\EcommerceElements\Resource;
 
 use Kirki\Ecommerce\App\Constants\Review\ReviewIneligibleReason;
+use Kirki\Ecommerce\App\Constants\Review\ReviewStatus;
 use Kirki\Ecommerce\App\DTO\Review\ReviewListFilterDTO;
 use Kirki\Ecommerce\App\Services\ReviewEligibilityService;
 use Kirki\Ecommerce\App\Services\ReviewService;
@@ -129,7 +130,7 @@ class ReviewResource
             return null;
         }
 
-        return 'approved' === (string) $review->status ? static::to_array($review) : null;
+        return ReviewStatus::APPROVED === (string) $review->status ? static::to_array($review) : null;
     }
 
     /**
