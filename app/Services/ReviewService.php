@@ -13,6 +13,7 @@ use Kirki\Ecommerce\App\DTO\Review\AdminReviewListFilterDTO;
 use Kirki\Ecommerce\App\DTO\Review\CreateReviewDTO;
 use Kirki\Ecommerce\App\DTO\Review\ReviewListFilterDTO;
 use Kirki\Ecommerce\App\DTO\Review\UpdateReviewDTO;
+use Kirki\Ecommerce\App\Models\OrderItem;
 use Kirki\Ecommerce\App\Models\Product;
 use Kirki\Ecommerce\App\Models\Review;
 use Kirki\Ecommerce\App\Resources\Review\ReviewEligibilityResource;
@@ -147,6 +148,7 @@ class ReviewService
         $filters->limit = static::STOREFRONT_PAGE_SIZE;
         $reviews = $this->paginated_for_product($product_id, $filters, $user_id);
         $open_order = $viewer->reason === ReviewIneligibleReason::PURCHASE_REQUIRED ? $eligibility->find_open_order($product_id, $user_id) : null;
+        $order_item = $viewer->order_item_id ? OrderItem::with('order')->find($viewer->order_item_id) : null;
 
         return [
             'product' => $eligibility->product_summary($product),
@@ -158,6 +160,7 @@ class ReviewService
             'viewer' => ReviewEligibilityResource::make($viewer),
             'own_review' => $viewer->own_review ? ReviewResource::make($viewer->own_review) + ['status' => $viewer->own_review->status] : null,
             'open_order' => $open_order ? ['uuid' => $open_order->uuid, 'order_number' => $open_order->order_number] : null,
+            'purchase' => $order_item ? $eligibility->purchase_summary($order_item->order, $order_item) : null,
         ];
     }
 

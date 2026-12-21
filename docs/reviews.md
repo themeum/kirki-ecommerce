@@ -550,6 +550,13 @@ chip and its status when it is not published. **Reply**, **Edit** and
 | Dashboard, orders page, order details | Every product of a delivered order that waits for a review. The customer can skip products. |
 | The same places, for a repeat order | **Update Your Review**: when no product waits, the reviews that are older than the delivery of this order. Other reviewed orders show the badge "Reviewed · 4.5★" with the customer's average rating. When only some products wait, the button is still "Write a Review". |
 
+Above each product title the window shows the purchase, for example "Delivered
+12 Dec 2026 · Order #1815", and below it the variant, for example "Blue · L". On
+the product page this is the most recently delivered purchase. When the customer
+has no delivered purchase (possible with `logged_in`), the window shows "Not a
+verified purchase. Your review will show without the Verified purchase badge."
+When one order has the product as two variants, the window shows the first one.
+
 The public order tracking page has no review action. The product page shows the
 action that fits the visitor:
 

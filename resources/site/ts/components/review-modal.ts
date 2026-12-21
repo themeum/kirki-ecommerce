@@ -12,10 +12,18 @@ const MIN_CONTENT_LENGTH = 20;
 // Keeps the saved message through the reload, so that the fresh page shows it as a toast.
 export const SAVED_MESSAGE_KEY = 'kecom-review-saved';
 
+/** The delivered purchase behind a review; null when the customer did not receive the product. */
+type ReviewPurchase = {
+  order_number: string;
+  delivered_on: string | null;
+  variant: string | null;
+};
+
 type ReviewProduct = {
   id: number;
   title: string;
   image: string;
+  purchase?: ReviewPurchase | null;
   review?: Pick<OwnReview, 'id' | 'rating' | 'title' | 'content'> | null;
 };
 
@@ -30,12 +38,23 @@ type ReviewFormEntry = {
   product_id: number;
   product_title: string;
   image: string;
+  purchase: ReviewPurchase | null;
   rating: number;
   hover: number;
   title: string;
   content: string;
   error: string;
 };
+
+/** The delivery date and order number of a purchase, for example "Delivered 12 Dec 2026 · Order #1815". */
+export function purchaseLine({ order_number, delivered_on }: ReviewPurchase): string {
+  const { __, sprintf } = window.wp.i18n;
+  /* translators: %s: order number */
+  const order = sprintf(__('Order %s', 'kirki-ecommerce'), order_number);
+
+  /* translators: %s: delivery date */
+  return delivered_on ? `${sprintf(__('Delivered %s', 'kirki-ecommerce'), delivered_on)} · ${order}` : order;
+}
 
 /** The error for a review text, or '' when it is empty or long enough. */
 export function reviewContentError(content: string): string {
@@ -136,12 +155,15 @@ export function reviewModal() {
       return ratingWords[rating];
     },
 
+    purchaseLine,
+
     open({ products, orderNumber = '' }: ReviewWindow) {
       this.entries = products.map(({ review, ...product }) => ({
         review_id: review?.id ?? 0,
         product_id: product.id,
         product_title: product.title,
         image: product.image,
+        purchase: product.purchase ?? null,
         rating: review?.rating ?? 0,
         hover: 0,
         title: review?.title ?? '',

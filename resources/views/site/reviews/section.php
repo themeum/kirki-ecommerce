@@ -34,7 +34,7 @@ $config = [
     'hasMore'      => $data['has_more'],
     'hasOwn'       => $own_review !== null,
     'reviewWindow' => [
-        'products' => [$product + ['review' => null]],
+        'products' => [$product + ['review' => null, 'purchase' => $data['purchase']]],
     ],
 ];
 ?>

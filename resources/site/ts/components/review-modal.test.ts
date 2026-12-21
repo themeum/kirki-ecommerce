@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { reviewContentError, reviewModal, SAVED_MESSAGE_KEY } from './review-modal';
+import { purchaseLine, reviewContentError, reviewModal, SAVED_MESSAGE_KEY } from './review-modal';
 
 const { create, update, success } = vi.hoisted(() => ({
   create: vi.fn(),
@@ -160,6 +160,15 @@ describe('reviewModal', () => {
     expect(modal.error).toBe('You have already reviewed this product.');
     expect(modal.entries[0].title).toBe('Broken');
     expect((modal as any).$root.close).not.toHaveBeenCalled();
+  });
+});
+
+describe('purchaseLine', () => {
+  it('names the delivery date and the order, or the order only', () => {
+    const purchase = { order_number: '#1815', delivered_on: '12 Dec 2026', variant: null };
+
+    expect(purchaseLine(purchase)).toBe('Delivered 12 Dec 2026 · Order #1815');
+    expect(purchaseLine({ ...purchase, delivered_on: null })).toBe('Order #1815');
   });
 });
 

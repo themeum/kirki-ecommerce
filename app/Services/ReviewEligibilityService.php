@@ -218,7 +218,8 @@ class ReviewEligibilityService
      * @param int      $user_id WordPress user ID.
      * @return array<int, array<string, mixed>> Order ID => `reviewed_count`, `rating` (the average of the user's ratings for the
      *                                          reviewed products, null when none), `products` (the waiting ones as product_summary() gives
-     *                                          them) and `updatable_products` (the same, with the `review` that is older than this delivery).
+     *                                          them, with the `purchase` that purchase_summary() gives) and `updatable_products` (the same,
+     *                                          with the `review` that is older than this delivery).
      */
     public function order_review_states(iterable $orders, int $user_id)
     {
@@ -228,6 +229,7 @@ class ReviewEligibilityService
 
         $product_ids_by_order = [];
         $delivery_times = [];
+        $purchases = [];
 
         foreach ($orders as $order) {
             if ($order->fulfillment_status !== FulfillmentStatus::DELIVERED) {
@@ -236,6 +238,11 @@ class ReviewEligibilityService
 
             $delivery_times[(int) $order->id] = $this->timestamp($order->delivered_at);
             $product_ids_by_order[(int) $order->id] = array_unique(array_filter(array_map('intval', $order->items->pluck('product_id')->all())));
+
+            // shortcut: a product bought as two variants in one order shows the first variant only.
+            foreach ($order->items as $item) {
+                $purchases[(int) $order->id][(int) $item->product_id] ??= $this->purchase_summary($order, $item);
+            }
         }
 
         $all_product_ids = array_values(array_unique(array_merge([], ...array_values($product_ids_by_order))));
@@ -271,8 +278,11 @@ class ReviewEligibilityService
             $states[$order_id] = [
                 'reviewed_count' => count($ratings),
                 'rating' => $ratings ? round(array_sum($ratings) / count($ratings), 1) : null,
-                'products' => array_map(fn($product_id) => $this->product_summary($products[$product_id]), array_values($waiting_ids)),
+                'products' => array_map(fn($product_id) => $this->product_summary($products[$product_id]) + [
+                    'purchase' => $purchases[$order_id][$product_id],
+                ], array_values($waiting_ids)),
                 'updatable_products' => array_map(fn($product_id) => $this->product_summary($products[$product_id]) + [
+                    'purchase' => $purchases[$order_id][$product_id],
                     'review' => [
                         'id' => (int) $reviews[$product_id]->id,
                         'rating' => (int) $reviews[$product_id]->rating,
@@ -317,6 +327,27 @@ class ReviewEligibilityService
             'title' => $product->title,
             'slug' => $product->slug,
             'image' => $image['url'] ?? Url::get_product_fallback_image(),
+        ];
+    }
+
+    /**
+     * Get the order number, delivery date and variant of a delivered purchase for the review window.
+     *
+     * @since 1.1.0
+     *
+     * @param Order     $order The delivered order.
+     * @param OrderItem $item  The item of the product in the order.
+     * @return array<string, string|null> Keys `order_number`, `delivered_on` (in the site date format, null when the order has no
+     *                                    delivery time) and `variant` (null for an item with no variant).
+     */
+    public function purchase_summary(Order $order, OrderItem $item)
+    {
+        $delivered_at = $this->timestamp($order->delivered_at);
+
+        return [
+            'order_number' => $order->order_number,
+            'delivered_on' => $delivered_at ? wp_date(get_option('date_format'), $delivered_at) : null,
+            'variant' => $item->variant_name ?: null,
         ];
     }
 
