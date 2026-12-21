@@ -24,22 +24,6 @@ class FilterSummaryMeta extends EcomMeta
 {
     public function render(array $props): string
     {
-        if ('filter-active-count' === $this->type) {
-            $parent_id = $this->element['parentId'] ?? '';
-            while ($parent_id && isset($props['elements'][$parent_id])) {
-                $parent = $props['elements'][$parent_id];
-                if ('filters-button' === ($parent['properties']['type'] ?? '')) {
-                    $key = sanitize_key((string) ($parent['properties']['filterKey'] ?? ''));
-                    if ('' !== $key) {
-                        $this->type = 'filter-selected-count';
-                        $this->element['properties']['filterKey'] = $key;
-                    }
-                    break;
-                }
-                $parent_id = $parent['parentId'] ?? '';
-            }
-        }
-
         $html = parent::render($props);
         if ('filter-selected-count' !== $this->type) {
             return $html;
