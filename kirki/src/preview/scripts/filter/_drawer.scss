@@ -29,24 +29,24 @@
 	}
 
 	> [kirki-ecom-meta="overlay"] {
-		position: absolute !important;
-		inset: 0 !important;
-		width: 100% !important;
-		height: 100% !important;
-		z-index: 0 !important;
-		transform: none !important;
-		translate: none !important;
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		z-index: 0;
+		transform: none;
+		translate: none;
 	}
 
 	[data-filter-drawer-content] {
 		box-sizing: border-box;
-		display: block !important;
-		position: relative !important;
-		inset: auto !important;
-		transform: none !important;
+		display: block;
+		position: relative;
+		inset: auto;
+		transform: none;
 		translate: none;
-		height: 100% !important;
-		visibility: visible !important;
+		height: 100%;
+		visibility: visible;
 		overflow: auto;
 		overscroll-behavior: contain;
 		z-index: 1;
@@ -58,7 +58,7 @@
 
 	// Its own width is for its place on the page; a panel designed as the drawer keeps its width.
 	[data-filter-drawer-content]:not([data-filter-drawer-panel]) {
-		width: min(100%, 340px) !important;
+		width: min(100%, 340px);
 	}
 
 	&[data-position-x="right"] [data-filter-drawer-content] {
@@ -67,14 +67,14 @@
 	}
 
 	&[data-full-width] [data-filter-drawer-content] {
-		width: 100% !important;
-		max-width: none !important;
-		margin-inline: 0 !important;
+		width: 100%;
+		max-width: none;
+		margin-inline: 0;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
 		&[data-open][data-enter] > [data-filter-drawer-content] {
-			animation: kirki-filter-drawer-enter 250ms ease both !important;
+			animation: kirki-filter-drawer-enter 250ms ease both;
 		}
 
 		&[data-position-x="right"] > [data-filter-drawer-content] {
