@@ -19,39 +19,27 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 	const element = kirki.getCanvasElement(elementId);
 	const properties = element?.properties || {};
 
-	// The gallery's arrows are set to 'none', so the button is not rendered.
+	// The gallery's arrows are set to 'none', so the button is not rendered
 	if (isArrowHidden(element)) {
 		return null;
 	}
 
 	// The cart item's "Remove button" setting is off, so the button is not rendered (as on the frontend).
-	if (
-		properties.type === 'remove-from-cart' &&
-		getCartItemSettings(element).removeButton === false
-	) {
+	if (properties.type === 'remove-from-cart' && getCartItemSettings(element).removeButton === false) {
 		return null;
 	}
 
-	const Tag =
-		properties.tag || ACTION_TYPES[properties.type]?.properties.tag || 'button';
-	const attributes = kirki.getAllAttributes(element);
+	const Tag = properties.tag || ACTION_TYPES[properties.type]?.properties.tag || 'button';
 
 	if (Tag === 'input') {
-		// The filter checkbox, a price slider input (price-min / price-max)
-		// or the product search input. A void tag, so no children.
+		// The filter checkbox, a price slider input (price-min / price-max) or the product search input.
+		// A void tag, so no children.
 		let inputType = 'checkbox';
-
-		if (properties.type === 'price-min' || properties.type === 'price-max') {
-			inputType = 'range';
-		}
-
-		if (properties.type === 'product-search-input') {
-			inputType = 'search';
-		}
-
+		if (properties.type === 'price-min' || properties.type === 'price-max') inputType = 'range';
+		if (properties.type === 'product-search-input') inputType = 'search';
 		return (
 			<input
-				{...attributes}
+				{...kirki.getAllAttributes(element)}
 				type={inputType}
 				className={className}
 				readOnly
@@ -76,7 +64,7 @@ const EcomAction = ({ elementId, className, elementRef, renderChildren }) => {
 
 	return (
 		<Tag
-			{...attributes}
+			{...kirki.getAllAttributes(element)}
 			data-filter-apply-button={properties.type === 'filter-apply' ? '' : undefined}
 			type={Tag === 'button' ? 'button' : undefined}
 			className={className}
@@ -91,7 +79,6 @@ const getTitle = (element) => {
 	const { properties } = element;
 	const { type } = properties;
 	let elementName = removeHyphenAndCapitalize(type);
-
 	switch (type) {
 		case 'previous-image':
 			elementName = 'Previous image';
@@ -148,7 +135,6 @@ const getIcon = (element) => {
 	const { properties } = element;
 	const { type } = properties;
 	let elementIcon = <EcomComponentIcon />;
-
 	switch (type) {
 		case 'product-view-toggle':
 			elementIcon = <EcommerceIcon />;
@@ -166,8 +152,7 @@ export default {
 	title: 'Ecommerce action',
 	getIcon: getIcon,
 	getTitle: getTitle,
-	description:
-		'Ecommerce action element for render library assets from ecommerce library',
+	description: 'Ecommerce action element for render library assets from ecommerce library',
 	category: 'ecommerce',
 	source: 'KirkiEcommerce',
 	children: [],

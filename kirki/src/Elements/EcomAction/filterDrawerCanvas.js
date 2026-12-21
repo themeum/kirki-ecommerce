@@ -31,7 +31,7 @@ const getFramedPanelStyles = (isRight, sizeStyles) => ({
 });
 
 export const getDrawerCanvasState = (settings) =>
-	(settings?.drawerVisibility ?? settings?.state) === 'show' ? 'show' : 'hide';
+	settings?.drawerVisibility === 'show' ? 'show' : 'hide';
 
 const findPanels = (element, matches, excluded = new Set(), visited = new Set()) => {
 	if (!element?.id || excluded.has(element.id) || visited.has(element.id)) return [];
@@ -78,7 +78,7 @@ const isDrawerFrame = (element) =>
 	(element?.id && isInlinePanel(element) &&
 		element.children?.some((id) => isOverlay(kirki.getCanvasElement(id))));
 
-export const findDrawerPanel = (trigger, { includeInline = true } = {}) => {
+export const findDrawerPanel = (trigger) => {
 	const ancestors = [...getParentElements(trigger)];
 	const triggerBranch = new Set([trigger?.id, ...ancestors.map((element) => element.id)]);
 	const matchers = {
@@ -92,11 +92,10 @@ export const findDrawerPanel = (trigger, { includeInline = true } = {}) => {
 		findCandidates: (scope, type) => findPanels(scope, (element) =>
 			!triggerBranch.has(element.id) && matchers[type](element),
 		),
-		includeInline,
 	});
 };
 
-export const getDrawerOverlayParentId = (trigger, panel) => {
+export const getDrawerOverlayParentId = (panel) => {
 	const parent = kirki.getCanvasElement(panel.parentId);
 	return isDrawerFrame(parent) ? panel.parentId : panel.id;
 };

@@ -62,10 +62,9 @@ const FilterDrawerSettings = () => {
 	};
 
 	const handleOverlayBackgroundChange = (value) => {
-		const trigger = kirki.getCanvasElement(elementId);
-		const panel = findDrawerPanel(trigger);
+		const panel = findDrawerPanel(kirki.getCanvasElement(elementId));
 		if (panel) {
-			const overlayParentId = getDrawerOverlayParentId(trigger, panel);
+			const overlayParentId = getDrawerOverlayParentId(panel);
 			toggleOverlay(overlayParentId, value, {
 				type: 'filter-drawer',
 				customAttributes: { 'data-filter-drawer-overlay': 'true' },

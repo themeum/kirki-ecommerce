@@ -20,12 +20,9 @@ import { getWrapperSelection } from './selection';
 import { isShownOnViewport } from './viewport';
 
 /** Resolve the nearest drawer panel using the caller's canvas or DOM tree access. */
-export const resolveDrawerPanel = ({ scopes, findCandidates, includeInline = true }) => {
-	const types = ['authored', 'dedicated'];
-	if (includeInline) types.push('inline');
-
+export const resolveDrawerPanel = ({ scopes, findCandidates }) => {
 	for (const scope of scopes) {
-		for (const type of types) {
+		for (const type of ['authored', 'dedicated', 'inline']) {
 			const panels = findCandidates(scope, type);
 			if (panels.length === 1) return panels[0];
 			if (panels.length > 1) return null;

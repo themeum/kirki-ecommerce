@@ -156,7 +156,7 @@ const openFilterDrawer = (trigger, { panel, source, overlay: authoredOverlay }) 
 	drawer.dataset.ecomSettings = trigger.dataset.ecomSettings ?? '{}';
 	const settings = getSettings(drawer);
 	drawer.setAttribute('role', 'dialog');
-	const heading = panel.querySelector('[data-filter-drawer-heading], h1, h2, h3, h4, h5, h6, [role="heading"]') ||
+	const heading = panel.querySelector('h1, h2, h3, h4, h5, h6, [role="heading"]') ||
 		panel.querySelector(':scope > :first-child [data-kirki]');
 	const originalHeadingId = heading?.id;
 	if (heading) {
