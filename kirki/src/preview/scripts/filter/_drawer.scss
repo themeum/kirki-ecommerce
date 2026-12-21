@@ -45,17 +45,20 @@
 		inset: auto !important;
 		transform: none !important;
 		translate: none;
-		width: min(100%, 340px) !important;
 		height: 100% !important;
 		visibility: visible !important;
 		overflow: auto;
 		overscroll-behavior: contain;
-		background-color: white;
 		z-index: 1;
 
 		> [kirki-ecom-meta="overlay"] {
 			display: none !important;
 		}
+	}
+
+	// Its own width is for its place on the page; a panel designed as the drawer keeps its width.
+	[data-filter-drawer-content]:not([data-filter-drawer-panel]) {
+		width: min(100%, 340px) !important;
 	}
 
 	&[data-position-x="right"] [data-filter-drawer-content] {
@@ -116,6 +119,13 @@
 
 [data-filter-drawer-overlay]:not(.kirki-filter-drawer [data-filter-drawer-overlay]) {
 	display: none !important;
+}
+
+// Defaults that any style set on the panel overrides.
+:where([data-filter-drawer-content]) {
+	width: min(100%, 340px);
+	max-width: 100%;
+	background-color: white;
 }
 
 // Defaults for the shop drawer, including pages saved with tablet-only layout.

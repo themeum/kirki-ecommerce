@@ -20,14 +20,12 @@ const SHOWN_STYLES = {
 const COVER_STYLES = { ...SHOWN_STYLES, position: 'absolute', inset: '0', width: 'auto', height: 'auto' };
 const FRAME_STYLES = { ...COVER_STYLES, 'z-index': '10', 'pointer-events': 'none' };
 
-const getFramedPanelStyles = (isRight, isFullWidth) => ({
+const getFramedPanelStyles = (isRight, sizeStyles) => ({
 	...SHOWN_STYLES,
 	position: 'absolute',
 	inset: isRight ? '0 0 auto auto' : '0 auto auto 0',
-	width: isFullWidth ? '100%' : 'min(100%, 340px)',
-	'max-width': '100%',
+	...sizeStyles,
 	'min-height': '100%',
-	'background-color': 'white',
 	'pointer-events': 'auto',
 	'z-index': '1',
 });
@@ -162,6 +160,9 @@ export const mountDrawerCanvas = (node, trigger) => {
 					viewports,
 					kirki.getActiveViewportName(),
 				);
+				// A panel designed as the drawer keeps its own width; a page's filter panel gets the drawer's.
+				let panelSize = panelNode.matches('[data-filter-drawer-panel]') ? {} : { width: 'min(100%, 340px)' };
+				if (isFullWidth) panelSize = { width: '100%', 'max-width': 'none' };
 				const hidesCloseButton =
 					settings?.closeButton === false && settings?.closeOnClickOutside !== false && !isFullWidth;
 				const overlayStyles = settings?.overlayBackground === false ? HIDDEN_STYLES : COVER_STYLES;
@@ -169,7 +170,7 @@ export const mountDrawerCanvas = (node, trigger) => {
 				if (frame) {
 					mark(frame, FRAME_STYLES);
 					mark(frame.parentElement, { position: 'relative' });
-					mark(panelNode, getFramedPanelStyles(settings?.position?.x === 'right', isFullWidth));
+					mark(panelNode, getFramedPanelStyles(settings?.position?.x === 'right', panelSize));
 				} else {
 					mark(panelNode, SHOWN_STYLES);
 				}

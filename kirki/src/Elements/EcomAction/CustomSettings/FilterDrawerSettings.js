@@ -8,6 +8,7 @@ import {
 	updateDrawerCanvas,
 } from '../filterDrawerCanvas';
 import { getDrawerViewport } from '../filterDrawerViewport';
+import { getShowOnOptions } from './showOnOptions';
 
 const { kirki } = window;
 const { Label, Wrapper, Select, ToggleButton, Flex, Tabs, Tab } = kirki.molecules;
@@ -22,16 +23,6 @@ const POSITION_OPTIONS = [
 const APPLY_OPTIONS = [
 	{ value: 'instant', title: __('Instant', 'kirki-ecommerce') },
 	{ value: 'view-result', title: __('View result', 'kirki-ecommerce') },
-];
-
-const VIEWPORT_OPTIONS = [
-	{ value: 'md', title: __('Desktop & below', 'kirki-ecommerce') },
-	{ value: 'tablet', title: __('Tablet & below', 'kirki-ecommerce') },
-	{
-		value: 'mobileLandscape',
-		title: __('Mobile landscape & below', 'kirki-ecommerce'),
-	},
-	{ value: 'mobile', title: __('Mobile & below', 'kirki-ecommerce') },
 ];
 
 const DRAWER_TABS = [
@@ -93,7 +84,7 @@ const FilterDrawerSettings = () => {
 				<Label name={__('Show on', 'kirki-ecommerce')} />
 				<Select
 					value={showOn}
-					options={VIEWPORT_OPTIONS}
+					options={getShowOnOptions()}
 					onChange={(_, value) => update({ drawerBreakpoint: value })}
 				/>
 			</Wrapper>
