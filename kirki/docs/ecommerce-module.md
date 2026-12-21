@@ -462,8 +462,12 @@ Pieces designed with Kirki elements (Insert panel "Filter Panel"; the panel's to
 - `kirki-ecom-items` `filter-chips` (`FilterChipsItems`): one `filter-chip-item` asset per picked value, option id
   `<key>:<value>`, title from the filter's options (price: `$10 – $50`). A list whose instance was moved out uses the
   default `filter-chip-item`; on the canvas the instance is not picked on its own, so dragging a chip moves the list.
+- `kirki-ecom-wrapper` `filter-selected-group` (`FilterSelectedGroupWrapper`): holds the filter key in
+  `properties.filterKey` and passes it to the `filter-selected-count` meta through `ecom_filter`, preserving
+  the enclosing filter's context when present. Selecting a different filter in `FilterSelectedGroupSettings.js`
+  also updates the saved text label in the canvas and on the frontend.
 - `kirki-ecom-meta` (`FilterSummaryMeta`): `filter-active-count` ("Filters (3)"), `filter-selected-count` (one
-  filter's picks: the filter it is in, or `properties.filterKey`, e.g. on a tab; `FilterSelectedCountSettings.js`),
+  filter's picks, using the wrapper's filter context),
   `filter-result-count` ("Show 24 results", `ProductCollection::count()`, with the scope's draft).
 
 The server renders chips and counts from the URL. `summary.js` refreshes them after every change, with the draft:
