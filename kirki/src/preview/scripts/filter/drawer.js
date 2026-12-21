@@ -3,7 +3,7 @@ import {
 	INLINE_FILTERS_SELECTOR, PANEL_SELECTOR, WRAPPER_SELECTOR,
 } from './constants';
 import { isShownOnViewport } from './viewport';
-import { getSettings } from '../globalAssets/settings';
+import { closesOnClickOutside, getSettings } from '../globalAssets/settings';
 import { closeGlobalAsset, openMountedAsset } from '../globalAssets/globalAssets';
 import { openAssets } from '../globalAssets/openAssets';
 import { getFilterValues } from './store';
@@ -60,10 +60,28 @@ const isShown = (trigger) =>
 		window.kirkiViewports,
 	);
 
+/** Full width leaves no outside to click, so the close button then shows even with its setting off. */
 const syncDrawerWidth = (drawer) => {
-	drawer.toggleAttribute('data-full-width',
-		isShownOnViewport('mobileLandscape', window.innerWidth, window.kirkiViewports),
-	);
+	const isFullWidth = isShownOnViewport('mobileLandscape', window.innerWidth, window.kirkiViewports);
+	drawer.toggleAttribute('data-full-width', isFullWidth);
+	drawer.toggleAttribute('data-needs-close-button', isFullWidth || !closesOnClickOutside(drawer));
+};
+
+/**
+ * @param {HTMLElement} panel
+ * @returns {HTMLButtonElement|null} A close button added to a panel designed without one.
+ */
+const addCloseButton = (panel) => {
+	if (panel.querySelector('[data-ecom-close]')) return null;
+
+	const button = document.createElement('button');
+	button.type = 'button';
+	button.className = 'kirki-filter-drawer-close';
+	button.dataset.ecomClose = '';
+	button.setAttribute('aria-label', window.wp.i18n.__('Close filters', 'kirki-ecommerce'));
+	button.textContent = '×';
+	panel.prepend(button);
+	return button;
 };
 
 export const closeFilterDrawer = (drawer) => {
@@ -71,6 +89,9 @@ export const closeFilterDrawer = (drawer) => {
 };
 
 export const syncDrawerTriggers = () => {
+	const openDrawer = openAssets.get(DRAWER_ASSET_ID)?.container;
+	if (openDrawer) syncDrawerWidth(openDrawer);
+
 	const nextHiddenPanels = new Set();
 	const nextHiddenSources = new Set();
 	knownTriggers.forEach((trigger) => {
@@ -156,6 +177,7 @@ const openFilterDrawer = (trigger, { panel, source, overlay: authoredOverlay }) 
 	panel.before(originalPosition);
 	drawer.append(panel);
 	panel.setAttribute('data-filter-drawer-content', '');
+	const addedCloseButton = addCloseButton(panel);
 
 	const overlay = settings.overlayBackground ? authoredOverlay : null;
 	const originalOverlayHidden = authoredOverlay?.hidden;
@@ -169,6 +191,7 @@ const openFilterDrawer = (trigger, { panel, source, overlay: authoredOverlay }) 
 	const close = () => {
 		if (settings.apply === 'view-result') restoreDraft(panel);
 		panel.removeAttribute('data-filter-drawer-content');
+		addedCloseButton?.remove();
 		if (!sourceWasHidden) source?.removeAttribute('data-filter-drawer-source');
 		if (overlayPosition) {
 			overlayPosition.replaceWith(overlay);
