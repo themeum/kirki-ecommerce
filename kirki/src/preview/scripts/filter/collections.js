@@ -34,9 +34,14 @@ export const getProductCollections = () => {
 	return Object.keys(collections).filter((id) => collections[id]?.collectionType === PRODUCTS_TYPE);
 };
 
-/** @returns {Promise<Document>} The current page as the server renders it now, with the URL's filters. */
-export const fetchFreshPage = async () => {
-	const response = await fetch(window.location.href, { credentials: 'same-origin', cache: 'no-store' });
+/**
+ * @param {Object<string, string|number>} [params] Extra URL params, e.g. { review_page: 2 }.
+ * @returns {Promise<Document>} The current page as the server renders it now, with the URL's filters.
+ */
+export const fetchFreshPage = async (params = {}) => {
+	const url = new URL(window.location.href);
+	Object.entries(params).forEach(([name, value]) => url.searchParams.set(name, value));
+	const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
 	if (!response.ok) throw new Error(`Could not reload the page: ${response.status}`);
 	return new DOMParser().parseFromString(await response.text(), 'text/html');
 };

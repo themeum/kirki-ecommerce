@@ -21,7 +21,7 @@ Need new product/cart/... data? Add it to the matching Resource, not to a render
 REST URLs: no PHP or JS file writes a REST path or the namespace. `core/Helpers/UrlHelper.php` holds every
 route the module calls (this plugin's `routes/api.php` and `kirki/routes/api.php`) by name and API version:
 
-- PHP: `UrlHelper::api('reviews.store', ['id' => 2])` gives the full URL, `UrlHelper::method('reviews.store')`
+- PHP: `UrlHelper::api('reviews.update', ['id' => 2])` gives the full URL, `UrlHelper::method('reviews.update')`
   the HTTP method.
 - JS: `Asset.php` localizes the table for both bundles as `window.wp_kirki_ecommerce.routes`
   (`{ name: { method, url } }`, URLs with `{params}`). `apiRoute(name, params, query)` in `src/utils/apiRoute.js`
@@ -570,15 +570,20 @@ section under its product row. The rating filter rows stay the library assets `f
   first field; login goes to `loginUrl`.
 - Change your review (`EditReviewAction`, type `edit-review`): a button inside each review item, beside Delete,
   in a row with the condition `is_mine`. A click scrolls to the review form, which holds the visitor's review.
-- Review form: inline on the page (no popup). `ReviewForm` sends a new review to `reviews.store`, or the
-  visitor's own review (prefilled) to `reviews.update`. The guest name and email group has the condition
-  `requires_guest_fields`. The `review-form-popup` wrapper type is an unused stub.
+- Review form: inline on the page (no popup). `ReviewForm` sends a new review to `reviews.store`
+  (`POST account/reviews`), or the visitor's own review (prefilled) to `reviews.update`. Only logged-in visitors
+  review, so the form has no name or email field. A new review is sent as `{reviews: [{product_id, rating, title,
+  content}], website}`: the form has `data-body` (`EcomForm::body()`) and the form script wraps the fields with it;
+  `website` is the honeypot. The `review-form-popup` wrapper type is an unused stub.
 - Delete (`DeleteReviewAction`, `data-review-id`): the first click shows the `confirm` state, the second sends
   `reviews.delete`; the confirm state goes back after 5 seconds. No browser `confirm()`.
 - A review collection is reloaded from the page, not from Kirki's collection endpoint: a product page has no Kirki
   context (`context: []`), so that endpoint answers 403. `reloadCollection()` (`filter/collections.js`) fetches the
-  page, whose server render reads the URL's `filter[...]`, and swaps the collection element by its Kirki id. Load more
-  still uses Kirki's endpoint (see "Where this differs").
+  page, whose server render reads the URL's `filter[...]`, and swaps the collection element by its Kirki id. The URL
+  must already hold the new filter, so `applyFilters.js` calls `updateUrl()` before it reloads. Show more reviews
+  does the same: `review.js` catches the click on the `load_more` button of a review collection (before Kirki's
+  handler), fetches the page with `?review_page=N` (`ReviewCollection::PAGE_PARAM`, read in
+  `ReviewCollection::items()`) and appends that page's reviews.
 - After a review is sent (`kirki:ecom-form-submitted`, type `review`) or deleted, `review.js` reloads the review
   collections and replaces the write button, the rating metas and the review filters with the page's fresh
   HTML (matched by Kirki id; elements inside review items come from the collection reload). The form gets the
@@ -603,12 +608,14 @@ Where this differs from the plugin's own product page (`resources/views/site/sho
 - No "Helpful" votes and no report link (the backend has none).
 - After a change the page parts are replaced from a fresh page load, not from a JSON answer; elements hidden by a
   visibility condition at page load (for example the form after a delete) show only after a page reload.
-- Load more is Kirki's collection pagination. It calls Kirki's collection endpoint, which answers 403 on a page with an
-  empty context such as a product page (Kirki core, not changed here). Verify it in the browser.
+- Kirki's own pagination calls its collection endpoint, which answers 403 "Unsupported context type." on a page with
+  an empty context such as a product page (Kirki core, not changed here). Review collections avoid it (see
+  "Reviews"), but only for `load_more`. Numbered pages and infinite scroll of a review collection still use
+  Kirki's endpoint and fail on a product page.
 - No "Showing 5 of 12" text: `rating-count` gives the total; Kirki's collection pagination gives the pages.
 - The rating filter has one value at a time; the verified filter is a single checkbox.
 - The browser checks of the review form repeat the backend rules by hand (`ReviewForm::fields()`). Keep them
-  equal to `ReviewCreateRequest` and `ReviewUpdateRequest`.
+  equal to `ReviewsCreateRequest` and `ReviewUpdateRequest`.
 
 ### Forms
 

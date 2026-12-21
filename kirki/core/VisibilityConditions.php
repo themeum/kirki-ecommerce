@@ -13,8 +13,7 @@ defined('ABSPATH') || exit;
  * field's source with the condition; at render Kirki calls kirki_visibility_condition_check_<source>.
  *
  * - Inside a review item (ReviewCollection): is_verified, has_reply, is_mine.
- * - On the product page or in a review item: can_review, has_own_review, login_required,
- *   requires_guest_fields (the
+ * - On the product page or in a review item: can_review, has_own_review, login_required (the
  *   visitor's eligibility for the page's product, ReviewResource::eligibility()).
  *
  * All are true / false conditions (operators 'true' and 'false').
@@ -25,7 +24,7 @@ class VisibilityConditions
 
     protected const REVIEW_FIELDS = ['is_verified', 'has_reply', 'is_mine'];
 
-    protected const ACCESS_FIELDS = ['can_review', 'has_own_review', 'login_required', 'requires_guest_fields'];
+    protected const ACCESS_FIELDS = ['can_review', 'has_own_review', 'login_required'];
 
     /**
      * @param array $conditions      Field groups: group => ['title' => string, 'fields' => array[]].
@@ -46,7 +45,6 @@ class VisibilityConditions
             'can_review'            => __('Visitor can write a review', 'kirki-ecommerce'),
             'has_own_review'        => __('Visitor has a review', 'kirki-ecommerce'),
             'login_required'        => __('Visitor must log in to review', 'kirki-ecommerce'),
-            'requires_guest_fields' => __('Visitor must give a name and email', 'kirki-ecommerce'),
         ];
 
         if ('kirki_ecommerce_reviews' === $type) {

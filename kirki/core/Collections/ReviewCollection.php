@@ -22,6 +22,9 @@ defined('ABSPATH') || exit;
  */
 class ReviewCollection extends CollectionSource
 {
+    /** URL param of the page a "Show more reviews" request asks for, see items(). */
+    public const PAGE_PARAM = 'review_page';
+
     public function collection_type()
     {
         return 'kirki_ecommerce_reviews';
@@ -89,6 +92,13 @@ class ReviewCollection extends CollectionSource
         $rating     = (int) ($selected['review_rating'][0] ?? 0);
         $verified   = !empty($selected['review_verified']);
         $sort       = (string) ($selected['review_sort'][0] ?? 'newest');
+
+        // "Show more reviews" loads a page of the product page with this param (review.js), because Kirki's
+        // collection API refuses a product page's empty context.
+        $page = absint(wp_unslash($_GET[static::PAGE_PARAM] ?? 0)); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        if ($page > 1) {
+            $query->page = $page;
+        }
 
         $result = $this->items_with_offset(
             $query,

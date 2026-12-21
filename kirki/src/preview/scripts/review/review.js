@@ -6,6 +6,9 @@
  * - [kirki-ecom-action="edit-review"] ("Change your review", in a review item): scrolls to the review form.
  * - [kirki-ecom-action="delete-review"] data-review-id: the first click shows its confirm state, the second
  *   deletes the review. The confirm state goes back after CONFIRM_TIMEOUT ms.
+ * - Show more reviews (the review collection's load_more button): loads the next page of the product page
+ *   (PAGE_PARAM, ReviewCollection::items()) and appends its reviews. Kirki's own pagination would call its
+ *   collection API, which refuses a product page's empty context.
  * - After a review form is sent (FORM_EVENTS.SUBMITTED, type review) or a review is deleted, the review
  *   collections reload, and the summary, the write button and the review filters are replaced with the
  *   page's fresh HTML. The form gets the fresh endpoint, so a new review turns the form into an edit form.
@@ -28,6 +31,9 @@ const REFRESH_SELECTOR = [
 	'[kirki-ecom-meta="rating-count"]',
 	'[kirki-ecom-wrapper][data-filter-key^="review_"]',
 ].join(', ');
+const LOAD_MORE_SELECTOR = '[data-kirki-pagination] [data-kirki-type="load_more"]';
+const WRAPPER_SELECTOR = '[kirki-collection="wrapper"]';
+const PAGE_PARAM = 'review_page'; // ReviewCollection::PAGE_PARAM
 const CONFIRM_TIMEOUT = 5000;
 
 /** Shows one state of a stateful action (its data-action-state children). */
@@ -79,6 +85,40 @@ const refreshReviews = async () => {
 	});
 };
 
+/** Appends the next page of reviews to the review collection that the button belongs to. */
+const loadMoreReviews = async (button) => {
+	const pagination = button.closest('[data-kirki-pagination]');
+	const { DATA_ATTRIBUTE_FOR_ELEMENT_ID: idAttribute, getHTMLElementByID, initPreviewScripts } = kirkiPreview;
+	const id = reviewCollections().find((collectionId) => getHTMLElementByID(collectionId, false)?.contains(button));
+	if (!pagination || !id || button.getAttribute('aria-busy') === 'true') return;
+
+	const total = Number(pagination.dataset.totalPages) || 1;
+	const page = (Number(pagination.dataset.currentPage) || 1) + 1;
+	if (page > total) return;
+
+	button.setAttribute('aria-busy', 'true');
+	try {
+		const fresh = await fetchFreshPage({ [PAGE_PARAM]: page });
+		const next = fresh.querySelector(`[${idAttribute}="${CSS.escape(id)}"] ${WRAPPER_SELECTOR}`);
+		const wrapper = getHTMLElementByID(id, false)?.querySelector(WRAPPER_SELECTOR);
+		if (!next || !wrapper) return;
+
+		[...next.children]
+			.filter((child) => child.tagName === 'DIV')
+			.forEach((child) => {
+				const node = document.importNode(child, true);
+				wrapper.appendChild(node);
+				initPreviewScripts(node, window);
+			});
+		pagination.dataset.currentPage = String(page);
+		if (page >= total) button.setAttribute('data-element_hide', 'true');
+	} catch (error) {
+		console.error(error);
+	} finally {
+		button.removeAttribute('aria-busy');
+	}
+};
+
 const deleteReview = async (action) => {
 	const { nonce } = window.wp_kirki_ecommerce || {};
 	const { method, url } = apiRoute('reviews.delete', { id: action.dataset.reviewId });
@@ -102,6 +142,15 @@ const confirmTimers = new WeakMap();
 
 const handleClick = (event) => {
 	const target = event.target instanceof Element ? event.target : null;
+
+	const more = target?.closest(LOAD_MORE_SELECTOR);
+	if (more && reviewCollections().some((id) => kirkiPreview.getHTMLElementByID(id, false)?.contains(more))) {
+		// Before Kirki's own handler on the button, which would call its collection API.
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		loadMoreReviews(more);
+		return;
+	}
 
 	const submit = target?.closest(SUBMIT_SELECTOR);
 	if (submit) {
@@ -134,7 +183,7 @@ const handleClick = (event) => {
 	deleteReview(remove);
 };
 
-document.addEventListener('click', handleClick);
+document.addEventListener('click', handleClick, true);
 document.addEventListener(FORM_EVENTS.SUBMITTED, (event) => {
 	if (event.detail?.type !== 'review') return;
 	refreshReviews().catch((error) => console.error(error));

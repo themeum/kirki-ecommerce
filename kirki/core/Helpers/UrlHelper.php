@@ -41,7 +41,7 @@ class UrlHelper
             'cart.items.remove'     => ['DELETE', 'cart/items/{id}'],
             'wishlist.add'          => ['POST', 'account/wishlist'],
             'wishlist.remove'       => ['DELETE', 'account/wishlist/{id}'],
-            'reviews.store'         => ['POST', 'products/{id}/reviews'],
+            'reviews.store'         => ['POST', 'account/reviews'],
             'reviews.update'        => ['PUT', 'account/reviews/{id}'],
             'reviews.delete'        => ['DELETE', 'account/reviews/{id}'],
         ],
