@@ -46,6 +46,12 @@ use Kirki\Ecommerce\Payments\RevolutClient;
 use Kirki\Ecommerce\Payments\Xendit;
 use Kirki\Ecommerce\Payments\XenditClient;
 use Kirki\Ecommerce\Payments\XenditTransactionBuilder;
+use Kirki\Ecommerce\Payments\Zip;
+use Kirki\Ecommerce\Payments\ZipGateway;
+use Kirki\Ecommerce\Payments\ZipMerchantClient;
+use Kirki\Ecommerce\Payments\ZipMerchantGateway;
+use Kirki\Ecommerce\Payments\ZipPayment;
+use Kirki\Ecommerce\Payments\ZipRefundResult;
 use Kirki\Ecommerce\Payments\Bkash;
 use Kirki\Ecommerce\Payments\BkashRejectedException;
 use Kirki\Ecommerce\Payments\Clearpay;
@@ -1267,6 +1273,132 @@ class ConcurrencySafetyTest extends RestTestCase
             }
 
             protected function dispatch_refund_check(int $order_id, int $refund_id, int $check, int $delay): void {}
+        };
+    }
+
+    /**
+     * The real Zip provider registers under its own ID as an online provider.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_zip_provider_has_its_id(): void
+    {
+        $provider = $this->zip_provider();
+
+        $this->assertSame('zip', $provider->id());
+        $this->assertFalse($provider->is_offline());
+    }
+
+    /**
+     * Two Zip settlements of one captured payment apply to the order once.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_two_zip_settlements_of_one_payment_apply_once(): void
+    {
+        $id = $this->create_order()['id'];
+        $attempt = $id . '-a1b2c3d4e5f6';
+        OrderFacade::set_payment_metadata($id, wp_json_encode(['attempt' => $attempt, 'handle' => 'au-co_2epOoDTtnQybbOciXquwiT']));
+        $order = Order::find($id);
+        $payment = new ZipPayment(ZipPayment::STATE_PAID, $attempt, 'au-co_2epOoDTtnQybbOciXquwiT', 'au-ch_9', (int) $order->invoiced_total, $order->currency_code, ['charge_id' => 'au-ch_9', 'state' => 'captured']);
+        $provider = $this->zip_provider();
+
+        $this->assertSame('paid', $provider->settle($id, $payment));
+        $paid_at = Order::find($id)->paid_at;
+        $this->assertSame('already_paid', $provider->settle($id, $payment));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertEquals($paid_at, Order::find($id)->paid_at);
+        $this->assertSame('au-ch_9', Order::find($id)->payment_transaction_id);
+        $this->assertSame($attempt, Order::find($id)->payment_metadata['gateway']['attempt']);
+        $this->assertSame('au-ch_9', Order::find($id)->payment_metadata['gateway']['charge_id']);
+        $this->assertSame(1, $this->payment_completed_count($id));
+    }
+
+    /**
+     * Two Zip US confirmations of one order settle it once, with the Zip order id as the transaction id.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_two_zip_us_settlements_of_one_order_apply_once(): void
+    {
+        $id = $this->create_order()['id'];
+        $attempt = $id . '-a1b2c3d4e5f6';
+        OrderFacade::set_payment_metadata($id, wp_json_encode(['attempt' => $attempt, 'handle' => '']));
+        $order = Order::find($id);
+        $payment = new ZipPayment(ZipPayment::STATE_PAID, $attempt, 'ORDER-1', 'ORDER-1', (int) $order->invoiced_total, $order->currency_code, ['order_id' => 'ORDER-1', 'state' => 'confirmed']);
+        $provider = $this->zip_provider();
+
+        $this->assertSame('paid', $provider->settle($id, $payment));
+        $this->assertSame('already_paid', $provider->settle($id, $payment));
+
+        $this->assertSame('ORDER-1', Order::find($id)->payment_transaction_id);
+        $this->assertSame('ORDER-1', Order::find($id)->payment_metadata['gateway']['order_id']);
+        $this->assertSame(1, $this->payment_completed_count($id));
+    }
+
+    /**
+     * An accepted Zip refund stays pending with its reference, and the refund job completes it once.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_zip_refund_stays_pending_until_the_refund_job_completes_it(): void
+    {
+        $id = $this->create_order()['id'];
+        $this->make_refundable($id);
+        OrderFacade::set_transaction_id($id, 'au-ch_9');
+        $order = Order::find($id);
+        $amount = $this->refundable_minor($id);
+        $provider = $this->zip_provider();
+
+        DB::begin_transaction();
+        $refund = $order->refunds()->create(['invoiced_amount' => $amount, 'reason' => 'Test', 'refund_type' => 'full', 'created_at' => Date::now()]);
+        $this->assertTrue($provider->refund($order, $refund));
+        DB::commit();
+
+        $stored = Order::find($id)->refunds->first();
+        $this->assertSame(RefundStatus::PENDING, $stored->status);
+        $this->assertSame('au-rf_1', $stored->refund_id);
+
+        $provider->run_refund_check($id, (int) $stored->id);
+        $provider->run_refund_check($id, (int) $stored->id);
+
+        $this->assertSame(RefundStatus::COMPLETED, Order::find($id)->refunds->first()->status);
+    }
+
+    /**
+     * Make a Zip provider that exposes its settlement path and answers refunds itself.
+     *
+     * @return Zip
+     * @since 1.0.0
+     */
+    protected function zip_provider()
+    {
+        foreach (['ZipConstant', 'ZipRejectedException', 'ZipUnknownResultException', 'ZipStart', 'ZipSignal', 'ZipUrls', 'ZipPayment', 'ZipRefundResult', 'ZipGateway', 'ZipOrderFields', 'ZipMerchantClient', 'ZipMerchantPayload', 'ZipMerchantGateway', 'ZipUsSigner', 'ZipUsClient', 'ZipUsPayload', 'ZipUsGateway', 'ZipPaymentCheckJob', 'ZipRefundCheckJob', 'Zip'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-zip/src/' . $class . '.php';
+        }
+
+        return new class extends Zip {
+            public function settle(int $order_id, ZipPayment $payment): string
+            {
+                return $this->apply_settlement($order_id, $payment);
+            }
+
+            protected function make_gateway(): ZipGateway
+            {
+                return new class(new ZipMerchantClient('KEY', true)) extends ZipMerchantGateway {
+                    public function refund(\Kirki\Ecommerce\App\Models\Order $order, \Kirki\Ecommerce\App\Models\Refund $refund, string $reference, string $idempotency_key): ZipRefundResult
+                    {
+                        return new ZipRefundResult('au-rf_1');
+                    }
+                };
+            }
+
+            protected function dispatch_refund_check(int $order_id, int $refund_id, int $delay): void {}
         };
     }
 

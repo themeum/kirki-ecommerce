@@ -113,8 +113,10 @@ write "no check job: <reason>" in `design.md`.
 - [ ] `docs/payments.md` section 6 table: add a row if the gateway declares currencies
 - [ ] phpcs: `phpcs-wporg.xml.dist` excludes `payments/*`, so run phpcs with a
       temporary copy of the config without that exclude, inside the php
-      container and with the ABSPATH prepend, or phpcs exits silently with no
-      output: `php -d auto_prepend_file=bootstrap/abspath.php vendor/bin/phpcs
+      container, from the plugin folder (`docker compose exec -T -w
+      /var/www/html/wp-content/plugins/kirki-ecommerce php ...`), and with the ABSPATH prepend, or phpcs exits
+      silently with no output (the project `phpcs.xml.dist` gives only the `SideEffects` warning and the
+      anonymous-class spacing in test fakes, as the older add-ons do): `php -d auto_prepend_file=bootstrap/abspath.php vendor/bin/phpcs
       --standard=<copy> --report=json payments/kirki-ecommerce-<slug>`. Check that the
       report lists every file. Fix all findings; an `ExceptionNotEscaped`
       finding takes a justified `phpcs:ignore`, not `esc_html__()`. Delete the copy
@@ -157,6 +159,8 @@ Do not rediscover this each time.
   with `$_GET`/`$_POST` set. `git status` must show neither file.
 - Keep credentials in a file in the scratchpad, never in the repo, and delete the
   file when you finish. Ask the user to rotate keys that they pasted in chat.
+- A Docker-free probe of the real HTTP contract is `curl` with a key kept in `/tmp`; do it before you write
+  the client, and write each answer shape into the client tests (`ZipMerchantClientTest`).
 - Unit tests: `bash kirki-ecommerce-test unit --filter <Name>`. On the host,
   `vendor/bin/phpunit` prints nothing.
 - The store has no products or orders by default. A browser checkout needs a

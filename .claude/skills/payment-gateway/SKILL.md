@@ -35,6 +35,12 @@ wallets in the page, a server charge of a nonce), a GraphQL API, several
 methods in one dialog, delayed settlement and form-posted XML webhooks. Its
 sandbox checks are still open, so check `design.md` "Corrections during
 implementation" of its change before you copy a detail.
+`payments/kirki-ecommerce-zip/` is the model for one add-on that serves many regions behind a small
+`ZipGateway` seam. Merchant API driver: currency picks the region, a hosted checkout then a server charge,
+no webhook, so a check job. Zip US driver: signed server-side authorize, signed return and callback, no check
+job. A fake gateway lives in `tests/Support/`. Only the Merchant API AUD flow is proven in the sandbox; the Zip US
+driver follows the docs and has no account to test it, and the approval, charge and refund answers of the
+Merchant API are open until a person approves a sandbox checkout.
 The other 14 add-ons are older and break some rules (see "Known gaps" in
 `architecture.md`). Read them only to see a pattern (signed form, JS widget,
 SDK), never to copy their settlement or refund code.
