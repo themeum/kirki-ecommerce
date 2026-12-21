@@ -202,10 +202,19 @@ export const mountDrawerCanvas = (node, trigger) => {
 	updates.add(render);
 	canvasUpdates.set(trigger.id, updates);
 	render();
-	const observer = new doc.defaultView.MutationObserver(() => render());
+	// One edit can add and remove many nodes: render once per frame, before it paints.
+	const view = doc.defaultView;
+	let pendingRender = null;
+	const observer = new view.MutationObserver(() => {
+		pendingRender ??= view.requestAnimationFrame(() => {
+			pendingRender = null;
+			render();
+		});
+	});
 	observer.observe(node.closest('[data-device-id]') || doc.body, { childList: true, subtree: true });
 	return () => {
 		observer.disconnect();
+		view.cancelAnimationFrame(pendingRender);
 		marked.forEach((element) => applyCanvasState(element, owner));
 		updates.delete(render);
 		if (!updates.size) canvasUpdates.delete(trigger.id);
