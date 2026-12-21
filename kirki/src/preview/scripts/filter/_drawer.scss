@@ -4,13 +4,9 @@
 	display: none !important;
 }
 
-[kirki-ecom-action="filter-button"][data-filter-show-on][data-filter-trigger-visible="false"] {
+// Only hides the button where "Show on" leaves it out, also until drawer.js runs; its look is its own styles.
+[kirki-ecom-action="filter-button"][data-filter-show-on]:not([data-filter-show-on="md"], [data-filter-trigger-visible="true"]) {
 	display: none !important;
-}
-
-[kirki-ecom-action="filter-button"][data-filter-trigger-visible="true"] {
-	display: inline-flex !important;
-	background-color: #ffffff;
 }
 
 .kirki-filter-drawer {
@@ -151,10 +147,6 @@
 	[data-filter-canvas-panel][data-filter-canvas-close='false'] [data-ecom-close],
 	[data-filter-canvas-overlay='false'] > [data-filter-drawer-overlay] {
 		display: none !important;
-	}
-
-	[data-filter-canvas-trigger='true'] {
-		display: inline-flex !important;
 	}
 
 	[data-filter-canvas-panel='show'],

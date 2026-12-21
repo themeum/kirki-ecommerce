@@ -457,9 +457,10 @@ Pieces designed with Kirki elements (Insert panel "Filter Panel"; the panel's to
   URL filter keys with no filter on the page go to the store for every product collection at startup
   (`seedUrlOnlyFilters()`, filter.js), so chips and Clear all can remove them.
 - `kirki-ecom-action` `filter-button` (`FilterButtonAction`, `drawer.js`) opens the filters in a drawer, full width on
-  mobile landscape and below. "Close button" off hides `[data-ecom-close]` only while a click outside can close the
-  drawer: at full width, or with "Close when click outside" off, it still shows. A panel without a close button gets
-  one while the drawer is open.
+  mobile landscape and below. "Show on" (`settings.drawerBreakpoint`) hides the button above that viewport; where it
+  shows, it keeps its own styles, so a template must not hide it with `display:none`. "Close button" off hides
+  `[data-ecom-close]` only while a click outside can close the drawer: at full width, or with "Close when click
+  outside" off, it still shows. A panel without a close button gets one while the drawer is open.
 - `kirki-ecom-action` `filter-clear` (the panel's filters, outside a panel every filter of the page; never the sort;
   always at once, never waiting for Apply),
   `filter-chip-remove`.
