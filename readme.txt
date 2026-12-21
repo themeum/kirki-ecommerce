@@ -351,6 +351,26 @@ PayPal is a trademark of PayPal, Inc. CurrencyApi and ExchangeRate-API are trade
 
 == Changelog ==
 
+= 1.1.0 - Dec 21, 2026 =
+
+* New: Product reviews with star ratings on the shop, product, and wishlist pages.
+* New: Review settings on the Products settings page.
+* New: Reviews page in the merchant dashboard to moderate and reply to reviews.
+* New: "Write a Review" action on the customer dashboard and order pages.
+* New: Customer replies on their own reviews.
+* New: Review request email after an order is delivered, with an optional reminder.
+* New: Product ratings in search engine data.
+* New: Revolut payment integration.
+* New: Xendit payment integration.
+* New: Flutterwave payment integration.
+* New: PayTabs payment integration.
+* New: Billplz payment integration.
+* New: Developer hooks for review and review reply events.
+* New: Option for payment add-ons to hide the webhook URL.
+* Improvement: Afterpay, Clearpay, bKash, Eway, and SSLCommerz settings no longer show a webhook URL.
+* Improvement: Storefront colors and form focus styles now match the admin design.
+* Improvement: Better text contrast on storefront badges.
+
 = 1.0.4 - Dec 10, 2026 =
 
 * New: Braintree payment integration.
