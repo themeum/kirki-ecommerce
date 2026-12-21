@@ -1,5 +1,5 @@
-{
-  "0": {
+[
+  {
     "id": "listing",
     "label": "element-group",
     "title": "Listing",
@@ -58,4 +58,4 @@
       "details"
     ]
   }
-}
+]
