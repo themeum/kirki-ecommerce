@@ -25,13 +25,21 @@ export const updateElementsStyles = (updates = []) => {
 	});
 };
 
-const getAncestorSettings = (element, name, type) => {
+export function* getParentElements(element) {
+	const visited = new Set();
 	let ancestor = element?.parentId ? window.kirki.getCanvasElement(element.parentId) : null;
-	while (ancestor) {
+	while (ancestor?.id && !visited.has(ancestor.id)) {
+		visited.add(ancestor.id);
+		yield ancestor;
+		ancestor = ancestor.parentId ? window.kirki.getCanvasElement(ancestor.parentId) : null;
+	}
+}
+
+const getAncestorSettings = (element, name, type) => {
+	for (const ancestor of getParentElements(element)) {
 		if (ancestor.name === name && ancestor.properties?.type === type) {
 			return ancestor.properties?.settings || {};
 		}
-		ancestor = ancestor.parentId ? window.kirki.getCanvasElement(ancestor.parentId) : null;
 	}
 	return {};
 };

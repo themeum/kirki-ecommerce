@@ -52,6 +52,29 @@ export const getGlobalAsset = (assetId) => {
 	return document.querySelector(selector);
 };
 
+const showOpenAsset = (assetId, container, trigger, onClose) => {
+	stopDismissTimer(assetId);
+	openAssets.delete(assetId);
+	const openAsset = { container, trigger, timer: null, onClose };
+	openAssets.set(assetId, openAsset);
+
+	openAssets.forEach((_asset, openId) => {
+		if (openId !== assetId) closeGlobalAsset(openId);
+	});
+
+	applySettingsStyles(container);
+	showAsset(container);
+	holdPageScroll(container);
+	container.dispatchEvent(new CustomEvent(GLOBAL_ASSET_EVENTS.OPEN, { bubbles: true, detail: { assetId } }));
+	return openAsset;
+};
+
+/** Opens an asset whose content is already mounted on the page. */
+export const openMountedAsset = (assetId, container, trigger, onClose) => {
+	const openAsset = showOpenAsset(assetId, container, trigger, onClose);
+	if (openAssets.get(assetId) === openAsset) playEnterAnimation(container);
+};
+
 /**
  * Shows a global asset, loads its live content, then starts its auto dismiss.
  * Opening an asset that is already open reloads it.
@@ -69,22 +92,7 @@ export const openGlobalAsset = async (assetId, context = {}) => {
 		return;
 	}
 
-	stopDismissTimer(assetId);
-	openAssets.delete(assetId);
-	const openAsset = { trigger: context.trigger || null, timer: null };
-	openAssets.set(assetId, openAsset);
-
-	// if multiple assets are open, keep the latest, close others
-	openAssets.forEach((_asset, openId) => {
-		if (openId !== assetId) closeGlobalAsset(openId);
-	});
-
-	applySettingsStyles(container);
-	showAsset(container);
-
-	holdPageScroll(container);
-
-	container.dispatchEvent(new CustomEvent(GLOBAL_ASSET_EVENTS.OPEN, { bubbles: true, detail: { assetId } }));
+	const openAsset = showOpenAsset(assetId, container, context.trigger || null);
 
 	setLoading(container, true);
 	const isCurrent = () => openAssets.get(assetId) === openAsset;
@@ -124,8 +132,8 @@ export const refreshGlobalAsset = async (container, context) => {
  *   does that: a close button, a click outside and Escape close it on the spot.
  */
 export const closeGlobalAsset = (assetId, { animate = false } = {}) => {
-	const container = getGlobalAsset(assetId);
 	const openAsset = openAssets.get(assetId);
+	const container = openAsset?.container;
 	if (!container || !openAsset) {
 		return;
 	}
@@ -142,4 +150,5 @@ export const closeGlobalAsset = (assetId, { animate = false } = {}) => {
 	}
 
 	container.dispatchEvent(new CustomEvent(GLOBAL_ASSET_EVENTS.CLOSE, { bubbles: true, detail: { assetId } }));
+	openAsset.onClose?.();
 };
