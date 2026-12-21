@@ -3,7 +3,7 @@
 /**
  * Plugin Name:       Kirki eCommerce bKash
  * Description:       bKash payment gateway for Kirki eCommerce.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Order:             110
  * Author:            Themeum
  * Author URI:        https://www.themeum.com

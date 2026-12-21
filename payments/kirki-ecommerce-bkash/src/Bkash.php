@@ -60,6 +60,14 @@ class Bkash extends PaymentProvider
     }
 
     /**
+     * @inheritDoc
+     */
+    public function has_webhook()
+    {
+        return false;
+    }
+
+    /**
      * Create a bKash payment and send the customer to the bKash page.
      *
      * @param Order $order

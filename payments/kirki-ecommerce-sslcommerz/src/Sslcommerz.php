@@ -96,6 +96,14 @@ class Sslcommerz extends PaymentProvider
     }
 
     /**
+     * @inheritDoc
+     */
+    public function has_webhook()
+    {
+        return false;
+    }
+
+    /**
      * Handle a POST to the webhook URL: a browser return or an IPN.
      *
      * A browser return ends here with a redirect, because the core route answers with JSON.

@@ -7,7 +7,7 @@ exist any more, check the code and fix this file.
 
 | Part                | File                                                       | What it does                                                                                                                            |
 | ------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `PaymentProvider`   | `app/Payment/PaymentProvider.php`                          | Base class. Settings, admin fields, currencies, `pay()`, `refund()`, `webhook()`, `handle_return()`, `webhook_url()`, `format_amount()` |
+| `PaymentProvider`   | `app/Payment/PaymentProvider.php`                          | Base class. Settings, admin fields, currencies, `pay()`, `refund()`, `webhook()`, `handle_return()`, `webhook_url()`, `has_webhook()`, `format_amount()` |
 | `PaymentManager`    | `app/Payment/PaymentManager.php`                           | Registry. Builds the list from offline methods + PayPal + the filter. `Payment::get_provider($id)`                                      |
 | `Payment` facade    | `app/Payment/Facades/Payment.php`                          | Static access to the manager                                                                                                            |
 | `WebhookController` | `app/Payment/WebhookController.php`                        | `POST /payment/webhook/{id}` -> `webhook()`; `GET /payment/webhook/{id}` -> `handle_return($request)`                                   |
@@ -30,6 +30,7 @@ validate_settings()     Validator::make(...)->validate()  all rules 'sometimes|.
 supported_currencies()  ISO codes; [] = no restriction
 pay(Order)              -> PaymentActionDTO               runs once, on order placement
 webhook()               POST to webhook URL, no Request arg; return bool (false = 400)
+has_webhook()           false hides the URL in the admin dialog; default true
 handle_return(Request)  GET to webhook URL; return RedirectResponse|null
 refund(Order, Refund)   throw to stop; return value is ignored by core
 webhook_events()        names shown in the admin dialog (Stripe only)
@@ -50,7 +51,8 @@ The React form (`resources/app/features/settings/payment/components/fields/dynam
 renders only `text`, `password`, `checkbox` (a switch) and `select`. Keys:
 `name`, `label`, `type`, `required`, `description` (info text), `placeholder`,
 `options` (`[{label, value}]`, for select). Any other type renders nothing.
-The edit dialog also shows `webhook_url`, so the merchant can copy it.
+The edit dialog also shows `webhook_url`, so the merchant can copy it, unless
+`has_webhook()` returns `false`.
 
 ### `Order` facade methods that gateways use
 
@@ -108,8 +110,8 @@ payments/kirki-ecommerce-<slug>/
   src/<Name>Constant.php           hosts, paths, statuses, limits, delays
   src/<Name>RejectedException.php  the gateway gave a final "no"
   src/<Name>UnknownResultException.php  no clear answer; money may have moved
-  src/<Name>PaymentCheckJob.php    queued re-check of an open payment
-  src/<Name>RefundCheckJob.php     only when refunds finish later
+  src/<Name>PaymentCheckJob.php    only when the gateway has no webhook (lifecycle.md section 7)
+  src/<Name>RefundCheckJob.php     only when refunds finish later and send no webhook
 ```
 
 `<Name>` is PascalCase with one capital (`Sslcommerz`, `Bkash`, `Paymongo`).
@@ -124,7 +126,7 @@ that is maintained (Stripe); otherwise write the thin client.
  * Plugin Name:       Kirki eCommerce <Name>
  * Description:       <Name> payment gateway for Kirki eCommerce.
  * Version:           1.0.0
- * Order:             <next free multiple of 10; highest today is 170 (Mercado Pago)>
+ * Order:             <next free multiple of 10; highest today is 220 (Xendit)>
  * Author:            Themeum
  * Author URI:        https://www.themeum.com/
  * License:           GPL-2.0-or-later
@@ -166,12 +168,16 @@ Confirmation methods (one or more):
 | Signed webhook (HMAC)                                 | Verify the signature on the raw body with `hash_equals`, then still match amount and currency                                    | Stripe (`Webhook::constructEvent`), Razorpay     |
 | HMAC over a manifest, not the body                    | Build the documented manifest from query values and headers, `hash_hmac` + `hash_equals`; with a query API, a bad signature only logs and the query decides | Mercado Pago (`MercadopagoSignature`)            |
 | IPN/ITN with a signature                              | Verify, then confirm with the query API if one exists                                                                            | PayFast, SSLCommerz IPN                          |
-| No webhook                                            | Browser return + `PaymentCheckJob` polling                                                                                       | bKash                                            |
+| No webhook                                            | Browser return + `PaymentCheckJob` polling (the only case for a payment job)                                                                                      | bKash                                            |
 | AWS SNS notification (no state inside)                | Verify the SNS signature (`SigningCertURL` on `sns.<region>.amazonaws.com`, SHA1/SHA256), then read the object with the API      | Amazon Pay (`AmazonpayNotificationVerifier`)     |
 | Form-posted signed XML (`bt_signature`, `bt_payload`) | HMAC-SHA1 keyed with the raw SHA-1 of the private key, also over the payload plus `"\n"`; then read the transaction with the API | Braintree (`BraintreeWebhookVerifier`)           |
 
 Prefer a server query over any message. A browser return or a webhook is only
 a hint, unless it is signed and the gateway has no query API.
+
+Where the gateway has a webhook for the state, use the webhook and add no check
+job (`lifecycle.md` section 7). Revolut is the model: return and webhook only,
+refunds completed by the refund-order webhook.
 
 Other patterns in the repo:
 
@@ -195,7 +201,24 @@ Other patterns in the repo:
 - **Currencies from the merchant account**: read once, cache 12 h, cache a
   failure 5 min, return `[]` on failure (`Authorizenet::supported_currencies()`).
 - **Webhook registered by API** when settings are saved: override
-  `save_settings()` (`Stripe::setup_webhook_endpoint()`).
+  `save_settings()`. Model: `Revolut::save_settings()`. Register only when
+  the secret key is set and the webhook secret field is empty (list, delete the
+  same-URL webhook, create), store the signing secret in that same field, and
+  throw on any failure so nothing is saved and a wrong key shows at once. A
+  filled field is the admin's own secret: make no call. The admin clears the
+  field to register again after a change of key, mode or URL. Keep no hidden
+  webhook ID or fingerprint setting. Build the client through a protected
+  `make_client()` so tests can replace it. (`Stripe::setup_webhook_endpoint()`
+  is older and registers on every save without a secret.)
+- **Webhook URL set in the vendor dashboard only** (Xendit): `webhook()` reads the
+  event name from the body, and every event is only a hint that names an
+  object. The API read decides, so no token or signature field is needed. The
+  `secret_key` description tells the merchant to add the URL. Keep the
+  `webhook_url()` shown by core and say the dashboard steps in `docs/<slug>.md`.
+- **Gateway order with its own final state** (Revolut order `failed` or
+  `cancelled` after `expire_pending_after`, Xendit session `EXPIRED`): the hosted page can retry, but the
+  gateway order is final, so any path that reads it may fail the store order
+  (`lifecycle.md` section 6). The gateway sends a webhook for the expiry, so no check job is needed.
 - **Idempotency key** on create: `'kirki-<slug>-' . $order->uuid` (Stripe, Klarna,
   PayMongo, Square).
 - **Return and IPN on one URL**: add a query argument to the return URLs
@@ -261,6 +284,24 @@ JSON_HEX_APOS | JSON_HEX_QUOT)`.
   `Order::set_transaction_id()` and find the order with
   `Order::find_by_transaction_id()`. Settlement replaces it with the real
   transaction ID, and `refund()` must refuse the prefix (Braintree `lpm:`).
+  Billplz does the same with `billplz:<bill id>`, and settlement writes the plain
+  bill id. The lookup then tries both forms, and checks that the order's stored
+  bill id equals the incoming one with `hash_equals`.
+- **Callback and return URL set on each request** (Billplz `callback_url` and
+  `redirect_url` on every bill): the merchant has no webhook to set up, so
+  override `has_webhook()` to return `false`. Send `webhook_url()` for both URLs:
+  POST goes to `webhook()`, GET goes to `handle_return()`. A gateway that
+  appends its own query arguments to a URL that already holds `?` (plain
+  permalinks) must be tested for that: Billplz appends with `&` and works. PHP
+  turns `billplz[id]=x` into an array, so read it with
+  `Superglobals::query('billplz', [], Sanitizer::ARRAY)`.
+- **Hosted page that stays payable after a failure** (Billplz bill stays `due`):
+  never fail the order from a return or a callback; a return of an unpaid bill
+  goes to the failed page and changes nothing (Mercado Pago model).
+- **Signed callback that the query makes unnecessary** (Billplz X Signature):
+  when the lookup needs a stored id and the query API decides with the secret
+  key, skip the extra signature secret. Write the reason in `design.md` and the
+  doc ("Where this differs from ...").
 - **XML webhook payloads**: SimpleXML expands internal entities even without
   `LIBXML_NOENT`. Refuse a payload that has a `<!DOCTYPE`, and parse with
   `LIBXML_NONET`.

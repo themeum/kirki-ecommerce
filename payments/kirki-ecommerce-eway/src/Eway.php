@@ -75,6 +75,14 @@ class Eway extends PaymentProvider
     }
 
     /**
+     * @inheritDoc
+     */
+    public function has_webhook()
+    {
+        return false;
+    }
+
+    /**
      * Webhook handler.
      *
      * @return bool

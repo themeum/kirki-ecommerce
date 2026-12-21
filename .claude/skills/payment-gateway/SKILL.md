@@ -16,7 +16,7 @@ gateways:
 | File | Read it for |
 |---|---|
 | [architecture.md](architecture.md) | Core contract, folder layout, the patterns, which gateway to copy |
-| [lifecycle.md](lifecycle.md) | Pay, confirm, settle, fail, refund, check jobs: the exact rules |
+| [lifecycle.md](lifecycle.md) | Pay, confirm, settle, fail, refund, webhook first (check jobs only without a webhook): the exact rules |
 | [research.md](research.md) | What to find out from the gateway's docs before you design |
 | [definition-of-done.md](definition-of-done.md) | Definition of Done: code, tests, docs, packaging |
 
@@ -59,7 +59,7 @@ SDK), never to copy their settlement or refund code.
    - `proposal.md`: what and why, non-goals;
    - `design.md`: gateway facts, then numbered decisions (client, hosts,
      return and webhook routing, order lookup, confirmation, settlement,
-     failure, check job, refund, payload builder);
+     failure, webhook or check job (with the reason), refund, payload builder);
    - `specs/<slug>-payment-gateway/spec.md`: requirements with scenarios,
      like `openspec/specs/sslcommerz-payment-gateway/spec.md`;
    - `tasks.md`: the groups in `definition-of-done.md`. Every group ends with a
@@ -99,6 +99,10 @@ one hand:
 
 ## Hard rules
 
+- Webhook first. If the gateway has a webhook for a state (paid, failed or
+  expired, refund done), rely on it and add no check job. Add a job only when
+  there is no webhook for that state (`lifecycle.md` section 7). Read the
+  webhook events and the retry rule from the official docs before you decide.
 - No core change in a gateway change. If the gateway needs one (a new field
   type, a hook, authorize-then-capture, a new order state), stop and ask. Core
   is released code, and CLAUDE.md §4 applies to it.
