@@ -56,7 +56,6 @@ class Asset
             'wp_kirki_ecommerce',
             [
                 'ecommerceAssetBaseUrl' => KIRKI_ECOM_ELEMENTS_URL . 'assets',
-                'previewStyleUrl'       => add_query_arg('ver', KIRKI_ECOMMERCE_VERSION, KIRKI_ECOMMERCE_ASSETS_URL . '/css/kirki-preview.min.css'),
                 'currencies'            => $currencies,
                 'currencyCode'          => $currencies ? CurrencyResource::current_code() : '',
                 'currencyPosition'      => CurrencyResource::symbol_position(),

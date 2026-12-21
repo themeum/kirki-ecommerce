@@ -7,6 +7,31 @@ const { kirki } = window;
 const canvasUpdates = new Map();
 const elementStates = new WeakMap();
 
+// Set inline on the canvas nodes only: the preview never changes the elements' saved styles.
+const HIDDEN_STYLES = { display: 'none' };
+const SHOWN_STYLES = {
+	display: 'block',
+	visibility: 'visible',
+	transform: 'none',
+	translate: 'none',
+	animation: 'none',
+	transition: 'none',
+};
+const COVER_STYLES = { ...SHOWN_STYLES, position: 'absolute', inset: '0', width: 'auto', height: 'auto' };
+const FRAME_STYLES = { ...COVER_STYLES, 'z-index': '10', 'pointer-events': 'none' };
+
+const getFramedPanelStyles = (isRight, isFullWidth) => ({
+	...SHOWN_STYLES,
+	position: 'absolute',
+	inset: isRight ? '0 0 auto auto' : '0 auto auto 0',
+	width: isFullWidth ? '100%' : 'min(100%, 340px)',
+	'max-width': '100%',
+	'min-height': '100%',
+	'background-color': 'white',
+	'pointer-events': 'auto',
+	'z-index': '1',
+});
+
 export const getDrawerCanvasState = (settings) =>
 	(settings?.drawerVisibility ?? settings?.state) === 'show' ? 'show' : 'hide';
 
@@ -94,29 +119,15 @@ const applyCanvasState = (element, owner, state, activate) => {
 	if (state) owners.set(owner, state);
 
 	const next = [...owners.values()].at(-1) || {};
-	Object.keys(previous).forEach((attribute) => {
-		if (!(attribute in next)) element.removeAttribute(attribute);
+	Object.keys(previous).forEach((property) => {
+		if (!(property in next)) element.style.removeProperty(property);
 	});
-	Object.entries(next).forEach(([attribute, value]) => element.setAttribute(attribute, value));
+	Object.entries(next).forEach(([property, value]) => element.style.setProperty(property, value, 'important'));
 	if (!owners.size) elementStates.delete(element);
-};
-
-const loadCanvasStyles = (doc) => {
-	if (doc.getElementById('kirki-filter-drawer-canvas-css')) return;
-	const href = window.wp_kirki_ecommerce?.previewStyleUrl;
-	if (!href) return;
-
-	const link = doc.createElement('link');
-	link.id = 'kirki-filter-drawer-canvas-css';
-	link.rel = 'stylesheet';
-	link.href = href;
-	doc.head.append(link);
 };
 
 export const mountDrawerCanvas = (node, trigger) => {
 	const doc = node.ownerDocument;
-	loadCanvasStyles(doc);
-	doc.documentElement.setAttribute('data-filter-drawer-canvas', '');
 	const owner = {};
 	let marked = new Set();
 	let settings = trigger.properties.settings;
@@ -128,7 +139,6 @@ export const mountDrawerCanvas = (node, trigger) => {
 		const showOn = getDrawerViewport({ ...current?.properties, settings }, viewports);
 		const shown = Boolean(current && current.visibility !== false &&
 			isDrawerVisibleOnCanvas(node, showOn, viewports, kirki.getActiveViewportName()));
-		node.setAttribute('data-filter-canvas-trigger', String(shown));
 
 		const scope = node.closest('[data-device-id]') || doc;
 		const locate = (id) => scope.querySelector(`[data-kirki="${CSS.escape(id)}"]`);
@@ -140,26 +150,47 @@ export const mountDrawerCanvas = (node, trigger) => {
 			next.add(element);
 			applyCanvasState(element, owner, state, activate);
 		};
+		if (!shown) mark(node, HIDDEN_STYLES);
 
 		if (panelNode) {
 			const frame = panelNode.parentElement?.matches('[data-filter-drawer-frame]') ? panelNode.parentElement : null;
-			const open = getDrawerCanvasState(settings);
-			mark(panelNode, {
-				'data-filter-canvas-panel': open,
-				'data-filter-canvas-side': settings?.position?.x === 'right' ? 'right' : 'left',
-				'data-filter-canvas-apply': String(settings?.apply === 'view-result'),
-				'data-filter-canvas-close': String(settings?.closeButton !== false),
-				'data-filter-canvas-overlay': String(settings?.overlayBackground !== false),
-			});
-			mark(frame, {
-				'data-filter-canvas-frame': open,
-				'data-filter-canvas-overlay': String(settings?.overlayBackground !== false),
-			});
+			if (getDrawerCanvasState(settings) === 'show') {
+				// As on the page (syncDrawerWidth() in preview/scripts/filter/drawer.js).
+				const isFullWidth = isDrawerVisibleOnCanvas(
+					node,
+					'mobileLandscape',
+					viewports,
+					kirki.getActiveViewportName(),
+				);
+				const hidesCloseButton =
+					settings?.closeButton === false && settings?.closeOnClickOutside !== false && !isFullWidth;
+				const overlayStyles = settings?.overlayBackground === false ? HIDDEN_STYLES : COVER_STYLES;
+
+				if (frame) {
+					mark(frame, FRAME_STYLES);
+					mark(frame.parentElement, { position: 'relative' });
+					mark(panelNode, getFramedPanelStyles(settings?.position?.x === 'right', isFullWidth));
+				} else {
+					mark(panelNode, SHOWN_STYLES);
+				}
+				[frame, panelNode].forEach((parent) => {
+					mark(parent?.querySelector(':scope > [data-filter-drawer-overlay]'), overlayStyles);
+				});
+				if (settings?.apply !== 'view-result') {
+					panelNode.querySelectorAll('[data-filter-apply-button]').forEach((button) => mark(button, HIDDEN_STYLES));
+				}
+				if (hidesCloseButton) {
+					panelNode.querySelectorAll('[data-ecom-close]').forEach((button) => mark(button, HIDDEN_STYLES));
+				}
+			} else {
+				mark(panelNode, HIDDEN_STYLES);
+				mark(frame, HIDDEN_STYLES);
+			}
 
 			const section = panelNode.closest('section');
 			section?.querySelectorAll('[kirki-ecom-wrapper="filters-section"]:not([data-filter-drawer-frame])').forEach((inline) => {
 				if (inline.closest('section') === section && !inline.contains(node) && !inline.contains(panelNode)) {
-					mark(inline, { 'data-filter-canvas-inline-hidden': '' });
+					mark(inline, HIDDEN_STYLES);
 				}
 			});
 		}
