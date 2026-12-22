@@ -126,7 +126,7 @@ that is maintained (Stripe); otherwise write the thin client.
  * Plugin Name:       Kirki eCommerce <Name>
  * Description:       <Name> payment gateway for Kirki eCommerce.
  * Version:           1.0.0
- * Order:             <next free multiple of 10; highest today is 220 (Xendit)>
+ * Order:             <next free multiple of 10; highest today is 230 (Splitit)>
  * Author:            Themeum
  * Author URI:        https://www.themeum.com/
  * License:           GPL-2.0-or-later
@@ -287,6 +287,20 @@ JSON_HEX_APOS | JSON_HEX_QUOT)`.
   Billplz does the same with `billplz:<bill id>`, and settlement writes the plain
   bill id. The lookup then tries both forms, and checks that the order's stored
   bill id equals the incoming one with `hash_equals`.
+- **Return URLs that the gateway does not extend** (Splitit v4 payment link): the gateway adds no
+  argument to the success, failure and cancel URLs, so the plan number is not on the return. Put the
+  attempt reference in each URL (`?splitit_return=success&attempt=<reference>`), find the order from it,
+  and check it with `hash_equals()`. A webhook names only the plan, so before the redirect store
+  `<prefix>:<plan number>` as the transaction ID and look the order up by it (tries the prefixed and the
+  plain form, then checks the stored plan number). Settlement replaces it with the plain plan number,
+  and `refund()` refuses a value with the prefix, because the plan pattern has no colon.
+- **OAuth client-credentials token** (Splitit, PayU): form-post `grant_type`, `client_id`,
+  `client_secret`, `scope`; keep the token with `Cache` for `expires_in` minus 60 s, keyed by a hash of
+  environment and client ID. No lock: two renewals at once give two valid tokens. A 401 drops the token
+  and tries once more. OAuth field names are snake_case, so read them before a key-case change.
+- **Vendor bodies in upper-case-first keys** (Splitit): the client changes every key to start with a
+  lower-case letter (`SplititClient::camel_keys()`), so the provider reads one form. Send the request in
+  the documented case.
 - **Callback and return URL set on each request** (Billplz `callback_url` and
   `redirect_url` on every bill): the merchant has no webhook to set up, so
   override `has_webhook()` to return `false`. Send `webhook_url()` for both URLs:

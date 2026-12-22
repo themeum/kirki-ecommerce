@@ -1,0 +1,24 @@
+info:
+  name: Splitit
+  type: http
+  seq: 27
+  tags:
+    - online-payments
+
+http:
+  method: POST
+  url: "{{baseUrl}}/online-payments/install"
+  body:
+    type: json
+    data: |-
+      {
+        "id": "splitit"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
