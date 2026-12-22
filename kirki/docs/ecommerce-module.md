@@ -641,9 +641,11 @@ content}], website}`: the form has `data-body` (`EcomForm::body()`) and the form
   in `actionStates.js`.
 - Store settings (Settings > Product) the module follows: reviews on/off (`is_enabled_reviews`: no collection, empty
   list, no write button), who may review (`review_permission`: the write button state), moderation
-  (`review_moderation`: what the form's success message says), star ratings (`is_enabled_star_ratings`: the stars hide
-  when it is off, that is the `rating` meta and the `rating-star-group` items; the `rating-average` text stays; the library
-  preview still shows the stars; the rating input of the form stays, because the plugin requires a rating).
+  (`review_moderation`: what the form's success message says). Star ratings follow `is_enabled_reviews`
+  (`ReviewResource::shows_stars()`; the admin has no separate star ratings setting, and the stored
+  `is_enabled_star_ratings` is not read): with reviews off the `rating` meta and the `rating-star-group` items render
+  nothing; the library preview still shows them; the rating input of the form stays, because the plugin requires a
+  rating.
 - Stars: `src/preview/scripts/review/styles/rating.scss` dims a star without `data-rating-active` inside a rating
   meta with a real rating and inside the rating input; the canvas keeps the designed colors.
 

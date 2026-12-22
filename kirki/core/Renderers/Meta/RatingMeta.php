@@ -17,7 +17,7 @@ defined('ABSPATH') || exit;
  * --kecom-rating-fill (84%, for a fill overlay), an aria-label, and data-rating-active on the stars up to
  * the rounded value, so the style can color them. Without a rating (no product, or the canvas) the
  * designed stars stay as they are. It renders nothing when the store turned star ratings off
- * (Settings > Product > Star ratings); the library preview still shows it.
+ * (reviews off, ReviewResource::shows_stars()); the library preview still shows it.
  */
 class RatingMeta extends EcomMeta
 {
