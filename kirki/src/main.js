@@ -5,6 +5,8 @@ import EcomItem from './Elements/EcomItem';
 import EcomItems from './Elements/EcomItems';
 import EcomMeta from './Elements/EcomMeta';
 import EcomWrapper from './Elements/EcomWrapper';
+import EcomForm from './Elements/EcomForm';
+import EcomInput from './Elements/EcomInput';
 import './InsertPanel';
 import { PREBUILT_TEMPLATE_PAGES_URL } from '../conf';
 
@@ -15,6 +17,8 @@ window.kirki.RegisterElement(EcomItem);
 window.kirki.RegisterElement(EcomItems);
 window.kirki.RegisterElement(EcomMeta);
 window.kirki.RegisterElement(EcomWrapper);
+window.kirki.RegisterElement(EcomForm);
+window.kirki.RegisterElement(EcomInput);
 
 // Storefront and Cart are utility pages. Product details is a template (TemplateInclude.php picks it by
 // its condition), so it gets the template's item selector (the product to preview) and SEO settings.

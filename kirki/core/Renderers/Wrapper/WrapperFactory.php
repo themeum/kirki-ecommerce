@@ -44,6 +44,7 @@ class WrapperFactory
         'filter-color'             => FilterWrapper::class,
         'filter-list'              => FilterWrapper::class,
         'filter-price'             => FilterWrapper::class,
+        'filter-rating'            => FilterWrapper::class,
         'sort'                     => FilterWrapper::class,
         'filter-panel'             => FilterPanelWrapper::class,
         'filter-selected-group'    => FilterSelectedGroupWrapper::class,

@@ -84,6 +84,8 @@ defined('ABSPATH') || exit;
  *     og_description: string,         // else the short description
  *     og_image: string,               // URL; else the featured image
  *     category_title: string,         // the first category's name
+ *     review_count: int,              // approved reviews; 0 when reviews are off
+ *     rating_average: string,         // one decimal, e.g. '4.2'; '' without reviews
  *     media: list<Image>,             // gallery images
  *     attributes: list<ProductAttribute>,
  *     variants: list<Variant>,
@@ -306,6 +308,12 @@ class ProductResource
         $item['currency_symbol']           = static::plain_value($currency->symbol ?? '');
         $item['display_price_amount']      = static::price_amount($item['display_price'], $item['currency_symbol']);
         $item['display_sale_price_amount'] = static::price_amount($item['display_sale_price'], $item['currency_symbol']);
+
+        // ponytail: one summary query per product; paginate_with_variants() cannot load the rating aggregates
+        // that ProductService::paginated($filters, true) loads. Add them there if product pages get slow.
+        $summary                = ReviewResource::summary($item['id']);
+        $item['review_count']   = $summary['count'];
+        $item['rating_average'] = null === $summary['average'] ? '' : number_format_i18n($summary['average'], 1);
 
         $item['description'] = $model ? wp_strip_all_tags((string) $model->description) : '';
         $item                = array_merge($item, static::seo($item, $model));

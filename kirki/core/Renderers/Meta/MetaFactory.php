@@ -53,6 +53,7 @@ class MetaFactory
         'rating'          => RatingMeta::class,
         'rating-average'  => RatingAverageMeta::class,
         'rating-count'    => RatingCountMeta::class,
+        'rating-percent'  => RatingPercentMeta::class,
         'description'     => DescriptionMeta::class,
         'quantity-info'   => QuantityInfoMeta::class,
         'ribbon'          => RibbonMeta::class,
@@ -69,6 +70,11 @@ class MetaFactory
         'price-max'       => PriceRangeMeta::class,
         'price-max-amount' => PriceRangeMeta::class,
         'overlay'         => OverlayMeta::class,
+        'field-error'     => FieldMeta::class,
+        'field-count'     => FieldMeta::class,
+        'rating-label'    => FieldMeta::class,
+        'form-message'    => FieldMeta::class,
+        'review-notice'   => ReviewNoticeMeta::class,
     ];
 
     public static function make(array $element): EcomMeta

@@ -23,12 +23,12 @@ class KirkiCore
     {
         define('KIRKI_ECOM_ELEMENTS_PATH', KIRKI_ECOMMERCE_PLUGIN_PATH . 'kirki/');
         define('KIRKI_ECOM_ELEMENTS_URL', KIRKI_ECOMMERCE_PLUGIN_URL . 'kirki/');
-        define('KIRKI_ECOM_ELEMENTS_REST_NAMESPACE', 'kirki/ecommerce/v1');
 
         $asset               = new Asset();
         $template_include    = new TemplateInclude();
         $library_provider    = new LibraryProvider();
         $collection_registry = new CollectionRegistry();
+        $visibility          = new VisibilityConditions();
 
         // Editor and frontend scripts: after Kirki enqueues its 'kirki' frontend script (10).
         add_action('wp_enqueue_scripts', [$asset, 'enqueue'], 20);
@@ -50,6 +50,10 @@ class KirkiCore
 
         // Product, category, brand and wishlist collections.
         add_filter('kirki_collection_sources', [$collection_registry, 'register']);
+
+        // Visibility conditions on review data (verified badge, reply block, "Write a review" for who may).
+        add_filter('kirki_visibility_condition_fields', [$visibility, 'fields'], 10, 2);
+        add_filter('kirki_visibility_condition_check_' . VisibilityConditions::SOURCE, [$visibility, 'check'], 10, 3);
 
         // Blocks with source "KirkiEcommerce".
         add_filter(

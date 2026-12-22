@@ -769,7 +769,7 @@
 			"type": "class",
 			"name": "k-e7zmac29",
 			"variant": {
-				"md": "position:absolute;display:flex;width:50%;height:stretch;flex-shrink:0;min-width:0.0001px;background-color:rgba(239, 163, 0, 1.00);border-radius:99px;inset:0px auto 0px 0px;"
+				"md": "position:absolute;display:flex;width:var(--kecom-rating-percent, 50%);height:stretch;flex-shrink:0;min-width:0.0001px;background-color:rgba(239, 163, 0, 1.00);border-radius:99px;inset:0px auto 0px 0px;"
 			}
 		},
 		"k-wtoobmzv": {
@@ -863,7 +863,7 @@
 			"type": "class",
 			"name": "k wv2tn6u7",
 			"variant": {
-				"md": "position:absolute;display:flex;width:50%;height:stretch;flex-shrink:0;min-width:0.0001px;background-color:rgba(239, 163, 0, 1.00);border-radius:99px;inset:0px auto 0px 0px;"
+				"md": "position:absolute;display:flex;width:var(--kecom-rating-percent, 50%);height:stretch;flex-shrink:0;min-width:0.0001px;background-color:rgba(239, 163, 0, 1.00);border-radius:99px;inset:0px auto 0px 0px;"
 			}
 		},
 		"k-hbrpoig8": {
@@ -953,7 +953,7 @@
 			"type": "class",
 			"name": "k kx9kwnr2",
 			"variant": {
-				"md": "position:absolute;display:flex;width:50%;height:stretch;flex-shrink:0;min-width:0.0001px;background-color:rgba(239, 163, 0, 1.00);border-radius:99px;inset:0px auto 0px 0px;"
+				"md": "position:absolute;display:flex;width:var(--kecom-rating-percent, 50%);height:stretch;flex-shrink:0;min-width:0.0001px;background-color:rgba(239, 163, 0, 1.00);border-radius:99px;inset:0px auto 0px 0px;"
 			}
 		},
 		"k-ak1vrjnv": {

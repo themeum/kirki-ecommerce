@@ -78,7 +78,7 @@
 			"id": "k-asuxkx5q",
 			"parentId": "k-8i3m6gid",
 			"styleIds": [
-				"k-7bw3rlfy"
+				"k-5wu7ybcx"
 			]
 		},
 		"k-8i3m6gid": {
@@ -96,7 +96,7 @@
 			"id": "k-8i3m6gid",
 			"parentId": "k-vm3es9rh",
 			"styleIds": [
-				"k-mv3crz44"
+				"k-atuwrwqf"
 			],
 			"customTitle": "Login state",
 			"children": [
@@ -118,7 +118,7 @@
 			"id": "k-hfc35dnr",
 			"parentId": "k-vm3es9rh",
 			"styleIds": [
-				"k-y8533isk"
+				"k-atuwrwqf"
 			],
 			"customTitle": "Blocked state",
 			"children": [
@@ -187,30 +187,6 @@
 			"variant": {
 				"md": "font-family:Inter;letter-spacing:-1%;display:inline-flex;align-items:center;justify-content:center;padding:9px 18px;border-radius:8px;border:1px solid #18181b;font-size:14px;line-height:22px;font-weight:500;cursor:pointer;background-color:#18181b;color:#ffffff;",
 				"md_hover": "background-color:#3f3f46;"
-			}
-		},
-		"k-7bw3rlfy": {
-			"id": "k-7bw3rlfy",
-			"type": "class",
-			"name": "k 7bw3rlfy",
-			"variant": {
-				"md": "color:inherit;"
-			}
-		},
-		"k-mv3crz44": {
-			"id": "k-mv3crz44",
-			"type": "class",
-			"name": "k mv3crz44",
-			"variant": {
-				"md": "display:flex;align-items:center;column-gap:8px;"
-			}
-		},
-		"k-y8533isk": {
-			"id": "k-y8533isk",
-			"type": "class",
-			"name": "k y8533isk",
-			"variant": {
-				"md": "display:flex;align-items:center;column-gap:8px;"
 			}
 		}
 	},

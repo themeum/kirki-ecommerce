@@ -4,6 +4,8 @@
 
 namespace Kirki\EcommerceElements;
 
+use Kirki\EcommerceElements\Helpers\UrlHelper;
+
 defined('ABSPATH') || exit;
 
 /**
@@ -53,7 +55,7 @@ class Asset
             'wp_kirki_ecommerce',
             [
                 'ecommerceAssetBaseUrl' => KIRKI_ECOM_ELEMENTS_URL . 'assets',
-                'restUrl'              => rest_url(KIRKI_ECOM_ELEMENTS_REST_NAMESPACE . '/'),
+                'routes'                => UrlHelper::routes(),
             ]
         );
 
@@ -85,7 +87,7 @@ class Asset
             'kirki-ecommerce-elements-preview',
             'wp_kirki_ecommerce',
             [
-                'restUrl'    => rest_url(KIRKI_ECOM_ELEMENTS_REST_NAMESPACE . '/'),
+                'routes'     => UrlHelper::routes(),
                 'nonce'      => wp_create_nonce('wp_rest'),
                 'isLoggedIn' => is_user_logged_in(),
                 'loginUrl'   => wp_login_url(home_url(add_query_arg([]))),

@@ -1,3 +1,5 @@
+import { apiRoute } from './apiRoute';
+
 const { useState, useEffect } = window.kirki.hooks;
 
 const emptySettings = { currencies: [], currencyCode: '', currencyPosition: 'before' };
@@ -6,7 +8,7 @@ let currencyRequest = null;
 /** Load the currency data once per editor, shared by all currency components. */
 const loadCurrencies = () => {
 	if (!currencyRequest) {
-		currencyRequest = fetch(`${window.wp_kirki_ecommerce.restUrl}builder-currencies`)
+		currencyRequest = fetch(apiRoute('builder-currencies').url)
 			.then((response) => {
 				if (!response.ok) throw new Error(`Currency request failed: ${response.status}`);
 				return response.json();

@@ -14,11 +14,12 @@ import { WRAPPER_SELECTOR } from './constants';
  * @param {Set<string>} collectionIds
  */
 const reloadCollections = (collectionIds) => {
+	// The URL first: a review collection reloads from the page at this URL (collections.js).
+	updateUrl();
 	collectionIds.forEach((collectionId) => {
 		getCollections()[collectionId].externalFilters = getFilters(collectionId);
 		reloadCollection(collectionId);
 	});
-	updateUrl();
 	refreshSummaries();
 };
 

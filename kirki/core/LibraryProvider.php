@@ -4,6 +4,8 @@
 
 namespace Kirki\EcommerceElements;
 
+use Kirki\EcommerceElements\Helpers\UrlHelper;
+
 defined('ABSPATH') || exit;
 
 /**
@@ -22,7 +24,7 @@ class LibraryProvider
         $sources[] = [
             'id'       => 'kirki-ecommerce',
             'version'  => '0.1.0',
-            'endpoint' => rest_url(KIRKI_ECOM_ELEMENTS_REST_NAMESPACE . '/builder-assets'),
+            'endpoint' => UrlHelper::api('builder-assets'),
         ];
 
         return $sources;

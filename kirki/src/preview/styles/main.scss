@@ -2,7 +2,8 @@
 // (build:css in resources/kirki/package.json, enqueued in kirki/core/Asset.php).
 // Each feature keeps its styles next to its script and is imported here.
 
-@import "../scripts/filter/drawer";
-@import "../scripts/globalAssets/styles/globalAssets";
-@import "../scripts/cart/styles/cartLines";
-@import "../scripts/addToWishlist/styles/wishlistItems";
+@import '../scripts/filter/drawer';
+@import '../scripts/globalAssets/styles/globalAssets';
+@import '../scripts/cart/styles/cartLines';
+@import '../scripts/addToWishlist/styles/wishlistItems';
+@import '../scripts/review/styles/rating';

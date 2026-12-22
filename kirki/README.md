@@ -19,8 +19,9 @@ kirki/
   assets/
     prebuilts/
       index.js                      Product Insert-panel source configuration
-      product/all.json              Listing group and insertable card entries
+      product/all.json              Listing and Rating & Review groups
       product/listing/elements/     Insertable JSON and WebP thumbnails
+      product/reviews/elements/     Rating & Review prebuilts (section, summary, list, filter & sort, write button, form)
       filters/all.json              Search, filter & sorting groups: Shop Page, Product Search, Filter Panel
       filters/search/elements/      Product Search prebuilt and its WebP thumbnail
     presets/
@@ -35,6 +36,9 @@ kirki/
     Http/Controllers/               CurrencyController, FilterController, GlobalAssetController, LibraryAssetController
     GlobalAssets/                   Global asset registry and renderer
     ElementGenerator.php            Dispatches ecommerce source elements
+    Helpers/                        namespace Kirki\EcommerceElements\Helpers
+      HelperFunctions.php           Small shared helpers (user_has_post_edit_access)
+      UrlHelper.php                 REST routes the module calls, by API version (api(), method(), routes())
     Resource/                       namespace Kirki\EcommerceElements\Resource: the ONLY code that calls the
                                     kirki-ecommerce plugin's models, DTOs, resources and services. Each class
                                     documents the array shape it returns.
@@ -45,11 +49,15 @@ kirki/
       CartResource.php              The visitor's cart
       WishlistResource.php          The visitor's wishlist
       CurrencyResource.php          Active store currencies and the visitor's display currency
+      ReviewResource.php            Approved reviews of a product, its rating summary, the visitor's eligibility
     Collections/                    namespace Kirki\EcommerceElements\Collections
       CollectionRegistry.php        Registers the collection sources (kirki_collection_sources)
-      {Product,Category,Brand,Wishlist}Collection.php
+      {Product,Category,Brand,Wishlist,Review}Collection.php
+    VisibilityConditions.php        Visibility conditions on review data (source kirki-ecommerce)
     Renderers/
-      Actions/                      ActionFactory and action renderers
+      Actions/                      ActionFactory and action renderers; Base/StatefulAction (submit-review, delete-review), edit-review
+      Form/                         FormFactory; kirki-ecom-form (Base/EcomForm, ReviewForm)
+      Input/                        InputFactory; kirki-ecom-input (Base/EcomInput, RatingInput)
       Instance/                     InstanceFactory; ecommerce library instances by assetId
       Item/                         ItemFactory; product, product image, and variant items
       Items/                        ItemsFactory; variant group, gallery
@@ -66,18 +74,23 @@ kirki/
       EcomItems/                    kirki-ecom-items and variant group settings
       EcomMeta/                     kirki-ecom-meta
       EcomWrapper/                  kirki-ecom-wrapper and type-based settings
+      EcomForm/                     kirki-ecom-form and the form types' fields (forms.js)
+      EcomInput/                    kirki-ecom-input
       TestElement/                  Custom-settings development surface
+    utils/apiRoute.js               URL and method of a REST route by name (wp_kirki_ecommerce.routes)
     utils/currencyCanvas.js         Currency values for the Builder canvas
     utils/libraryAssetEdit.js       Opens an ecommerce asset in nested Library Edit
     preview/                        Frontend bundle and scripts
       scripts/currencyDropdown/     Currency selection and dropdown dismissal
+      scripts/form/                 Sends kirki-ecom-form elements; star rating input
+      scripts/review/               Write button, delete with confirm, reload after a review change; star styles
 ```
 
 The Builder bundles `src/main.js` to `assets/js/editor.min.js` and `src/preview/index.js` to `assets/js/preview.min.js`. The frontend bundle handles collection filtering, currency switching, and product variation preview state. The editor bundle is loaded on the Builder page, while the preview bundle is loaded on public pages.
 
 ## Insert panel and collections
 
-`src/InsertPanel/index.js` calls `window.kirki.addEcommerceCategory()`. The eCommerce section has **Product**, **Search, filter & sorting**, and **Cart & Checkout**. Each reads the `all.json` of its folder in `assets/prebuilts/`: Product (`product/`: Product Card, Product Details, Currency), Search, filter & sorting (`filters/`: Shop Page, Product Search, Filter Panel) and Cart & Checkout (`cart/`: Cart Page). The Shop Page is a product collection (Product Card items, numeric pagination) with a product search (`?q=`), a sort dropdown and the category, price, list, color and brand filters, all linked to it by `collectionFilter.collectionId`. A filter's heading (`data-filter-collapse`) folds it and the sort button (`data-filter-dropdown`) opens its option list, both in `filter.js` (plain divs, so the editor shows the real options); a color or list filter without a key uses the store's first attribute of that kind (`FilterWrapper::default_key()`), and its heading is the `filter-name` meta. The sort button shows the `sort-label` meta. The single filter and sort presets that core's collection "Filter & sort" inserts live in `assets/presets/templates/collection-filters/` (registered in `assets/presets/index.json` as hidden assets `collection-<type>`). `core/Asset.php` exposes the prebuilt base URL to the editor as `window.wp_kirki_ecommerce.ecommerceAssetBaseUrl/prebuilts`.
+`src/InsertPanel/index.js` calls `window.kirki.addEcommerceCategory()`. The eCommerce section has **Product**, **Search, filter & sorting**, and **Cart & Checkout**. Each reads the `all.json` of its folder in `assets/prebuilts/`: Product (`product/`: Product Card, Product Details, Related Products, Currency, and the "Rating & Review" group: Ratings & Reviews, Rating Summary, Review List, Review Filter & Sort, Write a Review Button, Review Form), Search, filter & sorting (`filters/`: Shop Page, Product Search, Filter Panel) and Cart & Checkout (`cart/`: Cart Page). The Shop Page is a product collection (Product Card items, numeric pagination) with a product search (`?q=`), a sort dropdown and the category, price, list, color and brand filters, all linked to it by `collectionFilter.collectionId`. A filter's heading (`data-filter-collapse`) folds it and the sort button (`data-filter-dropdown`) opens its option list, both in `filter.js` (plain divs, so the editor shows the real options); a color or list filter without a key uses the store's first attribute of that kind (`FilterWrapper::default_key()`), and its heading is the `filter-name` meta. The sort button shows the `sort-label` meta. The single filter and sort presets that core's collection "Filter & sort" inserts live in `assets/presets/templates/collection-filters/` (registered in `assets/presets/index.json` as hidden assets `collection-<type>`). `core/Asset.php` exposes the prebuilt base URL to the editor as `window.wp_kirki_ecommerce.ecommerceAssetBaseUrl/prebuilts`.
 
 These Insert-panel prebuilts are separate from the accepted library assets in `assets/presets/`. Product, category, and brand collection sources are registered through `kirki_collection_sources`. Product collections support category and brand filters; the filter script updates the linked collection and URL when a checkbox changes.
 
@@ -138,7 +151,7 @@ All ecommerce frontend rendering goes through `core/ElementGenerator.php` and th
 - Before reading a product field or deriving a value in another renderer, check whether an existing renderer already exposes it. Reuse its public data helper so both renderers follow the same source and fallback rules. `GalleryItems` calls `ProductImageItem::images()` and `selected_index()`; `ProductPriceInstance` calls `SalePriceMeta::sale_price()`, and `DiscountAmountMeta` calls both `RegularPriceMeta::regular_price()` and `SalePriceMeta::sale_price()`. Keep calculations in the renderer that owns the derived value; do not add fields to `ProductCollection` just for that calculation.
 - To repeat an element per entry (images, variant values, cart lines), let the first item of that type loop with the entry in the options and drop the sample siblings (`EcomItem::is_first_of_type()`).
 - Do not rewrite template blocks before rendering, and do not special-case asset IDs in `RendersLibraryAsset`. Users edit templates in Library Edit, so code that depends on their block layout breaks.
-- Add an entry to `Renderers/Instance/InstanceFactory.php` only when an asset's template must render more than once, as Add to cart, Quantity stepper, and Product price do for their states, or when it picks its state from the visitor's data, as Add to wishlist (already wishlisted) and Cart wrapper (added / empty, with a hidden loading copy) do.
+- Add an entry to `Renderers/Instance/InstanceFactory.php` only when an asset's template must render more than once, as Add to cart, Quantity stepper, Product price and Form states do for their states, or when it picks its state from the visitor's data, as Add to wishlist (already wishlisted) and Cart wrapper (added / empty, with a hidden loading copy) do.
 
 ## Builder elements and PHP renderers
 

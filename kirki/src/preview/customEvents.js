@@ -16,3 +16,11 @@ export const GLOBAL_ASSET_EVENTS = {
 export const CART_EVENTS = {
 	UPDATE: 'kirki:ecom-cart-update',
 };
+
+/**
+ * Dispatched from a kirki-ecom-form (scripts/form) after the server accepted it, detail
+ * { type, data } (data: the server's answer, e.g. the saved review).
+ */
+export const FORM_EVENTS = {
+	SUBMITTED: 'kirki:ecom-form-submitted',
+};
