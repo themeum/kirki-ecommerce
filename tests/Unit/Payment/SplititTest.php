@@ -435,11 +435,11 @@ class SplititTest extends TestCase
     public function bad_created_plans(): array
     {
         return [
-            'http page' => [['installmentPlanNumber' => static::PLAN, 'checkoutUrl' => ['url' => 'http://web.splitit.com/x']]],
-            'javascript page' => [['installmentPlanNumber' => static::PLAN, 'checkoutUrl' => ['url' => 'javascript:alert(1)']]],
-            'no page' => [['installmentPlanNumber' => static::PLAN]],
-            'no plan number' => [['checkoutUrl' => ['url' => static::PAGE_URL]]],
-            'plan number with a colon' => [['installmentPlanNumber' => 'splitit-plan:x', 'checkoutUrl' => ['url' => static::PAGE_URL]]],
+            'http page' => [['InstallmentPlanNumber' => static::PLAN, 'CheckoutUrl' => ['Url' => 'http://web.splitit.com/x']]],
+            'javascript page' => [['InstallmentPlanNumber' => static::PLAN, 'CheckoutUrl' => ['Url' => 'javascript:alert(1)']]],
+            'no page' => [['InstallmentPlanNumber' => static::PLAN]],
+            'no plan number' => [['CheckoutUrl' => ['Url' => static::PAGE_URL]]],
+            'plan number with a colon' => [['InstallmentPlanNumber' => 'splitit-plan:x', 'CheckoutUrl' => ['Url' => static::PAGE_URL]]],
         ];
     }
 
@@ -465,7 +465,7 @@ class SplititTest extends TestCase
      */
     public function test_in_progress_and_cleared_plans_count_as_paid(string $status): void
     {
-        $this->respond_plan(['status' => $status]);
+        $this->respond_plan(['Status' => $status]);
 
         $this->make_provider()->handle_browser_return(static::REFERENCE);
 
@@ -497,7 +497,7 @@ class SplititTest extends TestCase
 
     public function test_a_wrong_amount_puts_the_order_on_hold_once(): void
     {
-        $this->respond_plan(['purchaseAmount' => 9.99]);
+        $this->respond_plan(['PurchaseAmount' => 9.99]);
 
         $provider = $this->make_provider();
         $this->assert_redirect($provider->handle_browser_return(static::REFERENCE), static::SUCCESS_URL);
@@ -510,7 +510,7 @@ class SplititTest extends TestCase
 
     public function test_a_wrong_currency_puts_the_order_on_hold(): void
     {
-        $this->respond_plan(['currency' => 'EUR']);
+        $this->respond_plan(['Currency' => 'EUR']);
 
         $this->make_provider()->handle_browser_return(static::REFERENCE);
 
@@ -520,7 +520,7 @@ class SplititTest extends TestCase
 
     public function test_a_plan_without_an_amount_is_compared_with_the_stored_attempt(): void
     {
-        $this->respond_plan([], ['purchaseAmount', 'currency']);
+        $this->respond_plan([], ['purchaseAmount', 'Currency']);
 
         $this->make_provider()->handle_browser_return(static::REFERENCE);
 
@@ -530,7 +530,7 @@ class SplititTest extends TestCase
     public function test_a_plan_without_an_amount_and_a_changed_order_total_is_held(): void
     {
         $this->order->invoiced_total = 2000;
-        $this->respond_plan([], ['purchaseAmount', 'currency']);
+        $this->respond_plan([], ['purchaseAmount', 'Currency']);
 
         $this->make_provider()->handle_browser_return(static::REFERENCE);
 
@@ -540,7 +540,7 @@ class SplititTest extends TestCase
 
     public function test_a_foreign_merchant_reference_settles_nothing(): void
     {
-        $this->respond_plan(['merchantOrderReference' => '7-ffffffffffff']);
+        $this->respond_plan(['MerchantOrderReference' => '7-ffffffffffff']);
 
         $response = $this->make_provider()->handle_browser_return(static::REFERENCE);
 
@@ -551,7 +551,7 @@ class SplititTest extends TestCase
 
     public function test_a_plan_with_another_number_settles_nothing(): void
     {
-        $this->respond_plan(['installmentPlanNumber' => static::OTHER_PLAN]);
+        $this->respond_plan(['InstallmentPlanNumber' => static::OTHER_PLAN]);
 
         $this->make_provider()->handle_browser_return(static::REFERENCE);
 
@@ -560,7 +560,7 @@ class SplititTest extends TestCase
 
     public function test_a_plan_without_a_merchant_reference_still_matches_by_number(): void
     {
-        $this->respond_plan([], ['merchantOrderReference']);
+        $this->respond_plan([], ['MerchantOrderReference']);
 
         $this->make_provider()->handle_browser_return(static::REFERENCE);
 
@@ -654,9 +654,9 @@ class SplititTest extends TestCase
     public function test_a_plan_that_is_still_open_changes_nothing(): void
     {
         foreach ([
-            'initializing with a failed authorization' => ['status' => 'Initializing', 'authorization' => ['status' => 'Failed']],
-            'pending approval' => ['status' => 'PendingApproval', 'authorization' => ['status' => 'Pending3DS']],
-            'authorized but initializing' => ['status' => 'Initializing'],
+            'initializing with a failed authorization' => ['Status' => 'Initializing', 'Authorization' => ['Status' => 'Failed']],
+            'pending approval' => ['Status' => 'PendingApproval', 'Authorization' => ['Status' => 'Pending3DS']],
+            'authorized but initializing' => ['Status' => 'Initializing'],
         ] as $overrides) {
             $this->order_calls = [];
             $this->answers = [];
@@ -675,7 +675,7 @@ class SplititTest extends TestCase
      */
     public function test_a_canceled_plan_fails_the_order_under_the_lock(string $status): void
     {
-        $this->respond_plan(['status' => $status, 'authorization' => ['status' => 'Failed']]);
+        $this->respond_plan(['Status' => $status, 'Authorization' => ['Status' => 'Failed']]);
 
         $this->assert_redirect($this->make_provider()->handle_browser_return(static::REFERENCE, 'cancel'), static::FAILED_URL);
 
@@ -691,7 +691,7 @@ class SplititTest extends TestCase
     public function test_a_forged_failure_return_on_a_paid_order_keeps_it_paid(): void
     {
         $this->prepare_paid_order(static::PLAN);
-        $this->respond_plan(['status' => 'Canceled', 'authorization' => ['status' => 'Failed']]);
+        $this->respond_plan(['Status' => 'Canceled', 'Authorization' => ['Status' => 'Failed']]);
 
         $this->make_provider()->handle_browser_return(static::REFERENCE, 'failure');
 
@@ -775,7 +775,7 @@ class SplititTest extends TestCase
 
     public function test_handle_return_reads_the_get_request(): void
     {
-        $this->respond_plan(['status' => 'Initializing', 'authorization' => ['status' => 'Failed']]);
+        $this->respond_plan(['Status' => 'Initializing', 'Authorization' => ['Status' => 'Failed']]);
         $_GET = ['splitit_return' => 'cancel', 'attempt' => static::REFERENCE];
 
         $response = $this->make_provider()->handle_return(Request::capture());
@@ -844,7 +844,7 @@ class SplititTest extends TestCase
 
     public function test_a_forged_paid_claim_is_ignored_when_the_api_says_pending(): void
     {
-        $this->respond_plan(['status' => 'Initializing', 'authorization' => ['status' => 'Failed']]);
+        $this->respond_plan(['Status' => 'Initializing', 'Authorization' => ['Status' => 'Failed']]);
         $body = $this->plan_event(static::PLAN, ['InstallmentPlanStatus' => ['Code' => 'InProgress']]);
 
         $this->assertTrue($this->make_provider()->handle_notification($body));
@@ -912,7 +912,7 @@ class SplititTest extends TestCase
     public function test_a_full_refund_is_sent_and_stays_pending(): void
     {
         $this->prepare_paid_order(static::PLAN);
-        $this->respond('create_refund', ['refundId' => static::REFUND_ID, 'installmentPlanNumber' => static::PLAN, 'requestedAmount' => 10.5]);
+        $this->respond('create_refund', ['RefundId' => static::REFUND_ID, 'InstallmentPlanNumber' => static::PLAN, 'RequestedAmount' => 10.5]);
         $refund = $this->make_refund(1050);
 
         $this->assertTrue($this->make_provider()->refund($this->order, $refund));
@@ -928,7 +928,7 @@ class SplititTest extends TestCase
     public function test_each_partial_refund_has_its_own_reference(): void
     {
         $this->prepare_paid_order(static::PLAN);
-        $this->respond('create_refund', ['refundId' => static::REFUND_ID]);
+        $this->respond('create_refund', ['RefundId' => static::REFUND_ID]);
         $first = $this->make_refund(500, 1);
         $second = $this->make_refund(300, 2);
         $this->recorded_refunds = [$first, $second];
@@ -944,7 +944,7 @@ class SplititTest extends TestCase
     public function test_a_repeat_of_the_same_refund_sends_the_same_reference_and_key(): void
     {
         $this->prepare_paid_order(static::PLAN);
-        $this->respond('create_refund', ['refundId' => static::REFUND_ID]);
+        $this->respond('create_refund', ['RefundId' => static::REFUND_ID]);
         $refund = $this->make_refund(500);
         $provider = $this->make_provider();
 
@@ -958,7 +958,7 @@ class SplititTest extends TestCase
     {
         $this->prepare_paid_order(static::PLAN);
         $this->order->currency_code = 'JPY';
-        $this->respond('create_refund', ['refundId' => static::REFUND_ID]);
+        $this->respond('create_refund', ['RefundId' => static::REFUND_ID]);
 
         $this->make_provider()->refund($this->order, $this->make_refund(500));
 
@@ -983,7 +983,7 @@ class SplititTest extends TestCase
     {
         $this->prepare_paid_order(static::PLAN);
         $this->respond('create_refund', new SplititUnknownResultException('x'));
-        $this->respond_plan(['refunds' => [['refundId' => static::REFUND_ID, 'referenceId' => '7-0-500', 'status' => 'Pending']]]);
+        $this->respond_plan(['Refunds' => [['RefundId' => static::REFUND_ID, 'ReferenceId' => '7-0-500', 'Status' => 'Pending']]]);
 
         $this->assertTrue($this->make_provider()->refund($this->order, $this->make_refund(500)));
 
@@ -994,7 +994,7 @@ class SplititTest extends TestCase
     {
         $this->prepare_paid_order(static::PLAN);
         $this->respond('create_refund', new SplititUnknownResultException('x'));
-        $this->respond_plan(['refunds' => []]);
+        $this->respond_plan(['Refunds' => []]);
 
         $this->expectExceptionMessage('Splitit did not confirm the refund. Check the Splitit Merchant Hub before you try again.');
 
@@ -1019,7 +1019,7 @@ class SplititTest extends TestCase
     public function test_an_answer_without_a_refund_id_asks_the_merchant_to_check(): void
     {
         $this->prepare_paid_order(static::PLAN);
-        $this->respond('create_refund', ['installmentPlanNumber' => static::PLAN]);
+        $this->respond('create_refund', ['InstallmentPlanNumber' => static::PLAN]);
 
         $this->expectExceptionMessage('Splitit did not confirm the refund.');
 
@@ -1056,7 +1056,7 @@ class SplititTest extends TestCase
     public function test_a_refund_webhook_completes_the_pending_refund_once(): void
     {
         $this->seed_pending_refund();
-        $this->respond_plan(['refunds' => [$this->plan_refund('Success')]]);
+        $this->respond_plan(['Refunds' => [$this->plan_refund('Success')]]);
         $provider = $this->make_provider();
 
         $this->assertTrue($provider->handle_notification($this->refund_event()));
@@ -1069,7 +1069,7 @@ class SplititTest extends TestCase
     public function test_a_failed_refund_cancels_the_row_and_logs(): void
     {
         $this->seed_pending_refund();
-        $this->respond_plan(['refunds' => [$this->plan_refund('Failed')]]);
+        $this->respond_plan(['Refunds' => [$this->plan_refund('Failed')]]);
 
         $this->assertTrue($this->make_provider()->handle_notification($this->refund_event()));
 
@@ -1080,7 +1080,7 @@ class SplititTest extends TestCase
     public function test_a_refund_that_is_still_pending_answers_false_so_splitit_retries(): void
     {
         $this->seed_pending_refund();
-        $this->respond_plan(['refunds' => [$this->plan_refund('Pending')]]);
+        $this->respond_plan(['Refunds' => [$this->plan_refund('Pending')]]);
 
         $this->assertFalse($this->make_provider()->handle_notification($this->refund_event()));
 
@@ -1091,7 +1091,7 @@ class SplititTest extends TestCase
     public function test_a_refund_missing_from_the_plan_list_answers_false(): void
     {
         $this->seed_pending_refund();
-        $this->respond_plan(['refunds' => []]);
+        $this->respond_plan(['Refunds' => []]);
 
         $this->assertFalse($this->make_provider()->handle_notification($this->refund_event()));
     }
@@ -1153,7 +1153,7 @@ class SplititTest extends TestCase
     public function test_a_row_without_a_refund_id_is_matched_by_its_reference_and_filled(): void
     {
         $this->seed_pending_refund(RefundStatus::PENDING, null);
-        $this->respond_plan(['refunds' => [$this->plan_refund('Succeeded')]]);
+        $this->respond_plan(['Refunds' => [$this->plan_refund('Succeeded')]]);
 
         $this->assertTrue($this->make_provider()->handle_notification($this->refund_event()));
 
@@ -1392,14 +1392,14 @@ class SplititTest extends TestCase
     protected function plan(array $overrides = [], array $without = []): array
     {
         $plan = array_replace([
-            'installmentPlanNumber' => static::PLAN,
-            'merchantOrderReference' => static::REFERENCE,
-            'status' => 'InProgress',
-            'currency' => 'USD',
-            'purchaseAmount' => 10.5,
-            'totalAmount' => 10.5,
-            'authorization' => ['status' => 'Succeeded'],
-            'refunds' => [],
+            'InstallmentPlanNumber' => static::PLAN,
+            'MerchantOrderReference' => static::REFERENCE,
+            'Status' => 'InProgress',
+            'Currency' => 'USD',
+            'PurchaseAmount' => 10.5,
+            'TotalAmount' => 10.5,
+            'Authorization' => ['Status' => 'Succeeded'],
+            'Refunds' => [],
         ], $overrides);
 
         return array_diff_key($plan, array_flip($without));
@@ -1418,17 +1418,17 @@ class SplititTest extends TestCase
     protected function respond_created_plan(): void
     {
         $this->respond('create_payment_link', [
-            'installmentPlanNumber' => static::PLAN,
-            'merchantOrderReference' => static::REFERENCE,
-            'purchaseAmount' => 10.5,
-            'currency' => 'USD',
-            'checkoutUrl' => ['url' => static::PAGE_URL, 'validUntil' => '2026-12-22T10:00:00Z'],
+            'InstallmentPlanNumber' => static::PLAN,
+            'MerchantOrderReference' => static::REFERENCE,
+            'PurchaseAmount' => 10.5,
+            'Currency' => 'USD',
+            'CheckoutUrl' => ['Url' => static::PAGE_URL, 'ValidUntil' => '2026-12-22T10:00:00Z'],
         ]);
     }
 
     protected function plan_refund(string $status): array
     {
-        return ['refundId' => static::REFUND_ID, 'referenceId' => static::REFUND_REFERENCE, 'status' => $status, 'requestedAmount' => 5.0];
+        return ['RefundId' => static::REFUND_ID, 'ReferenceId' => static::REFUND_REFERENCE, 'Status' => $status, 'RequestedAmount' => 5.0];
     }
 
     protected function created_payload(): array

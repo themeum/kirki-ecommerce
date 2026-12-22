@@ -360,7 +360,7 @@ class SplititClientTest extends TestCase
 
         $plan = $this->client()->get_plan('P1');
 
-        $this->assertSame('P1', $plan['installmentPlanNumber']);
+        $this->assertSame('P1', $plan['InstallmentPlanNumber']);
         $this->assertCount(2, $this->token_calls);
         $this->assertSame('Bearer old-token', $this->http_calls[0]['headers']['Authorization']);
         $this->assertSame('Bearer new-token', $this->http_calls[1]['headers']['Authorization']);
@@ -420,29 +420,18 @@ class SplititClientTest extends TestCase
 
     // Outcomes.
 
-    public function test_success_returns_the_body_with_lower_case_first_letters(): void
+    public function test_success_returns_the_body_as_splitit_sends_it(): void
     {
-        $this->respond(200, [
+        $expected = [
             'InstallmentPlanNumber' => 'P1',
             'CheckoutUrl' => ['Url' => 'https://web.sandbox.splitit.com/p1', 'ValidUntil' => '2026-12-22T10:00:00Z'],
             'Refunds' => [['RefundId' => 'R1', 'Status' => 'Pending']],
-        ]);
-
-        $expected = [
-            'installmentPlanNumber' => 'P1',
-            'checkoutUrl' => ['url' => 'https://web.sandbox.splitit.com/p1', 'validUntil' => '2026-12-22T10:00:00Z'],
-            'refunds' => [['refundId' => 'R1', 'status' => 'Pending']],
         ];
+        $this->respond(200, $expected);
 
         $this->assertSame($expected, $this->client()->create_payment_link([], 'k'));
         $this->assertSame($expected, $this->client()->get_plan('P1'));
         $this->assertSame($expected, $this->client()->create_refund('P1', [], 'k'));
-    }
-
-    public function test_camel_keys_keeps_values_and_list_order(): void
-    {
-        $this->assertSame(['aB' => [['cD' => 'X', 'eF' => 1], 'plain'], 'g' => null], SplititClient::camel_keys(['AB' => [['CD' => 'X', 'EF' => 1], 'plain'], 'G' => null]));
-        $this->assertSame('text', SplititClient::camel_keys('text'));
     }
 
     /**

@@ -2365,12 +2365,12 @@ class ConcurrencySafetyTest extends RestTestCase
         ]));
         OrderFacade::set_transaction_id($id, 'splitit-plan:SPLITITPLAN00000001');
         $plan = [
-            'installmentPlanNumber' => 'SPLITITPLAN00000001',
-            'merchantOrderReference' => $reference,
-            'status' => 'InProgress',
-            'authorization' => ['status' => 'Succeeded'],
-            'purchaseAmount' => (float) SplititTransactionBuilder::decimal_amount((int) $order->invoiced_total, (string) $order->currency_code),
-            'currency' => $order->currency_code,
+            'InstallmentPlanNumber' => 'SPLITITPLAN00000001',
+            'MerchantOrderReference' => $reference,
+            'Status' => 'InProgress',
+            'Authorization' => ['Status' => 'Succeeded'],
+            'PurchaseAmount' => (float) SplititTransactionBuilder::decimal_amount((int) $order->invoiced_total, (string) $order->currency_code),
+            'Currency' => $order->currency_code,
         ];
         $provider = $this->splitit_provider($plan);
         $body = wp_json_encode(['InstallmentPlanEventType' => 'PlanCreatedSucceeded', 'InstallmentPlan' => ['InstallmentPlanNumber' => 'SPLITITPLAN00000001']]);
@@ -2473,12 +2473,12 @@ class ConcurrencySafetyTest extends RestTestCase
                             return $this->plan;
                         }
 
-                        return ['installmentPlanNumber' => $plan_number, 'refunds' => [['refundId' => 'splitit-refund-1', 'status' => 'Succeeded']]];
+                        return ['InstallmentPlanNumber' => $plan_number, 'Refunds' => [['RefundId' => 'splitit-refund-1', 'Status' => 'Success']]];
                     }
 
                     public function create_refund(string $plan_number, array $payload, string $idempotency_key): array
                     {
-                        return ['refundId' => 'splitit-refund-1'];
+                        return ['RefundId' => 'splitit-refund-1'];
                     }
                 };
             }

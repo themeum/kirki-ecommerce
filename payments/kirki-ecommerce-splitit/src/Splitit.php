@@ -209,9 +209,9 @@ class Splitit extends PaymentProvider
             $reference = $order->id . '-' . bin2hex(random_bytes(SplititConstant::RANDOM_REFERENCE_BYTES));
             $payload = (new SplititTransactionBuilder($order))->build_payment_link($reference, $this->return_urls($reference));
             $plan = $client->create_payment_link($payload, SplititConstant::IDEMPOTENCY_PREFIX . $reference);
-            $plan_number = $this->field($plan, 'installmentPlanNumber');
-            $checkout = is_array($plan['checkoutUrl'] ?? null) ? $plan['checkoutUrl'] : [];
-            $page_url = is_string($checkout['url'] ?? null) ? $checkout['url'] : '';
+            $plan_number = $this->field($plan, 'InstallmentPlanNumber');
+            $checkout = is_array($plan['CheckoutUrl'] ?? null) ? $plan['CheckoutUrl'] : [];
+            $page_url = is_string($checkout['Url'] ?? null) ? $checkout['Url'] : '';
 
             if (!preg_match(SplititConstant::PLAN_NUMBER_PATTERN, $plan_number) || stripos($page_url, 'https://') !== 0) {
                 throw_anyway(__('Splitit did not return a payment page.', 'kirki-ecommerce-splitit'));
@@ -335,12 +335,12 @@ class Splitit extends PaymentProvider
     public function handle_notification(string $raw_body): bool
     {
         $decoded = json_decode($raw_body, true);
-        $event = is_array($decoded) ? SplititClient::camel_keys($decoded) : [];
-        $name = $this->field($event, 'installmentPlanEventType');
+        $event = is_array($decoded) ? $decoded : [];
+        $name = $this->field($event, 'InstallmentPlanEventType');
 
         if ($name === SplititConstant::EVENT_PLAN_CREATED) {
-            $plan = is_array($event['installmentPlan'] ?? null) ? $event['installmentPlan'] : [];
-            $order = $this->find_order_for_plan($this->field($plan, 'installmentPlanNumber'));
+            $plan = is_array($event['InstallmentPlan'] ?? null) ? $event['InstallmentPlan'] : [];
+            $order = $this->find_order_for_plan($this->field($plan, 'InstallmentPlanNumber'));
 
             // Other integrations on the same terminal and older attempts match no order.
             return $order ? $this->confirm_attempt($order) !== SplititConstant::OUTCOME_UNKNOWN : true;
@@ -464,19 +464,19 @@ class Splitit extends PaymentProvider
     protected function confirm(Order $order, array $plan): string
     {
         if (!$this->is_attempt_plan($order, $plan)) {
-            Log::warning(sprintf('Splitit plan %s is not the plan of the latest attempt of order %d.', $this->field($plan, 'installmentPlanNumber'), $order->id));
+            Log::warning(sprintf('Splitit plan %s is not the plan of the latest attempt of order %d.', $this->field($plan, 'InstallmentPlanNumber'), $order->id));
 
             return SplititConstant::OUTCOME_NOT_CONFIRMED;
         }
 
-        $status = $this->field($plan, 'status');
-        $authorization = is_array($plan['authorization'] ?? null) ? $plan['authorization'] : [];
+        $status = $this->field($plan, 'Status');
+        $authorization = is_array($plan['Authorization'] ?? null) ? $plan['Authorization'] : [];
 
-        if ($this->field($authorization, 'status') === SplititConstant::AUTHORIZATION_SUCCEEDED && in_array($status, SplititConstant::PAID_PLAN_STATUSES, true)) {
+        if ($this->field($authorization, 'Status') === SplititConstant::AUTHORIZATION_SUCCEEDED && in_array($status, SplititConstant::PAID_PLAN_STATUSES, true)) {
             try {
                 return $this->apply_settlement($order->id, $plan);
             } catch (Throwable $e) {
-                Log::critical(sprintf('Splitit plan %s is authorized, but order %d did not update: %s', $this->field($plan, 'installmentPlanNumber'), $order->id, $e->getMessage()));
+                Log::critical(sprintf('Splitit plan %s is authorized, but order %d did not update: %s', $this->field($plan, 'InstallmentPlanNumber'), $order->id, $e->getMessage()));
 
                 return SplititConstant::OUTCOME_UNKNOWN;
             }
@@ -502,11 +502,11 @@ class Splitit extends PaymentProvider
     {
         $stored_plan_number = $this->stored_plan_number($order);
 
-        if ($stored_plan_number === '' || !hash_equals($stored_plan_number, $this->field($plan, 'installmentPlanNumber'))) {
+        if ($stored_plan_number === '' || !hash_equals($stored_plan_number, $this->field($plan, 'InstallmentPlanNumber'))) {
             return false;
         }
 
-        $reference = $this->field($plan, 'merchantOrderReference');
+        $reference = $this->field($plan, 'MerchantOrderReference');
 
         return $reference === '' || hash_equals($this->stored_reference($order), $reference);
     }
@@ -550,7 +550,7 @@ class Splitit extends PaymentProvider
      */
     protected function apply_settlement_to_locked_order(Order $order, array $plan): string
     {
-        $plan_number = $this->field($plan, 'installmentPlanNumber');
+        $plan_number = $this->field($plan, 'InstallmentPlanNumber');
 
         if ($this->is_settled($order)) {
             if ((string) $order->payment_transaction_id !== $plan_number) {
@@ -576,8 +576,8 @@ class Splitit extends PaymentProvider
                 $order->id,
                 SplititTransactionBuilder::decimal_amount((int) $order->invoiced_total, (string) $order->currency_code),
                 strtoupper((string) $order->currency_code),
-                $this->field($plan, 'purchaseAmount'),
-                $this->field($plan, 'currency')
+                $this->field($plan, 'PurchaseAmount'),
+                $this->field($plan, 'Currency')
             ));
 
             return SplititConstant::OUTCOME_HELD;
@@ -598,13 +598,13 @@ class Splitit extends PaymentProvider
      */
     protected function settlement_metadata(array $plan): array
     {
-        $authorization = is_array($plan['authorization'] ?? null) ? $plan['authorization'] : [];
+        $authorization = is_array($plan['Authorization'] ?? null) ? $plan['Authorization'] : [];
 
         $fields = [
-            'plan_status' => $this->field($plan, 'status'),
-            'authorization_status' => $this->field($authorization, 'status'),
-            'paid_amount' => $this->field($plan, 'purchaseAmount'),
-            'paid_currency' => $this->field($plan, 'currency'),
+            'plan_status' => $this->field($plan, 'Status'),
+            'authorization_status' => $this->field($authorization, 'Status'),
+            'paid_amount' => $this->field($plan, 'PurchaseAmount'),
+            'paid_currency' => $this->field($plan, 'Currency'),
         ];
 
         return array_intersect_key($fields, array_flip(SplititConstant::STORED_PAYMENT_FIELDS));
@@ -622,8 +622,8 @@ class Splitit extends PaymentProvider
     protected function amount_matches_order(Order $order, array $plan): bool
     {
         $stored = $this->stored_gateway_data($order);
-        $amount = $plan['purchaseAmount'] ?? null;
-        $currency = $plan['currency'] ?? null;
+        $amount = $plan['PurchaseAmount'] ?? null;
+        $currency = $plan['Currency'] ?? null;
         $order_currency = strtoupper((string) $order->currency_code);
 
         if (!is_numeric($amount) || !is_string($currency)) {
@@ -720,7 +720,7 @@ class Splitit extends PaymentProvider
 
         try {
             $answer = $this->get_client()->create_refund($plan_number, $payload, SplititConstant::IDEMPOTENCY_PREFIX . 'refund-' . $reference);
-            $refund_id = $this->field($answer, 'refundId');
+            $refund_id = $this->field($answer, 'RefundId');
         } catch (SplititUnknownResultException $e) {
             // The refund may exist already. The plan lists its refunds with our reference.
             $refund_id = $this->find_refund_id($plan_number, $reference);
@@ -790,9 +790,9 @@ class Splitit extends PaymentProvider
             return '';
         }
 
-        foreach (is_array($plan['refunds'] ?? null) ? $plan['refunds'] : [] as $item) {
-            if (is_array($item) && $this->field($item, 'referenceId') === $reference) {
-                return $this->field($item, 'refundId');
+        foreach (is_array($plan['Refunds'] ?? null) ? $plan['Refunds'] : [] as $item) {
+            if (is_array($item) && $this->field($item, 'ReferenceId') === $reference) {
+                return $this->field($item, 'RefundId');
             }
         }
 
@@ -803,14 +803,14 @@ class Splitit extends PaymentProvider
      * Complete or cancel a pending refund from a refund webhook. The webhook only names the
      * refund. The status comes from the Splitit API.
      *
-     * @param array<string, mixed> $event The webhook body, with keys that start with a lower-case letter.
+     * @param array<string, mixed> $event The webhook body.
      * @return bool False when a retry can help, so Splitit sends the webhook again.
      */
     protected function confirm_refund(array $event): bool
     {
-        $refund_id = $this->field($event, 'refundId');
-        $reference = $this->field($event, 'referenceId');
-        $plan_number = $this->field($event, 'installmentPlanNumber');
+        $refund_id = $this->field($event, 'RefundId');
+        $reference = $this->field($event, 'ReferenceId');
+        $plan_number = $this->field($event, 'InstallmentPlanNumber');
         $order = $this->find_order_for_plan($plan_number);
 
         if (!$order || !preg_match(SplititConstant::REFUND_ID_PATTERN, $refund_id)) {
@@ -840,8 +840,8 @@ class Splitit extends PaymentProvider
             return true;
         }
 
-        foreach (is_array($plan['refunds'] ?? null) ? $plan['refunds'] : [] as $item) {
-            if (is_array($item) && hash_equals($refund_id, $this->field($item, 'refundId'))) {
+        foreach (is_array($plan['Refunds'] ?? null) ? $plan['Refunds'] : [] as $item) {
+            if (is_array($item) && hash_equals($refund_id, $this->field($item, 'RefundId'))) {
                 return $this->apply_refund_status($order, $refund, $refund_id, $item);
             }
         }
@@ -917,7 +917,7 @@ class Splitit extends PaymentProvider
      */
     protected function apply_refund_status(Order $order, Refund $refund, string $refund_id, array $item): bool
     {
-        $status = strtolower($this->field($item, 'status'));
+        $status = strtolower($this->field($item, 'Status'));
 
         if ((string) $refund->refund_id === '') {
             $refund->update(['refund_id' => $refund_id]);

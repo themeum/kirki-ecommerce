@@ -297,10 +297,10 @@ JSON_HEX_APOS | JSON_HEX_QUOT)`.
 - **OAuth client-credentials token** (Splitit, PayU): form-post `grant_type`, `client_id`,
   `client_secret`, `scope`; keep the token with `Cache` for `expires_in` minus 60 s, keyed by a hash of
   environment and client ID. No lock: two renewals at once give two valid tokens. A 401 drops the token
-  and tries once more. OAuth field names are snake_case, so read them before a key-case change.
-- **Vendor bodies in upper-case-first keys** (Splitit): the client changes every key to start with a
-  lower-case letter (`SplititClient::camel_keys()`), so the provider reads one form. Send the request in
-  the documented case.
+  and tries once more. OAuth field names are snake_case, while the API bodies are not.
+- **Vendor bodies in upper-case-first keys** (Splitit): read the keys exactly as the vendor sends them
+  (`InstallmentPlanNumber`), in the answers and in the webhooks. Check one real answer and one real
+  webhook first. Do not add a key-normalizing helper.
 - **Callback and return URL set on each request** (Billplz `callback_url` and
   `redirect_url` on every bill): the merchant has no webhook to set up, so
   override `has_webhook()` to return `false`. Send `webhook_url()` for both URLs:

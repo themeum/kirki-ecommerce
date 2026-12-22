@@ -43,33 +43,11 @@ class SplititClient
     }
 
     /**
-     * Change the keys of a decoded Splitit answer to start with a lower-case letter, at every depth.
-     * Splitit documents its bodies with upper-case first letters. One form lets the code read both.
-     *
-     * @param mixed $value The decoded value.
-     * @return mixed
-     */
-    public static function camel_keys($value)
-    {
-        if (!is_array($value)) {
-            return $value;
-        }
-
-        $result = [];
-
-        foreach ($value as $key => $item) {
-            $result[is_string($key) ? lcfirst($key) : $key] = static::camel_keys($item);
-        }
-
-        return $result;
-    }
-
-    /**
      * Create a payment-link plan: an installment plan that the shopper completes on the Splitit page.
      *
      * @param array<string, mixed> $payload         The payload from SplititTransactionBuilder.
      * @param string               $idempotency_key The key that makes a repeat of this request safe.
-     * @return array<string, mixed> The answer, with keys that start with a lower-case letter.
+     * @return array<string, mixed> The answer.
      * @throws SplititRejectedException      If Splitit refuses the request.
      * @throws SplititUnknownResultException If the request has no clear result.
      */
@@ -82,7 +60,7 @@ class SplititClient
      * Get one installment plan.
      *
      * @param string $plan_number The installment plan number.
-     * @return array<string, mixed> The plan, with keys that start with a lower-case letter.
+     * @return array<string, mixed> The plan.
      * @throws SplititRejectedException      If Splitit refuses the request.
      * @throws SplititUnknownResultException If the request has no clear result.
      */
@@ -97,7 +75,7 @@ class SplititClient
      * @param string               $plan_number     The installment plan number.
      * @param array<string, mixed> $payload         The amount and the reference.
      * @param string               $idempotency_key The key that makes a repeat of this refund safe.
-     * @return array<string, mixed> The answer, with keys that start with a lower-case letter.
+     * @return array<string, mixed> The answer.
      * @throws SplititRejectedException      If Splitit refuses the refund.
      * @throws SplititUnknownResultException If the request has no clear result.
      */
@@ -250,7 +228,7 @@ class SplititClient
      * Get the decoded body of a response, or throw for a refusal or an unclear result.
      *
      * @param mixed $response The HTTP response.
-     * @return array<string, mixed> The body, with keys that start with a lower-case letter.
+     * @return array<string, mixed> The body.
      * @throws SplititRejectedException      If Splitit refuses the request.
      * @throws SplititUnknownResultException If the response has no clear result.
      */
@@ -262,8 +240,6 @@ class SplititClient
         if (!is_array($body)) {
             throw $this->unknown_result();
         }
-
-        $body = static::camel_keys($body);
 
         if ($status >= 200 && $status < 300) {
             return $body;
@@ -285,20 +261,20 @@ class SplititClient
      */
     protected function error_message(int $status, array $body): string
     {
-        $error = is_array($body['error'] ?? null) ? $body['error'] : [];
+        $error = is_array($body['Error'] ?? null) ? $body['Error'] : [];
 
-        if (is_string($error['message'] ?? null) && $error['message'] !== '') {
-            $message = $error['message'];
-        } elseif (is_string($body['message'] ?? null) && $body['message'] !== '') {
+        if (is_string($error['Message'] ?? null) && $error['Message'] !== '') {
+            $message = $error['Message'];
+        } elseif (is_string($body['Message'] ?? null) && $body['Message'] !== '') {
             // A refund refusal has no error object: {"Message":"Plan initializing"}.
-            $message = $body['message'];
+            $message = $body['Message'];
         } elseif (is_string($body['error_description'] ?? null) && $body['error_description'] !== '') {
             $message = $body['error_description'];
         } elseif (is_string($body['error'] ?? null) && $body['error'] !== '') {
             $message = $body['error'];
-        } elseif (is_scalar($error['code'] ?? null) && (string) $error['code'] !== '') {
+        } elseif (is_scalar($error['Code'] ?? null) && (string) $error['Code'] !== '') {
             /* translators: %s: Splitit error code. */
-            $message = sprintf(__('Splitit error code %s.', 'kirki-ecommerce-splitit'), (string) $error['code']);
+            $message = sprintf(__('Splitit error code %s.', 'kirki-ecommerce-splitit'), (string) $error['Code']);
         } else {
             $message = __('Splitit refused the request.', 'kirki-ecommerce-splitit');
         }
