@@ -63,7 +63,7 @@
 			"id": "k-s5bqs7uk",
 			"parentId": "k-alxjgfr6",
 			"styleIds": [
-				"k-b0365wrh"
+				"k-vgm6uqtb"
 			],
 			"customTitle": "Verified filter",
 			"children": [
@@ -313,6 +313,14 @@
 			"name": "k i044bmig",
 			"variant": {
 				"md": "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:16px;row-gap:12px;width:100%;"
+			}
+		},
+		"k-vgm6uqtb": {
+			"id": "k-vgm6uqtb",
+			"type": "class",
+			"name": "k vgm6uqtb",
+			"variant": {
+				"md": "display:flex;"
 			}
 		}
 	},

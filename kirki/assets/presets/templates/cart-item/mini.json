@@ -345,7 +345,7 @@
 			"id": "k-cmo00001",
 			"parentId": "k-cm000000",
 			"styleIds": [
-				"k-ms000008"
+				"k-k1tf5v36"
 			],
 			"children": [
 				"k-pqcyzltj"
@@ -429,7 +429,7 @@
 			"id": "k-cmo00003",
 			"parentId": "k-dr6cgqa3",
 			"styleIds": [
-				"k-ms000010"
+				"k-qz56ib9w"
 			],
 			"children": [
 				"k-cmo00004",
@@ -471,7 +471,7 @@
 			"id": "k-cmo00005",
 			"parentId": "k-cmo00004",
 			"styleIds": [
-				"k-ms000012"
+				"k-al7izek7"
 			],
 			"children": [
 				"k-cmo00006",
@@ -496,7 +496,7 @@
 			"id": "k-cmo00006",
 			"parentId": "k-cmo00005",
 			"styleIds": [
-				"k-ms000013"
+				"k-osz8lwck"
 			]
 		},
 		"k-cmo00007": {
@@ -513,7 +513,7 @@
 			"id": "k-cmo00007",
 			"parentId": "k-cmo00005",
 			"styleIds": [
-				"k-50d4e22a21"
+				"k-fxoyqjhv"
 			],
 			"customTitle": "Cart item price",
 			"children": [
@@ -539,7 +539,7 @@
 			"id": "k-cmo00008",
 			"parentId": "k-cmo00007",
 			"styleIds": [
-				"k-1123f009a5"
+				"k-qx6582qe"
 			],
 			"customTitle": "Currency symbol"
 		},
@@ -560,7 +560,7 @@
 			"id": "k-cmo00009",
 			"parentId": "k-cmo00007",
 			"styleIds": [
-				"k-ms000014"
+				"k-gdg06cn1"
 			],
 			"customTitle": "Cart item price amount"
 		},
@@ -581,7 +581,7 @@
 			"id": "k-cmo00010",
 			"parentId": "k-cmo00004",
 			"styleIds": [
-				"k-ms000015"
+				"k-lou2tlvg"
 			]
 		},
 		"k-cmo00011": {
@@ -597,7 +597,7 @@
 			"id": "k-cmo00011",
 			"parentId": "k-cmo00003",
 			"styleIds": [
-				"k-ms000016"
+				"k-9i6vf991"
 			],
 			"children": [
 				"k-cmo00012",
@@ -640,7 +640,7 @@
 			"id": "k-cmo00013",
 			"parentId": "k-cmo00011",
 			"styleIds": [
-				"k-ms000023"
+				"k-rn1h7mge"
 			],
 			"children": [
 				"k-cmo00014"
@@ -664,7 +664,7 @@
 			"id": "k-cmo00014",
 			"parentId": "k-cmo00013",
 			"styleIds": [
-				"k-ms000024"
+				"k-imia8fta"
 			]
 		},
 		"k-6w6x4yit": {
@@ -769,7 +769,7 @@
 			"id": "k-cmr00001",
 			"parentId": "k-cm000000",
 			"styleIds": [
-				"k-ms000008"
+				"k-yvjchkvz"
 			],
 			"children": [
 				"k-o8vqzj08"
@@ -837,7 +837,7 @@
 			"id": "k-cmr00002",
 			"parentId": "k-2pl0qi6w",
 			"styleIds": [
-				"k-ms000009"
+				"k-v5jvj3iy"
 			]
 		},
 		"k-cmr00003": {
@@ -895,7 +895,7 @@
 			"id": "k-cmr00005",
 			"parentId": "k-cmr00004",
 			"styleIds": [
-				"k-ms000012"
+				"k-5yu4rhy5"
 			],
 			"children": [
 				"k-cmr00006",
@@ -920,7 +920,7 @@
 			"id": "k-cmr00006",
 			"parentId": "k-cmr00005",
 			"styleIds": [
-				"k-ms000013"
+				"k-bi0m7b7c"
 			]
 		},
 		"k-cmr00007": {
@@ -937,7 +937,7 @@
 			"id": "k-cmr00007",
 			"parentId": "k-cmr00005",
 			"styleIds": [
-				"k-50d4e22a21"
+				"k-kxxok9t4"
 			],
 			"customTitle": "Cart item price",
 			"children": [
@@ -963,7 +963,7 @@
 			"id": "k-cmr00008",
 			"parentId": "k-cmr00007",
 			"styleIds": [
-				"k-1123f009a5"
+				"k-f3w0hghf"
 			],
 			"customTitle": "Currency symbol"
 		},
@@ -984,7 +984,7 @@
 			"id": "k-cmr00009",
 			"parentId": "k-cmr00007",
 			"styleIds": [
-				"k-ms000014"
+				"k-dcue6k5b"
 			],
 			"customTitle": "Cart item price amount"
 		},
@@ -1005,7 +1005,7 @@
 			"id": "k-cmr00010",
 			"parentId": "k-cmr00004",
 			"styleIds": [
-				"k-ms000015"
+				"k-g7ebuyy0"
 			]
 		},
 		"k-cmr00011": {
@@ -1021,7 +1021,7 @@
 			"id": "k-cmr00011",
 			"parentId": "k-cmr00003",
 			"styleIds": [
-				"k-ms000016"
+				"k-h67ine04"
 			],
 			"children": [
 				"k-cmr00012",
@@ -1064,7 +1064,7 @@
 			"id": "k-cmr00013",
 			"parentId": "k-cmr00011",
 			"styleIds": [
-				"k-ms000023"
+				"k-z07t02vh"
 			],
 			"children": [
 				"k-cmr00014"
@@ -1088,7 +1088,7 @@
 			"id": "k-cmr00014",
 			"parentId": "k-cmr00013",
 			"styleIds": [
-				"k-ms000024"
+				"k-5wtj3wlh"
 			]
 		},
 		"k-rreh5kr3": {
@@ -1461,6 +1461,182 @@
 			"isDefault": false,
 			"variant": {
 				"md": "font-weight:400;font-family:Inter;"
+			}
+		},
+		"k-k1tf5v36": {
+			"id": "k-k1tf5v36",
+			"type": "class",
+			"name": "k k1tf5v36",
+			"variant": {
+				"md": "display:flex;width:100%;height:max-content;column-gap:12px;box-sizing:border-box;border-bottom:1px solid #e8e8e8;row-gap:12px;background-color:rgba(255, 255, 255, 1);padding:15px 0px 15px 0px;"
+			}
+		},
+		"k-qz56ib9w": {
+			"id": "k-qz56ib9w",
+			"type": "class",
+			"name": "k qz56ib9w",
+			"variant": {
+				"md": "display:flex;flex-direction:column;justify-content:space-between;flex:1;min-width:0px;height:120px;flex-shrink:1;"
+			}
+		},
+		"k-al7izek7": {
+			"id": "k-al7izek7",
+			"type": "class",
+			"name": "k al7izek7",
+			"variant": {
+				"md": "display:flex;align-items:flex-start;justify-content:space-between;column-gap:12px;width:100%;height:max-content;"
+			}
+		},
+		"k-osz8lwck": {
+			"id": "k-osz8lwck",
+			"type": "class",
+			"name": "k osz8lwck",
+			"variant": {
+				"md": "font-family:Inter;font-size:16px;font-weight:600;line-height:22px;width:stretch;height:max-content;"
+			}
+		},
+		"k-fxoyqjhv": {
+			"id": "k-fxoyqjhv",
+			"type": "class",
+			"name": "k fxoyqjhv",
+			"variant": {
+				"md": "display:inline-flex;align-items:baseline;width:max-content;flex-shrink:0;"
+			}
+		},
+		"k-qx6582qe": {
+			"id": "k-qx6582qe",
+			"type": "class",
+			"name": "k qx6582qe",
+			"variant": {
+				"md": "font-family:Inter;font-size:16px;font-weight:600;line-height:22px;width:max-content;height:max-content;flex-shrink:0;"
+			}
+		},
+		"k-gdg06cn1": {
+			"id": "k-gdg06cn1",
+			"type": "class",
+			"name": "k gdg06cn1",
+			"variant": {
+				"md": "font-family:Inter;font-size:16px;font-weight:600;line-height:22px;width:max-content;height:max-content;flex-shrink:0;"
+			}
+		},
+		"k-lou2tlvg": {
+			"id": "k-lou2tlvg",
+			"type": "class",
+			"name": "k lou2tlvg",
+			"variant": {
+				"md": "font-family:Inter;font-size:14px;line-height:20px;color:#555555;width:stretch;height:max-content;"
+			}
+		},
+		"k-9i6vf991": {
+			"id": "k-9i6vf991",
+			"type": "class",
+			"name": "k 9i6vf991",
+			"variant": {
+				"md": "display:flex;align-items:center;justify-content:space-between;width:100%;height:40px;"
+			}
+		},
+		"k-rn1h7mge": {
+			"id": "k-rn1h7mge",
+			"type": "class",
+			"name": "k rn1h7mge",
+			"variant": {
+				"md": "display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid #dedee3;border-radius:10px;background-color:#ffffff;color:#666666;cursor:pointer;"
+			}
+		},
+		"k-imia8fta": {
+			"id": "k-imia8fta",
+			"type": "class",
+			"name": "k imia8fta",
+			"variant": {
+				"md": "width:18px;height:18px;flex-shrink:0;"
+			}
+		},
+		"k-yvjchkvz": {
+			"id": "k-yvjchkvz",
+			"type": "class",
+			"name": "k yvjchkvz",
+			"variant": {
+				"md": "display:flex;width:100%;height:max-content;column-gap:12px;box-sizing:border-box;border-bottom:1px solid #e8e8e8;row-gap:12px;background-color:rgba(255, 255, 255, 1);padding:15px 0px 15px 0px;"
+			}
+		},
+		"k-v5jvj3iy": {
+			"id": "k-v5jvj3iy",
+			"type": "class",
+			"name": "k v5jvj3iy",
+			"variant": {
+				"md": "width:120px;height:120px;min-width:0.0001px;object-fit:cover;border-radius:14px;background-color:#f1f1f1;flex-shrink:0;opacity:0.5;"
+			}
+		},
+		"k-5yu4rhy5": {
+			"id": "k-5yu4rhy5",
+			"type": "class",
+			"name": "k 5yu4rhy5",
+			"variant": {
+				"md": "display:flex;align-items:flex-start;justify-content:space-between;column-gap:12px;width:100%;height:max-content;"
+			}
+		},
+		"k-bi0m7b7c": {
+			"id": "k-bi0m7b7c",
+			"type": "class",
+			"name": "k bi0m7b7c",
+			"variant": {
+				"md": "font-family:Inter;font-size:16px;font-weight:600;line-height:22px;width:stretch;height:max-content;"
+			}
+		},
+		"k-kxxok9t4": {
+			"id": "k-kxxok9t4",
+			"type": "class",
+			"name": "k kxxok9t4",
+			"variant": {
+				"md": "display:inline-flex;align-items:baseline;width:max-content;flex-shrink:0;"
+			}
+		},
+		"k-f3w0hghf": {
+			"id": "k-f3w0hghf",
+			"type": "class",
+			"name": "k f3w0hghf",
+			"variant": {
+				"md": "font-family:Inter;font-size:16px;font-weight:600;line-height:22px;width:max-content;height:max-content;flex-shrink:0;"
+			}
+		},
+		"k-dcue6k5b": {
+			"id": "k-dcue6k5b",
+			"type": "class",
+			"name": "k dcue6k5b",
+			"variant": {
+				"md": "font-family:Inter;font-size:16px;font-weight:600;line-height:22px;width:max-content;height:max-content;flex-shrink:0;"
+			}
+		},
+		"k-g7ebuyy0": {
+			"id": "k-g7ebuyy0",
+			"type": "class",
+			"name": "k g7ebuyy0",
+			"variant": {
+				"md": "font-family:Inter;font-size:14px;line-height:20px;color:#555555;width:stretch;height:max-content;"
+			}
+		},
+		"k-h67ine04": {
+			"id": "k-h67ine04",
+			"type": "class",
+			"name": "k h67ine04",
+			"variant": {
+				"md": "display:flex;align-items:center;justify-content:space-between;width:100%;height:40px;"
+			}
+		},
+		"k-z07t02vh": {
+			"id": "k-z07t02vh",
+			"type": "class",
+			"name": "k z07t02vh",
+			"variant": {
+				"md": "display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid #dedee3;border-radius:10px;background-color:#ffffff;color:#666666;cursor:pointer;"
+			}
+		},
+		"k-5wtj3wlh": {
+			"id": "k-5wtj3wlh",
+			"type": "class",
+			"name": "k 5wtj3wlh",
+			"variant": {
+				"md": "width:18px;height:18px;flex-shrink:0;"
 			}
 		}
 	},

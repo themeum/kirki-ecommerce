@@ -270,7 +270,7 @@
 			"id": "k-qb46a0b28c",
 			"parentId": "k-qb71b6bee1",
 			"styleIds": [
-				"k-qscbed6730"
+				"k-ldhwdzzl"
 			],
 			"customTitle": "Decrease quantity",
 			"children": [
@@ -364,7 +364,7 @@
 			"id": "k-qb7898e6d6",
 			"parentId": "k-qb71b6bee1",
 			"styleIds": [
-				"k-qscbed6730"
+				"k-54exihmp"
 			],
 			"customTitle": "Increase quantity",
 			"children": [
@@ -606,6 +606,22 @@
 			"name": "k qs70eee873",
 			"variant": {
 				"md": "font-family:Inter;font-size:12px;font-weight:400;line-height:18px;"
+			}
+		},
+		"k-ldhwdzzl": {
+			"id": "k-ldhwdzzl",
+			"type": "class",
+			"name": "k ldhwdzzl",
+			"variant": {
+				"md": "display:flex;align-items:center;justify-content:center;width:32px;height:stretch;background:transparent;color:#55545c;cursor:pointer;padding:8px;border-width:0px;border-style:none;"
+			}
+		},
+		"k-54exihmp": {
+			"id": "k-54exihmp",
+			"type": "class",
+			"name": "k 54exihmp",
+			"variant": {
+				"md": "display:flex;align-items:center;justify-content:center;width:32px;height:stretch;background:transparent;color:#55545c;cursor:pointer;padding:8px;border-width:0px;border-style:none;"
 			}
 		}
 	},

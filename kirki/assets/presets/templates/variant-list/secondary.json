@@ -159,7 +159,7 @@
 			"collapse": false,
 			"parentId": "k-vls00012",
 			"styleIds": [
-				"k-vas00011"
+				"k-bepy1yz5"
 			],
 			"className": "",
 			"properties": {
@@ -210,7 +210,7 @@
 			"collapse": false,
 			"parentId": "k-vls00013",
 			"styleIds": [
-				"k-vas00011"
+				"k-3us6wkpc"
 			],
 			"className": "",
 			"properties": {
@@ -306,6 +306,22 @@
 			"type": "class",
 			"variant": {
 				"md": "display:block;position:absolute;inset:0px;width:auto;height:auto;min-width:0.0001px;flex-shrink:0;z-index:1;pointer-events:none;border-width:0px;border-style:none;background-image:linear-gradient(to top right, transparent calc(50% - 0.75px), rgba(0,0,0, 0.12) calc(50% - 0.75px), rgba(0,0,0, 0.12) calc(50% + 0.75px), transparent calc(50% + 0.75px));"
+			}
+		},
+		"k-bepy1yz5": {
+			"id": "k-bepy1yz5",
+			"name": "k bepy1yz5",
+			"type": "class",
+			"variant": {
+				"md": "font-weight:600;line-height:20px;width:max-content;height:max-content;"
+			}
+		},
+		"k-3us6wkpc": {
+			"id": "k-3us6wkpc",
+			"name": "k 3us6wkpc",
+			"type": "class",
+			"variant": {
+				"md": "font-weight:600;line-height:20px;width:max-content;height:max-content;"
 			}
 		}
 	},

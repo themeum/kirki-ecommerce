@@ -283,7 +283,7 @@
 			"id": "k-wmc00003",
 			"parentId": "k-wmc00002",
 			"styleIds": [
-				"k-amc00001"
+				"k-3ec0kzum"
 			],
 			"children": [
 				"k-wmwiinst0"
@@ -385,7 +385,7 @@
 			"id": "k-wmc00007",
 			"parentId": "k-wmc00006",
 			"styleIds": [
-				"k-amc00005"
+				"k-8fet6rc3"
 			],
 			"customTitle": "Loading text"
 		},
@@ -977,6 +977,22 @@
 			"name": "wmes0022",
 			"variant": {
 				"md": "font-family:Inter;font-size:14px;font-weight:500;line-height:20px;color:#FFFFFF;white-space:nowrap;"
+			}
+		},
+		"k-3ec0kzum": {
+			"id": "k-3ec0kzum",
+			"type": "class",
+			"name": "k 3ec0kzum",
+			"variant": {
+				"md": "width:100%;"
+			}
+		},
+		"k-8fet6rc3": {
+			"id": "k-8fet6rc3",
+			"type": "class",
+			"name": "k 8fet6rc3",
+			"variant": {
+				"md": "margin:0px;padding:24px 0px;color:#757575;font-size:14px;line-height:20px;text-align:center;"
 			}
 		}
 	},

@@ -256,7 +256,7 @@
 			"collapse": false,
 			"parentId": "k-1e3e179dc9",
 			"styleIds": [
-				"k-fpis0010"
+				"k-y8o9nten"
 			],
 			"className": "",
 			"properties": {
@@ -283,7 +283,7 @@
 			"id": "k-ecf29cce3b",
 			"parentId": "k-fpi00009",
 			"styleIds": [
-				"k-203acf877e"
+				"k-kwb4yx4m"
 			],
 			"customTitle": "Max price",
 			"children": [
@@ -321,7 +321,7 @@
 			"collapse": false,
 			"parentId": "k-ecf29cce3b",
 			"styleIds": [
-				"k-fle60i7w"
+				"k-i30lojpd"
 			],
 			"className": "",
 			"properties": {
@@ -437,6 +437,32 @@
 		"k-fle60i7w": {
 			"id": "k-fle60i7w",
 			"name": "k ibc8re38",
+			"type": "class",
+			"variant": {
+				"md": "font-family:Inter;font-size:12px;line-height:18px;color:rgba(99, 99, 99, 1.00);font-weight:400;letter-spacing:-1%;"
+			},
+			"isDefault": false,
+			"isGlobalStyle": false
+		},
+		"k-y8o9nten": {
+			"id": "k-y8o9nten",
+			"name": "k y8o9nten",
+			"type": "class",
+			"variant": {
+				"md": "font-family:Inter;font-size:12px;line-height:18px;color:rgba(99, 99, 99, 1.00);font-weight:400;letter-spacing:-1%;"
+			}
+		},
+		"k-kwb4yx4m": {
+			"id": "k-kwb4yx4m",
+			"type": "class",
+			"name": "k kwb4yx4m",
+			"variant": {
+				"md": "display:inline-flex;align-items:baseline;width:max-content;flex-shrink:0;"
+			}
+		},
+		"k-i30lojpd": {
+			"id": "k-i30lojpd",
+			"name": "k i30lojpd",
 			"type": "class",
 			"variant": {
 				"md": "font-family:Inter;font-size:12px;line-height:18px;color:rgba(99, 99, 99, 1.00);font-weight:400;letter-spacing:-1%;"

@@ -183,7 +183,7 @@
 			"id": "k-fsb10020",
 			"parentId": "k-fsb10000",
 			"styleIds": [
-				"k-fss10001"
+				"k-xgodx7si"
 			],
 			"customTitle": "Free shipping reached",
 			"children": [
@@ -204,7 +204,7 @@
 			"id": "k-fsb10021",
 			"parentId": "k-fsb10020",
 			"styleIds": [
-				"k-fss10002"
+				"k-7xagmve4"
 			],
 			"customTitle": "Free shipping message",
 			"children": [
@@ -243,7 +243,7 @@
 			"id": "k-fsb10024",
 			"parentId": "k-fsb10020",
 			"styleIds": [
-				"k-fss10008"
+				"k-64aatqka"
 			],
 			"customTitle": "Free shipping progress",
 			"children": [
@@ -352,6 +352,30 @@
 			"name": "k fss10025",
 			"variant": {
 				"md": "width:100%;height:100%;border-radius:999px;background-color:#1f9d55;"
+			}
+		},
+		"k-xgodx7si": {
+			"id": "k-xgodx7si",
+			"type": "class",
+			"name": "k xgodx7si",
+			"variant": {
+				"md": "display:flex;flex-direction:column;gap:12px;row-gap:8px;column-gap:8px;width:100%;box-sizing:border-box;flex-shrink:0;background-color:rgba(0, 0, 0, 0.04);border-bottom:1px solid #eeeeee;max-width:100%;min-width:100%;padding:16px 24px 16px 24px;"
+			}
+		},
+		"k-7xagmve4": {
+			"id": "k-7xagmve4",
+			"type": "class",
+			"name": "k 7xagmve4",
+			"variant": {
+				"md": "display:flex;align-items:baseline;flex-wrap:wrap;gap:5px;width:100%;"
+			}
+		},
+		"k-64aatqka": {
+			"id": "k-64aatqka",
+			"type": "class",
+			"name": "k 64aatqka",
+			"variant": {
+				"md": "width:100%;height:6px;border-radius:999px;background-color:rgba(0, 0, 0, 0.08);overflow:hidden;"
 			}
 		}
 	},

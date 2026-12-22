@@ -223,7 +223,7 @@
 			"collapse": false,
 			"parentId": "k-vlb00015",
 			"styleIds": [
-				"k-vab00014"
+				"k-8qkvyrlx"
 			],
 			"className": "",
 			"properties": {
@@ -274,7 +274,7 @@
 			"collapse": false,
 			"parentId": "k-vlb00016",
 			"styleIds": [
-				"k-vab00014"
+				"k-32a2p4t8"
 			],
 			"className": "",
 			"properties": {
@@ -398,6 +398,22 @@
 			"type": "class",
 			"variant": {
 				"md": "display:block;position:absolute;inset:0px;width:auto;height:auto;min-width:0.0001px;flex-shrink:0;z-index:1;pointer-events:none;border-width:0px;border-style:none;background-image:linear-gradient(to top right, transparent calc(50% - 0.75px), rgba(0,0,0, 0.12) calc(50% - 0.75px), rgba(0,0,0, 0.12) calc(50% + 0.75px), transparent calc(50% + 0.75px));"
+			}
+		},
+		"k-8qkvyrlx": {
+			"id": "k-8qkvyrlx",
+			"name": "k 8qkvyrlx",
+			"type": "class",
+			"variant": {
+				"md": "font-weight:600;line-height:1;width:max-content;height:max-content;"
+			}
+		},
+		"k-32a2p4t8": {
+			"id": "k-32a2p4t8",
+			"name": "k 32a2p4t8",
+			"type": "class",
+			"variant": {
+				"md": "font-weight:600;line-height:1;width:max-content;height:max-content;"
 			}
 		}
 	},

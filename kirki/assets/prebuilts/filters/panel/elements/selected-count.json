@@ -3,15 +3,13 @@
 		"k-qfoeqh3a": {
 			"visibility": true,
 			"collapse": false,
-			"name": "kirki-ecom-wrapper",
+			"name": "div",
 			"title": "Selected count",
 			"properties": {
-				"tag": "span",
-				"type": "filter-selected-group",
-				"filterKey": "color"
+				"tag": "span"
 			},
 			"className": "",
-			"source": "KirkiEcommerce",
+			"source": "kirki",
 			"id": "k-qfoeqh3a",
 			"parentId": "body",
 			"styleIds": [
@@ -70,7 +68,8 @@
 				"type": "filter-selected-count",
 				"contents": [
 					"2"
-				]
+				],
+				"filterKey": "color"
 			},
 			"className": "",
 			"source": "KirkiEcommerce",

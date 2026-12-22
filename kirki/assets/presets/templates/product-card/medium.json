@@ -577,7 +577,7 @@
 			"type": "class",
 			"name": "k-59k7p5rp",
 			"variant": {
-				"md": "display:flex;flex-direction:column;width:316px;max-width:100%;height:max-content;"
+				"md": "display:flex;flex-direction:column;width:100%;max-width:100%;height:max-content;"
 			}
 		},
 		"k-evy8458i": {
@@ -585,7 +585,7 @@
 			"type": "class",
 			"name": "k-evy8458i",
 			"variant": {
-				"md": "display:flex;flex-direction:column;align-items:flex-start;row-gap:12px;width:stretch;justify-content:space-between;max-width:312px;column-gap:12px;height:stretch;background-color:rgba(255, 255, 255, 1);margin:0px;"
+				"md": "display:flex;flex-direction:column;align-items:flex-start;row-gap:12px;width:stretch;justify-content:space-between;max-width:100%;column-gap:12px;height:stretch;background-color:rgba(255, 255, 255, 1);margin:0px;"
 			}
 		},
 		"k-f90ur3aj": {
@@ -593,7 +593,7 @@
 			"type": "class",
 			"name": "k-f90ur3aj",
 			"variant": {
-				"md": "height:max-content;width:stretch;display:flex;flex-direction:column;row-gap:10px;column-gap:10px;flex-shrink:0;min-height:0.0001px;position:relative;border-radius:0px;overflow:visible;max-height:310px;"
+				"md": "height:max-content;width:stretch;display:flex;flex-direction:column;row-gap:10px;column-gap:10px;flex-shrink:0;min-height:0.0001px;position:relative;border-radius:0px;overflow:visible;"
 			}
 		},
 		"k-38krn9w1": {

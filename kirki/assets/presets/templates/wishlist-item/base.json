@@ -58,7 +58,12 @@
 			"customTitle": "Image",
 			"properties": {
 				"tag": "img",
-				"type": "product-image"
+				"type": "product-image",
+				"attributes": {
+					"src": "https://d31d7414w5c76z.cloudfront.net/images/image.webp",
+					"alt": "Product placeholder image",
+					"loading": "lazy"
+				}
 			},
 			"styleIds": [
 				"k-wids01"
@@ -292,7 +297,12 @@
 			"customTitle": "Image",
 			"properties": {
 				"tag": "img",
-				"type": "product-image"
+				"type": "product-image",
+				"attributes": {
+					"src": "https://d31d7414w5c76z.cloudfront.net/images/image.webp",
+					"alt": "Product placeholder image",
+					"loading": "lazy"
+				}
 			},
 			"styleIds": [
 				"k-wirs01"

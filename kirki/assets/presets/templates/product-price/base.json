@@ -146,7 +146,7 @@
 			"id": "k-b721f24a36",
 			"parentId": "k-5162b74332",
 			"styleIds": [
-				"k-5a5627db25"
+				"k-na134532"
 			],
 			"customTitle": "Sale price",
 			"children": [
@@ -210,7 +210,7 @@
 			"id": "k-ad1e2da5b1",
 			"parentId": "k-5162b74332",
 			"styleIds": [
-				"k-5a5627db25"
+				"k-wmguxc6q"
 			],
 			"customTitle": "Regular price",
 			"children": [
@@ -435,6 +435,22 @@
 			"name": "k f50707aedb",
 			"variant": {
 				"md": "font-family:Inter;font-weight:500;font-size:10px;line-height:14px;letter-spacing:0%;"
+			}
+		},
+		"k-na134532": {
+			"id": "k-na134532",
+			"type": "class",
+			"name": "k na134532",
+			"variant": {
+				"md": "display:inline-flex;align-items:baseline;width:max-content;"
+			}
+		},
+		"k-wmguxc6q": {
+			"id": "k-wmguxc6q",
+			"type": "class",
+			"name": "k wmguxc6q",
+			"variant": {
+				"md": "display:inline-flex;align-items:baseline;width:max-content;"
 			}
 		}
 	},
