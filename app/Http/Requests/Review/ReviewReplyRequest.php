@@ -10,14 +10,14 @@ use Kirki\Ecommerce\Framework\Sanitizer;
 /**
  * Validates and sanitizes the text of a store reply to a review.
  *
- * @since 1.0.4
+ * @since 1.1.0
  */
 class ReviewReplyRequest extends Request
 {
     /**
      * @inheritDoc
      *
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function rules()
     {
@@ -29,7 +29,7 @@ class ReviewReplyRequest extends Request
     /**
      * @inheritDoc
      *
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function filters()
     {

@@ -34,6 +34,7 @@ class RatingInput extends EcomInput
         $tags->set_attribute('kirki-ecom-input', $this->type);
         $tags->set_attribute('data-field', $this->field);
         $tags->set_attribute('role', 'radiogroup');
+        $tags->set_attribute('data-initial-rating', (string) $value);
         $tags->set_attribute('data-rating-labels', (string) wp_json_encode(static::labels()));
         if (!empty($rules['required'])) {
             $tags->set_attribute('aria-required', 'true');

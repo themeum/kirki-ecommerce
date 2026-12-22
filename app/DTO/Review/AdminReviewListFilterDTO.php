@@ -9,7 +9,7 @@ use Kirki\Ecommerce\App\DTO\ListFilterDTO;
 /**
  * Filters for the admin review list of all products.
  *
- * @since 1.0.4
+ * @since 1.1.0
  */
 class AdminReviewListFilterDTO extends ListFilterDTO
 {
@@ -21,4 +21,7 @@ class AdminReviewListFilterDTO extends ListFilterDTO
 
     /** @var int|null Show only reviews of this product. */
     public $product_id;
+
+    /** @var bool Show only approved reviews that have no reply, whatever the status filter. */
+    public $needs_reply = false;
 }

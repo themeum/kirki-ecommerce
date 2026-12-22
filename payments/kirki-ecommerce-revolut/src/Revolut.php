@@ -450,9 +450,7 @@ class Revolut extends PaymentProvider
                 return true;
             }
 
-            $this->apply_refund_state($order, $refund, $refund_order);
-
-            return true;
+            return $this->apply_refund_state($order, $refund, $refund_order);
         }
 
         return true;

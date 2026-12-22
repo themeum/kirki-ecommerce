@@ -61,7 +61,8 @@ class LibraryAssetController
         return [
             'version'   => $manifest['version'] ?? '0.1.0',
             'assets'    => $assets,
-            'variables' => $this->variable_catalog(),
+            // Variables are off for now. 
+            // 'variables' => $this->variable_catalog(),
         ];
     }
 

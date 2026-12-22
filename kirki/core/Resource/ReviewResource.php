@@ -5,6 +5,7 @@
 namespace Kirki\EcommerceElements\Resource;
 
 use Kirki\Ecommerce\App\Constants\Review\ReviewIneligibleReason;
+use Kirki\Ecommerce\App\Constants\Review\ReviewStatus;
 use Kirki\Ecommerce\App\DTO\Review\ReviewListFilterDTO;
 use Kirki\Ecommerce\App\Services\ReviewEligibilityService;
 use Kirki\Ecommerce\App\Services\ReviewService;
@@ -17,7 +18,7 @@ defined('ABSPATH') || exit;
 
 /**
  * Approved reviews of a product, its rating summary, and what the visitor may do. The shapes follow the
- * plugin's public review API (GET /products/{id}/reviews).
+ * plugin's public review API (GET /products/{id}/reviews, POST /account/reviews).
  *
  * @phpstan-type Reply array{
  *     id: int,
@@ -123,12 +124,13 @@ class ReviewResource
         }
 
         try {
-            $review = app(ReviewService::class)->find_with_replies_or_fail($id);
+            $review = app(ReviewService::class)->find_or_fail($id);
+            $review->load('replies');
         } catch (NotFoundException $exception) {
             return null;
         }
 
-        return 'approved' === (string) $review->status ? static::to_array($review) : null;
+        return ReviewStatus::APPROVED === (string) $review->status ? static::to_array($review) : null;
     }
 
     /**
@@ -156,14 +158,14 @@ class ReviewResource
      * What the current visitor may do on a product's reviews.
      *
      * @param int $product_id
-     * @return array{can_review: bool, reason: string, message: string, requires_guest_fields: bool, has_own_review: bool}
+     * @return array{can_review: bool, reason: string, message: string, has_own_review: bool}
      *               reason: '' when allowed, else the plugin's ReviewIneligibleReason (login_required, ...).
      *               message: the plugin's translated text of the reason, '' when allowed.
      */
     public static function eligibility(int $product_id): array
     {
         static $cache = [];
-        $answer = ['can_review' => false, 'reason' => 'disabled', 'message' => '', 'requires_guest_fields' => false, 'has_own_review' => false];
+        $answer = ['can_review' => false, 'reason' => 'disabled', 'message' => '', 'has_own_review' => false];
         if (!$product_id || !class_exists(ReviewEligibilityService::class)) {
             return $answer;
         }
@@ -178,7 +180,6 @@ class ReviewResource
             'can_review'            => (bool) $result->can_review,
             'reason'                => $reason,
             'message'               => (string) (ReviewIneligibleReason::get_messages()[$reason] ?? ''),
-            'requires_guest_fields' => (bool) $result->requires_guest_fields,
             'has_own_review'        => !empty($result->own_review),
         ];
     }

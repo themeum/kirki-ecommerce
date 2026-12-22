@@ -1,6 +1,6 @@
 /**
  * The open global assets, in the order they were opened, and their auto dismiss timers.
- * assetId => { trigger: the element that opened it, timer: its auto dismiss timer }
+ * assetId => { container, trigger, timer, onClose }
  */
 export const openAssets = new Map();
 

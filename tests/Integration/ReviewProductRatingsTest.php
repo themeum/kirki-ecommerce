@@ -19,7 +19,7 @@ class ReviewProductRatingsTest extends RestTestCase
      * Keys that the shop card had before reviews were added.
      *
      * @var string[]
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected $existing_card_keys = [
         'id', 'product_id', 'title', 'slug', 'product_url', 'image_url', 'category_name', 'ribbon_text',
@@ -31,7 +31,7 @@ class ReviewProductRatingsTest extends RestTestCase
      * Turn reviews on.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function setUp(): void
     {
@@ -44,7 +44,7 @@ class ReviewProductRatingsTest extends RestTestCase
      * Create a published product and return its ID.
      *
      * @return int
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function published_product(): int
     {
@@ -56,7 +56,7 @@ class ReviewProductRatingsTest extends RestTestCase
      *
      * @param array<string, mixed> $params Query parameters.
      * @return array<int, array<string, mixed>>
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function shop_cards(array $params = []): array
     {
@@ -70,7 +70,7 @@ class ReviewProductRatingsTest extends RestTestCase
      *
      * @param callable $callback Code to run.
      * @return int
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function count_review_queries(callable $callback): int
     {
@@ -96,7 +96,7 @@ class ReviewProductRatingsTest extends RestTestCase
      * Shop cards carry the count and average of approved reviews only.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_shop_cards_have_count_and_average(): void
     {
@@ -120,7 +120,7 @@ class ReviewProductRatingsTest extends RestTestCase
      * Every pre-existing card field keeps its name, and the rating fields are additions.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_existing_card_fields_are_kept(): void
     {
@@ -145,7 +145,7 @@ class ReviewProductRatingsTest extends RestTestCase
      * With reviews off every card has 0 and null, and no review query runs.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_reviews_off_gives_zero_and_no_review_query(): void
     {
@@ -167,7 +167,7 @@ class ReviewProductRatingsTest extends RestTestCase
      * The shop list runs the same number of review queries for one product and for many.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_review_queries_do_not_grow_with_the_page(): void
     {
@@ -197,7 +197,7 @@ class ReviewProductRatingsTest extends RestTestCase
      * The storefront single product query gives the product resource its rating.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_single_product_resource_has_rating(): void
     {
@@ -221,7 +221,7 @@ class ReviewProductRatingsTest extends RestTestCase
      * A product read without the aggregates still gets the true numbers, and reviews off give 0 and null.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_single_product_resource_falls_back_to_a_lookup(): void
     {
@@ -236,5 +236,43 @@ class ReviewProductRatingsTest extends RestTestCase
         $payload = $this->assert_api_success($this->request('GET', 'products/' . $product_id))['data'];
         $this->assertSame(0, $payload['review_count']);
         $this->assertNull($payload['rating_average']);
+    }
+
+    /**
+     * Wishlist cards show the rating of their product, with one query for all cards, and none with reviews off.
+     *
+     * @return void
+     * @since 1.1.0
+     */
+    public function test_wishlist_cards_show_product_ratings(): void
+    {
+        $rated = $this->published_product();
+        $unrated = $this->published_product();
+        $this->make_review($rated, ['rating' => 5]);
+        $this->make_review($rated, ['rating' => 4]);
+        $this->make_review($rated, ['rating' => 1, 'status' => ReviewStatus::PENDING]);
+
+        wp_set_current_user(static::factory()->user->create(['role' => 'subscriber']));
+        $this->assert_api_success($this->request('POST', 'account/wishlist', ['product_id' => $rated]), 201);
+        $this->assert_api_success($this->request('POST', 'account/wishlist', ['product_id' => $unrated]), 201);
+
+        $cards = [];
+        $queries = $this->count_review_queries(function () use (&$cards) {
+            $items = $this->assert_api_success($this->request('GET', 'account/wishlist'))['data']['items'];
+            $cards = array_column($items, null, 'product_id');
+        });
+
+        $this->assertSame(1, $queries);
+        $this->assertSame(2, $cards[$rated]['review_count']);
+        $this->assertSame(4.5, $cards[$rated]['rating_average']);
+        $this->assertSame(0, $cards[$unrated]['review_count']);
+        $this->assertNull($cards[$unrated]['rating_average']);
+
+        $html = $this->assert_api_success($this->request('GET', 'account/wishlist', ['format' => 'html']))['data']['items'];
+        $this->assertSame(1, substr_count($html, 'class="kecom-rating"'));
+
+        $this->configure_reviews(['is_enabled_reviews' => false]);
+        $items = $this->assert_api_success($this->request('GET', 'account/wishlist'))['data']['items'];
+        $this->assertSame([0, 0], array_column($items, 'review_count'));
     }
 }

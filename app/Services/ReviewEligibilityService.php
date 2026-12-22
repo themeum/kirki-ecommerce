@@ -14,11 +14,15 @@ use Kirki\Ecommerce\App\Models\OrderItem;
 use Kirki\Ecommerce\App\Models\Product;
 use Kirki\Ecommerce\App\Models\Review;
 use Kirki\Ecommerce\App\Supports\Facades\Settings;
+use Kirki\Ecommerce\App\Supports\Url;
 use Kirki\Ecommerce\Framework\Collections\Collection;
 use Kirki\Ecommerce\Framework\Database\Query\QueryBuilder;
 use Kirki\Ecommerce\Framework\Exceptions\HttpException;
+use Kirki\Ecommerce\Framework\Http\Response;
+use Kirki\Ecommerce\Framework\Supports\MediaAttachment;
 
 use function Kirki\Ecommerce\Framework\collection;
+use function Kirki\Ecommerce\Framework\throw_anyway;
 use function Kirki\Ecommerce\Framework\throw_if;
 
 /**
@@ -26,17 +30,17 @@ use function Kirki\Ecommerce\Framework\throw_if;
  *
  * Every endpoint that creates a review asks this service, so the eligibility answer and a submit never disagree.
  *
- * @since 1.0.4
+ * @since 1.1.0
  */
 class ReviewEligibilityService
 {
     /**
      * Check whether a visitor can review a product.
      *
-     * The checks run in this order: reviews are on, the product is published, the permission needs a login,
+     * The checks run in this order: reviews are on, the product is published, the visitor is logged in,
      * the user has no review yet, and the permission needs a delivered purchase.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param int $product_id Product ID.
      * @param int $user_id    WordPress user ID; 0 for a guest.
@@ -54,27 +58,20 @@ class ReviewEligibilityService
             return $this->refuse($result, ReviewIneligibleReason::PRODUCT_UNAVAILABLE);
         }
 
-        $permission = $this->permission();
-        $is_guest = $user_id <= 0;
-
-        if ($is_guest && $permission !== ReviewPermission::ANYONE) {
+        if ($user_id <= 0) {
             return $this->refuse($result, ReviewIneligibleReason::LOGIN_REQUIRED);
         }
 
-        $order_item = $is_guest ? null : $this->find_verified_order_item($product_id, $user_id);
+        $order_item = $this->find_verified_order_item($product_id, $user_id);
         $result->order_item_id = $order_item ? (int) $order_item->id : null;
         $result->would_be_verified = $order_item !== null;
-        $result->requires_guest_fields = $is_guest;
+        $result->own_review = Review::where(['product_id' => $product_id, 'user_id' => $user_id])->first();
 
-        if (!$is_guest) {
-            $result->own_review = Review::where(['product_id' => $product_id, 'user_id' => $user_id])->first();
-
-            if ($result->own_review) {
-                return $this->refuse($result, ReviewIneligibleReason::ALREADY_REVIEWED);
-            }
+        if ($result->own_review) {
+            return $this->refuse($result, ReviewIneligibleReason::ALREADY_REVIEWED);
         }
 
-        if ($permission === ReviewPermission::VERIFIED_BUYERS && !$result->would_be_verified) {
+        if ($this->permission() === ReviewPermission::VERIFIED_BUYERS && !$result->would_be_verified) {
             return $this->refuse($result, ReviewIneligibleReason::PURCHASE_REQUIRED);
         }
 
@@ -86,7 +83,7 @@ class ReviewEligibilityService
     /**
      * Stop with the status of the reason when the visitor cannot review.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param ReviewEligibilityDTO $result The answer from check().
      * @return void
@@ -102,7 +99,7 @@ class ReviewEligibilityService
         $statuses = ReviewIneligibleReason::get_statuses();
         $messages = ReviewIneligibleReason::get_messages();
 
-        throw_if(true, $messages[$reason] ?? __('You cannot review this product.', 'kirki-ecommerce'), HttpException::class, $statuses[$reason] ?? 403);
+        throw_anyway($messages[$reason] ?? __('You cannot review this product.', 'kirki-ecommerce'), HttpException::class, $statuses[$reason] ?? Response::FORBIDDEN);
     }
 
     /**
@@ -111,7 +108,7 @@ class ReviewEligibilityService
      * The order must be delivered, whatever its payment status. The most recently delivered matching
      * item wins.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param int $product_id Product ID.
      * @param int $user_id    WordPress user ID.
@@ -138,7 +135,7 @@ class ReviewEligibilityService
      * Each product appears once, with its most recent delivery. Products that are not published and
      * products the user already reviewed are left out. The list is empty when reviews are off.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param int $user_id WordPress user ID.
      * @param int $limit   Largest number of entries to return.
@@ -205,11 +202,145 @@ class ReviewEligibilityService
     }
 
     /**
+     * Get what a user can still review in each delivered order.
+     *
+     * Each product counts once, and products that are deleted or not published do not count. Orders that are not
+     * delivered or have nothing to count are left out. The result is empty for a guest and when reviews are off.
+     * The number of queries does not depend on the number of orders.
+     *
+     * @since 1.1.0
+     *
+     * @param iterable $orders  Orders of the user, with their items.
+     * @param int      $user_id WordPress user ID.
+     * @return array<int, array<string, mixed>> Order ID => `reviewed_count`, `rating` (the average of the user's ratings for the
+     *                                          reviewed products, null when none), `products` (the waiting ones as product_summary() gives
+     *                                          them) and `updatable_products` (the same, with the `review` that is older than this delivery).
+     */
+    public function order_review_states(iterable $orders, int $user_id)
+    {
+        if ($user_id <= 0 || !$this->is_enabled()) {
+            return [];
+        }
+
+        $product_ids_by_order = [];
+        $delivery_times = [];
+
+        foreach ($orders as $order) {
+            if ($order->fulfillment_status !== FulfillmentStatus::DELIVERED) {
+                continue;
+            }
+
+            $delivery_times[(int) $order->id] = $this->timestamp($order->delivered_at);
+            $product_ids_by_order[(int) $order->id] = array_unique(array_filter(array_map('intval', $order->items->pluck('product_id')->all())));
+        }
+
+        $all_product_ids = array_values(array_unique(array_merge([], ...array_values($product_ids_by_order))));
+
+        if (empty($all_product_ids)) {
+            return [];
+        }
+
+        $products = Product::where_in('id', $all_product_ids)
+            ->where('status', ProductStatus::PUBLISHED)
+            ->with('media')
+            ->get()
+            ->key_by('id')
+            ->all();
+        $reviews = Review::where('user_id', $user_id)->where_in('product_id', $all_product_ids)->get()->key_by('product_id')->all();
+        $states = [];
+
+        foreach ($product_ids_by_order as $order_id => $product_ids) {
+            $product_ids = array_filter($product_ids, fn($product_id) => isset($products[$product_id]));
+
+            if (empty($product_ids)) {
+                continue;
+            }
+
+            $waiting_ids = array_filter($product_ids, fn($product_id) => !isset($reviews[$product_id]));
+            $updatable_ids = array_filter(
+                array_diff($product_ids, $waiting_ids),
+                fn($product_id) => $this->timestamp($reviews[$product_id]->updated_at ?: $reviews[$product_id]->created_at) < $delivery_times[$order_id]
+            );
+
+            $ratings = array_map(fn($product_id) => (int) $reviews[$product_id]->rating, array_diff($product_ids, $waiting_ids));
+
+            $states[$order_id] = [
+                'reviewed_count' => count($ratings),
+                'rating' => $ratings ? round(array_sum($ratings) / count($ratings), 1) : null,
+                'products' => array_map(fn($product_id) => $this->product_summary($products[$product_id]), array_values($waiting_ids)),
+                'updatable_products' => array_map(fn($product_id) => $this->product_summary($products[$product_id]) + [
+                    'review' => [
+                        'id' => (int) $reviews[$product_id]->id,
+                        'rating' => (int) $reviews[$product_id]->rating,
+                        'title' => $reviews[$product_id]->title,
+                        'content' => $reviews[$product_id]->content,
+                    ],
+                ], array_values($updatable_ids)),
+            ];
+        }
+
+        return $states;
+    }
+
+    /**
+     * Get the timestamp of a stored UTC time.
+     *
+     * @since 1.1.0
+     *
+     * @param mixed $time Date or string; empty gives 0.
+     * @return int
+     */
+    protected function timestamp($time)
+    {
+        return $time ? (int) strtotime($time . ' UTC') : 0;
+    }
+
+    /**
+     * Get the ID, title, slug and image URL of a product for the review window.
+     *
+     * @since 1.1.0
+     *
+     * @param Product $product The product, with its media.
+     * @return array<string, mixed>
+     */
+    public function product_summary(Product $product)
+    {
+        $media = $product->media ? $product->media->first() : null;
+        $image = $media ? MediaAttachment::make($media->ID ?? $media->id) : null;
+
+        return [
+            'id' => (int) $product->id,
+            'title' => $product->title,
+            'slug' => $product->slug,
+            'image' => $image['url'] ?? Url::get_product_fallback_image(),
+        ];
+    }
+
+    /**
+     * Find the newest order with a product that is still on its way to the user.
+     *
+     * @since 1.1.0
+     *
+     * @param int $product_id Product ID.
+     * @param int $user_id    WordPress user ID.
+     * @return Order|null
+     */
+    public function find_open_order(int $product_id, int $user_id)
+    {
+        return Order::query()
+            ->where_not_in('fulfillment_status', [FulfillmentStatus::DELIVERED, FulfillmentStatus::CANCELLED, FulfillmentStatus::RETURNED])
+            ->where_has('customer', fn($customers) => $customers->where('user_id', $user_id))
+            ->where_has('items', fn($items) => $items->where('product_id', $product_id))
+            ->order_by('id', 'desc')
+            ->first();
+    }
+
+    /**
      * Build the query for a user's delivered orders, most recent delivery first.
      *
      * An order counts when it is delivered. The payment status does not matter.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param int $user_id WordPress user ID.
      * @return QueryBuilder
@@ -226,7 +357,7 @@ class ReviewEligibilityService
     /**
      * Fill an answer that refuses the review for a reason.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @param ReviewEligibilityDTO $result The answer being built.
      * @param string               $reason One of ReviewIneligibleReason.
@@ -243,7 +374,7 @@ class ReviewEligibilityService
     /**
      * Check whether reviews are turned on.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @return bool
      */
@@ -255,7 +386,7 @@ class ReviewEligibilityService
     /**
      * Get the permission setting, or the strictest value when the stored one is not a known value.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @return string One of ReviewPermission.
      */

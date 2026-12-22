@@ -1,0 +1,28 @@
+info:
+  name: PayTabs
+  type: http
+  seq: 15
+  tags:
+    - online-payments
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/online-payments/paytabs"
+  body:
+    type: json
+    data: |-
+      {
+        "data": {
+          "region": "SAU",
+          "profile_id": "12345",
+          "server_key": "your-test-profile-server-key"
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

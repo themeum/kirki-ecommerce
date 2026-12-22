@@ -1,11 +1,12 @@
 /**
  * Sends every kirki-ecom-form (core/Renderers/Form/) as JSON to its data-endpoint, with the REST nonce.
  * The browser checks the rules the server put on the inputs first; a 422 answer puts the server's
- * messages (errors keyed by field) in the field-error metas. data-form-state items show the state:
+ * messages (errors keyed by field) in the field-error metas. With data-body ({key, item, root}, see
+ * EcomForm::body()) the fields are sent inside a list, {key: [{...fields, ...item}], ...root fields}. data-form-state items show the state:
  * default, submitting, success or fail. After a success the form dispatches FORM_EVENTS.SUBMITTED.
  */
 import { FORM_EVENTS } from '../../customEvents';
-import { closeGlobalAsset, ASSET_ATTRIBUTE } from '../globalAssets/globalAssets';
+import { ASSET_ATTRIBUTE, closeGlobalAsset } from '../globalAssets/globalAssets';
 import './rating';
 
 const { __, sprintf } = window.wp.i18n;
@@ -99,7 +100,15 @@ const getBody = (form) => {
 		body[name] = typeof value === 'string' ? value.trim() : value;
 	});
 	if (body.rating !== undefined) body.rating = Number(body.rating) || null;
-	return body;
+	if (!form.dataset.body) return body;
+
+	const { key, item = {}, root = [] } = JSON.parse(form.dataset.body);
+	const wrapped = { [key]: [{ ...item }] };
+	Object.entries(body).forEach(([name, value]) => {
+		if (root.includes(name)) wrapped[name] = value;
+		else wrapped[key][0][name] = value;
+	});
+	return wrapped;
 };
 
 const handleSubmit = async (event) => {
@@ -127,7 +136,8 @@ const handleSubmit = async (event) => {
 		const answer = await response.json().catch(() => ({}));
 		if (!response.ok) {
 			Object.entries(answer.errors || {}).forEach(([field, messages]) => {
-				setError(form, field, Array.isArray(messages) ? messages[0] : String(messages));
+				// A listed field comes back as e.g. reviews.0.content.
+				setError(form, field.replace(/^.*\.(?=[^.]+$)/, ''), Array.isArray(messages) ? messages[0] : String(messages));
 			});
 			setMessage(form, answer.message || __('Something went wrong. Please try again.', 'kirki-ecommerce'));
 			setState(form, 'fail');
@@ -140,7 +150,7 @@ const handleSubmit = async (event) => {
 			new CustomEvent(FORM_EVENTS.SUBMITTED, {
 				bubbles: true,
 				detail: { type: form.getAttribute('kirki-ecom-form'), data: answer.data },
-			})
+			}),
 		);
 	} catch (error) {
 		setMessage(form, __('Something went wrong. Please try again.', 'kirki-ecommerce'));
@@ -163,8 +173,17 @@ const handleInput = (event) => {
 	}
 };
 
+/** form-retry: leaves the fail state and keeps the typed values. */
+const handleRetry = (event) => {
+	const form = event.target.closest?.('[kirki-ecom-action="form-retry"]')?.closest(FORM_SELECTOR);
+	if (!form) return;
+	setMessage(form, '');
+	setState(form, 'default');
+};
+
 /** form-cancel: resets the form and closes the global asset (popup) it is in. */
 const handleClick = (event) => {
+	handleRetry(event);
 	const button = event.target.closest?.('[kirki-ecom-action="form-cancel"]');
 	const form = button?.closest(FORM_SELECTOR);
 	if (!form) return;
@@ -172,7 +191,9 @@ const handleClick = (event) => {
 	clearErrors(form);
 	setMessage(form, '');
 	setState(form, 'default');
-	form.querySelectorAll('[kirki-ecom-input]').forEach((input) => input.dispatchEvent(new Event('input', { bubbles: true })));
+	form
+		.querySelectorAll('[kirki-ecom-input]')
+		.forEach((input) => input.dispatchEvent(new Event('input', { bubbles: true })));
 	const asset = form.closest(`[${ASSET_ATTRIBUTE}]`);
 	if (asset) closeGlobalAsset(asset.getAttribute(ASSET_ATTRIBUTE));
 };

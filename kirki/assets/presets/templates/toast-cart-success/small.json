@@ -13,10 +13,14 @@
 				"assetId": "cart-success-toast"
 			},
 			"className": "",
-			"children": ["k-tcs00002"],
+			"children": [
+				"k-tcs00002"
+			],
 			"id": "k-tcs00001",
 			"parentId": "body",
-			"styleIds": ["k-tss00001"],
+			"styleIds": [
+				"k-tss00001"
+			],
 			"customTitle": "Cart success toast states"
 		},
 		"k-tcs00002": {
@@ -47,10 +51,15 @@
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": ["k-17bhhzy5", "k-tcs00008"],
+			"children": [
+				"k-17bhhzy5",
+				"k-tcs00008"
+			],
 			"id": "k-tcs00002",
 			"parentId": "k-tcs00001",
-			"styleIds": ["k-tss00002"],
+			"styleIds": [
+				"k-tss00002"
+			],
 			"customTitle": "Cart success toast default"
 		},
 		"k-17bhhzy5": {
@@ -63,10 +72,15 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": ["k-tcs00003", "k-tcs00006"],
+			"children": [
+				"k-tcs00003",
+				"k-tcs00006"
+			],
 			"id": "k-17bhhzy5",
 			"parentId": "k-tcs00002",
-			"styleIds": ["k-5kgsh4zu"],
+			"styleIds": [
+				"k-5kgsh4zu"
+			],
 			"customTitle": "Added to cart"
 		},
 		"k-tcs00003": {
@@ -79,10 +93,14 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": ["k-tcs00004"],
+			"children": [
+				"k-tcs00004"
+			],
 			"id": "k-tcs00003",
 			"parentId": "k-17bhhzy5",
-			"styleIds": ["k-tss00003"],
+			"styleIds": [
+				"k-tss00003"
+			],
 			"customTitle": "Success icon"
 		},
 		"k-tcs00004": {
@@ -95,10 +113,15 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": ["k-tcs00005", "k-fwu6xzxc"],
+			"children": [
+				"k-tcs00005",
+				"k-fwu6xzxc"
+			],
 			"id": "k-tcs00004",
 			"parentId": "k-tcs00003",
-			"styleIds": ["k-tss00004"],
+			"styleIds": [
+				"k-tss00004"
+			],
 			"customTitle": "Green check background"
 		},
 		"k-tcs00005": {
@@ -110,13 +133,15 @@
 				"tag": "svg",
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"m5 12 4.5 4.5L19 6\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
 				"name": "Check",
-				"attributes": {}
+				"attributes": []
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-tcs00005",
 			"parentId": "k-tcs00004",
-			"styleIds": ["k-tss00005"],
+			"styleIds": [
+				"k-tss00005"
+			],
 			"hide": true
 		},
 		"k-fwu6xzxc": {
@@ -141,7 +166,9 @@
 			"source": "kirki",
 			"id": "k-fwu6xzxc",
 			"parentId": "k-tcs00004",
-			"styleIds": ["k-uvjo5til"]
+			"styleIds": [
+				"k-uvjo5til"
+			]
 		},
 		"k-tcs00006": {
 			"visibility": true,
@@ -150,13 +177,17 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["Added to cart"]
+				"contents": [
+					"Added to cart"
+				]
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-tcs00006",
 			"parentId": "k-17bhhzy5",
-			"styleIds": ["k-tss00006"]
+			"styleIds": [
+				"k-tss00006"
+			]
 		},
 		"k-tcs00008": {
 			"visibility": true,
@@ -166,14 +197,21 @@
 			"properties": {
 				"tag": "a",
 				"type": "view-cart-link",
-				"attributes": { "data-ecom-close": "true" }
+				"attributes": {
+					"data-ecom-close": "true"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": ["k-tcs00009", "k-4m7qmuhz"],
+			"children": [
+				"k-tcs00009",
+				"k-4m7qmuhz"
+			],
 			"id": "k-tcs00008",
 			"parentId": "k-tcs00002",
-			"styleIds": ["k-tss00008"],
+			"styleIds": [
+				"k-tss00008"
+			],
 			"template_mounted": true,
 			"customTitle": "View cart"
 		},
@@ -184,13 +222,17 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["View cart"]
+				"contents": [
+					"View cart"
+				]
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-tcs00009",
 			"parentId": "k-tcs00008",
-			"styleIds": ["k-tss00009"]
+			"styleIds": [
+				"k-tss00009"
+			]
 		},
 		"k-4m7qmuhz": {
 			"visibility": true,
@@ -202,10 +244,14 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": ["k-rr5eecx6"],
+			"children": [
+				"k-rr5eecx6"
+			],
 			"id": "k-4m7qmuhz",
 			"parentId": "k-tcs00008",
-			"styleIds": ["k-w197csae"],
+			"styleIds": [
+				"k-w197csae"
+			],
 			"template_mounted": true,
 			"customTitle": "Close toast"
 		},
@@ -218,13 +264,15 @@
 				"tag": "svg",
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M5 5 19 19M19 5 5 19\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",
 				"name": "Close",
-				"attributes": {}
+				"attributes": []
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-rr5eecx6",
 			"parentId": "k-4m7qmuhz",
-			"styleIds": ["k-ngwqwmra"]
+			"styleIds": [
+				"k-ngwqwmra"
+			]
 		}
 	},
 	"styles": {

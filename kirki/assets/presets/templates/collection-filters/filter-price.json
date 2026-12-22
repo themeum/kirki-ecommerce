@@ -9,14 +9,16 @@
 			"children": [],
 			"collapse": false,
 			"parentId": "k-fzgm7n2x",
-			"styleIds": ["k-kcy1i0qo"],
+			"styleIds": [
+				"k-kcy1i0qo"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div",
 				"assetId": "filter-price-item",
 				"library": "ecommerce",
 				"sourceId": "kirki-ecommerce",
-				"attributes": {},
+				"attributes": [],
 				"assetVariantId": "base"
 			},
 			"visibility": true,
@@ -27,10 +29,15 @@
 			"name": "div",
 			"title": "Heading",
 			"source": "kirki",
-			"children": ["k-9ilrk28j", "k-uzztpcqp"],
+			"children": [
+				"k-9ilrk28j",
+				"k-uzztpcqp"
+			],
 			"collapse": false,
 			"parentId": "k-fuihvmu6",
-			"styleIds": ["k-hy1nsbs0"],
+			"styleIds": [
+				"k-hy1nsbs0"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div",
@@ -50,11 +57,15 @@
 			"source": "kirki",
 			"collapse": false,
 			"parentId": "k-7dfrn16h",
-			"styleIds": ["k-qwo5qxtp"],
+			"styleIds": [
+				"k-qwo5qxtp"
+			],
 			"className": "",
 			"properties": {
 				"tag": "span",
-				"contents": ["Price Range"]
+				"contents": [
+					"Price Range"
+				]
 			},
 			"visibility": true,
 			"customTitle": "Title"
@@ -64,10 +75,15 @@
 			"name": "kirki-ecom-wrapper",
 			"title": "Ecommerce wrapper",
 			"source": "KirkiEcommerce",
-			"children": ["k-7dfrn16h", "k-fzgm7n2x"],
+			"children": [
+				"k-7dfrn16h",
+				"k-fzgm7n2x"
+			],
 			"collapse": false,
 			"parentId": "body",
-			"styleIds": ["k-60ufpbms"],
+			"styleIds": [
+				"k-60ufpbms"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div",
@@ -88,10 +104,14 @@
 			"name": "kirki-ecom-items",
 			"title": "Ecommerce items",
 			"source": "KirkiEcommerce",
-			"children": ["k-2v9tcdo2"],
+			"children": [
+				"k-2v9tcdo2"
+			],
 			"collapse": false,
 			"parentId": "k-fuihvmu6",
-			"styleIds": ["k-khab557i"],
+			"styleIds": [
+				"k-khab557i"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div",
@@ -106,12 +126,14 @@
 			"source": "kirki",
 			"collapse": false,
 			"parentId": "k-7dfrn16h",
-			"styleIds": ["k-yflohkj0"],
+			"styleIds": [
+				"k-yflohkj0"
+			],
 			"className": "",
 			"properties": {
 				"tag": "svg",
 				"name": "Icon",
-				"attributes": {},
+				"attributes": [],
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\"><path d=\"M4 6l4 4 4-4\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
 			},
 			"visibility": true,

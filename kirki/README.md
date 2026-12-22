@@ -10,6 +10,9 @@ For a code-level walkthrough of every ecommerce node and library Instance in the
 kirki/
   routes/api.php                    REST routes (kirki/ecommerce/v1), loaded by the plugin's router
   conf.js                           Insert-panel prebuilt URL from localized PHP data
+  package.json, vite.config.js      Build: `npm install && npm run build` here (or `npm run dev:kirki` from the
+                                    plugin root). Writes ../assets/js/kirki-{editor,preview}.min.js and
+                                    ../assets/css/kirki-preview.min.css. node_modules/ is gitignored and not shipped.
   docs/ecommerce-module.md          How the module works (agent and developer reference)
   docs/kirki-core.md                What the module uses from Kirki core
   docs/product-details.md           Product Details prebuilt code walkthrough
@@ -25,14 +28,12 @@ kirki/
       index.json                    Library provider catalog and variants
       templates/create.md          Instructions for authoring template JSON
       templates/                    Editable Builder templates by asset
-    js/editor.min.js                Built editor bundle
-    js/preview.min.js               Built frontend bundle
   core/
     KirkiCore.php                   bootstrap(): module constants and every add_action / add_filter
     Asset.php                       Editor and preview scripts (wp_kirki_ecommerce), is_editor()
     LibraryProvider.php             Registers the kirki-ecommerce library source
     TemplateInclude.php             Store pages render their utility page; page type constants
-    Http/Controllers/               FilterController, GlobalAssetController, LibraryAssetController
+    Http/Controllers/               CurrencyController, FilterController, GlobalAssetController, LibraryAssetController
     GlobalAssets/                   Global asset registry and renderer
     ElementGenerator.php            Dispatches ecommerce source elements
     Helpers/                        namespace Kirki\EcommerceElements\Helpers
@@ -95,7 +96,7 @@ These Insert-panel prebuilts are separate from the accepted library assets in `a
 
 ### Currency dropdown
 
-The **Currency** prebuilt lives at `assets/prebuilts/product/listing/elements/currency.json`. Its `currency-dropdown` wrapper shows the visitor's currency in the toggle and repeats the `currency-option` item for each active store currency. The storefront hides the dropdown when fewer than two currencies are active. The Builder canvas uses the currency list and current currency code from `window.wp_kirki_ecommerce`.
+The **Currency** prebuilt lives at `assets/prebuilts/product/listing/elements/currency.json`. Its `currency-dropdown` wrapper shows the visitor's currency in the toggle and repeats the `currency-option` item for each active store currency. The storefront hides the dropdown when fewer than two currencies are active. The Builder canvas loads the currency list, current currency code and symbol position from `GET /builder-currencies` through `src/utils/currencyCanvas.js`.
 
 On the storefront, selecting a currency sets the `kecom_currency` cookie and reloads the page so the shop plugin can display prices in that currency. When switching currencies with an active price range, the script clears `filter[price]` and the `page` parameter so the old range is never applied in the new currency. An outside click or Escape closes the dropdown. Escape also clears focus from the toggle or a focused option inside it.
 
@@ -150,7 +151,7 @@ All ecommerce frontend rendering goes through `core/ElementGenerator.php` and th
 - Before reading a product field or deriving a value in another renderer, check whether an existing renderer already exposes it. Reuse its public data helper so both renderers follow the same source and fallback rules. `GalleryItems` calls `ProductImageItem::images()` and `selected_index()`; `ProductPriceInstance` calls `SalePriceMeta::sale_price()`, and `DiscountAmountMeta` calls both `RegularPriceMeta::regular_price()` and `SalePriceMeta::sale_price()`. Keep calculations in the renderer that owns the derived value; do not add fields to `ProductCollection` just for that calculation.
 - To repeat an element per entry (images, variant values, cart lines), let the first item of that type loop with the entry in the options and drop the sample siblings (`EcomItem::is_first_of_type()`).
 - Do not rewrite template blocks before rendering, and do not special-case asset IDs in `RendersLibraryAsset`. Users edit templates in Library Edit, so code that depends on their block layout breaks.
-- Add an entry to `Renderers/Instance/InstanceFactory.php` only when an asset's template must render more than once, as Add to cart, Quantity stepper, and Product price do for their states, or when it picks its state from the visitor's data, as Add to wishlist (already wishlisted) and Cart wrapper (added / empty, with a hidden loading copy) do.
+- Add an entry to `Renderers/Instance/InstanceFactory.php` only when an asset's template must render more than once, as Add to cart, Quantity stepper, Product price and Form states do for their states, or when it picks its state from the visitor's data, as Add to wishlist (already wishlisted) and Cart wrapper (added / empty, with a hidden loading copy) do.
 
 ## Builder elements and PHP renderers
 
@@ -158,7 +159,7 @@ All ecommerce frontend rendering goes through `core/ElementGenerator.php` and th
 
 | Element name         | Role                        | PHP selection                                                                                                                                                                                             |
 | -------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `kirki-ecom-action`  | Buttons and filter controls | `Actions/ActionFactory.php` by `properties.type`: `filter`, `add-to-cart`, `add-to-wishlist`, `quick-view`, `product-search*`; other types use the base action renderer.                                                     |
+| `kirki-ecom-action`  | Buttons and filter controls | `Actions/ActionFactory.php` by `properties.type`: `filter`, `filter-button`, `add-to-cart`, `add-to-wishlist`, `quick-view`, `product-search*`; other types use the base action renderer.                                                     |
 | `kirki-ecom-item`    | One product or variant item | `Item/ItemFactory.php` by `properties.type`: `product`, `product-image`, `variant`, `variant-color`, `variant-list`.                                                                                      |
 | `kirki-ecom-items`   | A group of items            | `Items/ItemsFactory.php`: `gallery`, `variants`, and `variant-group`, which holds color or list variant items.                                                                                            |
 | `kirki-ecom-meta`    | Product, price, and currency data | `Meta/MetaFactory.php`: `category-title`, `product-title`, `regular-price`, `sale-price`, `discount-amount`, `currency-code`, `currency-symbol`, `gallery-main-product-image`, `variant-name`, `variant-selected-value`, `variant-value`. |
@@ -197,6 +198,8 @@ The reference selects an accepted template; it does not store a copy of the temp
 4. Rebuild the corresponding editor or preview bundle only when its source files change. Then sync and apply the library update in Kirki to see a changed accepted template.
 
 ## Provider variables
+
+> **Currently off.** The `'variables' => $this->variable_catalog()` line in `core/Http/Controllers/LibraryAssetController.php` is commented out, so the endpoint sends no variables and sync adds none. Variables already on a site stay. Uncomment the line to turn them back on.
 
 The ecommerce variable catalog is `assets/presets/variables/variables.json`. Its `variables` object groups entries under `color`, `size`, `text-style`, and `font-family`. The group sets the type, so an entry has no `type` field. The provider endpoint flattens the groups into one list, and Kirki imports it on source sync.
 

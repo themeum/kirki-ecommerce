@@ -11,6 +11,7 @@ import CustomerContactSettings from './CustomerContactSettings';
 import FilterSettings, { FILTER_ITEM_ASSETS } from './FilterSettings';
 import CartWrapperSettings from './CartWrapperSettings';
 import RelatedProductsSettings from './RelatedProductsSettings';
+import FilterSelectedGroupSettings from './FilterSelectedGroupSettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
@@ -38,6 +39,7 @@ const WRAPPER_SETTINGS = {
 	'wishlist-fail-banner': { Component: BannerToastSettings },
 	'customer-contact-info': { Component: CustomerContactSettings },
 	'submit-review-form': { Component: SubmitReviewFormSettings },
+	'filter-selected-group': { Component: FilterSelectedGroupSettings },
 };
 
 const CustomSettings = () => {

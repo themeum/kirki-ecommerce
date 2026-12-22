@@ -13,10 +13,16 @@
 				"assetId": "add-to-wishlist"
 			},
 			"className": "",
-			"children": ["k-8j7stkz8", "k-i6o2oarw", "k-nt64en94"],
+			"children": [
+				"k-8j7stkz8",
+				"k-i6o2oarw",
+				"k-nt64en94"
+			],
 			"id": "k-v6r8m2qs",
 			"parentId": "body",
-			"styleIds": ["k-w8p4z2ra"],
+			"styleIds": [
+				"k-w8p4z2ra"
+			],
 			"customTitle": "Add to wishlist states"
 		},
 		"k-8j7stkz8": {
@@ -29,16 +35,20 @@
 				"type": "add-to-wishlist",
 				"state": "add-to-wishlist",
 				"settings": {
-					"success": "wishlist-success-toast",
+					"success": "mini-wishlist",
 					"fail": "wishlist-fail-toast"
 				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": ["k-lg9s02a9"],
+			"children": [
+				"k-lg9s02a9"
+			],
 			"id": "k-8j7stkz8",
 			"parentId": "k-v6r8m2qs",
-			"styleIds": ["k-209tyqvg"],
+			"styleIds": [
+				"k-209tyqvg"
+			],
 			"template_mounted": true,
 			"customTitle": "Add to wishlist",
 			"hide": false
@@ -65,7 +75,9 @@
 			"source": "kirki",
 			"id": "k-lg9s02a9",
 			"parentId": "k-8j7stkz8",
-			"styleIds": ["k-v9og9705"],
+			"styleIds": [
+				"k-v9og9705"
+			],
 			"customTitle": "Heart icon"
 		},
 		"k-i6o2oarw": {
@@ -80,10 +92,14 @@
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": ["k-h02hwtbi"],
+			"children": [
+				"k-h02hwtbi"
+			],
 			"id": "k-i6o2oarw",
 			"parentId": "k-v6r8m2qs",
-			"styleIds": ["k-70u1woqw"],
+			"styleIds": [
+				"k-70u1woqw"
+			],
 			"template_mounted": true,
 			"customTitle": "Wishlisted",
 			"hide": false
@@ -110,7 +126,9 @@
 			"source": "kirki",
 			"id": "k-h02hwtbi",
 			"parentId": "k-i6o2oarw",
-			"styleIds": ["k-yw0zh768"],
+			"styleIds": [
+				"k-yw0zh768"
+			],
 			"customTitle": "Filled heart icon"
 		},
 		"k-nt64en94": {
@@ -263,10 +281,14 @@
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": ["k-mqy87jev"],
+			"children": [
+				"k-mqy87jev"
+			],
 			"id": "k-nt64en94",
 			"parentId": "k-v6r8m2qs",
-			"styleIds": ["k-rbb28mgs"],
+			"styleIds": [
+				"k-rbb28mgs"
+			],
 			"template_mounted": true,
 			"customTitle": "Loading",
 			"hide": false
@@ -293,7 +315,9 @@
 			"source": "kirki",
 			"id": "k-mqy87jev",
 			"parentId": "k-nt64en94",
-			"styleIds": ["k-6hgnonuy"],
+			"styleIds": [
+				"k-6hgnonuy"
+			],
 			"customTitle": "Loading icon"
 		}
 	},

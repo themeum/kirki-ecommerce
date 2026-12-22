@@ -15,7 +15,7 @@ class AddToWishlistInstance extends EcomInstance
     protected function asset_html(array $options): string
     {
 
-        if (!empty($options['assetState'])) {
+        if (in_array($options['assetState'] ?? '', $this->asset_states(), true)) {
             return parent::asset_html($options);
         }
 

@@ -11,14 +11,14 @@ use function Kirki\Ecommerce\Framework\user;
 /**
  * Admin API resource for a store reply, with the administrator who wrote it.
  *
- * @since 1.0.4
+ * @since 1.1.0
  */
 class AdminReviewReplyResource extends Resource
 {
     /**
      * Convert the reply to an array.
      *
-     * @since 1.0.4
+     * @since 1.1.0
      *
      * @return array<string, mixed>
      */

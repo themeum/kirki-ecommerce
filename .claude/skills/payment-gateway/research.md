@@ -13,8 +13,26 @@ sandbox check tasks. Do not guess.
 - Does the gateway have two products with one name (Mercado Pago "Checkout
   Pro" with the Preferences API or with the Orders API)? Choose one, and check
   the URL of every docs page that you quote.
+- Does the vendor keep a legacy product next to its new one (Xendit: the Invoice
+  API is "legacy Payment Link", and Payment Sessions replaces it)? Read the
+  vendor's migration guide, and check that the API pages of the product still
+  exist (Xendit's invoice pages answer 404). Choose the current product. Many
+  docs sites serve a page as plain text when you add `.md` to its URL
+  (`docs.xendit.co/apidocs/create-session.md`); try that and the site's
+  `llms.txt` index before you give up on a page.
 - Is there a separate sandbox host, or do test credentials work on the live
   host? Does the credential prefix tell the mode?
+- Did the docs fetch return the whole page? A summarising fetch tool can drop
+  the part that you need (Billplz X Signature section). Fetch the raw page with
+  `curl`, dump it to text with a small `python3 -I` script, and read the
+  section yourself. Check a test vector with `openssl dgst -sha256 -hmac`.
+- Which optional fields can make the gateway refuse the request (Billplz
+  refuses a bill whose `mobile` it cannot read)? Send no optional field that you
+  do not need. Test odd values with `curl` in the sandbox before you decide.
+- Can you drive the sandbox without a browser? Many sandboxes have a payment
+  simulator with plain HTTP links for success and failure (Billplz
+  `/billplz_payment_faker/faker/<id>/success`). Script it with `curl` and a
+  cookie jar, so you can test return, failure and retry for real.
 - Can you read the docs at all? Some docs sites answer HTTP 403 to every
   automated fetch (`developer.revolut.com`). Then look for the gateway's official
   OpenAPI files (Revolut: `github.com/revolut-engineering/revolut-openapi`, read

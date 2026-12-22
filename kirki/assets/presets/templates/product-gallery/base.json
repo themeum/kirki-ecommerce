@@ -5,10 +5,14 @@
 			"id": "k-pgb39bede6e83",
 			"name": "states",
 			"title": "States",
-			"children": ["k-pgb623f46e0fe"],
+			"children": [
+				"k-pgb623f46e0fe"
+			],
 			"collapse": false,
 			"parentId": "body",
-			"styleIds": ["k-pgs03f436c1d9"],
+			"styleIds": [
+				"k-pgs03f436c1d9"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div",
@@ -24,10 +28,14 @@
 			"name": "kirki-ecom-items",
 			"title": "Gallery",
 			"source": "KirkiEcommerce",
-			"children": ["k-zwjh6dwa"],
+			"children": [
+				"k-zwjh6dwa"
+			],
 			"collapse": false,
 			"parentId": "k-pgb39bede6e83",
-			"styleIds": ["k-pgs51d20b1209"],
+			"styleIds": [
+				"k-pgs51d20b1209"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div",
@@ -55,10 +63,15 @@
 			"name": "div",
 			"title": "Gallery layout",
 			"source": "kirki",
-			"children": ["k-hscs46ic", "k-3m3480sr"],
+			"children": [
+				"k-hscs46ic",
+				"k-3m3480sr"
+			],
 			"collapse": false,
 			"parentId": "k-pgb623f46e0fe",
-			"styleIds": ["k-ghmboglu"],
+			"styleIds": [
+				"k-ghmboglu"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div"
@@ -71,10 +84,14 @@
 			"name": "kirki-ecom-items",
 			"title": "Product images",
 			"source": "KirkiEcommerce",
-			"children": ["k-95juzz0k"],
+			"children": [
+				"k-95juzz0k"
+			],
 			"collapse": false,
 			"parentId": "k-zwjh6dwa",
-			"styleIds": ["k-n8m01v82"],
+			"styleIds": [
+				"k-n8m01v82"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div",
@@ -93,10 +110,14 @@
 			"name": "kirki-ecom-item",
 			"title": "Product image",
 			"source": "KirkiEcommerce",
-			"children": ["k-gxamvq88"],
+			"children": [
+				"k-gxamvq88"
+			],
 			"collapse": false,
 			"parentId": "k-hscs46ic",
-			"styleIds": ["k-0kmn7vjo"],
+			"styleIds": [
+				"k-0kmn7vjo"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div",
@@ -112,7 +133,9 @@
 			"source": "kirki",
 			"collapse": false,
 			"parentId": "k-95juzz0k",
-			"styleIds": ["k-cc1nk1vq"],
+			"styleIds": [
+				"k-cc1nk1vq"
+			],
 			"className": "",
 			"properties": {
 				"tag": "img",
@@ -142,10 +165,17 @@
 			"name": "kirki-ecom-meta",
 			"title": "Main image",
 			"source": "KirkiEcommerce",
-			"children": ["k-h2xuvxfr", "k-1229k32h", "k-i44bgse4", "k-3l6nqter"],
+			"children": [
+				"k-h2xuvxfr",
+				"k-1229k32h",
+				"k-i44bgse4",
+				"k-3l6nqter"
+			],
 			"collapse": false,
 			"parentId": "k-zwjh6dwa",
-			"styleIds": ["k-ajsz6fcq"],
+			"styleIds": [
+				"k-ajsz6fcq"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div",
@@ -161,7 +191,9 @@
 			"source": "kirki",
 			"collapse": false,
 			"parentId": "k-3m3480sr",
-			"styleIds": ["k-ys29lznv"],
+			"styleIds": [
+				"k-ys29lznv"
+			],
 			"className": "",
 			"properties": {
 				"tag": "img",
@@ -191,10 +223,14 @@
 			"name": "kirki-ecom-action",
 			"title": "Previous image",
 			"source": "KirkiEcommerce",
-			"children": ["k-83c26rf4"],
+			"children": [
+				"k-83c26rf4"
+			],
 			"collapse": false,
 			"parentId": "k-3m3480sr",
-			"styleIds": ["k-4kxwnztk"],
+			"styleIds": [
+				"k-4kxwnztk"
+			],
 			"className": "",
 			"properties": {
 				"tag": "button",
@@ -214,12 +250,14 @@
 			"source": "kirki",
 			"collapse": false,
 			"parentId": "k-1229k32h",
-			"styleIds": ["k-keyu7suv"],
+			"styleIds": [
+				"k-keyu7suv"
+			],
 			"className": "",
 			"properties": {
 				"tag": "svg",
 				"name": "Previous arrow",
-				"attributes": {},
+				"attributes": [],
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"22\" height=\"22\" viewBox=\"0 0 22 22\" fill=\"none\"><path d=\"M18 11H4m0 0 6-6m-6 6 6 6\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
 			},
 			"visibility": true
@@ -229,10 +267,14 @@
 			"name": "kirki-ecom-action",
 			"title": "Next image",
 			"source": "KirkiEcommerce",
-			"children": ["k-04mrh8wo"],
+			"children": [
+				"k-04mrh8wo"
+			],
 			"collapse": false,
 			"parentId": "k-3m3480sr",
-			"styleIds": ["k-6g83xtnj"],
+			"styleIds": [
+				"k-6g83xtnj"
+			],
 			"className": "",
 			"properties": {
 				"tag": "button",
@@ -252,12 +294,14 @@
 			"source": "kirki",
 			"collapse": false,
 			"parentId": "k-i44bgse4",
-			"styleIds": ["k-da42mifx"],
+			"styleIds": [
+				"k-da42mifx"
+			],
 			"className": "",
 			"properties": {
 				"tag": "svg",
 				"name": "Next arrow",
-				"attributes": {},
+				"attributes": [],
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"22\" height=\"22\" viewBox=\"0 0 22 22\" fill=\"none\"><path d=\"M4 11h14m0 0-6-6m6 6-6 6\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
 			},
 			"visibility": true
@@ -267,10 +311,14 @@
 			"name": "kirki-ecom-meta",
 			"title": "Indicator",
 			"source": "KirkiEcommerce",
-			"children": ["k-mpiqdvqa"],
+			"children": [
+				"k-mpiqdvqa"
+			],
 			"collapse": false,
 			"parentId": "k-3m3480sr",
-			"styleIds": ["k-8e8yoqst"],
+			"styleIds": [
+				"k-8e8yoqst"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div",
@@ -286,12 +334,14 @@
 			"source": "kirki",
 			"collapse": false,
 			"parentId": "k-3l6nqter",
-			"styleIds": ["k-ojrozp4z"],
+			"styleIds": [
+				"k-ojrozp4z"
+			],
 			"className": "",
 			"properties": {
 				"tag": "svg",
 				"name": "Indicator",
-				"attributes": {},
+				"attributes": [],
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"6\" height=\"6\" viewBox=\"0 0 6 6\" fill=\"currentColor\"><circle cx=\"3\" cy=\"3\" r=\"3\"/></svg>"
 			},
 			"visibility": true

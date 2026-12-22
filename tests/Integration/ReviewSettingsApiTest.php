@@ -14,7 +14,7 @@ class ReviewSettingsApiTest extends RestTestCase
      *
      * @param array<string, mixed> $overrides Keys to change.
      * @return array<string, mixed>
-     * @since 1.0.4
+     * @since 1.1.0
      */
     protected function product_payload(array $overrides = []): array
     {
@@ -34,7 +34,7 @@ class ReviewSettingsApiTest extends RestTestCase
      * Review settings read their defaults when the store never saved them.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_review_settings_have_defaults(): void
     {
@@ -48,7 +48,7 @@ class ReviewSettingsApiTest extends RestTestCase
      * Valid review settings are stored and read back.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_valid_review_settings_are_saved(): void
     {
@@ -67,31 +67,33 @@ class ReviewSettingsApiTest extends RestTestCase
     }
 
     /**
-     * An unknown permission value is refused and the stored value stays.
+     * An unknown permission value, the removed `anyone` included, is refused and the stored value stays.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_unknown_review_permission_returns_422_and_keeps_value(): void
     {
         $this->assert_api_success($this->request('PUT', 'settings', $this->product_payload([
-            'review_permission' => ReviewPermission::ANYONE,
+            'review_permission' => ReviewPermission::VERIFIED_BUYERS,
         ])));
 
-        $response = $this->request('PUT', 'settings', $this->product_payload([
-            'review_permission' => 'everyone',
-        ]));
-        $this->assert_validation_error($response);
+        foreach (['everyone', 'anyone'] as $value) {
+            $response = $this->request('PUT', 'settings', $this->product_payload([
+                'review_permission' => $value,
+            ]));
+            $this->assert_validation_error($response);
+        }
 
         $read = $this->assert_api_success($this->request('GET', 'settings/' . OptionKeys::PRODUCT_SETTINGS));
-        $this->assertSame(ReviewPermission::ANYONE, $read['data']['review_permission']);
+        $this->assertSame(ReviewPermission::VERIFIED_BUYERS, $read['data']['review_permission']);
     }
 
     /**
      * An unknown moderation value is refused.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_unknown_review_moderation_returns_422(): void
     {
@@ -106,7 +108,7 @@ class ReviewSettingsApiTest extends RestTestCase
      * The existing review switches keep their meaning and stored values.
      *
      * @return void
-     * @since 1.0.4
+     * @since 1.1.0
      */
     public function test_existing_review_switches_are_unchanged(): void
     {
@@ -118,5 +120,23 @@ class ReviewSettingsApiTest extends RestTestCase
         $read = $this->assert_api_success($this->request('GET', 'settings/' . OptionKeys::PRODUCT_SETTINGS));
         $this->assertFalse($read['data']['is_enabled_reviews']);
         $this->assertFalse($read['data']['is_enabled_star_ratings']);
+    }
+
+    /**
+     * The admin form does not send the old star ratings switch, so a save without it passes and keeps the stored value.
+     *
+     * @return void
+     * @since 1.1.0
+     */
+    public function test_save_without_star_ratings_switch_keeps_stored_value(): void
+    {
+        $this->assert_api_success($this->request('PUT', 'settings', $this->product_payload(['is_enabled_star_ratings' => true])));
+
+        $payload = $this->product_payload(['is_enabled_reviews' => false]);
+        unset($payload['data']['is_enabled_star_ratings']);
+        $saved = $this->assert_api_success($this->request('PUT', 'settings', $payload));
+
+        $this->assertFalse($saved['data']['is_enabled_reviews']);
+        $this->assertTrue($saved['data']['is_enabled_star_ratings']);
     }
 }

@@ -13,10 +13,14 @@
 				"assetId": "cart-success-toast"
 			},
 			"className": "",
-			"children": ["k-tcb00002"],
+			"children": [
+				"k-tcb00002"
+			],
 			"id": "k-tcb00001",
 			"parentId": "body",
-			"styleIds": ["k-tsb00001"],
+			"styleIds": [
+				"k-tsb00001"
+			],
 			"customTitle": "Cart success toast states"
 		},
 		"k-tcb00002": {
@@ -47,10 +51,15 @@
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": ["k-tcb00003", "k-tcb00021"],
+			"children": [
+				"k-tcb00003",
+				"k-tcb00021"
+			],
 			"id": "k-tcb00002",
 			"parentId": "k-tcb00001",
-			"styleIds": ["k-tsb00002"],
+			"styleIds": [
+				"k-tsb00002"
+			],
 			"customTitle": "Cart success toast default"
 		},
 		"k-tcb00003": {
@@ -63,10 +72,15 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": ["k-tcb00004", "k-tcb00014"],
+			"children": [
+				"k-tcb00004",
+				"k-tcb00014"
+			],
 			"id": "k-tcb00003",
 			"parentId": "k-tcb00002",
-			"styleIds": ["k-tsb00003"],
+			"styleIds": [
+				"k-tsb00003"
+			],
 			"customTitle": "Product added"
 		},
 		"k-tcb00004": {
@@ -83,10 +97,15 @@
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": ["k-tcb00005", "k-tcb00006"],
+			"children": [
+				"k-tcb00005",
+				"k-tcb00006"
+			],
 			"id": "k-tcb00004",
 			"parentId": "k-tcb00003",
-			"styleIds": ["k-tsb00004"],
+			"styleIds": [
+				"k-tsb00004"
+			],
 			"customTitle": "Added product"
 		},
 		"k-tcb00005": {
@@ -107,7 +126,9 @@
 			"source": "KirkiEcommerce",
 			"id": "k-tcb00005",
 			"parentId": "k-tcb00004",
-			"styleIds": ["k-tsb00005"]
+			"styleIds": [
+				"k-tsb00005"
+			]
 		},
 		"k-tcb00006": {
 			"visibility": true,
@@ -119,10 +140,16 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": ["k-tcb00012", "k-tcb00013", "k-amp79zxc"],
+			"children": [
+				"k-tcb00012",
+				"k-tcb00013",
+				"k-amp79zxc"
+			],
 			"id": "k-tcb00006",
 			"parentId": "k-tcb00004",
-			"styleIds": ["k-tsb00006"],
+			"styleIds": [
+				"k-tsb00006"
+			],
 			"customTitle": "Product details"
 		},
 		"k-tcb00012": {
@@ -133,13 +160,17 @@
 			"properties": {
 				"tag": "span",
 				"type": "product-title",
-				"contents": ["Suede Slide Sandals"]
+				"contents": [
+					"Suede Slide Sandals"
+				]
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-tcb00012",
 			"parentId": "k-tcb00006",
-			"styleIds": ["k-tsb00012"],
+			"styleIds": [
+				"k-tsb00012"
+			],
 			"customTitle": "Product Title"
 		},
 		"k-tcb00013": {
@@ -154,8 +185,14 @@
 			"source": "kirki",
 			"id": "k-tcb00013",
 			"parentId": "k-tcb00006",
-			"styleIds": ["k-tsb00013"],
-			"children": ["k-tcgx001", "k-tcgx002", "k-tcgx003"]
+			"styleIds": [
+				"k-tsb00013"
+			],
+			"children": [
+				"k-tcgx001",
+				"k-tcgx002",
+				"k-tcgx003"
+			]
 		},
 		"k-tcgx001": {
 			"visibility": true,
@@ -165,13 +202,17 @@
 			"properties": {
 				"tag": "span",
 				"type": "cart-item-variant",
-				"contents": ["Slate | 39 | Suede"]
+				"contents": [
+					"Slate | 39 | Suede"
+				]
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-tcgx001",
 			"parentId": "k-tcb00013",
-			"styleIds": ["k-f2efj1u9"]
+			"styleIds": [
+				"k-f2efj1u9"
+			]
 		},
 		"k-tcgx002": {
 			"visibility": true,
@@ -180,13 +221,17 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": [" · Qty "]
+				"contents": [
+					" · Qty "
+				]
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-tcgx002",
 			"parentId": "k-tcb00013",
-			"styleIds": ["k-utq1rk67"]
+			"styleIds": [
+				"k-utq1rk67"
+			]
 		},
 		"k-tcgx003": {
 			"visibility": true,
@@ -196,13 +241,17 @@
 			"properties": {
 				"tag": "span",
 				"type": "cart-item-quantity",
-				"contents": ["1"]
+				"contents": [
+					"1"
+				]
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-tcgx003",
 			"parentId": "k-tcb00013",
-			"styleIds": ["k-pe0bsd22"]
+			"styleIds": [
+				"k-pe0bsd22"
+			]
 		},
 		"k-amp79zxc": {
 			"visibility": true,
@@ -212,14 +261,19 @@
 			"properties": {
 				"tag": "a",
 				"type": "view-cart-link",
-				"attributes": {}
+				"attributes": []
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": ["k-hhjm5zpd", "k-hga3z4e5"],
+			"children": [
+				"k-hhjm5zpd",
+				"k-hga3z4e5"
+			],
 			"id": "k-amp79zxc",
 			"parentId": "k-tcb00006",
-			"styleIds": ["k-9o1fsb9m"],
+			"styleIds": [
+				"k-9o1fsb9m"
+			],
 			"template_mounted": true,
 			"customTitle": "View cart"
 		},
@@ -230,13 +284,17 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["View cart"]
+				"contents": [
+					"View cart"
+				]
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-hhjm5zpd",
 			"parentId": "k-amp79zxc",
-			"styleIds": ["k-bj3cyzxb"]
+			"styleIds": [
+				"k-bj3cyzxb"
+			]
 		},
 		"k-hga3z4e5": {
 			"visibility": true,
@@ -260,7 +318,9 @@
 			"source": "kirki",
 			"id": "k-hga3z4e5",
 			"parentId": "k-amp79zxc",
-			"styleIds": ["k-hb8h76an"]
+			"styleIds": [
+				"k-hb8h76an"
+			]
 		},
 		"k-tcb00014": {
 			"visibility": true,
@@ -278,10 +338,14 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": ["k-tcb00015"],
+			"children": [
+				"k-tcb00015"
+			],
 			"id": "k-tcb00014",
 			"parentId": "k-tcb00003",
-			"styleIds": ["k-tsb00014"],
+			"styleIds": [
+				"k-tsb00014"
+			],
 			"template_mounted": true,
 			"customTitle": "Close toast"
 		},
@@ -294,13 +358,15 @@
 				"tag": "svg",
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M5 5 19 19M19 5 5 19\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",
 				"name": "Close",
-				"attributes": {}
+				"attributes": []
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-tcb00015",
 			"parentId": "k-tcb00014",
-			"styleIds": ["k-tsb00015"]
+			"styleIds": [
+				"k-tsb00015"
+			]
 		},
 		"k-tcb00021": {
 			"visibility": true,
@@ -318,7 +384,9 @@
 			"children": [],
 			"id": "k-tcb00021",
 			"parentId": "k-tcb00002",
-			"styleIds": ["k-tsb00021"],
+			"styleIds": [
+				"k-tsb00021"
+			],
 			"customTitle": "Dismiss progress",
 			"hide": true
 		}

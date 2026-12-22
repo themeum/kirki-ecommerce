@@ -1,5 +1,5 @@
 import React from 'react';
-import { currencies } from '../../utils/currencyCanvas';
+import { useCurrencyCanvas } from '../../utils/currencyCanvas';
 import CustomSettings from './CustomSettings';
 import {
 	FILTER_ITEM_ASSETS,
@@ -94,6 +94,7 @@ const EcomItems = ({ elementId, className, elementRef, renderChildren, otherProp
 	const element = kirki.getCanvasElement(elementId);
 	const Tag = element?.properties?.tag || 'div';
 	const type = element?.properties?.type;
+	const { currencies } = useCurrencyCanvas(type === 'currency-options');
 
 	if (type === 'product-images' && !galleryShowsImageList(getGallerySettings(element))) {
 		return null;

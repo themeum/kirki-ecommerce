@@ -100,9 +100,6 @@ Route::group(['middleware' => [AuthMiddleware::class, AdminMiddleware::class]], 
     Route::get('/reviews', [ReviewController::class, 'get']);
     Route::get('/reviews/summary', [ReviewController::class, 'summary']);
     Route::post('/reviews/bulk', [ReviewController::class, 'bulk']);
-    Route::get('/reviews/{id}', [ReviewController::class, 'show'])->where('id', '[\d]+');
-    Route::patch('/reviews/{id}/status', [ReviewController::class, 'update_status'])->where('id', '[\d]+');
-    Route::delete('/reviews/{id}', [ReviewController::class, 'delete'])->where('id', '[\d]+');
     Route::post('/reviews/{id}/replies', [ReviewController::class, 'add_reply'])->where('id', '[\d]+');
     Route::put('/reviews/{id}/replies/{reply_id}', [ReviewController::class, 'update_reply'])->where(['id' => '[\d]+', 'reply_id' => '[\d]+']);
     Route::delete('/reviews/{id}/replies/{reply_id}', [ReviewController::class, 'delete_reply'])->where(['id' => '[\d]+', 'reply_id' => '[\d]+']);
@@ -279,11 +276,8 @@ Route::group(['middleware' => [AuthMiddleware::class, AdminMiddleware::class]], 
 // Site api endpoints.
 Route::get('/shop/products', [SiteController::class, 'products']);
 
-// Product review api endpoints, public. Submitting is rate limited.
+// Product review api endpoint, public.
 Route::get('/products/{id}/reviews', [SiteReviewController::class, 'index'])->where('id', '[\d]+');
-Route::get('/products/{id}/reviews/eligibility', [SiteReviewController::class, 'eligibility'])->where('id', '[\d]+');
-Route::post('/products/{id}/reviews', [SiteReviewController::class, 'store'])->where('id', '[\d]+')
-    ->throttle(5, 1);
 
 // Cart api endpoints for guest card.
 Route::get('/cart', [CartController::class, 'get']);
@@ -320,7 +314,7 @@ Route::group([
     Route::delete('/wishlist/{id}', [WishlistController::class, 'remove_item'])->where('id', '[\d]+');
     Route::delete('/wishlist/empty', [WishlistController::class, 'empty_wishlist']);
 
-    Route::post('/orders/{id}/reviews', [SiteReviewController::class, 'store_for_order'])->where('id', '[\d]+');
+    Route::post('/reviews', [SiteReviewController::class, 'store'])->throttle(5, 1);
     Route::get('/reviewable-items', [SiteReviewController::class, 'reviewable_items']);
     Route::put('/reviews/{id}', [SiteReviewController::class, 'update'])->where('id', '[\d]+');
     Route::delete('/reviews/{id}', [SiteReviewController::class, 'delete'])->where('id', '[\d]+');

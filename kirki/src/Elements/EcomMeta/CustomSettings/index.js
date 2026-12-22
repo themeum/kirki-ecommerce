@@ -5,7 +5,6 @@ import CartTotalSettings from './CartTotalSettings';
 import CategoryTitleSettings from './CategoryTitleSettings';
 import DescriptionSettings from './DescriptionSettings';
 import DiscountAmountSettings from './DiscountAmountSettings';
-import FilterSelectedCountSettings from './FilterSelectedCountSettings';
 import ProductTitleSettings from './ProductTitleSettings';
 import QuantityInfoSettings from './QuantityInfoSettings';
 import RatingAverageSettings from './RatingAverageSettings';
@@ -36,7 +35,6 @@ const META_SETTINGS = {
 	description: { Component: DescriptionSettings },
 	'quantity-info': { Component: QuantityInfoSettings },
 	ribbon: { Component: RibbonSettings },
-	'filter-selected-count': { Component: FilterSelectedCountSettings },
 };
 
 const CustomSettings = () => {

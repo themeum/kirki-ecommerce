@@ -5,7 +5,6 @@
 namespace Kirki\EcommerceElements;
 
 use Kirki\EcommerceElements\Helpers\UrlHelper;
-use Kirki\EcommerceElements\Resource\CurrencyResource;
 
 defined('ABSPATH') || exit;
 
@@ -13,7 +12,7 @@ defined('ABSPATH') || exit;
  * Editor page (?action=kirki): assets/js/kirki-editor.min.js.
  * Canvas iframe (?action=kirki&load_for=kirki-iframe): nothing.
  * Every other page where Kirki loads its frontend script: assets/js/kirki-preview.min.js and
- * assets/css/kirki-preview.min.css. All three are built by resources/kirki.
+ * assets/css/kirki-preview.min.css. All three are built by kirki/ (npm run build).
  * Both scripts get window.wp_kirki_ecommerce.
  */
 class Asset
@@ -49,7 +48,6 @@ class Asset
 
     protected function enqueue_editor()
     {
-        $currencies = CurrencyResource::all() ?? [];
         wp_enqueue_script('kirki-ecommerce-elements-editor', KIRKI_ECOMMERCE_ASSETS_URL . '/js/kirki-editor.min.js', ['kirki-editor'], KIRKI_ECOMMERCE_VERSION, true);
         wp_set_script_translations('kirki-ecommerce-elements-editor', 'kirki-ecommerce', KIRKI_ECOMMERCE_PLUGIN_PATH . 'languages');
         wp_localize_script(
@@ -57,9 +55,6 @@ class Asset
             'wp_kirki_ecommerce',
             [
                 'ecommerceAssetBaseUrl' => KIRKI_ECOM_ELEMENTS_URL . 'assets',
-                'currencies'            => $currencies,
-                'currencyCode'          => $currencies ? CurrencyResource::current_code() : '',
-                'currencyPosition'      => CurrencyResource::symbol_position(),
                 'routes'                => UrlHelper::routes(),
             ]
         );

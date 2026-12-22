@@ -1,6 +1,6 @@
 import React from 'react';
-import { FORMS, FORM_STATES } from './forms';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
+import { FORMS } from './forms';
 
 const { kirki } = window;
 const { Label, Wrapper, Select } = kirki.molecules;
@@ -9,7 +9,8 @@ const { __ } = window.wp.i18n;
 
 /**
  * A form that the frontend sends to this plugin's REST API (core/Renderers/Form/). Its inputs, errors,
- * buttons and states are kirki-ecom-* children. The form only picks its type; the server knows the fields.
+ * buttons are kirki-ecom-* children; its states are an instance of the form library asset (a `states`
+ * root, edited in Library Edit). The form only picks its type; the server knows the fields.
  */
 const EcomForm = ({ elementId, className, elementRef, renderChildren }) => {
 	const element = kirki.getCanvasElement(elementId);
@@ -27,13 +28,12 @@ const EcomForm = ({ elementId, className, elementRef, renderChildren }) => {
 	);
 };
 
-/** Form type, and the state the canvas shows (the form-state items follow it). */
+/** Form type. */
 const CustomSettings = () => {
 	const elementId = kirki.getSelectedElementId();
 	const properties = kirki.getCanvasElement(elementId)?.properties || {};
 	// The store update does not re-render the right panel by itself.
 	const [type, setType] = useState(properties.type || 'review');
-	const [state, setState] = useState(properties.settings?.state || 'default');
 
 	return (
 		<Wrapper>
@@ -45,18 +45,6 @@ const CustomSettings = () => {
 					onChange={(_event, value) => {
 						kirki.updateElementProperties(elementId, { type: value });
 						setType(value);
-					}}
-				/>
-			</Wrapper>
-			<Wrapper type="l-s">
-				<Label name={__('State', 'kirki-ecommerce')} />
-				<Select
-					value={state}
-					options={FORM_STATES}
-					onChange={(_event, value) => {
-						const settings = kirki.getCanvasElement(elementId)?.properties?.settings || {};
-						kirki.updateElementProperties(elementId, { settings: { ...settings, state: value } });
-						setState(value);
 					}}
 				/>
 			</Wrapper>

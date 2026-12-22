@@ -1,6 +1,6 @@
 <?php
 
-/** Buttons of a kirki-ecom-form: form-submit and form-cancel. */
+/** Buttons of a kirki-ecom-form: form-submit, form-cancel and form-retry. */
 
 namespace Kirki\EcommerceElements\Renderers\Actions;
 
@@ -11,7 +11,8 @@ defined('ABSPATH') || exit;
 
 /**
  * form-submit is the form's submit button. form-cancel resets the form and closes the overlay it is
- * in (scripts/form/). Both are <button> elements with the right type.
+ * in; form-retry only leaves the fail state and keeps what people typed (scripts/form/). All are
+ * <button> elements with the right type.
  */
 class FormButtonAction extends EcomAction
 {

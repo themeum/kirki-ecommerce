@@ -4,7 +4,6 @@
 
 namespace Kirki\EcommerceElements\Renderers\Form\Base;
 
-use Kirki\EcommerceElements\Asset;
 use WP_HTML_Tag_Processor;
 
 defined('ABSPATH') || exit;
@@ -15,14 +14,14 @@ defined('ABSPATH') || exit;
  * error and counter metas, buttons and states are separate kirki-ecom-* elements inside it:
  *
  *   kirki-ecom-form    type: review                 <form kirki-ecom-form="review" novalidate
- *   │                                                     data-endpoint=".../products/2/reviews" data-method="POST">
+ *   │                                                     data-endpoint=".../account/reviews" data-method="POST">
  *   ├─ div (Kirki)                                  one field group
  *   │  ├─ label (Kirki)
  *   │  ├─ kirki-ecom-input  type: textarea          properties.field = 'content' (EcomInput)
  *   │  ├─ kirki-ecom-meta   type: field-error       properties.field = 'content'
  *   │  └─ kirki-ecom-meta   type: field-count       properties.field = 'content'
  *   ├─ kirki-ecom-action    type: form-submit
- *   └─ kirki-ecom-item      type: form-state        properties.state = default | submitting | success | fail
+ *   └─ instance             assetId: form    states: default | submitting | success | fail (FormInstance)
  *
  * The children get the form context as the `ecom_form` render option, see context(). A subclass
  * lists its fields (fields()) and its endpoint (endpoint(), method()), and may fill values (values()).
@@ -61,23 +60,25 @@ class EcomForm
         $tags->set_attribute('method', 'post');
         $tags->set_attribute('data-endpoint', $context['endpoint']);
         $tags->set_attribute('data-method', $context['method']);
+        if ($context['body']) {
+            $tags->set_attribute('data-body', (string) wp_json_encode($context['body']));
+        }
         $html = $tags->get_updated_html();
 
         return $this->add_honeypot($html);
     }
 
     /**
-     * The form context its children read (EcomInput, the field metas, FormStateItem).
+     * The form context its children read (EcomInput, the field metas).
      *
      * @param array $options Render options.
      * @return array {
      *     @type string $type     Form type, e.g. 'review'.
      *     @type array  $fields   field => rules, see fields().
      *     @type array  $values   field => value to show, see values().
-     *     @type string $endpoint Full REST URL (Helpers\UrlHelper::api()), e.g. '.../kirki/ecommerce/v1/products/2/reviews'.
+     *     @type string $endpoint Full REST URL (Helpers\UrlHelper::api()), e.g. '.../kirki/ecommerce/v1/account/reviews'.
      *     @type string $method   'POST', 'PUT', ...
-     *     @type string $state    The state shown on load: 'default', or on the canvas the one picked in
-     *                            the form's settings (settings.state), so each state can be designed.
+     *     @type array  $body     How the script wraps the fields, see body(); [] sends them flat.
      * }
      */
     public function context(array $options): array
@@ -88,9 +89,7 @@ class EcomForm
             'values'   => $this->values($options),
             'endpoint' => $this->endpoint($options),
             'method'   => $this->method($options),
-            'state'    => Asset::is_library_preview()
-                ? (string) ($this->element['properties']['settings']['state'] ?? 'default')
-                : 'default',
+            'body'     => $this->body($options),
         ];
     }
 
@@ -132,6 +131,19 @@ class EcomForm
     protected function method(array $options): string
     {
         return 'POST';
+    }
+
+    /**
+     * Shape of the JSON body when the endpoint wants the fields inside a list.
+     *
+     * @param array $options Render options.
+     * @return array {key: string, item: array, root: string[]} The script sends {key: [{...fields, ...item}],
+     *               ...the root fields}; the root fields (e.g. the honeypot) stay outside the list. [] sends
+     *               every field flat.
+     */
+    protected function body(array $options): array
+    {
+        return [];
     }
 
     /**

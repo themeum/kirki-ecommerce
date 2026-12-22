@@ -12,10 +12,14 @@
 				"assetId": "cart-success-banner"
 			},
 			"className": "",
-			"children": ["k-bcs00002"],
+			"children": [
+				"k-bcs00002"
+			],
 			"id": "k-bcs00001",
 			"parentId": "body",
-			"styleIds": ["k-scb00001"],
+			"styleIds": [
+				"k-scb00001"
+			],
 			"customTitle": "Added to cart banner states"
 		},
 		"k-bcs00002": {
@@ -31,8 +35,14 @@
 					"position": {
 						"x": "center",
 						"y": "top",
-						"offsetX": { "value": 0, "unit": "px" },
-						"offsetY": { "value": 16, "unit": "px" }
+						"offsetX": {
+							"value": 0,
+							"unit": "px"
+						},
+						"offsetY": {
+							"value": 16,
+							"unit": "px"
+						}
 					},
 					"animation": "slide-down",
 					"dismiss": "after-5-seconds"
@@ -40,10 +50,17 @@
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": ["k-bcs00003", "k-bcs00005", "k-bcs00008", "k-bcs00010"],
+			"children": [
+				"k-bcs00003",
+				"k-bcs00005",
+				"k-bcs00008",
+				"k-bcs00010"
+			],
 			"id": "k-bcs00002",
 			"parentId": "k-bcs00001",
-			"styleIds": ["k-scb00002"],
+			"styleIds": [
+				"k-scb00002"
+			],
 			"customTitle": "Added to cart banner"
 		},
 		"k-bcs00003": {
@@ -56,10 +73,14 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": ["k-bcs00004"],
+			"children": [
+				"k-bcs00004"
+			],
 			"id": "k-bcs00003",
 			"parentId": "k-bcs00002",
-			"styleIds": ["k-scb00003"],
+			"styleIds": [
+				"k-scb00003"
+			],
 			"customTitle": "Status icon"
 		},
 		"k-bcs00004": {
@@ -71,13 +92,15 @@
 				"tag": "svg",
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"m4 10 4 4 8-8\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
 				"name": "Check",
-				"attributes": {}
+				"attributes": []
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-bcs00004",
 			"parentId": "k-bcs00003",
-			"styleIds": ["k-scb00004"]
+			"styleIds": [
+				"k-scb00004"
+			]
 		},
 		"k-bcs00005": {
 			"visibility": true,
@@ -89,10 +112,15 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": ["k-bcs00006", "k-bcs00007"],
+			"children": [
+				"k-bcs00006",
+				"k-bcs00007"
+			],
 			"id": "k-bcs00005",
 			"parentId": "k-bcs00002",
-			"styleIds": ["k-scb00005"],
+			"styleIds": [
+				"k-scb00005"
+			],
 			"customTitle": "Message"
 		},
 		"k-bcs00006": {
@@ -102,13 +130,17 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["Added to cart"]
+				"contents": [
+					"Added to cart"
+				]
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-bcs00006",
 			"parentId": "k-bcs00005",
-			"styleIds": ["k-scb00006"]
+			"styleIds": [
+				"k-scb00006"
+			]
 		},
 		"k-bcs00007": {
 			"visibility": true,
@@ -117,13 +149,17 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["Your item is ready in your cart."]
+				"contents": [
+					"Your item is ready in your cart."
+				]
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-bcs00007",
 			"parentId": "k-bcs00005",
-			"styleIds": ["k-scb00007"]
+			"styleIds": [
+				"k-scb00007"
+			]
 		},
 		"k-bcs00008": {
 			"visibility": true,
@@ -133,14 +169,18 @@
 			"properties": {
 				"tag": "a",
 				"type": "view-cart-link",
-				"attributes": {}
+				"attributes": []
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": ["k-bcs00009"],
+			"children": [
+				"k-bcs00009"
+			],
 			"id": "k-bcs00008",
 			"parentId": "k-bcs00002",
-			"styleIds": ["k-scb00008"],
+			"styleIds": [
+				"k-scb00008"
+			],
 			"customTitle": "View cart"
 		},
 		"k-bcs00009": {
@@ -150,13 +190,17 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["View cart"]
+				"contents": [
+					"View cart"
+				]
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-bcs00009",
 			"parentId": "k-bcs00008",
-			"styleIds": ["k-scb00009"]
+			"styleIds": [
+				"k-scb00009"
+			]
 		},
 		"k-bcs00010": {
 			"visibility": true,
@@ -165,14 +209,22 @@
 			"title": "Button",
 			"properties": {
 				"tag": "button",
-				"attributes": { "data-ecom-close": "true", "type": "button", "aria-label": "Dismiss" }
+				"attributes": {
+					"data-ecom-close": "true",
+					"type": "button",
+					"aria-label": "Dismiss"
+				}
 			},
 			"className": "",
 			"source": "kirki",
-			"children": ["k-bcs00011"],
+			"children": [
+				"k-bcs00011"
+			],
 			"id": "k-bcs00010",
 			"parentId": "k-bcs00002",
-			"styleIds": ["k-scb00010"],
+			"styleIds": [
+				"k-scb00010"
+			],
 			"customTitle": "Dismiss"
 		},
 		"k-bcs00011": {
@@ -184,13 +236,15 @@
 				"tag": "svg",
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\"><path d=\"M3.5 3.5l9 9m0-9-9 9\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>",
 				"name": "Close",
-				"attributes": {}
+				"attributes": []
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-bcs00011",
 			"parentId": "k-bcs00010",
-			"styleIds": ["k-scb00011"]
+			"styleIds": [
+				"k-scb00011"
+			]
 		}
 	},
 	"styles": {
@@ -284,5 +338,5 @@
 		}
 	},
 	"root": "k-bcs00001",
-	"customFonts": {}
+	"customFonts": []
 }

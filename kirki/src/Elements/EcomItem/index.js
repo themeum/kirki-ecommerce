@@ -1,9 +1,7 @@
 import React from 'react';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
-import { currentCurrency } from '../../utils/currencyCanvas';
 import { getActionState } from '../EcomAction/actionStates';
-import { getClosestForm } from '../EcomForm/forms';
 import { getVariantSettings, removeHyphenAndCapitalize } from '../utils';
 import CustomSettings from './CustomSettings';
 
@@ -81,7 +79,6 @@ const getTitle = (element) => {
 			break;
 
 		case 'action-state':
-		case 'form-state':
 			elementName = `${removeHyphenAndCapitalize(properties.state || 'default')} state`;
 			break;
 

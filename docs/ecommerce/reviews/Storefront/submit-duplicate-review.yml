@@ -7,13 +7,18 @@ info:
 
 http:
   method: POST
-  url: "{{baseUrl}}/products/{{review_product_id}}/reviews"
+  url: "{{baseUrl}}/account/reviews"
   body:
     type: json
     data: |-
       {
-        "rating": 4,
-        "content": "A second review of the same product must be refused."
+        "reviews": [
+          {
+            "product_id": {{review_product_id}},
+            "rating": 4,
+            "content": "A second review of the same product must be refused."
+          }
+        ]
       }
   auth: inherit
 
@@ -38,14 +43,15 @@ examples:
   - name: 409 Response
     description: "Failure - The user already reviewed this product"
     request:
-      url: "{{baseUrl}}/products/32/reviews"
+      url: "{{baseUrl}}/account/reviews"
       method: POST
       body:
         type: json
         data: |-
           {
-            "rating": 4,
-            "content": "A second review of the same product must be refused."
+            "reviews": [
+              { "product_id": 32, "rating": 4 }
+            ]
           }
     response:
       status: 409
@@ -65,5 +71,4 @@ examples:
 docs: |-
   ## Submit Duplicate Review
 
-  Sends a second review for the product of **submit review**. Every shopper can write one review for each product, by account and by email, whatever the status of the first review.
-  The answer is 409. Deleting the first review frees the slot.
+  Sends a second review of the product of **submit review**. One customer can review a product only once, so the route answers 409 and stores nothing.

@@ -19,7 +19,8 @@ defined('ABSPATH') || exit;
  * It passes them to its children as the `ecom_filter` render option (FilterItems::context())
  * and exposes them to kirki/src/preview/scripts/filter/filter.js as data attributes. On the product page
  * the product's id goes in the context and data-parent-id, so a filter of the product's reviews (a
- * collection of another source, e.g. ReviewCollection) can count them.
+ * collection of another source, e.g. ReviewCollection) can count them. A review filter with no reviews is
+ * rendered hidden (data-element_hide), not left out.
  */
 class FilterWrapper extends EcomWrapper
 {
@@ -69,10 +70,22 @@ class FilterWrapper extends EcomWrapper
         // filter before it is the last one and loses its divider (removeLastDivider() in scripts/filter/filter.js).
         // The editor canvas keeps it, its options disabled, so it can be designed.
         if (!$filter['show_empty'] && false !== strpos($html, 'data-has-products="false"')) {
-            return '';
+            // A review filter stays, hidden: scripts/review/review.js swaps it for the visible one after
+            // the first review is sent (and back when the last one is deleted).
+            return 0 === strpos($key, 'review_') ? $this->hide($html) : '';
         }
 
         return $html;
+    }
+
+    protected function hide(string $html): string
+    {
+        $tags = new WP_HTML_Tag_Processor($html);
+        if ($tags->next_tag()) {
+            $tags->set_attribute('data-element_hide', 'true');
+        }
+
+        return $tags->get_updated_html();
     }
 
     /**

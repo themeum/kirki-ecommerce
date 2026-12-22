@@ -173,7 +173,7 @@ rm -rf "$ROOT_DIR/assets/js" "$ROOT_DIR/assets/css" "$ROOT_DIR/assets/manifest.j
 
 build_frontend "resources/app"
 build_frontend "resources/site"
-build_frontend "resources/kirki"
+build_frontend "kirki"
 
 echo "==> Installing PHP dependencies"
 # Install from the committed composer.lock only, so the package ships the
@@ -227,8 +227,9 @@ find "$STAGE_DIR" -depth \( -name "__MACOSX" -o -iname "Thumbs.db" -o -iname "de
   -o -iname "README.md" -o -iname "CHANGELOG.md" \) -exec rm -rf {} +
 # Vite HMR helper: development only.
 rm -rf "$STAGE_DIR/resources/assets"
-# Kirki builder module: ship its built assets, not its sources.
-rm -rf "$STAGE_DIR/kirki/src" "$STAGE_DIR/kirki/docs"
+# Kirki builder module: ship its built assets, not its sources or build setup.
+rm -rf "$STAGE_DIR/kirki/src" "$STAGE_DIR/kirki/docs" "$STAGE_DIR/kirki/node_modules" \
+  "$STAGE_DIR/kirki/package.json" "$STAGE_DIR/kirki/package-lock.json" "$STAGE_DIR/kirki/vite.config.js"
 # Preset data and sample product images: the plugin reads them from S3, and
 # `npm run publish:presets` uploads them from here.
 rm -rf "$STAGE_DIR/resources/data/preconfigured-data"

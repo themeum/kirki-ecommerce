@@ -18,6 +18,7 @@ class InstanceFactory
         'add-to-wishlist'  => AddToWishlistInstance::class,
         'cart-item'        => CartItemInstance::class,
         'cart-wrapper'     => CartWrapperInstance::class,
+        'form'             => FormInstance::class,
         'free-shipping'    => FreeShippingInstance::class,
         'product-price'    => ProductPriceInstance::class,
         'product-ribon'    => ProductRibbonInstance::class,
@@ -26,6 +27,7 @@ class InstanceFactory
         'variant-color'    => VariantInstance::class,
         'variant-list'     => VariantInstance::class,
         'view-cart'        => ViewCartInstance::class,
+        'wishlist-item'    => WishlistItemInstance::class,
     ];
 
     /** Whether the element is an instance of an ecommerce library asset. */

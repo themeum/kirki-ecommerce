@@ -11,27 +11,21 @@ use Kirki\EcommerceElements\Resource\ReviewResource;
 defined('ABSPATH') || exit;
 
 /**
- * Sends a new review to POST /products/{id}/reviews, or the visitor's own review to
- * PUT /account/reviews/{id} (edit). The product is the page's product (kirki_ecommerce_product).
- * The rules are the ones of the backend requests (ReviewCreateRequest, ReviewUpdateRequest);
- * compare them when those change. Guests send a name and an email.
+ * Sends a new review to POST /account/reviews, or the visitor's own review to PUT /account/reviews/{id}
+ * (edit). Only logged-in visitors review. The product is the page's product (kirki_ecommerce_product).
+ * A new review goes as {reviews: [{product_id, rating, title, content}], website}, see body(). The rules
+ * are the ones of the backend requests (ReviewsCreateRequest, ReviewUpdateRequest); compare them when
+ * those change.
  */
 class ReviewForm extends EcomForm
 {
     protected function fields(array $options): array
     {
-        $fields = [
+        return [
             'rating'  => ['required' => true, 'min' => 1, 'max' => 5],
             'title'   => ['maxlength' => 150],
             'content' => ['minlength' => 20, 'maxlength' => 1500],
         ];
-
-        if ($this->is_new($options) && !is_user_logged_in()) {
-            $fields['author_name']  = ['required' => true, 'maxlength' => 255];
-            $fields['author_email'] = ['required' => true, 'maxlength' => 191];
-        }
-
-        return $fields;
     }
 
     protected function values(array $options): array
@@ -55,9 +49,16 @@ class ReviewForm extends EcomForm
             return UrlHelper::api('reviews.update', ['id' => (int) $own['id']]);
         }
 
-        $product_id = (int) ($options['kirki_ecommerce_product']['id'] ?? 0);
+        return $this->product_id($options) ? UrlHelper::api('reviews.store') : '';
+    }
 
-        return $product_id ? UrlHelper::api('reviews.store', ['id' => $product_id]) : '';
+    protected function body(array $options): array
+    {
+        if ($this->own_review($options) || !$this->product_id($options)) {
+            return [];
+        }
+
+        return ['key' => 'reviews', 'item' => ['product_id' => $this->product_id($options)], 'root' => [$this->honeypot()]];
     }
 
     protected function method(array $options): string
@@ -67,12 +68,12 @@ class ReviewForm extends EcomForm
 
     protected function honeypot(): string
     {
-        return 'hp_url';
+        return 'website';
     }
 
-    protected function is_new(array $options): bool
+    protected function product_id(array $options): int
     {
-        return !$this->own_review($options);
+        return (int) ($options['kirki_ecommerce_product']['id'] ?? 0);
     }
 
     /**
@@ -81,7 +82,7 @@ class ReviewForm extends EcomForm
      */
     protected function own_review(array $options)
     {
-        $product_id = (int) ($options['kirki_ecommerce_product']['id'] ?? 0);
+        $product_id = $this->product_id($options);
 
         return $product_id ? ReviewResource::own_review($product_id) : null;
     }

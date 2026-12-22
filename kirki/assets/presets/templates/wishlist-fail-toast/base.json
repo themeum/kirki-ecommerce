@@ -13,10 +13,14 @@
 				"assetId": "wishlist-fail-toast"
 			},
 			"className": "",
-			"children": ["k-wft00002"],
+			"children": [
+				"k-wft00002"
+			],
 			"id": "k-wft00001",
 			"parentId": "body",
-			"styleIds": ["k-aft00001"],
+			"styleIds": [
+				"k-aft00001"
+			],
 			"customTitle": "wishlist-fail-toast states"
 		},
 		"k-wft00002": {
@@ -47,10 +51,17 @@
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": ["k-wft00003", "k-wft00005", "k-wft00008", "k-wft00010"],
+			"children": [
+				"k-wft00003",
+				"k-wft00005",
+				"k-wft00008",
+				"k-wft00010"
+			],
 			"id": "k-wft00002",
 			"parentId": "k-wft00001",
-			"styleIds": ["k-aft00002"],
+			"styleIds": [
+				"k-aft00002"
+			],
 			"customTitle": "Couldn't update your wishlist"
 		},
 		"k-wft00003": {
@@ -63,10 +74,14 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": ["k-wft00004"],
+			"children": [
+				"k-wft00004"
+			],
 			"id": "k-wft00003",
 			"parentId": "k-wft00002",
-			"styleIds": ["k-aft00003"],
+			"styleIds": [
+				"k-aft00003"
+			],
 			"customTitle": "Status icon"
 		},
 		"k-wft00004": {
@@ -78,13 +93,15 @@
 				"tag": "svg",
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\"><circle cx=\"10\" cy=\"10\" r=\"8\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M10 5.8v5.1\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><circle cx=\"10\" cy=\"14.2\" r=\"1\" fill=\"currentColor\"/></svg>",
 				"name": "Alert",
-				"attributes": {}
+				"attributes": []
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-wft00004",
 			"parentId": "k-wft00003",
-			"styleIds": ["k-aft00004"]
+			"styleIds": [
+				"k-aft00004"
+			]
 		},
 		"k-wft00005": {
 			"visibility": true,
@@ -96,10 +113,14 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": ["k-wft00006"],
+			"children": [
+				"k-wft00006"
+			],
 			"id": "k-wft00005",
 			"parentId": "k-wft00002",
-			"styleIds": ["k-aft00005"],
+			"styleIds": [
+				"k-aft00005"
+			],
 			"customTitle": "Message"
 		},
 		"k-wft00006": {
@@ -109,13 +130,17 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["Couldn't update your wishlist"]
+				"contents": [
+					"Couldn't update your wishlist"
+				]
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-wft00006",
 			"parentId": "k-wft00005",
-			"styleIds": ["k-aft00006"]
+			"styleIds": [
+				"k-aft00006"
+			]
 		},
 		"k-wft00008": {
 			"visibility": true,
@@ -135,10 +160,14 @@
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": ["k-wft00009"],
+			"children": [
+				"k-wft00009"
+			],
 			"id": "k-wft00008",
 			"parentId": "k-wft00002",
-			"styleIds": ["k-aft00008"],
+			"styleIds": [
+				"k-aft00008"
+			],
 			"customTitle": "Try again"
 		},
 		"k-wft00009": {
@@ -148,13 +177,17 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["Try again"]
+				"contents": [
+					"Try again"
+				]
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-wft00009",
 			"parentId": "k-wft00008",
-			"styleIds": ["k-aft00009"]
+			"styleIds": [
+				"k-aft00009"
+			]
 		},
 		"k-wft00010": {
 			"visibility": true,
@@ -171,10 +204,14 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": ["k-wft00011"],
+			"children": [
+				"k-wft00011"
+			],
 			"id": "k-wft00010",
 			"parentId": "k-wft00002",
-			"styleIds": ["k-aft00010"],
+			"styleIds": [
+				"k-aft00010"
+			],
 			"customTitle": "Close"
 		},
 		"k-wft00011": {
@@ -186,13 +223,15 @@
 				"tag": "svg",
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\"><path d=\"M3.5 3.5l9 9m0-9-9 9\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>",
 				"name": "Close",
-				"attributes": {}
+				"attributes": []
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-wft00011",
 			"parentId": "k-wft00010",
-			"styleIds": ["k-aft00011"]
+			"styleIds": [
+				"k-aft00011"
+			]
 		}
 	},
 	"styles": {

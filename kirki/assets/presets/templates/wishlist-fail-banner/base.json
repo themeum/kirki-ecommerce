@@ -12,10 +12,14 @@
 				"assetId": "wishlist-fail-banner"
 			},
 			"className": "",
-			"children": ["k-wfb00002"],
+			"children": [
+				"k-wfb00002"
+			],
 			"id": "k-wfb00001",
 			"parentId": "body",
-			"styleIds": ["k-afb00001"],
+			"styleIds": [
+				"k-afb00001"
+			],
 			"customTitle": "wishlist-fail-banner states"
 		},
 		"k-wfb00002": {
@@ -31,8 +35,14 @@
 					"position": {
 						"x": "center",
 						"y": "top",
-						"offsetX": { "value": 0, "unit": "px" },
-						"offsetY": { "value": 16, "unit": "px" }
+						"offsetX": {
+							"value": 0,
+							"unit": "px"
+						},
+						"offsetY": {
+							"value": 16,
+							"unit": "px"
+						}
 					},
 					"animation": "slide-down",
 					"dismiss": "after-5-seconds"
@@ -40,10 +50,17 @@
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": ["k-wfb00003", "k-wfb00005", "k-wfb00008", "k-wfb00010"],
+			"children": [
+				"k-wfb00003",
+				"k-wfb00005",
+				"k-wfb00008",
+				"k-wfb00010"
+			],
 			"id": "k-wfb00002",
 			"parentId": "k-wfb00001",
-			"styleIds": ["k-afb00002"],
+			"styleIds": [
+				"k-afb00002"
+			],
 			"customTitle": "Couldn't update your wishlist"
 		},
 		"k-wfb00003": {
@@ -56,10 +73,14 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": ["k-wfb00004"],
+			"children": [
+				"k-wfb00004"
+			],
 			"id": "k-wfb00003",
 			"parentId": "k-wfb00002",
-			"styleIds": ["k-afb00003"],
+			"styleIds": [
+				"k-afb00003"
+			],
 			"customTitle": "Status icon"
 		},
 		"k-wfb00004": {
@@ -71,13 +92,15 @@
 				"tag": "svg",
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\"><circle cx=\"10\" cy=\"10\" r=\"8\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M10 5.8v5.1\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><circle cx=\"10\" cy=\"14.2\" r=\"1\" fill=\"currentColor\"/></svg>",
 				"name": "Alert",
-				"attributes": {}
+				"attributes": []
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-wfb00004",
 			"parentId": "k-wfb00003",
-			"styleIds": ["k-afb00004"]
+			"styleIds": [
+				"k-afb00004"
+			]
 		},
 		"k-wfb00005": {
 			"visibility": true,
@@ -89,10 +112,15 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": ["k-wfb00006", "k-wfb00007"],
+			"children": [
+				"k-wfb00006",
+				"k-wfb00007"
+			],
 			"id": "k-wfb00005",
 			"parentId": "k-wfb00002",
-			"styleIds": ["k-afb00005"],
+			"styleIds": [
+				"k-afb00005"
+			],
 			"customTitle": "Message"
 		},
 		"k-wfb00006": {
@@ -102,13 +130,17 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["Couldn't update your wishlist"]
+				"contents": [
+					"Couldn't update your wishlist"
+				]
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-wfb00006",
 			"parentId": "k-wfb00005",
-			"styleIds": ["k-afb00006"]
+			"styleIds": [
+				"k-afb00006"
+			]
 		},
 		"k-wfb00007": {
 			"visibility": true,
@@ -117,13 +149,17 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["Please try again in a moment."]
+				"contents": [
+					"Please try again in a moment."
+				]
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-wfb00007",
 			"parentId": "k-wfb00005",
-			"styleIds": ["k-afb00007"]
+			"styleIds": [
+				"k-afb00007"
+			]
 		},
 		"k-wfb00008": {
 			"visibility": true,
@@ -143,10 +179,14 @@
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": ["k-wfb00009"],
+			"children": [
+				"k-wfb00009"
+			],
 			"id": "k-wfb00008",
 			"parentId": "k-wfb00002",
-			"styleIds": ["k-afb00008"],
+			"styleIds": [
+				"k-afb00008"
+			],
 			"customTitle": "Try again"
 		},
 		"k-wfb00009": {
@@ -156,13 +196,17 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["Try again"]
+				"contents": [
+					"Try again"
+				]
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-wfb00009",
 			"parentId": "k-wfb00008",
-			"styleIds": ["k-afb00009"]
+			"styleIds": [
+				"k-afb00009"
+			]
 		},
 		"k-wfb00010": {
 			"visibility": true,
@@ -179,10 +223,14 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": ["k-wfb00011"],
+			"children": [
+				"k-wfb00011"
+			],
 			"id": "k-wfb00010",
 			"parentId": "k-wfb00002",
-			"styleIds": ["k-afb00010"],
+			"styleIds": [
+				"k-afb00010"
+			],
 			"customTitle": "Close"
 		},
 		"k-wfb00011": {
@@ -194,13 +242,15 @@
 				"tag": "svg",
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\"><path d=\"M3.5 3.5l9 9m0-9-9 9\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>",
 				"name": "Close",
-				"attributes": {}
+				"attributes": []
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-wfb00011",
 			"parentId": "k-wfb00010",
-			"styleIds": ["k-afb00011"]
+			"styleIds": [
+				"k-afb00011"
+			]
 		}
 	},
 	"styles": {
@@ -294,5 +344,5 @@
 		}
 	},
 	"root": "k-wfb00001",
-	"customFonts": {}
+	"customFonts": []
 }

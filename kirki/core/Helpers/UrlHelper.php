@@ -33,6 +33,7 @@ class UrlHelper
     protected const ROUTES = [
         'v1' => [
             'builder-assets'        => ['GET', 'builder-assets'],
+            'builder-currencies'    => ['GET', 'builder-currencies'],
             'filters.count'         => ['GET', 'filters/count'],
             'filters.render-batch'  => ['POST', 'filters/render-batch'],
             'global-assets.show'    => ['GET', 'global-assets/{asset}'],
@@ -41,7 +42,7 @@ class UrlHelper
             'cart.items.remove'     => ['DELETE', 'cart/items/{id}'],
             'wishlist.add'          => ['POST', 'account/wishlist'],
             'wishlist.remove'       => ['DELETE', 'account/wishlist/{id}'],
-            'reviews.store'         => ['POST', 'products/{id}/reviews'],
+            'reviews.store'         => ['POST', 'account/reviews'],
             'reviews.update'        => ['PUT', 'account/reviews/{id}'],
             'reviews.delete'        => ['DELETE', 'account/reviews/{id}'],
         ],

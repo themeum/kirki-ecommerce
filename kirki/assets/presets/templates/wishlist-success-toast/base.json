@@ -13,10 +13,14 @@
 				"assetId": "wishlist-success-toast"
 			},
 			"className": "",
-			"children": ["k-wst00002"],
+			"children": [
+				"k-wst00002"
+			],
 			"id": "k-wst00001",
 			"parentId": "body",
-			"styleIds": ["k-ast00001"],
+			"styleIds": [
+				"k-ast00001"
+			],
 			"customTitle": "wishlist-success-toast states"
 		},
 		"k-wst00002": {
@@ -47,10 +51,17 @@
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": ["k-wst00003", "k-wst00005", "k-wst00008", "k-wst00010"],
+			"children": [
+				"k-wst00003",
+				"k-wst00005",
+				"k-wst00008",
+				"k-wst00010"
+			],
 			"id": "k-wst00002",
 			"parentId": "k-wst00001",
-			"styleIds": ["k-ast00002"],
+			"styleIds": [
+				"k-ast00002"
+			],
 			"customTitle": "Added to wishlist"
 		},
 		"k-wst00003": {
@@ -63,10 +74,14 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": ["k-kz45nlvp"],
+			"children": [
+				"k-kz45nlvp"
+			],
 			"id": "k-wst00003",
 			"parentId": "k-wst00002",
-			"styleIds": ["k-ast00003"],
+			"styleIds": [
+				"k-ast00003"
+			],
 			"customTitle": "Status icon"
 		},
 		"k-kz45nlvp": {
@@ -91,7 +106,9 @@
 			"source": "kirki",
 			"id": "k-kz45nlvp",
 			"parentId": "k-wst00003",
-			"styleIds": ["k-97twnv69"],
+			"styleIds": [
+				"k-97twnv69"
+			],
 			"customTitle": "Heart icon"
 		},
 		"k-wst00005": {
@@ -104,10 +121,15 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": ["k-wst00006", "k-wst00007"],
+			"children": [
+				"k-wst00006",
+				"k-wst00007"
+			],
 			"id": "k-wst00005",
 			"parentId": "k-wst00002",
-			"styleIds": ["k-ast00005"],
+			"styleIds": [
+				"k-ast00005"
+			],
 			"customTitle": "Message"
 		},
 		"k-wst00006": {
@@ -117,13 +139,17 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["Added to wishlist"]
+				"contents": [
+					"Added to wishlist"
+				]
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-wst00006",
 			"parentId": "k-wst00005",
-			"styleIds": ["k-ast00006"]
+			"styleIds": [
+				"k-ast00006"
+			]
 		},
 		"k-wst00007": {
 			"visibility": true,
@@ -132,13 +158,17 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["Saved to your favorites."]
+				"contents": [
+					"Saved to your favorites."
+				]
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-wst00007",
 			"parentId": "k-wst00005",
-			"styleIds": ["k-ast00007"]
+			"styleIds": [
+				"k-ast00007"
+			]
 		},
 		"k-wst00008": {
 			"visibility": true,
@@ -147,15 +177,19 @@
 			"title": "Button",
 			"properties": {
 				"tag": "a",
-				"attributes": {},
+				"attributes": [],
 				"type": "view-wishlist"
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
-			"children": ["k-wst00009"],
+			"children": [
+				"k-wst00009"
+			],
 			"id": "k-wst00008",
 			"parentId": "k-wst00002",
-			"styleIds": ["k-ast00008"],
+			"styleIds": [
+				"k-ast00008"
+			],
 			"customTitle": "View wishlist"
 		},
 		"k-wst00009": {
@@ -165,13 +199,17 @@
 			"title": "Text",
 			"properties": {
 				"tag": "span",
-				"contents": ["View wishlist"]
+				"contents": [
+					"View wishlist"
+				]
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-wst00009",
 			"parentId": "k-wst00008",
-			"styleIds": ["k-ast00009"]
+			"styleIds": [
+				"k-ast00009"
+			]
 		},
 		"k-wst00010": {
 			"visibility": true,
@@ -188,10 +226,14 @@
 			},
 			"className": "",
 			"source": "kirki",
-			"children": ["k-wst00011"],
+			"children": [
+				"k-wst00011"
+			],
 			"id": "k-wst00010",
 			"parentId": "k-wst00002",
-			"styleIds": ["k-ast00010"],
+			"styleIds": [
+				"k-ast00010"
+			],
 			"customTitle": "Close"
 		},
 		"k-wst00011": {
@@ -203,13 +245,15 @@
 				"tag": "svg",
 				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\"><path d=\"M3.5 3.5l9 9m0-9-9 9\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>",
 				"name": "Close",
-				"attributes": {}
+				"attributes": []
 			},
 			"className": "",
 			"source": "kirki",
 			"id": "k-wst00011",
 			"parentId": "k-wst00010",
-			"styleIds": ["k-ast00011"]
+			"styleIds": [
+				"k-ast00011"
+			]
 		}
 	},
 	"styles": {

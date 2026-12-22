@@ -9,7 +9,7 @@
         "title": "Cart",
         "order": 40
       },
-      "title": "Add to carts",
+      "title": "Add to cart",
       "type": "element",
       "visibility": false,
       "variants": [
@@ -820,7 +820,7 @@
       ],
       "metadata": {
         "provider": "kirki-ecommerce",
-        "element": "kirki-ecom-item"
+        "element": "kirki-ecom-items"
       }
     },
     {
@@ -1119,7 +1119,7 @@
     },
     {
       "id": "filter-rating-item",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": {
         "id": "filter",
         "title": "Filter",
@@ -1271,6 +1271,30 @@
       "metadata": {
         "provider": "kirki-ecommerce",
         "element": "kirki-ecom-item"
+      }
+    },
+    {
+      "id": "form",
+      "version": "1.0.1",
+      "category": {
+        "id": "product-list",
+        "title": "Product list",
+        "order": 10
+      },
+      "title": "Form",
+      "type": "element",
+      "visibility": false,
+      "variants": [
+        {
+          "title": "Default",
+          "id": "base",
+          "template": "templates/form/base.json",
+          "isDefault": true
+        }
+      ],
+      "metadata": {
+        "provider": "kirki-ecommerce",
+        "element": "div"
       }
     }
   ]

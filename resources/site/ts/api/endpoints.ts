@@ -22,7 +22,12 @@ export const ENDPOINTS = {
     addressSingle: (id: number | string) => `/account/addresses/${id}`,
     addressSetDefault: (id: number | string) => `/account/addresses/${id}/set-default`,
     orders: '/account/orders',
+    reviews: '/account/reviews',
+    reviewSingle: (id: number) => `/account/reviews/${id}`,
     resendVerificationEmail: '/account/resend-verification-email',
+  },
+  products: {
+    reviews: (id: number) => `/products/${id}/reviews`,
   },
   wishlist: {
     root: '/account/wishlist',
