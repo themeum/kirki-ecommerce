@@ -80,7 +80,7 @@ Do not add parallel rendering paths.
 
 ```text
 kirki/
-  conf.js                           Insert-panel prebuilt URL from localized PHP data
+  conf.js                           Insert-panel asset URL: local (localized PHP data), or S3 in production builds once set
   routes/api.php                    REST routes (kirki/ecommerce/v1), loaded by the plugin's router
   assets/
     prebuilts/

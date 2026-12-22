@@ -34,7 +34,11 @@ export default defineConfig(({ mode }) => {
     root: __dirname,
     resolve: { dedupe: ["react", "react-dom"] },
     // Not a library build, so Vite would leave this for React to read at runtime.
-    define: { "process.env.NODE_ENV": '"production"' },
+    // BUILD_ENV picks the asset base URL in conf.js (same switch as Kirki's builder/variables.js).
+    define: {
+      "process.env.NODE_ENV": '"production"',
+      "process.env.BUILD_ENV": JSON.stringify(process.env.BUILD_ENV || "development"),
+    },
     // The module writes JSX in .js files. Vite's esbuild plugin skips .js unless exclude is set.
     esbuild: { loader: "jsx", include: /kirki\/src\/.*\.js$/, exclude: [] },
     build: {
