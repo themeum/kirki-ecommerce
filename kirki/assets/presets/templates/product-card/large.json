@@ -593,7 +593,7 @@
 			"type": "class",
 			"name": "k-snx1hyhc",
 			"variant": {
-				"md": "height:max-content;width:stretch;display:flex;flex-direction:column;row-gap:10px;column-gap:10px;flex-shrink:0;min-height:0.0001px;position:relative;border-radius:0px;overflow:visible;"
+				"md": "height:max-content;width:stretch;display:flex;flex-direction:column;row-gap:10px;column-gap:10px;flex-shrink:0;min-height:0.0001px;position:relative;border-radius:0px;overflow:visible;max-height:310px;"
 			}
 		},
 		"k-i6hn1ph3": {
@@ -609,7 +609,7 @@
 			"type": "class",
 			"name": "k-zr0dlrmo",
 			"variant": {
-				"md": "border-radius:8px;overflow:hidden;width:stretch;aspect-ratio:0.8;object-fit:cover;flex-shrink:1;height:auto;max-width:100%;margin:0px;"
+				"md": "border-radius:8px;overflow:hidden;width:stretch;aspect-ratio:0.8;object-fit:cover;flex-shrink:1;height:auto;max-width:100%;max-height:383px;margin:0px;"
 			}
 		},
 		"k-6iqmd207": {

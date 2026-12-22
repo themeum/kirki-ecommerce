@@ -436,7 +436,7 @@
 			"type": "class",
 			"name": "k-cph8zsec",
 			"variant": {
-				"md": "height:max-content;width:25%;display:flex;flex-direction:column;row-gap:10px;column-gap:10px;flex-shrink:0;min-height:0.0001px;position:relative;border-radius:0px;overflow:visible;max-width:100%;"
+				"md": "height:max-content;width:25%;display:flex;flex-direction:column;row-gap:10px;column-gap:10px;flex-shrink:0;min-height:0.0001px;position:relative;border-radius:0px;overflow:visible;max-height:200px;max-width:100%;"
 			}
 		},
 		"k-ic8oqe3n": {
@@ -452,7 +452,7 @@
 			"type": "class",
 			"name": "k-guoof3fw",
 			"variant": {
-				"md": "border-radius:8px;overflow:hidden;width:100%;aspect-ratio:0.8;object-fit:cover;flex-shrink:1;height:auto;margin:0px;"
+				"md": "border-radius:8px;overflow:hidden;width:100%;aspect-ratio:0.8;object-fit:cover;flex-shrink:1;height:250.00px;margin:0px;"
 			}
 		},
 		"k-krb1x92p": {

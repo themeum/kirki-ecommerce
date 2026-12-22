@@ -585,7 +585,7 @@
 			"type": "class",
 			"name": "k-544xu3po",
 			"variant": {
-				"md": "display:flex;flex-direction:column;align-items:flex-start;row-gap:12px;width:stretch;justify-content:space-between;max-width:100%;column-gap:12px;height:stretch;background-color:rgba(255, 255, 255, 1);margin:0px;"
+				"md": "display:flex;flex-direction:column;align-items:flex-start;row-gap:12px;width:stretch;justify-content:space-between;max-width:320px;column-gap:12px;height:stretch;background-color:rgba(255, 255, 255, 1);margin:0px;"
 			}
 		},
 		"k-rgbgf740": {
@@ -593,7 +593,7 @@
 			"type": "class",
 			"name": "k-rgbgf740",
 			"variant": {
-				"md": "height:max-content;width:stretch;display:flex;flex-direction:column;row-gap:10px;column-gap:10px;flex-shrink:0;min-height:0.0001px;position:relative;border-radius:0px;overflow:visible;"
+				"md": "height:max-content;width:stretch;display:flex;flex-direction:column;row-gap:10px;column-gap:10px;flex-shrink:0;min-height:0.0001px;position:relative;border-radius:0px;overflow:visible;max-height:200px;"
 			}
 		},
 		"k-1vb4jow9": {
