@@ -17,6 +17,8 @@ defined('ABSPATH') || exit;
 use Kirki\Ecommerce\App\Supports\Icon;
 use Kirki\Ecommerce\App\Supports\Url;
 
+use function Kirki\Ecommerce\Framework\include_view;
+
 $product = $data['product'] ?? null;
 
 if (! is_array($product) || empty($product)) {
@@ -40,6 +42,7 @@ $variant_id              = $product['variant_id'];
 $cart_url                = $product['cart_url'];
 $is_wishlisted           = $product['is_wishlisted'];
 $display_context         = $data['context'] ?? null;
+$review_count            = (int) ($product['review_count'] ?? 0);
 ?>
 <div class="kecom-product-card" x-data="<?php printf('wishlist(%d, %s, \'%s\')', (int) $product_id, $is_wishlisted ? 'true' : 'false', esc_js($display_context)); ?>">
     <a href="<?php echo esc_url($product_url); ?>" class="kecom-product-card-image">
@@ -65,6 +68,12 @@ $display_context         = $data['context'] ?? null;
             <span class="kecom-product-card-category"><?php echo esc_html($category_name); ?></span>
         <?php endif; ?>
         <a href="<?php echo esc_url($product_url); ?>" class="kecom-product-card-title"><?php echo esc_html($title); ?></a>
+        <?php if ($review_count > 0) : ?>
+            <span class="kecom-rating">
+                <?php include_view('site.reviews.stars', ['rating' => $product['rating_average'], 'count' => $review_count]); ?>
+                <span class="kecom-rating-count" aria-hidden="true">(<?php echo esc_html(number_format_i18n($review_count)); ?>)</span>
+            </span>
+        <?php endif; ?>
     </div>
 
     <div class="kecom-product-card-footer">

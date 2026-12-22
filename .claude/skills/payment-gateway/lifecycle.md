@@ -256,6 +256,10 @@ throw removes the row. The return value is ignored.
   usually answers at once, Mercado Pago). Finish it with
   `Order::update_refund(UpdateRefundPayloadDTO::from_array(array_merge($refund->to_array(), ['invoiced_amount' => $refund->invoiced_amount, 'status' => RefundStatus::COMPLETED])))`.
 - A refund webhook must not complete the same refund twice.
+- `Order::update_refund()` opens its own transaction, and transactions do not nest, so do not call
+  it inside `DB::begin_transaction()`. To wait for the core refund transaction and to finish once:
+  read the pending row under the order lock, commit, then update, all inside a `Cache::lock()` on
+  the gateway's refund reference (`Paytabs::finish_refund()`).
 
 ## 9. Settings
 

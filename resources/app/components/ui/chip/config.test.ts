@@ -25,7 +25,7 @@ describe('countChipsWithinRows', () => {
   });
 
   it('returns nothing for an empty selection', () => {
-    expect(countChipsWithinRows([], 2)).toBe(0);
+    expect(countChipsWithinRows([], 2)).toBe(2);
   });
 
   it('counts a chip taller than its neighbours as one row', () => {

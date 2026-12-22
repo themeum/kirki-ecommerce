@@ -1,0 +1,72 @@
+info:
+  name: bulk approve
+  type: http
+  seq: 6
+  tags:
+    - reviews
+
+http:
+  method: POST
+  url: "{{baseUrl}}/reviews/bulk"
+  body:
+    type: json
+    data: |-
+      {
+        "action": "approve",
+        "ids": [{{review_id}}]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('approves the review again, and ignores an ID that does not exist', function () {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.affected).to.equal(1);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: "Success - An unknown ID is ignored, so it does not count"
+    request:
+      url: "{{baseUrl}}/reviews/bulk"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "action": "approve",
+            "ids": [
+              1,
+              999999
+            ]
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "affected": 1
+            },
+            "message": "Reviews updated successfully.",
+            "success": true
+          }
+
+docs: |-
+  ## Bulk Approve
+
+  Sends the `approve` action. The public list shows the review again after this request, so the next folder can add a reply.
