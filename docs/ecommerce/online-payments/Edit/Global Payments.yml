@@ -1,0 +1,29 @@
+info:
+  name: Global Payments
+  type: http
+  seq: 11
+  tags:
+    - online-payments
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/online-payments/global-payments"
+  body:
+    type: json
+    data: |-
+      {
+        "data": {
+          "app_id": "your-sandbox-app-id",
+          "app_key": "your-sandbox-app-key",
+          "country": "GB",
+          "sandbox": true
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
