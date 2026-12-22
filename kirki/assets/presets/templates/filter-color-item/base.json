@@ -6,10 +6,16 @@
 			"name": "states",
 			"title": "States",
 			"source": "kirki",
-			"children": ["k-fco00002", "k-fco00004", "k-fco00006"],
+			"children": [
+				"k-fco00002",
+				"k-fco00004",
+				"k-fco00006"
+			],
 			"collapse": false,
 			"parentId": "body",
-			"styleIds": ["k-fcos0001"],
+			"styleIds": [
+				"k-fcos0001"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div",
@@ -25,10 +31,14 @@
 			"name": "kirki-ecom-item",
 			"title": "Default",
 			"source": "KirkiEcommerce",
-			"children": ["k-fco00003"],
+			"children": [
+				"k-fco00003"
+			],
 			"collapse": false,
 			"parentId": "k-fco00001",
-			"styleIds": ["k-fcos0002"],
+			"styleIds": [
+				"k-fcos0002"
+			],
 			"className": "",
 			"properties": {
 				"tag": "label",
@@ -45,7 +55,9 @@
 			"children": [],
 			"collapse": false,
 			"parentId": "k-fco00002",
-			"styleIds": ["k-fcos0003"],
+			"styleIds": [
+				"k-fcos0003"
+			],
 			"className": "",
 			"properties": {
 				"tag": "input",
@@ -62,10 +74,14 @@
 			"name": "kirki-ecom-item",
 			"title": "Checked",
 			"source": "KirkiEcommerce",
-			"children": ["k-fco00005"],
+			"children": [
+				"k-fco00005"
+			],
 			"collapse": false,
 			"parentId": "k-fco00001",
-			"styleIds": ["k-fcos0004"],
+			"styleIds": [
+				"k-fcos0004"
+			],
 			"className": "",
 			"properties": {
 				"tag": "label",
@@ -82,7 +98,9 @@
 			"children": [],
 			"collapse": false,
 			"parentId": "k-fco00004",
-			"styleIds": ["k-fcos0005"],
+			"styleIds": [
+				"k-fcos0005"
+			],
 			"className": "",
 			"properties": {
 				"tag": "input",
@@ -99,10 +117,14 @@
 			"name": "kirki-ecom-item",
 			"title": "Disabled",
 			"source": "KirkiEcommerce",
-			"children": ["k-fco00007"],
+			"children": [
+				"k-fco00007"
+			],
 			"collapse": false,
 			"parentId": "k-fco00001",
-			"styleIds": ["k-fcos0006"],
+			"styleIds": [
+				"k-fcos0006"
+			],
 			"className": "",
 			"properties": {
 				"tag": "label",
@@ -119,7 +141,9 @@
 			"children": [],
 			"collapse": false,
 			"parentId": "k-fco00006",
-			"styleIds": ["k-fcos0007"],
+			"styleIds": [
+				"k-fcos0007"
+			],
 			"className": "",
 			"properties": {
 				"tag": "input",

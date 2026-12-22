@@ -12,9 +12,14 @@
 			},
 			"source": "kirki",
 			"className": "",
-			"children": ["k-vc7default", "k-vc7icon1"],
+			"children": [
+				"k-vc7default",
+				"k-vc7icon1"
+			],
 			"parentId": "body",
-			"styleIds": ["k-vc7sroot1"],
+			"styleIds": [
+				"k-vc7sroot1"
+			],
 			"visibility": true,
 			"collapse": false,
 			"customTitle": "View cart states"
@@ -28,13 +33,22 @@
 				"tag": "a",
 				"type": "view-cart",
 				"state": "default",
-				"settings": { "show": "mini-cart-overlay" },
-				"attributes": { "aria-label": "View cart", "href": "" }
+				"settings": {
+					"show": "mini-cart-overlay"
+				},
+				"attributes": {
+					"aria-label": "View cart",
+					"href": ""
+				}
 			},
 			"className": "",
-			"children": ["k-vc7svg001"],
+			"children": [
+				"k-vc7svg001"
+			],
 			"parentId": "k-vc7root1",
-			"styleIds": ["k-vc7sdef01"],
+			"styleIds": [
+				"k-vc7sdef01"
+			],
 			"visibility": true,
 			"collapse": false,
 			"template_mounted": true,
@@ -53,7 +67,9 @@
 			},
 			"className": "",
 			"parentId": "k-vc7default",
-			"styleIds": ["k-vc7ssvg01"],
+			"styleIds": [
+				"k-vc7ssvg01"
+			],
 			"visibility": true,
 			"collapse": false,
 			"customTitle": "Cart icon"
@@ -67,13 +83,23 @@
 				"tag": "a",
 				"type": "view-cart",
 				"state": "icon",
-				"settings": { "show": "mini-cart-overlay" },
-				"attributes": { "aria-label": "View cart", "href": "" }
+				"settings": {
+					"show": "mini-cart-overlay"
+				},
+				"attributes": {
+					"aria-label": "View cart",
+					"href": ""
+				}
 			},
 			"className": "",
-			"children": ["k-vc7svg002", "k-vc7count1"],
+			"children": [
+				"k-vc7svg002",
+				"k-vc7count1"
+			],
 			"parentId": "k-vc7root1",
-			"styleIds": ["k-vc7sicon1"],
+			"styleIds": [
+				"k-vc7sicon1"
+			],
 			"visibility": true,
 			"collapse": false,
 			"template_mounted": true,
@@ -92,7 +118,9 @@
 			},
 			"className": "",
 			"parentId": "k-vc7icon1",
-			"styleIds": ["k-vc7ssvg02"],
+			"styleIds": [
+				"k-vc7ssvg02"
+			],
 			"visibility": true,
 			"collapse": false,
 			"customTitle": "Cart icon"
@@ -105,11 +133,15 @@
 			"properties": {
 				"tag": "span",
 				"type": "cart-count",
-				"contents": ["4"]
+				"contents": [
+					"4"
+				]
 			},
 			"className": "",
 			"parentId": "k-vc7icon1",
-			"styleIds": ["k-vc7scount"],
+			"styleIds": [
+				"k-vc7scount"
+			],
 			"visibility": true,
 			"collapse": false,
 			"customTitle": "Cart count"
@@ -120,7 +152,9 @@
 			"id": "k-vc7sroot1",
 			"name": "k vc7sroot1",
 			"type": "class",
-			"variant": { "md": "display:flex;width:max-content;height:max-content;position:relative;" }
+			"variant": {
+				"md": "display:flex;width:max-content;height:max-content;position:relative;"
+			}
 		},
 		"k-vc7sdef01": {
 			"id": "k-vc7sdef01",
@@ -134,7 +168,9 @@
 			"id": "k-vc7ssvg01",
 			"name": "k vc7ssvg01",
 			"type": "class",
-			"variant": { "md": "display:block;width:48px;height:48px;flex-shrink:0;overflow:visible;" }
+			"variant": {
+				"md": "display:block;width:48px;height:48px;flex-shrink:0;overflow:visible;"
+			}
 		},
 		"k-vc7sicon1": {
 			"id": "k-vc7sicon1",
