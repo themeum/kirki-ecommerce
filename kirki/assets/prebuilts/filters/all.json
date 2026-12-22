@@ -120,6 +120,17 @@
 				]
 			},
 			{
+				"id": "filter-button",
+				"label": "element",
+				"title": "Filter Button",
+				"elementUrl": "/panel/elements/filter-button.json",
+				"previewImage": "/panel/elements/filter-button.webp",
+				"keywords": [
+					"toggle",
+					"filters"
+				]
+			},
+			{
 				"id": "selected-count",
 				"label": "element",
 				"title": "Selected Count",
