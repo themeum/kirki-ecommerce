@@ -24,9 +24,8 @@ the plan number, the attempt reference, the amount and the currency match the or
    ID** and **client secret** (the API username and password) and the **terminal API key**.
 2. Install and activate the plugin. Add it from **Settings → Payments → Payment Gateways**.
 3. Open Splitit in **Settings → Payments**. Enter the three values, keep **Sandbox Mode** on, and save.
-4. Copy the webhook URL that the Splitit dialog shows. In the Merchant Hub, set it for the **Plan Created
-   Succeeded** event and the **Refund Completed** event. If the Merchant Hub does not show these
-   events, ask Splitit support to set them ([section 6](#6-webhooks)).
+4. Copy the webhook URL that the Splitit dialog shows. In the Merchant Hub, set it for the events in the
+   [section 6](#6-webhooks) table. If the Merchant Hub does not show them, ask Splitit support to set them.
 5. Make a test order and pay on the Splitit page with a Splitit test card.
 6. When the test passes, go live: enter the live API client ID, secret and terminal API key, turn off
    **Sandbox Mode**, and set the webhook URLs again in the live Merchant Hub.
@@ -74,7 +73,7 @@ minute before it expires.
 - **Payment page time.** Splitit sets how long the page works. For the Splitit hosted form, the
   documentation says one hour. After that the shopper must place the order again.
 - **Webhook delivery.** The store has no scheduled checks. It depends on the return and the webhook.
-  Splitit sends a webhook again every hour for 24 hours, until the store answers HTTP 200. See
+  Splitit sends a webhook again, up to 9 times over 43 hours, until the store answers HTTP 200, 201 or 202. See
   [section 6](#6-webhooks).
 
 ---
@@ -132,7 +131,7 @@ plan does not change the order. Refund it in the Splitit Merchant Hub.
 ### Lost return
 
 If the shopper closes the browser after the payment, the webhook finds the payment. If the webhook is
-lost too (the store was down for more than 24 hours), the order stays unpaid although Splitit has the
+lost too (the store was down for more than 43 hours), the order stays unpaid although Splitit has the
 plan. Check the Splitit Merchant Hub, and mark the order paid by hand.
 
 ---
@@ -165,28 +164,36 @@ register them.
 
 1. Open **Settings → Payments → Splitit** and copy the webhook URL that the dialog shows.
 2. In the Splitit Merchant Hub (sandbox for sandbox values, live for live values), set this URL for the
-   **Plan Created Succeeded** event and the **Refund Completed** event. If you cannot find them, ask
-   Splitit support.
+   events in the table below. **Plan Created Succeeded** and **Refund Completed** are required. The others
+   keep the order status correct when you change something in the Merchant Hub. If you cannot find them,
+   ask Splitit support.
 
 **Do not ask Splitit support to add the terminal API key to the webhook URL.** Splitit offers
 "parameterized webhooks" that do this. The URL would then hold a secret.
 
-The store listens to two events:
+The store listens to these events:
 
 | Event | Action |
 |---|---|
-| `PlanCreatedSucceeded` | Read the plan and confirm it. |
-| `RefundCompleted` | Read the plan, find the refund, and complete or cancel the pending refund. |
+| `PlanCreatedSucceeded` | Read the plan and confirm it. **Required.** |
+| `RefundCompleted` | Read the plan, find the refund, and complete or cancel the pending refund. **Required.** |
+| `RefundSucceeded`, `RefundFailed` | These carry no refund ID. Read the plan and check every pending refund of the order. |
+| `PlanCancelledSucceeded`, `PlanDeleted` | Read the plan. If it is canceled or deleted, an unpaid order fails and a paid order goes **on hold**. |
+| Dispute events (`DisputeStatus` Open, Pending, UnderReview, Lost) | A paid order goes **on hold** and a critical log entry is written. The store never refunds or cancels it. Handle the dispute in the Merchant Hub. |
+| Dispute won | Log entry only. |
 | Other events | No action, HTTP 200 |
 
+The dispute handling follows the example bodies in the Splitit documentation. It has not been tested with
+a real dispute.
+
 A webhook is only a hint: the store always reads the plan from the API. Splitit signs its webhooks with
-the headers `X-Splitit-Signature` and `X-Splitit-IdempotencyKey`. The store does not check them,
+the headers `X-Splitit-Signature`, `X-Splitit-Signature-Key-Id` and `X-Splitit-IdempotencyKey`. The store does not check them,
 because the API answer decides and a forged webhook can only make the store read a plan of your own
 account. A key change on the Splitit side can never stop a real payment.
 
 The store answers every webhook that it handles or ignores with HTTP 200. It answers HTTP 400 only when
 the Splitit API gives no clear result, or when a refund row is not saved yet. Splitit then sends the
-webhook again, every hour, for 24 hours. After that, Splitit sends nothing.
+webhook again after 3 seconds, 10 seconds, 30 seconds, 10 minutes, 1 hour, 6 hours, 12 hours and 24 hours. After the last try, Splitit sends nothing.
 
 ---
 
@@ -221,10 +228,13 @@ Splitit's own WooCommerce plugin does more. This plugin has none of the followin
   warns you. This plugin shows the URL only.
 - **No check of the webhook signature.** The API answer decides.
 - **No recovery job, no daily refund job.** The store does not poll Splitit. A webhook that Splitit does
-  not deliver within 24 hours is lost. A payment or a refund then stays open until you fix it by hand.
+  not deliver within 43 hours is lost. A payment or a refund then stays open until you fix it by hand.
 - **No order creation from a webhook.** The order exists before the shopper pays.
 - **No limits from the account.** The official plugin reads the amount range and the number of
   installments from your account. This plugin leaves these checks to Splitit.
 - **No currency list.** Splitit refuses a currency that your terminal does not have.
-- **No dispute handling, no plan updates after the sale, and no saved cards.** Handle these in the
-  Splitit Merchant Hub.
+- **Disputes only hold the order.** The store puts a paid order on hold. It does not follow the dispute
+  to the end, and it does not release the hold when you win.
+- **No plan updates after the sale, no saved cards, and no link to refunds that you start in the Merchant
+  Hub.** Handle these in the Splitit Merchant Hub. A refund that you start there does not create a refund
+  in the store.

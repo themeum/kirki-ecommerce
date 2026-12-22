@@ -281,3 +281,26 @@ message and start no payment.
 
 - **WHEN** the order currency is not enabled for the merchant's Splitit terminal
 - **THEN** the create call fails, the customer sees an error, and a log entry holds Splitit's message
+
+### Requirement: Changes made in Splitit reach the order
+The add-on SHALL read the plan from the Splitit API for a plan-canceled, plan-deleted, refund-succeeded, refund-failed or dispute event, and SHALL act only on what the API shows. A canceled or deleted plan SHALL fail an unpaid order and put a paid order on hold. A dispute that is open, pending, under review or lost SHALL put a paid order on hold, and the add-on SHALL NOT refund or cancel the order. A refund-succeeded or refund-failed event, which carries no refund ID, SHALL complete or cancel the pending refunds of the order that the plan lists.
+
+#### Scenario: Plan canceled in Splitit after payment
+- **WHEN** a plan-canceled event arrives for a paid order and the API reports the plan as canceled
+- **THEN** the order goes on hold and a critical log entry is written
+
+#### Scenario: Plan still active
+- **WHEN** a plan-canceled event arrives and the API reports the plan as active
+- **THEN** the order does not change
+
+#### Scenario: Dispute opened
+- **WHEN** a dispute webhook with status Open arrives for a paid order
+- **THEN** the order goes on hold, a critical log entry is written, and no refund is made
+
+#### Scenario: Refund failed event
+- **WHEN** a refund-failed event arrives and the plan lists the pending refund as failed
+- **THEN** the pending refund row is cancelled
+
+#### Scenario: Unclear API result
+- **WHEN** the API gives no clear result while one of these events is handled
+- **THEN** the webhook answers false so that Splitit sends it again

@@ -259,6 +259,11 @@ throw removes the row. The return value is ignored.
   `true` (a `false` makes the gateway send it again for nothing). Answer `false` for a missing row only
   when the refund reference has the shape that this store makes: core commits the row after `refund()`
   returns, so a webhook that arrives first finds no row, and a retry then helps (Splitit).
+- Read the vendor's full webhook list, with the example bodies, before you choose the events. Some refund
+  events carry the plan only (Splitit `RefundSucceeded`, `RefundFailed`): read the plan and check every
+  pending row of the order. A dispute body can have no event-type field (Splitit): detect it by its own
+  status field. A paid order that a dispute or a plan cancel touches goes on hold; the add-on never
+  refunds or cancels it by itself.
 - `Order::update_refund()` opens its own transaction, and transactions do not nest, so do not call
   it inside `DB::begin_transaction()`. To wait for the core refund transaction and to finish once:
   read the pending row under the order lock, commit, then update, all inside a `Cache::lock()` on

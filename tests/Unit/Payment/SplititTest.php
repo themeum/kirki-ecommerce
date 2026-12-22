@@ -1085,6 +1085,16 @@ class SplititTest extends TestCase
         $this->assertFalse($this->make_provider()->handle_notification($this->refund_event()));
 
         $this->assertSame([], $this->refund_updates);
+        $this->assertSame([], $this->logs_of('warning'));
+    }
+
+    public function test_an_unknown_refund_status_answers_false_and_logs(): void
+    {
+        $this->seed_pending_refund();
+        $this->respond_plan(['Refunds' => [$this->plan_refund('Reversed')]]);
+
+        $this->assertFalse($this->make_provider()->handle_notification($this->refund_event()));
+
         $this->assert_logged('warning', 'does not know as done or failed');
     }
 
@@ -1094,6 +1104,172 @@ class SplititTest extends TestCase
         $this->respond_plan(['Refunds' => []]);
 
         $this->assertFalse($this->make_provider()->handle_notification($this->refund_event()));
+    }
+
+    // Refund succeeded and refund failed events carry the plan only.
+
+    public function test_a_refund_failed_event_cancels_the_pending_row(): void
+    {
+        $this->seed_pending_refund();
+        $this->respond_plan(['Refunds' => [$this->plan_refund('Failed')]]);
+
+        $this->assertTrue($this->make_provider()->handle_notification($this->plan_only_event('RefundFailed')));
+
+        $this->assertSame([RefundStatus::CANCELLED], array_map(fn($update) => $update->status, $this->refund_updates));
+    }
+
+    public function test_a_refund_succeeded_event_completes_the_pending_row(): void
+    {
+        $this->seed_pending_refund();
+        $this->respond_plan(['Refunds' => [$this->plan_refund('Success')]]);
+
+        $this->assertTrue($this->make_provider()->handle_notification($this->plan_only_event('RefundSucceeded')));
+
+        $this->assertSame([RefundStatus::COMPLETED], array_map(fn($update) => $update->status, $this->refund_updates));
+    }
+
+    public function test_a_plan_only_refund_event_answers_false_while_the_refund_is_pending(): void
+    {
+        $this->seed_pending_refund();
+        $this->respond_plan(['Refunds' => [$this->plan_refund('Pending')]]);
+
+        $this->assertFalse($this->make_provider()->handle_notification($this->plan_only_event('RefundFailed')));
+
+        $this->assertSame([], $this->refund_updates);
+    }
+
+    public function test_a_plan_only_refund_event_with_no_pending_row_makes_no_call(): void
+    {
+        $this->prepare_paid_order(static::PLAN);
+
+        $this->assertTrue($this->make_provider()->handle_notification($this->plan_only_event('RefundSucceeded')));
+
+        $this->assertSame([], $this->client_calls);
+    }
+
+    public function test_a_plan_only_refund_event_with_an_unclear_api_result_answers_false(): void
+    {
+        $this->seed_pending_refund();
+        $this->respond_plan_error(new SplititUnknownResultException('x'));
+
+        $this->assertFalse($this->make_provider()->handle_notification($this->plan_only_event('RefundFailed')));
+    }
+
+    // Plan canceled or deleted.
+
+    public function test_a_canceled_plan_event_fails_an_unpaid_order(): void
+    {
+        $this->respond_plan(['Status' => 'Canceled', 'Authorization' => ['Status' => 'Failed']]);
+
+        $this->assertTrue($this->make_provider()->handle_notification($this->plan_only_event('PlanCancelledSucceeded')));
+
+        $this->assertSame(1, $this->count_order_calls('mark_payment_as_failed'));
+    }
+
+    public function test_a_canceled_plan_event_puts_a_paid_order_on_hold(): void
+    {
+        $this->prepare_paid_order(static::PLAN);
+        $this->respond_plan(['Status' => 'Canceled']);
+
+        $this->assertTrue($this->make_provider()->handle_notification($this->plan_only_event('PlanDeleted')));
+
+        $this->assertSame(1, $this->count_order_calls('mark_as_on_hold'));
+        $this->assertSame(PaymentStatus::PAID, $this->order->payment_status);
+        $this->assert_logged('critical', 'canceled or deleted in Splitit');
+    }
+
+    public function test_a_cancel_event_does_nothing_when_the_plan_is_still_active(): void
+    {
+        $this->prepare_paid_order(static::PLAN);
+        $this->respond_plan(['Status' => 'InProgress']);
+
+        $this->assertTrue($this->make_provider()->handle_notification($this->plan_only_event('PlanCancelledSucceeded')));
+
+        $this->assertSame(0, $this->count_order_calls('mark_as_on_hold'));
+    }
+
+    public function test_a_cancel_event_does_not_hold_a_refunded_order(): void
+    {
+        $this->prepare_paid_order(static::PLAN);
+        $this->order->payment_status = PaymentStatus::REFUNDED;
+
+        $this->assertTrue($this->make_provider()->handle_notification($this->plan_only_event('PlanDeleted')));
+
+        $this->assertSame([], $this->client_calls);
+        $this->assertSame(0, $this->count_order_calls('mark_as_on_hold'));
+    }
+
+    public function test_a_cancel_event_with_an_unclear_api_result_answers_false(): void
+    {
+        $this->prepare_paid_order(static::PLAN);
+        $this->respond_plan_error(new SplititUnknownResultException('x'));
+
+        $this->assertFalse($this->make_provider()->handle_notification($this->plan_only_event('PlanDeleted')));
+        $this->assertSame(0, $this->count_order_calls('mark_as_on_hold'));
+    }
+
+    // Disputes: a different body with no event type.
+
+    /**
+     * @dataProvider holding_dispute_statuses
+     */
+    public function test_a_dispute_puts_a_paid_order_on_hold(string $status): void
+    {
+        $this->prepare_paid_order(static::PLAN);
+        $this->respond_plan();
+
+        $this->assertTrue($this->make_provider()->handle_notification($this->dispute_event($status)));
+
+        $this->assertSame(1, $this->count_order_calls('mark_as_on_hold'));
+        $this->assertSame(PaymentStatus::PAID, $this->order->payment_status);
+        $this->assert_logged('critical', 'DSP_abc');
+    }
+
+    public function holding_dispute_statuses(): array
+    {
+        return [['Open'], ['Pending'], ['UnderReview'], ['Lost']];
+    }
+
+    public function test_a_won_dispute_only_logs(): void
+    {
+        $this->prepare_paid_order(static::PLAN);
+
+        $this->assertTrue($this->make_provider()->handle_notification($this->dispute_event('Won')));
+
+        $this->assertSame(0, $this->count_order_calls('mark_as_on_hold'));
+        $this->assertSame([], $this->client_calls);
+        $this->assert_logged('info', 'was won');
+    }
+
+    public function test_a_dispute_for_an_unpaid_or_unknown_order_makes_no_call(): void
+    {
+        $this->assertTrue($this->make_provider()->handle_notification($this->dispute_event('Open', static::OTHER_PLAN)));
+        $this->assertTrue($this->make_provider()->handle_notification($this->dispute_event('Open')));
+
+        $this->assertSame([], $this->client_calls);
+        $this->assertSame(0, $this->count_order_calls('mark_as_on_hold'));
+    }
+
+    public function test_a_dispute_with_an_unclear_api_result_answers_false(): void
+    {
+        $this->prepare_paid_order(static::PLAN);
+        $this->respond_plan_error(new SplititUnknownResultException('x'));
+
+        $this->assertFalse($this->make_provider()->handle_notification($this->dispute_event('Open')));
+        $this->assertSame(0, $this->count_order_calls('mark_as_on_hold'));
+    }
+
+    public function test_a_dispute_id_with_odd_characters_is_not_logged(): void
+    {
+        $this->prepare_paid_order(static::PLAN);
+        $this->respond_plan();
+
+        $this->make_provider()->handle_notification($this->dispute_event('Open', static::PLAN, "DSP\nFAKE ENTRY"));
+
+        $this->assertSame(1, $this->count_order_calls('mark_as_on_hold'));
+        foreach ($this->logs as $log) {
+            $this->assertStringNotContainsString('FAKE ENTRY', $log[1]);
+        }
     }
 
     public function test_an_unknown_api_result_on_a_refund_webhook_answers_false(): void
@@ -1450,6 +1626,23 @@ class SplititTest extends TestCase
         return (string) json_encode([
             'InstallmentPlanEventType' => 'PlanCreatedSucceeded',
             'InstallmentPlan' => array_merge(['InstallmentPlanNumber' => $plan_number, 'RefOrderNumber' => static::REFERENCE], $plan_extra),
+        ]);
+    }
+
+    protected function plan_only_event(string $type, string $plan_number = self::PLAN): string
+    {
+        return (string) json_encode(['InstallmentPlanEventType' => $type, 'InstallmentPlan' => ['InstallmentPlanNumber' => $plan_number]]);
+    }
+
+    protected function dispute_event(string $status, string $plan_number = self::PLAN, string $dispute_id = 'DSP_abc'): string
+    {
+        return (string) json_encode([
+            'InstallmentPlanNumber' => $plan_number,
+            'DisputeStatus' => $status,
+            'DisputeCreatedDate' => '2026-11-14T05:44:34.3564309+00:00',
+            'Amount' => 50,
+            'CurrencyCode' => 'USD',
+            'DisputeId' => $dispute_id,
         ]);
     }
 

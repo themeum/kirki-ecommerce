@@ -337,10 +337,15 @@ class Splitit extends PaymentProvider
         $decoded = json_decode($raw_body, true);
         $event = is_array($decoded) ? $decoded : [];
         $name = $this->field($event, 'InstallmentPlanEventType');
+        $plan_number = $this->event_plan_number($event);
+
+        // A dispute webhook has a different body: no event type, and a DisputeStatus field.
+        if ($name === '' && isset($event['DisputeStatus'])) {
+            return $this->handle_dispute($event);
+        }
 
         if ($name === SplititConstant::EVENT_PLAN_CREATED) {
-            $plan = is_array($event['InstallmentPlan'] ?? null) ? $event['InstallmentPlan'] : [];
-            $order = $this->find_order_for_plan($this->field($plan, 'InstallmentPlanNumber'));
+            $order = $this->find_order_for_plan($plan_number);
 
             // Other integrations on the same terminal and older attempts match no order.
             return $order ? $this->confirm_attempt($order) !== SplititConstant::OUTCOME_UNKNOWN : true;
@@ -350,7 +355,225 @@ class Splitit extends PaymentProvider
             return $this->confirm_refund($event);
         }
 
+        // These refund events carry the plan only, so the pending refunds of the order are checked.
+        if (in_array($name, [SplititConstant::EVENT_REFUND_SUCCEEDED, SplititConstant::EVENT_REFUND_FAILED], true)) {
+            return $this->reconcile_refunds($plan_number);
+        }
+
+        if (in_array($name, [SplititConstant::EVENT_PLAN_CANCELLED, SplititConstant::EVENT_PLAN_DELETED], true)) {
+            return $this->handle_plan_ended($plan_number);
+        }
+
         return true;
+    }
+
+    /**
+     * Get the plan number of a webhook body. Most events nest the plan, and a dispute has it at the top.
+     *
+     * @param array<string, mixed> $event The webhook body.
+     * @return string
+     */
+    protected function event_plan_number(array $event): string
+    {
+        $plan = is_array($event['InstallmentPlan'] ?? null) ? $event['InstallmentPlan'] : $event;
+
+        return $this->field($plan, 'InstallmentPlanNumber');
+    }
+
+    /**
+     * Read a plan from the API. A refusal is logged and gives null.
+     *
+     * @param string $plan_number
+     * @return array<string, mixed>|null
+     * @throws SplititUnknownResultException If the API gives no clear result.
+     */
+    protected function fetch_plan(string $plan_number): ?array
+    {
+        try {
+            return $this->get_client()->get_plan($plan_number);
+        } catch (SplititUnknownResultException $e) {
+            throw $e;
+        } catch (Exception $e) {
+            Log::warning(sprintf('Splitit plan %s cannot be read: %s', $plan_number, $e->getMessage()));
+
+            return null;
+        }
+    }
+
+    /**
+     * Handle a plan that was canceled or deleted in Splitit. The plan status from the API decides.
+     * An unpaid order fails. A paid order goes on hold, because the merchant must check the plan.
+     *
+     * @param string $plan_number
+     * @return bool False when a retry can help.
+     */
+    protected function handle_plan_ended(string $plan_number): bool
+    {
+        $order = $this->find_order_for_plan($plan_number);
+
+        if (!$order) {
+            return true;
+        }
+
+        if (!$this->is_settled($order)) {
+            return $this->confirm_attempt($order) !== SplititConstant::OUTCOME_UNKNOWN;
+        }
+
+        if ($order->payment_status !== PaymentStatus::PAID) {
+            return true;
+        }
+
+        try {
+            $plan = $this->fetch_plan($plan_number);
+        } catch (SplititUnknownResultException $e) {
+            return false;
+        }
+
+        if (!$plan || !$this->is_attempt_plan($order, $plan) || !in_array($this->field($plan, 'Status'), SplititConstant::FINAL_FAILED_PLAN_STATUSES, true)) {
+            return true;
+        }
+
+        try {
+            $this->hold_order($order);
+        } catch (Throwable $e) {
+            Log::critical(sprintf('Splitit plan %s of order %d was canceled, but the order did not go on hold: %s', $plan_number, $order->id, $e->getMessage()));
+
+            return false;
+        }
+
+        Log::critical(sprintf('Splitit plan %s of the paid order %d was canceled or deleted in Splitit. The order is on hold. Check the plan in the Splitit Merchant Hub.', $plan_number, $order->id));
+
+        return true;
+    }
+
+    /**
+     * Handle a dispute webhook. A dispute that is open, pending, under review or lost puts a paid
+     * order on hold. The order is never refunded or canceled here. The API read proves that the plan
+     * belongs to this account.
+     *
+     * @param array<string, mixed> $event The dispute body.
+     * @return bool False when a retry can help.
+     */
+    protected function handle_dispute(array $event): bool
+    {
+        $status = strtolower($this->field($event, 'DisputeStatus'));
+        $plan_number = $this->event_plan_number($event);
+        $order = $this->find_order_for_plan($plan_number);
+
+        if (!$order || $order->payment_status !== PaymentStatus::PAID) {
+            return true;
+        }
+
+        $dispute_id = $this->field($event, 'DisputeId');
+        $dispute_id = preg_match(SplititConstant::DISPUTE_ID_PATTERN, $dispute_id) ? $dispute_id : '';
+
+        if ($status === SplititConstant::DISPUTE_STATUS_WON) {
+            Log::info(sprintf('Splitit dispute %s of order %d was won.', $dispute_id, $order->id));
+
+            return true;
+        }
+
+        if (!in_array($status, SplititConstant::DISPUTE_HOLD_STATUSES, true)) {
+            return true;
+        }
+
+        try {
+            $plan = $this->fetch_plan($plan_number);
+        } catch (SplititUnknownResultException $e) {
+            return false;
+        }
+
+        if (!$plan || !$this->is_attempt_plan($order, $plan)) {
+            return true;
+        }
+
+        try {
+            $this->hold_order($order);
+        } catch (Throwable $e) {
+            Log::critical(sprintf('Splitit dispute %s of order %d: the order did not go on hold: %s', $dispute_id, $order->id, $e->getMessage()));
+
+            return false;
+        }
+
+        Log::critical(sprintf('Splitit dispute %s of order %d has the status "%s". The order is on hold. Handle the dispute in the Splitit Merchant Hub.', $dispute_id, $order->id, $status));
+
+        return true;
+    }
+
+    /**
+     * Check the pending refunds of an order against the plan. The refund-succeeded and refund-failed
+     * events carry no refund ID, so each pending row is matched by its refund ID or its reference.
+     *
+     * @param string $plan_number
+     * @return bool False when a pending refund is not final yet or the API gave no clear result, so Splitit sends the webhook again.
+     */
+    protected function reconcile_refunds(string $plan_number): bool
+    {
+        $order = $this->find_order_for_plan($plan_number);
+
+        if (!$order) {
+            return true;
+        }
+
+        $pending = [];
+
+        foreach ($order->refunds()->get() as $refund) {
+            if ($refund->status === RefundStatus::PENDING) {
+                $pending[] = $refund;
+            }
+        }
+
+        if (!$pending) {
+            return true;
+        }
+
+        try {
+            $plan = $this->fetch_plan($plan_number);
+        } catch (SplititUnknownResultException $e) {
+            return false;
+        }
+
+        if (!$plan) {
+            return true;
+        }
+
+        $is_open = false;
+
+        foreach ($pending as $refund) {
+            $item = $this->find_plan_refund($order, $refund, is_array($plan['Refunds'] ?? null) ? $plan['Refunds'] : []);
+            $refund_id = $item ? $this->field($item, 'RefundId') : '';
+
+            if (!$item || !preg_match(SplititConstant::REFUND_ID_PATTERN, $refund_id) || !$this->apply_refund_status($order, $refund, $refund_id, $item)) {
+                $is_open = true;
+            }
+        }
+
+        return !$is_open;
+    }
+
+    /**
+     * Find the plan's refund item of a refund row, by the stored refund ID or else by the reference.
+     *
+     * @param Order             $order
+     * @param Refund            $refund
+     * @param array<int, mixed> $items  The refunds of the plan.
+     * @return array<string, mixed>|null
+     */
+    protected function find_plan_refund(Order $order, Refund $refund, array $items): ?array
+    {
+        $stored_id = (string) $refund->refund_id;
+
+        foreach ($items as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+
+            if ($stored_id !== '' ? hash_equals($stored_id, $this->field($item, 'RefundId')) : hash_equals($this->refund_reference($order, $refund), $this->field($item, 'ReferenceId'))) {
+                return $item;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -934,6 +1157,11 @@ class Splitit extends PaymentProvider
             Log::warning(sprintf('Splitit failed refund %d of order %d. Check it in the Splitit Merchant Hub.', (int) $refund->id, $order->id));
 
             return true;
+        }
+
+        // A refund that Splitit still processes is normal. A later webhook or a retry settles it.
+        if ($status === SplititConstant::REFUND_STATUS_PENDING) {
+            return false;
         }
 
         Log::warning(sprintf('Splitit refund %d of order %d has the status "%s", which the add-on does not know as done or failed.', (int) $refund->id, $order->id, $status));

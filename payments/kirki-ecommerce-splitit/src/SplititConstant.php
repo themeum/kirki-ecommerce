@@ -81,6 +81,16 @@ class SplititConstant
 
     const EVENT_PLAN_CREATED = 'PlanCreatedSucceeded';
     const EVENT_REFUND_COMPLETED = 'RefundCompleted';
+    const EVENT_REFUND_SUCCEEDED = 'RefundSucceeded';
+    const EVENT_REFUND_FAILED = 'RefundFailed';
+    const EVENT_PLAN_CANCELLED = 'PlanCancelledSucceeded';
+    const EVENT_PLAN_DELETED = 'PlanDeleted';
+
+    // A dispute webhook has no event type. It has a DisputeStatus field instead (Open, Pending, UnderReview, Lost, Won).
+
+    const DISPUTE_STATUS_WON = 'won';
+    const DISPUTE_HOLD_STATUSES = ['open', 'pending', 'underreview', 'lost'];
+    const DISPUTE_ID_PATTERN = '/^[A-Za-z0-9_-]{1,64}$/';
 
     // Plan statuses (InstallmentPlanStatusEnum of the v4 API).
 
@@ -99,6 +109,7 @@ class SplititConstant
 
     const REFUND_STATUSES_DONE = ['success', 'succeeded', 'completed'];
     const REFUND_STATUSES_FAILED = ['failed'];
+    const REFUND_STATUS_PENDING = 'pending';
 
     // Field limits.
 
