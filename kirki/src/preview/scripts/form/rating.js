@@ -55,7 +55,9 @@ document.addEventListener('keydown', (event) => {
 	}
 });
 
-// form.reset() empties the hidden input; show that on the stars.
+// form.reset() empties the hidden input; show the saved rating (data-initial-rating, 0 for a new form) on the stars.
 document.addEventListener('reset', (event) => {
-	event.target.querySelectorAll?.(INPUT_SELECTOR).forEach((input) => setTimeout(() => setRating(input, 0)));
+	event.target.querySelectorAll?.(INPUT_SELECTOR).forEach((input) =>
+		setTimeout(() => setRating(input, Number(input.dataset.initialRating) || 0))
+	);
 });

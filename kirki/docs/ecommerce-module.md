@@ -587,7 +587,12 @@ section under its product row. The rating filter rows stay the library assets `f
 - After a review is sent (`kirki:ecom-form-submitted`, type `review`) or deleted, `review.js` reloads the review
   collections and replaces the write button, the rating metas and the review filters with the page's fresh
   HTML (matched by Kirki id; elements inside review items come from the collection reload). The form gets the
-  fresh `data-endpoint` and `data-method`, so after a new review it edits it. With `manual` moderation the
+  fresh `data-endpoint`, `data-method` and `data-body` (removed when the fresh form has none), so after a new
+  review the form edits it (flat body), and after a delete it sends a new review again (wrapped body). The
+  write button (`SubmitReviewAction`) and a review filter with no reviews (`FilterWrapper`, key `review_*`) are
+  rendered hidden (`data-element_hide`), never left out, so the replace can show them after a delete or a
+  first review. `RatingInput` sets `data-initial-rating`; Cancel (`form.reset()`) puts that rating back on the
+  stars. With `manual` moderation the
   success state shows the server's message and the list does not change until a store admin approves.
 - Stateful actions (`Actions/Base/StatefulAction.php`): the action picks its state and passes it down as the
   `ecom_action` render option; each `kirki-ecom-item` type `action-state` child (`ActionStateItem`) hides

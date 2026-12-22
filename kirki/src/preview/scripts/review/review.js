@@ -11,7 +11,8 @@
  *   collection API, which refuses a product page's empty context.
  * - After a review form is sent (FORM_EVENTS.SUBMITTED, type review) or a review is deleted, the review
  *   collections reload, and the summary, the write button and the review filters are replaced with the
- *   page's fresh HTML. The form gets the fresh endpoint, so a new review turns the form into an edit form.
+ *   page's fresh HTML. The form gets the fresh endpoint, method and body shape, so a new review turns the
+ *   form into an edit form (and a deleted one back into a new review form).
  */
 import kirkiPreview from '../../kirki';
 import { FORM_EVENTS } from '../../customEvents';
@@ -82,6 +83,9 @@ const refreshReviews = async () => {
 		if (!freshForm) return;
 		form.dataset.endpoint = freshForm.dataset.endpoint;
 		form.dataset.method = freshForm.dataset.method;
+		// A new review is sent wrapped in a list (data-body), an edit is sent flat (no data-body).
+		if (freshForm.dataset.body) form.dataset.body = freshForm.dataset.body;
+		else delete form.dataset.body;
 	});
 };
 
