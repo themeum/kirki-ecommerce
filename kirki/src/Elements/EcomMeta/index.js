@@ -153,6 +153,7 @@ export default {
 	getIcon: getIcon,
 	description: 'Ecommerce product metadata',
 	category: 'ecommerce',
+	visibility: false,
 	source: 'KirkiEcommerce',
 	children: [],
 	properties: { tag: 'span', type: 'product-title', contents: ['Product title'] },

@@ -59,6 +59,7 @@ export default {
 	getIcon: () => <EcomComponentIcon />,
 	description: 'A form sent to Kirki eCommerce',
 	category: 'ecommerce',
+	visibility: false,
 	source: 'KirkiEcommerce',
 	children: [],
 	properties: { tag: 'form', type: 'review' },

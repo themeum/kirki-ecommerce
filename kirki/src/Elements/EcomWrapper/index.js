@@ -154,6 +154,7 @@ export default {
 	getTitle: getTitle,
 	description: 'Ecommerce component wrapper',
 	category: 'ecommerce',
+	visibility: false,
 	source: 'KirkiEcommerce',
 	children: [],
 	constraints: { childrens: [{ element: '*', condition: 'ALLOW' }] },

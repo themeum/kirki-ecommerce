@@ -162,6 +162,7 @@ export default {
 	getTitle: getTitle,
 	description: 'Ecommerce action element for render library assets from ecommerce library',
 	category: 'ecommerce',
+	visibility: false,
 	source: 'KirkiEcommerce',
 	children: [],
 	properties: { tag: 'button', type: 'add-to-wishlist' },

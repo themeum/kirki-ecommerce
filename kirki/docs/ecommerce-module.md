@@ -128,13 +128,11 @@ kirki/
     main.js                         Registers Builder elements
     InsertPanel/                    eCommerce category, icons, and subcategories
     Elements/
-      AddToCart/                    Legacy add-to-cart element
       EcomAction/                   kirki-ecom-action and type-based settings
       EcomItem/                     kirki-ecom-item and variant item settings
       EcomItems/                    kirki-ecom-items and variant group settings
       EcomMeta/                     kirki-ecom-meta
       EcomWrapper/                  kirki-ecom-wrapper and type-based settings
-      TestElement/                  Custom-settings development surface
     utils/libraryAssetEdit.js       Opens an ecommerce asset in nested Library Edit
     utils/filterApi.js              POST /filters/render-batch, shared by the editor and preview bundles
     preview/                        Frontend bundle and scripts
@@ -218,8 +216,9 @@ preview skips their text otherwise). `add-to-cart/small.json` and `mini-cart/bas
 
 ## Builder elements and PHP renderers
 
-`src/main.js` calls `window.kirki.RegisterElement()` for AddToCart, TestElement, EcomAction, EcomItem, EcomItems,
-EcomMeta, and EcomWrapper. Custom-settings components take no props; they read the selection through
+`src/main.js` calls `window.kirki.RegisterElement()` for EcomAction, EcomItem, EcomItems, EcomMeta,
+EcomWrapper, EcomForm, and EcomInput. Each sets `visibility: false`, so Kirki's Insert panel hides them from Base
+Elements; they reach the canvas through presets and prebuilts. Custom-settings components take no props; they read the selection through
 `kirki.getSelectedElementId()` and dispatch on `properties.type`.
 
 | Element name                   | Role                        | PHP selection                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -777,12 +776,6 @@ and Escape close it too.
   `{productId, variantId}`), `kirki:ecom-global-asset-open` / `-close` (the container, detail `{assetId}`).
   `kirki:ecom-wishlist-update` (detail `{productId, variantId, wishlisted}`): fired after each wishlist change;
   every add-to-wishlist instance with that `data-product-id` switches to the new state.
-
-### Legacy and dev elements
-
-- `kirki-add-to-cart` (`src/Elements/AddToCart/`) stays registered. The Add to cart base preset uses
-  `kirki-ecom-action` state children; its `small` variant still uses `kirki-add-to-cart`.
-- `TestElement` is a custom-settings development surface.
 
 ## Instances and Library Edit
 
