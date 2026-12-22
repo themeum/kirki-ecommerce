@@ -8,7 +8,6 @@ import QuickViewOverlaySettings from './QuickViewOverlaySettings';
 import RatingSettings from './RatingSettings';
 import RatingBreakdown from './RatingBreakdownSettings';
 import CustomerContactSettings from './CustomerContactSettings';
-import RatingStars from './RatingStarsSettings';
 import FilterSettings, { FILTER_ITEM_ASSETS } from './FilterSettings';
 import CartWrapperSettings from './CartWrapperSettings';
 import RelatedProductsSettings from './RelatedProductsSettings';
@@ -34,7 +33,6 @@ const WRAPPER_SETTINGS = {
 	'quick-view-card-overlay': { Component: QuickViewOverlaySettings },
 	'rating': { Component: RatingSettings },
 	'rating-breakdown': { Component: RatingBreakdown },
-	'rating-stars': { Component: RatingStars },
 	'wishlist-success-toast': { Component: BannerToastSettings },
 	'wishlist-success-banner': { Component: BannerToastSettings },
 	'wishlist-fail-toast': { Component: BannerToastSettings },

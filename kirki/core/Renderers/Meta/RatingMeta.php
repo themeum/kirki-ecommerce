@@ -69,13 +69,24 @@ class RatingMeta extends EcomMeta
      */
     protected function rating(array $options)
     {
+        return static::rating_from($options);
+    }
+
+    /**
+     * Also used by RatingInstance (the kirki_ecommerce_rating render option).
+     *
+     * @param array $options Render options.
+     * @return float|null The review's rating inside a review item, else the product's average; null without one.
+     */
+    public static function rating_from(array $options)
+    {
         $review = $options['kirki_ecommerce_review'] ?? null;
         if (is_array($review) && isset($review['rating'])) {
             return (float) $review['rating'];
         }
 
-        $product = $this->product($options);
-        if (!isset($product['rating_average'])) {
+        $product = $options['kirki_ecommerce_product'] ?? [];
+        if (!is_array($product) || !isset($product['rating_average'])) {
             return null;
         }
 

@@ -27,6 +27,7 @@ const FORM_SELECTOR = 'form[kirki-ecom-form="review"]';
 const FIELD_SELECTOR = '[kirki-ecom-input]:is(input, textarea, select), [kirki-ecom-input] [tabindex="0"]';
 const REFRESH_SELECTOR = [
 	SUBMIT_SELECTOR,
+	'[kirki-ecom-instance="rating"]',
 	'[kirki-ecom-meta="rating"]',
 	'[kirki-ecom-meta="rating-average"]',
 	'[kirki-ecom-meta="rating-count"]',
@@ -70,6 +71,8 @@ const refreshReviews = async () => {
 	document.querySelectorAll(REFRESH_SELECTOR).forEach((element) => {
 		// Inside a review item: the collection reload replaces it. Its ids repeat per item.
 		if (collections.some((collection) => collection.contains(element))) return;
+		// Inside a rating instance that was replaced just before.
+		if (!element.isConnected) return;
 		const id = element.getAttribute(idAttribute);
 		const next = id && fresh.querySelector(`[${idAttribute}="${CSS.escape(id)}"]`);
 		if (!next) return;

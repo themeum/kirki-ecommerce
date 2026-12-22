@@ -9,7 +9,22 @@ const RATING_TABS = [
 	{ value: 'active', label: __('Active', 'kirki-ecommerce') },
 	{ value: 'inactive', label: __('Inactive', 'kirki-ecommerce') },
 ];
-const RatingStars = () => {
+// Puts the uploaded SVG file's markup in the star's svg child.
+// This method needs to be discussed.
+const replaceStarIcon = async (starId, src) => {
+	const iconId = kirki.getCanvasElement(starId)?.children?.find((id) => kirki.getCanvasElement(id)?.name === 'svg');
+	if (!iconId) return;
+
+	const response = await fetch(src, { credentials: 'same-origin' });
+	if (!response.ok) return;
+
+	const svg = new DOMParser().parseFromString(await response.text(), 'image/svg+xml').documentElement;
+	if (svg.nodeName !== 'svg') return;
+
+	kirki.updateElementProperties(iconId, { svgOuterHtml: new XMLSerializer().serializeToString(svg) });
+};
+
+const RatingStarSettings = () => {
 	const elementId = kirki.getSelectedElementId();
 	const settings = kirki.getCanvasElement(elementId)?.properties?.settings || {};
 	const update = (changes) => {
@@ -19,7 +34,7 @@ const RatingStars = () => {
 	return (
 		<Wrapper>
 			<Wrapper type="l-s">
-				<Label name={window.wp.i18n.__('State', 'kirki-ecommerce')} />
+				<Label name={__('State', 'kirki-ecommerce')} />
 				<Tabs
 					value={Math.max(
 						0,
@@ -45,12 +60,13 @@ const RatingStars = () => {
 					const src = mediaItem?.sources?.original || mediaItem?.url || '';
 					if (!/\.svg(?:[?#]|$)/i.test(src)) return;
 					update({ src });
+					replaceStarIcon(elementId, src).catch((error) => console.error(error));
 				}}
 			>
-				<Button secondary fullWidth text={window.wp.i18n.__('Replace icon', 'kirki-ecommerce')} rightIcon={<ReplaceIcon />} />
+				<Button secondary fullWidth text={__('Replace icon', 'kirki-ecommerce')} rightIcon={<ReplaceIcon />} />
 			</ImageLibrarySelector>
 		</Wrapper>
 	);
 };
 
-export default RatingStars;
+export default RatingStarSettings;

@@ -117,7 +117,7 @@ kirki/
       {Product,Category,Brand,Wishlist}Collection.php
     Renderers/                      namespace Kirki\EcommerceElements\Renderers
       Actions/                      ActionFactory and action renderers
-      Instance/                     InstanceFactory; library instances by assetId (Add to cart, Quantity stepper, Add to wishlist, Cart wrapper, variant selectors)
+      Instance/                     InstanceFactory; library instances by assetId (Add to cart, Quantity stepper, Add to wishlist, Cart wrapper, Rating, variant selectors)
       Item/                         ItemFactory; product, product image, and variant items
       Items/                        ItemsFactory; variant group, gallery
       Meta/                         MetaFactory; product/category/brand/cart/variant metadata
@@ -179,12 +179,12 @@ versions, and supplies their templates to instances and Library Edit. See [`kirk
 
 Catalog (template file names in parentheses; each asset has `base.json` unless shown):
 
-| Category     | Asset IDs and variants                                                                                                                                                                                                                  |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Product list | `product-grid-01` (base, secondary), `quick-view` (base, icon), `quick-view-side-panel`, `quick-view-popup`, `quick-view-bottom-drawer`, `quick-view-card-overlay`, `variant-color` (base, secondary), `variant-list` (base, secondary) |
-| Cart         | `add-to-cart` (base, small), `cart-item` (base, mini, large; hidden), `floating-cart`, `free-shipping`, `mini-cart-overlay`, `cart-success-toast` (base, small), `cart-fail-toast` (base, small), `cart-success-banner`, `cart-fail-banner`                                      |
-| Wishlist     | `add-to-wishlist` (base, icon), `wishlist-item` (hidden), `wishlist-success-banner`, `wishlist-fail-banner`, `wishlist-success-toast`, `wishlist-fail-toast`, `mini-wishlist`, `login-prompt-overlay`                                                             |
-| Filter       | `filter-category-item`, `filter-brand-item`, `filter-color-item`, `filter-list-item`, `filter-price-item`, `sort-item` (states `default`, `checked` / `active`, `disabled`; price has only `default`)                                   |
+| Category     | Asset IDs and variants                                                                                                                                                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Product list | `product-grid-01` (base, secondary), `quick-view` (base, icon), `quick-view-side-panel`, `quick-view-popup`, `quick-view-bottom-drawer`, `quick-view-card-overlay`, `variant-color` (base, secondary), `variant-list` (base, secondary)     |
+| Cart         | `add-to-cart` (base, small), `cart-item` (base, mini, large; hidden), `floating-cart`, `free-shipping`, `mini-cart-overlay`, `cart-success-toast` (base, small), `cart-fail-toast` (base, small), `cart-success-banner`, `cart-fail-banner` |
+| Wishlist     | `add-to-wishlist` (base, icon), `wishlist-item` (hidden), `wishlist-success-banner`, `wishlist-fail-banner`, `wishlist-success-toast`, `wishlist-fail-toast`, `mini-wishlist`, `login-prompt-overlay`                                       |
+| Filter       | `filter-category-item`, `filter-brand-item`, `filter-color-item`, `filter-list-item`, `filter-price-item`, `sort-item` (states `default`, `checked` / `active`, `disabled`; price has only `default`)                                       |
 
 The catalog stores the exact template path per variant; some folders differ from asset IDs: `product-grid-01` uses
 `templates/product-card/`, `mini-cart-overlay` uses `templates/mini-cart/`, `mini-wishlist` uses
@@ -224,11 +224,11 @@ EcomMeta, and EcomWrapper. Custom-settings components take no props; they read t
 
 | Element name                   | Role                        | PHP selection                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ------------------------------ | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `kirki-ecom-action`            | Buttons and filter controls | `Actions/ActionFactory.php`: `filter`, `filter-button`, `price-range`, `add-to-cart`, `remove-from-cart`, `add-to-wishlist`, `quick-view`, `product-search` / `product-search-input` / `product-search-clear` (`ProductSearchAction`); others (e.g. `filter-load-more`) use base `EcomAction`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `kirki-ecom-action`            | Buttons and filter controls | `Actions/ActionFactory.php`: `filter`, `filter-button`, `price-range`, `add-to-cart`, `remove-from-cart`, `add-to-wishlist`, `quick-view`, `product-search` / `product-search-input` / `product-search-clear` (`ProductSearchAction`); others (e.g. `filter-load-more`) use base `EcomAction`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `kirki-ecom-item`              | One product or variant item | `Item/ItemFactory.php`: `product`, `product-image`, `variant`, `variant-color`, `variant-list`; others (e.g. `filter-category`) use base `EcomItem`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `kirki-ecom-items`             | A group of items            | `Items/ItemsFactory.php`: `gallery`, `variant-group`, `variants`, `filter-category`, `filter-brand`, `filter-color`, `filter-list`, `sort`, `filter-children`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `kirki-ecom-meta`              | Product/category/price text | `Meta/MetaFactory.php`: `category-title`, `brand-title`, `filter-title`, `filter-count`, `filter-name` (the wrapper's filter, e.g. an attribute name), `sort-label` (the sort in use), `price-min`, `price-max`, `product-title`, `regular-price`, `sale-price`, `gallery-main-product-image`, `variant-name`, `variant-selected-value`, `variant-value`, cart prices, `regular-price-amount` / `sale-price-amount` (the price without its symbol), `currency-code` / `currency-symbol` / `currency-name` / `currency-flag` / `currency-sublabel` (`CurrencyMeta`; in the Currency dropdown its `kirki_ecommerce_currency`, else, for the code and symbol, the currency the prices around it are in: the product's `currency` / `currency_symbol`, else the cart line's money object, else the cart total's money object; `cart-currency` is the older name of `currency-code`), rating, description, quantity info, `overlay` (`OverlayMeta`, no text; added and removed by a panel wrapper's overlayBackground toggle, `toggleOverlay` in `EcomWrapper/CustomSettings/utils.js`). |
-| `instance` (ecommerce library) | A library asset             | `Instance/InstanceFactory.php` by `properties.assetId`: `add-to-cart`, `add-to-wishlist`, `cart-item`, `cart-wrapper`, `free-shipping`, `product-price`, `quantity-stepper`, `variant-color` / `variant-list` (`VariantInstance`), `wishlist-item`; others use base `EcomInstance`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `instance` (ecommerce library) | A library asset             | `Instance/InstanceFactory.php` by `properties.assetId`: `add-to-cart`, `add-to-wishlist`, `cart-item`, `cart-wrapper`, `free-shipping`, `product-price`, `quantity-stepper`, `rating`, `variant-color` / `variant-list` (`VariantInstance`); others use base `EcomInstance`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `kirki-ecom-wrapper`           | Response, overlay or filter | `Wrapper/WrapperFactory.php` by `properties.assetId`, falling back to `properties.type` (`filter-*`, `sort` => `FilterWrapper`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 ### PHP rendering flow
@@ -424,6 +424,7 @@ and Accordion (categories only). Changing By between option filters switches the
 the instance's asset together.
 
 Frontend (`src/preview/scripts/filter/filter.js`): a filter works wherever it is on the page.
+
 - A filter applies to the collection it links (`data-collection-id`, from `collectionFilter.collectionId`), of any
   source, or to every product collection of the page when it has no link or the link is not on the page (e.g. a
   filter inside a library asset): `collections.js` `getTargetCollections()`.
@@ -544,7 +545,7 @@ API, plus `time_ago`, `is_mine`, `has_reply`, `reply_content` and `reply_author`
 Product page (template, itemType kirki_ecommerce_product)
 ├─ kirki-ecom-meta  type: rating            5 star children; data-rating-active on the first round(average)
 ├─ kirki-ecom-meta  type: rating-average    "3.8"
-├─ kirki-ecom-meta  type: rating-count      "(12 reviews)"
+├─ kirki-ecom-meta  type: rating-count      designed text, number replaced: "Based on 12 reviews"
 ├─ kirki-ecom-wrapper type: filter-rating   key review_rating: the breakdown, one row per star value
 │  └─ item asset filter-rating-item         kirki-ecom-item rating-option: data-rating, --kecom-rating-percent
 │     ├─ kirki-ecom-meta filter-title / filter-count; bar fill width: var(--kecom-rating-percent)
@@ -573,6 +574,28 @@ section under its product row. The rating filter rows stay the library assets `f
   author_name, time_ago, created_at, reply_content, reply_author.
 - The rating metas read the review inside a review item (`kirki_ecommerce_review` render option), else the
   product (`ProductResource` `review_count`, `rating_average`). On the canvas they keep the designed text.
+- Rating instance (`RatingInstance`): renders the asset's `no-review` state when the product's `review_count` is
+  0, else `default`. Its root gets `kirki-ecom-instance="rating"`, so `review.js` replaces it whole and the state
+  can change after a review.
+- Rating wrapper (`kirki-ecom-wrapper` type `rating`, `RatingWrapper`): its toggles (default on) hide what is
+  inside it. PHP passes them as `kirki_ecommerce_rating_settings`.
+  - Rating count (`ratingCount`): hides the count line, a `kirki-ecom-wrapper` type `rating-count`
+    (`RatingCountWrapper`) holding the texts "Based on" / "reviews" and the `rating-count` meta (only the number).
+    A `rating-count` meta placed without that wrapper hides too (`RatingCountMeta`). The canvas reads it with `getRatingSettings()`.
+  - Stars (`stars`): hides the `rating-star-group` items (`RatingStarGroupItems`) of the rating-stars asset. On
+    the canvas the group is in an instance's server preview, so the wrapper sets `data-ecom-stars="false"` and
+    a `<style>` hides it.
+- Rating star (`kirki-ecom-item` type `rating-star`): Replace icon loads the picked SVG file into the star's
+  `svg` child (`svgOuterHtml`).
+- Rating stars group (`kirki-ecom-items` type `rating-star-group`, `RatingStarGroupItems`): holds one designed
+  `rating-star` per state (active, preview, inactive). Like a variant selector reads `kirki_ecommerce_attribute`, it
+  reads the `kirki_ecommerce_rating` render option, which `RatingInstance` sets (`RatingMeta::rating_from()`: the
+  review's rating in a review item, else the product's average). With it, it renders 5 stars, active up to
+  round(rating), then inactive; no reviews gives 5 inactive. Without it (the rating-stars asset on its own: Edit
+  Component, Library Edit, Library cards) it renders the template's 3 designed stars.
+- In the editor, a `rating` instance with a product (the product details template's item selector, or a product
+  collection item) is previewed with that product (Kirki's `LibraryAssetService::preview()` with `item_id`):
+  `RatingInstance` picks `default` or `no-review`, and the stars, average and count are the product's.
 - Filters and sort: see "Filters and sorts". The rating and verified counts are of the page's product
   (`parent_id`). The rating options are radios (one value).
 - Visibility conditions (`core/VisibilityConditions.php`, source `kirki-ecommerce`): in a review item
@@ -590,7 +613,7 @@ section under its product row. The rating filter rows stay the library assets `f
 - Review form: inline on the page (no popup). `ReviewForm` sends a new review to `reviews.store`
   (`POST account/reviews`), or the visitor's own review (prefilled) to `reviews.update`. Only logged-in visitors
   review, so the form has no name or email field. A new review is sent as `{reviews: [{product_id, rating, title,
-  content}], website}`: the form has `data-body` (`EcomForm::body()`) and the form script wraps the fields with it;
+content}], website}`: the form has `data-body` (`EcomForm::body()`) and the form script wraps the fields with it;
   `website` is the honeypot. The `review-form-popup` wrapper type is an unused stub.
 - Delete (`DeleteReviewAction`, `data-review-id`): the first click shows the `confirm` state, the second sends
   `reviews.delete`; the confirm state goes back after 5 seconds. No browser `confirm()`.
@@ -602,7 +625,7 @@ section under its product row. The rating filter rows stay the library assets `f
   handler), fetches the page with `?review_page=N` (`ReviewCollection::PAGE_PARAM`, read in
   `ReviewCollection::items()`) and appends that page's reviews.
 - After a review is sent (`kirki:ecom-form-submitted`, type `review`) or deleted, `review.js` reloads the review
-  collections and replaces the write button, the rating metas and the review filters with the page's fresh
+  collections and replaces the write button, the rating instances and metas and the review filters with the page's fresh
   HTML (matched by Kirki id; elements inside review items come from the collection reload). The form gets the
   fresh `data-endpoint`, `data-method` and `data-body` (removed when the fresh form has none), so after a new
   review the form edits it (flat body), and after a delete it sends a new review again (wrapped body). The
@@ -618,9 +641,9 @@ section under its product row. The rating filter rows stay the library assets `f
   in `actionStates.js`.
 - Store settings (Settings > Product) the module follows: reviews on/off (`is_enabled_reviews`: no collection, empty
   list, no write button), who may review (`review_permission`: the write button state), moderation
-  (`review_moderation`: what the form's success message says), star ratings (`is_enabled_star_ratings`: the `rating`
-  and `rating-average` metas render nothing when it is off; the library preview still shows them; the rating input of
-  the form stays, because the plugin requires a rating).
+  (`review_moderation`: what the form's success message says), star ratings (`is_enabled_star_ratings`: the stars hide
+  when it is off, that is the `rating` meta and the `rating-star-group` items; the `rating-average` text stays; the library
+  preview still shows the stars; the rating input of the form stays, because the plugin requires a rating).
 - Stars: `src/preview/scripts/review/styles/rating.scss` dims a star without `data-rating-active` inside a rating
   meta with a real rating and inside the rating input; the canvas keeps the designed colors.
 
@@ -701,12 +724,12 @@ Toasts, banners, carts and panels that an action opens after a click (`core/Glob
 `GlobalAssetController` gives every asset the same data (`Resource/CartResource`, `WishlistResource` and
 `ProductResource`); each asset shows what its elements read:
 
-| Option                                                             | Read by                                                                                                                    |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `kirki_ecommerce_cart`                                             | `CartItem` (first cart item repeats per line), cart price / subtotal / total metas                                         |
-| `kirki_ecommerce_wishlist` (logged in only)                        | `wishlist-count` meta. The mini wishlist's products come from its collection (`WishlistCollection`), not from this option. |
-| `kirki_ecommerce_product` (`product_id`)                           | product item and metas (title, regular / sale price, `category_title`, `description`, `product-image`)                     |
-| `kirki_ecommerce_cart_item` (`variant_id`, the variant just added) | `cart-item-variant`, `cart-item-quantity` in the cart toast                                                                |
+| Option                                                             | Read by                                                                                                                                              |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kirki_ecommerce_cart`                                             | `CartItem` (first cart item repeats per line), cart price / subtotal / total metas                                                                   |
+| `kirki_ecommerce_wishlist` (logged in only)                        | `wishlist-count` meta. The mini wishlist's products come from its collection (`WishlistCollection`), not from this option.                           |
+| `kirki_ecommerce_product` (`product_id`)                           | product item and metas (title, regular / sale price, `category_title`, `description`, `product-image`)                                               |
+| `kirki_ecommerce_cart_item` (`variant_id`, the variant just added) | `cart-item-variant`, `cart-item-quantity` in the cart toast                                                                                          |
 | `assetState`                                                       | `empty` for an empty cart, `added` with `variant_id`, else `default` (an asset without that state shows its first); mini wishlist: from the wishlist |
 
 Data metas used by the global assets: `cart-count`, `cart-subtotal`, `cart-total`, `cart-item-price`,

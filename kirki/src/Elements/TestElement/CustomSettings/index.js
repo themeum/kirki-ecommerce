@@ -9,7 +9,6 @@ import QuickViewOverlaySettings from './QuickViewOverlaySettings';
 import AddToWishlistSettings from './AddToWishlistSettings';
 import ViewCartSettings from './ViewCartSettings';
 import RatingSettings from './RatingSettings';
-import RatingStars from './RatingStarsSettings';
 import RatingBreakdown from './RatingBreakdownSettings';
 import ProductViewSettings from './ProductViewSettings';
 import RibbonSettings from './RibbonSettings';
@@ -85,12 +84,6 @@ const ELEMENTS = {
 		title: 'Rating',
 		svg: <AddToCartIcon16 />,
 		CustomSettings: RatingSettings,
-	},
-	'rating-stars': {
-		name: 'rating-stars',
-		title: 'Rating stars',
-		svg: <AddToCartIcon16 />,
-		CustomSettings: RatingStars,
 	},
 	'rating-breakdown': {
 		name: 'rating-breakdown',

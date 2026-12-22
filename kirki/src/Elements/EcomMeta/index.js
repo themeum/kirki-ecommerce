@@ -1,9 +1,9 @@
 import React from 'react';
-import { currencyMetaValue } from '../../utils/currencyCanvas';
-import CustomSettings from './CustomSettings';
-import { getVariantSettings, removeHyphenAndCapitalize } from '../utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
+import { currencyMetaValue } from '../../utils/currencyCanvas';
 import { isIndicatorHidden } from '../EcomItems/CustomSettings/Gallery/galleryIndicators';
+import { getRatingSettings, getVariantSettings, removeHyphenAndCapitalize } from '../utils';
+import CustomSettings from './CustomSettings';
 
 const { kirki } = window;
 
@@ -18,9 +18,11 @@ const PRODUCT_FIELDS = {
 	'sale-price': 'display_sale_price',
 	'sale-price-amount': 'display_sale_price_amount',
 	'currency-code': 'currency',
-	'description': 'description',
+	description: 'description',
 	'rating-average': 'rating_average',
 };
+
+const RATING_TYPES = ['rating-average', 'rating-count'];
 
 /** Collections whose items are products: the product collection and the mini wishlist's collection. */
 const PRODUCT_COLLECTIONS = ['kirki_ecommerce_products', 'kirki_ecommerce_wishlist'];
@@ -73,18 +75,24 @@ const EcomMeta = (props) => {
 	const [, , dynamicValue] = kirki.hooks.useDynamicContent(elementId, kirki.getDynamicContentInfo(props));
 	const productValue = useProductValue(props, currencyValue === undefined ? properties.type : undefined);
 	const fallbackText = contents.filter((part) => typeof part === 'string').join('');
-	const text = currencyValue ?? (dynamicValue || (productValue ?? fallbackText));
+
+	const ratingWithoutValue = RATING_TYPES.includes(properties.type) && productValue === '';
+	// fallback text shown for products with no rating
+	const text = currencyValue ?? (dynamicValue || ((ratingWithoutValue ? null : productValue) ?? fallbackText));
 	if (
-		properties.type === 'variant-value' &&
+		properties?.type === 'variant-value' &&
 		['variant-color', 'variant-list'].includes(parent?.properties?.type) &&
 		!parentSettings.variantName
 	) {
 		return null;
 	}
 	if (
-		['variant-name', 'variant-selected-value'].includes(properties.type) &&
+		['variant-name', 'variant-selected-value'].includes(properties?.type) &&
 		getVariantSettings(element).currentVariantLabel === false
 	) {
+		return null;
+	}
+	if (properties?.type === 'rating-count' && getRatingSettings(element).ratingCount === false) {
 		return null;
 	}
 
