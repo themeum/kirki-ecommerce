@@ -166,6 +166,7 @@ export default {
 	getIcon: getIcon,
 	description: 'Ecommerce item group',
 	category: 'ecommerce',
+	visibility: false,
 	source: 'KirkiEcommerce',
 	children: [],
 	constraints: { childrens: [{ element: '*', condition: 'ALLOW' }] },

@@ -87,6 +87,7 @@ export default {
 	getIcon: () => <EcomComponentIcon />,
 	description: 'A field of an ecommerce form',
 	category: 'ecommerce',
+	visibility: false,
 	source: 'KirkiEcommerce',
 	children: [],
 	properties: { tag: 'input', type: 'text', field: '' },

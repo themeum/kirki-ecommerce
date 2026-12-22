@@ -1,5 +1,3 @@
-import AddToCart from './Elements/AddToCart';
-import TestElement from './Elements/TestElement';
 import EcomAction from './Elements/EcomAction';
 import EcomItem from './Elements/EcomItem';
 import EcomItems from './Elements/EcomItems';
@@ -10,8 +8,6 @@ import EcomInput from './Elements/EcomInput';
 import './InsertPanel';
 import { PREBUILT_TEMPLATE_PAGES_URL } from '../conf';
 
-window.kirki.RegisterElement(AddToCart);
-window.kirki.RegisterElement(TestElement);
 window.kirki.RegisterElement(EcomAction);
 window.kirki.RegisterElement(EcomItem);
 window.kirki.RegisterElement(EcomItems);

@@ -68,7 +68,6 @@ kirki/
     main.js                         Registers Builder elements
     InsertPanel/                    eCommerce category, icons, and subcategories
     Elements/
-      AddToCart/                    Legacy add-to-cart element
       EcomAction/                   kirki-ecom-action and type-based settings
       EcomItem/                     kirki-ecom-item and variant item settings
       EcomItems/                    kirki-ecom-items and variant group settings
@@ -76,7 +75,6 @@ kirki/
       EcomWrapper/                  kirki-ecom-wrapper and type-based settings
       EcomForm/                     kirki-ecom-form and the form types' fields (forms.js)
       EcomInput/                    kirki-ecom-input
-      TestElement/                  Custom-settings development surface
     utils/apiRoute.js               URL and method of a REST route by name (wp_kirki_ecommerce.routes)
     utils/currencyCanvas.js         Currency values for the Builder canvas
     utils/libraryAssetEdit.js       Opens an ecommerce asset in nested Library Edit
@@ -155,7 +153,7 @@ All ecommerce frontend rendering goes through `core/ElementGenerator.php` and th
 
 ## Builder elements and PHP renderers
 
-`src/main.js` calls `window.kirki.RegisterElement()` for AddToCart, TestElement, EcomAction, EcomItem, EcomItems, EcomMeta, and EcomWrapper. Ecommerce nodes use source `KirkiEcommerce`. `core/ElementGenerator.php` handles that source and dispatches each element kind to its PHP factory.
+`src/main.js` calls `window.kirki.RegisterElement()` for EcomAction, EcomItem, EcomItems, EcomMeta, EcomWrapper, EcomForm, and EcomInput. Each sets `visibility: false`, so Kirki's Insert panel leaves them out of Base Elements; they reach the canvas through presets and prebuilts. Ecommerce nodes use source `KirkiEcommerce`. `core/ElementGenerator.php` handles that source and dispatches each element kind to its PHP factory.
 
 | Element name         | Role                        | PHP selection                                                                                                                                                                                             |
 | -------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -166,8 +164,6 @@ All ecommerce frontend rendering goes through `core/ElementGenerator.php` and th
 | `kirki-ecom-wrapper` | Response or overlay asset   | `Wrapper/WrapperFactory.php` selects by `properties.assetId`, falling back to `properties.type`. It includes cart, wishlist, quick-view, and currency dropdown wrappers.                                                     |
 
 The base renderers preserve Kirki's generated markup and add the corresponding `kirki-ecom-*` attribute. `ProductItem` can add a product ID from render context. Variant item renderers expose `default`, `active`, or `disabled` as `data-variant-state`. The custom settings for actions, items, item groups, and wrappers dispatch from the selected element's `properties.type`. The wrapper settings currently cover the cart response types; additional registered wrappers can render without a custom settings panel.
-
-The `kirki-add-to-cart` element and `TestElement` remain registered. TestElement is a development surface for settings. The Add to cart default preset uses `kirki-ecom-action` state children, while its small variant still uses the older `kirki-add-to-cart` element.
 
 ### Currency and price metas
 
