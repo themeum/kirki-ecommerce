@@ -1,4 +1,5 @@
 import React from 'react';
+import { getShowOnOptions } from './showOnOptions';
 
 const { kirki } = window;
 const { Label, Wrapper, Select, Tabs, Tab } = kirki.molecules;
@@ -23,14 +24,9 @@ const FilterApplySettings = () => {
 	// The store update does not re-render the right panel by itself.
 	const [applyOn, setApplyOn] = useState(kirki.getCanvasElement(elementId)?.properties?.settings?.applyOn || '');
 	const [state, setState] = useState(kirki.getCanvasElement(elementId)?.properties?.settings?.state || 'default');
-	const viewports = kirki.getViewPortList();
 	const options = [
 		{ value: '', title: __('None', 'kirki-ecommerce') },
-		{ value: 'md', title: __('All devices', 'kirki-ecommerce') },
-		...Object.keys(viewports)
-			.filter((id) => id !== 'md')
-			.sort((a, b) => viewports[b].value - viewports[a].value)
-			.map((id) => ({ value: id, title: `${viewports[id].title} ${__('and below', 'kirki-ecommerce')}` })),
+		...getShowOnOptions(),
 	];
 
 	const updateSetting = (key, value) => {

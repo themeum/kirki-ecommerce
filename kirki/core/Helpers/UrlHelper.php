@@ -33,6 +33,7 @@ class UrlHelper
     protected const ROUTES = [
         'v1' => [
             'builder-assets'        => ['GET', 'builder-assets'],
+            'builder-currencies'    => ['GET', 'builder-currencies'],
             'filters.count'         => ['GET', 'filters/count'],
             'filters.render-batch'  => ['POST', 'filters/render-batch'],
             'global-assets.show'    => ['GET', 'global-assets/{asset}'],

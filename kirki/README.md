@@ -33,7 +33,7 @@ kirki/
     Asset.php                       Editor and preview scripts (wp_kirki_ecommerce), is_editor()
     LibraryProvider.php             Registers the kirki-ecommerce library source
     TemplateInclude.php             Store pages render their utility page; page type constants
-    Http/Controllers/               FilterController, GlobalAssetController, LibraryAssetController
+    Http/Controllers/               CurrencyController, FilterController, GlobalAssetController, LibraryAssetController
     GlobalAssets/                   Global asset registry and renderer
     ElementGenerator.php            Dispatches ecommerce source elements
     Helpers/                        namespace Kirki\EcommerceElements\Helpers
@@ -96,7 +96,7 @@ These Insert-panel prebuilts are separate from the accepted library assets in `a
 
 ### Currency dropdown
 
-The **Currency** prebuilt lives at `assets/prebuilts/product/listing/elements/currency.json`. Its `currency-dropdown` wrapper shows the visitor's currency in the toggle and repeats the `currency-option` item for each active store currency. The storefront hides the dropdown when fewer than two currencies are active. The Builder canvas uses the currency list and current currency code from `window.wp_kirki_ecommerce`.
+The **Currency** prebuilt lives at `assets/prebuilts/product/listing/elements/currency.json`. Its `currency-dropdown` wrapper shows the visitor's currency in the toggle and repeats the `currency-option` item for each active store currency. The storefront hides the dropdown when fewer than two currencies are active. The Builder canvas loads the currency list, current currency code and symbol position from `GET /builder-currencies` through `src/utils/currencyCanvas.js`.
 
 On the storefront, selecting a currency sets the `kecom_currency` cookie and reloads the page so the shop plugin can display prices in that currency. When switching currencies with an active price range, the script clears `filter[price]` and the `page` parameter so the old range is never applied in the new currency. An outside click or Escape closes the dropdown. Escape also clears focus from the toggle or a focused option inside it.
 
@@ -159,7 +159,7 @@ All ecommerce frontend rendering goes through `core/ElementGenerator.php` and th
 
 | Element name         | Role                        | PHP selection                                                                                                                                                                                             |
 | -------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `kirki-ecom-action`  | Buttons and filter controls | `Actions/ActionFactory.php` by `properties.type`: `filter`, `add-to-cart`, `add-to-wishlist`, `quick-view`, `product-search*`; other types use the base action renderer.                                                     |
+| `kirki-ecom-action`  | Buttons and filter controls | `Actions/ActionFactory.php` by `properties.type`: `filter`, `filter-button`, `add-to-cart`, `add-to-wishlist`, `quick-view`, `product-search*`; other types use the base action renderer.                                                     |
 | `kirki-ecom-item`    | One product or variant item | `Item/ItemFactory.php` by `properties.type`: `product`, `product-image`, `variant`, `variant-color`, `variant-list`.                                                                                      |
 | `kirki-ecom-items`   | A group of items            | `Items/ItemsFactory.php`: `gallery`, `variants`, and `variant-group`, which holds color or list variant items.                                                                                            |
 | `kirki-ecom-meta`    | Product, price, and currency data | `Meta/MetaFactory.php`: `category-title`, `product-title`, `regular-price`, `sale-price`, `discount-amount`, `currency-code`, `currency-symbol`, `gallery-main-product-image`, `variant-name`, `variant-selected-value`, `variant-value`. |

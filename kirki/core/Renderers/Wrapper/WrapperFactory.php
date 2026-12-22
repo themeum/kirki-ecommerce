@@ -47,6 +47,7 @@ class WrapperFactory
         'filter-rating'            => FilterWrapper::class,
         'sort'                     => FilterWrapper::class,
         'filter-panel'             => FilterPanelWrapper::class,
+        'filter-selected-group'    => FilterSelectedGroupWrapper::class,
         'customer-contact-info'    => EcomWrapper::class,
         'related-products'         => EcomWrapper::class,
         'free-shipping'            => EcomWrapper::class,
