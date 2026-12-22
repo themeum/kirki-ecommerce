@@ -63,7 +63,7 @@
     },
     {
       "id": "product-grid-01",
-      "version": "1.12.10",
+      "version": "2.0.0",
       "category": {
         "id": "product-list",
         "title": "Product list",
@@ -75,14 +75,26 @@
       "variants": [
         {
           "title": "Default",
-          "id": "product-grid-01-base",
+          "id": "base",
           "template": "templates/product-card/base.json",
           "isDefault": true
         },
         {
-          "title": "Secondary",
-          "id": "product-grid-01-green",
-          "template": "templates/product-card/secondary.json",
+          "title": "Medium",
+          "id": "medium",
+          "template": "templates/product-card/medium.json",
+          "isDefault": false
+        },
+        {
+          "title": "Large",
+          "id": "large",
+          "template": "templates/product-card/large.json",
+          "isDefault": false
+        },
+        {
+          "title": "List",
+          "id": "list",
+          "template": "templates/product-card/list.json",
           "isDefault": false
         }
       ],
@@ -377,42 +389,6 @@
       "metadata": {
         "provider": "kirki-ecommerce",
         "element": "kirki-floating-cart"
-      }
-    },
-    {
-      "id": "cart-item",
-      "version": "1.0.0",
-      "category": {
-        "id": "cart",
-        "title": "Cart",
-        "order": 40
-      },
-      "title": "Cart item",
-      "type": "element",
-      "visibility": false,
-      "variants": [
-        {
-          "title": "Default",
-          "id": "base",
-          "template": "templates/cart-item/base.json",
-          "isDefault": true
-        },
-        {
-          "title": "Mini",
-          "id": "mini",
-          "template": "templates/cart-item/mini.json",
-          "isDefault": false
-        },
-        {
-          "title": "Large",
-          "id": "large",
-          "template": "templates/cart-item/large.json",
-          "isDefault": false
-        }
-      ],
-      "metadata": {
-        "provider": "kirki-ecommerce",
-        "element": "div"
       }
     },
     {
@@ -1229,6 +1205,66 @@
           "title": "Default",
           "id": "base",
           "template": "templates/filter-price-item/base.json",
+          "isDefault": true
+        }
+      ],
+      "metadata": {
+        "provider": "kirki-ecommerce",
+        "element": "kirki-ecom-item"
+      }
+    },
+    {
+      "id": "cart-item",
+      "version": "1.0.0",
+      "category": {
+        "id": "cart",
+        "title": "Cart",
+        "order": 40
+      },
+      "title": "Cart item",
+      "type": "element",
+      "visibility": false,
+      "variants": [
+        {
+          "title": "Default",
+          "id": "base",
+          "template": "templates/cart-item/base.json",
+          "isDefault": true
+        },
+        {
+          "title": "Large",
+          "id": "large",
+          "template": "templates/cart-item/large.json",
+          "isDefault": false
+        },
+        {
+          "title": "Mini",
+          "id": "mini",
+          "template": "templates/cart-item/mini.json",
+          "isDefault": false
+        }
+      ],
+      "metadata": {
+        "provider": "kirki-ecommerce",
+        "element": "kirki-ecom-item"
+      }
+    },
+    {
+      "id": "wishlist-item",
+      "version": "1.0.0",
+      "category": {
+        "id": "wishlist",
+        "title": "Wishlist",
+        "order": 50
+      },
+      "title": "Wishlist item",
+      "type": "element",
+      "visibility": false,
+      "variants": [
+        {
+          "title": "Default",
+          "id": "base",
+          "template": "templates/wishlist-item/base.json",
           "isDefault": true
         }
       ],
