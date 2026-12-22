@@ -20,6 +20,7 @@ class ItemsFactory
         'wishlist'        => EcomItems::class,
         'product-images'  => ProductImagesItems::class,
         'review-images'   => EcomItems::class,
+        'rating-star-group' => RatingStarGroupItems::class,
         'filter-category' => FilterCategoryItems::class,
         'filter-brand'    => FilterBrandItems::class,
         'filter-color'    => FilterColorItems::class,

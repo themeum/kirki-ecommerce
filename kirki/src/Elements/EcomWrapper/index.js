@@ -1,9 +1,9 @@
 import React from 'react';
-import { currentCurrency } from '../../utils/currencyCanvas';
-import CustomSettings from './CustomSettings';
-import { removeHyphenAndCapitalize } from '../utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
+import { currentCurrency } from '../../utils/currencyCanvas';
+import { getRatingSettings, removeHyphenAndCapitalize } from '../utils';
+import CustomSettings from './CustomSettings';
 
 const { kirki } = window;
 
@@ -27,9 +27,18 @@ const EcomWrapper = ({ elementId, className, elementRef, renderChildren, otherPr
 	if (type === 'price-with-currency' && shouldReversePriceChildren(element.children)) {
 		attributes.style = { ...attributes.style, flexDirection: 'row-reverse' };
 	}
+	if (type === 'rating-count' && getRatingSettings(element).ratingCount === false) {
+		return null;
+	}
+	// Stars turned off: the stars sit in an instance's server-rendered preview, so CSS hides them
+	const hideStars = type === 'rating' && element?.properties?.settings?.stars === false;
+	if (hideStars) {
+		attributes['data-ecom-stars'] = 'false';
+	}
 
 	return (
 		<Tag {...attributes} className={className} ref={elementRef}>
+			{hideStars && <style>{`[data-ecom-stars='false'] [kirki-ecom-items='rating-star-group']{display:none}`}</style>}
 			{renderChildren?.(childSettings)}
 		</Tag>
 	);

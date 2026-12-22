@@ -1,40 +1,41 @@
 import React from 'react';
-import { currentCurrency } from '../../utils/currencyCanvas';
-import CustomSettings from './CustomSettings';
-import { getVariantSettings, removeHyphenAndCapitalize } from '../utils';
-import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
+import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
+import { currentCurrency } from '../../utils/currencyCanvas';
 import { getActionState } from '../EcomAction/actionStates';
 import { getClosestForm } from '../EcomForm/forms';
+import { getVariantSettings, removeHyphenAndCapitalize } from '../utils';
+import CustomSettings from './CustomSettings';
 
 const { kirki } = window;
 
 const EcomItem = ({ elementId, className, elementRef, renderChildren, otherProps }) => {
 	const element = kirki.getCanvasElement(elementId);
+	const { type, state, tag, settings } = element?.properties || {};
 	if (
-		['variant-color', 'variant-list'].includes(element?.properties?.type) &&
-		element?.properties?.settings?.state === 'disabled' &&
+		['variant-color', 'variant-list'].includes(type) &&
+		settings?.state === 'disabled' &&
 		getVariantSettings(element).hideUnavailable
 	) {
 		return null;
 	}
 	// A state of an Apply button's content shows only in the state its settings pick (FilterApplySettings).
-	if (element?.properties?.type === 'filter-apply-state') {
+	if (type === 'filter-apply-state') {
 		const parentState = kirki.getCanvasElement(element.parentId)?.properties?.settings?.state || 'default';
-		if ((element.properties.state || 'default') !== parentState) return null;
+		if ((state || 'default') !== parentState) return null;
 	}
 	// A state of a stateful action (actionStates.js) or of a form shows only in the state their settings pick.
-	if (element?.properties?.type === 'action-state') {
-		if (element.properties.state !== getActionState(kirki.getCanvasElement(element.parentId))) return null;
+	if (type === 'action-state') {
+		if (state !== getActionState(kirki.getCanvasElement(element.parentId))) return null;
 	}
-	if (element?.properties?.type === 'form-state') {
+	if (type === 'form-state') {
 		const formState = getClosestForm(element)?.properties?.settings?.state || 'default';
-		if ((element.properties.state || 'default') !== formState) return null;
+		if ((state || 'default') !== formState) return null;
 	}
-	const Tag = element?.properties?.tag || 'div';
+	const Tag = tag || 'div';
 	const attributes = kirki.getAllAttributes(element);
 	const currency = otherProps?.currency;
-	if (element?.properties?.type === 'currency-option' && currency) {
+	if (type === 'currency-option' && currency) {
 		attributes['data-currency-option'] = currency.code;
 		attributes['aria-pressed'] = currency.code === currentCurrency?.code;
 	}

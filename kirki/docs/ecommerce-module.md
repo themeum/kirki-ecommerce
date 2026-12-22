@@ -117,7 +117,7 @@ kirki/
       {Product,Category,Brand,Wishlist}Collection.php
     Renderers/                      namespace Kirki\EcommerceElements\Renderers
       Actions/                      ActionFactory and action renderers
-      Instance/                     InstanceFactory; library instances by assetId (Add to cart, Quantity stepper, Add to wishlist, Cart wrapper, variant selectors)
+      Instance/                     InstanceFactory; library instances by assetId (Add to cart, Quantity stepper, Add to wishlist, Cart wrapper, Rating, variant selectors)
       Item/                         ItemFactory; product, product image, and variant items
       Items/                        ItemsFactory; variant group, gallery
       Meta/                         MetaFactory; product/category/brand/cart/variant metadata
@@ -228,7 +228,7 @@ EcomMeta, and EcomWrapper. Custom-settings components take no props; they read t
 | `kirki-ecom-item`              | One product or variant item | `Item/ItemFactory.php`: `product`, `product-image`, `variant`, `variant-color`, `variant-list`; others (e.g. `filter-category`) use base `EcomItem`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `kirki-ecom-items`             | A group of items            | `Items/ItemsFactory.php`: `gallery`, `variant-group`, `variants`, `filter-category`, `filter-brand`, `filter-color`, `filter-list`, `sort`, `filter-children`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `kirki-ecom-meta`              | Product/category/price text | `Meta/MetaFactory.php`: `category-title`, `brand-title`, `filter-title`, `filter-count`, `filter-name` (the wrapper's filter, e.g. an attribute name), `sort-label` (the sort in use), `price-min`, `price-max`, `product-title`, `regular-price`, `sale-price`, `gallery-main-product-image`, `variant-name`, `variant-selected-value`, `variant-value`, cart prices, `regular-price-amount` / `sale-price-amount` (the price without its symbol), `currency-code` / `currency-symbol` / `currency-name` / `currency-flag` / `currency-sublabel` (`CurrencyMeta`; in the Currency dropdown its `kirki_ecommerce_currency`, else, for the code and symbol, the currency the prices around it are in: the product's `currency` / `currency_symbol`, else the cart line's money object, else the cart total's money object; `cart-currency` is the older name of `currency-code`), rating, description, quantity info, `overlay` (`OverlayMeta`, no text; added and removed by a panel wrapper's overlayBackground toggle, `toggleOverlay` in `EcomWrapper/CustomSettings/utils.js`). |
-| `instance` (ecommerce library) | A library asset             | `Instance/InstanceFactory.php` by `properties.assetId`: `add-to-cart`, `add-to-wishlist`, `cart-item`, `cart-wrapper`, `free-shipping`, `product-price`, `quantity-stepper`, `variant-color` / `variant-list` (`VariantInstance`); others use base `EcomInstance`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `instance` (ecommerce library) | A library asset             | `Instance/InstanceFactory.php` by `properties.assetId`: `add-to-cart`, `add-to-wishlist`, `cart-item`, `cart-wrapper`, `free-shipping`, `product-price`, `quantity-stepper`, `rating`, `variant-color` / `variant-list` (`VariantInstance`); others use base `EcomInstance`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `kirki-ecom-wrapper`           | Response, overlay or filter | `Wrapper/WrapperFactory.php` by `properties.assetId`, falling back to `properties.type` (`filter-*`, `sort` => `FilterWrapper`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 ### PHP rendering flow
@@ -521,7 +521,7 @@ API, plus `time_ago`, `is_mine`, `has_reply`, `reply_content` and `reply_author`
 Product page (template, itemType kirki_ecommerce_product)
 ├─ kirki-ecom-meta  type: rating            5 star children; data-rating-active on the first round(average)
 ├─ kirki-ecom-meta  type: rating-average    "3.8"
-├─ kirki-ecom-meta  type: rating-count      "(12 reviews)"
+├─ kirki-ecom-meta  type: rating-count      designed text, number replaced: "Based on 12 reviews"
 ├─ kirki-ecom-wrapper type: filter-rating   key review_rating: the breakdown, one row per star value
 │  └─ item asset filter-rating-item         kirki-ecom-item rating-option: data-rating, --kecom-rating-percent
 │     ├─ kirki-ecom-meta filter-title / filter-count / rating-percent
@@ -550,6 +550,28 @@ section under its product row. The rating filter rows stay the library assets `f
   author_name, time_ago, created_at, reply_content, reply_author.
 - The rating metas read the review inside a review item (`kirki_ecommerce_review` render option), else the
   product (`ProductResource` `review_count`, `rating_average`). On the canvas they keep the designed text.
+- Rating instance (`RatingInstance`): renders the asset's `no-review` state when the product's `review_count` is
+  0, else `default`. Its root gets `kirki-ecom-instance="rating"`, so `review.js` replaces it whole and the state
+  can change after a review.
+- Rating wrapper (`kirki-ecom-wrapper` type `rating`, `RatingWrapper`): its toggles (default on) hide what is
+  inside it. PHP passes them as `kirki_ecommerce_rating_settings`.
+  - Rating count (`ratingCount`): hides the count line, a `kirki-ecom-wrapper` type `rating-count`
+    (`RatingCountWrapper`) holding the texts "Based on" / "reviews" and the `rating-count` meta (only the number).
+    A `rating-count` meta placed without that wrapper hides too (`RatingCountMeta`). The canvas reads it with `getRatingSettings()`.
+  - Stars (`stars`): hides the `rating-star-group` items (`RatingStarGroupItems`) of the rating-stars asset. On
+    the canvas the group is in an instance's server preview, so the wrapper sets `data-ecom-stars="false"` and
+    a `<style>` hides it.
+- Rating star (`kirki-ecom-item` type `rating-star`): Replace icon loads the picked SVG file into the star's
+  `svg` child (`svgOuterHtml`).
+- Rating stars group (`kirki-ecom-items` type `rating-star-group`, `RatingStarGroupItems`): holds one designed
+  `rating-star` per state (active, preview, inactive). Like a variant selector reads `kirki_ecommerce_attribute`, it
+  reads the `kirki_ecommerce_rating` render option, which `RatingInstance` sets (`RatingMeta::rating_from()`: the
+  review's rating in a review item, else the product's average). With it, it renders 5 stars, active up to
+  round(rating), then inactive; no reviews gives 5 inactive. Without it (the rating-stars asset on its own: Edit
+  Component, Library Edit, Library cards) it renders the template's 3 designed stars.
+- In the editor, a `rating` instance with a product (the product details template's item selector, or a product
+  collection item) is previewed with that product (Kirki's `LibraryAssetService::preview()` with `item_id`):
+  `RatingInstance` picks `default` or `no-review`, and the stars, average and count are the product's.
 - Filters and sort: see "Filters and sorts". The rating and verified counts are of the page's product
   (`parent_id`). The rating options are radios (one value).
 - Visibility conditions (`core/VisibilityConditions.php`, source `kirki-ecommerce`): in a review item
@@ -574,7 +596,7 @@ section under its product row. The rating filter rows stay the library assets `f
   page, whose server render reads the URL's `filter[...]`, and swaps the collection element by its Kirki id. Load more
   still uses Kirki's endpoint (see "Where this differs").
 - After a review is sent (`kirki:ecom-form-submitted`, type `review`) or deleted, `review.js` reloads the review
-  collections and replaces the write button, the rating metas and the review filters with the page's fresh
+  collections and replaces the write button, the rating instances and metas and the review filters with the page's fresh
   HTML (matched by Kirki id; elements inside review items come from the collection reload). The form gets the
   fresh `data-endpoint` and `data-method`, so after a new review it edits it. With `manual` moderation the
   success state shows the server's message and the list does not change until a store admin approves.
@@ -585,9 +607,9 @@ section under its product row. The rating filter rows stay the library assets `f
   in `actionStates.js`.
 - Store settings (Settings > Product) the module follows: reviews on/off (`is_enabled_reviews`: no collection, empty
   list, no write button), who may review (`review_permission`: the write button state), moderation
-  (`review_moderation`: what the form's success message says), star ratings (`is_enabled_star_ratings`: the `rating`
-  and `rating-average` metas render nothing when it is off; the library preview still shows them; the rating input of
-  the form stays, because the plugin requires a rating).
+  (`review_moderation`: what the form's success message says), star ratings (`is_enabled_star_ratings`: the stars hide
+  when it is off, that is the `rating` meta and the `rating-star-group` items; the `rating-average` text stays; the library
+  preview still shows the stars; the rating input of the form stays, because the plugin requires a rating).
 - Stars: `src/preview/scripts/review/styles/rating.scss` dims a star without `data-rating-active` inside a rating
   meta with a real rating and inside the rating input; the canvas keeps the designed colors.
 

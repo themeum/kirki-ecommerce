@@ -1,21 +1,20 @@
 import React from 'react';
-import CategoryTitleSettings from './CategoryTitleSettings';
-import ProductTitleSettings from './ProductTitleSettings';
-import RegularPriceSettings from './RegularPriceSettings';
-import SalePriceSettings from './SalePriceSettings';
-import DiscountAmountSettings from './DiscountAmountSettings';
 import CartItemPriceSettings from './CartItemPriceSettings';
 import CartSubtotalSettings from './CartSubtotalSettings';
 import CartTotalSettings from './CartTotalSettings';
-import ShippingPriceSettings from './ShippingPriceSettings';
-import TaxPriceSettings from './TaxPriceSettings';
-import RatingSettings from './RatingSettings';
+import CategoryTitleSettings from './CategoryTitleSettings';
+import DescriptionSettings from './DescriptionSettings';
+import DiscountAmountSettings from './DiscountAmountSettings';
+import FilterSelectedCountSettings from './FilterSelectedCountSettings';
+import ProductTitleSettings from './ProductTitleSettings';
+import QuantityInfoSettings from './QuantityInfoSettings';
 import RatingAverageSettings from './RatingAverageSettings';
 import RatingCountSettings from './RatingCountSettings';
-import DescriptionSettings from './DescriptionSettings';
-import QuantityInfoSettings from './QuantityInfoSettings';
+import RegularPriceSettings from './RegularPriceSettings';
 import RibbonSettings from './RibbonSettings';
-import FilterSelectedCountSettings from './FilterSelectedCountSettings';
+import SalePriceSettings from './SalePriceSettings';
+import ShippingPriceSettings from './ShippingPriceSettings';
+import TaxPriceSettings from './TaxPriceSettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
@@ -32,7 +31,6 @@ const META_SETTINGS = {
 	'cart-total': { Component: CartTotalSettings },
 	'shipping-price': { Component: ShippingPriceSettings },
 	'tax-price': { Component: TaxPriceSettings },
-	rating: { Component: RatingSettings },
 	'rating-average': { Component: RatingAverageSettings },
 	'rating-count': { Component: RatingCountSettings },
 	description: { Component: DescriptionSettings },
