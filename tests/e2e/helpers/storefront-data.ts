@@ -397,17 +397,32 @@ export const fillCheckoutShippingDetails = async (
 export const seedManualOrder = async (
   wpApi: WpApiClient,
   options: {
-    productId: number;
-    variantId: number;
+    productId?: number;
+    variantId?: number;
+    quantity?: number;
+    items?: Array<{ productId: number; variantId: number; quantity?: number }>;
     customerId: number;
     firstName: string;
     lastName: string;
     email: string;
     destination: StoreDestination;
-    quantity?: number;
     couponCodes?: string[];
   },
 ): Promise<{ id: number; uuid: string; order_number: string }> => {
+  const orderItems = options.items?.length
+    ? options.items.map((item) => ({
+        product_id: item.productId,
+        variant_id: item.variantId,
+        quantity: item.quantity ?? 1,
+      }))
+    : [
+        {
+          product_id: options.productId!,
+          variant_id: options.variantId!,
+          quantity: options.quantity ?? 1,
+        },
+      ];
+
   const shippingFields = {
     shipping_first_name: options.firstName,
     shipping_last_name: options.lastName,
@@ -423,13 +438,7 @@ export const seedManualOrder = async (
   const calculation = await wpApi.post<{
     available_shipping_methods?: Array<{ id: string | number }>;
   }>('/calculate/order', {
-    items: [
-      {
-        product_id: options.productId,
-        variant_id: options.variantId,
-        quantity: options.quantity ?? 1,
-      },
-    ],
+    items: orderItems,
     customer_id: options.customerId,
     ...(options.couponCodes?.length ? { coupon_codes: options.couponCodes } : {}),
     ...shippingFields,
@@ -447,16 +456,75 @@ export const seedManualOrder = async (
     customer_first_name: options.firstName,
     customer_last_name: options.lastName,
     customer_email: options.email,
-    items: [
-      {
-        product_id: options.productId,
-        variant_id: options.variantId,
-        quantity: options.quantity ?? 1,
-      },
-    ],
+    items: orderItems,
     ...(options.couponCodes?.length ? { coupon_codes: options.couponCodes } : {}),
     shipping_method: String(shippingMethodId),
     ...shippingFields,
     is_billing_same_as_shipping: true,
   });
+};
+
+export const seedDeliveredOrder = async (
+  wpApi: WpApiClient,
+  options: Parameters<typeof seedManualOrder>[1],
+): Promise<{ id: number; uuid: string; order_number: string }> => {
+  const order = await seedManualOrder(wpApi, options);
+  await wpApi.patch(`/orders/${order.id}/action`, { action: 'mark-as-processing' });
+  await wpApi.patch(`/orders/${order.id}/action`, { action: 'mark-as-shipped' });
+  await wpApi.patch(`/orders/${order.id}/action`, { action: 'mark-as-delivered' });
+  return order;
+};
+
+export const getDefaultVariantId = async (
+  wpApi: WpApiClient,
+  productId: number,
+): Promise<number> => {
+  const detail = await wpApi.get<{ variants?: Array<{ id: number }> }>(`/products/${productId}`);
+  const variantId = detail.variants?.[0]?.id;
+
+  if (!variantId) {
+    throw new Error(`Product ${productId} has no variants.`);
+  }
+
+  return variantId;
+};
+
+export const customerApiRequest = async <T>(
+  customerPage: Page,
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+  endpointPath: string,
+  data?: unknown,
+): Promise<{ status: number; ok: boolean; body: { success?: boolean; message?: string; data?: T } }> => {
+  const config = await customerPage.evaluate(() => ({
+    baseUrl: window.kirki_ecommerce?.rest_url_base ?? null,
+    nonce: window.kirki_ecommerce?.rest_nonce ?? null,
+  }));
+
+  if (!config.baseUrl || !config.nonce) {
+    throw new Error('Customer page must be on a storefront page before calling customerApiRequest.');
+  }
+
+  const baseUrl = config.baseUrl.replace(/\/+$/, '');
+  const normalizedPath = endpointPath.startsWith('/') ? endpointPath : `/${endpointPath}`;
+  const response = await customerPage.request.fetch(`${baseUrl}${normalizedPath}`, {
+    method,
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      'X-WP-Nonce': config.nonce,
+    },
+    ...(data !== undefined ? { data } : {}),
+  });
+
+  const body = (await response.json().catch(() => ({}))) as {
+    success?: boolean;
+    message?: string;
+    data?: T;
+  };
+
+  return {
+    status: response.status(),
+    ok: response.ok(),
+    body,
+  };
 };

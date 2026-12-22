@@ -540,6 +540,26 @@ export class WpApiClient {
     return data.results ?? data.data ?? [];
   }
 
+  async bulkReviews(
+    action: 'approve' | 'unapprove' | 'hide' | 'spam' | 'delete',
+    ids: number[],
+  ): Promise<{ affected: number }> {
+    return this.post<{ affected: number }>('/reviews/bulk', { action, ids });
+  }
+
+  async addReviewReply(
+    reviewId: number,
+    content: string,
+  ): Promise<{ id: number; review_id: number; content: string; author_type: string }> {
+    return this.post(`/reviews/${reviewId}/replies`, { content });
+  }
+
+  registerReviewCleanup(reviewId: number): void {
+    this.registerCleanup(`delete review ${reviewId}`, async () => {
+      await this.bulkReviews('delete', [reviewId]);
+    });
+  }
+
   async getOrder(id: number | string): Promise<AdminOrderSummary> {
     return this.get<AdminOrderSummary>(`/orders/${id}`);
   }
