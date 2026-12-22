@@ -1,9 +1,8 @@
 import React from 'react';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
-import { currentCurrency } from '../../utils/currencyCanvas';
+import { useCurrencyCanvas } from '../../utils/currencyCanvas';
 import { getActionState } from '../EcomAction/actionStates';
-import { getClosestForm } from '../EcomForm/forms';
 import { getVariantSettings, removeHyphenAndCapitalize } from '../utils';
 import CustomSettings from './CustomSettings';
 
@@ -12,6 +11,7 @@ const { kirki } = window;
 const EcomItem = ({ elementId, className, elementRef, renderChildren, otherProps }) => {
 	const element = kirki.getCanvasElement(elementId);
 	const { type, state, tag, settings } = element?.properties || {};
+	const { currentCurrency } = useCurrencyCanvas(type === 'currency-option');
 	if (
 		['variant-color', 'variant-list'].includes(type) &&
 		settings?.state === 'disabled' &&
@@ -24,13 +24,9 @@ const EcomItem = ({ elementId, className, elementRef, renderChildren, otherProps
 		const parentState = kirki.getCanvasElement(element.parentId)?.properties?.settings?.state || 'default';
 		if ((state || 'default') !== parentState) return null;
 	}
-	// A state of a stateful action (actionStates.js) or of a form shows only in the state their settings pick.
+	// A state of a stateful action (actionStates.js) shows only in the state its settings pick.
 	if (type === 'action-state') {
 		if (state !== getActionState(kirki.getCanvasElement(element.parentId))) return null;
-	}
-	if (type === 'form-state') {
-		const formState = getClosestForm(element)?.properties?.settings?.state || 'default';
-		if ((state || 'default') !== formState) return null;
 	}
 	const Tag = tag || 'div';
 	const attributes = kirki.getAllAttributes(element);

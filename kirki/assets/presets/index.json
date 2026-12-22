@@ -820,7 +820,7 @@
       ],
       "metadata": {
         "provider": "kirki-ecommerce",
-        "element": "kirki-ecom-item"
+        "element": "kirki-ecom-items"
       }
     },
     {
