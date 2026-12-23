@@ -126,7 +126,7 @@ that is maintained (Stripe); otherwise write the thin client.
  * Plugin Name:       Kirki eCommerce <Name>
  * Description:       <Name> payment gateway for Kirki eCommerce.
  * Version:           1.0.0
- * Order:             <next free multiple of 10; highest today is 220 (Xendit)>
+ * Order:             <next free multiple of 10; highest today is 230 (Zip)>
  * Author:            Themeum
  * Author URI:        https://www.themeum.com/
  * License:           GPL-2.0-or-later
@@ -155,7 +155,7 @@ Every gateway is one of these. Choose one in `research.md`.
 |    | Pattern                                                                                                                                  | `pay()` returns                                                       | Reference                                                                           |
 | -- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | A  | Hosted page + server verify API: create a session, send the shopper there, then confirm with a server call                               | `REDIRECT` to the gateway page                                        | SSLCommerz                                                                          |
-| B  | Redirect + server execute/capture: the payment is not final until the store calls execute                                                | `REDIRECT`                                                            | bKash                                                                               |
+| B  | Redirect + server execute/capture: the payment is not final until the store calls execute                                                | `REDIRECT`                                                            | bKash, Zip (Merchant API: checkout, then `/charges`)                                |
 | C  | Signed form post: the store builds signed fields that the browser POSTs                                                                  | `HTML` auto-submit `<form>`                                           | Redsys (`RedsysSignature`), PayFast                                                 |
 | D  | JS widget, modal or hosted checkout started by the gateway's script                                                                      | `HTML` with `<script src>` + init code                                | Amazon Pay (`initCheckout` with a server-signed payload), Razorpay                  |
 | D+ | Payment fields or wallets in the store page (the gateway's iframes and sheets) give a one-time nonce; the store charges it on the server | `HTML`: an empty root, the add-on's `assets/checkout.js` and a config | Braintree (Hosted Fields, PayPal, Venmo, Apple Pay, Google Pay, local methods, ACH) |
@@ -254,6 +254,45 @@ JSON_HEX_APOS | JSON_HEX_QUOT)`.
   `<input>`. Rebuild the PEM from the markers and the base64 body, and check it
   with `openssl_pkey_get_private()` in `validate_settings()`
   (`AmazonpaySigner::normalize_key()`).
+- **One add-on, several API families, one currency or region rule** (Zip): put the payment rules in the
+  provider and everything particular to one API behind a small `<Name>Gateway` interface (`start`,
+  `read_return`, `lookup`, `complete`, `refund`) with plain value types (`<Name>Payment` with a state
+  such as `APPROVED`, `PAID`, `PENDING`, `EXPIRED`). A gateway class reads an `Order` to build a
+  request, and never changes an order or takes a lock. The provider builds it in a protected
+  `make_gateway()`, so a test replaces it with a fake that lives in `tests/Support/` (one class per
+  file). Build the seam for the API you can verify; add a second driver (and the interface methods it
+  needs, such as `polls()` or `read_notification()`) only when its credentials exist.
+- **Currency decides the region** (Zip Merchant API): when the API routes by the order currency, save
+  no country. `supported_currencies()` is a constant list, and an account that is not set up for a
+  currency gets a message that names it (Zip answers a bare HTTP 500 for it, and a checkout create
+  moves no money, so show that as a refusal).
+- **Trap: the gateway rounds the amount silently** (Zip turned `50.005` into `50.01`). Send an odd
+  amount in the sandbox before you list a currency. Leave out every currency whose scale the gateway
+  does not keep (BHD, KWD, OMR), and compare the amount that the gateway reports with the order
+  before any call that moves money.
+- **Public key and private key** (Zip dashboard): the private key is the Bearer key of the API. The
+  public key only identifies the merchant on the hosted page. Prove it with three calls: the key, a
+  made-up key and no key give different answers.
+- **Provisional transaction id when the return names only the gateway session** (Zip, Braintree,
+  Billplz): store `<prefix>:<session id>` with `Order::set_transaction_id()` in `pay()`. Strip a region
+  prefix from the id before you compare it (Zip returns `co_...` for `au-co_...`), and refuse the
+  prefix in `refund()`.
+- **A gateway that charges only when the store calls it** (Zip): an older, approved checkout is never
+  charged, because the store charges only the checkout that the order stores. A check of an older
+  attempt can stop with no call.
+- **Authorize is signed in a header, so call it from the server** (Zip US): a browser form cannot set a
+  header, so when the docs show JSON and a required signature header, send the call server-side with
+  `with_options(['redirection' => 0])` and read `Location` from `Response::header()`. Treat a missing
+  or non-HTTPS `Location` as a refusal.
+- **Signature over a query with dotted names** (Zip US return `customer.firstName`): PHP renames the
+  key in `$_GET`, so verify from the raw `QUERY_STRING`. When the docs do not say whether values are
+  signed decoded or as sent, accept a match in each reading (each is a real HMAC). Make the test
+  vectors with `openssl dgst -sha256 -hmac <secret> -binary | openssl base64`, not with the PHP under test.
+- **A status answer with no amount** (Zip US): the amount comes from the signed return or callback, and
+  a payment is never paid from a signal that was not verified. Carry it in the signal value type.
+- **Two APIs behind one currency** (Zip: USD is on both): the merchant picks the account type in a
+  setting, and `supported_currencies()` follows it. Look up the order by the attempt reference when the
+  return echoes it, and by a provisional transaction id when it names only the session.
 - **Trap: no `<form>` in HTML markup that is not ready to submit.**
   `renderPaymentGatewayHTML()` submits every form in the markup right after the
   scripts run. A widget that posts a nonce later must build its form in JS at

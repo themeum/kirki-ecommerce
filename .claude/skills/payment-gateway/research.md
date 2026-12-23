@@ -50,6 +50,16 @@ sandbox check tasks. Do not guess.
 - Does test mode send webhooks? (Mercado Pago test payments send none; then the
   return must settle every test payment, or a check job is needed for test mode.)
 - API version, and the sandbox and live base URLs.
+- Does the sandbox accept your key at all? Call one read endpoint with the key, with a made-up key and
+  with no key. Three different answers prove the key works. Then send **invalid** requests on purpose:
+  a validation error often lists the true allowed values (Zip: `"order.currency" must be one of
+  [...]`), and the exact length limits (binary-search a long string per field). The first item of a
+  Zip error list is generic; the next items name the field.
+- Does the gateway round or reject extra decimals? Send `50.005` and read the amount in the answer.
+- Which of the documented required fields does the sandbox really require? Remove each one, one at a
+  time (Zip lets phone, address, items and shipping out, although the docs list them).
+- Which HTTP statuses does the sandbox give for a currency or a country that your account does not
+  have (Zip: a plain-text 500, a 401, or a Cloudflare page)?
 - Is there a maintained official PHP SDK on Packagist? If not, or if it is a
   sample app, write the thin client on `Http`.
 - Auth: API key, basic auth, HMAC per request, or an access token? Token

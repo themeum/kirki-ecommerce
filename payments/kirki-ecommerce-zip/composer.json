@@ -1,0 +1,8 @@
+{
+    "name": "kirki-apps/kirki-ecommerce-zip",
+    "autoload": {
+        "psr-4": {
+            "Kirki\\Ecommerce\\Payments\\": "src/"
+        }
+    }
+}

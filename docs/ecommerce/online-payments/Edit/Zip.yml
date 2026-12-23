@@ -1,0 +1,30 @@
+info:
+  name: Zip
+  type: http
+  seq: 18
+  tags:
+    - online-payments
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/online-payments/zip"
+  body:
+    type: json
+    data: |-
+      {
+        "data": {
+          "api": "merchant",
+          "api_key": "your-zip-sandbox-private-key",
+          "merchant_id": "your-zip-us-merchant-id",
+          "secret_key": "your-zip-us-secret-key",
+          "sandbox": true
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
