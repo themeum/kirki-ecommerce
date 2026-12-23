@@ -43,6 +43,9 @@ use Kirki\Ecommerce\Payments\Paytabs;
 use Kirki\Ecommerce\Payments\PaytabsClient;
 use Kirki\Ecommerce\Payments\Revolut;
 use Kirki\Ecommerce\Payments\RevolutClient;
+use Kirki\Ecommerce\Payments\Splitit;
+use Kirki\Ecommerce\Payments\SplititClient;
+use Kirki\Ecommerce\Payments\SplititTransactionBuilder;
 use Kirki\Ecommerce\Payments\Xendit;
 use Kirki\Ecommerce\Payments\XenditClient;
 use Kirki\Ecommerce\Payments\XenditTransactionBuilder;
@@ -2321,6 +2324,161 @@ class ConcurrencySafetyTest extends RestTestCase
                     public function get_refund(string $refund_id): array
                     {
                         return ['id' => $refund_id, 'status' => 'SUCCEEDED'];
+                    }
+                };
+            }
+        };
+    }
+
+    /**
+     * The real Splitit provider registers under its own ID as an online provider.
+     *
+     * @return void
+     * @since 1.0.4
+     */
+    public function test_splitit_provider_has_its_id(): void
+    {
+        $provider = $this->splitit_provider();
+
+        $this->assertSame('splitit', $provider->id());
+        $this->assertFalse($provider->is_offline());
+    }
+
+    /**
+     * Two Splitit confirmations of one authorized plan settle the order once. The webhook finds the
+     * order by the plan number that the order carries as its transaction ID.
+     *
+     * @return void
+     * @since 1.0.4
+     */
+    public function test_two_splitit_confirmations_of_one_plan_apply_once(): void
+    {
+        $id = $this->create_order()['id'];
+        Order::where('id', $id)->update(['payment_provider' => 'splitit']);
+        $order = Order::find($id);
+        $reference = $id . '-a1b2c3d4e5f6';
+        OrderFacade::set_payment_metadata($id, wp_json_encode([
+            'reference' => $reference,
+            'plan_number' => 'SPLITITPLAN00000001',
+            'amount' => (int) $order->invoiced_total,
+            'currency' => $order->currency_code,
+        ]));
+        OrderFacade::set_transaction_id($id, 'splitit-plan:SPLITITPLAN00000001');
+        $plan = [
+            'InstallmentPlanNumber' => 'SPLITITPLAN00000001',
+            'MerchantOrderReference' => $reference,
+            'Status' => 'InProgress',
+            'Authorization' => ['Status' => 'Succeeded'],
+            'PurchaseAmount' => (float) SplititTransactionBuilder::decimal_amount((int) $order->invoiced_total, (string) $order->currency_code),
+            'Currency' => $order->currency_code,
+        ];
+        $provider = $this->splitit_provider($plan);
+        $body = wp_json_encode(['InstallmentPlanEventType' => 'PlanCreatedSucceeded', 'InstallmentPlan' => ['InstallmentPlanNumber' => 'SPLITITPLAN00000001']]);
+
+        $this->assertTrue($provider->handle_notification($body));
+        $paid_at = Order::find($id)->paid_at;
+        $this->assertTrue($provider->handle_notification($body));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertEquals($paid_at, Order::find($id)->paid_at);
+        $this->assertSame('SPLITITPLAN00000001', Order::find($id)->payment_transaction_id);
+        $this->assertSame($reference, Order::find($id)->payment_metadata['gateway']['reference']);
+        $this->assertSame(1, $this->payment_completed_count($id));
+    }
+
+    /**
+     * An accepted Splitit refund stays pending with its refund ID, and its webhook completes it once.
+     *
+     * @return void
+     * @since 1.0.4
+     */
+    public function test_splitit_refund_stays_pending_until_its_webhook_completes_it(): void
+    {
+        $id = $this->create_order()['id'];
+        $this->make_refundable($id);
+        OrderFacade::set_transaction_id($id, 'SPLITITPLAN00000002');
+        OrderFacade::set_payment_metadata($id, wp_json_encode(['reference' => $id . '-a1b2c3d4e5f6', 'plan_number' => 'SPLITITPLAN00000002']));
+        Order::where('id', $id)->update(['payment_provider' => 'splitit']);
+        $order = Order::find($id);
+        $amount = $this->refundable_minor($id);
+        $provider = $this->splitit_provider();
+
+        DB::begin_transaction();
+        $refund = $order->refunds()->create(['invoiced_amount' => $amount, 'reason' => 'Test', 'refund_type' => 'full', 'created_at' => Date::now()]);
+        $this->assertTrue($provider->refund($order, $refund));
+        DB::commit();
+
+        $stored = Order::find($id)->refunds->first();
+        $this->assertSame(RefundStatus::PENDING, $stored->status);
+        $this->assertSame('splitit-refund-1', $stored->refund_id);
+
+        $body = wp_json_encode([
+            'InstallmentPlanEventType' => 'RefundCompleted',
+            'RefundId' => 'splitit-refund-1',
+            'InstallmentPlanNumber' => 'SPLITITPLAN00000002',
+            'ReferenceId' => $id . '-0-' . $amount,
+        ]);
+        $this->assertTrue($provider->handle_notification($body));
+        $this->assertTrue($provider->handle_notification($body));
+
+        $this->assertSame(RefundStatus::COMPLETED, Order::find($id)->refunds->first()->status);
+    }
+
+    /**
+     * Make a Splitit provider with a fake client that answers plans and refunds itself.
+     *
+     * @param array<string, mixed> $plan The plan that the fake client returns.
+     * @return Splitit
+     * @since 1.0.4
+     */
+    protected function splitit_provider(array $plan = [])
+    {
+        foreach (['SplititConstant', 'SplititRejectedException', 'SplititUnknownResultException', 'SplititClient', 'SplititTransactionBuilder', 'Splitit'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-splitit/src/' . $class . '.php';
+        }
+
+        return new class($plan) extends Splitit {
+            /** @var array<string, mixed> */
+            protected array $fake_plan;
+
+            public function __construct(array $plan)
+            {
+                $this->fake_plan = $plan;
+
+                parent::__construct();
+
+                $this->settings['client_id'] = 'client';
+                $this->settings['client_secret'] = 'secret';
+                $this->settings['api_key'] = 'key';
+            }
+
+            protected function make_client(string $client_id, string $client_secret, string $api_key, bool $sandbox): SplititClient
+            {
+                $plan = $this->fake_plan;
+
+                return new class($client_id, $client_secret, $api_key, $sandbox, $plan) extends SplititClient {
+                    /** @var array<string, mixed> */
+                    protected array $plan;
+
+                    public function __construct(string $client_id, string $client_secret, string $api_key, bool $sandbox, array $plan)
+                    {
+                        parent::__construct($client_id, $client_secret, $api_key, $sandbox);
+
+                        $this->plan = $plan;
+                    }
+
+                    public function get_plan(string $plan_number): array
+                    {
+                        if ($this->plan) {
+                            return $this->plan;
+                        }
+
+                        return ['InstallmentPlanNumber' => $plan_number, 'Refunds' => [['RefundId' => 'splitit-refund-1', 'Status' => 'Success']]];
+                    }
+
+                    public function create_refund(string $plan_number, array $payload, string $idempotency_key): array
+                    {
+                        return ['RefundId' => 'splitit-refund-1'];
                     }
                 };
             }
