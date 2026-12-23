@@ -111,6 +111,9 @@ write "no check job: <reason>" in `design.md`.
       `Edit/<Name>.yml`, `Set Enabled/<Name>.yml`, copied from the bKash files,
       placeholder sandbox values only
 - [ ] `docs/payments.md` section 6 table: add a row if the gateway declares currencies
+- [ ] API monitor: add the gateway's changelog and API pages to
+      `.claude/skills/gateway-api-monitor/sources.json`, as in "Add or fix the pages of a
+      gateway" of that skill
 - [ ] phpcs: `phpcs-wporg.xml.dist` excludes `payments/*`, so run phpcs with a
       temporary copy of the config without that exclude, inside the php
       container and with the ABSPATH prepend, or phpcs exits silently with no
