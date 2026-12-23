@@ -1,7 +1,7 @@
-// The Insert-panel prebuilts (assets/prebuilts) and template pages (assets/pages) are served locally for now.
-// Put the S3/CloudFront URL here when we have it: production builds (`npm run build`) then load from it,
-// dev builds (`npm run dev`) keep the local assets. Empty means local in every build.
-const S3_ASSET_BASE_URL = "";
+/* to-do : remove this url once
+ we have a proper S3 bucket for the assets. For now, we are using the local assets for development and testing purposes.
+**/
+const S3_ASSET_BASE_URL = window.wp_kirki_ecommerce.ecommerceAssetBaseUrl;
 
 const LOCAL_ASSET_BASE_URL = window.wp_kirki_ecommerce.ecommerceAssetBaseUrl;
 
