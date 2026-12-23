@@ -28,12 +28,16 @@
 		"k-x5saawy9": {
 			"visibility": true,
 			"collapse": false,
-			"name": "kirki-ecom-item",
+			"name": "kirki-ecom-wrapper",
 			"title": "Rating",
 			"properties": {
 				"tag": "div",
 				"type": "rating",
-				"state": "default"
+				"state": "default",
+				"settings": {
+					"ratingCount": true,
+					"stars": true
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -102,7 +106,7 @@
 				"tag": "span",
 				"type": "rating-count",
 				"contents": [
-					"Based on 214 reviews"
+					"(214)"
 				]
 			},
 			"className": "",
@@ -112,17 +116,21 @@
 			"styleIds": [
 				"k-vifd4wi4"
 			],
-			"customTitle": "Rating count"
+			"customTitle": "Review count"
 		},
 		"k-bknpqqxb": {
 			"visibility": true,
 			"collapse": false,
-			"name": "kirki-ecom-item",
+			"name": "kirki-ecom-wrapper",
 			"title": "Rating",
 			"properties": {
 				"tag": "div",
 				"type": "rating",
-				"state": "no-review"
+				"state": "no-review",
+				"settings": {
+					"ratingCount": true,
+					"stars": true
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -149,7 +157,7 @@
 				"library": "ecommerce",
 				"sourceId": "kirki-ecommerce",
 				"assetId": "rating-stars",
-				"assetVariantId": "base"
+				"assetVariantId": "small"
 			},
 			"className": "",
 			"source": "KirkiEcommerce",

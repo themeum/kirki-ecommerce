@@ -795,7 +795,7 @@
 				"title": "Product list",
 				"order": 10
 			},
-			"title": "Rating Stars",
+			"title": "Rating stars",
 			"type": "element",
 			"visibility": true,
 			"variants": [
@@ -820,7 +820,7 @@
 			],
 			"metadata": {
 				"provider": "kirki-ecommerce",
-				"element": "kirki-ecom-wrapper"
+				"element": "kirki-ecom-items"
 			}
 		},
 		{

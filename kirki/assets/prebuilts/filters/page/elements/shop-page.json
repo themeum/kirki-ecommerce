@@ -2816,7 +2816,7 @@
 			"type": "class",
 			"name": "k sp7sr002",
 			"variant": {
-				"md": "display:flex;align-items:center;column-gap:8px;width:240px;max-width:100%;padding:9px 12px;border:1px solid #18181b;border-radius:8px;background-color:#ffffff;"
+				"md": "display:flex;align-items:center;column-gap:8px;width:100%;max-width:100%;padding:9px 12px;border:1px solid #18181b;border-radius:8px;background-color:#ffffff;"
 			}
 		},
 		"k-sp7si002": {

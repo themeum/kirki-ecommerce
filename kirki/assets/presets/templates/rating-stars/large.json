@@ -20,31 +20,9 @@
 				"k-l6i03lj7"
 			],
 			"children": [
-				"k-n1k3mzfh"
-			],
-			"customTitle": "Rating stars states"
-		},
-		"k-n1k3mzfh": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-item",
-			"title": "Rating stars",
-			"properties": {
-				"tag": "div",
-				"type": "rating-stars",
-				"state": "default"
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-n1k3mzfh",
-			"parentId": "k-7s76dmkb",
-			"styleIds": [
-				"k-j8heu91x"
-			],
-			"children": [
 				"k-hjh73rsw"
 			],
-			"customTitle": "Rating stars"
+			"customTitle": "Rating stars states"
 		},
 		"k-hjh73rsw": {
 			"visibility": true,
@@ -58,7 +36,7 @@
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-hjh73rsw",
-			"parentId": "k-n1k3mzfh",
+			"parentId": "k-7s76dmkb",
 			"styleIds": [
 				"k-92xohnmc"
 			],
@@ -161,12 +139,12 @@
 			"visibility": true,
 			"collapse": false,
 			"name": "kirki-ecom-item",
-			"title": "Rating star item (disabled)",
+			"title": "Rating star item (inactive)",
 			"properties": {
 				"tag": "span",
 				"type": "rating-star",
 				"settings": {
-					"state": "disabled"
+					"state": "inactive"
 				}
 			},
 			"className": "",
@@ -179,7 +157,7 @@
 			"children": [
 				"k-qx3u8dzy"
 			],
-			"customTitle": "Star (disabled)"
+			"customTitle": "Star (inactive)"
 		},
 		"k-qx3u8dzy": {
 			"visibility": true,
@@ -209,14 +187,6 @@
 			"name": "k-iuhhlxul",
 			"variant": {
 				"md": "display:flex;flex-direction:column;width:max-content;height:max-content;"
-			}
-		},
-		"k-j8heu91x": {
-			"id": "k-j8heu91x",
-			"type": "class",
-			"name": "k-kk0jjza2",
-			"variant": {
-				"md": "display:flex;flex-direction:column;align-items:flex-start;width:max-content;height:max-content;"
 			}
 		},
 		"k-92xohnmc": {
