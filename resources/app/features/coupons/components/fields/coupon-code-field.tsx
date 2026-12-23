@@ -73,6 +73,7 @@ const CouponCodeField = () => {
             <div css={styles.codeInputWrapper}>
               <Input
                 {...field}
+                id="coupon-code"
                 value={field.value ?? ''}
                 onChange={(event) => {
                   isManualCodeEditRef.current = true;
