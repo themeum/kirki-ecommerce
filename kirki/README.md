@@ -9,7 +9,7 @@ For a code-level walkthrough of every ecommerce node and library Instance in the
 ```text
 kirki/
   routes/api.php                    REST routes (kirki/ecommerce/v1), loaded by the plugin's router
-  conf.js                           Insert-panel prebuilt URL from localized PHP data
+  conf.js                           Insert-panel asset URL: local (localized PHP data), or S3 in production builds once set
   package.json, vite.config.js      Build: `npm install && npm run build` here (or `npm run dev:kirki` from the
                                     plugin root). Writes ../assets/js/kirki-{editor,preview}.min.js and
                                     ../assets/css/kirki-preview.min.css. node_modules/ is gitignored and not shipped.
