@@ -1,6 +1,7 @@
 import React from 'react';
 import CartItemSettings from './CartItemSettings';
 import ProductSettings from './ProductSettings';
+import RatingBreakdownSettings from './RatingBreakdownSettings';
 import RatingStarSettings from './RatingStarSettings';
 import ReviewItemSettings from './ReviewItemSettings';
 import VariantItemSettings from './VariantItemSettings';
@@ -17,6 +18,7 @@ const ITEM_SETTINGS = {
 	cart: { Component: CartItemSettings },
 	review: { Component: ReviewItemSettings },
 	'rating-star': { Component: RatingStarSettings },
+	'rating-option': { Component: RatingBreakdownSettings },
 };
 
 const CustomSettings = () => {

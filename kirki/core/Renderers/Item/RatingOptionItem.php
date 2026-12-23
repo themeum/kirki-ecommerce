@@ -13,9 +13,20 @@ defined('ABSPATH') || exit;
  * Inside the filter-rating-item asset. Puts the row's star value in data-rating and its share of all
  * reviews in the CSS variable --kecom-rating-percent (e.g. 40%), so a bar inside can use
  * width: var(--kecom-rating-percent).
+ *
+ * settings.countFormat (Rating breakdown panel): 'numbers' (default) or 'percentage'. It goes to the elements inside
+ * as the ecom_rating_option render option, for FilterCountMeta.
  */
 class RatingOptionItem extends EcomItem
 {
+    public function render(array $props): string
+    {
+        $format = $this->element['properties']['settings']['countFormat'] ?? '';
+        $props['options']['ecom_rating_option'] = ['count_format' => 'percentage' === $format ? 'percentage' : 'numbers'];
+
+        return parent::render($props);
+    }
+
     protected function decorate(WP_HTML_Tag_Processor $tags, array $options)
     {
         $option = $options['ecom_filter_option'] ?? null;

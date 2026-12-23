@@ -393,7 +393,10 @@ Rendering (all through the existing factories):
   on and the option has sub options.
 - Options without products: left out on the frontend (a filter with none is not rendered at all); the editor
   canvas shows them in their `disabled` state so they can be designed (`show_empty`: the canvas option list asks with
-  `showEmpty`, filters inside a library instance get it from `Asset::is_library_preview()`).
+  `showEmpty`, filters inside a library instance get it from `Asset::is_library_preview()`). The rating filter
+  (`FilterRatingItems`) always keeps its 5 rows, so a star value without reviews shows a 0% bar in its `disabled` state.
+  On the product details template the canvas option list sends the product picked in the item selector as `parentId`,
+  as the frontend sends the page's product, so a review filter shows that product's counts.
 - `FilterAction` sets `type` (checkbox / radio), `name="<key>"`, `value="<option id>"`, `checked` and `disabled`.
 - Color and list filters are separate: `FilterColorItems` (asset `filter-color-item`, options with `color`) and
   `FilterListItems` (asset `filter-list-item`, attribute values or the stock options) share only the attribute
@@ -546,8 +549,13 @@ Product page (template, itemType kirki_ecommerce_product)
 ├─ kirki-ecom-meta  type: rating-average    "3.8"
 ├─ kirki-ecom-meta  type: rating-count      designed text, number replaced: "Based on 12 reviews"
 ├─ kirki-ecom-wrapper type: filter-rating   key review_rating: the breakdown, one row per star value
-│  └─ item asset filter-rating-item         kirki-ecom-item rating-option: data-rating, --kecom-rating-percent
-│     ├─ kirki-ecom-meta filter-title / filter-count; bar fill width: var(--kecom-rating-percent)
+│  └─ item asset filter-rating-item         kirki-ecom-item rating-option: data-rating, --kecom-rating-percent;
+│     │                                     settings.countFormat numbers (default) | percentage ("Rating breakdown"
+│     │                                     panel, written to all 3 state rows), passed down as ecom_rating_option
+│     ├─ kirki-ecom-meta filter-title / filter-count ("3", or "40%" with percentage); bar fill width:
+│     │                                     var(--kecom-rating-percent, 50%)
+│     └─ kirki-ecom-action filter            radio, visually hidden: a click on the row (label) picks it;
+│                                           review.js then scrolls to the review list
 ├─ kirki-ecom-wrapper type: filter-list     key review_verified: "Verified buyers"
 ├─ kirki-ecom-wrapper type: sort            key review_sort: newest, oldest, highest, lowest
 ├─ kirki-ecom-action type: submit-review     states write / login / blocked (action-state children)

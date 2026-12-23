@@ -76,6 +76,10 @@ const getTitle = (element) => {
 			elementName = properties.state === 'disabled' ? 'Disabled state' : 'Default state';
 			break;
 
+		case 'rating-option':
+			elementName = 'Rating breakdown';
+			break;
+
 		case 'action-state':
 			elementName = `${removeHyphenAndCapitalize(properties.state || 'default')} state`;
 			break;

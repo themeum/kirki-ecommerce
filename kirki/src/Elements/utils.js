@@ -48,3 +48,4 @@ export const getVariantSettings = (element) => getAncestorSettings(element, 'kir
 export const getGallerySettings = (element) => getAncestorSettings(element, 'kirki-ecom-items', 'gallery');
 export const getCartItemSettings = (element) => getAncestorSettings(element, 'kirki-ecom-item', 'cart');
 export const getRatingSettings = (element) => getAncestorSettings(element, 'kirki-ecom-wrapper', 'rating');
+export const getRatingOptionSettings = (element) => getAncestorSettings(element, 'kirki-ecom-item', 'rating-option');

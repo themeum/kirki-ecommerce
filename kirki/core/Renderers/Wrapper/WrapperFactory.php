@@ -38,7 +38,6 @@ class WrapperFactory
         'review-form-popup'        => EcomWrapper::class,
         'rating'                   => RatingWrapper::class,
         'rating-count'             => RatingCountWrapper::class,
-        'rating-breakdown'         => EcomWrapper::class,
         'filter-category'          => FilterWrapper::class,
         'filter-brand'             => FilterWrapper::class,
         'filter-color'             => FilterWrapper::class,
