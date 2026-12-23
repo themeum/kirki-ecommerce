@@ -11,9 +11,8 @@ use Kirki\EcommerceElements\Resource\StoreCollectionResource;
 defined('ABSPATH') || exit;
 
 /**
- * Items are the store's collections (title, description, image, ...). Their products are shown by
- * a Products collection nested in the item and set to Inherit: the insert panel drops both
- * (nested_collection_type()), and ProductCollection keeps only the products of the parent item.
+ * Items are the store's collections (title, description, image, ...). To show their products, drop a
+ * Products collection inside the item and set its relation to Inherit (see ProductCollection::items()).
  */
 class StoreCollectionCollection extends CollectionSource
 {
@@ -55,11 +54,6 @@ class StoreCollectionCollection extends CollectionSource
             ['id' => 'seo_title', 'title' => __('SEO title', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'seo_description', 'title' => __('SEO description', 'kirki-ecommerce'), 'type' => 'text'],
         ];
-    }
-
-    public function nested_collection_type()
-    {
-        return (new ProductCollection())->collection_type();
     }
 
     public function items(CollectionQuery $query)

@@ -58,26 +58,6 @@ class StoreCollectionResource
     }
 
     /**
-     * Every store collection, active or not, in the store's order.
-     *
-     * @return list<array{id: int, title: string}>
-     */
-    public static function all(): array
-    {
-        $collections = StoreCollectionModel::order_by('ordering')->get()->to_array();
-
-        return array_map(
-            function ($collection) {
-                return [
-                    'id'    => (int) $collection['id'],
-                    'title' => wp_strip_all_tags((string) $collection['title']),
-                ];
-            },
-            $collections
-        );
-    }
-
-    /**
      * @param int $id
      * @return StoreCollection|null null when it does not exist.
      */

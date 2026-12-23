@@ -4,8 +4,6 @@
 
 namespace Kirki\EcommerceElements\Collections;
 
-use Kirki\EcommerceElements\Resource\StoreCollectionResource;
-
 defined('ABSPATH') || exit;
 
 class CollectionRegistry
@@ -23,22 +21,11 @@ class CollectionRegistry
     ];
 
     /**
-     * Also one source per store collection ("gym collection - store collection"), read when Kirki
-     * loads its sources, so a new store collection shows up without code.
-     *
-     * @param array $sources CollectionSource class names or objects.
-     * @return array
+     * @param string[] $sources CollectionSource class names.
+     * @return string[]
      */
     public function register($sources)
     {
-        $sources = array_merge($sources, static::SOURCES);
-
-        if (StoreCollectionResource::is_available()) {
-            foreach (StoreCollectionResource::all() as $store_collection) {
-                $sources[] = new SingleStoreCollectionCollection($store_collection);
-            }
-        }
-
-        return $sources;
+        return array_merge($sources, static::SOURCES);
     }
 }
