@@ -80,8 +80,8 @@ Module code: `kirki/core/Collections/` (`ProductCollection`, `CategoryCollection
 
 | Kirki class | Role |
 |---|---|
-| `CollectionSource` | Base class. Required: `collection_type()`, `title()`, `fields()`, `items()`, `find_item()`. Optional: `group()`, `item_type()`, `is_available()`, `is_listed()`, `field_value()`, `filters()`, `sorts()`. |
-| `CollectionQuery` | The request: `page`, `per_page`, `offset`, `search`, `sort_by`, `sort_order`, `filters`, `selected_filters`, `context`. |
+| `CollectionSource` | Base class. Required: `collection_type()`, `title()`, `fields()`, `items()`, `find_item()`. Optional: `group()`, `item_type()`, `is_available()`, `is_listed()`, `field_value()`, `filter_value()`, `field_options()`, `filters()`, `sorts()`. |
+| `CollectionQuery` | The request: `page`, `per_page`, `offset`, `search`, `sort_by`, `sort_order`, `editor_filters`, `visitor_filters`, `context`. |
 | `CollectionResult` | `new CollectionResult($items, $total)`. |
 | `CollectionSourceFactory` | Finds sources by collection type or item type (`make_for_item_type()`). |
 | `CollectionSourceBridge` | Connects every source to Kirki's existing collection filters. |
@@ -91,6 +91,8 @@ Rules:
 - Every item is an array with an `id` key and plain field values (they go to the editor as JSON).
 - `fields()` uses Content Manager field types. The type decides which elements can bind the field: text-like
   types to text, `image` to image, `gallery` to gallery, `url`/`email`/`phone`/`option`/`file` to links.
+- A field's `filter_type` (number, date, list, ...) picks the conditions of its field filter when it differs from
+  `type`; `field_options()` turns the filter's value into a select; `filter_value()` returns the compared value.
 - An image field value can be a URL or `['url' => ...]`.
 - Source items are escaped as plain text.
 - A source used only inside a library asset returns `false` from `is_listed()` (example: `WishlistCollection`).
@@ -105,7 +107,7 @@ Detail: `../kirki/.agents/docs/external-collections.md`.
   `collectionFilter = { collectionId, type: 'filter' | 'sort', key, ...presetDefaults }`.
 - The module's preview script stores picked values on `kirkiCollections[collectionId].externalFilters`, writes
   `?filter[key]=a,b` to the URL and re-renders the collection with `handleCollectionApiCall`.
-- On page load Kirki reads `$_GET['filter']` and passes it to the source as `CollectionQuery::$selected_filters`,
+- On page load Kirki reads `$_GET['filter']` and passes it to the source as `CollectionQuery::$visitor_filters`,
   only for the collections that a filter element links (`app/ExternalCollections/UrlFilterTargets.php`).
 - Kirki owns nothing else: the module owns the presets, rendering, scripts and settings.
 

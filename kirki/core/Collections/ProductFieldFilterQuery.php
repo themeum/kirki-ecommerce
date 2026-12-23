@@ -16,7 +16,7 @@ defined('ABSPATH') || exit;
  * computed (formatted prices and dates, SEO fallbacks, description without HTML, availability)
  * stay with Kirki, which checks them in PHP against the shown value.
  *
- * The rules match Kirki's PHP matcher (CollectionSourceBridge::item_matches_filters):
+ * The rules match Kirki's PHP matcher (CollectionSourceBridge::item_matches_editor_filters):
  * inside one filter every AND condition must match and, when there are OR conditions,
  * one of them must match. Different filters must all match.
  */
@@ -26,22 +26,31 @@ class ProductFieldFilterQuery
     const PRODUCT_TEXT_COLUMNS = ['title', 'slug', 'ribbon', 'ribbon_color', 'status'];
 
     /** Conditions that can run in SQL for a text column. */
-    const TEXT_CONDITIONS = ['contains', 'starts-with', 'ends-with', 'empty', 'not-empty'];
+    const TEXT_CONDITIONS = ['is_equal', 'not_equal', 'contains', 'not_contains', 'starts_with', 'ends_with', 'empty', 'not_empty'];
 
     /** Conditions that can run in SQL for inventory. */
-    const INVENTORY_CONDITIONS = ['greater-than', 'smaller-than', 'equal', 'empty', 'not-empty'];
+    const INVENTORY_CONDITIONS = [
+        'is_equal',
+        'not_equal',
+        'less_than',
+        'greater_than',
+        'less_than_or_equal',
+        'greater_than_or_equal',
+        'empty',
+        'not_empty',
+    ];
 
     /**
      * The filters whose every condition can run in SQL.
      *
-     * @param array $field_filters [['id' => 'title', 'type' => 'text', 'items' => [...]]].
+     * @param array $editor_filters [['id' => 'title', 'type' => 'text', 'items' => [...]]].
      * @return array
      */
-    public static function supported_filters(array $field_filters)
+    public static function supported_filters(array $editor_filters)
     {
         $supported = [];
 
-        foreach ($field_filters as $filter) {
+        foreach ($editor_filters as $filter) {
             if (self::is_supported_filter($filter)) {
                 $supported[] = $filter;
             }
@@ -54,12 +63,12 @@ class ProductFieldFilterQuery
      * Adds one where clause per filter to the product query.
      *
      * @param QueryBuilder $query
-     * @param array        $field_filters Filters supported_filters() returned.
+     * @param array        $editor_filters Filters supported_filters() returned.
      * @return QueryBuilder
      */
-    public static function apply(QueryBuilder $query, array $field_filters)
+    public static function apply(QueryBuilder $query, array $editor_filters)
     {
-        foreach ($field_filters as $filter) {
+        foreach ($editor_filters as $filter) {
             $query->where_raw(self::filter_sql($filter));
         }
 
@@ -143,7 +152,7 @@ class ProductFieldFilterQuery
         if ('empty' === $operator) {
             return "({$column_sql} IS NULL OR {$column_sql} = '')";
         }
-        if ('not-empty' === $operator) {
+        if ('not_empty' === $operator) {
             return "({$column_sql} IS NOT NULL AND {$column_sql} != '')";
         }
         // An empty search text matches every product, as in Kirki's PHP matcher.
@@ -151,11 +160,23 @@ class ProductFieldFilterQuery
             return '1 = 1';
         }
 
-        $escaped  = $wpdb->esc_like($expected);
+        // COALESCE: a NULL column does not equal or contain the text.
+        if ('is_equal' === $operator) {
+            return $wpdb->prepare($column_sql . ' = %s', $expected);
+        }
+        if ('not_equal' === $operator) {
+            return $wpdb->prepare("COALESCE({$column_sql}, '') != %s", $expected);
+        }
+
+        $escaped = $wpdb->esc_like($expected);
+        if ('not_contains' === $operator) {
+            return $wpdb->prepare("COALESCE({$column_sql}, '') NOT LIKE %s", '%' . $escaped . '%');
+        }
+
         $patterns = [
             'contains'    => '%' . $escaped . '%',
-            'starts-with' => $escaped . '%',
-            'ends-with'   => '%' . $escaped,
+            'starts_with' => $escaped . '%',
+            'ends_with'   => '%' . $escaped,
         ];
 
         return $wpdb->prepare($column_sql . ' LIKE %s', $patterns[$operator]);
@@ -164,7 +185,7 @@ class ProductFieldFilterQuery
     /**
      * One condition on the product's inventory, as SQL.
      *
-     * @param array $condition ['condition' => 'greater-than', 'value' => '10'].
+     * @param array $condition ['condition' => 'greater_than', 'value' => '10'].
      * @return string
      */
     private static function inventory_condition_sql(array $condition)
@@ -178,14 +199,21 @@ class ProductFieldFilterQuery
         if ('empty' === $operator) {
             return '0 = 1';
         }
-        if ('not-empty' === $operator) {
+        if ('not_empty' === $operator) {
             return '1 = 1';
         }
         if (!is_numeric($expected)) {
             return '0 = 1';
         }
 
-        $sql_operators = ['greater-than' => '>', 'smaller-than' => '<', 'equal' => '='];
+        $sql_operators = [
+            'is_equal'              => '=',
+            'not_equal'             => '!=',
+            'less_than'             => '<',
+            'greater_than'          => '>',
+            'less_than_or_equal'    => '<=',
+            'greater_than_or_equal' => '>=',
+        ];
 
         return $wpdb->prepare(self::inventory_sql() . ' ' . $sql_operators[$operator] . ' %f', (float) $expected);
     }

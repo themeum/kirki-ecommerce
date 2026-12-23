@@ -85,6 +85,8 @@ defined('ABSPATH') || exit;
  *     og_description: string,         // else the short description
  *     og_image: string,               // URL; else the featured image
  *     category_title: string,         // the first category's name
+ *     category_ids: list<int>,        // all its categories, for collection field filters
+ *     price_values: array<string, float|string>, // the numbers behind the price fields; '' when none
  *     media: list<Image>,             // gallery images
  *     attributes: list<ProductAttribute>,
  *     variants: list<Variant>,
@@ -131,14 +133,14 @@ class ProductResource
      *
      * @param ProductFilters $filters    ProductListFilterDTO fields.
      * @param int            $exclude_id A product left out of the list (related products hide the one they are shown on).
-     * @param array          $field_filters Kirki collection field filters ProductFieldFilterQuery can run in SQL.
+     * @param array          $editor_filters Kirki collection field filters ProductFieldFilterQuery can run in SQL.
      * @return array{0: list<Product>, 1: int} The page's products and the total of all pages.
      */
-    public static function paginate(array $filters, int $exclude_id = 0, array $field_filters = []): array
+    public static function paginate(array $filters, int $exclude_id = 0, array $editor_filters = []): array
     {
-        $needs_extra_rules = $exclude_id || $field_filters;
+        $needs_extra_rules = $exclude_id || $editor_filters;
         $service   = $needs_extra_rules
-            ? static::service_with_extra_rules($exclude_id, $field_filters)
+            ? static::service_with_extra_rules($exclude_id, $editor_filters)
             : app(ProductService::class);
         $paginator = $service->paginate_with_variants(ProductListFilterDTO::from_array($filters));
         $rows      = ProductListWithVariantsResource::paginated($paginator);
@@ -264,19 +266,19 @@ class ProductResource
      * ProductListFilterDTO has neither, so the subclass adds the conditions.
      *
      * @param int   $excluded_product_id 0 to keep every product.
-     * @param array $field_filters       Kirki collection field filters, [] for none.
+     * @param array $editor_filters       Kirki collection field filters, [] for none.
      * @return ProductService
      */
-    protected static function service_with_extra_rules(int $excluded_product_id, array $field_filters): ProductService
+    protected static function service_with_extra_rules(int $excluded_product_id, array $editor_filters): ProductService
     {
-        return new class ($excluded_product_id, $field_filters) extends ProductService {
+        return new class ($excluded_product_id, $editor_filters) extends ProductService {
             protected $excluded_product_id;
-            protected $field_filters;
+            protected $editor_filters;
 
-            public function __construct($excluded_product_id, $field_filters)
+            public function __construct($excluded_product_id, $editor_filters)
             {
                 $this->excluded_product_id = $excluded_product_id;
-                $this->field_filters       = $field_filters;
+                $this->editor_filters       = $editor_filters;
             }
 
             protected function apply_filters(QueryBuilder $query, ProductListFilterDTO $filters)
@@ -287,7 +289,7 @@ class ProductResource
                     $query->where_not('id', $this->excluded_product_id);
                 }
 
-                return ProductFieldFilterQuery::apply($query, $this->field_filters);
+                return ProductFieldFilterQuery::apply($query, $this->editor_filters);
             }
         };
     }
@@ -325,6 +327,15 @@ class ProductResource
         $item                = array_merge($item, static::seo($item, $model));
         // The product list and find() load the categories with the product.
         $item['category_title'] = $model ? wp_strip_all_tags((string) ($model->categories->first()->name ?? '')) : '';
+        $item['category_ids']   = $model ? array_map('intval', $model->categories->pluck('id')->all()) : [];
+        $item['price_values']   = [
+            'base_price'                => $product['base_price'] ?? '',
+            'base_sale_price'           => $product['base_sale_price'] ?? '',
+            'display_price'             => $product['display_price'] ?? '',
+            'display_price_amount'      => $product['display_price'] ?? '',
+            'display_sale_price'        => $product['display_sale_price'] ?? '',
+            'display_sale_price_amount' => $product['display_sale_price'] ?? '',
+        ];
         $item['media']          = [];
         if ($model && $model->media) {
             foreach ($model->media->all() as $media) {
