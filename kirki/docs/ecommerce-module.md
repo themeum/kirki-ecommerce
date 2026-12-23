@@ -547,14 +547,16 @@ API, plus `time_ago`, `is_mine`, `has_reply`, `reply_content` and `reply_author`
 Product page (template, itemType kirki_ecommerce_product)
 ├─ instance rating                          RatingInstance: state default or no-review (0 reviews)
 │  └─ kirki-ecom-wrapper rating             toggles stars / count; holds rating-average "3.8", a rating-stars
-│                                           instance (the average), rating-count "Based on 12 reviews"
+│                                           instance (the average), "Based on" + rating-count "12" + count-label
+│                                           "reviews" ("review" for 1)
 ├─ kirki-ecom-wrapper type: filter-rating   key review_rating: the breakdown, one row per star value
 │  └─ item asset filter-rating-item         kirki-ecom-item rating-option: data-rating, --kecom-rating-percent;
 │     │                                     settings.countFormat numbers (default) | percentage: the "Rating
 │     │                                     breakdown" panel's Type, written to all 3 state rows. It also switches
 │     │                                     their count metas: filter-count "3" <=> rating-percent "40%" (designed
 │     │                                     text "12" <=> "12%")
-│     ├─ kirki-ecom-meta filter-title / filter-count or rating-percent; bar fill width:
+│     ├─ kirki-ecom-meta filter-title "4" + count-label "stars" ("star" for 1)
+│     ├─ kirki-ecom-meta filter-count or rating-percent; bar fill width:
 │     │                                     var(--kecom-rating-percent, 50%)
 │     └─ kirki-ecom-action filter            radio, visually hidden: a click on the row (label) picks it;
 │                                           review.js then scrolls to the review list
@@ -583,6 +585,10 @@ section under its product row. The rating filter rows stay the library assets `f
   author_name, time_ago, created_at, reply_content, reply_author.
 - The rating metas read the review inside a review item (`kirki_ecommerce_review` render option), else the
   product (`ProductResource` `review_count`, `rating_average`). On the canvas they keep the designed text.
+- Count label (`kirki-ecom-meta` type `count-label`, `CountLabelMeta`): a plain span for the word after a count. It
+  reads the count first, then renders the translated singular or plural (`_n()`): in a rating filter row the row's
+  star value ("1 star", "4 stars"), else the product's `review_count` ("1 review", "12 reviews"). Without a count
+  (Edit Component, Library cards) the designed text stays, the plural by default.
 - Rating instance (`RatingInstance`): renders the asset's `no-review` state when the product's `review_count` is
   0, else `default`. Its root gets `kirki-ecom-instance="rating"`, so `review.js` replaces it whole and the state
   can change after a review.
