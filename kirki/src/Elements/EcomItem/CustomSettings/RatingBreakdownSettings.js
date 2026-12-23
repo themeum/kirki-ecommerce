@@ -9,6 +9,21 @@ const COUNT_FORMATS = [
 	{ value: 'percentage', title: __('Percentage', 'kirki-ecommerce') },
 ];
 
+const COUNT_META_TYPES = { numbers: 'filter-count', percentage: 'rating-percent' };
+
+const getCountMetas = (id) =>
+	(kirki.getCanvasElement(id)?.children || []).flatMap((childId) => {
+		const child = kirki.getCanvasElement(childId);
+		const isCount =
+			child?.name === 'kirki-ecom-meta' && Object.values(COUNT_META_TYPES).includes(child.properties?.type);
+		return isCount ? [child] : getCountMetas(childId);
+	});
+
+const formatContents = (contents, format) =>
+	(Array.isArray(contents) ? contents : [contents]).map((part) =>
+		typeof part === 'string' ? part.replace(/%$/, '') + (format === 'percentage' ? '%' : '') : part,
+	);
+
 const getStateRows = (elementId) => {
 	const element = kirki.getCanvasElement(elementId);
 	const siblings = kirki.getCanvasElement(element?.parentId)?.children || [];
@@ -21,11 +36,17 @@ const RatingBreakdownSettings = () => {
 	const elementId = kirki.getSelectedElementId();
 	const settings = kirki.getCanvasElement(elementId)?.properties?.settings || {};
 	const selected = COUNT_FORMATS.find((option) => option.value === settings.countFormat) || COUNT_FORMATS[0];
-	// Written to every state row, so the rows never show different formats.
+	// Written to every state row, so the rows never show different formats. The rows' count metas change type.
 	const handleChange = (_, value) => {
 		getStateRows(elementId).forEach((id) => {
 			const currentSettings = kirki.getCanvasElement(id)?.properties?.settings || {};
 			kirki.updateElementProperties(id, { settings: { ...currentSettings, countFormat: value } });
+			getCountMetas(id).forEach((meta) => {
+				kirki.updateElementProperties(meta.id, {
+					type: COUNT_META_TYPES[value],
+					contents: formatContents(meta.properties.contents, value),
+				});
+			});
 		});
 	};
 

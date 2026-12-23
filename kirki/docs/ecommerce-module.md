@@ -545,14 +545,16 @@ API, plus `time_ago`, `is_mine`, `has_reply`, `reply_content` and `reply_author`
 
 ```
 Product page (template, itemType kirki_ecommerce_product)
-├─ kirki-ecom-meta  type: rating            5 star children; data-rating-active on the first round(average)
-├─ kirki-ecom-meta  type: rating-average    "3.8"
-├─ kirki-ecom-meta  type: rating-count      designed text, number replaced: "Based on 12 reviews"
+├─ instance rating                          RatingInstance: state default or no-review (0 reviews)
+│  └─ kirki-ecom-wrapper rating             toggles stars / count; holds rating-average "3.8", a rating-stars
+│                                           instance (the average), rating-count "Based on 12 reviews"
 ├─ kirki-ecom-wrapper type: filter-rating   key review_rating: the breakdown, one row per star value
 │  └─ item asset filter-rating-item         kirki-ecom-item rating-option: data-rating, --kecom-rating-percent;
-│     │                                     settings.countFormat numbers (default) | percentage ("Rating breakdown"
-│     │                                     panel, written to all 3 state rows), passed down as ecom_rating_option
-│     ├─ kirki-ecom-meta filter-title / filter-count ("3", or "40%" with percentage); bar fill width:
+│     │                                     settings.countFormat numbers (default) | percentage: the "Rating
+│     │                                     breakdown" panel's Type, written to all 3 state rows. It also switches
+│     │                                     their count metas: filter-count "3" <=> rating-percent "40%" (designed
+│     │                                     text "12" <=> "12%")
+│     ├─ kirki-ecom-meta filter-title / filter-count or rating-percent; bar fill width:
 │     │                                     var(--kecom-rating-percent, 50%)
 │     └─ kirki-ecom-action filter            radio, visually hidden: a click on the row (label) picks it;
 │                                           review.js then scrolls to the review list
@@ -561,7 +563,7 @@ Product page (template, itemType kirki_ecommerce_product)
 ├─ kirki-ecom-action type: submit-review     states write / login / blocked (action-state children)
 │  └─ blocked state: kirki-ecom-meta review-notice   the plugin's text of the reason
 ├─ collection kirki_ecommerce_reviews       relation "Inherit": the page's product
-│  └─ item: Kirki text bound to the review fields; kirki-ecom-meta rating (the review's rating);
+│  └─ item: Kirki text bound to the review fields; instance rating-stars (the review's rating);
 │     row "Review actions" (condition is_mine): kirki-ecom-action edit-review ("Change your review"),
 │     kirki-ecom-action delete-review       states default / confirm
 └─ kirki-ecom-form type: review             inline; condition can_review OR has_own_review
@@ -595,10 +597,10 @@ section under its product row. The rating filter rows stay the library assets `f
 - Rating star (`kirki-ecom-item` type `rating-star`): Replace icon loads the picked SVG file into the star's
   `svg` child (`svgOuterHtml`).
 - Rating stars group (`kirki-ecom-items` type `rating-star-group`, `RatingStarGroupItems`): holds one designed
-  `rating-star` per state (active, preview, inactive). Like a variant selector reads `kirki_ecommerce_attribute`, it
-  reads the `kirki_ecommerce_rating` render option, which `RatingInstance` sets (`RatingMeta::rating_from()`: the
-  review's rating in a review item, else the product's average). With it, it renders 5 stars, active up to
-  round(rating), then inactive; no reviews gives 5 inactive. Without it (the rating-stars asset on its own: Edit
+  `rating-star` per state (active, preview, inactive). Like the rating metas it reads `RatingMeta::rating_from()`:
+  the review's rating in a review item, else the product's average, so a rating-stars instance works anywhere on
+  the product page or in a review item, not only inside the `rating` instance. With a rating it renders 5 stars,
+  active up to round(rating), then inactive; no reviews gives 5 inactive. Without a product or review (Edit
   Component, Library Edit, Library cards) it renders the template's 3 designed stars.
 - In the editor, a `rating` instance with a product (the product details template's item selector, or a product
   collection item) is previewed with that product (Kirki's `LibraryAssetService::preview()` with `item_id`):

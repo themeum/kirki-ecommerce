@@ -2,7 +2,7 @@ import React from 'react';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 import { currencyMetaValue } from '../../utils/currencyCanvas';
 import { isIndicatorHidden } from '../EcomItems/CustomSettings/Gallery/galleryIndicators';
-import { getRatingOptionSettings, getRatingSettings, getVariantSettings, removeHyphenAndCapitalize } from '../utils';
+import { getRatingSettings, getVariantSettings, removeHyphenAndCapitalize } from '../utils';
 import CustomSettings from './CustomSettings';
 
 const { kirki } = window;
@@ -78,11 +78,7 @@ const EcomMeta = (props) => {
 
 	const ratingWithoutValue = RATING_TYPES.includes(properties.type) && productValue === '';
 	// fallback text shown for products with no rating
-	let text = currencyValue ?? (dynamicValue || ((ratingWithoutValue ? null : productValue) ?? fallbackText));
-	// A rating breakdown row set to percentage shows the designed count as a percent, as FilterCountMeta.php does.
-	if (properties.type === 'filter-count' && getRatingOptionSettings(element).countFormat === 'percentage' && text) {
-		text = `${String(text).replace(/%$/, '')}%`;
-	}
+	const text = currencyValue ?? (dynamicValue || ((ratingWithoutValue ? null : productValue) ?? fallbackText));
 	if (
 		properties?.type === 'variant-value' &&
 		['variant-color', 'variant-list'].includes(parent?.properties?.type) &&

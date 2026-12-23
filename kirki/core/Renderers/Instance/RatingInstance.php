@@ -5,15 +5,14 @@
 namespace Kirki\EcommerceElements\Renderers\Instance;
 
 use Kirki\EcommerceElements\Renderers\Instance\Base\EcomInstance;
-use Kirki\EcommerceElements\Renderers\Meta\RatingMeta;
 use WP_HTML_Tag_Processor;
 
 defined('ABSPATH') || exit;
 
 /**
  * The rating asset has the states default (average, stars, count) and no-review. The instance renders
- * no-review when the product has no approved reviews, else default, and passes the rating to the stars inside
- * as the kirki_ecommerce_rating render option. The root gets
+ * no-review when the product has no approved reviews, else default. The elements inside read the rating
+ * from the kirki_ecommerce_product render option themselves (RatingMeta::rating_from()). The root gets
  * kirki-ecom-instance="rating", so scripts/review/review.js replaces the whole instance after a review
  * is sent or deleted, and the state can change.
  */
@@ -39,8 +38,6 @@ class RatingInstance extends EcomInstance
             return parent::asset_html($options);
         }
 
-        // The stars inside read it (RatingStarGroupItems), like a variant selector reads kirki_ecommerce_attribute.
-        $options['kirki_ecommerce_rating'] = RatingMeta::rating_from($options);
         if (in_array($options['assetState'] ?? '', $this->asset_states(), true)) {
             return parent::asset_html($options);
         }
