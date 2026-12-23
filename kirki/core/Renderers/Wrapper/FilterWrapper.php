@@ -66,8 +66,7 @@ class FilterWrapper extends EcomWrapper
 
         $html = $this->toggle_load_more($tags->get_updated_html(), $filter);
 
-        // No option has products (e.g. no product has a brand): the whole filter is left out, so the
-        // filter before it is the last one and loses its divider (removeLastDivider() in scripts/filter/filter.js).
+        // No option has products (e.g. no product has a brand): the whole filter is left out.
         // The editor canvas keeps it, its options disabled, so it can be designed.
         if (!$filter['show_empty'] && false !== strpos($html, 'data-has-products="false"')) {
             // A review filter stays, hidden: scripts/review/review.js swaps it for the visible one after
