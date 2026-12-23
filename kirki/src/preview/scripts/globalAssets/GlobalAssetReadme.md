@@ -74,11 +74,11 @@ Opening an asset that is already open reloads it. Assets that are not on the pag
 ## The API
 
 ```
-GET {restUrl}global-assets/{assetId}?product_id=3&variant_id=5
+GET .../kirki/ecommerce/v1/global-assets/{assetId}?product_id=3&variant_id=5   (route global-assets.show)
 → { "html": "<div ...>the asset with live data</div>" }
 ```
 
-`window.wp_kirki_ecommerce` gives `restUrl`, `nonce` (send it as `X-WP-Nonce`, so logged-in shoppers are
+`window.wp_kirki_ecommerce` gives `routes` (read them with `apiRoute()` from `src/utils/apiRoute.js`), `nonce` (send it as `X-WP-Nonce`, so logged-in shoppers are
 recognised), `isLoggedIn` and `loginUrl`. `openGlobalAsset()` already calls this API; feature scripts only
 call the ecommerce plugin's own APIs (cart, wishlist).
 
@@ -156,8 +156,8 @@ no clever one-liners.
    Success is a toast, a banner or `mini-wishlist`; fail is a toast, a banner or `login-prompt-overlay`.
 4. Call the plugin API (logged-in shoppers only, guests get 401). You can check
    `wp_kirki_ecommerce.isLoggedIn` first and go straight to the fail asset:
-   - add: `POST {restUrl}account/wishlist` with body `{ "variant_id": 5 }`
-   - remove: `DELETE {restUrl}account/wishlist/5` (the variant id)
+   - add: `apiRoute('wishlist.add')` (`POST account/wishlist`) with body `{ "variant_id": 5 }`
+   - remove: `apiRoute('wishlist.remove', { id: 5 })` (`DELETE account/wishlist/5`, the variant id)
 5. Open `data-ecom-success` on success, `data-ecom-fail` otherwise:
    ```js
    let assetId = button.dataset.ecomFail;

@@ -13,4 +13,6 @@ import './ProductDetails/quantityStepper';
 import './ProductDetails/variants';
 import './ProductDetails/gallery';
 import './filter/filter';
+import './form/form';
+import './review/review';
 import './currencyDropdown/currencyDropdown';

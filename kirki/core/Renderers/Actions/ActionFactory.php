@@ -42,9 +42,17 @@ class ActionFactory
         'login'                => LinkAction::class,
         'product-link'         => ProductLinkAction::class,
         'filter-apply'         => FilterApplyAction::class,
+        'filter-clear'         => FilterClearAction::class,
+        'filter-button'        => FilterButtonAction::class,
         'product-search'       => ProductSearchAction::class,
         'product-search-input' => ProductSearchAction::class,
         'product-search-clear' => ProductSearchAction::class,
+        'form-submit'          => FormButtonAction::class,
+        'form-cancel'          => FormButtonAction::class,
+        'form-retry'           => FormButtonAction::class,
+        'submit-review'        => SubmitReviewAction::class,
+        'delete-review'        => DeleteReviewAction::class,
+        'edit-review'          => EditReviewAction::class,
     ];
 
     public static function make(array $element): EcomAction

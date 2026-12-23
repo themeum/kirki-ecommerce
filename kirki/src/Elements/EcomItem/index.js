@@ -1,14 +1,16 @@
 import React from 'react';
-import { currentCurrency } from '../../utils/currencyCanvas';
+import { useCurrencyCanvas } from '../../utils/currencyCanvas';
 import CustomSettings from './CustomSettings';
 import { getVariantSettings, removeHyphenAndCapitalize } from '../utils';
 import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
+import { getActionState } from '../EcomAction/actionStates';
 
 const { kirki } = window;
 
 const EcomItem = ({ elementId, className, elementRef, renderChildren, otherProps }) => {
 	const element = kirki.getCanvasElement(elementId);
+	const { currentCurrency } = useCurrencyCanvas(element?.properties?.type === 'currency-option');
 	if (
 		['variant-color', 'variant-list'].includes(element?.properties?.type) &&
 		element?.properties?.settings?.state === 'disabled' &&
@@ -20,6 +22,10 @@ const EcomItem = ({ elementId, className, elementRef, renderChildren, otherProps
 	if (element?.properties?.type === 'filter-apply-state') {
 		const parentState = kirki.getCanvasElement(element.parentId)?.properties?.settings?.state || 'default';
 		if ((element.properties.state || 'default') !== parentState) return null;
+	}
+	// A state of a stateful action (actionStates.js) shows only in the state its settings pick.
+	if (element?.properties?.type === 'action-state') {
+		if (element.properties.state !== getActionState(kirki.getCanvasElement(element.parentId))) return null;
 	}
 	const Tag = element?.properties?.tag || 'div';
 	const attributes = kirki.getAllAttributes(element);
@@ -69,6 +75,10 @@ const getTitle = (element) => {
 			elementName = properties.state === 'disabled' ? 'Disabled state' : 'Default state';
 			break;
 
+		case 'action-state':
+			elementName = `${removeHyphenAndCapitalize(properties.state || 'default')} state`;
+			break;
+
 		default:
 			break;
 	}
@@ -100,6 +110,7 @@ export default {
 	getIcon: getIcon,
 	description: 'Ecommerce item container',
 	category: 'ecommerce',
+	visibility: false,
 	source: 'KirkiEcommerce',
 	children: [],
 	constraints: { childrens: [{ element: '*', condition: 'ALLOW' }] },

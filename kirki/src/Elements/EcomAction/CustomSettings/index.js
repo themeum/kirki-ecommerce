@@ -3,7 +3,7 @@ import ViewCartSettings from './ViewCartSettings';
 import AddToCartCustomSettings from './AddToCartCustomSettings';
 import QuickViewSettings from './QuickViewSettings';
 import ProductViewSettings from './ProductViewSettings';
-import SubmitReviewSettings from './SubmitReviewSettings';
+import ActionStateSettings from './ActionStateSettings';
 import AddToWishlistSettings from './AddToWishlistSettings';
 import RemoveFromCartSettings from './RemoveFromCartSettings';
 import RemoveFromWishlistSettings from './RemoveFromWishlistSettings';
@@ -13,6 +13,7 @@ import QuantityInputSettings from './QuantityInputSettings';
 import FilterSettings from './FilterSettings';
 import CheckoutSettings from './CheckoutSettings';
 import FilterApplySettings from './FilterApplySettings';
+import FilterDrawerSettings from './FilterDrawerSettings';
 import ProductSearchSettings from './ProductSearchSettings';
 
 const { kirki } = window;
@@ -31,9 +32,11 @@ const ACTION_SETTINGS = {
 	filter: { Component: FilterSettings },
 	'quick-view': { Component: QuickViewSettings },
 	checkout: { Component: CheckoutSettings },
-	'submit-review': { Component: SubmitReviewSettings },
+	'submit-review': { Component: ActionStateSettings },
+	'delete-review': { Component: ActionStateSettings },
 	'product-view-toggle': { Component: ProductViewSettings },
 	'filter-apply': { Component: FilterApplySettings },
+	'filter-button': { Component: FilterDrawerSettings },
 	'product-search': { Component: ProductSearchSettings },
 };
 

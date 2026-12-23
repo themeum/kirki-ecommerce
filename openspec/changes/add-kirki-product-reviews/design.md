@@ -1,0 +1,180 @@
+# Design
+
+## Context
+
+See `proposal.md` for the motivation and `specs/` for the behaviour. This design covers the Kirki builder module (`kirki/`) only. The backend is in place on this branch (merged from `feat/product-reviews-backend`) and is described in `docs/reviews.md` and `openspec/changes/add-product-reviews-backend/`.
+
+What exists today and shapes the approach:
+
+- **Backend contract.** `ReviewService::paginated_for_product(int $product_id, ReviewListFilterDTO $filters)` gives a page of approved reviews (`id`, `rating`, `title`, `content`, `author_name`, `is_verified`, `created_at`, `replies`). `ReviewService::summary(int $product_id)` gives `count`, `average`, `breakdown` (5 to 1) and `verified_count`. `ReviewService::review_count()` and `rating_average()` read the aggregates that `ProductService::paginated(..., $with_ratings = true)` loads. `ReviewEligibilityService::check(int $product_id, int $user_id)` gives `can_review`, `reason`, `would_be_verified`, `requires_guest_fields` and `own_review`. The list filters are `rating` (1 to 5) and `verified`; the sorts are `created_at` and `rating`, `asc` or `desc`.
+- **Backend REST** (used by the browser): `POST /products/{id}/reviews` (guest fields `author_name`, `author_email`, honeypot `hp_url`, throttled 5 a minute), `PUT /account/reviews/{id}`, `DELETE /account/reviews/{id}`. Errors: 422 with `errors` keyed by field; 401, 403, 404 or 409 with a reason from the eligibility rule.
+- **Settings.** `is_enabled_reviews` (master switch) and `is_enabled_star_ratings` (draw stars or not), plus the backend's `review_permission` and `review_moderation`. The module reads them through the backend services; it adds no setting.
+- **Module pattern.** Each `kirki-ecom-*` element has a factory keyed by `properties.type`, a base class and a canvas component. Rendering goes through `ElementGenerator`. `kirki-ecom-wrapper` types `review-form-popup`, `rating`, `rating-breakdown` and `rating-stars`, `kirki-ecom-meta` types `rating`, `rating-average` and `rating-count`, `kirki-ecom-action` type `submit-review` and the items type `review-images` exist as stubs.
+- **Filters today.** `FilterWrapper`, `FilterItems`, `FilterController` (`/filters/render`, `/filters/count`) and `kirki/src/preview/scripts/filter/` work only with product collections (`PRODUCTS_TYPE` in `constants.js`, `ProductCollection` in the controller). Filter values live in the page URL (`?filter[color]=1,2`, `?sort=`).
+- **Kirki visibility conditions.** `Preview::recGenHTML()` calls `HelperFunctions::checkVisibilityConditions($element, $options)` for every element, with the collection item's render options. Each condition carries a `source`, and Kirki calls `apply_filters('kirki_visibility_condition_check_' . $source, false, $condition, $options)`. The editor gets its field list from `kirki_visibility_condition_fields` with the collection data. So the module can add its own source without a Kirki change.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Build every part of the prototype's review section that the backend has data for, with `kirki-ecom-*` elements that the designer can restyle.
+- A form structure that the coupon and checkout forms can reuse with one new form class, one endpoint and one preset.
+- No backend change and no Kirki core change.
+
+**Non-Goals:**
+- Photos, the lightbox, the "Edited" label, the "With photos" and "Critical" filters (no backend data).
+- Account-page review screens (`/account/reviewable-items`, order reviews) and the admin Reviews page.
+- Sorting products by rating.
+
+## Decisions
+
+### 1. Filters for any collection source
+
+- A collection source declares its filters and sorts (`filters()`, `sorts()`) as `ProductCollection` does. `FilterWrapper`, `FilterItems` and `FilterController` get the source from `CollectionRegistry` by the linked collection's type, not a fixed `ProductCollection`.
+- `kirkiCollections` (frontend) gets a flag `hasEcomFilters` per collection. `filter.js`, `collections.js` and `summary.js` use it instead of `collectionType === PRODUCTS_TYPE`. `getTargetCollections()` keeps its rule: the linked collection, or every collection of the same source on the page.
+- A filter option list can be single choice (`selection: 'single'`): picking an option clears the others of that key. The rating filter uses it.
+- **URL keys.** A product page can hold a product collection (related products) and a review collection. The review filters use the keys `review_rating`, `review_verified` and `review_sort`, so they never touch the product filters or the product `sort`.
+- Alternative considered: a review-only toolbar script. Rejected: the sort and filter wrappers, chips and counts already exist and the next sources (orders, wishlist) need the same.
+
+### 2. Form and input elements
+
+```
+kirki-ecom-form   type: review | (later: coupon, checkout-…)   FormFactory
+│  Base EcomForm: <form kirki-ecom-form="review" novalidate data-endpoint data-method>,
+│  REST nonce, hidden context (product_id, review_id), honeypot field
+├─ div (Kirki)                       one field group; the designer styles it
+│  ├─ label (Kirki)
+│  ├─ kirki-ecom-input  type: text | email | textarea | rating | hidden   InputFactory
+│  │     properties.field = server key (title, content, rating, author_name, author_email)
+│  │     Base EcomInput: name, value, required, minlength, maxlength from the form class
+│  ├─ kirki-ecom-meta   type: field-error  (properties.field)
+│  └─ kirki-ecom-meta   type: field-count  ("0 / 1500")
+├─ kirki-ecom-action  type: form-submit | form-cancel
+└─ kirki-ecom-item    type: form-state  (default | submitting | success | fail)
+```
+
+- Only two new elements, because a form and an input need their own tag, attributes and behaviour. Field groups and labels are plain Kirki elements. Errors and counters are metas, submit and cancel are actions, states use the `FilterApplyStateItem` pattern.
+- **Rules live in the form class.** `ReviewForm::fields()` returns each field with its rules, copied from the backend request (`rating` 1 to 5 required, `title` up to 150, `content` 20 to 1500 when given, `author_name` up to 255, `author_email` up to 191). `EcomInput` writes them as HTML attributes. The server stays the authority; the browser check only saves a round trip.
+- **The rating input** is a `kirki-ecom-input` type `rating`: a radio group of 5 stars with a hidden value, plus a label meta that shows the word for the value (Poor … Excellent). The star icons are child elements, so the designer can change them.
+- **One shared script** (`kirki/src/preview/scripts/form/`): checks the fields, sends the form as JSON to `data-endpoint` with `X-WP-Nonce`, writes 422 `errors` into the matching `field-error` metas, shows the `form-state`, and fires `kirki-ecom:form-submitted` with `{ type, response }`. It knows nothing about reviews.
+- **A new form type later:** one form class (rules and endpoint), one preset. Inputs, errors, states and the script stay the same.
+- Alternative considered: a `kirki-ecom-wrapper` type `form` and action types for inputs. Rejected: a wrapper is not a `<form>`, and input attributes would spread over the action renderers.
+
+### 3. Review collection and resource
+
+- `ReviewCollection` (collection type `kirki_ecommerce_reviews`, item type `kirki_ecommerce_review`) takes the product from its parent, as `ProductCollection::related_filters()` does: on a product page the parent type is `kirki_ecommerce_product` and the parent id is the product. Without a product parent (editor, other pages) it shows sample reviews (decision 6).
+- `kirki/core/Resource/ReviewResource.php` is the only file that calls the backend: `ReviewService::paginated_for_product()` with a `ReviewListFilterDTO` built from the review URL keys, `summary()`, and `ReviewEligibilityService::check()`. It returns plain arrays.
+- Each review item array gets the API fields plus `time_ago` (from `created_at`, with `human_time_diff()`), `has_reply`, the first reply's text and the store name as its author, and `is_mine` (the review id equals `own_review.id` from the eligibility answer for the current user).
+- Pagination uses Kirki's collection pagination (`load_more`), so "Load more reviews" needs no new script. The total for "Showing X of Y" comes from the paginated result.
+- With `is_enabled_reviews` off, the collection is empty and the review section renders nothing (decision 5).
+
+### 4. Rating data on products
+
+- The `rating`, `rating-average` and `rating-count` metas read `rating_average` and `review_count` from the product array. The module `ProductResource` adds both: lists through `ProductService::paginated(..., true)` and `ReviewService::review_count()` / `rating_average()`, one product through `ReviewService::summary()`.
+- The `rating-breakdown` wrapper repeats its item for 5 to 1 stars with the count and the percent (`--kecom-rating-percent` CSS variable for the bar width). Each row is a `review_rating` filter option, so a click filters the list.
+- `rating-stars` draws the filled stars from the average: the item sets `--kecom-rating-fill` (0 to 100 percent), so the designer's star icons can be masked by CSS. When `is_enabled_star_ratings` is off, the star wrappers render nothing.
+
+### 5. Conditional parts: Kirki visibility conditions
+
+- The module registers the condition source `kirki-ecommerce` in `KirkiCore`: `kirki_visibility_condition_fields` adds a "Review" group for review collections (`is_verified`, `has_reply`, `is_mine`) and a "Reviews" group for any element (`is_enabled_reviews`, `is_enabled_star_ratings`). `kirki_visibility_condition_check_kirki-ecommerce` reads the value from `$options['kirki_ecommerce_review']` or from the settings.
+- The Verified/Guest badge, the store reply block and the own Change/Delete links are plain elements with a condition. No special renderer is needed.
+- First task of the group: confirm in the editor that the field list shows for a module collection and that the saved condition keeps `source: 'kirki-ecommerce'`. If it does not, fall back to server-side states (the `data-ecom-state` pattern of the product ribbon) and record a correction here.
+
+### 6. Editor canvas
+
+- On the canvas, and on a product with no approved reviews in the editor preview, the collection shows 3 sample reviews (one verified with a reply, one guest, one short). The summary metas show sample numbers. On the live frontend a product with no reviews shows the empty state the designer adds to the collection.
+
+### 7. Review form and the write button
+
+- The review form is a prebuilt (`kirki-ecom-form` type `review`) that the designer drops on the page; it is not a library asset and not in a popup (correction 2026-12-14). `ReviewForm` sets `data-endpoint`: `POST /products/{id}/reviews` for a new review, or `PUT /account/reviews/{id}` with the own review's values for an edit.
+- The `submit-review` action renders one of four states from `ReviewEligibilityService::check()`: `write` (`can_review`), `edit` (`own_review` present), `login` (`login_required`, links to the account login page), `blocked` (other reasons, with a translated note: `purchase_required` "Only verified buyers can review this product", `disabled` hides the action). Guest name and email field groups show only when `requires_guest_fields` is true (a condition from decision 5 on the form context).
+- The own review's "Delete" link is a `kirki-ecom-action` type `delete-review` that calls `DELETE /account/reviews/{id}` after a confirm step in the page (no browser `confirm()`).
+- After `kirki-ecom:form-submitted` with type `review`, the review script reloads the review collection (`reloadCollection()`), the summary and the write button. With `manual` moderation the success state shows the backend message ("waits for approval"), and the list does not change.
+
+### 8. Files
+
+```
+kirki/core/Collections/ReviewCollection.php              new; listed in CollectionRegistry::SOURCES
+kirki/core/Resource/ReviewResource.php                   new; the only caller of the review services
+kirki/core/Resource/ProductResource.php                  + review_count, rating_average
+kirki/core/Renderers/Form/                                new: FormFactory, Base/EcomForm, ReviewForm
+kirki/core/Renderers/Input/                               new: InputFactory, Base/EcomInput, RatingInput
+kirki/core/Renderers/Meta/                                RatingMeta, RatingAverageMeta, RatingCountMeta (real data),
+                                                          FieldErrorMeta, FieldCountMeta, ReviewTotalMeta, ReviewShowingMeta,
+                                                          ReviewTimeMeta and review field metas
+kirki/core/Renderers/Actions/                             SubmitReviewAction (states), FormSubmitAction, DeleteReviewAction
+kirki/core/Renderers/Item/FormStateItem.php               new
+kirki/core/Renderers/Wrapper/RatingBreakdownWrapper.php   new; rating-stars wrapper
+kirki/core/VisibilityConditions.php                       new; hooked in KirkiCore
+kirki/core/Renderers/Wrapper/FilterWrapper.php, Items/Base/FilterItems.php, Http/Controllers/FilterController.php
+                                                          source-aware
+kirki/src/Elements/EcomForm/, EcomInput/                  new canvas components and settings
+kirki/src/preview/scripts/form/, review/                  new
+kirki/src/preview/scripts/filter/*                        source-aware
+kirki/assets/prebuilts/product/reviews/                   new; "Rating & Review" group in product/all.json
+kirki/assets/presets/templates/ (product details)         + review section; version bump in index.json
+kirki/docs/ecommerce-module.md, product-details.md, README.md
+```
+
+- Module PHP follows the plugin style (`phpcs.xml.dist`, PSR-12, `protected`, `static::`, `[]`). Module JS follows Kirki's style. JS uses Kirki only through `window.kirki` and `kirki/src/preview/kirki.js`.
+
+## Risks / Trade-offs
+
+- [Visibility conditions may not reach module collection items in the editor] → First task checks it; the fallback is server-side states (decision 5).
+- [Server-side eligibility and `is_mine` break full-page caching] → The review section depends on the visitor. Page caches already skip logged-in users. For guests the answer is the same for every guest, so a cached page stays correct.
+- [The generalised filter scripts can break the product filters] → The product filter behaviour must stay the same; each filter task re-checks the shop page filters, search, chips and counts.
+- [The review URL keys add a second sort key on product pages] → They are prefixed (`review_*`), so they cannot collide with product keys.
+- [Rules copied from the backend request can drift] → The form class reads them in one place; the server still validates. A task compares them with `ReviewCreateRequest` when the backend changes.
+
+## Migration Plan
+
+1. The backend migrations must run on the dev site (`kirki_ecommerce_reviews`, `kirki_ecommerce_review_replies`) before the review tasks can be tested.
+2. Ship the module code and prebuilts. Existing pages do not change until a designer inserts a review prebuilt or re-inserts the product details template.
+3. Rollback: remove the code. No stored data is written by the module.
+
+## Corrections during implementation
+
+<!-- Record here any place where the plan above turned out wrong, with the date and what changed. -->
+
+2026-12-11, group 1 (filters):
+
+- **Kirki already scopes filter keys per source.** The collection bridge passes a source only the keys it lists in `filters()` and `sorts()`, and `UrlFilterTargets` sends a URL key only to the linked collection. So the filter system did not need a source lookup everywhere. Only two things were product-only and mattered: the sort options (`SortItems`) and the missing product context of a review filter. `SortItems` and `SortLabelMeta` now read the options of the source that lists the key (`CollectionRegistry::sort_options()`), and `FilterWrapper` passes the product page's product as `parent_id` (`data-parent-id`, `parentId` in `/filters/render`).
+- **No `hasEcomFilters` flag.** `getTargetCollections()` takes the linked collection of any source. Unlinked filters still go to every product collection.
+- **Single choice is a wrapper type, not a setting.** `FilterItems::SINGLE_CHOICE_TYPES` (`sort`, `filter-rating`) renders radios, so the browser keeps one value. No script change.
+- **Not changed:** `/filters/count`, `FilterWrapper::default_key()` and the chip titles stay product-only. Review filters always have a key and do not use the Apply count or chips.
+
+2026-12-11, group 2 (forms):
+
+- **Event name** is `kirki:ecom-form-submitted` (`FORM_EVENTS.SUBMITTED` in `customEvents.js`), to match the module's other events (`kirki:ecom-cart-update`).
+- **Two more metas:** `rating-label` (word of the picked rating) and `form-message` (the server's message) are in `FieldMeta` with `field-error` and `field-count`.
+- **No placeholder setting:** a placeholder is a normal Kirki attribute on the input.
+- **Backend note:** the 422 messages of the review requests have an empty field label ("The  field is required."). The form shows them as they come. Fix in the backend request classes if wanted.
+
+2026-12-11, group 3 (display):
+
+- **Visibility conditions work** without a Kirki change (task 3.1). Decision 5 stays.
+- **No rating-breakdown or rating-stars wrapper.** The breakdown is the `filter-rating` filter (rows are its options, with count and percent), so a row click filters the list through the normal filter path. The stars are the existing `rating` meta, which marks its star children with `data-rating-active` and sets `--kecom-rating-fill`.
+- **No review metas.** Review fields are collection fields; Kirki's bound text shows them. Only `rating` (review or product) and `rating-percent` are module metas. `review-total` and `review-showing` are dropped.
+- **Product ratings cost one query per product**, because `ProductService::paginate_with_variants()` does not load the rating aggregates and the backend is out of scope. Add the aggregates there later (`ponytail:` note in `ProductResource`).
+- **New library assets need a library refresh** on a site before they render (`LibraryAssetService::refresh('ecommerce')`, which the editor runs).
+
+
+2026-12-14, REST URLs:
+
+- **No hand-written REST paths.** `kirki/core/Helpers/UrlHelper.php` holds every route the module calls, by name and API version (`v1` = `kirki/ecommerce/v1`). PHP calls `UrlHelper::api()` / `UrlHelper::method()`; JS reads `window.wp_kirki_ecommerce.routes` through `src/utils/apiRoute.js`. `ReviewForm` prints the full URL in `data-endpoint`. `restUrl` and `KIRKI_ECOM_ELEMENTS_REST_NAMESPACE` are gone. The framework cannot build URLs of named REST routes (`SiteRouter::url()` is for site routes only), and the framework and backend stay unchanged for now; when the framework gets that, `UrlHelper` can read the plugin's named routes instead of its own table.
+- **Group 4** adds its routes there first: `reviews.delete` (`DELETE account/reviews/{id}`) for task 4.4.
+
+2026-12-14, Insert panel:
+
+- **Review parts are prebuilts, not library assets.** The review section, summary (rating breakdown), review list, toolbar (rating filter and sort), write button and review form are droppable prebuilts in `kirki/assets/prebuilts/product/reviews/`, listed in `product/all.json` as an element group titled "Rating & Review" (the sub heading under Product). There is no "Reviews" group in `filters/all.json`.
+- **The review form is inline.** It is a prebuilt dropped on the page, not a preset inside the `review-form-popup` global asset. The `submit-review` action in the `write` and `edit` states takes the shopper to the form on the page (scroll and focus its first field). The `review-form-popup` wrapper type stays as an unused stub; it is not removed in this change.
+- **The rating filter stays a library asset.** `filter-rating-item` and `collection-filter-rating` stay in `assets/presets/index.json`, because the filter render endpoint renders option rows from an item asset id and Kirki's "Filter & sort" inserts filters from an asset, as for every other filter. The toolbar prebuilt uses them like the Shop Page uses the other filters.
+
+2026-12-14, groups 4 and 5:
+
+- **Stateful actions.** `submit-review` and `delete-review` extend `Actions/Base/StatefulAction.php`. It picks the state, passes it down as the `ecom_action` render option, and the `action-state` items (`ActionStateItem`) hide unless they are that state. The canvas shows `settings.state` (`src/Elements/EcomAction/actionStates.js`). The old `SubmitReviewSettings.js` (the "Show: Review form" popup picker) is removed.
+- **Blocked reason** is a new meta `review-notice` with the plugin's own text (`ReviewIneligibleReason::get_messages()`, through `ReviewResource::eligibility()['message']`).
+- **New condition** `requires_guest_fields` for the guest name and email group.
+- **Bug fixed from group 3:** `filter-rating` was missing in `WrapperFactory` and in `FILTER_ITEM_ASSETS`, so a rating breakdown dropped on a page rendered as an empty wrapper.
+- **Product Details is a prebuilt**, not a library asset, so task 5.2 needs no version bump. Its root becomes a column, with a new "Product main" row for the gallery and the information, then the review section.
+- **Star colors.** `src/preview/scripts/review/styles/rating.scss` dims stars without `data-rating-active`, because Kirki class styles cannot target that attribute.
+- **Reload after a change** uses a fresh page load and replaces parts by Kirki id, instead of new JSON endpoints, so the server stays the single renderer.

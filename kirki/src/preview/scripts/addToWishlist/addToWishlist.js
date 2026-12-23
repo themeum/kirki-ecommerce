@@ -6,6 +6,7 @@
  * Items still waiting when the page unloads are removed with a keepalive request.
  */
 import { ASSET_ATTRIBUTE, openGlobalAsset, refreshGlobalAsset } from '../globalAssets/globalAssets';
+import { apiRoute } from '../../../utils/apiRoute';
 
 const BUTTON_SELECTOR = '[kirki-ecom-action="add-to-wishlist"], [kirki-ecom-action="remove-from-wishlist"]';
 const STATE_SELECTOR = '[data-ecom-state="add-to-wishlist"]';
@@ -40,15 +41,15 @@ const getState = (button, wishlisted) => {
 
 // keepalive lets the request finish after the page unloads.
 const updateWishlist = async (productId, variantId, removing, keepalive = false) => {
-	const { restUrl, nonce } = window.wp_kirki_ecommerce || {};
+	const { nonce } = window.wp_kirki_ecommerce || {};
 	const headers = { 'Content-Type': 'application/json' };
 	if (nonce) {
 		headers['X-WP-Nonce'] = nonce;
 	}
 
-	const endpoint = removing ? `account/wishlist/${productId}` : 'account/wishlist';
+	const { method, url } = apiRoute(removing ? 'wishlist.remove' : 'wishlist.add', { id: productId });
 	const options = {
-		method: removing ? 'DELETE' : 'POST',
+		method,
 		credentials: 'same-origin',
 		headers,
 		keepalive,
@@ -61,7 +62,7 @@ const updateWishlist = async (productId, variantId, removing, keepalive = false)
 		options.body = JSON.stringify(body);
 	}
 
-	const response = await fetch(`${restUrl}${endpoint}`, options);
+	const response = await fetch(url, options);
 	if (!response.ok) {
 		throw new Error(`Wishlist update failed: ${response.status}`);
 	}

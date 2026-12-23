@@ -6,10 +6,14 @@
 			"name": "states",
 			"title": "States",
 			"source": "kirki",
-			"children": ["k-fpi00002"],
+			"children": [
+				"k-fpi00002"
+			],
 			"collapse": false,
 			"parentId": "body",
-			"styleIds": ["k-fpis0001"],
+			"styleIds": [
+				"k-fpis0001"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div",
@@ -25,10 +29,15 @@
 			"name": "kirki-ecom-item",
 			"title": "Default",
 			"source": "KirkiEcommerce",
-			"children": ["k-fpi00003", "k-fpi00009"],
+			"children": [
+				"k-fpi00003",
+				"k-fpi00009"
+			],
 			"collapse": false,
 			"parentId": "k-fpi00001",
-			"styleIds": ["k-fpis0002"],
+			"styleIds": [
+				"k-fpis0002"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div",
@@ -43,10 +52,19 @@
 			"name": "kirki-ecom-action",
 			"title": "Slider",
 			"source": "KirkiEcommerce",
-			"children": ["k-fpi00022", "k-fpi00004", "k-fpi00005", "k-fpi00006", "k-fpi00007", "k-fpi00008"],
+			"children": [
+				"k-fpi00022",
+				"k-fpi00004",
+				"k-fpi00005",
+				"k-fpi00006",
+				"k-fpi00007",
+				"k-fpi00008"
+			],
 			"collapse": false,
 			"parentId": "k-fpi00002",
-			"styleIds": ["k-fpis0003"],
+			"styleIds": [
+				"k-fpis0003"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div",
@@ -63,7 +81,9 @@
 			"children": [],
 			"collapse": false,
 			"parentId": "k-fpi00003",
-			"styleIds": ["k-fpis0022"],
+			"styleIds": [
+				"k-fpis0022"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div"
@@ -79,7 +99,9 @@
 			"children": [],
 			"collapse": false,
 			"parentId": "k-fpi00003",
-			"styleIds": ["k-fpis0004"],
+			"styleIds": [
+				"k-fpis0004"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div"
@@ -95,7 +117,9 @@
 			"children": [],
 			"collapse": false,
 			"parentId": "k-fpi00003",
-			"styleIds": ["k-fpis0005"],
+			"styleIds": [
+				"k-fpis0005"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div"
@@ -111,7 +135,9 @@
 			"children": [],
 			"collapse": false,
 			"parentId": "k-fpi00003",
-			"styleIds": ["k-fpis0006"],
+			"styleIds": [
+				"k-fpis0006"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div"
@@ -127,7 +153,9 @@
 			"children": [],
 			"collapse": false,
 			"parentId": "k-fpi00003",
-			"styleIds": ["k-fpis0007"],
+			"styleIds": [
+				"k-fpis0007"
+			],
 			"className": "",
 			"properties": {
 				"tag": "input",
@@ -144,7 +172,9 @@
 			"children": [],
 			"collapse": false,
 			"parentId": "k-fpi00003",
-			"styleIds": ["k-fpis0008"],
+			"styleIds": [
+				"k-fpis0008"
+			],
 			"className": "",
 			"properties": {
 				"tag": "input",
@@ -158,10 +188,15 @@
 			"name": "div",
 			"title": "Values",
 			"source": "kirki",
-			"children": ["k-1e3e179dc9", "k-ecf29cce3b"],
+			"children": [
+				"k-1e3e179dc9",
+				"k-ecf29cce3b"
+			],
 			"collapse": false,
 			"parentId": "k-fpi00002",
-			"styleIds": ["k-fpis0009"],
+			"styleIds": [
+				"k-fpis0009"
+			],
 			"className": "",
 			"properties": {
 				"tag": "div"
@@ -182,9 +217,14 @@
 			"source": "KirkiEcommerce",
 			"id": "k-1e3e179dc9",
 			"parentId": "k-fpi00009",
-			"styleIds": ["k-203acf877e"],
+			"styleIds": [
+				"k-203acf877e"
+			],
 			"customTitle": "Min price",
-			"children": ["k-c68c975706", "k-fpi00010"]
+			"children": [
+				"k-c68c975706",
+				"k-fpi00010"
+			]
 		},
 		"k-c68c975706": {
 			"id": "k-c68c975706",
@@ -193,13 +233,17 @@
 			"source": "KirkiEcommerce",
 			"collapse": false,
 			"parentId": "k-1e3e179dc9",
-			"styleIds": ["k-fpis0010"],
+			"styleIds": [
+				"k-fpis0010"
+			],
 			"className": "",
 			"properties": {
 				"tag": "span",
 				"type": "currency-symbol",
 				"priceType": "price-range",
-				"contents": ["$"]
+				"contents": [
+					"$"
+				]
 			},
 			"visibility": true,
 			"customTitle": "Currency symbol"
@@ -211,12 +255,16 @@
 			"source": "KirkiEcommerce",
 			"collapse": false,
 			"parentId": "k-1e3e179dc9",
-			"styleIds": ["k-fpis0010"],
+			"styleIds": [
+				"k-y8o9nten"
+			],
 			"className": "",
 			"properties": {
 				"tag": "span",
 				"type": "price-min-amount",
-				"contents": ["0"]
+				"contents": [
+					"0"
+				]
 			},
 			"visibility": true,
 			"customTitle": "Min price amount"
@@ -234,9 +282,14 @@
 			"source": "KirkiEcommerce",
 			"id": "k-ecf29cce3b",
 			"parentId": "k-fpi00009",
-			"styleIds": ["k-203acf877e"],
+			"styleIds": [
+				"k-kwb4yx4m"
+			],
 			"customTitle": "Max price",
-			"children": ["k-2a374896e8", "k-fpi00011"]
+			"children": [
+				"k-2a374896e8",
+				"k-fpi00011"
+			]
 		},
 		"k-2a374896e8": {
 			"id": "k-2a374896e8",
@@ -245,13 +298,17 @@
 			"source": "KirkiEcommerce",
 			"collapse": false,
 			"parentId": "k-ecf29cce3b",
-			"styleIds": ["k-fle60i7w"],
+			"styleIds": [
+				"k-fle60i7w"
+			],
 			"className": "",
 			"properties": {
 				"tag": "span",
 				"type": "currency-symbol",
 				"priceType": "price-range",
-				"contents": ["$"]
+				"contents": [
+					"$"
+				]
 			},
 			"visibility": true,
 			"customTitle": "Currency symbol"
@@ -263,12 +320,16 @@
 			"source": "KirkiEcommerce",
 			"collapse": false,
 			"parentId": "k-ecf29cce3b",
-			"styleIds": ["k-fle60i7w"],
+			"styleIds": [
+				"k-i30lojpd"
+			],
 			"className": "",
 			"properties": {
 				"tag": "span",
 				"type": "price-max-amount",
-				"contents": ["100"]
+				"contents": [
+					"100"
+				]
 			},
 			"visibility": true,
 			"customTitle": "Max price amount"
@@ -376,6 +437,32 @@
 		"k-fle60i7w": {
 			"id": "k-fle60i7w",
 			"name": "k ibc8re38",
+			"type": "class",
+			"variant": {
+				"md": "font-family:Inter;font-size:12px;line-height:18px;color:rgba(99, 99, 99, 1.00);font-weight:400;letter-spacing:-1%;"
+			},
+			"isDefault": false,
+			"isGlobalStyle": false
+		},
+		"k-y8o9nten": {
+			"id": "k-y8o9nten",
+			"name": "k y8o9nten",
+			"type": "class",
+			"variant": {
+				"md": "font-family:Inter;font-size:12px;line-height:18px;color:rgba(99, 99, 99, 1.00);font-weight:400;letter-spacing:-1%;"
+			}
+		},
+		"k-kwb4yx4m": {
+			"id": "k-kwb4yx4m",
+			"type": "class",
+			"name": "k kwb4yx4m",
+			"variant": {
+				"md": "display:inline-flex;align-items:baseline;width:max-content;flex-shrink:0;"
+			}
+		},
+		"k-i30lojpd": {
+			"id": "k-i30lojpd",
+			"name": "k i30lojpd",
 			"type": "class",
 			"variant": {
 				"md": "font-family:Inter;font-size:12px;line-height:18px;color:rgba(99, 99, 99, 1.00);font-weight:400;letter-spacing:-1%;"

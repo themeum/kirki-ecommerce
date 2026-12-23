@@ -16,9 +16,14 @@
 			"source": "KirkiEcommerce",
 			"id": "k-ce729f096b",
 			"parentId": "body",
-			"styleIds": ["k-3ea949cf71"],
+			"styleIds": [
+				"k-3ea949cf71"
+			],
 			"customTitle": "Currency dropdown",
-			"children": ["k-f82b647c39", "k-f5b8776865"]
+			"children": [
+				"k-f82b647c39",
+				"k-f5b8776865"
+			]
 		},
 		"k-f82b647c39": {
 			"visibility": true,
@@ -33,9 +38,16 @@
 			"source": "KirkiEcommerce",
 			"id": "k-f82b647c39",
 			"parentId": "k-ce729f096b",
-			"styleIds": ["k-ea48d875c0"],
+			"styleIds": [
+				"k-ea48d875c0"
+			],
 			"customTitle": "Currency trigger",
-			"children": ["k-b5c625ddcf", "k-dcb16a5dc6", "k-4a341e6f5a", "k-780a3d5bd4"]
+			"children": [
+				"k-b5c625ddcf",
+				"k-dcb16a5dc6",
+				"k-4a341e6f5a",
+				"k-780a3d5bd4"
+			]
 		},
 		"k-dcb16a5dc6": {
 			"visibility": true,
@@ -45,7 +57,9 @@
 			"properties": {
 				"tag": "span",
 				"type": "currency-code",
-				"contents": ["USD"]
+				"contents": [
+					"USD"
+				]
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -71,7 +85,9 @@
 			"source": "kirki",
 			"id": "k-780a3d5bd4",
 			"parentId": "k-f82b647c39",
-			"styleIds": ["k-c2a8719d74"],
+			"styleIds": [
+				"k-c2a8719d74"
+			],
 			"customTitle": "Chevron icon"
 		},
 		"k-f5b8776865": {
@@ -87,9 +103,13 @@
 			"source": "KirkiEcommerce",
 			"id": "k-f5b8776865",
 			"parentId": "k-ce729f096b",
-			"styleIds": ["k-62a3e6ffbd"],
+			"styleIds": [
+				"k-62a3e6ffbd"
+			],
 			"customTitle": "Currency options",
-			"children": ["k-d04add2d4d"]
+			"children": [
+				"k-d04add2d4d"
+			]
 		},
 		"k-d04add2d4d": {
 			"visibility": true,
@@ -109,9 +129,15 @@
 			"source": "KirkiEcommerce",
 			"id": "k-d04add2d4d",
 			"parentId": "k-f5b8776865",
-			"styleIds": ["k-a84f7cc275"],
+			"styleIds": [
+				"k-a84f7cc275"
+			],
 			"customTitle": "Currency option",
-			"children": ["k-61290b8a23", "k-6dcee06ec4", "k-c6eb015575"]
+			"children": [
+				"k-61290b8a23",
+				"k-6dcee06ec4",
+				"k-c6eb015575"
+			]
 		},
 		"k-6dcee06ec4": {
 			"visibility": true,
@@ -121,7 +147,9 @@
 			"properties": {
 				"tag": "span",
 				"type": "currency-name",
-				"contents": ["US Dollar"]
+				"contents": [
+					"US Dollar"
+				]
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -138,7 +166,9 @@
 			"properties": {
 				"tag": "span",
 				"type": "currency-flag",
-				"contents": ["🇺🇸"],
+				"contents": [
+					"🇺🇸"
+				],
 				"attributes": {
 					"aria-hidden": "true"
 				}
@@ -158,13 +188,17 @@
 			"properties": {
 				"tag": "span",
 				"type": "currency-symbol",
-				"contents": ["$"]
+				"contents": [
+					"$"
+				]
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-4a341e6f5a",
 			"parentId": "k-f82b647c39",
-			"styleIds": ["k-0bac478f9c"],
+			"styleIds": [
+				"k-0bac478f9c"
+			],
 			"customTitle": "Currency symbol"
 		},
 		"k-61290b8a23": {
@@ -175,7 +209,9 @@
 			"properties": {
 				"tag": "span",
 				"type": "currency-flag",
-				"contents": ["🇺🇸"],
+				"contents": [
+					"🇺🇸"
+				],
 				"attributes": {
 					"aria-hidden": "true"
 				}
@@ -195,13 +231,17 @@
 			"properties": {
 				"tag": "span",
 				"type": "currency-sublabel",
-				"contents": ["(USD $)"]
+				"contents": [
+					"(USD $)"
+				]
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-c6eb015575",
 			"parentId": "k-d04add2d4d",
-			"styleIds": ["k-0bac478f9c"],
+			"styleIds": [
+				"k-w4fr9hkl"
+			],
 			"customTitle": "Currency code and symbol"
 		}
 	},
@@ -252,6 +292,14 @@
 			"id": "k-0bac478f9c",
 			"type": "class",
 			"name": "k 0bac478f9c",
+			"variant": {
+				"md": "color:#686775;"
+			}
+		},
+		"k-w4fr9hkl": {
+			"id": "k-w4fr9hkl",
+			"type": "class",
+			"name": "k w4fr9hkl",
 			"variant": {
 				"md": "color:#686775;"
 			}

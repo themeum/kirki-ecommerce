@@ -12,7 +12,7 @@ defined('ABSPATH') || exit;
 /**
  * Inside a filter item asset (rendered by FilterItems) the input gets
  * name="<filter key>" value="<option id>", checked when the option is picked
- * (?filter[category]=1,2). Sort options are radios. Color swatches are painted by
+ * (?filter[category]=1,2). Sort and other single-choice options (FilterItems::SINGLE_CHOICE_TYPES) are radios. Color swatches are painted by
  * Item\ColorItem, not here. Ecommerce/src/preview/scripts/filter/filter.js
  * applies the picked ones to the product collection.
  *
@@ -27,7 +27,7 @@ class FilterAction extends EcomAction
         $option = $options['ecom_filter_option'] ?? null;
 
         // Kirki renders a plain <input>; its type comes from here.
-        $tags->set_attribute('type', 'sort' === ($filter['type'] ?? '') ? 'radio' : 'checkbox');
+        $tags->set_attribute('type', !empty($filter['single']) || 'sort' === ($filter['type'] ?? '') ? 'radio' : 'checkbox');
 
         // New-style filter items: each item carries an explicit ecom_filter_option.
         if (is_array($option) || is_object($option)) {

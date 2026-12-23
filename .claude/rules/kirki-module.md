@@ -37,6 +37,10 @@ method braces on a new line, control-structure braces on the same line). Module 
 - Never format or convert money in the module. Copy the plugin's `display_*` values.
 - All rendering goes through `kirki/core/ElementGenerator.php` and the `kirki-ecom-*` elements. Never rewrite a
   template's blocks before render, and never special-case asset ids. Users edit templates in Library Edit.
+- An outer element passes its data to the elements inside it as a render option (`ecom_form`, `ecom_filter`,
+  `kirki_ecommerce_cart`, ...): add a key to that option. Never walk up `parentId` through `$props['elements']`
+  to find an ancestor. Link elements by id (`collectionFilter.collectionId`) only when one can sit outside the
+  other. Details: "Rendering rules" in `kirki/docs/ecommerce-module.md`.
 - After you change a template in `kirki/assets/presets/templates/`, bump the asset's version in
   `kirki/assets/presets/index.json`.
 - Module JS uses Kirki only through `window.kirki` (editor) and `kirki/src/preview/kirki.js` (frontend). Never
@@ -60,8 +64,11 @@ method braces on a new line, control-structure braces on the same line). Module 
   `is_plugin_active()`). `bootstrap/app.php` adds `kirki/routes/api.php` with the same check. Use this check for
   "is Kirki active", not `KIRKI_VERSION`. Kirki loads after this plugin, so do not use Kirki classes or
   constants at file load time.
-- `KirkiCore::bootstrap()` defines the module constants (`KIRKI_ECOM_ELEMENTS_PATH`, `KIRKI_ECOM_ELEMENTS_URL`,
-  `KIRKI_ECOM_ELEMENTS_REST_NAMESPACE`) and registers every hook. Add new hooks there.
+- `KirkiCore::bootstrap()` defines the module constants (`KIRKI_ECOM_ELEMENTS_PATH`, `KIRKI_ECOM_ELEMENTS_URL`)
+  and registers every hook. Add new hooks there.
+- REST URLs come only from `core/Helpers/UrlHelper.php` (PHP: `UrlHelper::api()`; JS: `apiRoute()` in
+  `src/utils/apiRoute.js`). Never write a REST path or namespace in PHP or JS. A new call gets a named route in
+  `UrlHelper::ROUTES` first.
 - REST routes: `kirki/routes/api.php`, loaded by the plugin's router (`bootstrap/app.php`). Use
   `Kirki\Ecommerce\Framework\Route`; each controller method takes one `Kirki\Ecommerce\Framework\Http\Request`.
   Do not add a module router. Details: "Filters and sorts" section of `kirki/docs/ecommerce-module.md`.

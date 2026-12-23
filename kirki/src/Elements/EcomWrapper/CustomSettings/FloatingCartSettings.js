@@ -1,13 +1,13 @@
 import React from 'react';
 
-import { DISMISS_OPTIONS, toggleOverlay } from './utils';
+import { DISMISS_OPTIONS } from './utils';
 import PositionSettings from './PositionSettings';
 
 const { kirki } = window;
 const { Label, Wrapper, Select, ToggleButton, Flex } = kirki.molecules;
 const { __ } = window.wp.i18n;
 
-const FloatingCartSettings = ({ settings = {}, onChange, position, onPositionChange }) => {
+const FloatingCartSettings = ({ settings = {}, onChange, position, onPositionChange, onOverlayChange }) => {
 	const {
 		dismiss = 'manual',
 		closeOnClickOutside = false,
@@ -49,10 +49,7 @@ const FloatingCartSettings = ({ settings = {}, onChange, position, onPositionCha
 					<ToggleButton
 						name="overlayBackground"
 						defaultChecked={overlayBackground}
-						onToggleChange={(value) => {
-							onChange({ overlayBackground: value });
-							toggleOverlay(kirki.getSelectedElementId(), value);
-						}}
+						onToggleChange={onOverlayChange}
 					/>
 				</Flex>
 			</Wrapper>

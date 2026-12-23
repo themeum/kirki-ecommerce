@@ -27,7 +27,8 @@ class FilterController
      * Query: type (items type, e.g. filter-category), key, assetId, assetVariantId,
      * selected ('1,2'), page, accordion, limit, limitEnabled, overflow, withStyle,
      * showEmpty ('true' from the editor canvas: keep options without products),
-     * picked (filter-chips: the picked values as JSON, {"color": ["2"]}).
+     * picked (filter-chips: the picked values as JSON, {"color": ["2"]}),
+     * parentId (the item the filter is shown on, e.g. the product of a review filter).
      *
      * @param Request $request
      * @return array|WP_Error ['html' => string, 'hasMore' => bool]
@@ -88,7 +89,7 @@ class FilterController
     }
 
     /**
-     * @param array $params type, key, assetId, assetVariantId, selected, page, accordion, limit, limitEnabled, overflow, withStyle, picked.
+     * @param array $params type, key, assetId, assetVariantId, selected, page, accordion, limit, limitEnabled, overflow, withStyle, picked, parentId.
      * @return array|WP_Error
      */
     protected function render_list(array $params)
@@ -126,6 +127,7 @@ class FilterController
                 'overflow'     => $params['overflow'] ?? '',
                 'showEmpty'    => rest_sanitize_boolean($params['showEmpty'] ?? false),
                 'picked'       => $params['picked'] ?? [],
+                'parentId'     => $params['parentId'] ?? 0,
             ]
         );
 

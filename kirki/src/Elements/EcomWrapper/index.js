@@ -1,5 +1,5 @@
 import React from 'react';
-import { currentCurrency } from '../../utils/currencyCanvas';
+import { useCurrencyCanvas } from '../../utils/currencyCanvas';
 import CustomSettings from './CustomSettings';
 import { removeHyphenAndCapitalize } from '../utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
@@ -7,11 +7,11 @@ import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
 
 const { kirki } = window;
 
-const shouldReversePriceChildren = (children) => {
+const shouldReversePriceChildren = (children, currencyPosition) => {
 	if (children?.length !== 2) return false;
 
 	const [first, second] = children.map((id) => kirki.getCanvasElement(id)?.properties?.type);
-	const symbolAfter = window.wp_kirki_ecommerce?.currencyPosition === 'after';
+	const symbolAfter = currencyPosition === 'after';
 
 	return symbolAfter ? first === 'currency-symbol' : second === 'currency-symbol';
 };
@@ -20,11 +20,12 @@ const EcomWrapper = ({ elementId, className, elementRef, renderChildren, otherPr
 	const element = kirki.getCanvasElement(elementId);
 	const type = element?.properties?.type;
 	const isCurrencyDropdown = type === 'currency-dropdown';
+	const { currentCurrency, currencyPosition } = useCurrencyCanvas(isCurrencyDropdown || type === 'price-with-currency');
 	const Tag = isCurrencyDropdown ? 'div' : element?.properties?.tag || 'div';
 	const childSettings = isCurrencyDropdown ? { otherProps: { ...otherProps, currency: currentCurrency } } : undefined;
 	const attributes = kirki.getAllAttributes(element);
 	// Match the storefront visually while keeping the saved block order.
-	if (type === 'price-with-currency' && shouldReversePriceChildren(element.children)) {
+	if (type === 'price-with-currency' && shouldReversePriceChildren(element.children, currencyPosition)) {
 		attributes.style = { ...attributes.style, flexDirection: 'row-reverse' };
 	}
 
@@ -144,6 +145,7 @@ export default {
 	getTitle: getTitle,
 	description: 'Ecommerce component wrapper',
 	category: 'ecommerce',
+	visibility: false,
 	source: 'KirkiEcommerce',
 	children: [],
 	constraints: { childrens: [{ element: '*', condition: 'ALLOW' }] },

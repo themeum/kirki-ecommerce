@@ -5,6 +5,8 @@
 namespace Kirki\EcommerceElements;
 
 use Kirki\EcommerceElements\Renderers\Actions\ActionFactory;
+use Kirki\EcommerceElements\Renderers\Form\FormFactory;
+use Kirki\EcommerceElements\Renderers\Input\InputFactory;
 use Kirki\EcommerceElements\Renderers\Instance\InstanceFactory;
 use Kirki\EcommerceElements\Renderers\Item\ItemFactory;
 use Kirki\EcommerceElements\Renderers\Items\ItemsFactory;
@@ -58,6 +60,10 @@ class ElementGenerator
                 return MetaFactory::make($element)->render($this->props);
             case 'kirki-ecom-wrapper':
                 return WrapperFactory::make($element)->render($this->props);
+            case 'kirki-ecom-form':
+                return FormFactory::make($element)->render($this->props);
+            case 'kirki-ecom-input':
+                return InputFactory::make($element)->render($this->props);
             default:
                 return $html;
         }

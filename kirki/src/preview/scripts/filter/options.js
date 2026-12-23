@@ -28,6 +28,7 @@ const getRenderParams = (wrapper, list) => ({
 	assetId: list.dataset.assetId,
 	assetVariantId: list.dataset.assetVariantId,
 	selected: getWrapperSelection(wrapper),
+	parentId: wrapper.dataset.parentId,
 	settings: {
 		accordion: wrapper.dataset.accordion !== 'false',
 		limit: wrapper.dataset.limit,

@@ -4,16 +4,21 @@
 
 namespace Kirki\EcommerceElements\Renderers\Items;
 
+use Kirki\EcommerceElements\Collections\CollectionRegistry;
 use Kirki\EcommerceElements\Renderers\Items\Base\FilterItems;
 
 defined('ABSPATH') || exit;
 
-/** Ids are the keys of ProductCollection::SORTS. */
+/**
+ * The options of the source that lists the sort's key (CollectionRegistry::sort_options()), e.g. the
+ * review sort (ReviewCollection). A sort without a key or with an unknown key lists the product sorts:
+ * their ids are the keys of ProductCollection::SORTS.
+ */
 class SortItems extends FilterItems
 {
     protected function options(array $filter): array
     {
-        return static::sorts();
+        return CollectionRegistry::sort_options($filter['key']) ?? static::sorts();
     }
 
     /** Sort options, the first one is the default order of a product collection. */

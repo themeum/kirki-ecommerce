@@ -19,6 +19,7 @@ const PRODUCT_FIELDS = {
 	'sale-price-amount': 'display_sale_price_amount',
 	'currency-code': 'currency',
 	'description': 'description',
+	'rating-average': 'rating_average',
 };
 
 /** Collections whose items are products: the product collection and the mini wishlist's collection. */
@@ -144,6 +145,7 @@ export default {
 	getIcon: getIcon,
 	description: 'Ecommerce product metadata',
 	category: 'ecommerce',
+	visibility: false,
 	source: 'KirkiEcommerce',
 	children: [],
 	properties: { tag: 'span', type: 'product-title', contents: ['Product title'] },

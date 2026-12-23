@@ -51,6 +51,8 @@ class ProductCollection extends CollectionSource
             ['id' => 'ribbon_color', 'title' => __('Ribbon color', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'description', 'title' => __('Description', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'category_title', 'title' => __('Category', 'kirki-ecommerce'), 'type' => 'text', 'filter_type' => 'list'],
+            ['id' => 'review_count', 'title' => __('Review count', 'kirki-ecommerce'), 'type' => 'number'],
+            ['id' => 'rating_average', 'title' => __('Average rating', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'slug', 'title' => __('Slug', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'sku', 'title' => __('SKU', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'display_price', 'title' => __('Price', 'kirki-ecommerce'), 'type' => 'text', 'filter_type' => 'number'],

@@ -1,4 +1,5 @@
 import React from 'react';
+import { toggleOverlay } from './utils';
 import SubmitReviewFormSettings from './SubmitReviewFormSettings';
 import FloatingCartSettings from './FloatingCartSettings';
 import MiniCartSettings from './MiniCartSettings';
@@ -12,6 +13,7 @@ import RatingStars from './RatingStarsSettings';
 import FilterSettings, { FILTER_ITEM_ASSETS } from './FilterSettings';
 import CartWrapperSettings from './CartWrapperSettings';
 import RelatedProductsSettings from './RelatedProductsSettings';
+import FilterSelectedGroupSettings from './FilterSelectedGroupSettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
@@ -40,6 +42,7 @@ const WRAPPER_SETTINGS = {
 	'wishlist-fail-banner': { Component: BannerToastSettings },
 	'customer-contact-info': { Component: CustomerContactSettings },
 	'submit-review-form': { Component: SubmitReviewFormSettings },
+	'filter-selected-group': { Component: FilterSelectedGroupSettings },
 };
 
 const CustomSettings = () => {
@@ -81,21 +84,21 @@ const CustomSettings = () => {
 		const currentSettings = kirki.getCanvasElement(elementId)?.properties?.settings || {};
 		kirki.updateElementProperties(elementId, { settings: { ...currentSettings, ...changes } });
 	};
-	const onPositionChange = (value) => {
-		if (states) {
-			const elements = {};
-			states.children.forEach((childId) => {
-				const child = kirki.getCanvasElement(childId);
-				if (child?.name !== 'kirki-ecom-wrapper' || child.properties?.type !== type) return;
-				elements[childId] = { settings: { ...child.properties.settings, position: value } };
-			});
-			if (Object.keys(elements).length > 0) {
-				kirki.updateElementsProperties({ elements });
-				return;
-			}
-		}
-
-		onChange({ position: value });
+	// Library Edit shows every state in one frame, so their panels share position and overlay.
+	const panelIds = (states?.children || [elementId]).filter((id) => {
+		const panel = kirki.getCanvasElement(id);
+		return panel?.name === 'kirki-ecom-wrapper' && panel.properties?.type === type;
+	});
+	const updatePanels = (changes) => {
+		const elements = {};
+		panelIds.forEach((id) => {
+			elements[id] = { settings: { ...kirki.getCanvasElement(id).properties.settings, ...changes } };
+		});
+		kirki.updateElementsProperties({ elements });
+	};
+	const onOverlayChange = (value) => {
+		updatePanels({ overlayBackground: value });
+		panelIds.forEach((id) => toggleOverlay(id, value));
 	};
 
 	return (
@@ -105,7 +108,8 @@ const CustomSettings = () => {
 				settings={settings}
 				onChange={onChange}
 				position={position}
-				onPositionChange={onPositionChange}
+				onPositionChange={(value) => updatePanels({ position: value })}
+				onOverlayChange={onOverlayChange}
 			/>
 		</Wrapper>
 	);
