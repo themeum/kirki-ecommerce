@@ -502,7 +502,8 @@ Pieces designed with Kirki elements (Insert panel "Filter Panel"; the panel's to
   "Drawer" Show / Hide only previews it on the canvas: `filterDrawerCanvas.js` sets temporary inline styles on the
   canvas nodes, never saved to the elements.
 - `kirki-ecom-action` `filter-clear` (the panel's filters, outside a panel every filter of the page; never the sort;
-  always at once, never waiting for Apply),
+  always at once, never waiting for Apply; `FilterClearAction` and `summary.js` hide it on the page while its scope has
+  nothing picked, like the chips),
   `filter-chip-remove`.
 - `kirki-ecom-items` `filter-chips` (`FilterChipsItems`): one `filter-chip-item` asset per picked value, option id
   `<key>:<value>`, title from the filter's options (price: `$10 – $50`). A list whose instance was moved out uses the
