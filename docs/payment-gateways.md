@@ -457,6 +457,10 @@ sent by the browser is ignored. It clears the list cache, then:
    catalog does not have it. The other gateways are kept.
 3. Upload `gateways/kirki-ecommerce-<name>/`, then `gateways/payments` last (section 4).
    Or run `npm run publish:payments` (production) with the AWS credentials.
+4. Add the changelog and API pages of the provider to
+   `.claude/skills/gateway-api-monitor/sources.json`. A weekly check compares these
+   pages and reports API changes to Slack. The skill in the same folder tells how to
+   choose the pages. Without an entry, the report lists the gateway as "Not monitored".
 
 The gateway appears in the dialog when the store cache refreshes (up to 15
 minutes, plus the `max-age=60` of the catalog object).
