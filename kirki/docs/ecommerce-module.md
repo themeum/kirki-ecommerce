@@ -429,6 +429,8 @@ Frontend (`src/preview/scripts/filter/filter.js`): a filter works wherever it is
 - The picked values live in `store.js`, per collection; it is the source of the URL and the collections'
   `externalFilters`. On change: store, every copy of the filter (same key and collections, anywhere on the page,
   `sync.js`), URL, collection re-render, and the options of the filter and its copies.
+- A re-rendered collection carries its own `<style>` tags (`collections.js` `swapCollection()`): the page only has CSS
+  for what it first rendered, so not for the empty state when it loaded with items.
 - Filters inserted after load (an overlay, a popover) are set up by a MutationObserver and take the store's values.
 - It also handles load more, infinite scroll, the price slider (debounced) and the accordion toggle.
 - `filters-section` wrappers (the storefront's sidebar and mobile drawer) are only layout now; copies sync without them.
