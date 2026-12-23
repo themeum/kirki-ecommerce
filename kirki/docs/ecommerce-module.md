@@ -399,7 +399,7 @@ Rendering (all through the existing factories):
   `FilterListItems` (asset `filter-list-item`, attribute values or the stock options) share only the attribute
   values (`Resource/AttributeResource::values()`). `Item/ColorItem` puts the option's color on the `color` item as
   `--kirki-filter-color`; the swatch inside styles itself with `var(--kirki-filter-color)`.
-- `ProductCollection::selected_filters()` maps the picked values to the product list: `category_ids`, `brand_ids`,
+- `ProductCollection::visitor_filters()` maps the picked values to the product list: `category_ids`, `brand_ids`,
   `attribute_value_ids`, `availability_status`, `min_price` / `max_price`, and `sort_by` from `ProductCollection::SORTS`.
 - Other sources: any collection source can list filters and sorts (the review collection does, see "Reviews"). Kirki
   passes a source only the keys it lists, so keys must be unique across sources (`review_rating`, `review_sort`).

@@ -12,6 +12,7 @@ use Kirki\Ecommerce\App\Services\ProductService;
 use Kirki\Ecommerce\App\Supports\Currency;
 use Kirki\Ecommerce\App\Supports\ProductSeo;
 use Kirki\Ecommerce\Framework\Database\Query\QueryBuilder;
+use Kirki\EcommerceElements\Collections\ProductFieldFilterQuery;
 
 use function Kirki\Ecommerce\Framework\app;
 
@@ -84,6 +85,8 @@ defined('ABSPATH') || exit;
  *     og_description: string,         // else the short description
  *     og_image: string,               // URL; else the featured image
  *     category_title: string,         // the first category's name
+ *     category_ids: list<int>,        // all its categories, for collection field filters
+ *     price_values: array<string, float|string>, // the numbers behind the price fields; '' when none
  *     review_count: int,              // approved reviews; 0 when reviews are off
  *     rating_average: string,         // one decimal, e.g. '4.2'; '' without reviews
  *     media: list<Image>,             // gallery images
@@ -132,11 +135,15 @@ class ProductResource
      *
      * @param ProductFilters $filters    ProductListFilterDTO fields.
      * @param int            $exclude_id A product left out of the list (related products hide the one they are shown on).
+     * @param array          $editor_filters Kirki collection field filters ProductFieldFilterQuery can run in SQL.
      * @return array{0: list<Product>, 1: int} The page's products and the total of all pages.
      */
-    public static function paginate(array $filters, int $exclude_id = 0): array
+    public static function paginate(array $filters, int $exclude_id = 0, array $editor_filters = []): array
     {
-        $service   = $exclude_id ? static::service_without($exclude_id) : app(ProductService::class);
+        $needs_extra_rules = $exclude_id || $editor_filters;
+        $service   = $needs_extra_rules
+            ? static::service_with_extra_rules($exclude_id, $editor_filters)
+            : app(ProductService::class);
         $paginator = $service->paginate_with_variants(ProductListFilterDTO::from_array($filters));
         $rows      = ProductListWithVariantsResource::paginated($paginator);
         $models    = $paginator->items()->all();
@@ -256,26 +263,35 @@ class ProductResource
     }
 
     /**
-     * The product service, with one product left out of its list query. Excluding it in SQL keeps
-     * every page and the total exact. ProductListFilterDTO has no "exclude" filter, so the subclass
-     * adds the condition.
+     * The product service with extra rules in its list query: leave one product out, and apply
+     * Kirki collection field filters. Doing both in SQL keeps every page and the total exact.
+     * ProductListFilterDTO has neither, so the subclass adds the conditions.
      *
-     * @param int $product_id
+     * @param int   $excluded_product_id 0 to keep every product.
+     * @param array $editor_filters       Kirki collection field filters, [] for none.
      * @return ProductService
      */
-    protected static function service_without(int $product_id): ProductService
+    protected static function service_with_extra_rules(int $excluded_product_id, array $editor_filters): ProductService
     {
-        return new class ($product_id) extends ProductService {
-            protected $product_id;
+        return new class ($excluded_product_id, $editor_filters) extends ProductService {
+            protected $excluded_product_id;
+            protected $editor_filters;
 
-            public function __construct($product_id)
+            public function __construct($excluded_product_id, $editor_filters)
             {
-                $this->product_id = $product_id;
+                $this->excluded_product_id = $excluded_product_id;
+                $this->editor_filters       = $editor_filters;
             }
 
             protected function apply_filters(QueryBuilder $query, ProductListFilterDTO $filters)
             {
-                return parent::apply_filters($query, $filters)->where_not('id', $this->product_id);
+                $query = parent::apply_filters($query, $filters);
+
+                if ($this->excluded_product_id) {
+                    $query->where_not('id', $this->excluded_product_id);
+                }
+
+                return ProductFieldFilterQuery::apply($query, $this->editor_filters);
             }
         };
     }
@@ -319,6 +335,15 @@ class ProductResource
         $item                = array_merge($item, static::seo($item, $model));
         // The product list and find() load the categories with the product.
         $item['category_title'] = $model ? wp_strip_all_tags((string) ($model->categories->first()->name ?? '')) : '';
+        $item['category_ids']   = $model ? array_map('intval', $model->categories->pluck('id')->all()) : [];
+        $item['price_values']   = [
+            'base_price'                => $product['base_price'] ?? '',
+            'base_sale_price'           => $product['base_sale_price'] ?? '',
+            'display_price'             => $product['display_price'] ?? '',
+            'display_price_amount'      => $product['display_price'] ?? '',
+            'display_sale_price'        => $product['display_sale_price'] ?? '',
+            'display_sale_price_amount' => $product['display_sale_price'] ?? '',
+        ];
         $item['media']          = [];
         if ($model && $model->media) {
             foreach ($model->media->all() as $media) {

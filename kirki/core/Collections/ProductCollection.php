@@ -7,7 +7,10 @@ namespace Kirki\EcommerceElements\Collections;
 use Kirki\App\ExternalCollections\CollectionQuery;
 use Kirki\App\ExternalCollections\CollectionResult;
 use Kirki\App\ExternalCollections\CollectionSource;
+use Kirki\Ecommerce\App\Constants\Product\AvailabilityStatus;
+use Kirki\Ecommerce\App\Constants\Product\ProductStatus;
 use Kirki\EcommerceElements\Resource\AttributeResource;
+use Kirki\EcommerceElements\Resource\CategoryResource;
 use Kirki\EcommerceElements\Resource\ProductResource;
 
 defined('ABSPATH') || exit;
@@ -47,25 +50,25 @@ class ProductCollection extends CollectionSource
             ['id' => 'ribbon', 'title' => __('Ribbon', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'ribbon_color', 'title' => __('Ribbon color', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'description', 'title' => __('Description', 'kirki-ecommerce'), 'type' => 'text'],
-            ['id' => 'category_title', 'title' => __('Category', 'kirki-ecommerce'), 'type' => 'text'],
+            ['id' => 'category_title', 'title' => __('Category', 'kirki-ecommerce'), 'type' => 'text', 'filter_type' => 'list'],
             ['id' => 'review_count', 'title' => __('Review count', 'kirki-ecommerce'), 'type' => 'number'],
             ['id' => 'rating_average', 'title' => __('Average rating', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'slug', 'title' => __('Slug', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'sku', 'title' => __('SKU', 'kirki-ecommerce'), 'type' => 'text'],
-            ['id' => 'display_price', 'title' => __('Price', 'kirki-ecommerce'), 'type' => 'text'],
-            ['id' => 'display_price_amount', 'title' => __('Price amount', 'kirki-ecommerce'), 'type' => 'text'],
+            ['id' => 'display_price', 'title' => __('Price', 'kirki-ecommerce'), 'type' => 'text', 'filter_type' => 'number'],
+            ['id' => 'display_price_amount', 'title' => __('Price amount', 'kirki-ecommerce'), 'type' => 'text', 'filter_type' => 'number'],
             ['id' => 'currency_symbol', 'title' => __('Currency symbol', 'kirki-ecommerce'), 'type' => 'text'],
-            ['id' => 'display_sale_price', 'title' => __('Sale price', 'kirki-ecommerce'), 'type' => 'text'],
-            ['id' => 'display_sale_price_amount', 'title' => __('Sale price amount', 'kirki-ecommerce'), 'type' => 'text'],
-            ['id' => 'base_price', 'title' => __('Base price', 'kirki-ecommerce'), 'type' => 'text'],
-            ['id' => 'base_sale_price', 'title' => __('Base sale price', 'kirki-ecommerce'), 'type' => 'text'],
+            ['id' => 'display_sale_price', 'title' => __('Sale price', 'kirki-ecommerce'), 'type' => 'text', 'filter_type' => 'number'],
+            ['id' => 'display_sale_price_amount', 'title' => __('Sale price amount', 'kirki-ecommerce'), 'type' => 'text', 'filter_type' => 'number'],
+            ['id' => 'base_price', 'title' => __('Base price', 'kirki-ecommerce'), 'type' => 'text', 'filter_type' => 'number'],
+            ['id' => 'base_sale_price', 'title' => __('Base sale price', 'kirki-ecommerce'), 'type' => 'text', 'filter_type' => 'number'],
             ['id' => 'currency', 'title' => __('Currency', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'inventory', 'title' => __('Inventory', 'kirki-ecommerce'), 'type' => 'number'],
             ['id' => 'availability_label', 'title' => __('Availability', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'availability_status', 'title' => __('Availability status', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'status', 'title' => __('Status', 'kirki-ecommerce'), 'type' => 'text'],
-            ['id' => 'created_at', 'title' => __('Created at', 'kirki-ecommerce'), 'type' => 'text'],
-            ['id' => 'updated_at', 'title' => __('Updated at', 'kirki-ecommerce'), 'type' => 'text'],
+            ['id' => 'created_at', 'title' => __('Created at', 'kirki-ecommerce'), 'type' => 'text', 'filter_type' => 'date'],
+            ['id' => 'updated_at', 'title' => __('Updated at', 'kirki-ecommerce'), 'type' => 'text', 'filter_type' => 'date'],
             // The product's SEO from the plugin (ProductResource::seo()), for the product details template's SEO settings.
             ['id' => 'seo_title', 'title' => __('SEO title', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'seo_description', 'title' => __('SEO description', 'kirki-ecommerce'), 'type' => 'text'],
@@ -73,6 +76,41 @@ class ProductCollection extends CollectionSource
             ['id' => 'og_title', 'title' => __('Open Graph title', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'og_description', 'title' => __('Open Graph description', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'og_image', 'title' => __('Open Graph image', 'kirki-ecommerce'), 'type' => 'image'],
+        ];
+    }
+
+    /**
+     * Prices are filtered by their amount, categories by the ids of all the product's categories.
+     */
+    public function filter_value(array $item, $field_id)
+    {
+        if ('category_title' === $field_id) {
+            return $item['category_ids'] ?? [];
+        }
+
+        return $item['price_values'][$field_id] ?? $this->field_value($item, $field_id);
+    }
+
+    public function field_options()
+    {
+        $availability_options = [];
+        foreach (AvailabilityStatus::get_list() as $status => $label) {
+            $availability_options[] = ['value' => $status, 'title' => $label];
+        }
+
+        $category_options = [];
+        foreach (CategoryResource::all() as $category) {
+            $category_options[] = ['value' => (string) $category['id'], 'title' => $category['title']];
+        }
+
+        return [
+            'availability_status' => $availability_options,
+            'category_title'      => $category_options,
+            'status'              => [
+                ['value' => ProductStatus::PUBLISHED, 'title' => __('Published', 'kirki-ecommerce')],
+                ['value' => ProductStatus::DRAFT, 'title' => __('Draft', 'kirki-ecommerce')],
+                ['value' => ProductStatus::SCHEDULED, 'title' => __('Scheduled', 'kirki-ecommerce')],
+            ],
         ];
     }
 
@@ -141,6 +179,15 @@ class ProductCollection extends CollectionSource
         ];
     }
 
+    /**
+     * Filters on stored product columns and inventory run in the product query.
+     * Kirki checks the others (formatted prices, dates, SEO, ...) in PHP.
+     */
+    public function editor_filters_applied_by_source(array $editor_filters)
+    {
+        return ProductFieldFilterQuery::supported_filters($editor_filters);
+    }
+
     public function items(CollectionQuery $query)
     {
         $related = $this->related_filters($query);
@@ -165,7 +212,7 @@ class ProductCollection extends CollectionSource
                         'sort_by'    => $query->sort_by,
                         'sort_order' => $query->sort_order,
                     ],
-                    $this->selected_filters($query)
+                    $this->visitor_filters($query)
                 );
 
                 // Related products: keep only the picked categories the product also has.
@@ -180,8 +227,15 @@ class ProductCollection extends CollectionSource
                     $filters['category_ids'] = $categories;
                 }
 
+                // Nested (Inherit) in a store collection's item: only that collection's products.
+                if (StoreCollectionCollection::ITEM_TYPE === $query->parent_type && $query->parent_id) {
+                    $filters['collection_id'] = (int) $query->parent_id;
+                }
+
                 // Storefront collection items receive the formatted prices from these product rows.
-                return ProductResource::paginate($filters, $exclude_id);
+                $editor_filters = $this->editor_filters_applied_by_source($query->editor_filters);
+
+                return ProductResource::paginate($filters, $exclude_id, $editor_filters);
             }
         );
     }
@@ -252,9 +306,9 @@ class ProductCollection extends CollectionSource
      * @param CollectionQuery $query
      * @return array e.g. ['category_ids' => [3], 'min_price' => 10.0, 'sort_by' => 'title']
      */
-    protected function selected_filters(CollectionQuery $query)
+    protected function visitor_filters(CollectionQuery $query)
     {
-        $selected = $query->selected_filters;
+        $selected = $query->visitor_filters;
         $filters  = [];
 
         if (!empty($selected['category'])) {
