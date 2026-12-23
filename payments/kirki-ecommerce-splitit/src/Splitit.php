@@ -515,15 +515,9 @@ class Splitit extends PaymentProvider
             return true;
         }
 
-        $pending = [];
+        $pending = $order->refunds()->where('status', RefundStatus::PENDING)->get();
 
-        foreach ($order->refunds()->get() as $refund) {
-            if ($refund->status === RefundStatus::PENDING) {
-                $pending[] = $refund;
-            }
-        }
-
-        if (!$pending) {
+        if (!count($pending)) {
             return true;
         }
 
@@ -987,15 +981,7 @@ class Splitit extends PaymentProvider
      */
     protected function earlier_refund_count(Order $order, Refund $refund): int
     {
-        $count = 0;
-
-        foreach ($order->refunds()->get() as $earlier) {
-            if ((int) $earlier->id !== (int) $refund->id) {
-                $count++;
-            }
-        }
-
-        return $count;
+        return (int) $order->refunds()->where('id', '!=', $refund->id)->count();
     }
 
     /**
@@ -1083,11 +1069,7 @@ class Splitit extends PaymentProvider
      */
     protected function find_pending_refund(Order $order, string $refund_id, string $reference): ?Refund
     {
-        foreach ($order->refunds()->get() as $refund) {
-            if ($refund->status !== RefundStatus::PENDING) {
-                continue;
-            }
-
+        foreach ($order->refunds()->where('status', RefundStatus::PENDING)->get() as $refund) {
             $stored_id = (string) $refund->refund_id;
 
             if (($stored_id !== '' && hash_equals($stored_id, $refund_id))
@@ -1108,13 +1090,7 @@ class Splitit extends PaymentProvider
      */
     protected function has_refund_row(Order $order, string $refund_id): bool
     {
-        foreach ($order->refunds()->get() as $refund) {
-            if ((string) $refund->refund_id !== '' && hash_equals((string) $refund->refund_id, $refund_id)) {
-                return true;
-            }
-        }
-
-        return false;
+        return $refund_id !== '' && $order->refunds()->where('refund_id', $refund_id)->exists();
     }
 
     /**
