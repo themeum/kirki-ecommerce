@@ -369,6 +369,31 @@ $asset: '[kirki-ecom-global-asset]';
 	bottom: var(--kirki-ecom-offset-y, 0px);
 }
 
+// Constrain the generated container to the available height while preserving the asset's layout.
+// These rules handle positioning and sizing. When adding another asset to the offset array,
+// verify its sizing and scrolling in preview, as its internal layout may differ.
+#{$asset}[data-position-y][data-offset-y-both] {
+	top: var(--kirki-ecom-offset-y, 0px);
+	bottom: var(--kirki-ecom-offset-y, 0px);
+	height: max-content;
+	max-height: calc(100% - var(--kirki-ecom-offset-y, 0px) - var(--kirki-ecom-offset-y, 0px));
+	display: flex;
+	flex-direction: column;
+}
+
+// gives the selector zero specificity, allowing any user-defined min-height style to override it.
+:where(#{$asset}[data-position-y][data-offset-y-both] > :not(style, script)) {
+	min-height: 0;
+}
+
+#{$asset}[data-position-y='top'][data-offset-y-both] {
+	margin-bottom: auto;
+}
+
+#{$asset}[data-position-y='bottom'][data-offset-y-both] {
+	margin-top: auto;
+}
+
 [kirki-ecom-global-asset='floating-cart'][data-position-y='top'] {
 	bottom: 0;
 }

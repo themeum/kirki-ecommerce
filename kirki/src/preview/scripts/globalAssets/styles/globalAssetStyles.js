@@ -12,6 +12,7 @@
  * - data-close-button       'false' hides the close buttons (closeButton / overlayCloseBtn setting)
  * - data-dismiss            the loading indicator at the bottom of the toast that animates in dismiss time (add to cart toast)
  * - data-position-x/y       the wrapper's saved viewport anchors
+ * - data-offset-y-both      the saved vertical offset is applied to both edges
  * - --kirki-ecom-offset-x/y the wrapper's saved position offsets
  */
 import { getSettings } from '../settings';
@@ -40,6 +41,10 @@ const POSITION_ANIMATIONS = {
 };
 
 const SIDE_PANELS = ['floating-cart', 'quick-view-side-panel'];
+
+// Add an asset ID here to apply its saved offsetY to both
+// top and bottom and limit its height to the available space.
+const BOTH_VERTICAL_OFFSET_ASSETS = ['quick-view-card-overlay'];
 
 const ASSET_ATTRIBUTE = 'kirki-ecom-global-asset';
 
@@ -96,6 +101,8 @@ export const applySettingsStyles = (container) => {
 	const position = settings.position || {};
 	const positionX = POSITIONS_X.includes(position.x) ? position.x : 'center';
 	const positionY = POSITIONS_Y.includes(position.y) ? position.y : 'center';
+
+	container.toggleAttribute('data-offset-y-both', BOTH_VERTICAL_OFFSET_ASSETS.includes(container.getAttribute(ASSET_ATTRIBUTE)));
 
 	container.dataset.positionX = positionX;
 	container.dataset.positionY = positionY;
