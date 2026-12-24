@@ -605,8 +605,9 @@ section under its product row. The rating filter rows stay the library assets `f
   - Stars (`stars`): hides the `rating-star-group` items (`RatingStarGroupItems`) of the rating-stars asset. On
     the canvas the group is in an instance's server preview, so the wrapper sets `data-ecom-stars="false"` and
     a `<style>` hides it.
-- Rating star (`kirki-ecom-item` type `rating-star`): Replace icon loads the picked SVG file into the star's
-  `svg` child (`svgOuterHtml`).
+- Rating star (`kirki-ecom-item` type `rating-star`): Replace icon loads the picked SVG file and puts
+  it inline in the star's `svg` child (`svgOuterHtml`). Kirki cleans SVG files on upload
+  (`Media::sanitize_svg_file()`), so it is not cleaned again here. A file that does not load or is not an SVG changes nothing and shows an error toast.
 - Rating stars group (`kirki-ecom-items` type `rating-star-group`, `RatingStarGroupItems`): holds one designed
   `rating-star` per state (active, preview, inactive). Like the rating metas it reads `RatingMeta::rating_from()`:
   the review's rating in a review item, else the product's average, so a rating-stars instance works anywhere on

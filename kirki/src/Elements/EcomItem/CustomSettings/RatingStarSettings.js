@@ -9,19 +9,29 @@ const RATING_TABS = [
 	{ value: 'active', label: __('Active', 'kirki-ecommerce') },
 	{ value: 'inactive', label: __('Inactive', 'kirki-ecommerce') },
 ];
-// Puts the uploaded SVG file's markup in the star's svg child.
-// This method needs to be discussed.
-const replaceStarIcon = async (starId, src) => {
-	const iconId = kirki.getCanvasElement(starId)?.children?.find((id) => kirki.getCanvasElement(id)?.name === 'svg');
-	if (!iconId) return;
 
+/**
+ * Puts the picked SVG file's markup in the star's svg child. It stays inline, so the star's color styles apply to it.
+ * Kirki cleans SVG files on upload (Media::sanitize_svg_file()), so this only checks that the file is an SVG.
+ * One update for the markup and src, only after the file loaded, so the panel and the star never show different icons.
+ */
+const replaceStarIcon = async (starId, src) => {
 	const response = await fetch(src, { credentials: 'same-origin' });
-	if (!response.ok) return;
+	if (!response.ok) throw new Error(`Could not load the icon: ${response.status}`);
 
 	const svg = new DOMParser().parseFromString(await response.text(), 'image/svg+xml').documentElement;
-	if (svg.nodeName !== 'svg') return;
+	if (svg.nodeName !== 'svg' || svg.querySelector('parsererror')) throw new Error('The icon file is not a valid SVG.');
 
-	kirki.updateElementProperties(iconId, { svgOuterHtml: new XMLSerializer().serializeToString(svg) });
+	const star = kirki.getCanvasElement(starId);
+	const iconId = star?.children?.find((id) => kirki.getCanvasElement(id)?.name === 'svg');
+	if (!iconId) throw new Error('The star has no svg element.');
+
+	kirki.updateElementsProperties({
+		elements: {
+			[starId]: { settings: { ...star.properties?.settings, src } },
+			[iconId]: { svgOuterHtml: new XMLSerializer().serializeToString(svg) },
+		},
+	});
 };
 
 const RatingStarSettings = () => {
@@ -58,9 +68,13 @@ const RatingStarSettings = () => {
 				value={settings.src || ''}
 				onClick={(mediaItem) => {
 					const src = mediaItem?.sources?.original || mediaItem?.url || '';
-					if (!/\.svg(?:[?#]|$)/i.test(src)) return;
-					update({ src });
-					replaceStarIcon(elementId, src).catch((error) => console.error(error));
+					replaceStarIcon(elementId, src).catch((error) => {
+						console.error(error);
+						kirki.showToastMessage(
+							'error',
+							__('Could not replace the icon. Pick a valid SVG file.', 'kirki-ecommerce'),
+						);
+					});
 				}}
 			>
 				<Button secondary fullWidth text={__('Replace icon', 'kirki-ecommerce')} rightIcon={<ReplaceIcon />} />
