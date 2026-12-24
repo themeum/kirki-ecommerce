@@ -1,0 +1,389 @@
+{
+	"blocks": {
+		"k-f4gjbr88": {
+			"visibility": true,
+			"collapse": false,
+			"name": "instance",
+			"title": "Instance",
+			"properties": {
+				"tag": "div",
+				"attributes": {},
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "filter-list-item",
+				"assetVariantId": "base"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-f4gjbr88",
+			"parentId": "k-6k530ai4",
+			"styleIds": [],
+			"customTitle": "Review filter option"
+		},
+		"k-6k530ai4": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-items",
+			"title": "Ecommerce items",
+			"properties": {
+				"tag": "div",
+				"type": "filter-list"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-6k530ai4",
+			"parentId": "k-s5bqs7uk",
+			"styleIds": [
+				"k-b0365wrh"
+			],
+			"customTitle": "Review filter option",
+			"children": [
+				"k-f4gjbr88"
+			]
+		},
+		"k-s5bqs7uk": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-wrapper",
+			"title": "Ecommerce wrapper",
+			"properties": {
+				"tag": "div",
+				"type": "filter-list",
+				"collectionFilter": {
+					"type": "filter",
+					"key": "review_filter",
+					"overflow": "load_more",
+					"limit": "",
+					"limitEnabled": false,
+					"accordion": false
+				}
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-s5bqs7uk",
+			"parentId": "k-alxjgfr6",
+			"styleIds": [
+				"k-vgm6uqtb"
+			],
+			"customTitle": "Review filter",
+			"children": [
+				"k-6k530ai4"
+			]
+		},
+		"k-6xxouxdp": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": [
+					"Sort by:"
+				]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-6xxouxdp",
+			"parentId": "k-pilruatf",
+			"styleIds": [
+				"k-fpcq07gt"
+			]
+		},
+		"k-b0kwr9kd": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Ecommerce meta",
+			"properties": {
+				"tag": "span",
+				"type": "sort-label",
+				"contents": [
+					"Newest"
+				]
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-b0kwr9kd",
+			"parentId": "k-pilruatf",
+			"styleIds": [
+				"k-1ddv0ndl"
+			],
+			"customTitle": "Sort label"
+		},
+		"k-9tdw2q5m": {
+			"visibility": true,
+			"collapse": false,
+			"name": "svg",
+			"title": "Svg",
+			"properties": {
+				"tag": "svg",
+				"name": "Icon",
+				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\"><path d=\"M4 6l4 4 4-4\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+				"attributes": {}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-9tdw2q5m",
+			"parentId": "k-pilruatf",
+			"styleIds": [
+				"k-5w1fal7t"
+			],
+			"customTitle": "Icon"
+		},
+		"k-pilruatf": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Div",
+			"properties": {
+				"tag": "div",
+				"attributes": {
+					"data-filter-dropdown": "true",
+					"role": "button",
+					"tabindex": "0"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-pilruatf",
+			"parentId": "k-aedz7ifo",
+			"styleIds": [
+				"k-gby3u7b9"
+			],
+			"customTitle": "Sort button",
+			"children": [
+				"k-6xxouxdp",
+				"k-b0kwr9kd",
+				"k-9tdw2q5m"
+			]
+		},
+		"k-vwrgpl43": {
+			"visibility": true,
+			"collapse": false,
+			"name": "instance",
+			"title": "Instance",
+			"properties": {
+				"tag": "div",
+				"attributes": {},
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "sort-item",
+				"assetVariantId": "base"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-vwrgpl43",
+			"parentId": "k-cfxgp4ch",
+			"styleIds": [],
+			"customTitle": "Sort option"
+		},
+		"k-cfxgp4ch": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-items",
+			"title": "Ecommerce items",
+			"properties": {
+				"tag": "div",
+				"type": "sort"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-cfxgp4ch",
+			"parentId": "k-aedz7ifo",
+			"styleIds": [
+				"k-30aiihnb"
+			],
+			"customTitle": "Sort options",
+			"children": [
+				"k-vwrgpl43"
+			]
+		},
+		"k-aedz7ifo": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-wrapper",
+			"title": "Ecommerce wrapper",
+			"properties": {
+				"tag": "div",
+				"type": "sort",
+				"collectionFilter": {
+					"type": "sort",
+					"key": "review_sort",
+					"overflow": "load_more",
+					"limit": "",
+					"limitEnabled": false,
+					"accordion": false
+				}
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-aedz7ifo",
+			"parentId": "k-alxjgfr6",
+			"styleIds": [
+				"k-7pr014ih"
+			],
+			"customTitle": "Review sort",
+			"children": [
+				"k-pilruatf",
+				"k-cfxgp4ch"
+			]
+		},
+		"k-alxjgfr6": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Div",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-alxjgfr6",
+			"parentId": "body",
+			"styleIds": [
+				"k-i044bmig"
+			],
+			"customTitle": "Review toolbar",
+			"children": [
+				"k-s5bqs7uk",
+				"k-aedz7ifo"
+			]
+		}
+	},
+	"styles": {
+		"k-b0365wrh": {
+			"id": "k-b0365wrh",
+			"type": "class",
+			"name": "k b0365wrh",
+			"variant": {
+				"md": "display:flex;column-gap:20px;white-space:nowrap;",
+				"mobile": "display:grid;grid-template-columns:1fr 1fr;row-gap:8px;"
+			}
+		},
+		"k-fpcq07gt": {
+			"id": "k-fpcq07gt",
+			"type": "class",
+			"name": "k fpcq07gt",
+			"variant": {
+				"md": "font-family:Inter;letter-spacing:-1%;font-size:12px;line-height:18px;color:#71717a;"
+			}
+		},
+		"k-1ddv0ndl": {
+			"id": "k-1ddv0ndl",
+			"type": "class",
+			"name": "k 1ddv0ndl",
+			"variant": {
+				"md": "font-family:Inter;letter-spacing:-1%;font-size:13px;line-height:20px;font-weight:500;color:#18181b;"
+			}
+		},
+		"k-5w1fal7t": {
+			"id": "k-5w1fal7t",
+			"type": "class",
+			"name": "k 5w1fal7t",
+			"variant": {
+				"md": "display:flex;width:16px;height:16px;color:#71717a;"
+			}
+		},
+		"k-gby3u7b9": {
+			"id": "k-gby3u7b9",
+			"type": "class",
+			"name": "k gby3u7b9",
+			"variant": {
+				"md": "display:flex;align-items:center;column-gap:8px;padding:7px 12px;border:1px solid #e4e4e7;border-radius:8px;cursor:pointer;"
+			}
+		},
+		"k-30aiihnb": {
+			"id": "k-30aiihnb",
+			"type": "class",
+			"name": "k 30aiihnb",
+			"variant": {
+				"md": "display:flex;flex-direction:column;row-gap:4px;padding:8px;border:1px solid #e4e4e7;border-radius:8px;background-color:#ffffff;"
+			}
+		},
+		"k-7pr014ih": {
+			"id": "k-7pr014ih",
+			"type": "class",
+			"name": "k 7pr014ih",
+			"variant": {
+				"md": "position:relative;display:flex;flex-direction:column;"
+			}
+		},
+		"k-i044bmig": {
+			"id": "k-i044bmig",
+			"type": "class",
+			"name": "k i044bmig",
+			"variant": {
+				"md": "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:16px;row-gap:12px;width:100%;"
+			}
+		},
+		"k-vgm6uqtb": {
+			"id": "k-vgm6uqtb",
+			"type": "class",
+			"name": "k vgm6uqtb",
+			"variant": {
+				"md": "display:flex;"
+			}
+		}
+	},
+	"root": "k-alxjgfr6",
+	"customFonts": {
+		"Inter": {
+			"fontUrl": "https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap",
+			"family": "Inter",
+			"variants": [
+				"100",
+				"200",
+				"300",
+				"regular",
+				"500",
+				"600",
+				"700",
+				"800",
+				"900",
+				"100italic",
+				"200italic",
+				"300italic",
+				"italic",
+				"500italic",
+				"600italic",
+				"700italic",
+				"800italic",
+				"900italic"
+			],
+			"subsets": [
+				"cyrillic",
+				"cyrillic-ext",
+				"greek",
+				"greek-ext",
+				"latin",
+				"latin-ext",
+				"vietnamese"
+			],
+			"version": "v20",
+			"lastModified": "2025-09-10",
+			"files": {
+				"100": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyeMZhrib2Bg-4.ttf",
+				"200": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyfMZhrib2Bg-4.ttf",
+				"300": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuOKfMZhrib2Bg-4.ttf",
+				"500": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZhrib2Bg-4.ttf",
+				"600": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZhrib2Bg-4.ttf",
+				"700": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZhrib2Bg-4.ttf",
+				"800": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZhrib2Bg-4.ttf",
+				"900": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuBWYMZhrib2Bg-4.ttf",
+				"regular": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZhrib2Bg-4.ttf",
+				"100italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTc2dphjZ-Ek-7MeA.ttf",
+				"200italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTcWdthjZ-Ek-7MeA.ttf",
+				"300italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTch9thjZ-Ek-7MeA.ttf",
+				"italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTc2dthjZ-Ek-7MeA.ttf",
+				"500italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTc69thjZ-Ek-7MeA.ttf",
+				"600italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTcB9xhjZ-Ek-7MeA.ttf",
+				"700italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTcPtxhjZ-Ek-7MeA.ttf",
+				"800italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTcWdxhjZ-Ek-7MeA.ttf",
+				"900italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTccNxhjZ-Ek-7MeA.ttf"
+			},
+			"category": "sans-serif",
+			"kind": "webfonts#webfont",
+			"menu": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZlhjQ.ttf"
+		}
+	}
+}

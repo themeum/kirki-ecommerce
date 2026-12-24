@@ -520,4 +520,33 @@ class CouponService
             ->where('current_usage_count', '>', 0)
             ->decrement('current_usage_count');
     }
+
+    /**
+     * Give back usages of many coupons in one statement.
+     *
+     * Works like release_usage() for each use: a count never goes below zero.
+     *
+     * @since 1.0.4
+     *
+     * @param array<int, int> $uses_by_coupon_id Number of uses to give back, keyed by coupon ID.
+     * @return bool True when a coupon was updated.
+     */
+    public function reduce_usage_counts(array $uses_by_coupon_id)
+    {
+        if (empty($uses_by_coupon_id)) {
+            return false;
+        }
+
+        $use_cases = '';
+
+        foreach ($uses_by_coupon_id as $coupon_id => $uses) {
+            $use_cases .= ' WHEN ' . (int) $coupon_id . ' THEN ' . (int) $uses;
+        }
+
+        $query = Coupon::query()->where_in('id', array_keys($uses_by_coupon_id));
+
+        return (bool) $query->update([
+            'current_usage_count' => $query->raw('current_usage_count - LEAST(current_usage_count, CASE id' . $use_cases . ' END)'),
+        ]);
+    }
 }

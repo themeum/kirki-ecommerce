@@ -30,6 +30,7 @@ $ribbon          = $product['ribbon'] ?? '';
 $ribbon_color    = $product['ribbon_color'] ?? RibbonColor::get_default();
 $attributes      = $product['attributes'] ?? [];
 $additional_info = $product['additional_info'] ?? [];
+$review_count    = (int) ($product['review_count'] ?? 0);
 
 // Get variant ID from URL query param
 $selected_variant_id = request()->int('variant_id', null);
@@ -116,6 +117,17 @@ foreach ($media as $media_item) {
                             </div>
                         <?php endif; ?>
                     </div>
+
+                    <?php if ($review_count > 0) : ?>
+                        <a href="#kecom-reviews" class="kecom-rating">
+                            <?php include_view('site.reviews.stars', ['rating' => $product['rating_average'], 'count' => $review_count]); ?>
+                            <span class="kecom-rating-average" aria-hidden="true"><?php echo esc_html(number_format_i18n($product['rating_average'], 1)); ?></span>
+                            <span class="kecom-rating-count" aria-hidden="true">
+                                <?php /* translators: %s: number of reviews */ ?>
+                                <?php printf(esc_html(_n('%s review', '%s reviews', $review_count, 'kirki-ecommerce')), esc_html(number_format_i18n($review_count))); ?>
+                            </span>
+                        </a>
+                    <?php endif; ?>
                 </div>
 
                 <?php if (! empty($product['description'])) : ?>
@@ -255,6 +267,10 @@ foreach ($media as $media_item) {
             </div>
         </div>
     </div>
+
+    <?php if (!empty($product['reviews_section'])) : ?>
+        <?php include_view('site.reviews.section', $product['reviews_section']); ?>
+    <?php endif; ?>
 </div>
 
 <?php Template::get_footer(); ?>

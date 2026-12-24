@@ -5,6 +5,7 @@
     "psr-4": {
       "Kirki\\Ecommerce\\Framework\\": "vendor/libraries/framework/src/",
       "Kirki\\Ecommerce\\App\\": "app/",
+      "Kirki\\EcommerceElements\\": "kirki/core/",
       "Kirki\\Ecommerce\\Database\\Migrations\\": "database/migrations/"
     },
     "files": [

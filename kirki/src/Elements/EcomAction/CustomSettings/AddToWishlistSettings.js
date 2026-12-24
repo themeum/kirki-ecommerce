@@ -1,0 +1,117 @@
+import React from 'react';
+import { openEcommerceLibraryAssetEdit } from '../../../utils/libraryAssetEdit';
+import { EditOptionIcon } from '../../../EcommerceIcons/EditOptionIcon';
+import { InstanceIcon } from '../../../EcommerceIcons/InstanceIcon';
+
+const { kirki } = window;
+const { Button, Flex, Label, Wrapper, Popover, PopoverOptionItem } = kirki.molecules;
+const { RemoveIcon } = kirki.icons;
+const { useState } = kirki.hooks;
+const { __ } = window.wp.i18n;
+
+const SUCCESS_WISHLIST = [
+	{ value: 'wishlist-none', title: 'None', icon: <RemoveIcon /> },
+	{ value: 'wishlist-success-toast', title: 'Toast (Wishlist success)', icon: <InstanceIcon /> },
+	{ value: 'wishlist-success-banner', title: 'Banner (Wishlist success)', icon: <InstanceIcon /> },
+	{ value: 'mini-wishlist', title: 'Mini wishlist', icon: <InstanceIcon /> },
+];
+
+const FAIL_WISHLIST = [
+	{ value: 'wishlist-none', title: 'None', icon: <RemoveIcon /> },
+	{ value: 'wishlist-fail-toast', title: 'Toast (Wishlist fail)', icon: <InstanceIcon /> },
+	{ value: 'wishlist-fail-banner', title: 'Banner (Wishlist fail)', icon: <InstanceIcon /> },
+	{ value: 'login-prompt-overlay', title: 'Login prompt overlay', icon: <InstanceIcon /> },
+];
+
+const RESPONSE_TYPES = {
+	success: { options: SUCCESS_WISHLIST },
+	fail: { options: FAIL_WISHLIST },
+};
+
+const AddToWishlistSettings = () => {
+	const [popover, setPopover] = useState(null);
+	const elementId = kirki.getSelectedElementId();
+	const element = kirki.getCanvasElement(elementId);
+	const settings = element?.properties?.settings || {};
+	const successResponse = SUCCESS_WISHLIST.find((option) => option.value === settings.success) || SUCCESS_WISHLIST[1];
+	const failResponse = FAIL_WISHLIST.find((option) => option.value === settings.fail) || FAIL_WISHLIST[1];
+	const update = (changes) => kirki.updateElementProperties(elementId, { settings: { ...settings, ...changes } });
+	const closePopover = () => setPopover(null);
+
+	const editResponse = async (assetId) => {
+		try {
+			await openEcommerceLibraryAssetEdit(assetId);
+		} catch (error) {
+			kirki.showToastMessage('error', error.message || __('Unable to open the library asset.', 'kirki-ecommerce'));
+		}
+	};
+
+	return (
+		<>
+			<Wrapper>
+				<Wrapper type="l-s">
+					<Label name="Success" />
+					<Flex align="center" gap={4}>
+						<Button
+							cmsConnected
+							fullWidth
+							leftIcon={successResponse.icon}
+							text={successResponse.title}
+							style={{ flex: 1 }}
+							onClick={(event) => setPopover({ key: 'success', anchor: event.currentTarget })}
+						/>
+						<Button
+							disabled={successResponse.value === 'wishlist-none'}
+							icon={<EditOptionIcon />}
+							onClick={() => editResponse(successResponse.value)}
+						/>
+					</Flex>
+				</Wrapper>
+				<Wrapper type="l-s">
+					<Label name="Fail" />
+					<Flex align="center" gap={4}>
+						<Button
+							cmsConnected
+							fullWidth
+							leftIcon={failResponse.icon}
+							text={failResponse.title}
+							style={{ flex: 1 }}
+							onClick={(event) => setPopover({ key: 'fail', anchor: event.currentTarget })}
+						/>
+						<Button
+							disabled={failResponse.value === 'wishlist-none'}
+							icon={<EditOptionIcon />}
+							onClick={() => editResponse(failResponse.value)}
+						/>
+					</Flex>
+				</Wrapper>
+				<Popover
+					open={Boolean(popover)}
+					onClose={closePopover}
+					anchorEl={popover?.anchor}
+					anchorOrigin={{ vertical: 'center', horizontal: 'center' }}
+					transformOrigin={{ vertical: 'center', horizontal: 'center' }}
+					size="md"
+				>
+					{(RESPONSE_TYPES[popover?.key || 'success'].options || []).map((option) => {
+						return (
+							<PopoverOptionItem
+								key={option.value}
+								title={option.title}
+								disableCheckIcon
+								leftIcon={option.icon}
+								isActive={(popover?.key === 'success' ? successResponse : failResponse).value === option.value}
+								onClick={() => {
+									update({ [popover.key]: option.value });
+									closePopover();
+								}}
+							/>
+						);
+					})}
+				</Popover>
+			</Wrapper>
+		</>
+	);
+};
+
+export default AddToWishlistSettings;

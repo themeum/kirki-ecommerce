@@ -1,0 +1,147 @@
+[
+	{
+		"id": "listing",
+		"label": "element-group",
+		"title": "Listing",
+		"elements": [
+			{
+				"id": "product-card",
+				"label": "element",
+				"title": "Product Card",
+				"elementUrl": "/listing/elements/product-card.json",
+				"previewImage": "/listing/elements/product-card.webp",
+				"keywords": [
+					"product",
+					"card",
+					"listing"
+				]
+			},
+			{
+				"id": "product-details",
+				"label": "element",
+				"title": "Product Details",
+				"elementUrl": "/listing/elements/product-details.json",
+				"previewImage": "/listing/elements/product-details.webp",
+				"keywords": [
+					"product",
+					"details"
+				]
+			},
+			{
+				"id": "related-products",
+				"label": "element",
+				"title": "Related Products",
+				"elementUrl": "/listing/elements/related-products.json",
+				"previewImage": "/listing/elements/related-products.webp",
+				"keywords": [
+					"product",
+					"related",
+					"collection"
+				]
+			},
+			{
+				"id": "currency",
+				"label": "element",
+				"title": "Currency",
+				"elementUrl": "/listing/elements/currency.json",
+				"previewImage": "/listing/elements/currency.webp",
+				"keywords": [
+					"product",
+					"currency",
+					"dropdown",
+					"switcher"
+				]
+			}
+		],
+		"keywords": [
+			"product",
+			"details"
+		]
+	},
+	{
+		"id": "reviews",
+		"label": "element-group",
+		"title": "Rating & Review",
+		"elements": [
+			{
+				"id": "reviews-section",
+				"label": "element",
+				"title": "Ratings & Reviews",
+				"elementUrl": "/reviews/elements/reviews-section.json",
+				"previewImage": "/reviews/elements/reviews-section.webp",
+				"keywords": [
+					"review",
+					"rating",
+					"section"
+				]
+			},
+			{
+				"id": "review-summary",
+				"label": "element",
+				"title": "Rating Summary",
+				"elementUrl": "/reviews/elements/review-summary.json",
+				"previewImage": "/reviews/elements/review-summary.webp",
+				"keywords": [
+					"review",
+					"rating",
+					"summary",
+					"breakdown",
+					"stars"
+				]
+			},
+			{
+				"id": "review-list",
+				"label": "element",
+				"title": "Review List",
+				"elementUrl": "/reviews/elements/review-list.json",
+				"previewImage": "/reviews/elements/review-list.webp",
+				"keywords": [
+					"review",
+					"list",
+					"collection"
+				]
+			},
+			{
+				"id": "review-toolbar",
+				"label": "element",
+				"title": "Review Filter & Sort",
+				"elementUrl": "/reviews/elements/review-toolbar.json",
+				"previewImage": "/reviews/elements/review-toolbar.webp",
+				"keywords": [
+					"review",
+					"filter",
+					"sort",
+					"verified"
+				]
+			},
+			{
+				"id": "write-review-button",
+				"label": "element",
+				"title": "Write a Review Button",
+				"elementUrl": "/reviews/elements/write-review-button.json",
+				"previewImage": "/reviews/elements/write-review-button.webp",
+				"keywords": [
+					"review",
+					"write",
+					"button"
+				]
+			},
+			{
+				"id": "review-form",
+				"label": "element",
+				"title": "Review Form",
+				"elementUrl": "/reviews/elements/review-form.json",
+				"previewImage": "/reviews/elements/review-form.webp",
+				"keywords": [
+					"review",
+					"form",
+					"write"
+				]
+			}
+		],
+		"keywords": [
+			"review",
+			"rating"
+		]
+	}
+]

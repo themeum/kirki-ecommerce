@@ -10,6 +10,45 @@ sandbox check tasks. Do not guess.
 - Which product do we integrate (hosted checkout, redirect API, drop-in
   widget, server-to-server)? Choose the one with a **hosted page**, so card
   data never touches the store. A server-side card API is out of scope.
+- Does the gateway have two products with one name (Mercado Pago "Checkout
+  Pro" with the Preferences API or with the Orders API)? Choose one, and check
+  the URL of every docs page that you quote.
+- Does the vendor keep a legacy product next to its new one (Xendit: the Invoice
+  API is "legacy Payment Link", and Payment Sessions replaces it)? Read the
+  vendor's migration guide, and check that the API pages of the product still
+  exist (Xendit's invoice pages answer 404). Choose the current product. Many
+  docs sites serve a page as plain text when you add `.md` to its URL
+  (`docs.xendit.co/apidocs/create-session.md`); try that and the site's
+  `llms.txt` index before you give up on a page.
+- Is there a separate sandbox host, or do test credentials work on the live
+  host? Does the credential prefix tell the mode?
+- Did the docs fetch return the whole page? A summarising fetch tool can drop
+  the part that you need (Billplz X Signature section). Fetch the raw page with
+  `curl`, dump it to text with a small `python3 -I` script, and read the
+  section yourself. Check a test vector with `openssl dgst -sha256 -hmac`.
+- Which optional fields can make the gateway refuse the request (Billplz
+  refuses a bill whose `mobile` it cannot read)? Send no optional field that you
+  do not need. Test odd values with `curl` in the sandbox before you decide.
+- Can you drive the sandbox without a browser? Many sandboxes have a payment
+  simulator with plain HTTP links for success and failure (Billplz
+  `/billplz_payment_faker/faker/<id>/success`). Script it with `curl` and a
+  cookie jar, so you can test return, failure and retry for real.
+- Can you read the docs at all? Some docs sites answer HTTP 403 to every
+  automated fetch (`developer.revolut.com`). Then look for the gateway's official
+  OpenAPI files (Revolut: `github.com/revolut-engineering/revolut-openapi`, read
+  with a small JSON script), and read the gateway's own WordPress.org plugin for
+  details such as the webhook signature. Mark the source of each fact, and make
+  every fact that you could not read in the docs a sandbox check.
+- Which webhook events exist for a paid, a failed or expired and a refunded
+  state, for a payment and for a refund? Does a refund send its own events?
+  What is the retry rule (how many times, how long apart, after which answer)?
+  Read it from the official API file, not from memory. These answers decide
+  whether you need a check job (`lifecycle.md` section 7).
+- What does each list or search endpoint return: a bare array or an object that wraps the
+  array (Revolut `GET /api/webhooks` returns `{"webhooks": [...]}`)? Write the client and its
+  test fixture from the official schema or one live answer, never from memory.
+- Does test mode send webhooks? (Mercado Pago test payments send none; then the
+  return must settle every test payment, or a check job is needed for test mode.)
 - API version, and the sandbox and live base URLs.
 - Is there a maintained official PHP SDK on Packagist? If not, or if it is a
   sample app, write the thin client on `Http`.
@@ -25,8 +64,23 @@ sandbox check tasks. Do not guess.
   (PKCS#1 or PKCS#8)? Do key IDs carry the environment (for example a
   `SANDBOX-` prefix)?
 - Rate limits, IP allow-lists, and TLS rules.
+- Is any client widget or SDK deprecated (Braintree Drop-in was)? Check the
+  dates before you choose one.
+- GraphQL: get the official schema file and check every field against it. Which
+  error classes mean "no change", and which leave the result unknown?
+- Idempotency: header or request field? Which calls have none?
 
 ## 2. Pattern (see `architecture.md` section 3)
+
+- Can the shopper try again on the gateway page after a rejection, or split a
+  purchase over two payments? Then one rejected or one partial payment is not
+  the final answer for the order.
+- Does one account offer several payment methods (wallets, local bank methods,
+  bank debit)? For each: how the merchant turns it on, how the browser can tell
+  it is on (client configuration flags) and works (browser checks), its
+  countries and currencies, and whether it settles at once or days later.
+- Does a method need a mandate text or a domain file (ACH mandate, Apple Pay
+  domain association)? Quote the exact text from the docs.
 
 - A, B, C or D? What does the shopper see?
 - Does the payment need a server "execute" or "capture" after the shopper
@@ -98,6 +152,7 @@ Finish with a short table in `design.md`:
 | Attempt id | format and the field that echoes it |
 | Amount format | minor / decimal at currency scale / fixed 2 decimals |
 | `supported_currencies()` | list or `[]` |
-| Refund | sync / async + check job / not supported (throws) |
-| Check job | yes (default) / no, and why |
+| Refund | sync / async + refund webhook / async + check job (no refund webhook) / not supported (throws) |
+| Webhook events and retry rule | events for paid, failed, expired, refund; retry count and delay |
+| Check job | no (default, when a webhook covers the state) / yes, and which reason from `lifecycle.md` section 7 |
 | Core changes needed | none, or stop and ask |

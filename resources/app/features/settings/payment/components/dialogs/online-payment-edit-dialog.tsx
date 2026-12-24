@@ -103,7 +103,7 @@ const OnlinePaymentEditPopup = ({ editedItem, isOpen, onClose }: OnlinePaymentEd
             <DialogBody>
               <Flex direction="column" gap={4}>
                 <DynamicOnlinePaymentFields fields={editedItem?.fields} />
-                {isDefined(editedItem) && (
+                {isDefined(editedItem) && editedItem.has_webhook !== false && (
                   <Alert
                     hasHighlight
                     text={

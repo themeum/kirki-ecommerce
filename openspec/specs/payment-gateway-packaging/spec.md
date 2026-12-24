@@ -7,12 +7,13 @@ publish to a public S3 bucket, together with the static catalog file.
 ## Requirements
 ### Requirement: One installable zip is built per gateway
 
-The build command SHALL create, for every `kirki-*` gateway folder in
+The build command SHALL create, for every `kirki-ecommerce-*` gateway folder in
 `payments/` that it builds, a folder `gateways/<slug>/` that contains
 `<slug>-<version>.zip`, `logo.svg`, and `meta.json`. The zip name SHALL
 include the plugin version, so that each version has its own URL and an
 uploaded zip never changes. The zip SHALL contain a single top-level folder
-named `<slug>` so that WordPress installs it as a plugin. Without `--full`,
+named `<slug>` so that WordPress installs it as a plugin. The gateway `id`
+SHALL be the slug without the `kirki-ecommerce-` prefix. Without `--full`,
 the command SHALL build only the gateways that the incremental rule selects.
 With `--full`, it SHALL build all gateways.
 
@@ -24,13 +25,19 @@ With `--full`, it SHALL build all gateways.
 
 #### Scenario: Versioned zip name
 
-- **WHEN** `kirki-payfast` has `Version: 1.0.1`
-- **THEN** its zip is `gateways/kirki-payfast/kirki-payfast-1.0.1.zip` and its
-  catalog `download_url` ends with `/kirki-payfast/kirki-payfast-1.0.1.zip`
+- **WHEN** `kirki-ecommerce-payfast` has `Version: 1.0.2`
+- **THEN** its zip is `gateways/kirki-ecommerce-payfast/kirki-ecommerce-payfast-1.0.2.zip`
+  and its catalog `download_url` ends with
+  `/kirki-ecommerce-payfast/kirki-ecommerce-payfast-1.0.2.zip`
+
+#### Scenario: Gateway id
+
+- **WHEN** the gateway folder is `kirki-ecommerce-stripe`
+- **THEN** its catalog `id` is `stripe`
 
 #### Scenario: A new gateway is added
 
-- **WHEN** a new `payments/kirki-<name>/` folder exists and the command runs
+- **WHEN** a new `payments/kirki-ecommerce-<name>/` folder exists and the command runs
 - **THEN** it is built without any edit to a hand-kept list
 
 ### Requirement: Dependencies are installed for packaging only
@@ -89,7 +96,7 @@ The build command SHALL write `gateways/payments`, a JSON list of every
 gateway in `payments/`, built or kept, with `id`, `slug`, `name`,
 `description`, `version`, `requires_kirki_ecommerce`, `requires_wp`, `requires_php`,
 `icon_url`, `download_url`, `sha256` and `source_sha256`. `download_url` SHALL
-start with the `BASE_URL` value and `icon_url` with the `ICON_BASE_URL` value.
+start with the `PAYMENT_BASE_URL` value and `icon_url` with the `PAYMENT_ICON_BASE_URL` value.
 The list SHALL be sorted by `order` (lowest first), then by name A to Z, with
 gateways without `order` last. A gateway in the live catalog that has no
 folder in `payments/` SHALL NOT be in the new catalog, and the command SHALL
@@ -153,7 +160,7 @@ public-read bucket, started and stopped with npm scripts.
 ### Requirement: Build is incremental and driven by the version
 
 Without `--full`, the build command SHALL read the live catalog from
-`{ICON_BASE_URL}/payments`. For each gateway in `payments/`, it SHALL build
+`{PAYMENT_ICON_BASE_URL}/payments`. For each gateway in `payments/`, it SHALL build
 the gateway when the live catalog has no entry with its slug, or when the
 plugin `Version` header differs from the live `version`. For each other
 gateway it SHALL keep the live `sha256` and `source_sha256`, write no
@@ -163,7 +170,7 @@ sort order SHALL come from the source plugin header.
 The command SHALL fail with a clear message, and SHALL tell the maintainer to
 use `--full`, when the live catalog cannot be loaded, when a kept entry has no
 `slug` or `source_sha256`, or when a kept `download_url` does not start with
-`BASE_URL`.
+`PAYMENT_BASE_URL`.
 
 #### Scenario: One gateway changed
 
@@ -214,3 +221,52 @@ catalog file last.
 - **THEN** the output lists each written `gateways/<slug>/` folder, then
   `gateways/payments` with the note "upload last"
 
+### Requirement: Gateway build and publish target production by default
+
+The gateway build command and the gateway publish command SHALL accept
+`--dev`. Without it, they SHALL use the production values (see
+`build-environment-targets`), so the catalog lists production URLs and the
+publish uploads to the production bucket. With `--dev`, they SHALL use the
+local `.env` values. The publish command SHALL pass `--dev` on to the build it
+runs. The publish command SHALL print the target bucket and endpoint before it
+uploads.
+
+#### Scenario: Production build
+
+- **WHEN** a maintainer runs `npm run build:payments -- --full`
+- **THEN** every `icon_url` and `download_url` in `gateways/payments` starts
+  with the `PAYMENT_ICON_BASE_URL` or `PAYMENT_BASE_URL` from `.env.production`
+
+#### Scenario: Production publish
+
+- **WHEN** a maintainer runs `npm run publish:payments -- --full` with AWS
+  credentials in the shell or the AWS CLI profile
+- **THEN** the command uploads to the production bucket and prefix from
+  `.env.production`
+
+#### Scenario: Development publish
+
+- **WHEN** a maintainer runs `npm run publish:payments -- --dev --full` with the
+  local S3 values in `.env`
+- **THEN** the command uploads to the local S3, and the catalog lists the local URLs
+
+#### Scenario: Local catalog switch
+
+- **WHEN** a maintainer runs `npm run payments:local`
+- **THEN** the gateways are published to the local S3 and the Docker store
+  reads the local catalog, as before
+
+### Requirement: Catalog name has no brand prefix
+
+The catalog and `meta.json` `name` SHALL be the plugin `Plugin Name` header
+without a leading "Kirki eCommerce" or "Kirki" word, ignoring case.
+
+#### Scenario: New plugin name
+
+- **WHEN** the header is `Plugin Name: Kirki eCommerce Stripe`
+- **THEN** the catalog `name` is `Stripe`
+
+#### Scenario: Name without a prefix
+
+- **WHEN** the header is `Plugin Name: PayFast`
+- **THEN** the catalog `name` is `PayFast`

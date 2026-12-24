@@ -1,0 +1,30 @@
+/** Selectors and settings shared by the filter scripts. */
+export const WRAPPER_SELECTOR = '[kirki-ecom-wrapper][data-filter-key]';
+export const INPUT_SELECTOR = 'input[kirki-ecom-action="filter"]';
+export const PRICE_SELECTOR = '[kirki-ecom-action="price-range"]';
+export const LOAD_MORE_SELECTOR = '[kirki-ecom-action="filter-load-more"]';
+export const TOGGLE_SELECTOR = '[data-filter-toggle]';
+export const COLLAPSE_SELECTOR = '[data-filter-collapse]';
+export const CHILDREN_SELECTOR = '[kirki-ecom-items="filter-children"]';
+export const PANEL_SELECTOR = '[kirki-ecom-wrapper="filter-panel"]';
+export const DRAWER_PANEL_SELECTOR = '[data-filter-drawer-panel]';
+export const DRAWER_FRAME_SELECTOR = '[data-filter-drawer-frame]';
+export const INLINE_FILTERS_SELECTOR = '[kirki-ecom-wrapper="filters-section"]';
+export const FILTER_OVERLAY_SELECTOR = '[kirki-ecom-meta="overlay"]';
+export const DRAWER_TRIGGER_SELECTOR = '[kirki-ecom-action="filter-button"][data-filter-show-on]';
+export const DRAWER_SCOPE_SELECTOR = '[data-filter-drawer-scope]';
+export const DRAWER_CLOSE_SELECTOR = `${DRAWER_SCOPE_SELECTOR} [data-ecom-close]:not(button, input)`;
+export const APPLY_SELECTOR = '[kirki-ecom-action="filter-apply"]';
+export const CLEAR_SELECTOR = '[kirki-ecom-action="filter-clear"]';
+export const CHIP_REMOVE_SELECTOR = '[kirki-ecom-action="filter-chip-remove"]';
+export const CHIPS_SELECTOR = '[kirki-ecom-items="filter-chips"]';
+export const PRODUCTS_TYPE = 'kirki_ecommerce_products';
+export const REVIEWS_TYPE = 'kirki_ecommerce_reviews';
+export const URL_PARAM = 'filter';
+// The review filter's "All" option (ReviewResource::filter_options()): nothing is picked.
+export const ALL_VALUE = 'all';
+export const PRICE_DELAY = 300;
+export const SEARCH_SELECTOR = '[kirki-ecom-action="product-search"]';
+export const SEARCH_INPUT_SELECTOR = '[kirki-ecom-action="product-search-input"]';
+export const SEARCH_CLEAR_SELECTOR = '[kirki-ecom-action="product-search-clear"]';
+export const SEARCH_PARAM = 'q';
