@@ -88,7 +88,7 @@ class ReviewCollection extends CollectionSource
     public function items(CollectionQuery $query)
     {
         $product_id = 'kirki_ecommerce_product' === $query->parent_type || !$query->parent_type ? (int) $query->parent_id : 0;
-        $selected   = $query->selected_filters;
+        $selected   = $query->visitor_filters;
         $rating     = (int) ($selected['review_rating'][0] ?? 0);
         $verified   = !empty($selected['review_verified']);
         $sort       = (string) ($selected['review_sort'][0] ?? 'newest');

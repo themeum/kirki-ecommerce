@@ -8,11 +8,12 @@
  *   [kirki-ecom-meta="filter-result-count"]   products they leave, "Show 24 results" (GET /filters/count);
  *   [kirki-ecom-items="filter-chips"]         one chip per picked value (POST /filters/render-batch)
  *
+ * Clear all is hidden while its scope has nothing picked (FilterClearAction.php renders the page load's state).
  * The Apply button shows its "disabled" state while its scope has nothing picked, applied or in the
  * draft (refreshApplyButtons()).
  */
 import { countProducts, renderFilterOptions } from '../../../utils/filterApi';
-import { APPLY_SELECTOR, CHIPS_SELECTOR } from './constants';
+import { APPLY_SELECTOR, CHIPS_SELECTOR, CLEAR_SELECTOR } from './constants';
 import { getDraftPicked, getScope, getScopeWrappers } from './panel';
 import { getPicked } from './store';
 import { isLatest } from './latestRequest';
@@ -79,6 +80,14 @@ export const refreshApplyButtons = (root = document) => {
 export const refreshSummaries = (root = document) => {
 	const requests = new Map();
 	refreshApplyButtons(root);
+
+	root.querySelectorAll(CLEAR_SELECTOR).forEach((button) => {
+		if (Object.keys(getShownPicked(button)).length) {
+			button.removeAttribute('data-element_hide');
+		} else {
+			button.setAttribute('data-element_hide', 'true');
+		}
+	});
 
 	root.querySelectorAll('[kirki-ecom-meta="filter-active-count"]').forEach((meta) => {
 		const picked = getShownPicked(meta);

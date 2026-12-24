@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite build --watch --mode editor & vite build --watch --mode preview & sass --watch --no-source-map src/preview/styles/main.scss ../assets/css/kirki-preview.min.css",
-    "build": "vite build --mode editor && vite build --mode preview && npm run build:css",
+    "build": "BUILD_ENV=production vite build --mode editor && BUILD_ENV=production vite build --mode preview && npm run build:css",
     "build:css": "sass --no-source-map --style=compressed src/preview/styles/main.scss ../assets/css/kirki-preview.min.css"
   },
   "devDependencies": {

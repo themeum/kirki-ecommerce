@@ -59,22 +59,6 @@ const DRAWER_STRUCTURE_SELECTOR = [
 	PANEL_SELECTOR, INLINE_FILTERS_SELECTOR, FILTER_OVERLAY_SELECTOR,
 ].join(', ');
 
-/**
- * The last filter of a group has no divider: each filter draws its own border-bottom from its asset
- * styles, so it is removed on the one with no filter after it, whatever filter that is.
- *
- * @param {HTMLElement} wrapper
- */
-const removeLastDivider = (wrapper) => {
-	let next = wrapper.nextElementSibling;
-	while (next && !next.matches(WRAPPER_SELECTOR)) {
-		next = next.nextElementSibling;
-	}
-	if (!next) {
-		wrapper.style.borderBottom = 'none';
-	}
-};
-
 const initialized = new WeakSet();
 // "<collection id>|<key>" pairs whose store values came from the URL already.
 const seeded = new Set();
@@ -129,7 +113,6 @@ const initWrapper = (wrapper) => {
 
 	syncLoadMore(wrapper);
 	observeLastOption(wrapper);
-	removeLastDivider(wrapper);
 };
 
 /**
