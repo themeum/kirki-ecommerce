@@ -43,7 +43,17 @@ its JSON has one sample `currency-option`; `CurrencyDropdownWrapper` (type `curr
 active currencies (`CurrencyResource`, Settings > Currency in the plugin), renders that option once per currency
 (`CurrencyOptionItem`, render option `kirki_ecommerce_currency`), shows the visitor's currency in the trigger and
 renders nothing with fewer than two currencies. Picking one sets the cookie and reloads
-(`src/preview/scripts/currencyDropdown`).
+(`src/preview/scripts/currencyDropdown`). It opens and closes like the sort dropdown (next paragraph).
+
+Dropdowns (the sort and the currency wrapper) take the Show on / Dismiss settings of a Kirki navigation item, not the
+navigation element itself. The right panel (`EcomWrapper/CustomSettings/DropdownSettings.js`) stores `properties.dropdown`:
+`{ showOn: click | hover | always, dismissOn: click | mouseleave }`. `EcomWrapper::dropdown()` renders it as
+`data-dropdown` and `data-dropdown-dismiss` (default click / click, so a wrapper without settings works as before).
+`src/preview/scripts/dropdown/dropdown.js` opens and closes it (`data-open` on the wrapper; click outside, Escape and a pick close it; with Dismiss `mouseleave` it closes 300 ms after the pointer leaves, so the pointer can cross the gap to the list) and
+`styles/dropdown.scss` hides the list while it is closed. The trigger is `[data-dropdown-trigger]` or the older
+`[data-filter-dropdown]`, the list `[data-dropdown-list]` or the sort's option list. The list is a normal design block, so the designer
+styles it freely (position, animation, size); it does not need `display:none`. On the canvas the list is hidden, as a Kirki navigation item hides its sub menu, until the wrapper or something inside it is selected (or Show on is Always), so the open state is designed on its own (`useSelectionInside` in `EcomWrapper/index.js`, which uses `kirki.subscribe`).
+There is no Sub items setting: the options come from data.
 
 ## Rendering rules (read before adding ecommerce rendering)
 
@@ -152,7 +162,7 @@ Product Card items, numeric pagination, a product search, a sort dropdown and ev
 Product Search (`filters/search/elements/`): the search box alone, see "Product search" below;
 Filter Panel (`filters/panel/elements/`): the panel with filters, chips, Clear all and Apply, each piece alone, and the Filter Button, see
 "Filter panels, chips and counts" below),
-Cart & Checkout (`cart/`: Cart Page). Filter headings (`data-filter-collapse`) fold and the sort button (`data-filter-dropdown`) opens its list via `filter.js`. Every filter wrapper
+Cart & Checkout (`cart/`: Cart Page). Filter headings (`data-filter-collapse`) fold and the sort button (`data-filter-dropdown`) opens its list via `scripts/dropdown/dropdown.js`. Every filter wrapper
 saves its key (`collectionFilter.key`, e.g. `color`); the Shop Page sets the store-specific ones (`color`, `size`). When the store has no filter with that key and type,
 the editor switches the wrapper to the store's first filter of its type once it shows on the canvas, as "By" does
 (`EcomItems` `FilterOptions`, `changeFilter()` in `FilterSettings.js`), so it is saved with the page.
