@@ -75,7 +75,8 @@ const setFieldState = (form, field, state) => {
 		if (stars) setRating(stars, Number(value) || 0, false, false);
 		if (focused) {
 			control.focus();
-			if (caret && control.setSelectionRange) control.setSelectionRange(caret[0], caret[1]);
+			// An email input has no caret position (null) and throws on setSelectionRange.
+			if (caret[0] !== null) control.setSelectionRange(caret[0], caret[1]);
 		}
 	});
 };
