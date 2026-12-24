@@ -37,17 +37,20 @@ const RatingBreakdownSettings = () => {
 	const settings = kirki.getCanvasElement(elementId)?.properties?.settings || {};
 	const selected = COUNT_FORMATS.find((option) => option.value === settings.countFormat) || COUNT_FORMATS[0];
 	// Written to every state row, so the rows never show different formats. The rows' count metas change type.
+	// One update for all of them, so one undo brings everything back.
 	const handleChange = (_, value) => {
+		const elements = {};
 		getStateRows(elementId).forEach((id) => {
 			const currentSettings = kirki.getCanvasElement(id)?.properties?.settings || {};
-			kirki.updateElementProperties(id, { settings: { ...currentSettings, countFormat: value } });
+			elements[id] = { settings: { ...currentSettings, countFormat: value } };
 			getCountMetas(id).forEach((meta) => {
-				kirki.updateElementProperties(meta.id, {
+				elements[meta.id] = {
 					type: COUNT_META_TYPES[value],
 					contents: formatContents(meta.properties.contents, value),
-				});
+				};
 			});
 		});
+		kirki.updateElementsProperties({ elements });
 	};
 
 	return (
