@@ -599,7 +599,9 @@ section under its product row. The rating filter rows stay the library assets `f
   inside it. PHP passes them as `kirki_ecommerce_rating_settings`.
   - Rating count (`ratingCount`): hides the count line, a `kirki-ecom-wrapper` type `rating-count`
     (`RatingCountWrapper`) holding the texts "Based on" / "reviews" and the `rating-count` meta (only the number).
-    A `rating-count` meta placed without that wrapper hides too (`RatingCountMeta`). The canvas reads it with `getRatingSettings()`.
+    A `rating-count` meta placed without that wrapper hides too (`RatingCountMeta`). It swaps the number in its
+    designed text, and the word "review(s)" right after it: "(214 reviews)" becomes "(1 review)".
+    The canvas reads it with `getRatingSettings()`.
   - Stars (`stars`): hides the `rating-star-group` items (`RatingStarGroupItems`) of the rating-stars asset. On
     the canvas the group is in an instance's server preview, so the wrapper sets `data-ecom-stars="false"` and
     a `<style>` hides it.
@@ -661,9 +663,9 @@ content}], website}`: the form has `data-body` (`EcomForm::body()`) and the form
   list, no write button), who may review (`review_permission`: the write button state), moderation
   (`review_moderation`: what the form's success message says). Star ratings follow `is_enabled_reviews`
   (`ReviewResource::shows_stars()`; the admin has no separate star ratings setting, and the stored
-  `is_enabled_star_ratings` is not read): with reviews off the `rating` meta and the `rating-star-group` items render
-  nothing; the library preview still shows them; the rating input of the form stays, because the plugin requires a
-  rating.
+  `is_enabled_star_ratings` is not read): with reviews off the `rating` instance, the `rating`, `rating-average` and
+  `rating-count` metas and the `rating-star-group` items render nothing; the library preview still shows them;
+  the rating input of the form stays, because the plugin requires a rating.
 - Stars: `src/preview/scripts/review/styles/rating.scss` dims a star without `data-rating-active` inside a rating
   meta with a real rating and inside the rating input; the canvas keeps the designed colors.
 

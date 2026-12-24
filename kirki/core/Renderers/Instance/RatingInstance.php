@@ -4,7 +4,9 @@
 
 namespace Kirki\EcommerceElements\Renderers\Instance;
 
+use Kirki\EcommerceElements\Asset;
 use Kirki\EcommerceElements\Renderers\Instance\Base\EcomInstance;
+use Kirki\EcommerceElements\Resource\ReviewResource;
 use WP_HTML_Tag_Processor;
 
 defined('ABSPATH') || exit;
@@ -14,7 +16,8 @@ defined('ABSPATH') || exit;
  * no-review when the product has no approved reviews, else default. The elements inside read the rating
  * from the kirki_ecommerce_product render option themselves (RatingMeta::rating_from()). The root gets
  * kirki-ecom-instance="rating", so scripts/review/review.js replaces the whole instance after a review
- * is sent or deleted, and the state can change.
+ * is sent or deleted, and the state can change. It renders nothing when reviews are off; the library
+ * preview still shows it.
  */
 class RatingInstance extends EcomInstance
 {
@@ -23,6 +26,10 @@ class RatingInstance extends EcomInstance
 
     public function render(array $props): string
     {
+        if (!ReviewResource::shows_stars() && !Asset::is_library_preview()) {
+            return '';
+        }
+
         $tags = new WP_HTML_Tag_Processor(parent::render($props));
         if ($tags->next_tag()) {
             $tags->set_attribute('kirki-ecom-instance', 'rating');

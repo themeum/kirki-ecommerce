@@ -11,10 +11,10 @@ defined('ABSPATH') || exit;
 /** e.g. "4.2". "0.0" for a product without reviews; the designed text without a product (canvas). */
 class RatingAverageMeta extends RatingMeta
 {
-    /** Text only: skips RatingMeta's star markup and its star ratings check. */
+    /** Text only: skips RatingMeta's star markup. */
     public function render(array $props): string
     {
-        return EcomMeta::render($props);
+        return $this->hidden() ? '' : EcomMeta::render($props);
     }
 
     protected function value(array $options): ?string
