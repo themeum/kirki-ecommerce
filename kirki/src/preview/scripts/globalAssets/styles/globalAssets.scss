@@ -369,6 +369,22 @@ $asset: '[kirki-ecom-global-asset]';
 	bottom: var(--kirki-ecom-offset-y, 0px);
 }
 
+// Keep the vertical offset as a gap at both ends. The asset's own content must scroll inside.
+#{$asset}[data-offset-y-both] {
+	display: flex;
+	flex-direction: column;
+	max-height: calc(100% - 2 * var(--kirki-ecom-offset-y, 0px));
+}
+
+#{$asset}[data-position-y='center'][data-offset-y-both] {
+	bottom: var(--kirki-ecom-offset-y, 0px);
+}
+
+// Flex items do not shrink below their content by default. :where() lets a min-height set in Library Edit win.
+:where(#{$asset}[data-offset-y-both] > *) {
+	min-height: 0;
+}
+
 [kirki-ecom-global-asset='floating-cart'][data-position-y='top'] {
 	bottom: 0;
 }
