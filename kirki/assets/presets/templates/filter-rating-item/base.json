@@ -711,7 +711,7 @@
 			"name": "k oecve6pr",
 			"type": "class",
 			"variant": {
-				"md": "display:flex;width:100%;height:max-content;"
+				"md": "display:flex;width:auto;height:max-content;"
 			}
 		},
 		"k-5n8i4p40": {
