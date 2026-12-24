@@ -8,7 +8,6 @@ import {
 	changeFilter,
 	loadFilters,
 } from '../EcomWrapper/CustomSettings/FilterSettings';
-import { renderFilterOptions } from '../../utils/filterApi';
 import { getCanvasProductId, getGallerySettings, removeHyphenAndCapitalize } from '../utils';
 import CustomSettings from './CustomSettings';
 import { galleryShowsImageList } from './CustomSettings/utils';
