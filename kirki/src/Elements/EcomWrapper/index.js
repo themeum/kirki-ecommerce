@@ -111,7 +111,7 @@ const EcomWrapper = ({
 	return (
 		<Tag {...attributes} className={className} ref={elementRef}>
 			{hiddenLists.length > 0 && (
-				<style>{`${hiddenLists.map((id) => `[data-kirki="${id}"]`).join(',')}{display:none !important;}`}</style>
+				<style>{`${hiddenLists.map((id) => `[data-kirki="${id}"]`).join(',')}{display:none}`}</style>
 			)}
 			{hideStars && (
 				<style>{`[data-ecom-stars='false'] [kirki-ecom-items='rating-star-group']{display:none}`}</style>

@@ -2,6 +2,6 @@
 [data-dropdown]:not([data-dropdown='always']):not([data-open]) {
 	[data-dropdown-list],
 	[kirki-ecom-items][data-page] {
-		display: none !important;
+		display: none;
 	}
 }
