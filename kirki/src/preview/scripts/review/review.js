@@ -9,16 +9,17 @@
  * - Show more reviews (the review collection's load_more button): loads the next page of the product page
  *   (PAGE_PARAM, ReviewCollection::items()) and appends its reviews. Kirki's own pagination would call its
  *   collection API, which refuses a product page's empty context.
+ * - A pick in the rating filter (review_rating, the breakdown rows) scrolls to the review list it filters.
  * - After a review form is sent (FORM_EVENTS.SUBMITTED, type review) or a review is deleted, the review
  *   collections reload, and the summary, the write button and the review filters are replaced with the
  *   page's fresh HTML. The form gets the fresh endpoint, method and body shape, so a new review turns the
  *   form into an edit form (and a deleted one back into a new review form).
  */
-import kirkiPreview from '../../kirki';
-import { FORM_EVENTS } from '../../customEvents';
 import { apiRoute } from '../../../utils/apiRoute';
-import { fetchFreshPage, getCollections, reloadCollection } from '../filter/collections';
-import { REVIEWS_TYPE } from '../filter/constants';
+import { FORM_EVENTS } from '../../customEvents';
+import kirkiPreview from '../../kirki';
+import { fetchFreshPage, getCollections, getTargetCollections, reloadCollection } from '../filter/collections';
+import { INPUT_SELECTOR, REVIEWS_TYPE } from '../filter/constants';
 
 const SUBMIT_SELECTOR = '[kirki-ecom-action="submit-review"]';
 const EDIT_SELECTOR = '[kirki-ecom-action="edit-review"]';
@@ -27,11 +28,13 @@ const FORM_SELECTOR = 'form[kirki-ecom-form="review"]';
 const FIELD_SELECTOR = '[kirki-ecom-input]:is(input, textarea, select), [kirki-ecom-input] [tabindex="0"]';
 const REFRESH_SELECTOR = [
 	SUBMIT_SELECTOR,
+	'[kirki-ecom-instance="rating"]',
 	'[kirki-ecom-meta="rating"]',
 	'[kirki-ecom-meta="rating-average"]',
 	'[kirki-ecom-meta="rating-count"]',
 	'[kirki-ecom-wrapper][data-filter-key^="review_"]',
 ].join(', ');
+const RATING_FILTER_SELECTOR = '[kirki-ecom-wrapper][data-filter-key="review_rating"]';
 const LOAD_MORE_SELECTOR = '[data-kirki-pagination] [data-kirki-type="load_more"]';
 const WRAPPER_SELECTOR = '[kirki-collection="wrapper"]';
 const PAGE_PARAM = 'review_page'; // ReviewCollection::PAGE_PARAM
@@ -59,6 +62,14 @@ const reviewCollections = () => {
 	return Object.keys(collections).filter((id) => collections[id]?.collectionType === REVIEWS_TYPE);
 };
 
+const goToFilteredReviews = (event) => {
+	const input = event.target instanceof Element ? event.target.closest(INPUT_SELECTOR) : null;
+	const wrapper = input?.closest(RATING_FILTER_SELECTOR);
+	if (!wrapper) return;
+	const id = getTargetCollections(wrapper).find((collectionId) => reviewCollections().includes(collectionId));
+	kirkiPreview.getHTMLElementByID(id, false)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
 /** Reloads the review collections and replaces the review parts of the page with fresh HTML. */
 const refreshReviews = async () => {
 	const ids = reviewCollections();
@@ -70,8 +81,13 @@ const refreshReviews = async () => {
 	document.querySelectorAll(REFRESH_SELECTOR).forEach((element) => {
 		// Inside a review item: the collection reload replaces it. Its ids repeat per item.
 		if (collections.some((collection) => collection.contains(element))) return;
+		// Inside a rating instance that was replaced just before.
+		if (!element.isConnected) return;
 		const id = element.getAttribute(idAttribute);
-		const next = id && fresh.querySelector(`[${idAttribute}="${CSS.escape(id)}"]`);
+		if (!id) return;
+		// Ids repeat in the items of a collection (product cards), so match by position too.
+		const selector = `[${idAttribute}="${CSS.escape(id)}"]`;
+		const next = fresh.querySelectorAll(selector)[[...document.querySelectorAll(selector)].indexOf(element)];
 		if (!next) return;
 		const node = document.importNode(next, true);
 		element.replaceWith(node);
@@ -181,13 +197,17 @@ const handleClick = (event) => {
 	clearTimeout(confirmTimers.get(remove));
 	if (remove.dataset.ecomState !== 'confirm') {
 		setState(remove, 'confirm');
-		confirmTimers.set(remove, setTimeout(() => setState(remove, 'default'), CONFIRM_TIMEOUT));
+		confirmTimers.set(
+			remove,
+			setTimeout(() => setState(remove, 'default'), CONFIRM_TIMEOUT),
+		);
 		return;
 	}
 	deleteReview(remove);
 };
 
 document.addEventListener('click', handleClick, true);
+document.addEventListener('change', goToFilteredReviews);
 document.addEventListener(FORM_EVENTS.SUBMITTED, (event) => {
 	if (event.detail?.type !== 'review') return;
 	refreshReviews().catch((error) => console.error(error));
