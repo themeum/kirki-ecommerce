@@ -108,13 +108,17 @@
 			"properties": {
 				"tag": "div",
 				"type": "sort",
+				"dropdown": {
+					"showOn": "click",
+					"dismissOn": "click"
+				},
 				"collectionFilter": {
 					"type": "sort",
 					"key": "sort",
 					"overflow": "load_more",
 					"limit": "",
 					"limitEnabled": false,
-					"accordion": true,
+					"accordion": false,
 					"collectionId": "k-5cdp1dt8"
 				}
 			},
@@ -140,6 +144,7 @@
 				"tag": "div",
 				"attributes": {
 					"data-filter-dropdown": "true",
+					"data-dropdown-trigger": "true",
 					"role": "button",
 					"tabindex": "0"
 				}
@@ -203,7 +208,10 @@
 			"title": "Ecommerce items",
 			"properties": {
 				"tag": "div",
-				"type": "sort"
+				"type": "sort",
+				"attributes": {
+					"data-dropdown-list": "true"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
