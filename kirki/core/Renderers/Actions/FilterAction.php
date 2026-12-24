@@ -12,7 +12,8 @@ defined('ABSPATH') || exit;
 /**
  * Inside a filter item asset (rendered by FilterItems) the input gets
  * name="<filter key>" value="<option id>", checked when the option is picked
- * (?filter[category]=1,2). Sort and other single-choice options (FilterItems::SINGLE_CHOICE_TYPES) are radios. Color swatches are painted by
+ * (?filter[category]=1,2). Sort and other single-choice options (FilterItems::context() single) are radios; their
+ * name also has the filter type, so the two review filters of one key are not one radio group. Color swatches are painted by
  * Item\ColorItem, not here. Ecommerce/src/preview/scripts/filter/filter.js
  * applies the picked ones to the product collection.
  *
@@ -33,7 +34,7 @@ class FilterAction extends EcomAction
         if (is_array($option) || is_object($option)) {
             $opt_id = static::get_id_from($option);
 
-            $tags->set_attribute('name', (string) ($filter['key'] ?? ''));
+            $tags->set_attribute('name', ($filter['key'] ?? '') . (!empty($filter['single']) ? '-' . $filter['type'] : ''));
             $tags->set_attribute('value', $opt_id);
             $tags->set_attribute('checked', in_array($opt_id, $filter['selected'] ?? [], true));
             $tags->set_attribute('disabled', 'disabled' === ($options['assetState'] ?? ''));

@@ -1,5 +1,5 @@
 import React from 'react';
-import { useProductFilters } from './FilterSettings';
+import { useFilters } from './FilterSettings';
 
 const { kirki } = window;
 const { Label, Wrapper, Select } = kirki.molecules;
@@ -14,7 +14,7 @@ const { __ } = window.wp.i18n;
 const FilterSelectedGroupSettings = () => {
 	const elementId = kirki.getSelectedElementId();
 	const element = kirki.getCanvasElement(elementId);
-	const filters = useProductFilters();
+	const filters = useFilters();
 	// The store update does not re-render the right panel by itself.
 	const [key, setKey] = useState(element?.properties?.filterKey || '');
 

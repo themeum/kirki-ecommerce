@@ -273,29 +273,46 @@ abstract class FilterItems extends EcomItems
      *     @type string   $overflow  'load_more' or 'infinite_scroll'.
      *     @type bool     $show_empty Keep options and filters without products (editor canvas only).
      *     @type array    $picked    Picked values of every filter, key => ids (filter-chips only), see picked().
-     *     @type bool     $single    One picked value at a time (radios), see SINGLE_CHOICE_TYPES.
+     *     @type bool     $single    One picked value at a time (radios): SINGLE_CHOICE_TYPES and the review filter.
      *     @type int      $parent_id The item the filter is shown on, e.g. the product of a review filter
      *                               (FilterWrapper data-parent-id); 0 when none.
      * }
      */
     public static function context(array $settings): array
     {
-        $limit = (int) ($settings['limit'] ?? 0);
-        $type  = (string) ($settings['type'] ?? '');
+        $limit    = (int) ($settings['limit'] ?? 0);
+        $type     = (string) ($settings['type'] ?? '');
+        $key      = static::url_key(sanitize_key((string) ($settings['key'] ?? '')));
+        $selected = array_values(array_map('strval', (array) ($settings['selected'] ?? [])));
+
+        // The review filter has an "All" option: it is the picked one when nothing is.
+        $is_review_filter = 'filter-list' === $type && 'review_rating' === $key;
+        if ($is_review_filter && !$selected) {
+            $selected = ['all'];
+        }
 
         return [
             'type'       => $type,
-            'key'        => sanitize_key((string) ($settings['key'] ?? '')),
-            'selected'   => array_values(array_map('strval', (array) ($settings['selected'] ?? []))),
+            'key'        => $key,
+            'selected'   => $selected,
             'accordion'  => !isset($settings['accordion']) || !empty($settings['accordion']),
             'per_page'   => !empty($settings['limitEnabled']) && $limit > 0 ? $limit : static::MAX_PER_PAGE,
             'overflow'   => 'infinite_scroll' === ($settings['overflow'] ?? '') ? 'infinite_scroll' : 'load_more',
             // The editor shows every option, also inside a library instance (rendered on the server).
             'show_empty' => !empty($settings['showEmpty']) || Asset::is_library_preview(),
             'picked'     => static::picked($settings['picked'] ?? []),
-            'single'     => in_array($type, static::SINGLE_CHOICE_TYPES, true),
+            'single'     => $is_review_filter || in_array($type, static::SINGLE_CHOICE_TYPES, true),
             'parent_id'  => absint($settings['parentId'] ?? 0),
         ];
+    }
+
+    /**
+     * The URL key of a filter: its own key, except the review filter's. That one sets the same value as the
+     * rating breakdown (one of All, Verified, 5 stars, Critical or a star row), see ReviewCollection.
+     */
+    public static function url_key(string $key): string
+    {
+        return 'review_filter' === $key ? 'review_rating' : $key;
     }
 
     /**

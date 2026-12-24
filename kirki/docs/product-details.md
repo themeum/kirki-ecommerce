@@ -265,7 +265,7 @@ ordinary div: Ratings & reviews (tag section)
 │  ├─ ordinary div: Score: rating-average meta, rating meta (5 SVG stars), rating-count meta
 │  └─ filter-rating wrapper (key review_rating) → filter-rating items → filter-rating-item instance
 ├─ ordinary div: Review toolbar
-│  ├─ filter-list wrapper (key review_verified) → filter-list-item instance
+│  ├─ filter-list wrapper (key review_filter: All, Verified, 5 stars, Critical) → filter-list-item instance
 │  └─ sort wrapper (key review_sort) → sort-item instance
 ├─ collection kirki_ecommerce_reviews (inherit, 5 per page, load more)
 │  └─ item: author, verified badge (condition is_verified), date, rating meta, title, text,

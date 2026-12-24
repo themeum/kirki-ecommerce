@@ -39,7 +39,7 @@ class FilterWrapper extends EcomWrapper
                 $settings,
                 [
                     'type'     => $type,
-                    'selected' => FilterItems::selected_from_url($key),
+                    'selected' => FilterItems::selected_from_url(FilterItems::url_key($key)),
                     // The product page's product: a review filter counts that product's reviews.
                     'parentId' => $props['options']['kirki_ecommerce_product']['id'] ?? 0,
                 ]

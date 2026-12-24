@@ -34,7 +34,8 @@ const REFRESH_SELECTOR = [
 	'[kirki-ecom-meta="rating-count"]',
 	'[kirki-ecom-wrapper][data-filter-key^="review_"]',
 ].join(', ');
-const RATING_FILTER_SELECTOR = '[kirki-ecom-wrapper][data-filter-key="review_rating"]';
+// Only the breakdown: the review filter above the list (filter-list) has the same key.
+const RATING_FILTER_SELECTOR = '[kirki-ecom-wrapper="filter-rating"][data-filter-key="review_rating"]';
 const LOAD_MORE_SELECTOR = '[data-kirki-pagination] [data-kirki-type="load_more"]';
 const WRAPPER_SELECTOR = '[kirki-collection="wrapper"]';
 const PAGE_PARAM = 'review_page'; // ReviewCollection::PAGE_PARAM

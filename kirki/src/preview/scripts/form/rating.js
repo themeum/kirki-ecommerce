@@ -6,7 +6,7 @@
 const STAR_SELECTOR = '[data-rating-value]';
 const INPUT_SELECTOR = '[kirki-ecom-input="rating"]';
 
-const setRating = (input, value, focus = false) => {
+export const setRating = (input, value, focus = false, notify = true) => {
 	const field = input.dataset.field;
 	const hidden = input.querySelector(`input[type="hidden"][name="${field}"]`);
 	if (hidden) hidden.value = value ? String(value) : '';
@@ -31,7 +31,7 @@ const setRating = (input, value, focus = false) => {
 		.forEach((meta) => {
 			meta.textContent = labels[value] || '';
 		});
-	input.dispatchEvent(new Event('input', { bubbles: true }));
+	if (notify) input.dispatchEvent(new Event('input', { bubbles: true }));
 };
 
 document.addEventListener('click', (event) => {

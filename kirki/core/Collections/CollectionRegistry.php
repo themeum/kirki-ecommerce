@@ -4,6 +4,8 @@
 
 namespace Kirki\EcommerceElements\Collections;
 
+use Kirki\EcommerceElements\Renderers\Items\Base\FilterItems;
+
 defined('ABSPATH') || exit;
 
 class CollectionRegistry
@@ -28,6 +30,32 @@ class CollectionRegistry
     public function register($sources)
     {
         return array_merge($sources, static::SOURCES);
+    }
+
+    /**
+     * The title of a filter, from the source that lists it in filters().
+     *
+     * @param string $key  URL key of the filter, see FilterItems::url_key().
+     * @param string $type Wrapper type, e.g. 'filter-list': picks between two filters of one URL key.
+     * @return string|null null when no source lists it.
+     */
+    public static function filter_title(string $key, string $type)
+    {
+        $title = null;
+
+        foreach (static::SOURCES as $class) {
+            foreach ((new $class())->filters() as $filter) {
+                if ($key !== FilterItems::url_key((string) $filter['id'])) {
+                    continue;
+                }
+                if ($type === $filter['type']) {
+                    return (string) $filter['title'];
+                }
+                $title = $title ?? (string) $filter['title'];
+            }
+        }
+
+        return $title;
     }
 
     /**

@@ -22,6 +22,8 @@ export const CHIPS_SELECTOR = '[kirki-ecom-items="filter-chips"]';
 export const PRODUCTS_TYPE = 'kirki_ecommerce_products';
 export const REVIEWS_TYPE = 'kirki_ecommerce_reviews';
 export const URL_PARAM = 'filter';
+// The review filter's "All" option (ReviewResource::filter_options()): nothing is picked.
+export const ALL_VALUE = 'all';
 export const PRICE_DELAY = 300;
 export const SEARCH_SELECTOR = '[kirki-ecom-action="product-search"]';
 export const SEARCH_INPUT_SELECTOR = '[kirki-ecom-action="product-search-input"]';

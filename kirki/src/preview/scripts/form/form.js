@@ -3,11 +3,12 @@
  * The browser checks the rules the server put on the inputs first; a 422 answer puts the server's
  * messages (errors keyed by field) in the field-error metas. With data-body ({key, item, root}, see
  * EcomForm::body()) the fields are sent inside a list, {key: [{...fields, ...item}], ...root fields}. data-form-state items show the state:
- * default, submitting, success or fail. After a success the form dispatches FORM_EVENTS.SUBMITTED.
+ * default, submitting, success or fail. A field with a design per state (data-field-state blocks) shows its error
+ * blocks while it is invalid (setFieldState). After a success the form dispatches FORM_EVENTS.SUBMITTED.
  */
 import { FORM_EVENTS } from '../../customEvents';
 import { closeGlobalAsset, ASSET_ATTRIBUTE } from '../globalAssets/globalAssets';
-import './rating';
+import { setRating } from './rating';
 
 const { __, sprintf } = window.wp.i18n;
 
@@ -33,7 +34,55 @@ const setMessage = (form, text) => {
 	});
 };
 
+/** The control of a field that is on (not disabled): its input, or a rating's hidden input. */
+const getControl = (form, field) => form.querySelector(`[name="${field}"]:not(:disabled)`);
+
+/**
+ * A field with a design per state (FieldStateItem: kirki-ecom-item type field-state, side by side in the
+ * field's group) shows its error blocks while the field is invalid. The blocks of the other state hide and
+ * their inputs are disabled, so one input is sent. The typed value (or the picked rating) and the focus move
+ * to the input that shows.
+ */
+const setFieldState = (form, field, state) => {
+	const groups = new Set();
+	form.querySelectorAll('[data-field-state]').forEach((block) => {
+		if (block.querySelector(`[name="${field}"]`)) groups.add(block.parentElement);
+	});
+
+	groups.forEach((group) => {
+		const states = [...group.children].filter((block) => block.hasAttribute('data-field-state'));
+		const next = states.find((block) => block.dataset.fieldState === state);
+		if (!next) return;
+
+		const previous = getControl(form, field);
+		const focused = previous && document.activeElement === previous;
+		const value = previous?.value;
+		const caret = focused ? [previous.selectionStart, previous.selectionEnd] : null;
+
+		states.forEach((block) => {
+			const on = block === next;
+			if (on) block.removeAttribute('data-element_hide');
+			else block.setAttribute('data-element_hide', 'true');
+			block.querySelectorAll('input, textarea').forEach((control) => {
+				control.disabled = !on;
+			});
+		});
+
+		const control = getControl(form, field);
+		if (!control || control === previous) return;
+		if (value !== undefined) control.value = value;
+		const stars = control.closest('[kirki-ecom-input="rating"]');
+		if (stars) setRating(stars, Number(value) || 0, false, false);
+		if (focused) {
+			control.focus();
+			// An email input has no caret position (null) and throws on setSelectionRange.
+			if (caret[0] !== null) control.setSelectionRange(caret[0], caret[1]);
+		}
+	});
+};
+
 const setError = (form, field, message) => {
+	setFieldState(form, field, message ? 'error' : 'default');
 	form.querySelectorAll(`[kirki-ecom-meta="field-error"][data-field="${field}"]`).forEach((meta) => {
 		meta.textContent = message || '';
 		if (message) {
@@ -50,9 +99,6 @@ const setError = (form, field, message) => {
 const clearErrors = (form) => {
 	form.querySelectorAll('[kirki-ecom-meta="field-error"]').forEach((meta) => setError(form, meta.dataset.field, ''));
 };
-
-/** The field's control: the input itself, or a rating's hidden input. */
-const getControl = (form, field) => form.querySelector(`[name="${field}"]`);
 
 /** The first broken rule of a field, '' when it passes. Same rules as the server's request class. */
 const checkField = (form, input) => {
@@ -81,15 +127,20 @@ const checkField = (form, input) => {
 	return '';
 };
 
+/** The inputs of the fields as they show: those in a hidden state block (setFieldState) are left out. */
+const visibleInputs = (form) =>
+	[...form.querySelectorAll('[kirki-ecom-input][data-field]')].filter((input) => !input.closest('[data-field-state][data-element_hide]'));
+
 const checkForm = (form) => {
 	let first = null;
-	form.querySelectorAll('[kirki-ecom-input][data-field]').forEach((input) => {
+	visibleInputs(form).forEach((input) => {
 		const message = checkField(form, input);
 		setError(form, input.dataset.field, message);
 		if (message && !first) first = input;
 	});
 	if (first) {
-		(first.querySelector('[tabindex="0"]') || first).focus();
+		// A field with an error design swapped its input: focus the one that shows.
+		(first.querySelector('[tabindex="0"]') || getControl(form, first.dataset.field) || first).focus();
 	}
 	return !first;
 };

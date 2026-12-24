@@ -24,6 +24,10 @@ const EcomItem = ({ elementId, className, elementRef, renderChildren, otherProps
 		const parentState = kirki.getCanvasElement(element.parentId)?.properties?.settings?.state || 'default';
 		if ((state || 'default') !== parentState) return null;
 	}
+	// A state of a form field shows only in the state the State setting previews (the input's State setting).
+	if (element?.properties?.type === 'field-state') {
+		if ((element.properties.state || 'default') !== (element.properties.settings?.preview || 'default')) return null;
+	}
 	// A state of a stateful action (actionStates.js) shows only in the state its settings pick.
 	if (type === 'action-state') {
 		if (state !== getActionState(kirki.getCanvasElement(element.parentId))) return null;
@@ -74,6 +78,10 @@ const getTitle = (element) => {
 
 		case 'filter-apply-state':
 			elementName = properties.state === 'disabled' ? 'Disabled state' : 'Default state';
+			break;
+
+		case 'field-state':
+			elementName = `${removeHyphenAndCapitalize(properties.state || 'default')} state`;
 			break;
 
 		case 'rating-option':
