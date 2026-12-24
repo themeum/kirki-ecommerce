@@ -10,7 +10,7 @@ const { __ } = window.wp.i18n;
  * properties.collectionFilter: { collectionId, type, key, overflow, limit, limitEnabled, accordion }.
  * Rendered on the server by Renderers/Wrapper/FilterWrapper.php.
  *
- * - By: switches between filters of the product collection (CollectionSource::filters()).
+ * - By: switches between the filters of its collection's source (CollectionSource::filters()).
  *   Every filter has the same structure (wrapper > items > item asset instance), so the
  *   wrapper type, its items type and the instance's item asset change together.
  * - Overflow, Limit: how many options show and how more load (not for price, which has one).
@@ -43,40 +43,54 @@ const OVERFLOW_OPTIONS = [
 	{ title: __('Infinite scroll', 'kirki-ecommerce'), value: 'infinite_scroll' },
 ];
 
-let productFilters = null;
+let collectionSources = null;
 
-/**
- * The product collection's filter list, from the registered collection sources. Loaded once per editor.
- *
- * @returns {Promise<Array<{id: string, title: string, type: string}>>}
- */
-export const loadProductFilters = () => {
-	if (!productFilters) {
-		productFilters = kirki.getExternalPageContextCollectionOptions().then((groups) => {
-			const sources = (groups || []).flatMap((group) => group?.options || []);
-			const products = sources.find((source) => source?.collectionType === 'kirki_ecommerce_products');
-			return products?.filters || [];
-		});
-		productFilters.catch(() => {
-			productFilters = null;
+/** The registered collection sources. Loaded once per editor. */
+const loadSources = () => {
+	if (!collectionSources) {
+		collectionSources = kirki
+			.getExternalPageContextCollectionOptions()
+			.then((groups) => (groups || []).flatMap((group) => group?.options || []));
+		collectionSources.catch(() => {
+			collectionSources = null;
 		});
 	}
-	return productFilters;
+	return collectionSources;
 };
 
 /**
+ * The filters a filter wrapper can use: those of the collection it links (e.g. the reviews), without a link
+ * those of the source that lists its key, else the product collection's.
+ *
+ * @param {{collectionId?: string, key?: string}} [settings] The wrapper's collectionFilter.
+ * @returns {Promise<Array<{id: string, title: string, type: string}>>}
+ */
+export const loadFilters = async ({ collectionId, key } = {}) => {
+	const sources = await loadSources();
+	const linked = collectionId && kirki.getCanvasElement(collectionId)?.properties?.dynamicContent?.collectionType;
+	const byType = (type) => sources.find((item) => item?.collectionType === type)?.filters || [];
+	if (linked) return byType(linked);
+
+	const owner = sources.find((item) => key && item?.filters?.some((filter) => filter.id === key));
+	if (owner) return owner.filters;
+	// With reviews off their source is not listed: a review filter must not turn into a product filter.
+	return key?.startsWith('review_') ? [] : byType('kirki_ecommerce_products');
+};
+
+/**
+ * @param {{collectionId?: string, key?: string}} [settings] See loadFilters().
  * @returns {Array<{id: string, title: string, type: string}>}
  */
-export const useProductFilters = () => {
+export const useFilters = ({ collectionId, key } = {}) => {
 	const [filters, setFilters] = useState([]);
 
 	useEffect(() => {
 		let active = true;
-		loadProductFilters().then((list) => active && setFilters(list));
+		loadFilters({ collectionId, key }).then((list) => active && setFilters(list));
 		return () => {
 			active = false;
 		};
-	}, []);
+	}, [collectionId, key]);
 
 	return filters;
 };
@@ -158,7 +172,7 @@ const FilterSettings = () => {
 	const element = kirki.getCanvasElement(elementId);
 	const type = element?.properties?.type;
 	const settings = element?.properties?.collectionFilter || {};
-	const filters = useProductFilters();
+	const filters = useFilters(settings);
 	// The store update does not re-render the right panel by itself.
 	const [, setVersion] = useState(0);
 

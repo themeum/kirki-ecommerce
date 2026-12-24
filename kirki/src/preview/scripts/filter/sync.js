@@ -3,10 +3,11 @@
  * collections, wherever it is on the page (a sidebar, a mobile drawer, a popover, an overlay loaded
  * later). A change in one copy is written into the others, so they all show the store's values.
  *
- * A copy may not show every picked option (fewer pages loaded); those values are kept in its
+ * A copy may not show every picked option (fewer pages loaded, or the review filter and the rating breakdown,
+ * which share the key review_rating but list other options); those values are kept in its
  * data-filter-hidden, see getWrapperSelection().
  */
-import { INPUT_SELECTOR, PRICE_SELECTOR, WRAPPER_SELECTOR } from './constants';
+import { ALL_VALUE, INPUT_SELECTOR, PRICE_SELECTOR, WRAPPER_SELECTOR } from './constants';
 import { getTargetCollections } from './collections';
 import { updatePriceLabels } from './price';
 
@@ -46,7 +47,7 @@ export const writeSelection = (wrapper, values) => {
 
 	const shown = new Set();
 	wrapper.querySelectorAll(INPUT_SELECTOR).forEach((input) => {
-		input.checked = values.includes(input.value);
+		input.checked = values.length ? values.includes(input.value) : input.value === ALL_VALUE;
 		shown.add(input.value);
 	});
 	wrapper.dataset.filterHidden = values.filter((value) => !shown.has(value)).join(',');

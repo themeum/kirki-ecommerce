@@ -24,8 +24,25 @@ A filter option list SHALL support single choice. Picking an option of a single-
 - **WHEN** a shopper picks "5 stars" and then "4 stars" in the rating filter
 - **THEN** only "4 stars" stays picked and the list shows 4-star reviews
 
+### Requirement: Review filter has fixed options
+The review filter (`review_filter`) SHALL list the fixed options of the plugin's review section: All, Verified, 5 stars and Critical (1 or 2 stars). Only their counts SHALL change, and they SHALL come from `ReviewService::summary()` of the page's product. The options SHALL NOT come from product attributes. On the page an option with no reviews SHALL be left out.
+
+The review filter and the rating breakdown SHALL set one value. A pick in one SHALL replace the pick in the other, and All SHALL clear both.
+
+#### Scenario: Pick Critical after a star row
+- **WHEN** a shopper picks the 3 star row of the breakdown and then "Critical"
+- **THEN** the 3 star row is no longer picked and the list shows the 1 and 2 star reviews
+
+#### Scenario: Pick All
+- **WHEN** a shopper picks "All" while a filter is picked
+- **THEN** the list shows every approved review and the URL has no `review_rating`
+
+#### Scenario: Open the page in the editor
+- **WHEN** a designer opens a page whose review filter links a review collection
+- **THEN** the canvas shows the four review options with the counts of the product on the canvas, and the saved filter keeps its key
+
 ### Requirement: Review filter keys do not collide with product keys
-The review filters and sort SHALL use the URL keys `review_rating`, `review_verified` and `review_sort`. A change of a review filter SHALL NOT change a product filter, the product `sort` or `q`.
+The review filters SHALL use the URL key `review_rating` and the review sort the URL key `review_sort`. A change of a review filter SHALL NOT change a product filter, the product `sort` or `q`.
 
 #### Scenario: Product page with related products and reviews
 - **WHEN** a shopper sorts reviews by "Highest" on a product page that also shows related products

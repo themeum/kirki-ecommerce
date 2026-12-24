@@ -1,7 +1,7 @@
 import React from 'react';
 import { currencyMetaValue } from '../../utils/currencyCanvas';
 import CustomSettings from './CustomSettings';
-import { getVariantSettings, removeHyphenAndCapitalize } from '../utils';
+import { getCanvasProductId, getVariantSettings, removeHyphenAndCapitalize } from '../utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 import { isIndicatorHidden } from '../EcomItems/CustomSettings/Gallery/galleryIndicators';
 
@@ -22,20 +22,13 @@ const PRODUCT_FIELDS = {
 	'rating-average': 'rating_average',
 };
 
-/** Collections whose items are products: the product collection and the mini wishlist's collection. */
-const PRODUCT_COLLECTIONS = ['kirki_ecommerce_products', 'kirki_ecommerce_wishlist'];
-
 /**
- * Inside a product collection item, the product's value for this meta type, loaded like a bound field
- * (children only get the item's id). On the product details template, outside a collection, the
- * product picked in its item selector (templateEditContext). null while loading or without a product.
+ * The value for this meta type of the product the element is shown for (getCanvasProductId()), loaded like a
+ * bound field (children only get the item's id). null while loading or without a product.
  */
 const useProductValue = (props, type) => {
-	const { collectionItem, collectionProperties } = props;
-	const templateItem = kirki.getDynamicContentInfo(props).templateEditContext;
 	const field = PRODUCT_FIELDS[type];
-	let itemId = PRODUCT_COLLECTIONS.includes(collectionProperties?.collectionType) ? collectionItem?.id : null;
-	if (!collectionItem && templateItem?.collectionType === 'kirki_ecommerce_products') itemId = templateItem.id;
+	const itemId = getCanvasProductId(props);
 	const [value, setValue] = kirki.hooks.useState(null);
 
 	kirki.hooks.useEffect(() => {

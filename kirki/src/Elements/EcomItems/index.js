@@ -5,10 +5,10 @@ import {
 	FILTER_ITEM_ASSETS,
 	FILTER_SETTINGS_EVENT,
 	changeFilter,
-	loadProductFilters,
+	loadFilters,
 } from '../EcomWrapper/CustomSettings/FilterSettings';
 import { renderFilterOptions } from '../../utils/filterApi';
-import { getGallerySettings, removeHyphenAndCapitalize } from '../utils';
+import { getCanvasProductId, getGallerySettings, removeHyphenAndCapitalize } from '../utils';
 import { galleryShowsImageList } from './CustomSettings/utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 
@@ -20,7 +20,7 @@ const { useState, useEffect } = kirki.hooks;
  * (POST /filters/render-batch, batched with the other filters), like the frontend. The instance child is the item asset;
  * edit it with Edit Component. Settings come from the wrapper's collectionFilter.
  */
-const FilterOptions = ({ element, className, elementRef, renderChildren }) => {
+const FilterOptions = ({ element, className, elementRef, renderChildren, productId }) => {
 	const Tag = element.properties?.tag || 'div';
 	const wrapper = kirki.getCanvasElement(element.parentId);
 	const settings = wrapper?.properties?.collectionFilter || {};
@@ -39,12 +39,12 @@ const FilterOptions = ({ element, className, elementRef, renderChildren }) => {
 	}, [element.parentId]);
 
 	// A template's attribute filter (e.g. 'size' from the Shop Page) on a store without that attribute
-	// takes the store's first filter of its type, as picking it in "By" would; saved with the page.
+	// takes the first filter of its type of its collection, as picking it in "By" would; saved with the page.
 	useEffect(() => {
 		const type = wrapper?.properties?.type;
 		if (!type || type === 'sort') return;
 
-		loadProductFilters().then((filters) => {
+		loadFilters(settings).then((filters) => {
 			const current = kirki.getCanvasElement(element.parentId);
 			const key = current?.properties?.collectionFilter?.key;
 			if (!current?.id || filters.some((filter) => filter.id === key && filter.type === type)) return;
@@ -61,6 +61,8 @@ const FilterOptions = ({ element, className, elementRef, renderChildren }) => {
 		assetVariantId: instance?.properties?.assetVariantId,
 		settings,
 		withStyle: true,
+		// A review filter counts the reviews of the product on the canvas.
+		parentId: productId,
 		// The canvas shows every option, also those without products (left out on the frontend).
 		showEmpty: true,
 	};
@@ -90,7 +92,8 @@ const FilterOptions = ({ element, className, elementRef, renderChildren }) => {
 	);
 };
 
-const EcomItems = ({ elementId, className, elementRef, renderChildren, otherProps }) => {
+const EcomItems = (props) => {
+	const { elementId, className, elementRef, renderChildren, otherProps } = props;
 	const element = kirki.getCanvasElement(elementId);
 	const Tag = element?.properties?.tag || 'div';
 	const type = element?.properties?.type;
@@ -102,7 +105,13 @@ const EcomItems = ({ elementId, className, elementRef, renderChildren, otherProp
 
 	if (FILTER_ITEM_ASSETS[type]) {
 		return (
-			<FilterOptions element={element} className={className} elementRef={elementRef} renderChildren={renderChildren} />
+			<FilterOptions
+				element={element}
+				className={className}
+				elementRef={elementRef}
+				renderChildren={renderChildren}
+				productId={getCanvasProductId(props)}
+			/>
 		);
 	}
 

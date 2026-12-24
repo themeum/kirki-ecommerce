@@ -18,7 +18,7 @@
 			"id": "k-f4gjbr88",
 			"parentId": "k-6k530ai4",
 			"styleIds": [],
-			"customTitle": "Verified option"
+			"customTitle": "Review filter option"
 		},
 		"k-6k530ai4": {
 			"visibility": true,
@@ -36,7 +36,7 @@
 			"styleIds": [
 				"k-b0365wrh"
 			],
-			"customTitle": "Verified option",
+			"customTitle": "Review filter option",
 			"children": [
 				"k-f4gjbr88"
 			]
@@ -51,7 +51,7 @@
 				"type": "filter-list",
 				"collectionFilter": {
 					"type": "filter",
-					"key": "review_verified",
+					"key": "review_filter",
 					"overflow": "load_more",
 					"limit": "",
 					"limitEnabled": false,
@@ -65,7 +65,7 @@
 			"styleIds": [
 				"k-vgm6uqtb"
 			],
-			"customTitle": "Verified filter",
+			"customTitle": "Review filter",
 			"children": [
 				"k-6k530ai4"
 			]
@@ -256,7 +256,8 @@
 			"type": "class",
 			"name": "k b0365wrh",
 			"variant": {
-				"md": "display:flex;"
+				"md": "display:flex;column-gap:20px;white-space:nowrap;",
+				"mobile": "display:grid;grid-template-columns:1fr 1fr;row-gap:8px;"
 			}
 		},
 		"k-fpcq07gt": {

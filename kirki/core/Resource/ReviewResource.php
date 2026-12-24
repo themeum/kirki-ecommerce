@@ -58,6 +58,9 @@ class ReviewResource
         'lowest'  => ['rating', 'asc'],
     ];
 
+    /** The highest rating of a "Critical" review, as in the plugin's review section. */
+    protected const CRITICAL_MAX_RATING = 2;
+
     /**
      * True when the plugin's review service is loaded and reviews are on.
      *
@@ -82,14 +85,13 @@ class ReviewResource
      * One page of a product's approved reviews.
      *
      * @param int    $product_id
-     * @param int    $rating   1..5, 0 for all.
-     * @param bool   $verified Only verified buyers.
-     * @param string $sort     A key of SORTS; others sort newest first.
-     * @param int    $page     1-based.
-     * @param int    $limit    Reviews per page.
+     * @param string $filter     An id of filter_options() or a star value '1'..'5'; others list all.
+     * @param string $sort       A key of SORTS; others sort newest first.
+     * @param int    $page       1-based.
+     * @param int    $limit      Reviews per page.
      * @return array{0: list<Review>, 1: int} The page's reviews and the total of all pages.
      */
-    public static function paginate(int $product_id, int $rating, bool $verified, string $sort, int $page, int $limit): array
+    public static function paginate(int $product_id, string $filter, string $sort, int $page, int $limit): array
     {
         if (!$product_id || !static::is_available()) {
             return [[], 0];
@@ -98,8 +100,9 @@ class ReviewResource
         [$sort_by, $sort_order] = static::SORTS[$sort] ?? static::SORTS['newest'];
         $filters                = ReviewListFilterDTO::from_array(
             [
-                'rating'     => $rating ?: null,
-                'verified'   => $verified,
+                'rating'     => in_array($filter, ['1', '2', '3', '4', '5'], true) ? (int) $filter : null,
+                'max_rating' => 'critical' === $filter ? static::CRITICAL_MAX_RATING : null,
+                'verified'   => 'verified' === $filter,
                 'sort_by'    => $sort_by,
                 'sort_order' => $sort_order,
                 'page'       => max(1, $page),
@@ -151,6 +154,27 @@ class ReviewResource
             'average'        => null === $summary['average'] ? null : (float) $summary['average'],
             'breakdown'      => array_map('intval', (array) $summary['breakdown']),
             'verified_count' => (int) $summary['verified_count'],
+        ];
+    }
+
+    /**
+     * The fixed filters of the plugin's review section (resources/views/site/reviews/section.php), with the
+     * product's review counts.
+     *
+     * @param int $product_id
+     * @return array[] [['id' => 'all', 'title' => 'All', 'count' => 12], ...]
+     */
+    public static function filter_options(int $product_id): array
+    {
+        $summary   = static::summary($product_id);
+        $breakdown = $summary['breakdown'];
+
+        return [
+            ['id' => 'all', 'title' => __('All', 'kirki-ecommerce'), 'count' => $summary['count']],
+            ['id' => 'verified', 'title' => __('Verified', 'kirki-ecommerce'), 'count' => $summary['verified_count']],
+            // The id of the breakdown's 5 star row (FilterRatingItems), so both show it picked.
+            ['id' => '5', 'title' => __('5 stars', 'kirki-ecommerce'), 'count' => $breakdown[5]],
+            ['id' => 'critical', 'title' => __('Critical', 'kirki-ecommerce'), 'count' => $breakdown[1] + $breakdown[2]],
         ];
     }
 

@@ -8,7 +8,7 @@ The module also needs a form structure that the coupon and checkout forms can us
 
 ## What Changes
 
-- Filters and sorts work with any module collection source, not only product collections. Review collections get a rating filter (one choice), a verified filter and a sort.
+- Filters and sorts work with any module collection source, not only product collections. Review collections get a rating filter (one choice), a filter with the options All, Verified, 5 stars and Critical, and a sort.
 - Two new elements, `kirki-ecom-form` and `kirki-ecom-input`, each with a factory keyed by `properties.type`, a base class and a canvas component. Errors, counters and submit reuse `kirki-ecom-meta` and `kirki-ecom-action`. The states of the form come from an instance of the new `form` library asset; the default and error states of a field are `kirki-ecom-item` blocks. One shared frontend script sends a form to the plugin REST API and shows field errors and states.
 - A `ReviewCollection` source (reviews of the current product), a module `ReviewResource`, real data in the rating metas and the rating-breakdown wrapper, new metas for review totals, and review fields for Kirki visibility conditions (`is_verified`, `has_reply`, `is_mine`).
 - A review form prebuilt that the designer drops on the page (inline, no popup asset). The existing `submit-review` action gets the states write, edit, login and blocked from the backend eligibility answer; write and edit take the shopper to the form. The shopper can edit and delete their own review.

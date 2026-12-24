@@ -3,6 +3,23 @@ export const removeHyphenAndCapitalize = (value) => {
 	return words.charAt(0).toUpperCase() + words.slice(1);
 };
 
+/** Collections whose items are products: the product collection and the mini wishlist's collection. */
+const PRODUCT_COLLECTIONS = ['kirki_ecommerce_products', 'kirki_ecommerce_wishlist'];
+
+/**
+ * The product a canvas element is shown for: the product collection item it is in, or on the product details
+ * template, outside a collection, the product picked in its item selector (templateEditContext).
+ *
+ * @param {object} props The element component's props.
+ * @returns {string|number|null}
+ */
+export const getCanvasProductId = (props) => {
+	const { collectionItem, collectionProperties } = props;
+	const templateItem = window.kirki.getDynamicContentInfo(props).templateEditContext;
+	if (!collectionItem && templateItem?.collectionType === 'kirki_ecommerce_products') return templateItem.id;
+	return PRODUCT_COLLECTIONS.includes(collectionProperties?.collectionType) ? collectionItem?.id : null;
+};
+
 export const updateElementsStyles = (updates = []) => {
 	const { kirki } = window;
 	const data = updates

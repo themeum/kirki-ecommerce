@@ -4,12 +4,12 @@
 
 namespace Kirki\EcommerceElements\Renderers\Meta;
 
-use Kirki\EcommerceElements\Collections\ProductCollection;
+use Kirki\EcommerceElements\Collections\CollectionRegistry;
 use Kirki\EcommerceElements\Renderers\Meta\Base\EcomMeta;
 
 defined('ABSPATH') || exit;
 
-/** Reads ecom_filter (FilterWrapper): the title of its key in ProductCollection::filters(). */
+/** Reads ecom_filter (FilterWrapper): the title of its key in its source's filters(). */
 class FilterNameMeta extends EcomMeta
 {
     protected function value(array $options): ?string
@@ -19,12 +19,6 @@ class FilterNameMeta extends EcomMeta
             return null;
         }
 
-        foreach ((new ProductCollection())->filters() as $filter) {
-            if ($key === $filter['id']) {
-                return (string) $filter['title'];
-            }
-        }
-
-        return null;
+        return CollectionRegistry::filter_title($key, (string) $options['ecom_filter']['type']);
     }
 }

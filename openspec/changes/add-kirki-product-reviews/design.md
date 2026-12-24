@@ -32,7 +32,7 @@ What exists today and shapes the approach:
 - A collection source declares its filters and sorts (`filters()`, `sorts()`) as `ProductCollection` does. `FilterWrapper`, `FilterItems` and `FilterController` get the source from `CollectionRegistry` by the linked collection's type, not a fixed `ProductCollection`.
 - `kirkiCollections` (frontend) gets a flag `hasEcomFilters` per collection. `filter.js`, `collections.js` and `summary.js` use it instead of `collectionType === PRODUCTS_TYPE`. `getTargetCollections()` keeps its rule: the linked collection, or every collection of the same source on the page.
 - A filter option list can be single choice (`selection: 'single'`): picking an option clears the others of that key. The rating filter uses it.
-- **URL keys.** A product page can hold a product collection (related products) and a review collection. The review filters use the keys `review_rating`, `review_verified` and `review_sort`, so they never touch the product filters or the product `sort`.
+- **URL keys.** A product page can hold a product collection (related products) and a review collection. The review filters use the key `review_rating` (the breakdown and the All / Verified / 5 stars / Critical filter share it, as in the plugin's section) and the sort uses `review_sort`, so they never touch the product filters or the product `sort`.
 - Alternative considered: a review-only toolbar script. Rejected: the sort and filter wrappers, chips and counts already exist and the next sources (orders, wishlist) need the same.
 
 ### 2. Form and input elements

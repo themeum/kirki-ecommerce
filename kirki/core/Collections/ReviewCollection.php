@@ -17,8 +17,10 @@ defined('ABSPATH') || exit;
  * "Inherit" (the page acts as a product item, TemplateInclude::product_details_options()), or inside a
  * product collection item. Without a product it is empty; the editor then shows sample reviews.
  *
- * Filters: review_rating (one star value, ?filter[review_rating]=4) and review_verified (verified buyers
- * only); sort: review_sort. The keys are unique across sources (Kirki passes a source only its own keys).
+ * Filters: review_rating (the breakdown, one row per star value) and review_filter (All, Verified, 5 stars,
+ * Critical). Like the plugin's own review section, both set one value: review_filter shares the URL key of
+ * review_rating (FilterItems::url_key()), ?filter[review_rating]=4 or =verified, so a pick in one replaces the
+ * pick in the other. Sort: review_sort. The keys are unique across sources (Kirki passes a source only its own keys).
  */
 class ReviewCollection extends CollectionSource
 {
@@ -68,7 +70,7 @@ class ReviewCollection extends CollectionSource
     {
         return [
             $this->filter_option('review_rating', __('Rating', 'kirki-ecommerce'), 'filter-rating'),
-            $this->filter_option('review_verified', __('Verified buyers', 'kirki-ecommerce'), 'filter-list'),
+            $this->filter_option('review_filter', __('Review filter', 'kirki-ecommerce'), 'filter-list'),
         ];
     }
 
@@ -89,8 +91,7 @@ class ReviewCollection extends CollectionSource
     {
         $product_id = 'kirki_ecommerce_product' === $query->parent_type || !$query->parent_type ? (int) $query->parent_id : 0;
         $selected   = $query->visitor_filters;
-        $rating     = (int) ($selected['review_rating'][0] ?? 0);
-        $verified   = !empty($selected['review_verified']);
+        $filter     = (string) ($selected['review_rating'][0] ?? '');
         $sort       = (string) ($selected['review_sort'][0] ?? 'newest');
 
         // "Show more reviews" loads a page of the product page with this param (review.js), because Kirki's
@@ -102,8 +103,8 @@ class ReviewCollection extends CollectionSource
 
         $result = $this->items_with_offset(
             $query,
-            function ($page, $limit) use ($product_id, $rating, $verified, $sort) {
-                return ReviewResource::paginate($product_id, $rating, $verified, $sort, $page, $limit);
+            function ($page, $limit) use ($product_id, $filter, $sort) {
+                return ReviewResource::paginate($product_id, $filter, $sort, $page, $limit);
             }
         );
 

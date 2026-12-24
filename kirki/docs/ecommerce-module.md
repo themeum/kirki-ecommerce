@@ -548,7 +548,7 @@ Product page (template, itemType kirki_ecommerce_product)
 ├─ kirki-ecom-wrapper type: filter-rating   key review_rating: the breakdown, one row per star value
 │  └─ item asset filter-rating-item         kirki-ecom-item rating-option: data-rating, --kecom-rating-percent
 │     ├─ kirki-ecom-meta filter-title / filter-count; bar fill width: var(--kecom-rating-percent)
-├─ kirki-ecom-wrapper type: filter-list     key review_verified: "Verified buyers"
+├─ kirki-ecom-wrapper type: filter-list     key review_filter: All, Verified, 5 stars, Critical
 ├─ kirki-ecom-wrapper type: sort            key review_sort: newest, oldest, highest, lowest
 ├─ kirki-ecom-action type: submit-review     states write / login / blocked (action-state children)
 │  └─ blocked state: kirki-ecom-meta review-notice   the plugin's text of the reason
@@ -562,7 +562,7 @@ Product page (template, itemType kirki_ecommerce_product)
 Prebuilts (Insert panel > Product > "Rating & Review", `assets/prebuilts/product/reviews/elements/`, generated as
 plain Kirki blocks, not library assets): `reviews-section` (all parts below, the filters and the sort linked to
 its list by `collectionFilter.collectionId`), `review-summary` (average, stars, count, rating breakdown),
-`review-list`, `review-toolbar` (verified filter, sort), `write-review-button`, `review-form`. The parts dropped
+`review-list`, `review-toolbar` (review filter, sort), `write-review-button`, `review-form`. The parts dropped
 alone have no collection link; link them in the right panel. The Product Details prebuilt holds the whole
 section under its product row. The rating filter rows stay the library assets `filter-rating-item` and
 `collection-filter-rating`, as for every filter (the filter endpoint renders option rows from an asset id).
@@ -573,8 +573,14 @@ section under its product row. The rating filter rows stay the library assets `f
   author_name, time_ago, created_at, reply_content, reply_author.
 - The rating metas read the review inside a review item (`kirki_ecommerce_review` render option), else the
   product (`ProductResource` `review_count`, `rating_average`). On the canvas they keep the designed text.
-- Filters and sort: see "Filters and sorts". The rating and verified counts are of the page's product
-  (`parent_id`). The rating options are radios (one value).
+- Filters and sort: see "Filters and sorts". The review filter (`review_filter`) has the fixed options of the plugin's
+  own review section, All, Verified, 5 stars and Critical (1 or 2 stars), from `ReviewResource::filter_options()`;
+  only the counts change. They are of the page's product (`parent_id`), on the canvas of the product picked there,
+  and come from `ReviewService::summary()`. An option with no reviews is left out on the page.
+- The review filter and the rating breakdown set one value, as in the plugin: both use the URL key `review_rating`
+  (`FilterItems::url_key()`), e.g. `?filter[review_rating]=critical` or `=4`. The scripts treat them as copies
+  (`filter/sync.js`), so a pick in one replaces the pick in the other. All is the picked option while nothing is
+  picked; it is never in the URL. Both are radios.
 - Visibility conditions (`core/VisibilityConditions.php`, source `kirki-ecommerce`): in a review item
   `is_verified`, `has_reply`, `is_mine`; on the product page and in a review item `can_review`,
   `has_own_review`, `login_required`. All are true / false.

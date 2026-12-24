@@ -67,3 +67,9 @@ Conventions for every task: read `.claude/rules/kirki-module.md` and `kirki/docs
 - [x] 6.4 Use the form instance and the field states in `review-form.json`, `reviews-section.json` and `product-details.json`. (Render test of the three forms: only `default` shows, and rating, title and content each have a default and an error input, the error one hidden and disabled.)
 - [x] 6.5 Update the "Forms" section of `kirki/docs/ecommerce-module.md`.
 - [ ] 6.6 Browser check by the developer after a build: field errors and their fix, submitting, success, fail and "Try again", and the State setting on the canvas.
+
+## 7. Review filter with fixed options
+
+- [x] 7.1 Replace the `review_verified` filter with `review_filter`: All, Verified, 5 stars and Critical, with counts from `ReviewService::summary()`; it shares the URL key `review_rating` with the breakdown. (Checked on `yoga-mat`: 12, 6, 5 and 2, equal to the filtered lists.)
+- [x] 7.2 Take the filters of a wrapper on the canvas from its linked collection, so a review filter no longer turns into the first product attribute, and count for the product on the canvas.
+- [ ] 7.3 Browser check by the developer after a build: the options and counts on the canvas, a pick in the filter and in the breakdown, and All.

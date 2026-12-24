@@ -2135,7 +2135,7 @@
 			"id": "k-3ydajdf5",
 			"parentId": "k-ue992igq",
 			"styleIds": [],
-			"customTitle": "Verified option"
+			"customTitle": "Review filter option"
 		},
 		"k-ue992igq": {
 			"visibility": true,
@@ -2153,7 +2153,7 @@
 			"styleIds": [
 				"k-sah9g4r9"
 			],
-			"customTitle": "Verified option",
+			"customTitle": "Review filter option",
 			"children": [
 				"k-3ydajdf5"
 			]
@@ -2168,7 +2168,7 @@
 				"type": "filter-list",
 				"collectionFilter": {
 					"type": "filter",
-					"key": "review_verified",
+					"key": "review_filter",
 					"overflow": "load_more",
 					"limit": "",
 					"limitEnabled": false,
@@ -2183,7 +2183,7 @@
 			"styleIds": [
 				"k-ygmn0u9i"
 			],
-			"customTitle": "Verified filter",
+			"customTitle": "Review filter",
 			"children": [
 				"k-ue992igq"
 			]
@@ -4431,7 +4431,8 @@
 			"type": "class",
 			"name": "k sah9g4r9",
 			"variant": {
-				"md": "display:flex;"
+				"md": "display:flex;column-gap:20px;white-space:nowrap;",
+				"mobile": "display:grid;grid-template-columns:1fr 1fr;row-gap:8px;"
 			}
 		},
 		"k-ygmn0u9i": {
