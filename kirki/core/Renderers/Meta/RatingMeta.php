@@ -73,7 +73,7 @@ class RatingMeta extends EcomMeta
     }
 
     /**
-     * Also used by RatingInstance (the kirki_ecommerce_rating render option).
+     * Also used by RatingStarGroupItems.
      *
      * @param array $options Render options.
      * @return float|null The review's rating inside a review item, else the product's average; null without one.

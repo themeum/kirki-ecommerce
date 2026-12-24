@@ -37,8 +37,8 @@ class RatingStarGroupItems extends EcomItems
             return '';
         }
 
-        $rating  = RatingMeta::rating_from($options);
-        $stars   = $this->stars_by_state($props['elements'] ?? []);
+        $rating = RatingMeta::rating_from($options);
+        $stars  = $this->stars_by_state($props['elements'] ?? []);
         if (null === $rating || !isset($stars['active'], $stars['inactive'])) {
             return parent::render($props);
         }
@@ -54,7 +54,9 @@ class RatingStarGroupItems extends EcomItems
         if ($tags->next_tag()) {
             $tags->set_attribute('data-rating', (string) $rating);
             $tags->set_attribute('role', 'img');
-            $tags->set_attribute('aria-label', sprintf(__('Rated %s out of 5', 'kirki-ecommerce'), number_format_i18n($rating, 1)));
+            /* translators: %s: rating, e.g. 4.2 */
+            $label = __('Rated %s out of 5', 'kirki-ecommerce');
+            $tags->set_attribute('aria-label', sprintf($label, number_format_i18n($rating, 1)));
         }
 
         return $tags->get_updated_html();

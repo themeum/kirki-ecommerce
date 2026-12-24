@@ -159,7 +159,7 @@ This `kirki-ecom-meta` has `type: "product-title"` and sample `contents` contain
 
 ### Rating and reviews: `k-mchucm43`, `k-x3ux5h9k`, `k-dwwae5t3`
 
-These are `rating`, `rating-average`, and `rating-count` metas. `MetaFactory` maps them to `RatingMeta`, `RatingAverageMeta`, and `RatingCountMeta`. **Those classes currently extend the base meta renderer without overriding `value()` or `render()`.** Consequently, the five child SVG stars and the sample `4.9` and `(182 reviews)` strings in this prebuilt remain as designed in PHP output; `ProductResource::to_array()` does not fill a rating in these classes. In the canvas, the `rating` meta renders its five SVG children and the other two show their sample contents. Do not assume these three nodes read a live product review count merely because they use ecommerce meta names.
+These are `rating`, `rating-average`, and `rating-count` metas. `MetaFactory` maps them to `RatingMeta`, `RatingAverageMeta`, and `RatingCountMeta`. They read `rating_average` and `review_count` from `$options['kirki_ecommerce_product']`, which `ProductResource::to_array()` fills. `RatingMeta` marks the stars up to the rounded average with `data-rating-active`, `RatingAverageMeta` replaces the sample `4.9`, and `RatingCountMeta` turns `(182 reviews)` into the real count, e.g. `(1 review)`. Without a product the sample stars and texts remain. With reviews switched off in the store settings all three render nothing. In the canvas, the `rating` meta renders its five SVG children, `rating-average` shows the picked product's average when it has one, and `rating-count` shows its sample contents.
 
 ### Product description: `k-2d3eqvjq`
 
