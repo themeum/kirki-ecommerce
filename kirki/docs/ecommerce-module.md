@@ -49,7 +49,7 @@ Dropdowns (the sort and the currency wrapper) take the Show on / Dismiss setting
 navigation element itself. The right panel (`EcomWrapper/CustomSettings/DropdownSettings.js`) stores `properties.dropdown`:
 `{ showOn: click | hover | always, dismissOn: click | mouseleave }`. `EcomWrapper::dropdown()` renders it as
 `data-dropdown` and `data-dropdown-dismiss` (default click / click, so a wrapper without settings works as before).
-`src/preview/scripts/dropdown/dropdown.js` opens and closes it (`data-open` on the wrapper; click outside, Escape and a pick close it) and
+`src/preview/scripts/dropdown/dropdown.js` opens and closes it (`data-open` on the wrapper; click outside, Escape and a pick close it; with Dismiss `mouseleave` it closes 300 ms after the pointer leaves, so the pointer can cross the gap to the list) and
 `styles/dropdown.scss` hides the list while it is closed. The trigger is `[data-dropdown-trigger]` or the older
 `[data-filter-dropdown]`, the list `[data-dropdown-list]` or the sort's option list. The list is a normal design block, so the designer
 styles it freely (position, animation, size); it does not need `display:none`. On the canvas the list is hidden, as a Kirki navigation item hides its sub menu, until the wrapper or something inside it is selected (or Show on is Always), so the open state is designed on its own (`useSelectionInside` in `EcomWrapper/index.js`, which uses `kirki.subscribe`).

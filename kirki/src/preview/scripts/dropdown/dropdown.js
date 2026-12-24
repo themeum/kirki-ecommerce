@@ -9,6 +9,8 @@
 export const ROOT_SELECTOR = '[data-dropdown]';
 const TRIGGER_SELECTOR = '[data-dropdown-trigger], [data-filter-dropdown]';
 const LIST_SELECTOR = '[data-dropdown-list], [kirki-ecom-items][data-page]';
+// Time to cross the gap between the trigger and the list, which is outside the wrapper.
+const LEAVE_DELAY = 300;
 
 /**
  * @param {HTMLElement} root The dropdown wrapper.
@@ -54,7 +56,9 @@ document.addEventListener('mouseover', (event) => {
 document.addEventListener('mouseout', (event) => {
 	const root = event.target instanceof Element ? event.target.closest(ROOT_SELECTOR) : null;
 	if (!root || root.dataset.dropdown === 'always' || isDismissOnClick(root) || root.contains(event.relatedTarget)) return;
-	setDropdownOpen(root, false);
+	setTimeout(() => {
+		if (!root.matches(':hover')) setDropdownOpen(root, false);
+	}, LEAVE_DELAY);
 });
 
 document.addEventListener('keydown', (event) => {
