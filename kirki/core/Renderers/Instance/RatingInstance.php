@@ -1,6 +1,6 @@
 <?php
 
-/** Rating instance: the product's rating, or its no-review state. */
+/** Rating and rating-stars instances: the product's rating, or its no-review state. */
 
 namespace Kirki\EcommerceElements\Renderers\Instance;
 
@@ -16,8 +16,9 @@ defined('ABSPATH') || exit;
  * no-review when the product has no approved reviews, else default. The elements inside read the rating
  * from the kirki_ecommerce_product render option themselves (RatingMeta::rating_from()). The root gets
  * kirki-ecom-instance="rating", so scripts/review/review.js replaces the whole instance after a review
- * is sent or deleted, and the state can change. It renders nothing when reviews are off; the library
- * preview still shows it.
+ * is sent or deleted, and the state can change. rating-stars has no states: it only needs that marker, as
+ * the ids of the elements inside an asset are new on every render. Both render nothing when reviews are
+ * off; the library preview still shows them.
  */
 class RatingInstance extends EcomInstance
 {

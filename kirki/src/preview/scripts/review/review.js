@@ -84,7 +84,10 @@ const refreshReviews = async () => {
 		// Inside a rating instance that was replaced just before.
 		if (!element.isConnected) return;
 		const id = element.getAttribute(idAttribute);
-		const next = id && fresh.querySelector(`[${idAttribute}="${CSS.escape(id)}"]`);
+		if (!id) return;
+		// Ids repeat in the items of a collection (product cards), so match by position too.
+		const selector = `[${idAttribute}="${CSS.escape(id)}"]`;
+		const next = fresh.querySelectorAll(selector)[[...document.querySelectorAll(selector)].indexOf(element)];
 		if (!next) return;
 		const node = document.importNode(next, true);
 		element.replaceWith(node);
