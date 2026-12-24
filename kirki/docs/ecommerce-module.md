@@ -649,11 +649,15 @@ separate elements, so the designer places and styles each one.
 kirki-ecom-form       type: review          <form kirki-ecom-form="review" novalidate data-endpoint data-method>
 ├─ div (Kirki)                              a field group
 │  ├─ label (Kirki)
-│  ├─ kirki-ecom-input  type: textarea      properties.field: content (name, value, minlength, maxlength)
-│  ├─ kirki-ecom-meta   type: field-error   properties.field: content (hidden while empty, role alert)
-│  └─ kirki-ecom-meta   type: field-count   properties.field: content ("42 / 1500")
-├─ kirki-ecom-input     type: rating        properties.field: rating; children with data-rating-value="1".."5"
-├─ kirki-ecom-meta      type: rating-label  the word of the picked rating ("Very good")
+│  ├─ kirki-ecom-item   type: field-state   state: default   (side by side in the group)
+│  │  ├─ kirki-ecom-input  type: textarea  properties.field: content (name, value, minlength, maxlength)
+│  │  └─ kirki-ecom-meta   type: field-count  properties.field: content ("42 / 1500")
+│  └─ kirki-ecom-item   type: field-state   state: error
+│     ├─ kirki-ecom-input  type: textarea  properties.field: content (the input as designed for errors)
+│     ├─ kirki-ecom-meta   type: field-error  properties.field: content (hidden while empty, role alert)
+│     └─ kirki-ecom-meta   type: field-count  properties.field: content
+├─ div (Kirki)                              the rating field: field-state default (rating input + rating-label) and error
+│                                           (its own rating input + label + field-error), as above
 ├─ kirki-ecom-meta      type: form-message  the server's message after a submit (aria-live)
 ├─ kirki-ecom-action    type: form-submit   <button type="submit">
 ├─ kirki-ecom-action    type: form-cancel   resets the form, closes the global asset it is in
@@ -673,7 +677,17 @@ kirki-ecom-form       type: review          <form kirki-ecom-form="review" noval
   gets a hidden text input that people leave empty.
   The `form` template follows the Figma states: `submitting` (a blue "Submitting…" bar), `success` (a box with the
   server message and a `form-cancel` "Done" button) and `fail` (a box with the server message and a `form-retry`
-  "Try again" button). The "title too short" design is not a state: it is the `field-error` meta under the field.
+  "Try again" button).
+- Field states: a field has one `kirki-ecom-item` type `field-state` (`FieldStateItem`, `properties.state` default |
+  error) per state, side by side in its group, each with its own blocks, like a collection's Items / Empty /
+  Loading. This covers the text fields and the rating. The right panel of the `kirki-ecom-input` inside a state item
+  has State (`settings.preview` on the state items, `EcomInput/index.js`): it sets the preview on all state items of
+  the group, and the canvas shows only the previewed state's blocks. On the page the server renders every state (`data-field-state`), hides
+  all but `default` (`data-element_hide`) and disables their inputs. `form.js` (`setFieldState`) shows the error
+  blocks while the field is invalid and disables the default ones, moves the typed value, the picked rating
+  and the focus to the input that shows, and goes back when the field passes. Only the shown state's input is
+  sent, and only shown inputs are checked. A `field-error` meta outside a field state still works (`setError`
+  shows it). The review prebuilts (`review-form`, `reviews-section`, `product-details`) ship every field this way.
 - Script (`src/preview/scripts/form/form.js`): on submit it checks the same rules in the browser, sends the
   form as JSON to `data-endpoint` (a full URL from `UrlHelper`) with `X-WP-Nonce`, shows the states, and puts the first message of
   each field of a 422 answer (`errors`) in its `field-error` meta. On success it dispatches

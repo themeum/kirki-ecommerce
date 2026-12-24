@@ -22,7 +22,7 @@ The `submit-review` action SHALL show one state from the backend eligibility ans
 - **THEN** the action shows the `edit` state
 
 ### Requirement: Submit a review
-The review form SHALL send a new review to `POST /products/{id}/reviews`, with the guest name and email only when the eligibility answer needs them, and the empty honeypot field. After a success the review list, the summary and the write button SHALL reload. With manual moderation the form SHALL show the backend message and the list SHALL NOT show the pending review.
+The review form SHALL send a new review to `POST /account/reviews`, with the product id and the empty honeypot field. Only logged-in visitors review, so the form SHALL NOT have a name or email field. After a success the review list, the summary and the write button SHALL reload. With manual moderation the form SHALL show the backend message and the list SHALL NOT show the pending review.
 
 #### Scenario: Auto moderation
 - **WHEN** a customer sends a valid review and `review_moderation` is `auto`

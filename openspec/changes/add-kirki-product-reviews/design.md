@@ -7,7 +7,7 @@ See `proposal.md` for the motivation and `specs/` for the behaviour. This design
 What exists today and shapes the approach:
 
 - **Backend contract.** `ReviewService::paginated_for_product(int $product_id, ReviewListFilterDTO $filters)` gives a page of approved reviews (`id`, `rating`, `title`, `content`, `author_name`, `is_verified`, `created_at`, `replies`). `ReviewService::summary(int $product_id)` gives `count`, `average`, `breakdown` (5 to 1) and `verified_count`. `ReviewService::review_count()` and `rating_average()` read the aggregates that `ProductService::paginated(..., $with_ratings = true)` loads. `ReviewEligibilityService::check(int $product_id, int $user_id)` gives `can_review`, `reason`, `would_be_verified`, `requires_guest_fields` and `own_review`. The list filters are `rating` (1 to 5) and `verified`; the sorts are `created_at` and `rating`, `asc` or `desc`.
-- **Backend REST** (used by the browser): `POST /products/{id}/reviews` (guest fields `author_name`, `author_email`, honeypot `hp_url`, throttled 5 a minute), `PUT /account/reviews/{id}`, `DELETE /account/reviews/{id}`. Errors: 422 with `errors` keyed by field; 401, 403, 404 or 409 with a reason from the eligibility rule.
+- **Backend REST** (used by the browser): `POST /account/reviews` (logged-in customers only, honeypot `website`; correction 2026-12-21), `PUT /account/reviews/{id}`, `DELETE /account/reviews/{id}`. Errors: 422 with `errors` keyed by field; 401, 403, 404 or 409 with a reason from the eligibility rule.
 - **Settings.** `is_enabled_reviews` (master switch) and `is_enabled_star_ratings` (draw stars or not), plus the backend's `review_permission` and `review_moderation`. The module reads them through the backend services; it adds no setting.
 - **Module pattern.** Each `kirki-ecom-*` element has a factory keyed by `properties.type`, a base class and a canvas component. Rendering goes through `ElementGenerator`. `kirki-ecom-wrapper` types `review-form-popup`, `rating`, `rating-breakdown` and `rating-stars`, `kirki-ecom-meta` types `rating`, `rating-average` and `rating-count`, `kirki-ecom-action` type `submit-review` and the items type `review-images` exist as stubs.
 - **Filters today.** `FilterWrapper`, `FilterItems`, `FilterController` (`/filters/render`, `/filters/count`) and `kirki/src/preview/scripts/filter/` work only with product collections (`PRODUCTS_TYPE` in `constants.js`, `ProductCollection` in the controller). Filter values live in the page URL (`?filter[color]=1,2`, `?sort=`).
@@ -43,19 +43,20 @@ kirki-ecom-form   type: review | (later: coupon, checkout-…)   FormFactory
 │  REST nonce, hidden context (product_id, review_id), honeypot field
 ├─ div (Kirki)                       one field group; the designer styles it
 │  ├─ label (Kirki)
+│  │  the blocks below sit in one kirki-ecom-item type: field-state per state (default | error)
 │  ├─ kirki-ecom-input  type: text | email | textarea | rating | hidden   InputFactory
-│  │     properties.field = server key (title, content, rating, author_name, author_email)
+│  │     properties.field = server key (title, content, rating)
 │  │     Base EcomInput: name, value, required, minlength, maxlength from the form class
 │  ├─ kirki-ecom-meta   type: field-error  (properties.field)
 │  └─ kirki-ecom-meta   type: field-count  ("0 / 1500")
 ├─ kirki-ecom-action  type: form-submit | form-cancel
-└─ kirki-ecom-item    type: form-state  (default | submitting | success | fail)
+└─ instance           assetId: form  (default | submitting | success | fail)
 ```
 
-- Only two new elements, because a form and an input need their own tag, attributes and behaviour. Field groups and labels are plain Kirki elements. Errors and counters are metas, submit and cancel are actions, states use the `FilterApplyStateItem` pattern.
-- **Rules live in the form class.** `ReviewForm::fields()` returns each field with its rules, copied from the backend request (`rating` 1 to 5 required, `title` up to 150, `content` 20 to 1500 when given, `author_name` up to 255, `author_email` up to 191). `EcomInput` writes them as HTML attributes. The server stays the authority; the browser check only saves a round trip.
+- Only two new elements, because a form and an input need their own tag, attributes and behaviour. Field groups and labels are plain Kirki elements. Errors and counters are metas, submit and cancel are actions. The form states are an instance of the `form` library asset, and the field states are items (corrections 2026-12-21 and 2026-12-23).
+- **Rules live in the form class.** `ReviewForm::fields()` returns each field with its rules, copied from the backend request (`rating` 1 to 5 required, `title` up to 150, `content` 20 to 1500 when given). `EcomInput` writes them as HTML attributes. The server stays the authority; the browser check only saves a round trip.
 - **The rating input** is a `kirki-ecom-input` type `rating`: a radio group of 5 stars with a hidden value, plus a label meta that shows the word for the value (Poor … Excellent). The star icons are child elements, so the designer can change them.
-- **One shared script** (`kirki/src/preview/scripts/form/`): checks the fields, sends the form as JSON to `data-endpoint` with `X-WP-Nonce`, writes 422 `errors` into the matching `field-error` metas, shows the `form-state`, and fires `kirki-ecom:form-submitted` with `{ type, response }`. It knows nothing about reviews.
+- **One shared script** (`kirki/src/preview/scripts/form/`): checks the fields, sends the form as JSON to `data-endpoint` with `X-WP-Nonce`, writes 422 `errors` into the matching `field-error` metas, switches the states of the form instance and of the fields, and fires `kirki:ecom-form-submitted` with `{ type, data }`. It knows nothing about reviews.
 - **A new form type later:** one form class (rules and endpoint), one preset. Inputs, errors, states and the script stay the same.
 - Alternative considered: a `kirki-ecom-wrapper` type `form` and action types for inputs. Rejected: a wrapper is not a `<form>`, and input attributes would spread over the action renderers.
 
@@ -85,10 +86,10 @@ kirki-ecom-form   type: review | (later: coupon, checkout-…)   FormFactory
 
 ### 7. Review form and the write button
 
-- The review form is a prebuilt (`kirki-ecom-form` type `review`) that the designer drops on the page; it is not a library asset and not in a popup (correction 2026-12-14). `ReviewForm` sets `data-endpoint`: `POST /products/{id}/reviews` for a new review, or `PUT /account/reviews/{id}` with the own review's values for an edit.
-- The `submit-review` action renders one of four states from `ReviewEligibilityService::check()`: `write` (`can_review`), `edit` (`own_review` present), `login` (`login_required`, links to the account login page), `blocked` (other reasons, with a translated note: `purchase_required` "Only verified buyers can review this product", `disabled` hides the action). Guest name and email field groups show only when `requires_guest_fields` is true (a condition from decision 5 on the form context).
+- The review form is a prebuilt (`kirki-ecom-form` type `review`) that the designer drops on the page; it is not a library asset and not in a popup (correction 2026-12-14). `ReviewForm` sets `data-endpoint`: `POST /account/reviews` for a new review, or `PUT /account/reviews/{id}` with the own review's values for an edit.
+- The `submit-review` action renders one of four states from `ReviewEligibilityService::check()`: `write` (`can_review`), `edit` (`own_review` present), `login` (`login_required`, links to the account login page), `blocked` (other reasons, with a translated note: `purchase_required` "Only verified buyers can review this product", `disabled` hides the action). Only logged-in visitors review, so the form has no name or email field (correction 2026-12-21).
 - The own review's "Delete" link is a `kirki-ecom-action` type `delete-review` that calls `DELETE /account/reviews/{id}` after a confirm step in the page (no browser `confirm()`).
-- After `kirki-ecom:form-submitted` with type `review`, the review script reloads the review collection (`reloadCollection()`), the summary and the write button. With `manual` moderation the success state shows the backend message ("waits for approval"), and the list does not change.
+- After `kirki:ecom-form-submitted` with type `review`, the review script reloads the review collection (`reloadCollection()`), the summary and the write button. With `manual` moderation the success state shows the backend message ("waits for approval"), and the list does not change.
 
 ### 8. Files
 
@@ -102,7 +103,9 @@ kirki/core/Renderers/Meta/                                RatingMeta, RatingAver
                                                           FieldErrorMeta, FieldCountMeta, ReviewTotalMeta, ReviewShowingMeta,
                                                           ReviewTimeMeta and review field metas
 kirki/core/Renderers/Actions/                             SubmitReviewAction (states), FormSubmitAction, DeleteReviewAction
-kirki/core/Renderers/Item/FormStateItem.php               new
+kirki/core/Renderers/Item/FieldStateItem.php              new; one state of a field
+kirki/core/Renderers/Instance/FormInstance.php            new; the states of the form asset
+kirki/assets/presets/templates/form/                      new `form` asset; listed in index.json
 kirki/core/Renderers/Wrapper/RatingBreakdownWrapper.php   new; rating-stars wrapper
 kirki/core/VisibilityConditions.php                       new; hooked in KirkiCore
 kirki/core/Renderers/Wrapper/FilterWrapper.php, Items/Base/FilterItems.php, Http/Controllers/FilterController.php
@@ -178,3 +181,14 @@ kirki/docs/ecommerce-module.md, product-details.md, README.md
 - **Product Details is a prebuilt**, not a library asset, so task 5.2 needs no version bump. Its root becomes a column, with a new "Product main" row for the gallery and the information, then the review section.
 - **Star colors.** `src/preview/scripts/review/styles/rating.scss` dims stars without `data-rating-active`, because Kirki class styles cannot target that attribute.
 - **Reload after a change** uses a fresh page load and replaces parts by Kirki id, instead of new JSON endpoints, so the server stays the single renderer.
+
+2026-12-21, form states and guest reviews:
+
+- **The form states are a library instance.** Each form holds an `instance` of the `form` asset (`assets/presets/templates/form/base.json`), a `states` root with `default` (empty), `submitting`, `success` and `fail`, like add to cart. `FormInstance` renders every state as `data-form-state` and hides all but `default`; `form.js` switches them. `FormStateItem`, the `form-state` item type and the State setting of the form are removed. Reason: the designer edits the messages once in Library Edit, not in every form. A `form-state` item in page data or a prebuilt no longer hides, so all its states would show at once: do not bring those blocks back when the prebuilt JSON is exported again.
+- **No guest reviews.** The backend takes reviews from logged-in customers only (`POST /account/reviews`). The guest name and email fields and the `requires_guest_fields` condition are removed. This replaces the 2026-12-14 note about that condition.
+
+2026-12-23, field states:
+
+- **A field has one block per state.** `kirki-ecom-item` type `field-state` (`FieldStateItem`, `properties.state` `default` or `error`) holds the input as designed for that state, and in `error` also the `field-error` meta. The rating works the same way. The input's right panel has a State setting that picks the state the canvas shows (`settings.preview`).
+- **Only the shown input counts.** The server disables the inputs of the hidden state. `setFieldState()` in `form.js` switches the blocks, moves the value, the rating and the focus, and enables the shown input, so each field is sent once.
+- **No `error` state in the `form` asset.** The form instance covers the whole form; field errors belong to the fields. An `error` state in the asset was tried and dropped because it repeated the field states.

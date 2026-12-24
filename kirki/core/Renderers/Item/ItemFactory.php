@@ -26,6 +26,7 @@ class ItemFactory
         'product'         => ProductItem::class,
         'filter-apply-state' => FilterApplyStateItem::class,
         'action-state'    => ActionStateItem::class,
+        'field-state'     => FieldStateItem::class,
         'cart'            => CartItem::class,
         'currency-option' => CurrencyOptionItem::class,
         'product-image'   => ProductImageItem::class,

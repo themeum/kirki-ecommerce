@@ -25,23 +25,57 @@ The form script SHALL check each field against its rules before it sends the for
 - **THEN** the form is not sent and the text field's error meta says the text needs at least 20 characters
 
 #### Scenario: Server refuses a field
-- **WHEN** the server answers 422 with `errors.author_email`
-- **THEN** the email field's error meta shows the server message
+- **WHEN** the server answers 422 with `errors.title`
+- **THEN** the title field shows its error state and its error meta shows the server message
 
-### Requirement: Counters and states
-A `field-count` meta SHALL show the current length and the maximum of its field while the shopper types. A `form-state` item SHALL show `default`, `submitting`, `success` or `fail`. After a successful answer the script SHALL fire the `kirki-ecom:form-submitted` event with the form type and the response.
+### Requirement: Counters
+A `field-count` meta SHALL show the current length and the maximum of its field while the shopper types.
 
 #### Scenario: Counter
 - **WHEN** a shopper types 42 characters in a field with a maximum of 1500
 - **THEN** the counter shows "42 / 1500"
 
+### Requirement: Form states come from the form instance
+A form SHALL show its states through an `instance` of the `form` library asset inside it. The asset SHALL have the states `default` (empty), `submitting`, `success` and `fail`, and no state for a field error. The page SHALL render every state and show only the current one, `default` first. The form SHALL NOT hold its own state blocks, and its settings SHALL NOT have a State control: the designer edits the states in Library Edit. After a successful answer the script SHALL fire the `kirki:ecom-form-submitted` event with the form type and the response.
+
+#### Scenario: Page load
+- **WHEN** a shopper opens a page with a review form
+- **THEN** the `submitting`, `success` and `fail` states of the instance are in the page and hidden
+
 #### Scenario: Success event
 - **WHEN** the server accepts a review form
-- **THEN** the success state shows and `kirki-ecom:form-submitted` fires with type `review`
+- **THEN** the instance shows its `success` state and `kirki:ecom-form-submitted` fires with type `review`
+
+#### Scenario: Try again after a failure
+- **WHEN** the instance shows its `fail` state and the shopper clicks "Try again"
+- **THEN** the instance shows its `default` state and the fields keep the typed values
+
+#### Scenario: Edit the messages once
+- **WHEN** a designer changes the success message of the `form` asset in Library Edit
+- **THEN** every form that uses the asset shows the new message
+
+### Requirement: Field states
+A field SHALL have one `kirki-ecom-item` of type `field-state` for each of its states, `default` and `error`, side by side in the field group. Each SHALL hold its own blocks: the input as designed for that state, and in the `error` state the `field-error` meta. The page SHALL show the `default` state first, with the inputs of the hidden state disabled. The script SHALL show the `error` state while the field is invalid and the `default` state again when it passes. It SHALL move the typed value, the picked rating and the focus to the input that shows. Only the input of the shown state SHALL be checked and sent. A `field-error` meta outside a field state SHALL still work.
+
+#### Scenario: Invalid field
+- **WHEN** a shopper sends the form with 10 characters of review text
+- **THEN** the text field shows its `error` state with the message and the same 10 characters, and its default input is disabled
+
+#### Scenario: Field is fixed
+- **WHEN** the shopper types until the text has 20 characters
+- **THEN** the field shows its `default` state with the same text and keeps the focus
+
+#### Scenario: Rating
+- **WHEN** a shopper sends the form without a rating
+- **THEN** the rating field shows its `error` state, with its own stars and message
+
+#### Scenario: Design the error state
+- **WHEN** a designer selects an input in a field state and sets State to Error
+- **THEN** the canvas shows the `error` blocks of that field and hides its `default` blocks
 
 ### Requirement: Reusable for other forms
-A new form type SHALL need only a form class (fields, rules, endpoint) and a preset. The input, meta, action and item renderers and the form script SHALL NOT need a change for a new form type.
+A new form type SHALL need only a form class (fields, rules, endpoint) and a preset. The input, meta, action, item and instance renderers and the form script SHALL NOT need a change for a new form type.
 
 #### Scenario: Coupon form later
 - **WHEN** a developer adds a form type `coupon` with one field `code`
-- **THEN** the existing input, error meta, submit action, state item and script work for it without a change
+- **THEN** the existing input, field states, error meta, submit action, form instance and script work for it without a change

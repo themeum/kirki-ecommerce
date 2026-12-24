@@ -86,7 +86,7 @@ defined('ABSPATH') || exit;
  *     og_image: string,               // URL; else the featured image
  *     category_title: string,         // the first category's name
  *     category_ids: list<int>,        // all its categories, for collection field filters
- *     price_values: array<string, float|string>, // the numbers behind the price fields; '' when none
+ *     number_values: array<string, float|string>, // the numbers behind the formatted price and rating fields; '' when none
  *     review_count: int,              // approved reviews; 0 when reviews are off
  *     rating_average: string,         // one decimal, e.g. '4.2'; '' without reviews
  *     media: list<Image>,             // gallery images
@@ -336,7 +336,9 @@ class ProductResource
         // The product list and find() load the categories with the product.
         $item['category_title'] = $model ? wp_strip_all_tags((string) ($model->categories->first()->name ?? '')) : '';
         $item['category_ids']   = $model ? array_map('intval', $model->categories->pluck('id')->all()) : [];
-        $item['price_values']   = [
+        $item['number_values']  = [
+            // Rounded like the shown rating, so "equals 4.2" matches a product showing 4.2.
+            'rating_average'            => null === $summary['average'] ? '' : round($summary['average'], 1),
             'base_price'                => $product['base_price'] ?? '',
             'base_sale_price'           => $product['base_sale_price'] ?? '',
             'display_price'             => $product['display_price'] ?? '',
