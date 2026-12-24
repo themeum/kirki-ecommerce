@@ -44,4 +44,16 @@ class Refund extends Model
     {
         return $this->belongs_to(Order::class, 'order_id');
     }
+
+    /**
+     * Define what this refund pays back. A custom amount refund from an import has no entries.
+     *
+     * @since 1.1.1
+     *
+     * @return \Kirki\Ecommerce\Framework\Database\Query\Relations\HasMany
+     */
+    public function items()
+    {
+        return $this->has_many(RefundItem::class, 'refund_id');
+    }
 }

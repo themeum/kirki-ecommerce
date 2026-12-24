@@ -90,6 +90,8 @@ examples:
                 "checkout.session.async_payment_succeeded",
                 "checkout.session.async_payment_failed",
                 "charge.refunded",
+                "refund.updated",
+                "refund.failed",
                 "charge.dispute.created",
                 "charge.dispute.closed",
                 "charge.succeeded"

@@ -259,14 +259,16 @@ class OrderActivityManager
      *
      * @param Order  $order
      * @param Refund $refund
+     * @param int    $restocked_quantity Units that went back to stock.
      * @return OrderActivity
      */
-    public function partially_refunded(Order $order, Refund $refund)
+    public function partially_refunded(Order $order, Refund $refund, int $restocked_quantity = 0)
     {
         return $this->record($order->id, OrderActivityType::PARTIALLY_REFUNDED, [
             'amount' => $refund->invoiced_amount,
             'currency_code' => $order->currency_code,
-        ], $this->resolve_author($refund->created_by));
+            'restocked_quantity' => $restocked_quantity,
+        ], $this->resolve_author());
     }
 
     /**
@@ -276,14 +278,16 @@ class OrderActivityManager
      *
      * @param Order  $order
      * @param Refund $refund
+     * @param int    $restocked_quantity Units that went back to stock.
      * @return OrderActivity
      */
-    public function refunded(Order $order, Refund $refund)
+    public function refunded(Order $order, Refund $refund, int $restocked_quantity = 0)
     {
         return $this->record($order->id, OrderActivityType::REFUNDED, [
             'amount' => $refund->invoiced_amount,
             'currency_code' => $order->currency_code,
-        ], $this->resolve_author($refund->created_by));
+            'restocked_quantity' => $restocked_quantity,
+        ], $this->resolve_author());
     }
 
     /**
@@ -305,7 +309,25 @@ class OrderActivityManager
     }
 
     /**
-     * Record that a refund was deleted from an order.
+     * Record that the reason or the gateway reference of a pending refund was changed.
+     *
+     * @since 1.1.1
+     *
+     * @param Order  $order
+     * @param Refund $refund
+     * @return OrderActivity
+     */
+    public function refund_updated(Order $order, Refund $refund)
+    {
+        return $this->record($order->id, OrderActivityType::REFUND_UPDATED, [
+            'amount' => $refund->invoiced_amount,
+            'currency_code' => $order->currency_code,
+            'reason' => $refund->reason,
+        ], $this->resolve_author());
+    }
+
+    /**
+     * Record that a refund was cancelled and removed from an order.
      *
      * @since 1.0.0
      *
@@ -413,6 +435,8 @@ class OrderActivityManager
                 return $this->describe_refunded($metadata);
             case OrderActivityType::REFUND_REQUESTED:
                 return $this->describe_refund_requested($metadata);
+            case OrderActivityType::REFUND_UPDATED:
+                return $this->describe_refund_updated($metadata);
             case OrderActivityType::REFUND_DELETED:
                 return $this->describe_refund_deleted($metadata);
             default:
@@ -586,7 +610,7 @@ class OrderActivityManager
         }
 
         /* translators: %s: refund amount */
-        return sprintf(__('Partial refund of %s issued.', 'kirki-ecommerce'), $amount);
+        return sprintf(__('Partial refund of %s issued.', 'kirki-ecommerce'), $amount) . $this->describe_restock($metadata);
     }
 
     /**
@@ -606,7 +630,7 @@ class OrderActivityManager
         }
 
         /* translators: %s: refund amount */
-        return sprintf(__('Refund of %s issued.', 'kirki-ecommerce'), $amount);
+        return sprintf(__('Refund of %s issued.', 'kirki-ecommerce'), $amount) . $this->describe_restock($metadata);
     }
 
     /**
@@ -630,6 +654,46 @@ class OrderActivityManager
     }
 
     /**
+     * Describe the units that a completed refund put back to stock.
+     *
+     * @since 1.1.1
+     *
+     * @param array<string, mixed> $metadata Stored activity metadata.
+     * @return string A sentence with a space before it, or an empty string when nothing was restocked.
+     */
+    protected function describe_restock(array $metadata)
+    {
+        $quantity = (int) ($metadata['restocked_quantity'] ?? 0);
+
+        if ($quantity <= 0) {
+            return '';
+        }
+
+        /* translators: %d: number of units */
+        return ' ' . sprintf(_n('%d item restocked.', '%d items restocked.', $quantity, 'kirki-ecommerce'), $quantity);
+    }
+
+    /**
+     * Describe a refund-updated activity from its stored metadata.
+     *
+     * @since 1.1.1
+     *
+     * @param array<string, mixed> $metadata Stored activity metadata.
+     * @return string
+     */
+    protected function describe_refund_updated(array $metadata)
+    {
+        $amount = $this->format_amount($metadata);
+
+        if (empty($amount)) {
+            return __('Refund updated.', 'kirki-ecommerce');
+        }
+
+        /* translators: %s: refund amount */
+        return sprintf(__('Refund of %s updated.', 'kirki-ecommerce'), $amount);
+    }
+
+    /**
      * Describe a refund-deleted activity from its stored metadata.
      *
      * @since 1.0.0
@@ -642,11 +706,11 @@ class OrderActivityManager
         $amount = $this->format_amount($metadata);
 
         if (empty($amount)) {
-            return __('Refund deleted.', 'kirki-ecommerce');
+            return __('Refund cancelled.', 'kirki-ecommerce');
         }
 
         /* translators: %s: refund amount */
-        return sprintf(__('Refund of %s deleted.', 'kirki-ecommerce'), $amount);
+        return sprintf(__('Refund of %s cancelled.', 'kirki-ecommerce'), $amount);
     }
 
     /**

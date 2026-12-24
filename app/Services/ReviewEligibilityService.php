@@ -5,6 +5,7 @@ namespace Kirki\Ecommerce\App\Services;
 defined('ABSPATH') || exit;
 
 use Kirki\Ecommerce\App\Constants\Order\FulfillmentStatus;
+use Kirki\Ecommerce\App\Constants\Order\PaymentStatus;
 use Kirki\Ecommerce\App\Constants\Product\ProductStatus;
 use Kirki\Ecommerce\App\Constants\Review\ReviewIneligibleReason;
 use Kirki\Ecommerce\App\Constants\Review\ReviewPermission;
@@ -352,7 +353,7 @@ class ReviewEligibilityService
     }
 
     /**
-     * Find the newest order with a product that is still on its way to the user.
+     * Find the newest order with a product that is still on its way to the user. A refunded order is not.
      *
      * @since 1.1.0
      *
@@ -364,6 +365,7 @@ class ReviewEligibilityService
     {
         return Order::query()
             ->where_not_in('fulfillment_status', [FulfillmentStatus::DELIVERED, FulfillmentStatus::CANCELLED, FulfillmentStatus::RETURNED])
+            ->where('payment_status', '!=', PaymentStatus::REFUNDED)
             ->where_has('customer', fn($customers) => $customers->where('user_id', $user_id))
             ->where_has('items', fn($items) => $items->where('product_id', $product_id))
             ->order_by('id', 'desc')

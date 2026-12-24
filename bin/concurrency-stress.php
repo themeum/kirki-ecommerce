@@ -195,7 +195,7 @@ switch ($mode) {
             if ($scenario === 'refund') {
                 Order::where('id', $state['order_id'])->update(['payment_status' => 'paid', 'fulfillment_status' => 'delivered']);
                 $order = Order::find($state['order_id']);
-                $state['refundable'] = (int) ($order->invoiced_total - $order->invoiced_shipping_total);
+                $state['refundable'] = (int) $order->invoiced_total;
             }
         }
 

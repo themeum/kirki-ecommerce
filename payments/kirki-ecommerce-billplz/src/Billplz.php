@@ -569,8 +569,17 @@ class Billplz extends PaymentProvider
     // -------------------------------------------------------------------------
 
     /**
-     * Refuse a refund. Billplz has no refund API for bills, and CreateRefundAction ignores the
-     * return value, so only an exception stops the local refund.
+     * Tell core that Billplz has no refund API for bills. The merchant sends the money and completes the refund.
+     *
+     * @return bool
+     */
+    public function supports_refund()
+    {
+        return false;
+    }
+
+    /**
+     * Refuse a refund. Core up to 1.1.0 does not ask supports_refund() and calls this method.
      *
      * @param Order  $order
      * @param Refund $refund

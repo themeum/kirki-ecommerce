@@ -171,8 +171,160 @@ examples:
               ],
               "created_at": "2026-02-02 05:31:17"
             },
-            "message": "Refund processed successfully.",
+            "message": "Refund requested",
             "success": true
+          }
+  - name: 200 Response, items and shipping
+    description: Success. Only the fields about the refund are shown.
+    request:
+      url: "{{baseUrl}}/orders/2/refunds"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "items": [
+              {
+                "order_item_id": 2,
+                "quantity": 1
+              }
+            ],
+            "include_shipping": true,
+            "should_restock": true,
+            "reason": "Damaged"
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "id": 1,
+              "status": "paid_unfulfilled",
+              "fulfillment_status": "unfulfilled",
+              "is_refund_initiated": true,
+              "payment_status": "paid",
+              "refunds": [
+                {
+                  "id": 1,
+                  "invoiced_amount_money_object": {
+                    "raw": 60,
+                    "display": "$60.00",
+                    "currency": {
+                      "code": "USD",
+                      "symbol": "$"
+                    }
+                  },
+                  "type": "partial",
+                  "reason": "Damaged",
+                  "transaction_id": "GATEWAY-1",
+                  "status": "pending",
+                  "created_at": "2026-12-24T11:36:13.000000Z",
+                  "created_by": "2",
+                  "items": [
+                    {
+                      "id": 1,
+                      "type": "order_item",
+                      "order_item_id": 1,
+                      "quantity": 1,
+                      "invoiced_amount_money_object": {
+                        "raw": 50,
+                        "display": "$50.00",
+                        "currency": {
+                          "code": "USD",
+                          "symbol": "$"
+                        }
+                      },
+                      "should_restock": true,
+                      "restocked_quantity": 0
+                    },
+                    {
+                      "id": 2,
+                      "type": "shipping",
+                      "order_item_id": null,
+                      "quantity": 0,
+                      "invoiced_amount_money_object": {
+                        "raw": 10,
+                        "display": "$10.00",
+                        "currency": {
+                          "code": "USD",
+                          "symbol": "$"
+                        }
+                      },
+                      "should_restock": false,
+                      "restocked_quantity": 0
+                    }
+                  ]
+                }
+              ],
+              "refund_summary": {
+                "refund_status": "none",
+                "invoiced_refunded_money_object": {
+                  "raw": 0,
+                  "display": "$0.00",
+                  "currency": {
+                    "code": "USD",
+                    "symbol": "$"
+                  }
+                },
+                "invoiced_pending_money_object": {
+                  "raw": 60,
+                  "display": "$60.00",
+                  "currency": {
+                    "code": "USD",
+                    "symbol": "$"
+                  }
+                },
+                "invoiced_refundable_money_object": {
+                  "raw": 50,
+                  "display": "$50.00",
+                  "currency": {
+                    "code": "USD",
+                    "symbol": "$"
+                  }
+                },
+                "invoiced_net_payment_money_object": {
+                  "raw": 110,
+                  "display": "$110.00",
+                  "currency": {
+                    "code": "USD",
+                    "symbol": "$"
+                  }
+                }
+              }
+            },
+            "message": "Refund requested",
+            "success": true
+          }
+  - name: 422 Response
+    description: The amount is too large
+    request:
+      url: "{{baseUrl}}/orders/2/refunds"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "invoiced_amount": 500
+          }
+    response:
+      status: 422
+      statusText: Unprocessable Entity
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Refund amount exceeds refundable amount.",
+            "errors": null,
+            "success": false
           }
   - name: 404 Response
     description: Failure
@@ -204,4 +356,13 @@ docs: |-
   # Create Refund
 
   ## 1. Detailed description of the API function
-  This API is designed to create refunds.
+  Requests a refund. The refund is pending until the gateway or the merchant completes it.
+
+  Send exactly one of these:
+
+  - `invoiced_amount`: a custom amount in the order currency.
+  - `items` (`order_item_id`, `quantity`) and/or `include_shipping`. `should_restock` puts
+    the units back to stock when the refund is completed. The amount is capped to what is
+    left to refund.
+
+  `reason` is optional. See `docs/refunds.md`.

@@ -5,7 +5,6 @@ namespace Kirki\Ecommerce\App\Actions\Order;
 defined('ABSPATH') || exit;
 
 use Kirki\Ecommerce\App\Constants\Order\FulfillmentStatus;
-use Kirki\Ecommerce\App\Constants\Order\PaymentStatus;
 use Kirki\Ecommerce\App\Services\CouponService;
 use Kirki\Ecommerce\App\Services\OrderService;
 use Kirki\Ecommerce\App\Services\VariantService;
@@ -85,7 +84,7 @@ class DeleteOrderAction
      *
      * Goods still in the store go back on sale and the coupon usage is given back.
      * Goods that were shipped or delivered only lose their reservation. A cancelled,
-     * returned or completed order holds nothing, and neither does an order migrated
+     * returned, refunded or completed order holds nothing, and neither does an order migrated
      * from WooCommerce. Quantities and coupon uses are added up first, so any number
      * of orders takes at most two stock updates and one coupon update.
      *
@@ -101,11 +100,7 @@ class DeleteOrderAction
         $uses_by_coupon_id = [];
 
         foreach ($orders as $order) {
-            $is_migrated = ($order->payment_metadata['source'] ?? null) === 'woocommerce'
-                || ($order->shipping_metadata['source'] ?? null) === 'woocommerce';
-            $is_completed = $order->fulfillment_status === FulfillmentStatus::DELIVERED && $order->payment_status === PaymentStatus::PAID;
-
-            if ($is_migrated || $is_completed || in_array($order->fulfillment_status, [FulfillmentStatus::CANCELLED, FulfillmentStatus::RETURNED], true)) {
+            if (!$order->has_reserved_stock()) {
                 continue;
             }
 
@@ -117,9 +112,9 @@ class DeleteOrderAction
                 }
 
                 if ($is_shipped) {
-                    $quantities_to_confirm[$item->variant_id] = ($quantities_to_confirm[$item->variant_id] ?? 0) + $item->quantity;
+                    $quantities_to_confirm[$item->variant_id] = ($quantities_to_confirm[$item->variant_id] ?? 0) + $item->get_held_quantity();
                 } else {
-                    $quantities_to_release[$item->variant_id] = ($quantities_to_release[$item->variant_id] ?? 0) + $item->quantity;
+                    $quantities_to_release[$item->variant_id] = ($quantities_to_release[$item->variant_id] ?? 0) + $item->get_held_quantity();
                 }
             }
 

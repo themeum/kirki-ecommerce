@@ -462,6 +462,15 @@ sent by the browser is ignored. It clears the list cache, then:
    pages and reports API changes to Slack. The skill in the same folder tells how to
    choose the pages. Without an entry, the report lists the gateway as "Not monitored".
 
+For refunds, the provider class has three methods (core 1.1.1, see
+[Order Refunds](refunds.md#7-gateways)):
+
+| Method | What to do |
+|---|---|
+| `refund(Order, Refund)` | Override it when the gateway has a refund API. Store the gateway reference on the refund, and throw when the gateway refuses. |
+| `supports_refund()` | Usually nothing: it is true when the class overrides `refund()`. Return `false` when `refund()` only throws. |
+| `cancel_refund(Order, Refund)` | Override it only when the gateway can cancel a sent refund. Throw when it does not cancel. |
+
 The gateway appears in the dialog when the store cache refreshes (up to 15
 minutes, plus the `max-age=60` of the catalog object).
 

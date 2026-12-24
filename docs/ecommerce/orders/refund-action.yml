@@ -1,0 +1,205 @@
+info:
+  name: Refund Action
+  type: http
+  seq: 20
+  tags:
+    - orders
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/orders/2/refunds/1/action"
+  body:
+    type: json
+    data: |-
+      {
+        "action": "complete"
+      }
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: 200 Response
+    description: Success
+    request:
+      url: "{{baseUrl}}/orders/2/refunds/1/action"
+      method: PATCH
+      body:
+        type: json
+        data: |-
+          {
+            "action": "complete"
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "id": 1,
+              "status": "paid_unfulfilled",
+              "fulfillment_status": "unfulfilled",
+              "is_refund_initiated": true,
+              "payment_status": "paid",
+              "refunds": [
+                {
+                  "id": 1,
+                  "invoiced_amount_money_object": {
+                    "raw": 60,
+                    "display": "$60.00",
+                    "currency": {
+                      "code": "USD",
+                      "symbol": "$"
+                    }
+                  },
+                  "type": "partial",
+                  "reason": "Damaged",
+                  "transaction_id": "GATEWAY-1",
+                  "status": "completed",
+                  "created_at": "2026-12-24T11:36:13.000000Z",
+                  "created_by": "2",
+                  "items": [
+                    {
+                      "id": 1,
+                      "type": "order_item",
+                      "order_item_id": 1,
+                      "quantity": 1,
+                      "invoiced_amount_money_object": {
+                        "raw": 50,
+                        "display": "$50.00",
+                        "currency": {
+                          "code": "USD",
+                          "symbol": "$"
+                        }
+                      },
+                      "should_restock": true,
+                      "restocked_quantity": 1
+                    },
+                    {
+                      "id": 2,
+                      "type": "shipping",
+                      "order_item_id": null,
+                      "quantity": 0,
+                      "invoiced_amount_money_object": {
+                        "raw": 10,
+                        "display": "$10.00",
+                        "currency": {
+                          "code": "USD",
+                          "symbol": "$"
+                        }
+                      },
+                      "should_restock": false,
+                      "restocked_quantity": 0
+                    }
+                  ]
+                }
+              ],
+              "refund_summary": {
+                "refund_status": "partial",
+                "invoiced_refunded_money_object": {
+                  "raw": 60,
+                  "display": "$60.00",
+                  "currency": {
+                    "code": "USD",
+                    "symbol": "$"
+                  }
+                },
+                "invoiced_pending_money_object": {
+                  "raw": 0,
+                  "display": "$0.00",
+                  "currency": {
+                    "code": "USD",
+                    "symbol": "$"
+                  }
+                },
+                "invoiced_refundable_money_object": {
+                  "raw": 50,
+                  "display": "$50.00",
+                  "currency": {
+                    "code": "USD",
+                    "symbol": "$"
+                  }
+                },
+                "invoiced_net_payment_money_object": {
+                  "raw": 50,
+                  "display": "$50.00",
+                  "currency": {
+                    "code": "USD",
+                    "symbol": "$"
+                  }
+                }
+              }
+            },
+            "message": "Refund completed",
+            "success": true
+          }
+  - name: 422 Response
+    description: Cancel a completed refund
+    request:
+      url: "{{baseUrl}}/orders/2/refunds/1/action"
+      method: PATCH
+      body:
+        type: json
+        data: |-
+          {
+            "action": "cancel"
+          }
+    response:
+      status: 422
+      statusText: Unprocessable Entity
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "A completed refund cannot be cancelled.",
+            "errors": null,
+            "success": false
+          }
+  - name: 404 Response
+    description: Failure
+    request:
+      url: "{{baseUrl}}/orders/2/refunds/1/action"
+      method: PATCH
+      body:
+        type: json
+        data: |-
+          {
+            "action": "complete"
+          }
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Refund not found.",
+            "success": false
+          }
+
+docs: |-
+  # Refund Action
+
+  Completes or cancels a pending refund. The body has `action`: `complete` or `cancel`.
+
+  - `complete` restocks the units of the refund when the merchant asked for it. After a full
+    refund, the order becomes `refunded`.
+  - `cancel` asks the payment gateway first, if it has the refund. Then the refund is deleted.
+  - A completed refund cannot be cancelled. To complete it again changes nothing.
+
+  The response is the whole order. The example shows only the fields about the refund.
+  See `docs/refunds.md`.

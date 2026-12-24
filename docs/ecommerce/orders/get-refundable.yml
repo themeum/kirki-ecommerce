@@ -1,0 +1,142 @@
+info:
+  name: Get Refundable Data
+  type: http
+  seq: 19
+  tags:
+    - orders
+
+http:
+  method: GET
+  url: "{{baseUrl}}/orders/2/refundable"
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: 200 Response
+    description: Success
+    request:
+      url: "{{baseUrl}}/orders/2/refundable"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "order_id": 1,
+              "currency_code": "USD",
+              "is_refundable": true,
+              "is_gateway_refund": true,
+              "can_restock": true,
+              "invoiced_total_money_object": {
+                "raw": 110,
+                "display": "$110.00",
+                "currency": {
+                  "code": "USD",
+                  "symbol": "$"
+                }
+              },
+              "invoiced_refunded_money_object": {
+                "raw": 0,
+                "display": "$0.00",
+                "currency": {
+                  "code": "USD",
+                  "symbol": "$"
+                }
+              },
+              "invoiced_pending_money_object": {
+                "raw": 0,
+                "display": "$0.00",
+                "currency": {
+                  "code": "USD",
+                  "symbol": "$"
+                }
+              },
+              "invoiced_refundable_money_object": {
+                "raw": 110,
+                "display": "$110.00",
+                "currency": {
+                  "code": "USD",
+                  "symbol": "$"
+                }
+              },
+              "items": [
+                {
+                  "order_item_id": 1,
+                  "product_name": "Test Product",
+                  "variant_name": "",
+                  "product_image": null,
+                  "quantity": 2,
+                  "refunded_quantity": 0,
+                  "refundable_quantity": 2,
+                  "invoiced_total_money_object": {
+                    "raw": 100,
+                    "display": "$100.00",
+                    "currency": {
+                      "code": "USD",
+                      "symbol": "$"
+                    }
+                  },
+                  "invoiced_refundable_money_object": {
+                    "raw": 100,
+                    "display": "$100.00",
+                    "currency": {
+                      "code": "USD",
+                      "symbol": "$"
+                    }
+                  }
+                }
+              ],
+              "shipping": {
+                "is_refundable": true,
+                "invoiced_total_money_object": {
+                  "raw": 10,
+                  "display": "$10.00",
+                  "currency": {
+                    "code": "USD",
+                    "symbol": "$"
+                  }
+                }
+              }
+            },
+            "message": "Refundable data retrieved successfully.",
+            "success": true
+          }
+  - name: 404 Response
+    description: Failure
+    request:
+      url: "{{baseUrl}}/orders/2/refundable"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Order not found.",
+            "success": false
+          }
+
+docs: |-
+  # Get Refundable Data
+
+  Returns what can still be refunded on an order. All amounts are in the order currency.
+
+  - `is_gateway_refund`: `false` means that the merchant must send the money.
+  - `can_restock`: `false` means that `should_restock` has no effect.
+  - `refunded_quantity` counts pending and completed refunds.
+
+  See `docs/refunds.md`.

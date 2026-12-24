@@ -4,22 +4,26 @@ namespace Kirki\Ecommerce\App\Actions\Order;
 
 defined('ABSPATH') || exit;
 
-use Kirki\Ecommerce\App\Constants\Order\OrderStatus;
 use Kirki\Ecommerce\App\Constants\Order\PaymentStatus;
 use Kirki\Ecommerce\App\Constants\Order\RefundStatus;
 use Kirki\Ecommerce\App\DTO\Refund\UpdateRefundPayloadDTO;
 use Kirki\Ecommerce\App\Facades\OrderActivity;
+use Kirki\Ecommerce\App\Models\Order;
+use Kirki\Ecommerce\App\Models\Refund;
+use Kirki\Ecommerce\App\Services\InventoryService;
 use Kirki\Ecommerce\App\Services\OrderService;
+use Kirki\Ecommerce\App\Services\RefundService;
 use Kirki\Ecommerce\Framework\Exceptions\NotFoundException;
 use Kirki\Ecommerce\Framework\Http\Response;
-use Kirki\Ecommerce\Framework\Supports\Facades\Date;
 use Kirki\Ecommerce\Framework\Supports\Facades\DB;
 use Throwable;
 
 use function Kirki\Ecommerce\Framework\throw_if;
 
 /**
- * Updates a refund on an order and syncs the order once refunds complete.
+ * Updates, completes or removes a pending refund, and settles the stock and status of its order.
+ *
+ * Merchants and gateways both complete a refund here, so a refund is settled only once.
  *
  * @since 1.0.0
  */
@@ -28,100 +32,152 @@ class UpdateRefundAction
     /** @var OrderService */
     protected $order_service;
 
+    /** @var RefundService */
+    protected $refund_service;
+
+    /** @var InventoryService */
+    protected $inventory_service;
+
     /**
      * Set up the action.
      *
      * @since 1.0.0
      *
-     * @param OrderService $order_service Order lookup and update service.
+     * @param OrderService     $order_service     Order lookup and update service.
+     * @param RefundService    $refund_service    Tells when an order is fully refunded.
+     * @param InventoryService $inventory_service Restocks the refunded units.
      */
-    public function __construct(OrderService $order_service)
+    public function __construct(OrderService $order_service, RefundService $refund_service, InventoryService $inventory_service)
     {
         $this->order_service = $order_service;
+        $this->refund_service = $refund_service;
+        $this->inventory_service = $inventory_service;
     }
 
-    // @todo: need to fix this
     /**
-     * Update a refund from the payload and sync the order's refund state.
+     * Update a pending refund, complete it, or remove it when it was cancelled.
      *
-     * Fails with a not-found error when the order has no refund with the given ID.
+     * A completed refund is final: any later update leaves it and the order as they are, so a gateway can
+     * repeat its message. This method trusts the caller and does not ask the gateway anything. To cancel a
+     * refund for a merchant, use DeleteRefundAction.
      *
      * @since 1.0.0
      *
-     * @param UpdateRefundPayloadDTO $dto Order ID, refund ID and the fields to update.
-     * @return \Kirki\Ecommerce\App\Models\Order The order reloaded with its refunds, items and coupons.
+     * @param UpdateRefundPayloadDTO $dto Order ID, refund ID and the fields to update. A null field is not changed.
+     * @return Order The order reloaded with its refunds, items and coupons.
+     * @throws NotFoundException When the order or the refund does not exist.
      * @throws Throwable When the update or the order sync fails; the transaction is rolled back.
      */
     public function execute(UpdateRefundPayloadDTO $dto)
     {
-        $order = $this->order_service->find_order_or_fail($dto->order_id);
-        $refund = $order->refunds->filter(fn($refund) => (int) $refund->id === (int) $dto->id)->values()->first();
-
-        throw_if(!$refund, __('Refund not found.', 'kirki-ecommerce'), NotFoundException::class, Response::NOT_FOUND);
-
         DB::begin_transaction();
 
         try {
-            if ($dto->status === RefundStatus::COMPLETED && $refund->status !== RefundStatus::COMPLETED) {
-                $refund->created_at = Date::now();
+            // Lock first and read after, so a refund another request just completed is not settled again.
+            $this->order_service->lock_order((int) $dto->order_id);
+            $order = $this->order_service->find_order_or_fail($dto->order_id);
+            $refund = $order->refunds->filter(fn($refund) => (int) $refund->id === (int) $dto->id)->first();
+
+            throw_if(!$refund, __('Refund not found.', 'kirki-ecommerce'), NotFoundException::class, Response::NOT_FOUND);
+
+            if ($refund->status !== RefundStatus::COMPLETED) {
+                $this->apply($order, $refund, $dto);
             }
-
-            // @todo should we update it this way or should we use repository?
-            $refund->update($dto->to_array());
-
-            $this->sync_fulfillment_status($order, $refund, $dto->status);
 
             DB::commit();
 
-            return $order->fresh('refunds', 'items', 'order_coupons.order_item_coupons');
+            return $order->fresh('refunds.items', 'items', 'order_coupons.order_item_coupons');
         } catch (Throwable $e) {
             DB::rollback();
             throw $e;
         }
     }
 
-    // @todo: need to recheck the logic
     /**
-     * Mark the order as refunded once completed refunds cover the whole refundable total.
+     * Apply the payload to a pending refund.
      *
-     * Does nothing for pending or cancelled refunds, and partial refunds are not acted on yet.
+     * @since 1.1.1
      *
-     * @since 1.0.0
-     *
-     * @param \Kirki\Ecommerce\App\Models\Order  $order         Order with its refunds loaded.
-     * @param \Kirki\Ecommerce\App\Models\Refund $refund        The refund that was updated.
-     * @param string                             $refund_status New status of the refund.
+     * @param Order                  $order  Order.
+     * @param Refund                 $refund Pending refund.
+     * @param UpdateRefundPayloadDTO $dto    Fields to update.
      * @return void
      */
-    protected function sync_fulfillment_status($order, $refund, $refund_status)
+    protected function apply(Order $order, Refund $refund, UpdateRefundPayloadDTO $dto)
     {
-        if ($refund_status === RefundStatus::PENDING) {
+        if ($dto->status === RefundStatus::CANCELLED) {
+            $this->remove($order, $refund);
             return;
         }
 
-        if ($refund_status === RefundStatus::CANCELLED) {
-            // @todo: should we update it this way or take decision on what to do
+        $changes = array_filter([
+            'reason' => $dto->reason,
+            'refund_id' => $dto->refund_id,
+        ], fn($value, $field) => $value !== null && (string) $value !== (string) $refund->{$field}, ARRAY_FILTER_USE_BOTH);
+
+        if ($dto->status === RefundStatus::COMPLETED) {
+            $refund->update(array_merge($changes, ['status' => RefundStatus::COMPLETED, 'updated_by' => $dto->updated_by]));
+            $this->settle($order, $refund);
             return;
         }
 
-        if ($refund_status === RefundStatus::COMPLETED) {
-            $total_refunded = $order->refunds
-                ->filter(fn($refund) => $refund->status === RefundStatus::COMPLETED)
-                ->sum(fn($refund) => $refund->invoiced_amount);
-            $total_refundable = $order->invoiced_total - $order->invoiced_shipping_total - $order->invoiced_payment_provider_fee;
-            $is_fully_refunded = $total_refunded >= $total_refundable;
-
-            if ($is_fully_refunded) {
-                $this->order_service->mark_refund_as_completed($order->id);
-                OrderActivity::refunded($order->fresh(), $refund);
-            }
-
-            if (!$is_fully_refunded && $total_refunded > 0 && $order->order_status !== OrderStatus::REFUNDED) {
-                // TODO: need to implement or take a decision regarding partial refund
-
-                // $this->order_service->update_order_status($order->id, OrderStatus::PARTIALLY_REFUNDED);
-                // $this->order_service->update_payment_status($order->id, PaymentStatus::PARTIALLY_REFUNDED);
-            }
+        if (!empty($changes)) {
+            $refund->update(array_merge($changes, ['updated_by' => $dto->updated_by]));
+            OrderActivity::refund_updated($order, $refund);
         }
+    }
+
+    /**
+     * Remove a cancelled refund, and keep its timeline entry.
+     *
+     * @since 1.1.1
+     *
+     * @param Order  $order  Order.
+     * @param Refund $refund Pending refund.
+     * @return void
+     */
+    protected function remove(Order $order, Refund $refund)
+    {
+        $snapshot = [
+            'id' => $refund->id,
+            'invoiced_amount' => $refund->invoiced_amount,
+            'currency_code' => $order->currency_code,
+        ];
+
+        $refund->delete();
+
+        if (!$order->refunds()->exists()) {
+            $this->order_service->partial_update_order($order->id, ['is_refund_initiated' => false]);
+        }
+
+        OrderActivity::refund_deleted($order, $snapshot);
+    }
+
+    /**
+     * Restock the units of a refund that was just completed, and mark the order when it is fully refunded.
+     *
+     * @since 1.1.1
+     *
+     * @param Order  $order  Order as it was before the refund was completed.
+     * @param Refund $refund Completed refund.
+     * @return void
+     */
+    protected function settle(Order $order, Refund $refund)
+    {
+        $restocked_quantity = $this->inventory_service->restock_refund($order, $refund);
+
+        // Read the order again, so that it has the completed refund and the restocked units.
+        $order = $this->order_service->find_order_or_fail($order->id);
+
+        if (!$this->refund_service->is_fully_refunded($order)) {
+            OrderActivity::partially_refunded($order, $refund, $restocked_quantity);
+            return;
+        }
+
+        if ($order->payment_status !== PaymentStatus::REFUNDED && $this->order_service->mark_refund_as_completed($order->id)) {
+            $this->inventory_service->end_refunded_reservation($order);
+        }
+
+        OrderActivity::refunded($order, $refund, $restocked_quantity);
     }
 }

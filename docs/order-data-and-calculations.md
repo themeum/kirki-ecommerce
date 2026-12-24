@@ -356,7 +356,7 @@ Money columns come in pairs (`base_` and `invoiced_`) with the same meaning, so 
 | `order_status` | One combined status (for example `paid_processing`, `completed`, `unpaid_cancelled`, `refund_requested`). It is the pair of payment status and fulfillment status, with refund and failed variants. |
 | `payment_status` | `pending`, `unpaid`, `paid`, `failed`, `refunding`, `refunded`. |
 | `fulfillment_status` | `unfulfilled`, `processing`, `shipped`, `delivered`, `on-hold`, `cancelled` and return/refund variants. |
-| `is_refund_initiated` | `1` after a refund is requested. While `1`, other order actions are blocked. |
+| `is_refund_initiated` | `1` when the order has a refund, pending or completed. It goes back to `0` when the last refund is cancelled. It does not block other order actions. |
 
 **Money: these hold the calculation result**
 
@@ -498,13 +498,26 @@ Per coupon, the lines add up to `order_coupons.base_discount_amount`. Per line, 
 |---|---|
 | `order_id` | The order. |
 | `status` | `pending`, `completed`, `failed`, `cancelled`. |
-| `refund_type` | `full` (the whole refundable amount) or `partial`. |
+| `refund_type` | `full` when this refund covers the last item money of the order, or `partial`. |
 | `invoiced_amount` | The refund amount in cents, in the **order currency**. There is no `base_` value. |
 | `reason` | Free text. |
 | `refund_id` | The payment provider's refund reference. |
 | `created_by`, `updated_by`, dates | Who and when. |
 
-A refund is **one amount only**. It is not linked to lines, tax or stock.
+The amount is always the sum of the refund's entries. A cancelled refund is deleted, and only the timeline keeps it.
+
+**`refund_items`: what one refund pays back**
+
+| Column | Meaning |
+|---|---|
+| `refund_id` | The refund. The entries are deleted with it. |
+| `type` | `order_item`, `shipping` or `custom`. |
+| `order_item_id`, `quantity` | The line and its refunded units. Empty and `0` for shipping and custom. |
+| `invoiced_amount` | The amount of this entry in cents, in the **order currency**. |
+| `should_restock` | `1` when the merchant wants the units back in stock. |
+| `restocked_quantity` | The units that really went back, set when the refund is completed. |
+
+An older or migrated refund has no entries.
 
 ### 6.7 `order_activities`: the timeline
 
@@ -593,6 +606,9 @@ The note is saved as plain text. Line breaks are kept. This request writes no ac
 | Order placed (or quantity added on edit) | goes down | goes up |
 | Order cancelled (or quantity removed on edit) | goes up | goes down |
 | Order is delivered **and** paid | | the held stock is confirmed and no longer "on hold" |
+| Item refund with restock is completed, stock still held | goes up | goes down |
+| Item refund with restock is completed after delivery | goes up | |
+| Full refund of an order that still holds stock | goes up for the units in the store, except the units refunded without restock | the hold ends |
 
 Stock only moves for variants with `track_inventory` on. If `allow_back_order` is on, the order is accepted even when stock is zero.
 
@@ -604,13 +620,16 @@ Cancelling does **not** change any money on the order. It:
 - sets `cancelled_at` and `cancellation_reason`,
 - changes the order status.
 
-### Refunds today
+### Refunds
 
-- A refund can only be made when `payment_status` is **paid** and the fulfillment status is **delivered** or **cancelled**.
-- **Refundable amount** = `order total − refunds already pending or completed − shipping total`. Shipping (with its tax) can never be refunded.
-- The refund is one amount. It is not linked to lines, quantities or tax. Stock is not given back and the order totals do not change.
-- If the order has a payment provider transaction, the refund is sent to the provider. A manual order has only the local record.
-- Creating a refund sets `is_refund_initiated` and moves the order to `refund_requested`. After that other order actions are blocked. The rest of the refund flow (approve, decline, complete) is not built yet. There are open notes in the code.
+- A refund can be made when `payment_status` is **paid** or **refunded** and money is left. The fulfillment status does not matter.
+- **Refundable amount** = `order total − refunds already pending or completed`. Shipping is included.
+- A refund is a custom amount, or a selection of items and/or the shipping. An item refund can put its units back to stock.
+- A refund is **pending** until the gateway or the merchant completes it. Until then the order and its stock do not change.
+- When all items are refunded, `order_status` and `payment_status` become `refunded`. The fulfillment status does not change, and the order is not cancelled. Refunded shipping does not count for this.
+- The order totals never change.
+
+[Order Refunds](refunds.md) has the full rules.
 
 ---
 
@@ -627,7 +646,7 @@ Cancelling does **not** change any money on the order. It:
 | G5 | **No history.** The old totals, old items and old coupons are lost on edit. The timeline gets no entry. |
 | G6 | **Fixed.** ~~Tax profile is not passed on create or edit.~~ The preview, order creation (manual and checkout) and the edit now build their calculation input in one place, `OrderCalculationContextService`, which passes the variant's tax profile (or the product's when the variant has none). |
 | G7 | **Fixed.** ~~A coupon that expired after the order was placed was removed by an edit.~~ A coupon on the order is locked and keeps its stored terms, even when it expired, changed or was deleted. |
-| G8 | **Refunds are not connected to lines or tax.** One amount, order currency only. Editing an order after a refund does not look at the refund. |
+| G8 | **Fixed in part.** ~~Refunds are not connected to lines.~~ A refund has entries for items, shipping or a custom amount (`refund_items`). The amount is still in the order currency only, and it is not split into price and tax. A paid or refunded order cannot be edited, so an edit never meets a refund. |
 | G9 | **Fixed.** ~~`charge_taxes` on the variant is not used by the calculation.~~ A variant with `charge_taxes` off gets no item tax in the cart and on new order lines, when tax calculation is on. A line already on an order keeps its stored tax. Shipping tax does not depend on it. With an EU tax region, shipping tax is shared only across the taxed items. When no item is taxed, shipping uses the plain rate of the member country. |
 | G10 | **Original shipping fee is not saved.** Only the total after discount and tax is. The free-shipping discount is mixed into `discount_total`. |
 | G11 | **Rounding:** `invoiced_` amounts are converted one by one. A sum of parts can differ from the total by a cent or two. |
@@ -670,8 +689,8 @@ Options: only a timeline note ("Order edited by Sam") · a note plus before-and-
 Options: no email · email on every edit · email only when the total changes. (An "order updated" email does not exist today.)
 
 **D9. How do refunds work with edits?**
-Options: refunds only for the whole refundable amount (today) · refund by line and quantity (with stock back and tax split) · edit the order to remove the item and refund the difference.
-*Why it matters:* "refund by line" needs refunds to be linked to order items and taxes. Today they are not (G8).
+Options: refund by line and quantity, with stock back (today) · edit the order to remove the item and refund the difference.
+*Why it matters:* a refund is linked to order items, but not to taxes (G8).
 
 **D10. What do we show on the screen after an edit?**
 For lines whose price changed, we can show the old price struck through, or a "price updated" label, or the original price only. This depends on D2.

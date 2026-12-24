@@ -13,9 +13,10 @@ use Kirki\Ecommerce\App\Managers\OrderActivityManager;
  * @since 1.0.0
  *
  * @method static \Kirki\Ecommerce\App\Models\OrderActivity log(\Kirki\Ecommerce\App\Models\Order $order, string $activity_type)
- * @method static \Kirki\Ecommerce\App\Models\OrderActivity partially_refunded(\Kirki\Ecommerce\App\Models\Order $order, \Kirki\Ecommerce\App\Models\Refund $refund)
- * @method static \Kirki\Ecommerce\App\Models\OrderActivity refunded(\Kirki\Ecommerce\App\Models\Order $order, \Kirki\Ecommerce\App\Models\Refund $refund)
+ * @method static \Kirki\Ecommerce\App\Models\OrderActivity partially_refunded(\Kirki\Ecommerce\App\Models\Order $order, \Kirki\Ecommerce\App\Models\Refund $refund, int $restocked_quantity = 0)
+ * @method static \Kirki\Ecommerce\App\Models\OrderActivity refunded(\Kirki\Ecommerce\App\Models\Order $order, \Kirki\Ecommerce\App\Models\Refund $refund, int $restocked_quantity = 0)
  * @method static \Kirki\Ecommerce\App\Models\OrderActivity refund_requested(\Kirki\Ecommerce\App\Models\Order $order, \Kirki\Ecommerce\App\Models\Refund $refund)
+ * @method static \Kirki\Ecommerce\App\Models\OrderActivity refund_updated(\Kirki\Ecommerce\App\Models\Order $order, \Kirki\Ecommerce\App\Models\Refund $refund)
  * @method static \Kirki\Ecommerce\App\Models\OrderActivity refund_deleted(\Kirki\Ecommerce\App\Models\Order $order, array $refund_snapshot)
  * @method static \Kirki\Ecommerce\App\Models\OrderActivity comment(int $order_id, string $message, int|null $created_by = null, bool $notify_customer = false)
  * @method static string describe(\Kirki\Ecommerce\App\Models\OrderActivity $activity)

@@ -10,6 +10,7 @@ use Kirki\Ecommerce\App\Constants\Order\OrderListStatus;
 use Kirki\Ecommerce\App\Constants\Order\OrderStatus;
 use Kirki\Ecommerce\App\Constants\Order\OrderTaxType;
 use Kirki\Ecommerce\App\Constants\Order\PaymentStatus;
+use Kirki\Ecommerce\App\Constants\Order\RefundStatus;
 use Kirki\Ecommerce\App\Facades\Money;
 use Kirki\Ecommerce\App\Concerns\HasDateRangeFilter;
 use Kirki\Ecommerce\Framework\Database\Query\Model;
@@ -287,9 +288,10 @@ class Order extends Model
      *
      * The states a merchant filters by cut across three columns. How far the
      * order has progressed is fulfillment_status; anything about money is
-     * payment_status; and the refund states exist only as a composite
-     * order_status, since order_status is the (fulfillment, payment) pair and
-     * has no independent column of its own.
+     * payment_status; a requested refund is a pending refund of the order; and
+     * the other refund states exist only as a composite order_status, since
+     * order_status is the (fulfillment, payment) pair and has no independent
+     * column of its own.
      *
      * @since 1.0.0
      *
@@ -327,13 +329,15 @@ class Order extends Model
             return $query->where('payment_status', $payment_states[$status]);
         }
 
-        $lifecycle_states = [
-            OrderListStatus::REFUND_REQUESTED => OrderStatus::REFUND_REQUESTED,
-            OrderListStatus::REFUND_DECLINED => OrderStatus::REFUND_DECLINED,
-        ];
+        if ($status === OrderListStatus::REFUND_REQUESTED) {
+            return $query->where(function (QueryBuilder $query) {
+                $query->where('order_status', OrderStatus::REFUND_REQUESTED)
+                    ->or_where_has('refunds', fn($refunds) => $refunds->where('status', RefundStatus::PENDING));
+            });
+        }
 
-        if (isset($lifecycle_states[$status])) {
-            return $query->where('order_status', $lifecycle_states[$status]);
+        if ($status === OrderListStatus::REFUND_DECLINED) {
+            return $query->where('order_status', OrderStatus::REFUND_DECLINED);
         }
 
         return $query;
@@ -416,5 +420,46 @@ class Order extends Model
             && empty($this->cancelled_at)
             && in_array($this->fulfillment_status, static::EDITABLE_FULFILLMENT_STATUSES, true)
             && $this->base_currency_code === Money::get_base_currency();
+    }
+
+    /**
+     * Tell whether this order still reserves stock for its items.
+     *
+     * An order gives up its reservation when it is cancelled, returned, fully refunded, or both delivered and
+     * paid. An order migrated from WooCommerce never reserved stock.
+     *
+     * @since 1.1.1
+     *
+     * @return bool
+     */
+    public function has_reserved_stock(): bool
+    {
+        $is_migrated = ($this->payment_metadata['source'] ?? null) === 'woocommerce'
+            || ($this->shipping_metadata['source'] ?? null) === 'woocommerce';
+        $is_completed = $this->fulfillment_status === FulfillmentStatus::DELIVERED && $this->payment_status === PaymentStatus::PAID;
+
+        return !$is_migrated
+            && !$is_completed
+            && $this->payment_status !== PaymentStatus::REFUNDED
+            && !in_array($this->fulfillment_status, [FulfillmentStatus::CANCELLED, FulfillmentStatus::RETURNED], true);
+    }
+
+    /**
+     * Tell whether refunded units of this order can still go back to stock.
+     *
+     * A cancelled order gave its units back when it was cancelled, and an order that was fully refunded before
+     * it was shipped gave them back with that refund.
+     *
+     * @since 1.1.1
+     *
+     * @return bool
+     */
+    public function can_restock_refunds(): bool
+    {
+        if ($this->payment_status === PaymentStatus::REFUNDED) {
+            return in_array($this->fulfillment_status, [FulfillmentStatus::SHIPPED, FulfillmentStatus::DELIVERED, FulfillmentStatus::RETURNED], true);
+        }
+
+        return $this->fulfillment_status !== FulfillmentStatus::CANCELLED;
     }
 }

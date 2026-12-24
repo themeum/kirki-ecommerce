@@ -50,6 +50,7 @@ use Kirki\Ecommerce\Database\Migrations\AddIsCombinableToCouponsTable;
 use Kirki\Ecommerce\Database\Migrations\AddMethodToOrderCouponsTable;
 use Kirki\Ecommerce\Database\Migrations\CreateReviewsTable;
 use Kirki\Ecommerce\Database\Migrations\CreateReviewRepliesTable;
+use Kirki\Ecommerce\Database\Migrations\CreateRefundItemsTable;
 
 return [
     CreateLanguagesTable::class,
@@ -106,4 +107,7 @@ return [
     // Since v1.1.0
     CreateReviewsTable::class,
     CreateReviewRepliesTable::class,
+
+    // Since v1.1.1
+    CreateRefundItemsTable::class,
 ];

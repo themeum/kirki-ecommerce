@@ -173,7 +173,7 @@ examples:
               ],
               "created_at": "2026-02-02 05:31:17"
             },
-            "message": "Refund processed successfully.",
+            "message": "Refund updated",
             "success": true
           }
   - name: 404 Response
@@ -207,4 +207,6 @@ docs: |-
   # Update Refund Request
 
   ## 1. Detailed description of the API function
-  This API is designed to update refunds.
+  Changes the reason of a pending refund. The amount cannot be changed. The status
+  `completed` or `cancelled` works like the Refund Action API. A completed refund cannot be
+  changed. See `docs/refunds.md`.

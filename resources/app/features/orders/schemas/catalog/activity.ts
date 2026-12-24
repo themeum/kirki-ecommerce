@@ -15,6 +15,7 @@ const ActivityTypeSchema = z.enum([
   'partially-refunded',
   'refunded',
   'refund-requested',
+  'refund-updated',
   'refund-deleted',
   'comment-added',
 ]);

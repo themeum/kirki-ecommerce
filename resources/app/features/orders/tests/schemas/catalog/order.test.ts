@@ -81,7 +81,15 @@ describe('PaymentStatusSchema', () => {
 
 describe('FulfillmentStatusSchema', () => {
   it('accepts every status defined by FulfillmentStatus.php', () => {
-    ['unfulfilled', 'processing', 'shipped', 'delivered', 'on-hold', 'cancelled', 'returned'].forEach((status) => {
+    [
+      'unfulfilled',
+      'processing',
+      'shipped',
+      'delivered',
+      'on-hold',
+      'cancelled',
+      'returned',
+    ].forEach((status) => {
       expect(FulfillmentStatusSchema.safeParse(status).success).toBe(true);
     });
   });
@@ -419,7 +427,9 @@ describe('OrderSchema', () => {
   it('accepts an item image resolved to a media attachment', () => {
     const result = OrderSchema.safeParse({
       ...documentedOrder,
-      items: [{ ...documentedOrder.items[0], image: { id: 42, url: 'https://example.com/shirt.png' } }],
+      items: [
+        { ...documentedOrder.items[0], image: { id: 42, url: 'https://example.com/shirt.png' } },
+      ],
     });
     expect(result.success).toBe(true);
   });
@@ -512,6 +522,53 @@ describe('OrderSchema', () => {
     it('still accepts a plain order through OrderSchema', () => {
       expect(OrderSchema.safeParse(documentedOrder).success).toBe(true);
     });
+  });
+
+  it('accepts refunds with and without entries, and the refund summary', () => {
+    const money = documentedOrder.totals.invoiced_total_money_object;
+    const refund = {
+      id: 3,
+      invoiced_amount_money_object: money,
+      type: 'partial',
+      reason: null,
+      transaction_id: null,
+      status: 'pending',
+      created_at: '2026-01-07 17:19:56',
+      created_by: 1,
+    };
+    const entry = {
+      id: 1,
+      order_item_id: null,
+      quantity: 0,
+      invoiced_amount_money_object: money,
+      should_restock: false,
+      restocked_quantity: 0,
+    };
+    const result = OrderSchema.parse({
+      ...documentedOrder,
+      refunds: [
+        refund,
+        {
+          ...refund,
+          id: 4,
+          items: [
+            { ...entry, type: 'order_item', order_item_id: 7, quantity: 2 },
+            { ...entry, id: 2, type: 'shipping' },
+          ],
+        },
+      ],
+      refund_summary: {
+        refund_status: 'partial',
+        invoiced_refunded_money_object: money,
+        invoiced_pending_money_object: money,
+        invoiced_refundable_money_object: money,
+        invoiced_net_payment_money_object: money,
+      },
+    });
+
+    expect(result.refunds[0].items).toEqual([]);
+    expect(result.refunds[1].items.map((item) => item.type)).toEqual(['order_item', 'shipping']);
+    expect(result.refund_summary?.refund_status).toBe('partial');
   });
 });
 
@@ -720,7 +777,8 @@ describe('OrderCalculationSchema', () => {
   });
 
   it('defaults items, coupons, tax_lines and available_shipping_methods to an empty array when the calculation omits them', () => {
-    const { items, coupons, tax_lines, available_shipping_methods, ...rest } = documentedCalculation;
+    const { items, coupons, tax_lines, available_shipping_methods, ...rest } =
+      documentedCalculation;
     const result = OrderCalculationSchema.safeParse(rest);
     assert(result.success);
     expect(result.data.items).toEqual([]);

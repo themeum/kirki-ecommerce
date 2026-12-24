@@ -153,7 +153,7 @@ examples:
               ],
               "created_at": "2026-02-02 05:31:17"
             },
-            "message": "Refund deleted successfully.",
+            "message": "Refund deleted",
             "success": true
           }
   - name: 404 Response
@@ -182,4 +182,5 @@ docs: |-
   # Delete Refund
 
   ## 1. Detailed description of the API function
-  This API is designed to delete refund request.
+  Cancels a pending refund, like the `cancel` action of the Refund Action API. A completed
+  refund cannot be cancelled. See `docs/refunds.md`.

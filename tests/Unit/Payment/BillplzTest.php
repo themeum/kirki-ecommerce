@@ -745,6 +745,11 @@ class BillplzTest extends TestCase
 
     // 7. Refunds.
 
+    public function test_core_is_told_that_billplz_does_not_support_refunds(): void
+    {
+        $this->assertFalse($this->make_provider()->supports_refund());
+    }
+
     public function test_refund_always_throws_the_dashboard_message_and_calls_no_api(): void
     {
         $provider = $this->make_provider();

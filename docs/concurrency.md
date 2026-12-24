@@ -46,7 +46,8 @@ each. See section 5.
 | Use a coupon with a usage limit | The counted uses never pass the limit. The last use goes to one order. |
 | Use a coupon with a per-customer limit | One buyer cannot pass the limit with two simultaneous orders. |
 | Cancel or reverse a coupon | A use is given back once. The count never goes below zero. |
-| Refund an order | The refunds of one order never add up to more than the refundable total. A second simultaneous request waits and then sees the first one. |
+| Refund an order | The refunds of one order never add up to more than the order total, shipping included. A second simultaneous request waits and then sees the first one. An item refund then gets only the money that is left, and the same unit is never refunded two times. |
+| Complete a refund | The refund is completed once, also when the merchant and the gateway complete it at the same time. Stock, order status and timeline change once. |
 | Change an order's state (cancel, mark paid, ship, deliver, hold, process) | The change is applied once. Stock release, coupon reversal, activity log and events run only for the request that won. |
 | Edit an order | Two edits, or an edit and a cancel, of the same order run one after the other. Each works from the order items as they are when it starts. |
 | Invoice numbers | Every order gets a different number, including the first order of a store and the first order of a new year. A failed order gives its number back, so there is no gap. |
@@ -69,6 +70,8 @@ coupon or refund had already run out when the request started:
 | Last coupon use taken while this order was being placed | `Coupon usage limit reached.` |
 | Same buyer used a per-customer coupon in a simultaneous order | `You have reached the usage limit for this coupon.` |
 | Another refund already covers the amount | `Refund amount exceeds refundable amount.` |
+| Another refund already has the unit | `You can refund at most 0 of <product>.` |
+| The gateway completed the refund during the cancel | `The refund was completed before it could be cancelled.` |
 
 The failed request is rolled back completely: no order, no order items, no
 reserved stock and no counted coupon use remain from it.
@@ -99,6 +102,8 @@ The store therefore moves the check into the database:
   the request read.
 - **Refunds and order edits** lock the order row first (`SELECT ... FOR UPDATE`)
   and read the order after that, so a refund or edit that just committed is seen.
+  The gateway is called last, inside the transaction, so its webhook waits for the lock.
+  To cancel a refund, the gateway is called before the lock.
 
 The PHP checks that existed before stay as a fast path with a friendly message.
 The database condition is the one that protects the data.

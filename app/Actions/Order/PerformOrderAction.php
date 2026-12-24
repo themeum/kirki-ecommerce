@@ -153,7 +153,7 @@ class PerformOrderAction
             throw $error;
         }
 
-        return $order->fresh('refunds', 'items', 'order_coupons.order_item_coupons');
+        return $order->fresh('refunds.items', 'items', 'order_coupons.order_item_coupons');
     }
 
     /**
@@ -222,16 +222,15 @@ class PerformOrderAction
      * @param Order  $order  Order the action targets.
      * @param string $action Action to check.
      * @return void
-     * @throws ValidationException When a refund is in progress or the order's status does not allow the action.
+     * @throws ValidationException When the order's status does not allow the action.
      */
     protected function guard(Order $order, string $action)
     {
-        // @todo: refund-cluster order statuses are not part of OrderStatus::get_transition_matrix()
-        // yet, so every action is blocked until the refund state machine is defined.
-        throw_if($order->is_refund_initiated, __('This action is not available while a refund is in progress.', 'kirki-ecommerce'), ValidationException::class, Response::UNPROCESSABLE_ENTITY);
-
-        $state = OrderStatus::get_state($order->order_status);
-        $allowed_actions = array_merge($state['fulfillment_actions'], $state['payment_actions'], $state['order_actions'], [OrderAction::ADD_TRACKING, OrderAction::REMOVE_TRACKING]);
+        // A refunded order has no entry in the matrix, so it allows no action.
+        $state = OrderStatus::get_transition_matrix()[$order->order_status] ?? null;
+        $allowed_actions = empty($state)
+            ? []
+            : array_merge($state['fulfillment_actions'], $state['payment_actions'], $state['order_actions'], [OrderAction::ADD_TRACKING, OrderAction::REMOVE_TRACKING]);
 
         throw_if(!in_array($action, $allowed_actions, true), __('This action is not available for the order\'s current status.', 'kirki-ecommerce'), ValidationException::class, Response::UNPROCESSABLE_ENTITY);
     }

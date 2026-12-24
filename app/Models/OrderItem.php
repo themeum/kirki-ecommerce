@@ -133,4 +133,28 @@ class OrderItem extends Model
     {
         return $this->has_many(OrderTax::class, 'order_item_id');
     }
+
+    /**
+     * Define the refund entries of this item.
+     *
+     * @since 1.1.1
+     *
+     * @return \Kirki\Ecommerce\Framework\Database\Query\Relations\HasMany
+     */
+    public function refund_items()
+    {
+        return $this->has_many(RefundItem::class, 'order_item_id');
+    }
+
+    /**
+     * Get how many units of this item the order still holds: the ordered units minus the restocked refunds.
+     *
+     * @since 1.1.1
+     *
+     * @return int
+     */
+    public function get_held_quantity(): int
+    {
+        return max(0, (int) $this->quantity - (int) $this->refund_items->sum(fn($entry) => (int) $entry->restocked_quantity));
+    }
 }

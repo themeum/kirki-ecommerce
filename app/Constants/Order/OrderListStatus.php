@@ -12,8 +12,8 @@ use Kirki\Ecommerce\Framework\Concerns\HasConstants;
  * These are not a fourth status column. Each one names a situation a merchant
  * recognises and resolves to whichever underlying condition defines it:
  * fulfillment_status for how far the order has progressed, payment_status for
- * money, and order_status for the refund states that exist only as a composite
- * lifecycle value. Order::scope_apply_status_filter() holds that mapping.
+ * money, the pending refunds for a requested refund, and order_status for the
+ * refund states that exist only as a composite lifecycle value. Order::scope_apply_status_filter() holds that mapping.
  *
  * @since 1.0.0
  */

@@ -491,7 +491,7 @@ class OrderManager
     }
 
     /**
-     * Mark an order's initiated refund as completed and release its reserved stock.
+     * Mark an order as fully refunded and end its stock reservation.
      *
      * @since 1.0.0
      *
@@ -500,10 +500,11 @@ class OrderManager
      */
     public function mark_refund_as_completed(int $id)
     {
+        $order = $this->order_service->find_order($id);
         $is_refunded = $this->order_service->mark_refund_as_completed($id);
 
         if ($is_refunded) {
-            $this->inventory_service->release_all_reserved_stock(static::find($id));
+            $this->inventory_service->end_refunded_reservation($order);
         }
 
         return $is_refunded;

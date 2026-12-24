@@ -11,6 +11,7 @@ use Kirki\Ecommerce\App\DTO\Calculation\OrderCalculationInputDTO;
 use Kirki\Ecommerce\App\Resources\Order\OrderEditResource;
 use Kirki\Ecommerce\App\Resources\Order\OrderListResource;
 use Kirki\Ecommerce\App\Resources\Order\OrderResource;
+use Kirki\Ecommerce\App\Resources\Order\RefundableResource;
 use Kirki\Ecommerce\App\Services\OrderCalculationContextService;
 use Kirki\Ecommerce\App\Services\OrderService;
 use Kirki\Ecommerce\App\Services\ShippingService;
@@ -24,6 +25,8 @@ use Kirki\Ecommerce\App\Http\Requests\Order\OrderUpdateRequest;
 use Kirki\Ecommerce\App\Actions\Order\UpdateOrderAction;
 use Kirki\Ecommerce\App\Http\Requests\BulkActionRequest;
 use Kirki\Ecommerce\App\Constants\BulkActions;
+use Kirki\Ecommerce\App\Constants\Order\RefundAction;
+use Kirki\Ecommerce\App\Constants\Order\RefundStatus;
 use Kirki\Ecommerce\App\Actions\Order\CreateRefundAction;
 use Kirki\Ecommerce\App\Actions\Order\UpdateRefundAction;
 use Kirki\Ecommerce\App\Actions\Order\DeleteRefundAction;
@@ -34,9 +37,11 @@ use Kirki\Ecommerce\App\DTO\Refund\UpdateRefundPayloadDTO;
 use Kirki\Ecommerce\App\Http\Requests\Order\OrderActionRequest;
 use Kirki\Ecommerce\App\Http\Requests\Order\OrderListRequest;
 use Kirki\Ecommerce\App\Http\Requests\Order\OrderPartialRequest;
+use Kirki\Ecommerce\App\Http\Requests\Order\RefundActionRequest;
 use Kirki\Ecommerce\App\Http\Requests\Order\RefundCreateRequest;
 use Kirki\Ecommerce\App\Http\Requests\Order\RefundUpdateRequest;
 use Kirki\Ecommerce\Framework\Exceptions\NotFoundException;
+use Kirki\Ecommerce\Framework\Exceptions\ValidationException;
 use Kirki\Ecommerce\Framework\Http\Response;
 
 use function Kirki\Ecommerce\Framework\response;
@@ -354,6 +359,24 @@ class OrderController
     }
 
     /**
+     * Return what can still be refunded on an order.
+     *
+     * @since 1.1.1
+     *
+     * @param Request $request
+     * @return \Kirki\Ecommerce\Framework\Http\JsonResponse The refundable amounts, items and shipping.
+     */
+    public function refundable(Request $request)
+    {
+        $order = $this->service->find_order_or_fail($request->int('order_id'));
+
+        return response()->json([
+            'data' => RefundableResource::make($order),
+            'message' => __('Refundable data retrieved successfully.', 'kirki-ecommerce'),
+        ]);
+    }
+
+    /**
      * Process a refund for an order.
      *
      * @since 1.0.0
@@ -371,25 +394,36 @@ class OrderController
 
         return response()->json([
             'data' => OrderResource::make($updated_order),
-            'message' => __('Refund processed', 'kirki-ecommerce'),
+            'message' => __('Refund requested', 'kirki-ecommerce'),
         ]);
     }
 
     /**
      * Update an existing refund of an order.
      *
+     * The status completed or cancelled works as the refund action of the same name.
+     *
      * @since 1.0.0
      *
      * @param RefundUpdateRequest $request
      * @param UpdateRefundAction  $action
+     * @param DeleteRefundAction  $delete_action
      * @return \Kirki\Ecommerce\Framework\Http\JsonResponse The order with the refund changes applied.
+     * @throws ValidationException When the refund is completed and the request asks for another status.
      */
-    public function update_refund(RefundUpdateRequest $request, UpdateRefundAction $action)
+    public function update_refund(RefundUpdateRequest $request, UpdateRefundAction $action, DeleteRefundAction $delete_action)
     {
         $dto = UpdateRefundPayloadDTO::from_request($request);
         $dto->updated_by = user()->get_id() ?? null;
 
-        $updated_order = $action->execute($dto);
+        if ($dto->status === RefundStatus::CANCELLED) {
+            $updated_order = $delete_action->execute((int) $dto->order_id, (int) $dto->id);
+        } else {
+            $updated_order = $action->execute($dto);
+            $refund = $updated_order->refunds->first(fn($refund) => (int) $refund->id === (int) $dto->id);
+
+            throw_if($refund->status !== $dto->status, __('A completed refund cannot be changed.', 'kirki-ecommerce'), ValidationException::class, Response::UNPROCESSABLE_ENTITY);
+        }
 
         return response()->json([
             'data' => OrderResource::make($updated_order),
@@ -413,6 +447,41 @@ class OrderController
         return response()->json([
             'data' => OrderResource::make($updated_order),
             'message' => __('Refund deleted', 'kirki-ecommerce'),
+        ]);
+    }
+
+    /**
+     * Complete or cancel a pending refund of an order.
+     *
+     * @since 1.1.1
+     *
+     * @param RefundActionRequest $request
+     * @param UpdateRefundAction  $update_action
+     * @param DeleteRefundAction  $delete_action
+     * @return \Kirki\Ecommerce\Framework\Http\JsonResponse The updated order.
+     */
+    public function refund_action(RefundActionRequest $request, UpdateRefundAction $update_action, DeleteRefundAction $delete_action)
+    {
+        $order_id = $request->get_int('order_id');
+        $id = $request->get_int('id');
+
+        if ($request->get_string('action') === RefundAction::CANCEL) {
+            return response()->json([
+                'data' => OrderResource::make($delete_action->execute($order_id, $id)),
+                'message' => __('Refund cancelled', 'kirki-ecommerce'),
+            ]);
+        }
+
+        $order = $update_action->execute(UpdateRefundPayloadDTO::from_array([
+            'id' => $id,
+            'order_id' => $order_id,
+            'status' => RefundStatus::COMPLETED,
+            'updated_by' => user()->get_id() ?? null,
+        ]));
+
+        return response()->json([
+            'data' => OrderResource::make($order),
+            'message' => __('Refund completed', 'kirki-ecommerce'),
         ]);
     }
 }
