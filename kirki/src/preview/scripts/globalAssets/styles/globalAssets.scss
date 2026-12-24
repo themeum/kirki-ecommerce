@@ -369,29 +369,20 @@ $asset: '[kirki-ecom-global-asset]';
 	bottom: var(--kirki-ecom-offset-y, 0px);
 }
 
-// Constrain the generated container to the available height while preserving the asset's layout.
-// These rules handle positioning and sizing. When adding another asset to the offset array,
-// verify its sizing and scrolling in preview, as its internal layout may differ.
-#{$asset}[data-position-y][data-offset-y-both] {
-	top: var(--kirki-ecom-offset-y, 0px);
-	bottom: var(--kirki-ecom-offset-y, 0px);
-	height: max-content;
-	max-height: calc(100% - var(--kirki-ecom-offset-y, 0px) - var(--kirki-ecom-offset-y, 0px));
+// Keep the vertical offset as a gap at both ends. The asset's own content must scroll inside.
+#{$asset}[data-offset-y-both] {
 	display: flex;
 	flex-direction: column;
+	max-height: calc(100% - 2 * var(--kirki-ecom-offset-y, 0px));
 }
 
-// gives the selector zero specificity, allowing any user-defined min-height style to override it.
-:where(#{$asset}[data-position-y][data-offset-y-both] > :not(style, script)) {
+#{$asset}[data-position-y='center'][data-offset-y-both] {
+	bottom: var(--kirki-ecom-offset-y, 0px);
+}
+
+// Flex items do not shrink below their content by default. :where() lets a min-height set in Library Edit win.
+:where(#{$asset}[data-offset-y-both] > *) {
 	min-height: 0;
-}
-
-#{$asset}[data-position-y='top'][data-offset-y-both] {
-	margin-bottom: auto;
-}
-
-#{$asset}[data-position-y='bottom'][data-offset-y-both] {
-	margin-top: auto;
 }
 
 [kirki-ecom-global-asset='floating-cart'][data-position-y='top'] {

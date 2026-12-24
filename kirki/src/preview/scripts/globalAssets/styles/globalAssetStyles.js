@@ -102,7 +102,8 @@ export const applySettingsStyles = (container) => {
 	const positionX = POSITIONS_X.includes(position.x) ? position.x : 'center';
 	const positionY = POSITIONS_Y.includes(position.y) ? position.y : 'center';
 
-	container.toggleAttribute('data-offset-y-both', BOTH_VERTICAL_OFFSET_ASSETS.includes(container.getAttribute(ASSET_ATTRIBUTE)));
+	const hasBothOffsets = BOTH_VERTICAL_OFFSET_ASSETS.includes(container.getAttribute(ASSET_ATTRIBUTE));
+	container.toggleAttribute('data-offset-y-both', hasBothOffsets);
 
 	container.dataset.positionX = positionX;
 	container.dataset.positionY = positionY;
