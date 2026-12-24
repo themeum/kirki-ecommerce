@@ -37,4 +37,10 @@ class FilterRatingItems extends FilterItems
 
         return $options;
     }
+
+    /** Keeps all 5 rows, so a rating without reviews shows an empty (0%) bar in its disabled state. */
+    protected function with_products(array $options): array
+    {
+        return $options;
+    }
 }

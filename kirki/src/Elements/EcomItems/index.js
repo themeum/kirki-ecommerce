@@ -1,16 +1,16 @@
 import React from 'react';
+import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 import { useCurrencyCanvas } from '../../utils/currencyCanvas';
-import CustomSettings from './CustomSettings';
+import { renderFilterOptions } from '../../utils/filterApi';
 import {
 	FILTER_ITEM_ASSETS,
 	FILTER_SETTINGS_EVENT,
 	changeFilter,
 	loadProductFilters,
 } from '../EcomWrapper/CustomSettings/FilterSettings';
-import { renderFilterOptions } from '../../utils/filterApi';
 import { getGallerySettings, removeHyphenAndCapitalize } from '../utils';
+import CustomSettings from './CustomSettings';
 import { galleryShowsImageList } from './CustomSettings/utils';
-import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 
 const { kirki } = window;
 const { useState, useEffect } = kirki.hooks;
@@ -20,8 +20,11 @@ const { useState, useEffect } = kirki.hooks;
  * (POST /filters/render-batch, batched with the other filters), like the frontend. The instance child is the item asset;
  * edit it with Edit Component. Settings come from the wrapper's collectionFilter.
  */
-const FilterOptions = ({ element, className, elementRef, renderChildren }) => {
+const FilterOptions = ({ element, className, elementRef, renderChildren, dynamicProps }) => {
 	const Tag = element.properties?.tag || 'div';
+
+	const templateItem = kirki.getDynamicContentInfo(dynamicProps).templateEditContext;
+	const parentId = templateItem?.collectionType === 'kirki_ecommerce_products' ? templateItem.id : '';
 	const wrapper = kirki.getCanvasElement(element.parentId);
 	const settings = wrapper?.properties?.collectionFilter || {};
 	const instance = (element.children || [])
@@ -63,6 +66,7 @@ const FilterOptions = ({ element, className, elementRef, renderChildren }) => {
 		withStyle: true,
 		// The canvas shows every option, also those without products (left out on the frontend).
 		showEmpty: true,
+		parentId,
 	};
 
 	useEffect(() => {
@@ -90,7 +94,8 @@ const FilterOptions = ({ element, className, elementRef, renderChildren }) => {
 	);
 };
 
-const EcomItems = ({ elementId, className, elementRef, renderChildren, otherProps }) => {
+const EcomItems = (props) => {
+	const { elementId, className, elementRef, renderChildren, otherProps } = props;
 	const element = kirki.getCanvasElement(elementId);
 	const Tag = element?.properties?.tag || 'div';
 	const type = element?.properties?.type;
@@ -102,7 +107,13 @@ const EcomItems = ({ elementId, className, elementRef, renderChildren, otherProp
 
 	if (FILTER_ITEM_ASSETS[type]) {
 		return (
-			<FilterOptions element={element} className={className} elementRef={elementRef} renderChildren={renderChildren} />
+			<FilterOptions
+				element={element}
+				className={className}
+				elementRef={elementRef}
+				renderChildren={renderChildren}
+				dynamicProps={props}
+			/>
 		);
 	}
 
