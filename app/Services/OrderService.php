@@ -301,7 +301,7 @@ class OrderService
      */
     public function find_order($id)
     {
-        return Order::with('customer', 'items.taxes', 'refunds', 'order_coupons.order_item_coupons', 'shipping_taxes')->find($id);
+        return Order::with('customer', 'items.taxes', 'refunds.items', 'order_coupons.order_item_coupons', 'shipping_taxes')->find($id);
     }
 
     /**
@@ -467,7 +467,7 @@ class OrderService
      */
     public function get_orders_with_reservations(array $ids)
     {
-        return Order::with('items', 'order_coupons')->where_in('id', $ids)->get();
+        return Order::with('items.refund_items', 'order_coupons')->where_in('id', $ids)->get();
     }
 
     /**
@@ -486,7 +486,8 @@ class OrderService
     /**
      * Mark an order's refund as completed.
      *
-     * Sets the order to refunded and returned, but only when a refund was initiated.
+     * Sets the order status and the payment status to refunded, but only when a refund was initiated.
+     * The fulfillment status stays, because a refund neither cancels the order nor returns the goods.
      *
      * @since 1.0.0
      *
@@ -503,7 +504,6 @@ class OrderService
 
         return (bool) $order->update([
             'payment_status' => PaymentStatus::REFUNDED,
-            'fulfillment_status' => FulfillmentStatus::RETURNED,
             'order_status' => OrderStatus::REFUNDED,
         ]);
     }

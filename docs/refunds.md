@@ -1,0 +1,267 @@
+# Order Refunds
+
+Pay back all or a part of a paid order. A refund is a custom amount, or a selection
+of order items and/or the shipping. It is **pending** first, and it changes the order
+and its stock only when it is **completed**.
+
+This version has the REST API and the refund engine. The admin refund screen and a
+refund email are not built yet.
+
+- [1. Quick start](#1-quick-start)
+- [2. What can be refunded](#2-what-can-be-refunded)
+- [3. Amounts](#3-amounts)
+- [4. Life cycle](#4-life-cycle)
+- [5. Stock](#5-stock)
+- [6. API](#6-api)
+- [7. Gateways](#7-gateways)
+- [8. Troubleshooting](#8-troubleshooting)
+- [9. Where this differs from WooCommerce](#9-where-this-differs-from-woocommerce)
+
+---
+
+## 1. Quick start
+
+The examples use a paid order of 110.00: two units of one item for 100.00, and 10.00 of
+shipping. All routes need an admin user.
+
+1. Read what can be refunded:
+
+   ```
+   GET /orders/12/refundable
+   ```
+
+2. Refund one unit and the shipping, and put the unit back to stock:
+
+   ```
+   POST /orders/12/refunds
+   { "items": [{ "order_item_id": 5, "quantity": 1 }], "include_shipping": true, "should_restock": true, "reason": "Damaged" }
+   ```
+
+   The order now has a pending refund of 60.00. If the payment gateway supports refunds,
+   it has the refund too.
+
+3. Complete the refund, when you sent the money yourself:
+
+   ```
+   PATCH /orders/12/refunds/3/action
+   { "action": "complete" }
+   ```
+
+   A gateway with a refund webhook or a refund check completes the refund itself.
+
+---
+
+## 2. What can be refunded
+
+An order can be refunded when its `payment_status` is `paid` or `refunded`, and money is
+left. The fulfillment status does not matter: an unfulfilled, shipped, delivered or
+cancelled order can be refunded.
+
+One request makes one kind of refund:
+
+| Kind | Fields | Restock |
+|---|---|---|
+| Custom amount | `invoiced_amount`, `reason` | No |
+| Items and/or shipping | `items`, `include_shipping`, `should_restock`, `reason` | Optional, for all selected items |
+
+A request with both kinds is refused. An order can have many refunds.
+
+---
+
+## 3. Amounts
+
+All amounts are in the **order currency**.
+
+- **Refundable amount** = order total − pending refunds − completed refunds.
+- **Item:** what the customer paid for the units, after discounts and with tax. The amounts
+  of all units always add up to the paid total of the line. For 116.71 over two units, one
+  unit is 58.36 and the other is 58.35.
+- **Shipping:** the whole shipping charge with its tax, one time for each order.
+- **Custom amount:** any amount up to the refundable amount. A larger amount is refused.
+
+An item refund is **capped** to the refundable amount. Example: 60.00 of a 100.00 order was
+refunded as a custom amount. A refund of all items is then recorded for 40.00. The refund
+keeps the selected quantities.
+
+**Full or partial.** An order is fully refunded when completed refunds pay back all its
+items. Shipping is optional: refunded shipping does not count, and it can be refunded after
+the full refund. A custom amount counts as item money.
+
+---
+
+## 4. Life cycle
+
+```
+request ──> pending ──> completed
+                └─────> cancelled (the refund is deleted)
+```
+
+| Step | Who | What changes |
+|---|---|---|
+| Request | Merchant | The refund is recorded. The gateway gets it, if it supports refunds. The order does not change. |
+| Update | Merchant or gateway | The reason or the gateway reference changes. |
+| Complete | Merchant or gateway | Stock changes (section 5). After a full refund, the order becomes refunded. |
+| Cancel | Merchant or gateway | The refund and its entries are deleted. The amount and the units are refundable again. |
+
+Each step adds an entry to the order timeline, with the user who did it. A gateway has no
+user. Customers do not see refund entries.
+
+- **A completed refund is final.** It cannot be changed or cancelled. A gateway can repeat
+  its message, and nothing happens again.
+- **Cancel asks the gateway first.** When a gateway has the refund, it must cancel it. If it
+  refuses, the refund stays pending and you get the reason. Most gateways cannot cancel a
+  refund that they received.
+- **Order status.** A partial refund changes no status, and you can still ship or deliver the
+  order. A full refund sets `order_status` and `payment_status` to `refunded`. The
+  fulfillment status stays as it was. The order is **not** cancelled, its coupon use is not
+  given back, and it takes no more order actions.
+- **"Refund requested" in the order list** shows the orders with a pending refund.
+
+---
+
+## 5. Stock
+
+Stock changes when the refund is **completed**, never at the request. `should_restock`
+puts the refunded units back:
+
+| Order | What happens to the restocked units |
+|---|---|
+| Not delivered, or delivered and not paid | They move from committed to available. |
+| Delivered, returned, or imported from WooCommerce | They are added to available. |
+| Cancelled | Nothing. The cancel gave them back. |
+| Fully refunded before it was shipped | Nothing. The full refund gave them back. |
+
+Variants that are deleted or do not track inventory are skipped. `restocked_quantity` tells
+how many units really went back.
+
+A full refund also ends the stock reservation of the order:
+
+- **Shipped:** the units left the store, so they are only taken out of committed.
+- **Not shipped:** the units go back to available, except the units that you refunded without
+  restock.
+
+---
+
+## 6. API
+
+| Route | Use |
+|---|---|
+| `GET /orders/{order_id}/refundable` | What can be refunded now |
+| `POST /orders/{order_id}/refunds` | Request a refund |
+| `PATCH /orders/{order_id}/refunds/{id}/action` | `complete` or `cancel` a pending refund |
+| `PUT /orders/{order_id}/refunds/{id}` | Change the reason. The status `completed` or `cancelled` works like the action |
+| `DELETE /orders/{order_id}/refunds/{id}` | The same as `cancel` |
+
+### Refundable data
+
+```json
+{
+  "order_id": 12,
+  "currency_code": "USD",
+  "is_refundable": true,
+  "is_gateway_refund": true,
+  "can_restock": true,
+  "invoiced_total_money_object": { "raw": 110, "display": "$110.00", "currency": { "code": "USD", "symbol": "$" } },
+  "invoiced_refunded_money_object": { "raw": 0, "...": "" },
+  "invoiced_pending_money_object": { "raw": 0, "...": "" },
+  "invoiced_refundable_money_object": { "raw": 110, "...": "" },
+  "items": [
+    {
+      "order_item_id": 5,
+      "product_name": "Test Product",
+      "variant_name": "",
+      "product_image": null,
+      "quantity": 2,
+      "refunded_quantity": 0,
+      "refundable_quantity": 2,
+      "invoiced_total_money_object": { "raw": 100, "...": "" },
+      "invoiced_refundable_money_object": { "raw": 100, "...": "" }
+    }
+  ],
+  "shipping": { "is_refundable": true, "invoiced_total_money_object": { "raw": 10, "...": "" } }
+}
+```
+
+- `is_gateway_refund`: `false` means that you must send the money yourself.
+- `can_restock`: `false` means that `should_restock` has no effect.
+- `refunded_quantity` counts pending and completed refunds.
+- The amount of an item is for all its refundable units. The request can record less, because
+  of the cap in section 3.
+
+### Order response
+
+The write routes return the order. Each entry of `refunds` has `items`, and the order has a
+`refund_summary`:
+
+| Field | Meaning |
+|---|---|
+| `refunds[].items[]` | `type` (`order_item`, `shipping`, `custom`), `order_item_id`, `quantity`, `invoiced_amount_money_object`, `should_restock`, `restocked_quantity`. Empty for an imported refund |
+| `refund_summary.refund_status` | `none`, `partial` or `full`. Counts completed refunds only |
+| `refund_summary.invoiced_refunded_money_object` | Completed refunds |
+| `refund_summary.invoiced_pending_money_object` | Pending refunds |
+| `refund_summary.invoiced_refundable_money_object` | Order total − pending − completed refunds |
+| `refund_summary.invoiced_net_payment_money_object` | Order total − completed refunds. Zero when the order is not paid |
+
+---
+
+## 7. Gateways
+
+| Gateway | A refund request | Who completes it |
+|---|---|---|
+| Offline payment, manual order | Recorded only | The merchant |
+| Gateway without refund support, for example Billplz, Mollie, Klarna, Razorpay or Square | Recorded only. Send the money in the dashboard of the gateway | The merchant |
+| PayPal, Stripe, Xendit, PayTabs, Revolut, Flutterwave and others with refund support | Sent to the gateway | The gateway |
+| bKash | Sent to the gateway | The merchant, because bKash sends no later message |
+
+If the gateway refuses the request, no refund is recorded and you get its message.
+
+**Complete by hand.** You can complete a refund that a gateway has, for example when its
+webhook was lost. Check the dashboard of the gateway first. If the gateway later reports a
+failure, the store ignores it.
+
+**Stripe.** Stripe can cancel only a refund that waits for the bank details of the customer.
+The plugin needs the webhook events `refund.updated` and `refund.failed` to see a later
+result. A webhook that the plugin made before version 1.0.2 does not have them: clear the
+webhook secret in the Stripe settings and save.
+
+**For developers.** A provider supports refunds when its class overrides
+`PaymentProvider::refund()`. Override `supports_refund()` only to return `false`, and
+`cancel_refund()` only when the gateway can cancel a sent refund. Finish a refund with
+`Order::update_refund()` and the status `completed` or `cancelled`.
+
+---
+
+## 8. Troubleshooting
+
+| Message or symptom | Cause and fix |
+|---|---|
+| `Invalid order status for refund.` | The order is not paid. |
+| `Refund amount exceeds refundable amount.` | Pending refunds count too. Cancel a pending refund, or use a smaller amount. |
+| `You can refund at most 1 of ...` | The other units are in a pending or completed refund. |
+| `The shipping of this order cannot be refunded.` | The shipping was free, or it is already in a refund. |
+| `There is no money to refund for this request.` | The selected items cost nothing, or no money is left. |
+| `... cannot cancel a refund that it already received.` | The gateway has no way to cancel. Wait for the result, or complete the refund. |
+| `The payment gateway of this order has this refund. Activate the gateway to cancel the refund.` | The gateway plugin is not active. Activate it, then cancel again. |
+| A refund stays pending | The webhook of the gateway did not arrive, or the gateway sends none. Check the gateway dashboard, then complete the refund. |
+
+---
+
+## 9. Where this differs from WooCommerce
+
+- **A refund has two steps.** WooCommerce records a refund as done at once. Here it is
+  pending until the gateway or the merchant completes it.
+- **Shipping is not needed for a full refund.** WooCommerce sets an order to refunded when
+  nothing is left to refund. Here it happens when all items are refunded.
+- **Restock happens later.** WooCommerce restocks when you make the refund. Here it happens on
+  completion, and one choice covers all selected items.
+- **No free amounts for one line.** You select units, and the store calculates the amount. For
+  another amount, use a custom refund. It is not linked to items and does not restock.
+- **No tax split.** An item refund is the price with tax in one amount. Refunds do not reduce
+  the tax reports.
+- **Shipping is refunded as a whole.** For a part of the shipping, use a custom amount.
+- **You can cancel a pending refund.** A completed refund cannot be deleted. WooCommerce lets
+  you delete one.
+- **No choice between a gateway refund and a manual refund.** If the gateway supports refunds,
+  the refund is always sent to it.
+- **No refund email and no admin screen yet.** Customers get no message and do not see the
+  refund entries.

@@ -29,6 +29,7 @@ final class OrderActivityType
     const PARTIALLY_REFUNDED = 'partially-refunded';
     const REFUNDED = 'refunded';
     const REFUND_REQUESTED = 'refund-requested';
+    const REFUND_UPDATED = 'refund-updated';
     const REFUND_DELETED = 'refund-deleted';
     const COMMENT_ADDED = 'comment-added';
 
@@ -56,7 +57,8 @@ final class OrderActivityType
             static::PARTIALLY_REFUNDED => __('Order Partially Refunded', 'kirki-ecommerce'),
             static::REFUNDED => __('Order Refunded', 'kirki-ecommerce'),
             static::REFUND_REQUESTED => __('Order Refund Requested', 'kirki-ecommerce'),
-            static::REFUND_DELETED => __('Order Refund Deleted', 'kirki-ecommerce'),
+            static::REFUND_UPDATED => __('Order Refund Updated', 'kirki-ecommerce'),
+            static::REFUND_DELETED => __('Order Refund Cancelled', 'kirki-ecommerce'),
             static::COMMENT_ADDED => __('Comment Added', 'kirki-ecommerce'),
         ];
     }

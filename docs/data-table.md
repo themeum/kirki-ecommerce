@@ -273,14 +273,14 @@ guaranteed-empty combinations against the separate Payment Status control.
 Instead `Order::scope_apply_status_filter()` resolves each merchant-facing option
 to whichever column defines it — fulfilment for shipped/delivered/on-hold/
 cancelled/returned/placed/processing, payment for failed/refunded/refunding, and
-`order_status` for the two refund-cluster states. The mapping lives on the model
+the refund states as described below. The mapping lives on the model
 so the labels and the conditions cannot drift apart across the API boundary.
 
-**The refund options may legitimately match nothing.** `refund requested` and
-`refund declined` are the only options resolved against `order_status`, and
-`OrderStatus::get_transition_matrix()` carries a TODO saying the refund cluster
-is not in the state matrix yet. An empty result there is the feature waiting on
-refunds, not a broken filter.
+**The refund options.** `refund requested` lists the orders with a pending refund,
+because a refund request does not change `order_status`
+(see [Order Refunds](refunds.md)). It also matches the old `refund_requested`
+status. `refund declined` is resolved against `order_status`, and nothing sets that
+status today. An empty result there is not a broken filter.
 
 **Customers filter on the default *shipping* address**, while the table's
 Location column is rendered from the *billing* address. A customer whose two

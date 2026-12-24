@@ -233,9 +233,11 @@ Route::group(['middleware' => [AuthMiddleware::class, AdminMiddleware::class]], 
     Route::get('/orders/{id}/shipping-carriers', [OrderController::class, 'shipping_carriers']);
     Route::get('/shipping-carriers/last-used', [OrderController::class, 'last_used_shipping_carrier']);
     Route::post('/orders', [OrderController::class, 'store']);
+    Route::get('/orders/{order_id}/refundable', [OrderController::class, 'refundable']);
     Route::post('/orders/{order_id}/refunds', [OrderController::class, 'create_refund']);
     Route::put('/orders/{order_id}/refunds/{id}', [OrderController::class, 'update_refund']);
     Route::delete('/orders/{order_id}/refunds/{id}', [OrderController::class, 'delete_refund']);
+    Route::patch('/orders/{order_id}/refunds/{id}/action', [OrderController::class, 'refund_action']);
     Route::get('/orders/{order_id}/activities', [OrderActivityController::class, 'get']);
     Route::post('/orders/{order_id}/activities', [OrderActivityController::class, 'store']);
     Route::delete('/orders/{order_id}/activities/{id}', [OrderActivityController::class, 'delete']);

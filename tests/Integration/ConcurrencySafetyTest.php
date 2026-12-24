@@ -1735,6 +1735,69 @@ class ConcurrencySafetyTest extends RestTestCase
     }
 
     /**
+     * An item refund gets only what a competing custom refund leaves.
+     *
+     * @return void
+     * @since 1.1.1
+     */
+    public function test_an_item_refund_is_capped_when_a_custom_refund_is_recorded_after_the_read(): void
+    {
+        $order = $this->create_order();
+        $this->make_refundable($order['id']);
+        $total = $this->refundable_minor($order['id']);
+        $competing = intdiv($total * 6, 10);
+
+        $racing = new RacingOrderService();
+        $racing->after_read = fn() => Refund::create([
+            'order_id' => $order['id'],
+            'status' => RefundStatus::PENDING,
+            'invoiced_amount' => $competing,
+            'reason' => 'Competing request',
+        ]);
+        app()->instance(OrderService::class, $racing);
+
+        $this->assert_api_success($this->request('POST', 'orders/' . $order['id'] . '/refunds', [
+            'order_id' => $order['id'],
+            'items' => $this->all_order_items($order['id']),
+            'include_shipping' => (int) Order::find($order['id'])->invoiced_shipping_total > 0,
+        ]));
+
+        $this->assertSame([$competing, $total - $competing], Refund::where('order_id', $order['id'])->order_by('id')->get()->map(fn($refund) => (int) $refund->invoiced_amount)->values()->all());
+    }
+
+    /**
+     * Two requests for the last units of an order record one refund.
+     *
+     * @return void
+     * @since 1.1.1
+     */
+    public function test_the_same_units_are_refunded_once(): void
+    {
+        $order = $this->create_order();
+        $this->make_refundable($order['id']);
+        $body = ['order_id' => $order['id'], 'items' => $this->all_order_items($order['id'])];
+
+        $racing = new RacingOrderService();
+        $racing->after_read = fn() => $this->assert_api_success($this->request('POST', 'orders/' . $order['id'] . '/refunds', $body));
+        app()->instance(OrderService::class, $racing);
+
+        $this->assert_api_error($this->request('POST', 'orders/' . $order['id'] . '/refunds', $body), 422);
+        $this->assertSame(1, Refund::where('order_id', $order['id'])->count());
+    }
+
+    /**
+     * Get the refund selection for all units of an order.
+     *
+     * @param int $order_id Order ID.
+     * @return array<int, array<string, int>>
+     * @since 1.1.1
+     */
+    protected function all_order_items(int $order_id): array
+    {
+        return Order::find($order_id)->items()->get()->map(fn($item) => ['order_item_id' => (int) $item->id, 'quantity' => (int) $item->quantity])->values()->all();
+    }
+
+    /**
      * A refund the payment gateway rejects leaves no refund record.
      *
      * @return void
@@ -2129,9 +2192,7 @@ class ConcurrencySafetyTest extends RestTestCase
      */
     protected function refundable_minor(int $order_id): int
     {
-        $order = Order::find($order_id);
-
-        return (int) ($order->invoiced_total - $order->invoiced_shipping_total);
+        return (int) Order::find($order_id)->invoiced_total;
     }
 
     /**

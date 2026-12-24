@@ -138,10 +138,16 @@ dashboard, and resolve the order by hand. Billplz sends no callback for a failed
 
 ## 6. Refunds
 
-Billplz has no refund API for bills, so the store cannot refund a Billplz payment. An admin refund of
-a Billplz order fails with "Billplz cannot refund through the store. Refund the payment in the
-Billplz dashboard." and the store creates no refund. Refund the payment in Billplz, and then record it
-in the store by hand if you need to.
+Billplz has no refund API for bills, so the store cannot send the money back. You can still record the
+refund:
+
+1. Refund the order in the store. The refund is **pending**, and no call goes to Billplz.
+2. Refund the payment in the Billplz dashboard.
+3. **Complete** the refund in the store. If you do not send the money, **cancel** it.
+
+This needs Kirki eCommerce 1.1.1 and version 1.0.1 of the Billplz plugin. With an older version, a refund
+of a Billplz order fails with "Billplz cannot refund through the store. Refund the payment in the Billplz
+dashboard." and the store creates no refund. See [Order Refunds](refunds.md).
 
 ---
 
@@ -163,7 +169,8 @@ in the store by hand if you need to.
 
 - **Hosted page only.** The store sends no bank code, so the shopper always picks the payment method
   on the Billplz page. The store does not use `auto_submit`.
-- **No refund through the store.** Billplz has no refund API for bills (section 6).
+- **No refund through the store.** Billplz has no refund API for bills. The store only records the refund
+  (section 6).
 - **No X Signature check.** The official modules verify the signature. The store asks Billplz for the
   bill instead (section 5). You do not need to enable **X Signature Payment Completion**, and the
   store ignores the key.

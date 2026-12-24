@@ -32,7 +32,10 @@ pay(Order)              -> PaymentActionDTO               runs once, on order pl
 webhook()               POST to webhook URL, no Request arg; return bool (false = 400)
 has_webhook()           false hides the URL in the admin dialog; default true
 handle_return(Request)  GET to webhook URL; return RedirectResponse|null
-refund(Order, Refund)   throw to stop; return value is ignored by core
+refund(Order, Refund)   override only with a refund API; throw to stop (false or WP_Error also stops)
+supports_refund()       true when the class overrides refund(); override only to return false
+cancel_refund(Order, Refund)  base throws "cannot cancel"; override only when the API can cancel
+                        a sent refund. Return = cancelled, ValidationException = not cancelled
 webhook_events()        names shown in the admin dialog (Stripe only)
 save_settings()         override only to add work (Stripe registers its webhook here)
 ```
@@ -327,7 +330,7 @@ and its workaround here and in `lifecycle.md`.
 | #   | Gap                                                                                                                                  | Where                                        | Workaround for a new gateway                                                                                                                                      |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | When `pay()` throws, the shopper sees "Order placed successfully!" and an "Unpaid" badge. No error, no retry, no log                 | `OrderResource::resolve_payment_next_step()` | `Log::error()` the reason before you throw from `pay()`, so the merchant can find it                                                                              |
-| 2   | Base `refund()` returns true and does nothing. 13 of 16 add-ons do not override it, so an admin refund looks done but no money moves | `PaymentProvider::refund()`                  | Always override `refund()`: call the API, or throw "Refund this payment in the <Name> dashboard"                                                                  |
+| 2   | **Fixed in core 1.1.1.** Core asks `supports_refund()` first. Without support, the refund stays pending and the merchant completes or cancels it. Core up to 1.1.0 calls the base `refund()`, which returns true and moves no money | `PaymentProvider::supports_refund()` | No refund API: do not override `refund()`. The add-on needs core 1.1.1, or `refund()` must throw and `supports_refund()` return `false` (Billplz) |
 | 3   | `format_amount()` always gives 2 decimals. Wrong for JPY (0) and KWD/BHD/OMR (3)                                                     | `PaymentProvider::format_amount()`           | Use the currency's own scale (`lifecycle.md` section 2)                                                                                                           |
 | 4   | No authorize-then-capture in core. No capture on shipment                                                                            | core order flow                              | Use sale / auto-capture. If the gateway only authorizes, capture right after the confirmed authorization, inside the settlement path                              |
 | 5   | Only 4 admin field types. No multi-line field                                                                                        | React field renderer                         | A PEM private key: use a `password` field and rebuild the PEM (section 3, Amazon Pay). Any other multi-line value (certificate chain, config block): stop and ask |

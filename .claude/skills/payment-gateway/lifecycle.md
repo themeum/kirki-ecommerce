@@ -223,12 +223,19 @@ webhook for the same state.
 ## 8. Refunds
 
 Core (`CreateRefundAction`) holds a transaction and the order lock, creates the
-refund row, then calls `refund()` only if `payment_transaction_id` is set. A
-throw removes the row. The return value is ignored.
+refund row, then calls `refund()` only if `payment_transaction_id` is set and
+`supports_refund()` is true. A throw, `false` or a `WP_Error` removes the row.
 
-- Always override `refund()` (known gap 2).
-- No refund API: throw "<Name> cannot refund through the store. Refund the
-  payment in the <Name> dashboard."
+- With a refund API: override `refund()`. `supports_refund()` is then true.
+- No refund API: `supports_refund()` must be `false`. Core then records a pending
+  refund, and the merchant sends the money and completes it. Also keep a `refund()`
+  that throws "<Name> cannot refund through the store. Refund the payment in the
+  <Name> dashboard." for core up to 1.1.0 (`Billplz`).
+- Cancel: a merchant can cancel a pending refund. Core calls `cancel_refund()`
+  first, outside a transaction, and removes the row only when it returns. Override it
+  only when the API can cancel a sent refund (`Stripe::cancel_refund()`); throw a
+  `ValidationException` with the gateway's reason in all other cases. The base method
+  throws "cannot cancel".
 - Rejected -> throw with the gateway message. Unknown -> query the refund
   status if the API has one (`Bkash::confirm_refund_with_status()`); otherwise
   throw "did not confirm the refund. Check the dashboard before you try again."
@@ -239,8 +246,8 @@ throw removes the row. The return value is ignored.
   the UTC hour), or a refused refund can never be retried with the same amount.
   Say the window in the refund error and in the doc.
 - Do not complete a refund row inside `refund()` even when the gateway answers
-  "refunded" at once: `CreateRefundAction` sets the order status after
-  `refund()` returns. Keep it pending and let the refund webhook complete it (or the refund check,
+  "refunded" at once: `refund()` runs inside the transaction of
+  `CreateRefundAction`, and `Order::update_refund()` opens its own. Keep it pending and let the refund webhook complete it (or the refund check,
   when the gateway has no refund webhook).
 - Amount: `$refund->invoiced_amount` (minor units, order currency), section 2.
 - Refund finishes later: store the gateway reference on the row
@@ -255,7 +262,11 @@ throw removes the row. The return value is ignored.
   6 h, 24 h, 72 h, 168 h; add a first check after 1 minute if the gateway
   usually answers at once, Mercado Pago). Finish it with
   `Order::update_refund(UpdateRefundPayloadDTO::from_array(array_merge($refund->to_array(), ['invoiced_amount' => $refund->invoiced_amount, 'status' => RefundStatus::COMPLETED])))`.
-- A refund webhook must not complete the same refund twice.
+- An order can have many refunds. A webhook that names only the payment must settle
+  every pending refund of it, not only the newest.
+- The gateway reports a failed or cancelled refund: call `Order::update_refund()` with
+  `RefundStatus::CANCELLED`. Core removes the row and logs it on the timeline.
+- Core completes a refund once. A completed refund is final, so a repeat changes nothing.
 - `Order::update_refund()` opens its own transaction, and transactions do not nest, so do not call
   it inside `DB::begin_transaction()`. To wait for the core refund transaction and to finish once:
   read the pending row under the order lock, commit, then update, all inside a `Cache::lock()` on

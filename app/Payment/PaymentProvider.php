@@ -11,6 +11,7 @@ use Kirki\Ecommerce\Framework\Route;
 use Kirki\Ecommerce\Framework\Exceptions\ValidationException;
 use Kirki\Ecommerce\Framework\Http\RedirectResponse;
 use Kirki\Ecommerce\Framework\Http\Request;
+use Kirki\Ecommerce\Framework\Http\Response;
 use Kirki\Ecommerce\App\Facades\Money;
 use Kirki\Ecommerce\Framework\Supports\Facades\Option;
 use Exception;
@@ -18,6 +19,7 @@ use Kirki\Ecommerce\App\Supports\Url;
 use Kirki\Ecommerce\Framework\Supports\MediaAttachment;
 
 use function Kirki\Ecommerce\Framework\app;
+use function Kirki\Ecommerce\Framework\throw_anyway;
 
 defined('ABSPATH') || exit;
 
@@ -587,7 +589,8 @@ class PaymentProvider
      * Refund a payment through the provider.
      *
      * Providers that support refunds override this to refund the amount of the
-     * given refund. The base implementation reports success without doing anything.
+     * given refund. The base implementation reports success without doing anything,
+     * and supports_refund() then returns false, so it is never called for a refund.
      *
      * @since 1.0.0
      *
@@ -598,6 +601,40 @@ class PaymentProvider
     public function refund(Order $order, Refund $refund)
     {
         return true;
+    }
+
+    /**
+     * Check whether the provider can send refunds.
+     *
+     * A provider that has its own refund() method supports refunds. Override this with false when that
+     * method only rejects the refund. The merchant then sends the money and completes the refund by hand.
+     *
+     * @since 1.1.1
+     *
+     * @return bool
+     */
+    public function supports_refund()
+    {
+        return (new \ReflectionMethod($this, 'refund'))->getDeclaringClass()->getName() !== PaymentProvider::class;
+    }
+
+    /**
+     * Ask the gateway to cancel a refund that it already has.
+     *
+     * Return only when the gateway cancelled the refund, and throw in all other cases. The base
+     * implementation always throws, because most gateways cannot cancel a refund.
+     *
+     * @since 1.1.1
+     *
+     * @param Order  $order  Order.
+     * @param Refund $refund Pending refund that was sent to the gateway.
+     * @return void
+     * @throws ValidationException When the gateway did not cancel the refund.
+     */
+    public function cancel_refund(Order $order, Refund $refund)
+    {
+        /* translators: %s: payment method name */
+        throw_anyway(sprintf(__('%s cannot cancel a refund that it already received.', 'kirki-ecommerce'), $this->title()), ValidationException::class, Response::UNPROCESSABLE_ENTITY);
     }
 
     /**

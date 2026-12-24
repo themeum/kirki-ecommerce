@@ -93,12 +93,13 @@ write "no check job: <reason>" in `design.md`.
 
 ## 7. Refunds
 
-- [ ] `refund()` per `lifecycle.md` section 8 (or the "not supported" throw)
+- [ ] `refund()` per `lifecycle.md` section 8, or `supports_refund()` false without a refund API
+- [ ] `cancel_refund()` only when the API can cancel a sent refund
 - [ ] Refund that finishes later: the refund webhook completes it (`confirm_refund()`);
       `<Name>RefundCheckJob` only when the gateway has no refund webhook
 - [ ] Test: full, partial, rejected, unknown, missing transaction id,
       same reference on a repeat, refund webhook outcomes (completed, failed, still open,
-      unknown result answers 4xx, missing or settled row makes no call)
+      unknown result answers 4xx, missing or settled row makes no call), two refunds of one payment
 
 ## 8. Docs, API examples, standards
 

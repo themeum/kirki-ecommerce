@@ -16,7 +16,7 @@ class CreateRefundPayloadDTO extends DTO
     /** @var int */
     public $order_id;
 
-    /** @var float */
+    /** @var int|null Custom amount in the order currency, minor units. Null for an item refund. */
     public $invoiced_amount;
 
     /** @var string|null */
@@ -24,4 +24,13 @@ class CreateRefundPayloadDTO extends DTO
 
     /** @var int */
     public $created_by;
+
+    /** @var array<int, array{order_item_id: int, quantity: int}>|null */
+    public $items;
+
+    /** @var bool|null */
+    public $include_shipping;
+
+    /** @var bool|null */
+    public $should_restock;
 }

@@ -7,9 +7,12 @@ use Kirki\Ecommerce\App\DTO\Refund\UpdateRefundPayloadDTO;
 use Kirki\Ecommerce\App\Models\Order;
 use Kirki\Ecommerce\App\Constants\Order\PaymentStatus;
 use Kirki\Ecommerce\App\Models\Refund;
+use Kirki\Ecommerce\Framework\Exceptions\ValidationException;
+use Kirki\Ecommerce\Framework\Http\Response;
 use Kirki\Ecommerce\Framework\Sanitizer;
 use Kirki\Ecommerce\App\Payment\PaymentProvider;
 use Kirki\Ecommerce\Framework\Supports\Facades\DB;
+use Kirki\Ecommerce\Framework\Supports\Facades\Log;
 use Kirki\Ecommerce\Framework\Validation\Validator;
 use Stripe\Event;
 use Stripe\Exception\SignatureVerificationException;
@@ -22,6 +25,8 @@ use UnexpectedValueException;
 use Kirki\Ecommerce\App\Facades\Order as OrderManager;
 use Kirki\Ecommerce\App\Supports\Url;
 use Kirki\Ecommerce\Framework\Http\Superglobals;
+
+use function Kirki\Ecommerce\Framework\throw_if;
 
 defined('ABSPATH') || exit;
 
@@ -183,9 +188,12 @@ class Stripe extends PaymentProvider
                 'metadata' => ['refund_request_id' => $refund->id],
             ];
 
-            $refund = $stripe->refunds->create($refund_payload);
+            $stripe_refund = $stripe->refunds->create($refund_payload);
 
-            if ($refund->status === 'succeeded' || $refund->status === 'pending') {
+            // "requires_action": Stripe waits for the bank details of the customer. Only this status can be cancelled.
+            if (in_array($stripe_refund->status, ['succeeded', 'pending', 'requires_action'], true)) {
+                $refund->update(['refund_id' => $stripe_refund->id]);
+
                 return true;
             }
 
@@ -193,6 +201,29 @@ class Stripe extends PaymentProvider
         } catch (Exception $e) {
             throw new Exception(sprintf(__('Stripe Refund Error: %s', 'kirki-ecommerce-stripe'), $e->getMessage()));
         }
+    }
+
+    /**
+     * Cancel a pending refund at Stripe. Stripe refuses when it already sent the money.
+     *
+     * @param Order  $order
+     * @param Refund $refund
+     * @return void
+     * @throws ValidationException When Stripe did not cancel the refund.
+     */
+    public function cancel_refund(Order $order, Refund $refund)
+    {
+        $reason = '';
+
+        try {
+            $is_cancelled = $this->get_client()->refunds->cancel($refund->refund_id)->status === 'canceled';
+        } catch (Exception $e) {
+            $is_cancelled = false;
+            $reason = $e->getMessage();
+        }
+
+        /* translators: %s: reason from Stripe */
+        throw_if(!$is_cancelled, trim(sprintf(__('Stripe did not cancel the refund. %s', 'kirki-ecommerce-stripe'), $reason)), ValidationException::class, Response::UNPROCESSABLE_ENTITY);
     }
 
     /**
@@ -325,6 +356,11 @@ class Stripe extends PaymentProvider
             case WebhookEventType::CHARGE_REFUNDED:
                 $charge = $event->data->object;
                 $this->handle_refunded($charge);
+                break;
+            case WebhookEventType::REFUND_UPDATED:
+            case WebhookEventType::REFUND_FAILED:
+                $refund = $event->data->object;
+                $this->handle_refund_updated($refund);
                 break;
             case WebhookEventType::CHARGE_DISPUTE_CREATED:
                 $dispute = $event->data->object;
@@ -559,22 +595,96 @@ class Stripe extends PaymentProvider
             return;
         }
 
-        $charge = $this->get_client()->charges->retrieve($charge->id, [
-            'expand' => ['refunds']
-        ]);
+        $stripe_refunds = $this->get_client()->refunds->all(['charge' => $charge->id, 'limit' => 100]);
 
-        $stripe_refund = $charge->refunds->data[0];
-        $refund = OrderManager::get_refund($order, $stripe_refund->metadata->refund_request_id);
+        foreach ($stripe_refunds->data as $stripe_refund) {
+            $this->settle_refund($order, $stripe_refund);
+        }
+    }
+
+    /**
+     * Handle refund.updated and refund.failed events.
+     *
+     * @param object $stripe_refund
+     */
+    protected function handle_refund_updated($stripe_refund)
+    {
+        if (empty($stripe_refund->payment_intent)) {
+            return;
+        }
+
+        $order = OrderManager::find_by_transaction_id($stripe_refund->payment_intent);
+
+        if (!$order) {
+            return;
+        }
+
+        // Events can arrive in the wrong order, so use the current status.
+        $this->settle_refund($order, $this->get_client()->refunds->retrieve($stripe_refund->id));
+    }
+
+    /**
+     * Complete or cancel the pending refund of an order that matches a Stripe refund.
+     *
+     * @param Order  $order
+     * @param object $stripe_refund
+     * @return void
+     */
+    protected function settle_refund(Order $order, $stripe_refund)
+    {
+        $statuses = [
+            'succeeded' => RefundStatus::COMPLETED,
+            'failed' => RefundStatus::CANCELLED,
+            'canceled' => RefundStatus::CANCELLED,
+        ];
+        $status = $statuses[$stripe_refund->status] ?? null;
+        $refund_request_id = $stripe_refund->metadata->refund_request_id ?? null;
+
+        // A refund from the Stripe dashboard has no request ID.
+        if (!$status || !$refund_request_id) {
+            return;
+        }
+
+        $refund = $this->find_pending_refund($order, (int) $refund_request_id);
 
         if (!$refund) {
             return;
         }
 
         OrderManager::update_refund(UpdateRefundPayloadDTO::from_array(array_merge($refund->to_array(), [
-            'invoiced_amount' => $stripe_refund->amount,
+            'invoiced_amount' => $refund->invoiced_amount,
             'refund_id' => $stripe_refund->id,
-            'status' => $stripe_refund->status === 'succeeded' ? RefundStatus::COMPLETED : RefundStatus::PENDING,
+            'status' => $status,
         ])));
+
+        if ($status === RefundStatus::CANCELLED) {
+            Log::warning(sprintf('Stripe refund %s of order %d did not succeed (%s). Check it in the Stripe dashboard.', $stripe_refund->id, $order->id, $stripe_refund->status));
+        }
+    }
+
+    /**
+     * Find a pending refund of an order, after the request that creates it is done.
+     *
+     * The new transaction ends the one of webhook(), so that the refund is read as it is after the wait for the lock.
+     *
+     * @param Order $order
+     * @param int   $refund_id
+     * @return Refund|null
+     */
+    protected function find_pending_refund(Order $order, int $refund_id)
+    {
+        DB::begin_transaction();
+
+        try {
+            $this->order_service->lock_order($order->id);
+            $refund = $order->refunds()->where('id', $refund_id)->where('status', RefundStatus::PENDING)->first();
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollback();
+            throw $e;
+        }
+
+        return $refund;
     }
 
     /**

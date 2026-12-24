@@ -4,9 +4,12 @@ namespace Kirki\Ecommerce\App\Services;
 
 defined('ABSPATH') || exit;
 
+use Kirki\Ecommerce\App\Constants\Order\FulfillmentStatus;
+use Kirki\Ecommerce\App\Constants\Order\RefundStatus;
 use Kirki\Ecommerce\App\Events\Inventory\VariantsLowStockEvent;
 use Kirki\Ecommerce\App\Events\Inventory\VariantsOutOfStockEvent;
 use Kirki\Ecommerce\App\Models\Order;
+use Kirki\Ecommerce\App\Models\Refund;
 use Kirki\Ecommerce\App\Models\Variant;
 use Kirki\Ecommerce\App\Supports\Facades\Settings;
 use Kirki\Ecommerce\Framework\Exceptions\NotFoundException;
@@ -278,7 +281,8 @@ class InventoryService
     /**
      * Release the reserved stock of every item in an order.
      *
-     * Items whose variant was deleted are skipped, since there is no stock left to give back.
+     * Units that a refund already restocked are left out. Items whose variant was deleted are
+     * skipped, since there is no stock left to give back.
      *
      * @since 1.0.0
      *
@@ -292,14 +296,15 @@ class InventoryService
                 return;
             }
 
-            $this->release_reserved_stock($item->variant_id, $item->quantity);
+            $this->release_reserved_stock($item->variant_id, $item->get_held_quantity());
         });
     }
 
     /**
      * Confirm the reserved stock of every item in an order.
      *
-     * Items whose variant was deleted are skipped, since there is no stock left to confirm.
+     * Units that a refund already restocked are left out. Items whose variant was deleted are
+     * skipped, since there is no stock left to confirm.
      *
      * @since 1.0.0
      *
@@ -313,8 +318,90 @@ class InventoryService
                 return;
             }
 
-            $this->confirm_reserved_stock($item->variant_id, $item->quantity);
+            $this->confirm_reserved_stock($item->variant_id, $item->get_held_quantity());
         });
+    }
+
+    /**
+     * Put the units of a completed refund back to stock, for the entries the merchant chose to restock.
+     *
+     * Units that the order still reserves move from committed to available. Units that left the store are
+     * added to available. Each entry keeps the number of units that really went back. Untracked and deleted
+     * variants are skipped.
+     *
+     * @since 1.1.1
+     *
+     * @param Order  $order  Order as it is before the refund closes it.
+     * @param Refund $refund Refund that is being completed.
+     * @return int Number of restocked units.
+     */
+    public function restock_refund(Order $order, Refund $refund)
+    {
+        if (!$order->can_restock_refunds()) {
+            return 0;
+        }
+
+        $has_reserved_stock = $order->has_reserved_stock();
+        $restocked_quantity = 0;
+
+        foreach ($refund->items as $entry) {
+            $variant_id = $entry->should_restock && $entry->order_item ? $entry->order_item->variant_id : null;
+            $variant = $variant_id ? $this->variant_service->find_or_null($variant_id) : null;
+
+            if (empty($variant) || !$variant->track_inventory) {
+                continue;
+            }
+
+            if ($has_reserved_stock) {
+                $this->release_reserved_stock($variant_id, $entry->quantity);
+            } else {
+                $this->increment_stock($variant_id, $entry->quantity);
+            }
+
+            $entry->update(['restocked_quantity' => $entry->quantity]);
+            $restocked_quantity += $entry->quantity;
+        }
+
+        return $restocked_quantity;
+    }
+
+    /**
+     * End the stock reservation of an order that was fully refunded.
+     *
+     * Goods that were shipped only lose their reservation. Goods still in the store go back on sale, except
+     * the units that the merchant refunded without restock.
+     *
+     * @since 1.1.1
+     *
+     * @param Order $order Order with its completed refunds, as it was before it became refunded.
+     * @return void
+     */
+    public function end_refunded_reservation(Order $order)
+    {
+        if (!$order->has_reserved_stock()) {
+            return;
+        }
+
+        if (in_array($order->fulfillment_status, [FulfillmentStatus::SHIPPED, FulfillmentStatus::DELIVERED], true)) {
+            $this->confirm_all_reserved_stock($order);
+            return;
+        }
+
+        $completed_refund_ids = $order->refunds->filter(fn($refund) => $refund->status === RefundStatus::COMPLETED)->pluck('id')->all();
+
+        foreach ($order->items as $item) {
+            if (empty($item->variant_id)) {
+                continue;
+            }
+
+            $held_quantity = $item->get_held_quantity();
+            $lost_quantity = min($held_quantity, (int) $item->refund_items
+                ->filter(fn($entry) => !$entry->should_restock && in_array($entry->refund_id, $completed_refund_ids))
+                ->sum(fn($entry) => $entry->quantity));
+
+            $this->confirm_reserved_stock($item->variant_id, $lost_quantity);
+            $this->release_reserved_stock($item->variant_id, $held_quantity - $lost_quantity);
+        }
     }
 
     /**

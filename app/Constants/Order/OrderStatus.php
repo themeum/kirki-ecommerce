@@ -51,10 +51,9 @@ final class OrderStatus
      *
      * Loaded from the order-state-matrix.json resource, keyed by order status.
      *
-     * @todo Refund-cluster statuses (REFUND_REQUESTED, REFUND_IN_PROGRESS, REFUNDED,
-     * REFUND_DECLINED, RETURNED_PENDING_REFUND, REFUNDED_PARTIALLY) are not part of this
-     * matrix yet; refund actions remain unimplemented pending a dedicated refund state
-     * machine (see PerformOrderAction::guard()).
+     * The refund statuses (REFUND_REQUESTED, REFUND_IN_PROGRESS, REFUNDED, REFUND_DECLINED,
+     * RETURNED_PENDING_REFUND, REFUNDED_PARTIALLY) are not part of this matrix, so an order
+     * in one of them allows no order action (see PerformOrderAction::guard()).
      *
      * @since 1.0.0
      *

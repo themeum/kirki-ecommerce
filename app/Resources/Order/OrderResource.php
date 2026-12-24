@@ -7,11 +7,14 @@ defined('ABSPATH') || exit;
 use Kirki\Ecommerce\App\Concerns\ResolvesLineItemPricing;
 use Kirki\Ecommerce\App\Constants\Coupon\CouponMethod;
 use Kirki\Ecommerce\App\Constants\Coupon\DiscountTarget;
+use Kirki\Ecommerce\App\Constants\Order\RefundType;
 use Kirki\Ecommerce\App\Facades\Money;
 use Kirki\Ecommerce\App\Payment\LegacyPaymentGateways;
+use Kirki\Ecommerce\App\Services\RefundService;
 use Kirki\Ecommerce\Framework\Resource;
 use Kirki\Ecommerce\Framework\Supports\MediaAttachment;
 
+use function Kirki\Ecommerce\Framework\app;
 use function Kirki\Ecommerce\Framework\collection;
 
 /**
@@ -158,8 +161,18 @@ class OrderResource extends Resource
                     'status' => $refund->status,
                     'created_at' => $refund->created_at,
                     'created_by' => $refund->created_by,
+                    'items' => $refund->items->map(fn($entry) => [
+                        'id' => $entry->id,
+                        'type' => $entry->type,
+                        'order_item_id' => $entry->order_item_id,
+                        'quantity' => $entry->quantity,
+                        'invoiced_amount_money_object' => Money::prepare_amount_object_from_minor($entry->invoiced_amount, $this->currency_code),
+                        'should_restock' => $entry->should_restock,
+                        'restocked_quantity' => $entry->restocked_quantity,
+                    ])->values()->all(),
                 ];
             }),
+            'refund_summary' => $this->prepare_refund_summary(),
 
             'estimated_delivery_date' => $this->estimated_delivery_date,
             'archived_at' => $this->archived_at,
@@ -168,6 +181,35 @@ class OrderResource extends Resource
             'paid_at' => $this->paid_at,
             'shipped_at' => $this->shipped_at,
             'fulfilled_at' => $this->fulfilled_at,
+        ];
+    }
+
+    /**
+     * Build the refund totals of the order. The refund status counts completed refunds only.
+     *
+     * @since 1.1.1
+     *
+     * @return array<string, mixed>
+     */
+    protected function prepare_refund_summary()
+    {
+        $refund_service = app(RefundService::class);
+        $order = $this->resource;
+        $completed_total = $refund_service->get_completed_total($order);
+        $refund_status = 'none';
+
+        if ($completed_total > 0) {
+            $refund_status = $refund_service->is_fully_refunded($order) ? RefundType::FULL : RefundType::PARTIAL;
+        }
+
+        $net_payment = $refund_service->has_refundable_status($order) ? $this->invoiced_total - $completed_total : 0;
+
+        return [
+            'refund_status' => $refund_status,
+            'invoiced_refunded_money_object' => Money::prepare_amount_object_from_minor($completed_total, $this->currency_code),
+            'invoiced_pending_money_object' => Money::prepare_amount_object_from_minor($refund_service->get_pending_total($order), $this->currency_code),
+            'invoiced_refundable_money_object' => Money::prepare_amount_object_from_minor($refund_service->get_refundable_total($order), $this->currency_code),
+            'invoiced_net_payment_money_object' => Money::prepare_amount_object_from_minor($net_payment, $this->currency_code),
         ];
     }
 

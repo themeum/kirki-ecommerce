@@ -1,0 +1,44 @@
+# Proposal
+
+## Why
+
+Merchants cannot refund an order in Kirki eCommerce. The first refund code (table, routes, actions) was released but never used by a screen, and it is not finished: it blocks every order action after a refund, cannot refund items or shipping, does not touch stock, and lets a merchant delete a refund that a gateway is already paying out.
+
+## What Changes
+
+- A refund request is one of two kinds: a **custom amount**, or **selected order items (with quantities) and/or shipping**. An order can have many refunds.
+- A refund is possible while the order is paid (or already refunded) and money is left to refund. The fulfillment status no longer matters.
+- Shipping can be refunded. An order counts as fully refunded when all its items are refunded; shipping is optional and a refunded shipping amount does not count.
+- A full refund sets the order status and payment status to `refunded`. A refund never cancels an order and never changes its fulfillment status.
+- When the selected items cost more than what is left, the refund is capped to what is left. A custom amount above what is left is still refused.
+- Restock is a choice for item refunds only. Stock changes when the refund is **completed**.
+- A partial refund keeps the payment status `paid`, and all order actions stay available.
+- New read endpoint with the refundable data of an order, and new action endpoint to **complete** or **cancel** a refund.
+- A refund can be cancelled until it is completed. If a gateway has the refund, the gateway must cancel it first. A cancelled refund is removed; the timeline keeps the entry.
+- When a gateway has no refund support, or the payment was manual, the refund is recorded as pending and the merchant completes or cancels it.
+- The timeline records when a refund is requested, updated, completed and cancelled.
+- The admin order response gets refund items and a refund summary.
+- A new table stores the items of a refund.
+
+Not in this change: the admin refund screen, the refund email, tax reporting per refund.
+
+## Capabilities
+
+### New Capabilities
+- `order-refunds`: What can be refunded on an order, how amounts are calculated, the refund life cycle (request, complete, cancel), its effect on stock and order status, and the refund data in the API.
+
+### Modified Capabilities
+- `refund-amount-atomicity`: The refundable total now includes shipping, and a competing item refund is capped instead of refused.
+- `order-activity-log`: New `refund-updated` activity; refund completion and cancellation are recorded.
+- `billplz-payment-gateway`: A refund of a Billplz order is recorded as pending instead of refused, and the merchant completes it.
+- `order-list-filters`: "Refund requested" lists orders that have a pending refund, because a refund no longer changes the order status when it is requested.
+
+## Impact
+
+- **Database:** one new table, `kirki_ecommerce_refund_items`. No released table or migration changes.
+- **REST API:** new `GET /orders/{order_id}/refundable` and `PATCH /orders/{order_id}/refunds/{id}/action`. `POST /orders/{order_id}/refunds` accepts new optional fields; the current body still works. `PUT` and `DELETE` routes stay, and now refuse to change a completed refund.
+- **PHP:** refund actions, `InventoryService`, `OrderService`, `PerformOrderAction`, `DeleteOrderAction`, `OrderActivityManager`, order resources, `PaymentProvider` (two new methods).
+- **Gateway add-ons:** `refund()`, `get_refund()` and `update_refund()` keep their signatures, so released add-ons keep working. Stripe gets refund cancel support, Billplz declares that it has no refund support.
+- **Existing data:** orders imported from WooCommerce can have completed refunds without items. They count as custom amount refunds. Their order actions, blocked today, become available.
+- **Admin app:** response schemas only.
+- **Docs:** new `docs/refunds.md`; updates to the order data, concurrency and gateway docs.

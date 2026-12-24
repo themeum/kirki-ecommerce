@@ -1,0 +1,266 @@
+# Spec Delta
+
+## Purpose
+
+Lets a merchant give back all or part of the money of a paid order, by amount or by item, and keeps the refundable amount, stock, order status and timeline correct from the request until the refund is completed or cancelled.
+
+## ADDED Requirements
+
+### Requirement: An order can be refunded while money is left
+The system SHALL accept a refund only when the order's payment status is paid or refunded and its refundable amount is greater than zero. The fulfillment status MUST NOT prevent a refund.
+
+#### Scenario: Paid order that is not shipped
+- **WHEN** a merchant refunds a paid, unfulfilled order
+- **THEN** the refund is recorded as pending
+
+#### Scenario: Unpaid order
+- **WHEN** a merchant refunds an order whose payment status is not paid and not refunded
+- **THEN** the request fails with a validation error and no refund is recorded
+
+#### Scenario: Shipping is left after a full refund
+- **WHEN** all items of an order are refunded, the order is marked refunded, and the shipping was not refunded
+- **THEN** the merchant can still refund the shipping
+
+#### Scenario: Nothing is left
+- **WHEN** the refundable amount of an order is zero
+- **THEN** a refund request fails with a validation error
+
+### Requirement: The refundable amount includes shipping
+The refundable amount of an order SHALL be the order total minus all its pending and completed refunds. The total includes tax and shipping, after discounts.
+
+#### Scenario: Pending refunds reduce the amount
+- **WHEN** an order of 100 has a completed refund of 20 and a pending refund of 30
+- **THEN** its refundable amount is 50
+
+#### Scenario: A cancelled refund gives the amount back
+- **WHEN** the pending refund of 30 is cancelled
+- **THEN** the refundable amount is 80
+
+### Requirement: A refund has one kind
+A refund request SHALL contain either a custom amount, or a list of order items and/or shipping. A request with both, or with neither, MUST be refused.
+
+#### Scenario: Custom amount
+- **WHEN** a merchant requests a refund of 10 with a reason
+- **THEN** one refund of 10 is recorded with one custom item, and it is not linked to any order item
+
+#### Scenario: Items and shipping together
+- **WHEN** a merchant selects 2 units of one order item and the shipping
+- **THEN** one refund is recorded with one entry for the order item with quantity 2 and one entry for the shipping
+
+#### Scenario: Both kinds in one request
+- **WHEN** a request contains a custom amount and order items
+- **THEN** it fails with a validation error and no refund is recorded
+
+#### Scenario: Several refunds on one order
+- **WHEN** an order has a custom amount refund and money is left
+- **THEN** the merchant can request an item refund on the same order
+
+### Requirement: A custom amount cannot exceed the refundable amount
+The system SHALL refuse a custom amount that is not greater than zero or is greater than the refundable amount. The amount SHALL be read in the currency of the order.
+
+#### Scenario: Amount too high
+- **WHEN** the refundable amount is 50 and a merchant requests a custom amount of 60
+- **THEN** the request fails with the "Refund amount exceeds refundable amount" error
+
+#### Scenario: Order currency without decimals
+- **WHEN** a merchant refunds 500 on an order in JPY and the store's base currency is USD
+- **THEN** the refund is 500 JPY
+
+### Requirement: Item quantities are limited to what is not refunded yet
+For each order item, the system SHALL allow at most the ordered quantity minus the quantity in pending and completed refunds. Each order item MUST belong to the order and MUST appear at most once in a request.
+
+#### Scenario: Remaining quantity
+- **WHEN** 1 of 2 units of an item is already in a refund and a merchant requests 2 units
+- **THEN** the request fails with a validation error
+
+#### Scenario: Item of another order
+- **WHEN** a request contains an order item of a different order
+- **THEN** the request fails with a validation error
+
+### Requirement: Item amounts follow what the customer paid
+The amount for units of an order item SHALL be their share of the item's paid total, after discounts and with tax. When all units of an item are refunded in any number of steps, the amounts MUST add up to exactly the item's paid total, unless a refund was capped.
+
+#### Scenario: Total that does not divide evenly
+- **WHEN** 2 units of an item cost 116.71 in total and the units are refunded one at a time
+- **THEN** the first refund is 58.36 and the second is 58.35
+
+### Requirement: Shipping is refunded once and in full
+The system SHALL refund the shipping of an order as one entry with the full paid shipping amount, with its tax. Shipping MUST be refused when it was free or is already in a pending or completed refund.
+
+#### Scenario: Shipping refunded a second time
+- **WHEN** the shipping is already in a refund and a merchant selects it again
+- **THEN** the request fails with a validation error
+
+#### Scenario: Free shipping
+- **WHEN** the customer paid no shipping and a merchant selects the shipping
+- **THEN** the request fails with a validation error
+
+### Requirement: An item refund is capped to the refundable amount
+When the selected items and shipping cost more than the refundable amount, the system SHALL record the refund for the refundable amount and keep the selected quantities. The amounts of the entries MUST add up to the refund amount.
+
+#### Scenario: A custom amount refund already covers a part
+- **WHEN** an order of 100 has a custom amount refund of 30 and a merchant selects all items, worth 100
+- **THEN** the refund amount is 70 and all selected quantities count as refunded
+
+### Requirement: Refunds go to the gateway when it supports them
+When the order has a gateway payment and the gateway supports refunds, the system SHALL send the refund to the gateway. A sent refund SHALL stay pending until the gateway or the merchant completes it. If the gateway refuses the request, no refund SHALL remain.
+
+#### Scenario: Gateway accepts
+- **WHEN** a merchant refunds an order paid with a gateway that supports refunds and the gateway accepts
+- **THEN** the refund is pending
+
+#### Scenario: Gateway confirms by webhook
+- **WHEN** the gateway reports that a pending refund succeeded
+- **THEN** the refund is completed
+
+#### Scenario: Gateway reports a failure
+- **WHEN** the gateway reports that a pending refund failed or was cancelled
+- **THEN** the refund is removed, its amount is refundable again, and the timeline has an entry
+
+### Requirement: Refunds without gateway support are settled by the merchant
+When the order has no gateway payment, or the gateway does not support refunds, the system SHALL record the refund as pending without contacting a gateway. The merchant SHALL be able to complete or cancel it.
+
+#### Scenario: Offline payment
+- **WHEN** a merchant refunds an order paid with cash on delivery
+- **THEN** the refund is pending until the merchant completes or cancels it
+
+#### Scenario: Gateway without refund support
+- **WHEN** a merchant refunds an order paid with a gateway that has no refund support
+- **THEN** the refund is recorded as pending, and the refundable data tells that the merchant must send the money manually
+
+### Requirement: Completing a refund applies once
+A merchant or a gateway SHALL be able to complete a pending refund. Completing a refund that is already completed MUST change nothing: no second stock change, status change or timeline entry.
+
+#### Scenario: Merchant completes a manual refund
+- **WHEN** a merchant completes a pending refund
+- **THEN** its status is completed and the timeline names the merchant
+
+#### Scenario: Repeated webhook
+- **WHEN** a gateway reports the same completed refund two times
+- **THEN** stock and the timeline change once
+
+### Requirement: A refund can be cancelled until it is completed
+The system SHALL let a merchant cancel a pending refund. Cancelling SHALL remove the refund with its entries and keep a timeline entry. A completed refund MUST NOT be cancelled.
+
+#### Scenario: Cancel a manual refund
+- **WHEN** a merchant cancels a pending refund that no gateway has
+- **THEN** the refund is removed, and its amount and quantities are refundable again
+
+#### Scenario: Cancel a completed refund
+- **WHEN** a merchant cancels a completed refund
+- **THEN** the request fails with a validation error and the refund stays
+
+### Requirement: The gateway cancels a sent refund first
+When a pending refund was sent to a gateway, the system SHALL ask the gateway to cancel it and SHALL remove the refund only after the gateway accepts. If the gateway refuses or cannot cancel refunds, the refund MUST stay pending and the merchant MUST get the reason.
+
+#### Scenario: Gateway accepts the cancel
+- **WHEN** a merchant cancels a sent refund and the gateway cancels it
+- **THEN** the refund is removed and the timeline has an entry
+
+#### Scenario: Gateway cannot cancel refunds
+- **WHEN** a merchant cancels a sent refund and the gateway has no way to cancel refunds
+- **THEN** the request fails with a message that says so, and the refund stays pending
+
+#### Scenario: The refund completes during the cancel
+- **WHEN** the refund is completed while the cancel request runs
+- **THEN** the refund stays completed and the cancel request fails
+
+### Requirement: Restock happens when the refund is completed
+For an item refund with restock selected, the system SHALL add the refunded quantities to the available stock when the refund is completed. It MUST NOT change stock at the request, for a custom amount, for a refund without restock, for a variant that does not track inventory, or for a deleted variant.
+
+#### Scenario: Request does not change stock
+- **WHEN** a merchant requests an item refund with restock
+- **THEN** the stock is the same until the refund is completed
+
+#### Scenario: Order is not delivered
+- **WHEN** a refund of 1 unit with restock is completed on a paid order that still reserves its stock
+- **THEN** 1 unit moves from committed to available
+
+#### Scenario: Order is delivered
+- **WHEN** a refund of 1 unit with restock is completed on a delivered order
+- **THEN** the available quantity rises by 1 and the committed quantity does not change
+
+#### Scenario: Order is already cancelled
+- **WHEN** a refund with restock is completed on a cancelled order, whose stock was given back when it was cancelled
+- **THEN** the stock does not change
+
+### Requirement: Restocked units leave the order's reservation
+After units of an order are restocked, a later shipment, delivery, cancellation or deletion of that order SHALL release or confirm only the units that the order still reserves. The reserved stock of other orders MUST NOT change.
+
+#### Scenario: Cancel after a partial restock
+- **WHEN** an order of 3 units has 1 unit refunded and restocked, and is then cancelled
+- **THEN** 2 units move from committed to available
+
+#### Scenario: Deliver after a partial restock
+- **WHEN** an order of 3 units has 1 unit refunded and restocked, and is then delivered
+- **THEN** the committed quantity falls by 2
+
+### Requirement: A partial refund does not stop the order
+Requesting a refund, or completing a refund that does not fully refund the order, MUST NOT change the order status, payment status or fulfillment status. All order actions SHALL stay available as for an order without refunds.
+
+#### Scenario: Ship after a partial refund
+- **WHEN** a paid, unfulfilled order is partially refunded
+- **THEN** the merchant can mark it as shipped, and its payment status is still paid
+
+#### Scenario: Imported order with a partial refund
+- **WHEN** an order imported from WooCommerce has a partial refund and is paid
+- **THEN** its order actions are available
+
+### Requirement: A full refund marks the order as refunded
+An order SHALL become fully refunded when its completed refunds cover the paid total of all its items. Shipping is optional: a refunded shipping amount MUST NOT count towards a full refund. A custom amount SHALL count as item money. When the items cost nothing, the refunds MUST cover the order total. The order status and payment status SHALL then be refunded.
+
+#### Scenario: All items, without shipping
+- **WHEN** an order of 110 with 10 shipping has completed refunds of 100 for its items
+- **THEN** the order is refunded
+
+#### Scenario: Shipping does not count
+- **WHEN** an order of 110 with 10 shipping has completed refunds of 90 for items and 10 for shipping
+- **THEN** the order stays paid
+
+#### Scenario: Pending refunds do not count
+- **WHEN** refunds of 100 are requested and not completed
+- **THEN** the order stays paid
+
+### Requirement: A refund does not cancel the order
+A refund MUST NOT cancel an order or change its fulfillment status. After a full refund, other order actions MUST be refused with a validation error.
+
+#### Scenario: Order that is not shipped
+- **WHEN** a paid, unfulfilled order is fully refunded
+- **THEN** its order status and payment status are refunded, and its fulfillment status is still unfulfilled
+
+#### Scenario: Action on a refunded order
+- **WHEN** a merchant marks a refunded order as shipped
+- **THEN** the request fails with a validation error
+
+### Requirement: A refunded order holds no reserved stock
+When an order becomes fully refunded while it still reserves stock, the system SHALL end the reservation. For an order that was not shipped, the reserved units SHALL become available, except units refunded without restock. For a shipped order, the reserved units SHALL be removed without becoming available.
+
+#### Scenario: Not shipped, refunded by custom amount
+- **WHEN** a custom amount fully refunds a paid order of 2 units that was not shipped
+- **THEN** the 2 units move from committed to available
+
+#### Scenario: Not shipped, refunded without restock
+- **WHEN** all items of an order that was not shipped are refunded without restock
+- **THEN** the committed quantity falls and the available quantity does not change
+
+### Requirement: Merchants can read the refundable data of an order
+The system SHALL give, for one order, the order total, the completed, pending and refundable amounts, whether a refund is possible, whether a gateway processes it, whether restock has an effect, the shipping amount, and for each item its ordered, refunded and refundable quantity with the paid total and the refundable amount.
+
+#### Scenario: Order with a pending item refund
+- **WHEN** 1 of 2 units of an item is in a pending refund
+- **THEN** the data shows a refunded quantity of 1 and a refundable quantity of 1 for that item
+
+#### Scenario: Unknown order
+- **WHEN** the order does not exist
+- **THEN** the response is a not-found error
+
+### Requirement: The admin order response shows refunds
+The admin response of an order SHALL contain its refunds with their entries, and a summary with the completed, pending and refundable amounts, the net payment, and a refund status of none, partial or full. The refund status SHALL count completed refunds only.
+
+#### Scenario: Partially refunded order
+- **WHEN** an order of 333.32 has completed refunds of 68.36
+- **THEN** the summary shows a net payment of 264.96 and the refund status partial
+
+#### Scenario: Imported refund without entries
+- **WHEN** an order has a refund imported from WooCommerce
+- **THEN** the refund is shown with an empty list of entries, and its amount counts in the summary
