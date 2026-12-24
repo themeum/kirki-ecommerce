@@ -69,13 +69,14 @@ class ReviewResource
     }
 
     /**
-     * True when the store shows star ratings.
+     * True when the store shows star ratings: when reviews are on. The admin has no separate star ratings
+     * setting, so the stored product.is_enabled_star_ratings is not read.
      *
      * @return bool
      */
     public static function shows_stars(): bool
     {
-        return class_exists(Settings::class) && (bool) Settings::get('product.is_enabled_star_ratings', false);
+        return static::is_available();
     }
 
     /**

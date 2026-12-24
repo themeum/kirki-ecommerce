@@ -1,19 +1,17 @@
 import React from 'react';
-import { toggleOverlay } from './utils';
-import SubmitReviewFormSettings from './SubmitReviewFormSettings';
-import FloatingCartSettings from './FloatingCartSettings';
-import MiniCartSettings from './MiniCartSettings';
 import BannerToastSettings from './BannerToastSettings';
+import CartWrapperSettings from './CartWrapperSettings';
+import CustomerContactSettings from './CustomerContactSettings';
+import FilterSelectedGroupSettings from './FilterSelectedGroupSettings';
+import FilterSettings, { FILTER_ITEM_ASSETS } from './FilterSettings';
+import FloatingCartSettings from './FloatingCartSettings';
 import InButtonResponseSettings from './InButtonResponseSettings';
+import MiniCartSettings from './MiniCartSettings';
 import QuickViewOverlaySettings from './QuickViewOverlaySettings';
 import RatingSettings from './RatingSettings';
-import RatingBreakdown from './RatingBreakdownSettings';
-import CustomerContactSettings from './CustomerContactSettings';
-import RatingStars from './RatingStarsSettings';
-import FilterSettings, { FILTER_ITEM_ASSETS } from './FilterSettings';
-import CartWrapperSettings from './CartWrapperSettings';
 import RelatedProductsSettings from './RelatedProductsSettings';
-import FilterSelectedGroupSettings from './FilterSelectedGroupSettings';
+import SubmitReviewFormSettings from './SubmitReviewFormSettings';
+import { toggleOverlay } from './utils';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
@@ -33,9 +31,7 @@ const WRAPPER_SETTINGS = {
 	'quick-view-popup': { Component: QuickViewOverlaySettings },
 	'quick-view-bottom-drawer': { Component: QuickViewOverlaySettings },
 	'quick-view-card-overlay': { Component: QuickViewOverlaySettings },
-	'rating': { Component: RatingSettings },
-	'rating-breakdown': { Component: RatingBreakdown },
-	'rating-stars': { Component: RatingStars },
+	rating: { Component: RatingSettings },
 	'wishlist-success-toast': { Component: BannerToastSettings },
 	'wishlist-success-banner': { Component: BannerToastSettings },
 	'wishlist-fail-toast': { Component: BannerToastSettings },

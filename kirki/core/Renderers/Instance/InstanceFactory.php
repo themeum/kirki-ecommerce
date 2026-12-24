@@ -23,6 +23,8 @@ class InstanceFactory
         'product-price'    => ProductPriceInstance::class,
         'product-ribon'    => ProductRibbonInstance::class,
         'quantity-stepper' => QuantityStepperInstance::class,
+        'rating'           => RatingInstance::class,
+        'rating-stars'     => RatingInstance::class,
         'variant-color'    => VariantInstance::class,
         'variant-list'     => VariantInstance::class,
         'view-cart'        => ViewCartInstance::class,
