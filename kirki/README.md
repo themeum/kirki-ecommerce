@@ -79,7 +79,8 @@ kirki/
     utils/currencyCanvas.js         Currency values for the Builder canvas
     utils/libraryAssetEdit.js       Opens an ecommerce asset in nested Library Edit
     preview/                        Frontend bundle and scripts
-      scripts/currencyDropdown/     Currency selection and dropdown dismissal
+      scripts/currencyDropdown/     Currency selection
+      scripts/dropdown/             Open and close of the sort and currency dropdowns
       scripts/form/                 Sends kirki-ecom-form elements; star rating input
       scripts/review/               Write button, delete with confirm, reload after a review change; star styles
 ```

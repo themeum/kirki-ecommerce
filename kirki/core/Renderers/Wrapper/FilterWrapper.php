@@ -55,6 +55,9 @@ class FilterWrapper extends EcomWrapper
         }
 
         $tags->set_attribute('kirki-ecom-wrapper', $type);
+        if ('sort' === $type) {
+            $this->dropdown($tags);
+        }
         $tags->set_attribute('data-filter-key', $filter['key']);
         $tags->set_attribute('data-collection-id', (string) ($settings['collectionId'] ?? ''));
         $tags->set_attribute('data-overflow', $filter['overflow']);

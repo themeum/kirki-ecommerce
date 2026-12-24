@@ -2209,7 +2209,7 @@
 			"type": "class",
 			"name": "k 3tbtiqei",
 			"variant": {
-				"md": "position:absolute;top:calc(100% + 6px);right:0px;z-index:20;display:none;flex-direction:column;row-gap:2px;min-width:220px;padding:6px;box-sizing:border-box;background-color:#ffffff;border:1px solid #e4e4e4;border-radius:10px;box-shadow:0 12px 32px rgba(17,17,17,0.12);"
+				"md": "position:absolute;top:calc(100% + 6px);right:0px;z-index:20;display:flex;flex-direction:column;row-gap:2px;min-width:220px;padding:6px;box-sizing:border-box;background-color:#ffffff;border:1px solid #e4e4e4;border-radius:10px;box-shadow:0 12px 32px rgba(17,17,17,0.12);"
 			}
 		},
 		"k-syjdkeab": {

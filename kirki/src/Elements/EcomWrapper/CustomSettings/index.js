@@ -14,6 +14,7 @@ import FilterSettings, { FILTER_ITEM_ASSETS } from './FilterSettings';
 import CartWrapperSettings from './CartWrapperSettings';
 import RelatedProductsSettings from './RelatedProductsSettings';
 import FilterSelectedGroupSettings from './FilterSelectedGroupSettings';
+import DropdownSettings from './DropdownSettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
@@ -43,6 +44,7 @@ const WRAPPER_SETTINGS = {
 	'customer-contact-info': { Component: CustomerContactSettings },
 	'submit-review-form': { Component: SubmitReviewFormSettings },
 	'filter-selected-group': { Component: FilterSelectedGroupSettings },
+	'currency-dropdown': { Component: DropdownSettings },
 };
 
 const CustomSettings = () => {
@@ -54,6 +56,7 @@ const CustomSettings = () => {
 		return (
 			<Wrapper>
 				<FilterSettings key={elementId} />
+				{type === 'sort' && <DropdownSettings key={`${elementId}-dropdown`} />}
 			</Wrapper>
 		);
 	}

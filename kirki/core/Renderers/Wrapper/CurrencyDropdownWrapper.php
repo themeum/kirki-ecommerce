@@ -6,6 +6,7 @@ namespace Kirki\EcommerceElements\Renderers\Wrapper;
 
 use Kirki\EcommerceElements\Renderers\Wrapper\Base\EcomWrapper;
 use Kirki\EcommerceElements\Resource\CurrencyResource;
+use WP_HTML_Tag_Processor;
 
 defined('ABSPATH') || exit;
 
@@ -17,7 +18,8 @@ defined('ABSPATH') || exit;
  * - kirki_ecommerce_currency: the visitor's currency, for the trigger's metas (CurrencyMeta);
  *   each option replaces it with its own,
  * - kirki_ecommerce_currency_selected: the visitor's currency code, for the picked option.
- * Picking an option sets the kecom_currency cookie and reloads (src/preview/scripts/currencyDropdown).
+ * Picking an option sets the kecom_currency cookie and reloads (src/preview/scripts/currencyDropdown). It opens and
+ * closes as its Show on and Dismiss settings say (EcomWrapper::dropdown()).
  */
 class CurrencyDropdownWrapper extends EcomWrapper
 {
@@ -46,6 +48,11 @@ class CurrencyDropdownWrapper extends EcomWrapper
         $props['options']['kirki_ecommerce_currency_selected'] = $current['code'];
 
         return parent::render($props);
+    }
+
+    protected function decorate(WP_HTML_Tag_Processor $tags, array $options)
+    {
+        $this->dropdown($tags);
     }
 
     protected function asset_id(): string

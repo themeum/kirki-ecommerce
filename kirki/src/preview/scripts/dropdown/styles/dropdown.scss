@@ -1,0 +1,7 @@
+// A dropdown shows its list only while open or when it always shows (scripts/dropdown/dropdown.js).
+[data-dropdown]:not([data-dropdown='always']):not([data-open]) {
+	[data-dropdown-list],
+	[kirki-ecom-items][data-page] {
+		display: none !important;
+	}
+}
