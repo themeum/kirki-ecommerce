@@ -37,6 +37,7 @@ use Kirki\Ecommerce\Payments\AmazonpaySigner;
 use Kirki\Ecommerce\Payments\Billplz;
 use Kirki\Ecommerce\Payments\Braintree;
 use Kirki\Ecommerce\Payments\BraintreeClient;
+use Kirki\Ecommerce\Payments\Globalpayments;
 use Kirki\Ecommerce\Payments\Mercadopago;
 use Kirki\Ecommerce\Payments\MercadopagoClient;
 use Kirki\Ecommerce\Payments\Paytabs;
@@ -689,6 +690,53 @@ class ConcurrencySafetyTest extends RestTestCase
             'risk_level' => $risk_level,
             'risk_title' => 'Title',
         ];
+    }
+
+    /**
+     * Two Global Payments confirmations of one captured transaction settle the order once.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_two_globalpayments_settlements_of_one_payment_apply_once(): void
+    {
+        $id = $this->create_order()['id'];
+        Order::where('id', $id)->update(['payment_provider' => 'global-payments']);
+        OrderFacade::set_payment_metadata($id, wp_json_encode(['attempt' => $id . '-a1b2c3d4e5f6']));
+        $order = Order::find($id);
+        $transaction = ['id' => 'TRN_1', 'status' => 'CAPTURED', 'amount' => (string) (int) $order->invoiced_total, 'currency' => $order->currency_code];
+        $provider = $this->globalpayments_provider();
+
+        $this->assertSame('global-payments', $provider->id());
+        $this->assertSame('paid', $provider->settle($id, 'TRN_1', $transaction));
+        $paid_at = Order::find($id)->paid_at;
+        $this->assertSame('already_paid', $provider->settle($id, 'TRN_1', $transaction));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertEquals($paid_at, Order::find($id)->paid_at);
+        $this->assertSame('TRN_1', Order::find($id)->payment_transaction_id);
+        $this->assertSame($id . '-a1b2c3d4e5f6', Order::find($id)->payment_metadata['gateway']['attempt']);
+        $this->assertSame(1, $this->payment_completed_count($id));
+    }
+
+    /**
+     * Make a Global Payments provider that exposes its settlement path.
+     *
+     * @return Globalpayments
+     * @since 1.0.0
+     */
+    protected function globalpayments_provider()
+    {
+        foreach (['GlobalpaymentsConstant', 'Globalpayments'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-global-payments/src/' . $class . '.php';
+        }
+
+        return new class extends Globalpayments {
+            public function settle(int $order_id, string $transaction_id, array $transaction): string
+            {
+                return $this->apply_settlement($order_id, $transaction_id, $transaction);
+            }
+        };
     }
 
     /**
