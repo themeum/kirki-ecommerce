@@ -53,7 +53,7 @@
   @include button-reset;
   display: flex;
   align-items: center;
-  gap: $spacing-2;
+  gap: $spacing-4;
   width: 100%;
   text-align: start;
   padding: $spacing-3 $spacing-4;
@@ -72,9 +72,18 @@
     cursor: not-allowed;
   }
 
+  svg {
+    flex: none;
+    color: $text-secondary;
+  }
+
   &-danger,
   &.kecom-popover-item-danger {
     color: $text-critical;
+
+    svg {
+      color: inherit;
+    }
   }
 }
 

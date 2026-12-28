@@ -257,6 +257,22 @@ export const CouponEmptyStateIcon = ({ height = 56, width = 56 }: IconDimensionP
   </svg>
 );
 
+export const ReviewEmptyStateIcon = ({ height = 56, width = 56 }: IconDimensionProps) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} fill="none">
+    <path
+      fill="#fff"
+      stroke="#dbdbdb"
+      strokeWidth="1.611"
+      d="M28 .806c10.421 0 17.136 1.725 21.28 5.848S55.194 17.49 55.194 28c0 10.514-1.745 17.225-5.875 21.347S38.476 55.194 28 55.194c-10.466 0-17.183-1.828-21.316-6.003C2.548 45.015.806 38.297.806 28c0-10.294 1.769-17.013 5.918-21.19C10.87 2.633 17.589.806 28 .806Z"
+    />
+    <path
+      fill="#f5f5f5"
+      d="M52.8 28c0 18.698-6.168 24.8-24.8 24.8C9.37 52.8 3.2 46.322 3.2 28 3.2 9.674 9.464 3.2 28 3.2S52.8 9.3 52.8 28"
+    />
+    <path fill="#bbb" strokeLinejoin="round" stroke="#bbb" strokeWidth="1.5" d="M28.00 16.60 L31.17 24.23 L39.41 24.89 L33.14 30.27 L35.05 38.31 L28.00 34.00 L20.95 38.31 L22.86 30.27 L16.59 24.89 L24.83 24.23Z" />
+  </svg>
+);
+
 export const OrderEmptyStateIcon = ({ height = 56, width = 56 }: IconDimensionProps) => (
   <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} fill="none">
     <path

@@ -15,10 +15,13 @@ use Kirki\Ecommerce\App\Constants\Email\AdminOrderNotification;
 use Kirki\Ecommerce\App\Constants\Email\AdminUserNotification;
 use Kirki\Ecommerce\App\Constants\Email\CustomerOrderNotification;
 use Kirki\Ecommerce\App\Constants\Email\CustomerUserNotification;
+use Kirki\Ecommerce\App\Constants\Email\DelayUnit;
 use Kirki\Ecommerce\App\Constants\MailEncryption;
 use Kirki\Ecommerce\App\Constants\Mailer;
 use Kirki\Ecommerce\App\Constants\OptionKeys;
 use Kirki\Ecommerce\App\Constants\PageKeys;
+use Kirki\Ecommerce\App\Constants\Review\ReviewModeration;
+use Kirki\Ecommerce\App\Constants\Review\ReviewPermission;
 use Kirki\Ecommerce\App\Constants\SellingLocationType;
 use Kirki\Ecommerce\App\Constants\ShippingMethodTypes;
 use Kirki\Ecommerce\App\Constants\ThousandSeparator;
@@ -313,7 +316,9 @@ class SettingsUpdateRequest extends Request
             'data.dimension_unit' => 'required|string',
             'data.display_layout' => 'nullable|string',
             'data.is_enabled_reviews' => 'boolean',
-            'data.is_enabled_star_ratings' => 'boolean',
+            'data.is_enabled_star_ratings' => 'nullable|boolean',
+            'data.review_permission' => 'nullable|string|in:' . ReviewPermission::join(),
+            'data.review_moderation' => 'nullable|string|in:' . ReviewModeration::join(),
             'data.low_stock_threshold' => 'nullable|integer|min:0',
         ];
     }
@@ -334,6 +339,8 @@ class SettingsUpdateRequest extends Request
             'data.display_layout' => Sanitizer::TEXT,
             'data.is_enabled_reviews' => Sanitizer::BOOL,
             'data.is_enabled_star_ratings' => Sanitizer::BOOL,
+            'data.review_permission' => Sanitizer::TEXT,
+            'data.review_moderation' => Sanitizer::TEXT,
             'data.low_stock_threshold' => Sanitizer::INT,
         ];
     }
@@ -855,7 +862,14 @@ class SettingsUpdateRequest extends Request
             }
         }
 
-        return $email_template_rules;
+        $review_request_key = 'data.' . CustomerOrderNotification::get_type() . '.' . CustomerOrderNotification::get_group() . '.' . CustomerOrderNotification::REVIEW_REQUEST;
+
+        return array_merge($email_template_rules, [
+            $review_request_key . '.delay_value' => 'nullable|integer|min:0|max:365',
+            $review_request_key . '.delay_unit' => 'nullable|string|in:' . DelayUnit::join(),
+            $review_request_key . '.is_reminder_enabled' => 'nullable|boolean',
+            $review_request_key . '.reminder_days' => 'nullable|integer|min:1|max:365',
+        ]);
     }
 
     /**
@@ -955,7 +969,14 @@ class SettingsUpdateRequest extends Request
             }
         }
 
-        return $email_template_rules;
+        $review_request_key = 'data.' . CustomerOrderNotification::get_type() . '.' . CustomerOrderNotification::get_group() . '.' . CustomerOrderNotification::REVIEW_REQUEST;
+
+        return array_merge($email_template_rules, [
+            $review_request_key . '.delay_value' => Sanitizer::INT,
+            $review_request_key . '.delay_unit' => Sanitizer::TEXT,
+            $review_request_key . '.is_reminder_enabled' => Sanitizer::BOOL,
+            $review_request_key . '.reminder_days' => Sanitizer::INT,
+        ]);
     }
 
     /**

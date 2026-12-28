@@ -79,6 +79,11 @@ class EmailSettings extends AppSettings
                     'message' => $stored_group[$option]['message'] ?? '',
                     'shortcodes' => $defaults['shortcodes'] ?? [],
                 ];
+
+                // Settings that only some templates have, such as the wait of the review request.
+                foreach (array_diff_key($defaults, $data[$type][$group][$option]) as $key => $default) {
+                    $data[$type][$group][$option][$key] = $stored_group[$option][$key] ?? $default;
+                }
             }
         }
 

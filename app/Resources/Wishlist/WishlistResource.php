@@ -6,7 +6,10 @@ defined('ABSPATH') || exit;
 
 use Kirki\Ecommerce\App\Facades\Money;
 use Kirki\Ecommerce\App\Resources\Site\Shop\ShopProductResource;
+use Kirki\Ecommerce\App\Services\ReviewService;
 use Kirki\Ecommerce\App\Supports\Url;
+
+use function Kirki\Ecommerce\Framework\app;
 
 /**
  * API resource for a wishlist entry, presented as a product card.
@@ -55,6 +58,7 @@ class WishlistResource extends ShopProductResource
         $paren_data = parent::to_array();
 
         $pricing = $this->resolve_pricing($regular_price, $sale_price, $in_sale);
+        $reviews = app(ReviewService::class);
 
         return array_merge(
             $paren_data,
@@ -63,6 +67,8 @@ class WishlistResource extends ShopProductResource
                 'in_sale' => $in_sale,
                 'formatted_regular_price' => $pricing['formatted_regular_price'],
                 'display_price' => $pricing['display_price'],
+                'review_count' => $product ? $reviews->review_count($product) : 0,
+                'rating_average' => $product ? $reviews->rating_average($product) : null,
             ],
         );
     }

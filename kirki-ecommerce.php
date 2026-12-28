@@ -3,7 +3,7 @@
 /**
  * Plugin Name:       Kirki eCommerce
  * Description:       Kirki eCommerce is an all-in-one solution that empowers users to build and run professional online stores with an intuitive UX, modern UI, and lightning-fast performance.
- * Version:           1.0.4
+ * Version:           1.1.0
  * Author:            Themeum
  * Author URI:        https://www.themeum.com
  * Text Domain:       kirki-ecommerce
@@ -27,7 +27,7 @@ use Kirki\Ecommerce\Framework\Wordpress\FilterHook;
  * The kirki ecommerce plugin version
  * @var string
  */
-define('KIRKI_ECOMMERCE_VERSION', '1.0.4');
+define('KIRKI_ECOMMERCE_VERSION', '1.1.0');
 
 /**
  * The kirki ecommerce plugin slug

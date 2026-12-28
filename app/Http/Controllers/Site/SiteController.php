@@ -36,6 +36,7 @@ use Kirki\Ecommerce\App\Services\CartService;
 use Kirki\Ecommerce\App\Services\LegalConsentService;
 use Kirki\Ecommerce\App\Services\OrderActivityService;
 use Kirki\Ecommerce\App\Services\OrderService;
+use Kirki\Ecommerce\App\Services\ReviewService;
 use Kirki\Ecommerce\App\Supports\Template;
 use Kirki\Ecommerce\App\Supports\Url;
 use Kirki\Ecommerce\App\Supports\Utils;
@@ -43,6 +44,7 @@ use Kirki\Ecommerce\Framework\Http\Request;
 
 use function Kirki\Ecommerce\App\customer;
 use function Kirki\Ecommerce\Framework\app;
+use function Kirki\Ecommerce\Framework\user;
 use function Kirki\Ecommerce\Framework\view;
 
 /**
@@ -154,6 +156,7 @@ class SiteController
         }
 
         $resource = ProductResource::make($product);
+        $resource['reviews_section'] = app(ReviewService::class)->storefront_section($product, (int) user()->get_id());
 
         return view('site.shop.single', $resource)->layout(false);
     }
@@ -312,4 +315,5 @@ class SiteController
 
         return view('site.order-tracking', ['order' => $order_resource, 'activities' => $activities_resource])->layout(false);
     }
+
 }

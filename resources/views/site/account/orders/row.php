@@ -13,6 +13,8 @@ defined('ABSPATH') || exit;
 
 use Kirki\Ecommerce\App\Supports\Url;
 
+use function Kirki\Ecommerce\Framework\include_view;
+
 $order = $data['order'] ?? [];
 if (empty($order)) {
     return;
@@ -83,6 +85,7 @@ $items_images = $order['items_images'] ?? [];
                     <?php esc_html_e('Pay', 'kirki-ecommerce'); ?>
                 </a>
             <?php endif; ?>
+            <?php include_view('site.reviews.order-action', ['review' => $order['review'] ?? null, 'order_number' => $order_number]); ?>
             <a href="<?php echo esc_url($order_url); ?>" class="kecom-btn kecom-btn-outline kecom-btn-sm">
                 <?php esc_html_e('View', 'kirki-ecommerce'); ?>
             </a>

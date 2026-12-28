@@ -7,12 +7,12 @@ Core specs behind them: `payment-processing-integrity`,
 `order-payment-provider`, `payment-providers`.
 
 ```
-place order --> pay() --> shopper on gateway --> return / webhook (or check job)
-                 |                                  (all are HINTS)
+place order --> pay() --> shopper on gateway --> return / webhook
+                 |                                  (both are HINTS)
                  |                                          |
                  v                                          v
           store attempt id                     ask the gateway (server call)
-          (not webhook only: schedule check #0)          |
+                                                         |
                                                          v
                                    DB txn + lock_order + re-read order
                                    settled already? -> stop (log if a 2nd payment)
@@ -26,11 +26,11 @@ place order --> pay() --> shopper on gateway --> return / webhook (or check job)
 The client maps every response to one of three results. This split is the core
 of a safe gateway, because "no answer" can mean the money moved.
 
-| Result | When | Client does |
-|---|---|---|
-| Success | HTTP 2xx with a parsed body and a success status | return the body array |
+| Result   | When                                                                          | Client does                                                |
+| -------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Success  | HTTP 2xx with a parsed body and a success status                              | return the body array                                      |
 | Rejected | A final error status from the gateway (any HTTP code with a clear error body) | throw `<Name>RejectedException` with the gateway's message |
-| Unknown | Timeout, connection error, 5xx, non-JSON body, unclear status | throw `<Name>UnknownResultException` |
+| Unknown  | Timeout, connection error, 5xx, non-JSON body, unclear status                 | throw `<Name>UnknownResultException`                       |
 
 The provider names its own outcomes in the constants class:
 `OUTCOME_PAID`, `OUTCOME_ALREADY_PAID`, `OUTCOME_HELD`, `OUTCOME_CANCELLED`,
@@ -74,7 +74,8 @@ call. Messages never hold a URL with credentials or a secret.
 8. Store the attempt with `Order::set_payment_metadata()`: attempt id, amount
    and currency that you sent, gateway session id. Never secrets, card data or
    payer account numbers.
-9. Unless webhook only: schedule `PaymentCheckJob` #0 (section 7). A queue error only logs.
+9. Only for a gateway with no webhook: schedule `PaymentCheckJob` #0 (section 7).
+   A queue error only logs. With a webhook, schedule nothing.
 10. Return `PaymentActionDTO::from_array(['type' => PaymentActionType::REDIRECT, 'value' => $url])`,
     or `HTML` for patterns C and D. In HTML, escape every value with
     `esc_url()`, `esc_attr()`, or `wp_json_encode()`.
@@ -147,8 +148,8 @@ A failure or cancel message can be forged and must not fail a real payment.
 Confirm it with a query (`Sslcommerz::resolve_failure()`):
 success in the query -> settle; still pending -> unknown; final failure ->
 `mark_payment_as_failed()` under the lock, unless the order is settled.
-Without a query API, a cancel return changes nothing; the check job or the
-webhook decides later. The shopper goes to the failed page.
+Without a query API, a cancel return changes nothing; the webhook (or the
+check job, when there is no webhook) decides later. The shopper goes to the failed page.
 
 When the shopper can try again on the gateway page after a rejection (Mercado
 Pago), one rejected payment is not final. Fail the order only from a failure
@@ -156,23 +157,43 @@ return, and only when a search by the attempt reference finds no approved and
 no open payment (`Mercadopago::resolve_failure()`). A webhook or a check job
 never fails the order then.
 
-## 7. Webhook only, or scheduled checks
+Exception: when the gateway has its own order with a final failed state (a
+Revolut order becomes `failed` when it expires, or `cancelled`), that state is
+not one rejected payment but the end of the checkout page. Then the return, a
+webhook or a check that reads it from the API may fail the store order under the
+lock, unless it is settled (`Revolut::confirm()`). The gateway sends a webhook
+when the order expires (Revolut: `ORDER_FAILED`), so no check is needed for it.
 
-A lost return and a lost webhook can lose a payment. When the gateway has a
-webhook, the user chooses (`SKILL.md` step 3).
+## 7. Webhook first, check jobs only without a webhook
 
-**Webhook only:** no check job, for payments or for refunds. The webhook
-handles both.
+A lost return must not lose a payment. **Rely on the webhook where the gateway
+has one and it can carry the result. Do not add a check job then.** Revolut is
+the model: no job, only the return and the webhook (`Revolut::handle_notification()`).
 
-- `webhook()` returns `false` when a retry can help (no result from the query).
-- A return that has no result (a timeout) still goes to the success page, and
-  it logs `critical` with the payment reference.
-- Say in the gateway doc that a lost event needs a manual fix in the gateway
-  dashboard.
-- Model: Omise (`Omise::handle_webhook_event()`).
+Decide from the official docs, never from memory (`research.md`):
 
-**Scheduled checks:** for a gateway with no webhook, or when the user did not
-choose webhook only. The rules below are for this case.
+- Does the gateway send a webhook for each final state that you need (paid,
+  failed or expired, refund completed or failed)? If yes, use the webhook.
+- What is the retry rule? Many gateways retry for a short time only (Revolut:
+  3 more times, 10 minutes apart, and only after an HTTP 4xx answer or a
+  timeout). Do not assume that a gateway keeps sending. A webhook that no retry
+  delivers is lost, so write this limit in `docs/<slug>.md` ("Where this differs
+  from ...") and tell the merchant to fix such an order by hand.
+- Answer 2xx for a webhook that you handled or ignored on purpose. Answer 4xx
+  only when the gateway API gave no clear result, so the gateway retries.
+
+Add a check job only when one of these is true, and write which one in
+`design.md`:
+
+- the gateway has no webhook (bKash);
+- the webhook does not cover a state that you need, for example the refund
+  finishes with no event;
+- the payment method settles days later and the webhook does not cover it
+  (bank debit, boleto, OXXO, vouchers);
+- test mode sends no webhook, and the return cannot settle test payments
+  (Mercado Pago). Prefer a sandbox note in the doc over a job for test mode alone.
+
+A job, when needed:
 
 - `<Name>PaymentCheckJob implements ShouldQueue`, `use Queueable`, own
   `QUEUE` constant, public scalar properties (`order_id`, attempt id, `check`),
@@ -181,11 +202,10 @@ choose webhook only. The rules below are for this case.
   `run_payment_check()`.
 - Delays: `PAYMENT_CHECK_DELAYS_SECONDS = [300, 600, 2700, 18000, 64800]`
   (5 min, 15 min, 1 h, 6 h, 24 h after start). Each delay counts from the
-  check before. A method that settles days later (bank debit, local bank
-  method) uses longer delays, for example 1 h, 6 h, 1 d, 2 d, 4 d, 7 d.
-  If the gateway has offline methods (boleto, OXXO, vouchers), set their expiry
-  in the create request and add checks past it (Mercado Pago: expiry 72 h, extra
-  checks at 48 h and 76 h). Do this also when test mode sends no webhooks.
+  check before. A method that settles days later uses longer delays, for
+  example 1 h, 6 h, 1 d, 2 d, 4 d, 7 d. For offline methods, set their expiry in
+  the create request and add checks past it (Mercado Pago: expiry 72 h, extra
+  checks at 48 h and 76 h).
 - When the store itself makes the charge call (pattern B or D+), schedule
   check #0 **before** the call, so a process that dies during the call still
   gets a check. A check that finds no transaction never fails the order.
@@ -195,6 +215,10 @@ choose webhook only. The rules below are for this case.
 - Dispatch through a protected `dispatch_payment_check()` method, so tests can
   replace it. Wrap the dispatch in try/catch and log; a queue error must not
   stop `pay()`.
+
+Older add-ons (bKash, SSLCommerz, Amazon Pay, Mercado Pago, Braintree, Afterpay,
+Clearpay) have jobs. Do not copy a job from them when the new gateway has a
+webhook for the same state.
 
 ## 8. Refunds
 
@@ -216,24 +240,26 @@ throw removes the row. The return value is ignored.
   Say the window in the refund error and in the doc.
 - Do not complete a refund row inside `refund()` even when the gateway answers
   "refunded" at once: `CreateRefundAction` sets the order status after
-  `refund()` returns. Keep it pending and let the refund webhook or the refund
-  check complete it.
+  `refund()` returns. Keep it pending and let the refund webhook complete it (or the refund check,
+  when the gateway has no refund webhook).
 - Amount: `$refund->invoiced_amount` (minor units, order currency), section 2.
 - Refund finishes later: store the gateway reference on the row
-  (`$refund->update(['refund_id' => $ref])`) and keep it `pending`. Finish it with
+  (`$refund->update(['refund_id' => $ref])`), keep it `pending`, and let the
+  gateway's refund webhook finish it. A refund can be its own order or object
+  with its own webhook event (Revolut: an order of type `refund`, same `ORDER_*`
+  events, our refund reference in `merchant_order_ext_ref`). Use a reference
+  shape that tells a refund from a payment. On the webhook: find the order, find
+  the pending row whose `refund_id` equals the gateway refund id, read the refund
+  from the API, and finish it (`Revolut::confirm_refund()`). Only when the
+  gateway has no refund webhook, schedule `<Name>RefundCheckJob` (delays 1 h,
+  6 h, 24 h, 72 h, 168 h; add a first check after 1 minute if the gateway
+  usually answers at once, Mercado Pago). Finish it with
   `Order::update_refund(UpdateRefundPayloadDTO::from_array(array_merge($refund->to_array(), ['invoiced_amount' => $refund->invoiced_amount, 'status' => RefundStatus::COMPLETED])))`.
-- **Webhook only:** the refund webhook completes the row, and there is no refund
-  check job.
-  Read the refund from the gateway, then read the row under `lock_order()`: the
-  event can arrive while `CreateRefundAction` still holds the lock
-  (`Omise::read_refund_row()`). Commit before `update_refund()`, because
-  transactions do not nest. A repeated event must not complete the row twice.
-- **Scheduled checks:** schedule `<Name>RefundCheckJob` (delays 1 h, 6 h, 24 h,
-  72 h, 168 h). If the gateway usually answers a refund at once, add a first
-  check after 1 minute, so the admin does not see a pending refund for an hour
-  (Mercado Pago).
-- A webhook with no refund event cannot finish a refund. Tell the user before
-  they choose webhook only.
+- A refund webhook must not complete the same refund twice.
+- `Order::update_refund()` opens its own transaction, and transactions do not nest, so do not call
+  it inside `DB::begin_transaction()`. To wait for the core refund transaction and to finish once:
+  read the pending row under the order lock, commit, then update, all inside a `Cache::lock()` on
+  the gateway's refund reference (`Paytabs::finish_refund()`).
 
 ## 9. Settings
 
@@ -249,5 +275,9 @@ throw removes the row. The return value is ignored.
 - A missing `sandbox` value means sandbox. No live call happens before the
   merchant turns it off. Exception: a gateway with no sandbox host whose
   credential alone selects the mode gets no switch (`architecture.md` section 3).
-- `supported_currencies()`: a fixed list when the gateway has one, `[]` when it
-  depends on the account and no API tells you.
+- `supported_currencies()`: a fixed list only when the gateway publishes one that
+  holds for every account and payment method. `[]` when it depends on the account
+  or the payment method, or no API tells you (Revolut). The gateway then refuses
+  the currency itself, and you show its message. Test one wrong and one odd
+  currency against the sandbox before you decide: a list copied from another
+  plugin can be wrong (Revolut's was).

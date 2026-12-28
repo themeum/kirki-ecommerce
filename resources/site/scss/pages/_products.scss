@@ -255,8 +255,8 @@
   }
 
   &.is-open:focus-within {
-    border-color: $border-default;
-    box-shadow: 0px 0px 0px 1.5px $border-ring;
+    border-color: $background-fill-brand;
+    box-shadow: 0px 0px 0px 3px $background-fill-secondary-hover;
   }
 
   .kecom-products-search-field-icon {

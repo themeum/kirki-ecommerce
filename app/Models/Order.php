@@ -207,6 +207,22 @@ class Order extends Model
     }
 
     /**
+     * Get the WordPress user ID of the customer.
+     *
+     * `empty($order->customer->user_id)` is wrong here, because it is true while the relation is not loaded.
+     *
+     * @since 1.1.0
+     *
+     * @return int 0 for a customer without a login.
+     */
+    public function get_customer_user_id()
+    {
+        $customer = $this->customer_id ? $this->customer : null;
+
+        return $customer ? (int) $customer->user_id : 0;
+    }
+
+    /**
      * Define the coupons applied to this order.
      *
      * @since 1.0.0

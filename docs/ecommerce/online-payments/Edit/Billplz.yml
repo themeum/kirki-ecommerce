@@ -1,0 +1,28 @@
+info:
+  name: Billplz
+  type: http
+  seq: 17
+  tags:
+    - online-payments
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/online-payments/billplz"
+  body:
+    type: json
+    data: |-
+      {
+        "data": {
+          "secret_key": "your-sandbox-secret-key",
+          "collection_id": "your-collection-id",
+          "sandbox": true
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

@@ -48,7 +48,13 @@ class SiteAuthMiddleware implements Middleware
             return $next($request);
         }
 
-        $login_url = Url::get_login_url();
-        Url::redirect($login_url);
+        $redirect = '';
+
+        // Review links must come back to the order after login. Every other page keeps the default landing page.
+        if (Route::is('account.orders.details') && $request->bool('write_review', false)) {
+            $redirect = add_query_arg('write_review', 1, Url::get_account_url('orders/' . $request->string('uuid', '')));
+        }
+
+        Url::redirect(Url::get_login_url($redirect));
     }
 }
