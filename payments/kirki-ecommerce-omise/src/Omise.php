@@ -298,7 +298,11 @@ class Omise extends PaymentProvider
      */
     protected function is_applepay_ready(): bool
     {
-        foreach (['method_applepay', 'applepay_merchant_id', 'applepay_certificate', 'applepay_private_key'] as $name) {
+        if (!in_array(OmiseConstant::METHOD_APPLEPAY, static::added_methods($this->settings), true)) {
+            return false;
+        }
+
+        foreach (['applepay_merchant_id', 'applepay_certificate', 'applepay_private_key'] as $name) {
             if (empty($this->settings[$name])) {
                 return false;
             }
@@ -566,6 +570,27 @@ class Omise extends PaymentProvider
     }
 
     /**
+     * Get the methods that the merchant added, without unknown and duplicate values.
+     *
+     * @param array<string, mixed> $settings The Omise settings.
+     * @return string[] Keys of OmiseConstant::METHOD_SETTINGS and OmiseConstant::OPTION_METHODS.
+     */
+    protected static function added_methods(array $settings): array
+    {
+        $added = $settings[OmiseConstant::METHODS_SETTING] ?? [];
+
+        if (!is_array($added)) {
+            return [];
+        }
+
+        $known = array_keys(OmiseConstant::METHOD_SETTINGS + OmiseConstant::OPTION_METHODS);
+
+        return array_values(array_unique(array_filter($added, function ($name) use ($known) {
+            return in_array($name, $known, true);
+        })));
+    }
+
+    /**
      * Get the Omise identifiers of the other payment methods that the form offers.
      *
      * @return string[]
@@ -573,9 +598,10 @@ class Omise extends PaymentProvider
     protected function enabled_methods(): array
     {
         $methods = [];
+        $added = static::added_methods($this->settings);
 
-        foreach (OmiseConstant::METHOD_SETTINGS as $setting => $method) {
-            if (empty($this->settings[$setting]) || ($method === OmiseConstant::METHOD_APPLEPAY && !$this->is_applepay_ready())) {
+        foreach (OmiseConstant::METHOD_SETTINGS as $name => $method) {
+            if (!in_array($name, $added, true) || ($method === OmiseConstant::METHOD_APPLEPAY && !$this->is_applepay_ready())) {
                 continue;
             }
 
@@ -670,83 +696,131 @@ class Omise extends PaymentProvider
     }
 
     /**
-     * Get the admin fields of the other payment methods.
+     * Get the other payment methods as the options of the settings field.
      *
+     * @param array<string, array<int, array<string, mixed>>> $method_fields The own fields of a method, keyed by method.
      * @return array<int, array<string, mixed>>
      */
-    protected function method_fields(): array
+    protected function method_list_options(array $method_fields): array
     {
         $labels = [
-            'method_googlepay' => __('Google Pay', 'kirki-ecommerce-omise'),
-            'method_applepay' => __('Apple Pay', 'kirki-ecommerce-omise'),
-            'method_grabpay' => __('GrabPay', 'kirki-ecommerce-omise'),
-            'method_truemoney' => __('TrueMoney', 'kirki-ecommerce-omise'),
-            'method_shopeepay' => __('ShopeePay', 'kirki-ecommerce-omise'),
-            'method_alipay_cn' => __('Alipay CN', 'kirki-ecommerce-omise'),
-            'method_alipay_hk' => __('Alipay HK', 'kirki-ecommerce-omise'),
-            'method_gcash' => __('GCash', 'kirki-ecommerce-omise'),
-            'method_dana' => __('DANA', 'kirki-ecommerce-omise'),
-            'method_kakaopay' => __('KakaoPay', 'kirki-ecommerce-omise'),
-            'method_touch_n_go' => __("Touch 'n Go", 'kirki-ecommerce-omise'),
-            'method_rabbit_linepay' => __('Rabbit LINE Pay', 'kirki-ecommerce-omise'),
-            'method_boost' => __('Boost', 'kirki-ecommerce-omise'),
-            'method_duitnow_obw' => __('DuitNow Online Banking/Wallets', 'kirki-ecommerce-omise'),
-            'method_duitnow_qr' => __('DuitNow QR', 'kirki-ecommerce-omise'),
-            'method_fpx' => __('Malaysia FPX', 'kirki-ecommerce-omise'),
-            'method_maybank_qr' => __('Maybank QR', 'kirki-ecommerce-omise'),
-            'method_mobile_banking_bay' => __('Krungsri (KMA)', 'kirki-ecommerce-omise'),
-            'method_mobile_banking_bbl' => __('Bangkok Bank (Bualuang mBanking)', 'kirki-ecommerce-omise'),
-            'method_mobile_banking_kbank' => __('KBank (K PLUS)', 'kirki-ecommerce-omise'),
-            'method_mobile_banking_ktb' => __('Krungthai (KTB NEXT)', 'kirki-ecommerce-omise'),
-            'method_mobile_banking_scb' => __('SCB (SCB Easy)', 'kirki-ecommerce-omise'),
-            'method_installment' => __('Installments', 'kirki-ecommerce-omise'),
-            'method_konbini' => __('Konbini', 'kirki-ecommerce-omise'),
-            'method_pay_easy' => __('Pay-easy', 'kirki-ecommerce-omise'),
-            'method_net_banking' => __('Online Banking (Japan)', 'kirki-ecommerce-omise'),
-            'method_promptpay' => __('PromptPay', 'kirki-ecommerce-omise'),
-            'method_paynow' => __('PayNow', 'kirki-ecommerce-omise'),
+            'googlepay' => __('Google Pay', 'kirki-ecommerce-omise'),
+            'applepay' => __('Apple Pay', 'kirki-ecommerce-omise'),
+            'grabpay' => __('GrabPay', 'kirki-ecommerce-omise'),
+            'truemoney' => __('TrueMoney', 'kirki-ecommerce-omise'),
+            'shopeepay' => __('ShopeePay', 'kirki-ecommerce-omise'),
+            'alipay_cn' => __('Alipay CN', 'kirki-ecommerce-omise'),
+            'alipay_hk' => __('Alipay HK', 'kirki-ecommerce-omise'),
+            'gcash' => __('GCash', 'kirki-ecommerce-omise'),
+            'dana' => __('DANA', 'kirki-ecommerce-omise'),
+            'kakaopay' => __('KakaoPay', 'kirki-ecommerce-omise'),
+            'touch_n_go' => __("Touch 'n Go", 'kirki-ecommerce-omise'),
+            'rabbit_linepay' => __('Rabbit LINE Pay', 'kirki-ecommerce-omise'),
+            'boost' => __('Boost', 'kirki-ecommerce-omise'),
+            'duitnow_obw' => __('DuitNow Online Banking/Wallets', 'kirki-ecommerce-omise'),
+            'duitnow_qr' => __('DuitNow QR', 'kirki-ecommerce-omise'),
+            'fpx' => __('Malaysia FPX', 'kirki-ecommerce-omise'),
+            'maybank_qr' => __('Maybank QR', 'kirki-ecommerce-omise'),
+            'mobile_banking_bay' => __('Krungsri (KMA)', 'kirki-ecommerce-omise'),
+            'mobile_banking_bbl' => __('Bangkok Bank (Bualuang mBanking)', 'kirki-ecommerce-omise'),
+            'mobile_banking_kbank' => __('KBank (K PLUS)', 'kirki-ecommerce-omise'),
+            'mobile_banking_ktb' => __('Krungthai (KTB NEXT)', 'kirki-ecommerce-omise'),
+            'mobile_banking_scb' => __('SCB (SCB Easy)', 'kirki-ecommerce-omise'),
+            'installment' => __('Installments', 'kirki-ecommerce-omise'),
+            'konbini' => __('Konbini', 'kirki-ecommerce-omise'),
+            'pay_easy' => __('Pay-easy', 'kirki-ecommerce-omise'),
+            'net_banking' => __('Online Banking (Japan)', 'kirki-ecommerce-omise'),
+            'promptpay' => __('PromptPay', 'kirki-ecommerce-omise'),
+            'paynow' => __('PayNow', 'kirki-ecommerce-omise'),
         ];
 
         $currencies = [
-            'method_boost' => 'MYR',
-            'method_duitnow_obw' => 'MYR',
-            'method_duitnow_qr' => 'MYR',
-            'method_fpx' => 'MYR',
-            'method_maybank_qr' => 'MYR',
-            'method_mobile_banking_bay' => 'THB',
-            'method_mobile_banking_bbl' => 'THB',
-            'method_mobile_banking_kbank' => 'THB',
-            'method_mobile_banking_ktb' => 'THB',
-            'method_mobile_banking_scb' => 'THB',
-            'method_installment' => 'THB, MYR',
-            'method_konbini' => 'JPY',
-            'method_pay_easy' => 'JPY',
-            'method_net_banking' => 'JPY',
-            'method_promptpay' => 'THB',
-            'method_paynow' => 'SGD',
+            'boost' => 'MYR',
+            'duitnow_obw' => 'MYR',
+            'duitnow_qr' => 'MYR',
+            'fpx' => 'MYR',
+            'maybank_qr' => 'MYR',
+            'mobile_banking_bay' => 'THB',
+            'mobile_banking_bbl' => 'THB',
+            'mobile_banking_kbank' => 'THB',
+            'mobile_banking_ktb' => 'THB',
+            'mobile_banking_scb' => 'THB',
+            'installment' => 'THB, MYR',
+            'konbini' => 'JPY',
+            'pay_easy' => 'JPY',
+            'net_banking' => 'JPY',
+            'promptpay' => 'THB',
+            'paynow' => 'SGD',
         ];
 
-        $fields = [];
-
-        foreach ($labels as $name => $label) {
-            /* translators: %s: payment method name. */
-            $description = sprintf(__('Show %s in the payment form. Your Omise account must have it enabled.', 'kirki-ecommerce-omise'), $label);
-
-            if (isset($currencies[$name])) {
-                /* translators: %s: currency codes. */
-                $description .= ' ' . sprintf(__('Currency: %s.', 'kirki-ecommerce-omise'), $currencies[$name]);
-            }
-
-            $fields[] = [
-                'name' => $name,
-                'label' => $label,
-                'type' => 'checkbox',
-                'required' => false,
-                'description' => $description,
-            ];
+        foreach (OmiseConstant::OPTION_METHODS as $name => $method) {
+            $labels[$name] = $method['title'];
+            $currencies[$name] = implode(', ', $method['currencies']);
         }
 
-        return $fields;
+        $groups = [
+            [
+                'label' => __('Wallets', 'kirki-ecommerce-omise'),
+                'methods' => ['googlepay', 'applepay'],
+            ],
+            [
+                'label' => __('QR payments', 'kirki-ecommerce-omise'),
+                'methods' => ['promptpay', 'paynow', 'duitnow_qr', 'maybank_qr', 'atome_qr', 'truemoney_qr'],
+            ],
+            [
+                'label' => __('E-wallets', 'kirki-ecommerce-omise'),
+                'methods' => ['truemoney', 'shopeepay', 'shopeepay_app', 'grabpay', 'rabbit_linepay', 'alipay_cn', 'alipay_hk', 'wechat_pay', 'kakaopay', 'dana', 'gcash', 'touch_n_go', 'boost', 'paypay'],
+            ],
+            [
+                'label' => __('Mobile banking', 'kirki-ecommerce-omise'),
+                'methods' => ['mobile_banking_kbank', 'mobile_banking_scb', 'mobile_banking_ktb', 'mobile_banking_bay', 'mobile_banking_bbl', 'ocbc'],
+            ],
+            [
+                'label' => __('Online banking', 'kirki-ecommerce-omise'),
+                'methods' => ['duitnow_obw', 'fpx'],
+            ],
+            [
+                'label' => __('Pay later and installments', 'kirki-ecommerce-omise'),
+                'methods' => ['installment', 'atome'],
+            ],
+            [
+                'label' => __('Japan', 'kirki-ecommerce-omise'),
+                'methods' => ['konbini', 'pay_easy', 'net_banking'],
+            ],
+        ];
+
+        $options = [];
+
+        foreach ($groups as $group) {
+            foreach ($group['methods'] as $name) {
+                $option = [
+                    'value' => $name,
+                    'label' => isset($currencies[$name]) ? $labels[$name] . ' · ' . $currencies[$name] : $labels[$name],
+                    'group' => $group['label'],
+                ];
+
+                if (isset($method_fields[$name])) {
+                    $option['fields'] = $method_fields[$name];
+                }
+
+                $options[] = $option;
+            }
+        }
+
+        return $options;
+    }
+
+    /**
+     * Load the settings. A store that has never saved the payment options gets the default ones, and a
+     * list that the merchant emptied stays empty.
+     *
+     * @return void
+     */
+    protected function init_settings()
+    {
+        parent::init_settings();
+
+        $this->settings += [OmiseConstant::METHODS_SETTING => OmiseConstant::DEFAULT_METHODS];
     }
 
     /**
@@ -776,7 +850,7 @@ class Omise extends PaymentProvider
             [
                 'name' => 'webhook_secret',
                 'label' => __('Webhook Secret', 'kirki-ecommerce-omise'),
-                'placeholder' => '',
+                'placeholder' => __('Enter your webhook secret', 'kirki-ecommerce-omise'),
                 'type' => 'password',
                 'required' => false,
                 'description' => __('Optional. Omise dashboard: Webhooks, then Webhook secret. When you set it, the store rejects a webhook that has no valid signature. The test mode and the live mode have different secrets.', 'kirki-ecommerce-omise'),
@@ -798,7 +872,7 @@ class Omise extends PaymentProvider
                 'label' => __('Apple Pay Merchant ID', 'kirki-ecommerce-omise'),
                 'placeholder' => 'merchant.…',
                 'type' => 'text',
-                'required' => false,
+                'required' => true,
                 'description' => __('Omise dashboard: Apple Pay. Apple Pay works only for Omise accounts in Singapore.', 'kirki-ecommerce-omise'),
             ],
             [
@@ -806,7 +880,7 @@ class Omise extends PaymentProvider
                 'label' => __('Apple Pay Certificate', 'kirki-ecommerce-omise'),
                 'placeholder' => '-----BEGIN CERTIFICATE-----',
                 'type' => 'password',
-                'required' => false,
+                'required' => true,
                 'description' => __('The merchant identity certificate in PEM format. Paste all of the file.', 'kirki-ecommerce-omise'),
             ],
             [
@@ -814,36 +888,24 @@ class Omise extends PaymentProvider
                 'label' => __('Apple Pay Private Key', 'kirki-ecommerce-omise'),
                 'placeholder' => '-----BEGIN PRIVATE KEY-----',
                 'type' => 'password',
-                'required' => false,
+                'required' => true,
                 'description' => OmiseApplePay::is_supported()
                     ? __('The private key of that certificate, in PEM format and without a password.', 'kirki-ecommerce-omise')
                     : __('This server has no PHP cURL, so Apple Pay cannot work.', 'kirki-ecommerce-omise'),
             ],
         ];
 
-        $wallet_fields = [
-            'method_googlepay' => [$google_pay],
-            'method_applepay' => $apple_pay,
+        $fields[] = [
+            'name' => OmiseConstant::METHODS_SETTING,
+            'label' => __('Payment options', 'kirki-ecommerce-omise'),
+            'type' => 'option_list',
+            'required' => false,
+            'description' => __('Cards are always on. Add only the methods that your Omise account has.', 'kirki-ecommerce-omise'),
+            'options' => $this->method_list_options([
+                'googlepay' => [$google_pay],
+                'applepay' => $apple_pay,
+            ]),
         ];
-
-        foreach ($this->method_fields() as $method_field) {
-            $fields[] = $method_field;
-
-            foreach ($wallet_fields[$method_field['name']] ?? [] as $wallet_field) {
-                $fields[] = $wallet_field + ['show_if' => $method_field['name']];
-            }
-        }
-
-        foreach (OmiseConstant::OPTION_METHODS as $name => $method) {
-            $fields[] = [
-                'name' => $name,
-                'label' => $method['title'],
-                'type' => 'checkbox',
-                'required' => false,
-                /* translators: 1: payment method name, 2: currency codes. */
-                'description' => sprintf(__('Show %1$s as its own option at checkout. Your Omise account must have it enabled. Currency: %2$s.', 'kirki-ecommerce-omise'), $method['title'], implode(', ', $method['currencies'])),
-            ];
-        }
 
         $fields[] = [
             'name' => 'sandbox',
@@ -867,7 +929,8 @@ class Omise extends PaymentProvider
     {
         parent::validate_settings($settings);
 
-        Validator::make($settings, array_merge(array_fill_keys(array_keys(OmiseConstant::METHOD_SETTINGS + OmiseConstant::OPTION_METHODS), 'sometimes|boolean'), [
+        Validator::make($settings, [
+            OmiseConstant::METHODS_SETTING => 'sometimes|array',
             'sandbox' => 'sometimes|boolean',
             'public_key' => 'sometimes|string',
             'secret_key' => 'sometimes|string',
@@ -876,9 +939,9 @@ class Omise extends PaymentProvider
             'applepay_merchant_id' => 'sometimes|string',
             'applepay_certificate' => 'sometimes|string',
             'applepay_private_key' => 'sometimes|string',
-        ]))->validate();
+        ])->validate();
 
-        $applepay_on = !empty($settings['method_applepay'] ?? $this->settings['method_applepay'] ?? false);
+        $applepay_on = in_array(OmiseConstant::METHOD_APPLEPAY, static::added_methods($settings + $this->settings), true);
         $certificate = (string) ($settings['applepay_certificate'] ?? '');
         $private_key = (string) ($settings['applepay_private_key'] ?? '');
 
@@ -954,7 +1017,7 @@ class Omise extends PaymentProvider
     {
         $parent_settings = parent::sanitize_settings($settings);
 
-        $data = Sanitizer::make($settings, array_merge(array_fill_keys(array_keys(OmiseConstant::METHOD_SETTINGS + OmiseConstant::OPTION_METHODS), Sanitizer::BOOL), [
+        $data = Sanitizer::make($settings, [
             'sandbox' => Sanitizer::BOOL,
             'public_key' => Sanitizer::TRIM,
             'secret_key' => Sanitizer::TRIM,
@@ -963,7 +1026,11 @@ class Omise extends PaymentProvider
             'applepay_merchant_id' => Sanitizer::TRIM,
             'applepay_certificate' => Sanitizer::TRIM,
             'applepay_private_key' => Sanitizer::TRIM,
-        ]))->get_sanitized_data();
+        ])->get_sanitized_data();
+
+        if (array_key_exists(OmiseConstant::METHODS_SETTING, $settings)) {
+            $data[OmiseConstant::METHODS_SETTING] = static::added_methods($settings);
+        }
 
         return array_merge($parent_settings, $data);
     }

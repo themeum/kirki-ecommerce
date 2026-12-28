@@ -465,6 +465,44 @@ sent by the browser is ignored. It clears the list cache, then:
 The gateway appears in the dialog when the store cache refreshes (up to 15
 minutes, plus the `max-age=60` of the catalog object).
 
+### Settings fields
+
+A gateway declares its settings with `set_admin_fields()` in `init_admin_fields()`. The types are `text`,
+`password`, `select`, `checkbox`, and `option_list`. The dialog shows a field named `sandbox` after all
+other fields, under a separator and before the webhook URL.
+
+Use `option_list` when the merchant chooses from many options, such as payment methods:
+
+```php
+[
+    'name' => 'payment_methods',
+    'label' => __('Payment options', 'my-gateway'),
+    'type' => 'option_list',
+    'options' => [
+        ['value' => 'promptpay', 'label' => 'PromptPay', 'group' => 'QR payments'],
+        [
+            'value' => 'applepay',
+            'label' => 'Apple Pay',
+            'group' => 'Wallets',
+            'fields' => [
+                ['name' => 'applepay_merchant_id', 'label' => 'Merchant ID', 'type' => 'text', 'required' => true],
+            ],
+        ],
+    ],
+]
+```
+
+- The saved value is a list of option values: `['promptpay', 'applepay']`. Keep only the values that you
+  know when you sanitize it.
+- `group` and `fields` are optional. The values of the option fields save under their own names, next to
+  the other settings. They stay when the merchant removes the option.
+- An added option shows "Needs setup" while a `required` field of it is empty. This does not block a save,
+  so check the values before you offer the option.
+- A search shows when there are more than 10 options.
+- Do not set `required` on the `option_list` field itself. The setup checklist supports it only for text.
+- An older Kirki eCommerce version does not show the field. Set `Requires Kirki eCommerce` to a version
+  that has it.
+
 ---
 
 ## 10. Slug rename (1.0.4)

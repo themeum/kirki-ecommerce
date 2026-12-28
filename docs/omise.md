@@ -42,7 +42,7 @@ refund stays pending, and a payment settles only when the customer returns to th
 | Public Key | Starts with `pkey_`. |
 | Secret Key | Starts with `skey_`. The store keeps all of its characters. |
 | Webhook Secret | Optional. Omise dashboard: Webhooks. A Base64 string. Test mode and live mode have different secrets. If it is set, a webhook without a valid signature is rejected. |
-| Payment method switches | One for each method. See [section 3](#3-other-payment-methods). |
+| Payment options | The other methods that you offer. PromptPay and TrueMoney by default. See [section 3](#3-other-payment-methods). |
 | Sandbox Mode | The last setting. Off by default. Turn it on for test keys. See [Sandbox Mode](#sandbox-mode). |
 
 ### Sandbox Mode
@@ -81,12 +81,14 @@ test charge does not ask for 3-D Secure. See the
 
 ## 3. Other payment methods
 
-The payment form always offers cards. Turn on each other method that you want. All are off by default.
+The payment form always offers cards. In **Payment options**, use **+** to add each other method that you
+want, and **x** to remove it. A new store starts with PromptPay and TrueMoney, the common methods in
+Thailand. Remove them if your account is in another country or does not have them. A label shows the currency when a method has one.
 Your Omise account must have the method enabled. Which methods you can get depends on the country of
 your account (ask support@omise.co).
 
-The Google Pay and Apple Pay fields show under their switch only while the switch is on. Turning a
-switch off keeps the saved values. A Kirki eCommerce version without this feature always shows them.
+Google Pay and Apple Pay have their own fields. Click the method in the list to open them. Apple Pay
+shows "Needs setup" until all its fields have a value. Removing a method keeps the saved values.
 
 | Method | Kind | Extra setup |
 |---|---|---|
@@ -111,7 +113,7 @@ HTTPS URL.
 
 ### Separate checkout options
 
-The Omise payment form cannot show these methods. Each one that you turn on is its own option at
+The Omise payment form cannot show these methods. Each one that you add is its own option at
 checkout, next to Omise, as in the official Omise plugin.
 
 | Method | Currency | How the customer pays |
@@ -126,10 +128,10 @@ checkout, next to Omise, as in the official Omise plugin.
 
 - They use the keys, the Webhook Secret, and Sandbox Mode of the Omise settings. Omise must be
   enabled.
-- They show on the checkout page only, not in the **Settings → Payments** list. Their switches in the
-  Omise settings are the only control. A Kirki eCommerce version before 1.0.4 also lists them.
+- They show on the checkout page only, not in the **Settings → Payments** list. **Payment options** in
+  the Omise settings is the only control. A Kirki eCommerce version before 1.0.4 also lists them.
 - You cannot change their order. They show after the methods that you put in order.
-- After you turn a method off, you can still refund its old orders.
+- After you remove a method, you can still refund its old orders.
 
 ### QR popup
 
@@ -148,7 +150,7 @@ Apple Pay works only for Omise accounts in **Singapore**, on a server with PHP c
 3. Send your domain to support@omise.co. Put the file that they send at
    `https://your-domain/.well-known/apple-developer-merchantid-domain-association`. The plugin does
    not serve this file.
-4. In the Omise settings, turn on Apple Pay and paste the merchant ID, the certificate (PEM), and the
+4. In the Omise settings, add Apple Pay to **Payment options** and paste the merchant ID, the certificate (PEM), and the
    private key (PEM, without a password).
 
 Apple Pay is shown only when all of these values are set. The store uses the certificate to ask Apple
@@ -234,8 +236,8 @@ Some payment methods have a shorter period.
 | "Omise keys are missing" | Both keys are saved. |
 | "Sandbox Mode is off, but Omise reports a test account" | Turn Sandbox Mode on, or use the live keys. |
 | "Omise cannot confirm that this is a test account" | The Secret Key is correct, and the server can reach `api.omise.co`. |
-| A wallet or app method is missing in the form | It is turned on, and your Omise account has it. Apple Pay also needs all its settings, and Safari. |
-| A separate option (for example PayPay) is missing at checkout | Omise is enabled, the method switch is on, and the order currency fits. |
+| A wallet or app method is missing in the form | It is in **Payment options**, and your Omise account has it. Apple Pay also needs all its settings, and Safari. |
+| A separate option (for example PayPay) is missing at checkout | Omise is enabled, the method is in **Payment options**, and the order currency fits. |
 | "Atome needs a phone number" | The customer must enter a phone number in the address. |
 | "The Omise keys are not valid" | The Secret Key is correct and not rolled in the dashboard. |
 | The card form does not open | The Public Key is correct. Check the browser console for an Omise error. |

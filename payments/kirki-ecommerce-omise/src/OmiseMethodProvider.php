@@ -23,7 +23,7 @@ defined('ABSPATH') || exit;
  */
 class OmiseMethodProvider extends Omise
 {
-    /** @var string The name of the Omise setting that turns this method on. */
+    /** @var string The value in the Omise payment options that turns this method on. */
     protected string $switch = '';
 
     /** @var string The Omise source type. */
@@ -69,8 +69,10 @@ class OmiseMethodProvider extends Omise
      */
     public static function registrable_switches(array $settings): array
     {
-        return array_values(array_filter(array_keys(OmiseConstant::OPTION_METHODS), function ($switch) use ($settings) {
-            return !empty($settings[$switch]) || !empty(Option::get(OmiseConstant::OPTION_METHODS[$switch]['id'], []));
+        $added = static::added_methods($settings);
+
+        return array_values(array_filter(array_keys(OmiseConstant::OPTION_METHODS), function ($switch) use ($added) {
+            return in_array($switch, $added, true) || !empty(Option::get(OmiseConstant::OPTION_METHODS[$switch]['id'], []));
         }));
     }
 
@@ -81,7 +83,7 @@ class OmiseMethodProvider extends Omise
      */
     public function enabled()
     {
-        return !empty($this->settings['is_enabled']) && !empty($this->settings[$this->switch]);
+        return !empty($this->settings['is_enabled']) && in_array($this->switch, static::added_methods($this->settings), true);
     }
 
     /**

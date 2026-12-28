@@ -323,10 +323,9 @@ JSON_HEX_APOS | JSON_HEX_QUOT)`.
 - **A script form can return two kinds of ID** (a card token or a source for another method). Read the
   source from the gateway before you charge it, and check its type is turned on and its amount and
   currency equal the order. The browser value is not trusted.
-- **No multi-select field in core.** Use one checkbox per optional method, all off by default.
-- **`show_if`** on an admin field (the name of a checkbox field) shows it only while that switch is
-  on. Put the field directly after its switch. Do not validate a hidden value, because the merchant
-  cannot see the error. Older core versions ignore the key and show the field.
+- **Many optional methods: use one `option_list` field**, not one checkbox per method.
+  Put the settings of a method in the `fields` of its option. Do not validate the fields of a method that
+  is not added, because the merchant cannot see the error. See `docs/payment-gateways.md`, section 9.
 - **Sandbox Mode is the last admin field**, as in the other gateways.
 - **A list in a form-encoded body is sent as `name[0]=`.** Some APIs accept only `name[]=` and
   answer HTTP 500. Send JSON (`Http::as_json()`) when the API takes it, and test a request that has

@@ -225,7 +225,7 @@ class OmiseTest extends TestCase
 
     public function test_the_form_lists_the_turned_on_methods(): void
     {
-        $settings = $this->settings() + ['method_grabpay' => true, 'method_googlepay' => true, 'method_dana' => false];
+        $settings = $this->settings() + ['payment_methods' => ['grabpay', 'googlepay']];
         $markup = $this->make_provider($settings)->pay($this->order)->value;
 
         $this->assertSame(['otherPaymentMethods' => 'googlepay,grabpay'], $this->checkout_config($markup)['methodOptions']);
@@ -233,7 +233,7 @@ class OmiseTest extends TestCase
 
     public function test_the_google_pay_merchant_id_is_sent_when_set(): void
     {
-        $settings = $this->settings() + ['method_googlepay' => true, 'googlepay_merchant_id' => 'BCR2DN4T'];
+        $settings = $this->settings() + ['payment_methods' => ['googlepay'], 'googlepay_merchant_id' => 'BCR2DN4T'];
         $markup = $this->make_provider($settings)->pay($this->order)->value;
 
         $this->assertSame('BCR2DN4T', $this->checkout_config($markup)['methodOptions']['googlepayMerchantId']);
@@ -244,7 +244,7 @@ class OmiseTest extends TestCase
         $this->respond('GET', '/sources/src_test_1', 200, ['object' => 'source', 'type' => 'grabpay', 'amount' => 2500, 'currency' => 'USD']);
         $this->respond('POST', '/charges', 200, $this->charge(['status' => 'pending', 'paid' => false, 'authorize_uri' => 'https://pay.omise.co/offsites/ofsp_1/pay']));
 
-        $response = $this->make_provider($this->settings() + ['method_grabpay' => true])->handle_card_submission($this->submission(['omise_token' => 'src_test_1']));
+        $response = $this->make_provider($this->settings() + ['payment_methods' => ['grabpay']])->handle_card_submission($this->submission(['omise_token' => 'src_test_1']));
 
         $charge_call = $this->http_calls[count($this->http_calls) - 1];
         $this->assertSame('https://pay.omise.co/offsites/ofsp_1/pay', $response->get_url());
@@ -270,7 +270,7 @@ class OmiseTest extends TestCase
     public function test_a_refused_source_creates_no_charge(int $status, ?array $source): void
     {
         $this->respond('GET', '/sources/src_test_1', $status, $source);
-        $settings = $this->settings() + ['method_grabpay' => true, 'method_googlepay' => true];
+        $settings = $this->settings() + ['payment_methods' => ['grabpay', 'googlepay']];
 
         $response = $this->make_provider($settings)->handle_card_submission($this->submission(['omise_token' => 'src_test_1']));
 
@@ -280,8 +280,8 @@ class OmiseTest extends TestCase
 
     public function test_every_method_switch_reaches_the_form(): void
     {
-        $switches = array_diff_key(OmiseConstant::METHOD_SETTINGS, ['method_applepay' => '']);
-        $markup = $this->make_provider($this->settings() + array_fill_keys(array_keys($switches), true))->pay($this->order)->value;
+        $switches = array_diff_key(OmiseConstant::METHOD_SETTINGS, ['applepay' => '']);
+        $markup = $this->make_provider($this->settings() + ['payment_methods' => array_keys($switches)])->pay($this->order)->value;
 
         $this->assertSame(implode(',', $switches), $this->checkout_config($markup)['methodOptions']['otherPaymentMethods']);
     }
@@ -289,11 +289,11 @@ class OmiseTest extends TestCase
     public function mapped_sources(): array
     {
         return [
-            'installment bank' => ['installment_kbank', 'method_installment'],
-            'konbini' => ['econtext', 'method_konbini'],
-            'pay-easy' => ['econtext', 'method_pay_easy'],
-            'japan online banking' => ['econtext', 'method_net_banking'],
-            'mobile banking' => ['mobile_banking_scb', 'method_mobile_banking_scb'],
+            'installment bank' => ['installment_kbank', 'installment'],
+            'konbini' => ['econtext', 'konbini'],
+            'pay-easy' => ['econtext', 'pay_easy'],
+            'japan online banking' => ['econtext', 'net_banking'],
+            'mobile banking' => ['mobile_banking_scb', 'mobile_banking_scb'],
         ];
     }
 
@@ -306,11 +306,11 @@ class OmiseTest extends TestCase
         $this->respond('POST', '/charges', 200, $this->charge(['status' => 'pending', 'paid' => false, 'authorize_uri' => 'https://pay.omise.co/offsites/ofsp_1/pay']));
         $submission = $this->submission(['omise_token' => 'src_test_1']);
 
-        $off = $this->make_provider($this->settings() + ['method_grabpay' => true])->handle_card_submission($submission);
+        $off = $this->make_provider($this->settings() + ['payment_methods' => ['grabpay']])->handle_card_submission($submission);
 
         $this->assertSame(static::FAILED_URL, $off->get_url());
 
-        $on = $this->make_provider($this->settings() + [$setting => true])->handle_card_submission($submission);
+        $on = $this->make_provider($this->settings() + ['payment_methods' => [$setting]])->handle_card_submission($submission);
 
         $this->assertSame('https://pay.omise.co/offsites/ofsp_1/pay', $on->get_url());
         $this->assertSame(0, $this->count_order_calls('mark_payment_as_paid'));
@@ -321,7 +321,7 @@ class OmiseTest extends TestCase
         $this->respond('GET', '/sources/src_test_1', 200, ['object' => 'source', 'type' => 'installment_bay', 'amount' => 2500, 'currency' => 'USD', 'zero_interest_installments' => true]);
         $this->respond('POST', '/charges', 200, $this->charge(['status' => 'pending', 'paid' => false, 'authorize_uri' => 'https://pay.omise.co/offsites/ofsp_1/pay']));
 
-        $this->make_provider($this->settings() + ['method_installment' => true])->handle_card_submission($this->submission(['omise_token' => 'src_test_1']));
+        $this->make_provider($this->settings() + ['payment_methods' => ['installment']])->handle_card_submission($this->submission(['omise_token' => 'src_test_1']));
 
         $this->assertTrue($this->http_calls[count($this->http_calls) - 1]['data']['zero_interest_installments']);
     }
@@ -330,8 +330,8 @@ class OmiseTest extends TestCase
 
     public function test_the_popup_script_is_added_only_for_a_qr_method(): void
     {
-        $plain = $this->make_provider($this->settings() + ['method_grabpay' => true])->pay($this->order)->value;
-        $qr = $this->make_provider($this->settings() + ['method_promptpay' => true])->pay($this->order)->value;
+        $plain = $this->make_provider($this->settings() + ['payment_methods' => ['grabpay']])->pay($this->order)->value;
+        $qr = $this->make_provider($this->settings() + ['payment_methods' => ['promptpay']])->pay($this->order)->value;
 
         $this->assertStringNotContainsString('function kirkiEcommerceOmiseQr', $plain);
         $this->assertArrayNotHasKey('qr', $this->checkout_config($plain));
@@ -350,7 +350,7 @@ class OmiseTest extends TestCase
             'source' => ['type' => 'promptpay', 'scannable_code' => ['image' => ['download_uri' => 'https://api.omise.co/qr.svg']]],
         ]));
 
-        $payment = $this->make_provider($this->settings() + ['method_promptpay' => true])->handle_script_submission($this->submission(['omise_token' => 'src_test_1']));
+        $payment = $this->make_provider($this->settings() + ['payment_methods' => ['promptpay']])->handle_script_submission($this->submission(['omise_token' => 'src_test_1']));
 
         $this->assertSame('https://api.omise.co/qr.svg', $payment['qr']);
         $this->assertSame('2030-01-01T00:00:00Z', $payment['expiresAt']);
@@ -364,7 +364,7 @@ class OmiseTest extends TestCase
         $this->respond('GET', '/sources/src_test_1', 200, ['object' => 'source', 'type' => 'grabpay', 'amount' => 2500, 'currency' => 'USD']);
         $this->respond('POST', '/charges', 200, $this->charge(['status' => 'pending', 'paid' => false, 'authorize_uri' => 'https://pay.omise.co/offsites/ofsp_1/pay']));
 
-        $payment = $this->make_provider($this->settings() + ['method_grabpay' => true])->handle_script_submission($this->submission(['omise_token' => 'src_test_1']));
+        $payment = $this->make_provider($this->settings() + ['payment_methods' => ['grabpay']])->handle_script_submission($this->submission(['omise_token' => 'src_test_1']));
 
         $this->assertSame(['redirect' => 'https://pay.omise.co/offsites/ofsp_1/pay'], $payment);
     }
@@ -411,26 +411,26 @@ class OmiseTest extends TestCase
     {
         $this->options['omise_ocbc'] = ['is_enabled' => true];
 
-        $this->assertSame(['method_paypay', 'method_ocbc'], OmiseMethodProvider::registrable_switches(['method_paypay' => true, 'method_atome' => false]));
+        $this->assertSame(['paypay', 'ocbc'], OmiseMethodProvider::registrable_switches(['payment_methods' => ['paypay']]));
     }
 
     public function test_a_method_is_offered_only_when_omise_and_its_switch_are_on(): void
     {
-        $this->assertTrue($this->make_method_provider('method_paypay')->enabled());
-        $this->assertFalse($this->make_method_provider('method_paypay', $this->settings() + ['method_paypay' => true])->enabled());
-        $this->assertFalse($this->make_method_provider('method_paypay', $this->settings() + ['is_enabled' => true])->enabled());
+        $this->assertTrue($this->make_method_provider('paypay')->enabled());
+        $this->assertFalse($this->make_method_provider('paypay', $this->settings() + ['payment_methods' => ['paypay']])->enabled());
+        $this->assertFalse($this->make_method_provider('paypay', $this->settings() + ['is_enabled' => true])->enabled());
     }
 
     public function test_a_stored_disabled_state_does_not_hide_a_turned_on_method(): void
     {
         $this->options['omise_paypay'] = ['is_enabled' => false];
 
-        $this->assertTrue($this->make_method_provider('method_paypay')->enabled());
+        $this->assertTrue($this->make_method_provider('paypay')->enabled());
     }
 
     public function test_a_method_is_not_listed_and_saves_no_keys(): void
     {
-        $provider = $this->make_method_provider('method_paypay');
+        $provider = $this->make_method_provider('paypay');
 
         $provider->save_settings(['secret_key' => 'skey_other']);
 
@@ -446,11 +446,11 @@ class OmiseTest extends TestCase
     public function redirect_methods(): array
     {
         return [
-            'paypay' => ['method_paypay', '', ['type' => 'paypay']],
-            'shopeepay on a computer' => ['method_shopeepay_app', 'Mozilla/5.0 (Macintosh)', ['type' => 'shopeepay_jumpapp']],
-            'shopeepay on android' => ['method_shopeepay_app', 'Mozilla/5.0 (Linux; Android 14)', ['type' => 'shopeepay_jumpapp', 'platform_type' => 'ANDROID']],
-            'ocbc on iphone' => ['method_ocbc', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17)', ['type' => 'mobile_banking_ocbc', 'platform_type' => 'IOS']],
-            'wechat pay' => ['method_wechat_pay', '', ['type' => 'wechat_pay', 'ip' => '203.0.113.9']],
+            'paypay' => ['paypay', '', ['type' => 'paypay']],
+            'shopeepay on a computer' => ['shopeepay_app', 'Mozilla/5.0 (Macintosh)', ['type' => 'shopeepay_jumpapp']],
+            'shopeepay on android' => ['shopeepay_app', 'Mozilla/5.0 (Linux; Android 14)', ['type' => 'shopeepay_jumpapp', 'platform_type' => 'ANDROID']],
+            'ocbc on iphone' => ['ocbc', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17)', ['type' => 'mobile_banking_ocbc', 'platform_type' => 'IOS']],
+            'wechat pay' => ['wechat_pay', '', ['type' => 'wechat_pay', 'ip' => '203.0.113.9']],
         ];
     }
 
@@ -476,7 +476,7 @@ class OmiseTest extends TestCase
 
     public function test_atome_sends_the_phone_items_and_address(): void
     {
-        $provider = $this->make_method_provider('method_atome');
+        $provider = $this->make_method_provider('atome');
         $this->order->billing_phone = '+66812345678';
         $this->order->shipping_address_line1 = '1 Test Road';
         $this->order->shipping_country = 'TH';
@@ -494,7 +494,7 @@ class OmiseTest extends TestCase
 
     public function test_atome_without_a_phone_creates_no_charge(): void
     {
-        $provider = $this->make_method_provider('method_atome');
+        $provider = $this->make_method_provider('atome');
 
         try {
             $provider->pay($this->order);
@@ -508,7 +508,7 @@ class OmiseTest extends TestCase
 
     public function test_a_method_refuses_another_currency(): void
     {
-        $provider = $this->make_method_provider('method_paypay');
+        $provider = $this->make_method_provider('paypay');
         $this->order->currency_code = 'THB';
 
         $this->expectException(Exception::class);
@@ -517,7 +517,7 @@ class OmiseTest extends TestCase
 
     public function test_a_qr_method_returns_the_popup(): void
     {
-        $provider = $this->make_method_provider('method_truemoney_qr');
+        $provider = $this->make_method_provider('truemoney_qr');
         $this->respond('POST', '/charges', 200, $this->charge([
             'status' => 'pending',
             'paid' => false,
@@ -546,7 +546,7 @@ class OmiseTest extends TestCase
 
     public function test_a_method_settles_its_own_webhook_and_refunds(): void
     {
-        $provider = $this->make_method_provider('method_paypay');
+        $provider = $this->make_method_provider('paypay');
         $this->order->currency_code = 'USD';
         $this->respond('GET', '/charges/' . static::CHARGE_ID, 200, $this->charge());
         $this->respond('POST', '/charges/' . static::CHARGE_ID . '/refunds', 200, ['object' => 'refund', 'id' => 'rfnd_test_1']);
@@ -582,11 +582,11 @@ class OmiseTest extends TestCase
         [, $other_key] = $this->certificate_pair();
         $provider = $this->make_provider();
 
-        $this->assertTrue($this->call($provider, 'validate_settings', [['method_applepay' => true, 'applepay_certificate' => $certificate, 'applepay_private_key' => $key]]));
-        $this->assertTrue($this->call($provider, 'validate_settings', [['method_applepay' => true, 'applepay_certificate' => str_replace("\n", ' ', $certificate), 'applepay_private_key' => str_replace("\n", '', $key)]]));
+        $this->assertTrue($this->call($provider, 'validate_settings', [['payment_methods' => ['applepay'], 'applepay_certificate' => $certificate, 'applepay_private_key' => $key]]));
+        $this->assertTrue($this->call($provider, 'validate_settings', [['payment_methods' => ['applepay'], 'applepay_certificate' => str_replace("\n", ' ', $certificate), 'applepay_private_key' => str_replace("\n", '', $key)]]));
 
         $this->expectException(ValidationException::class);
-        $this->call($provider, 'validate_settings', [['method_applepay' => true, 'applepay_certificate' => $certificate, 'applepay_private_key' => $other_key]]);
+        $this->call($provider, 'validate_settings', [['payment_methods' => ['applepay'], 'applepay_certificate' => $certificate, 'applepay_private_key' => $other_key]]);
     }
 
     public function test_a_wrong_apple_pay_key_is_not_checked_while_apple_pay_is_off(): void
@@ -594,26 +594,75 @@ class OmiseTest extends TestCase
         [$certificate] = $this->certificate_pair();
         [, $other_key] = $this->certificate_pair();
 
-        $this->assertTrue($this->call($this->make_provider(), 'validate_settings', [['method_applepay' => false, 'applepay_certificate' => $certificate, 'applepay_private_key' => $other_key]]));
+        $this->assertTrue($this->call($this->make_provider(), 'validate_settings', [['payment_methods' => [], 'applepay_certificate' => $certificate, 'applepay_private_key' => $other_key]]));
     }
 
-    public function test_wallet_fields_follow_their_switch_and_sandbox_is_last(): void
+    public function test_every_method_is_one_option_and_sandbox_is_last(): void
     {
         $fields = $this->make_provider()->admin_fields();
         $names = array_column($fields, 'name');
-        $show_if = array_column($fields, 'show_if', 'name');
+        $field = array_column($fields, null, 'name')['payment_methods'];
+        $options = array_column($field['options'], null, 'value');
 
+        $this->assertSame('option_list', $field['type']);
+        $this->assertCount(count($options), $field['options']);
+        $this->assertEqualsCanonicalizing(array_keys(OmiseConstant::METHOD_SETTINGS + OmiseConstant::OPTION_METHODS), array_keys($options));
+        $this->assertSame(['googlepay', 'applepay'], array_keys(array_filter($options, fn($option) => isset($option['fields']))));
+        $this->assertSame(['googlepay_merchant_id' => false], array_column($options['googlepay']['fields'], 'required', 'name'));
         $this->assertSame(
-            ['method_googlepay', 'googlepay_merchant_id', 'method_applepay', 'applepay_merchant_id', 'applepay_certificate', 'applepay_private_key', 'method_grabpay'],
-            array_slice($names, array_search('method_googlepay', $names, true), 7)
+            ['applepay_merchant_id' => true, 'applepay_certificate' => true, 'applepay_private_key' => true],
+            array_column($options['applepay']['fields'], 'required', 'name')
         );
-        $this->assertSame([
-            'googlepay_merchant_id' => 'method_googlepay',
-            'applepay_merchant_id' => 'method_applepay',
-            'applepay_certificate' => 'method_applepay',
-            'applepay_private_key' => 'method_applepay',
-        ], $show_if);
         $this->assertSame('sandbox', end($names));
+    }
+
+    public function stored_settings(): array
+    {
+        return [
+            'never saved' => [[], ['promptpay', 'truemoney']],
+            'emptied by the merchant' => [['payment_methods' => []], []],
+            'chosen by the merchant' => [['payment_methods' => ['grabpay']], ['grabpay']],
+        ];
+    }
+
+    /**
+     * @dataProvider stored_settings
+     */
+    public function test_a_new_store_starts_with_the_default_methods(array $stored, array $expected): void
+    {
+        $provider = $this->make_provider();
+        $this->options['omise'] = $stored;
+
+        $settings_key = new \ReflectionProperty(\Kirki\Ecommerce\App\Payment\PaymentProvider::class, 'settings_key');
+        $settings_key->setAccessible(true);
+        $settings_key->setValue($provider, 'omise');
+
+        $this->call($provider, 'init_settings', []);
+
+        $this->assertSame($expected, $provider->settings()['payment_methods']);
+    }
+
+    public function method_lists(): array
+    {
+        return [
+            'known methods' => [['promptpay', 'paypay'], ['promptpay', 'paypay']],
+            'unknown and duplicate values' => [['grabpay', 'other', 'grabpay', ['dana'], 0], ['grabpay']],
+            'empty' => [[], []],
+            'not a list' => ['grabpay', []],
+        ];
+    }
+
+    /**
+     * @dataProvider method_lists
+     *
+     * @param mixed    $input
+     * @param string[] $expected
+     */
+    public function test_a_save_keeps_only_known_methods($input, array $expected): void
+    {
+        $settings = $this->call($this->make_provider(), 'sanitize_settings', [['payment_methods' => $input]]);
+
+        $this->assertSame($expected, $settings['payment_methods']);
     }
 
     public function other_hosts(): array
@@ -689,7 +738,7 @@ class OmiseTest extends TestCase
         [$certificate, $key] = $this->certificate_pair();
 
         return $this->settings() + [
-            'method_applepay' => true,
+            'payment_methods' => ['applepay'],
             'applepay_merchant_id' => 'merchant.shop.test',
             'applepay_certificate' => $certificate,
             'applepay_private_key' => $key,
@@ -1786,7 +1835,7 @@ class OmiseTest extends TestCase
         $this->order->payment_provider = $provider->id();
         $this->order->currency_code = $provider->supported_currencies()[0];
 
-        return $this->with_state($provider, $settings ?? $this->settings() + ['is_enabled' => true, $switch => true], true);
+        return $this->with_state($provider, $settings ?? $this->settings() + ['is_enabled' => true, 'payment_methods' => [$switch]], true);
     }
 
     protected function with_state(Omise $provider, array $settings, bool $enabled): Omise
