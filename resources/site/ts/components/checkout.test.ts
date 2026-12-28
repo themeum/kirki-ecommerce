@@ -55,6 +55,30 @@ describe('checkout placeOrder', () => {
     expect(payload).toHaveProperty('order_notes', null);
     expect(payload).not.toHaveProperty('customer_notes');
   });
+
+  it('Order is placed and the gateway redirects: keeps the button disabled', async () => {
+    vi.mocked(checkoutApi.create).mockResolvedValue({
+      data: {
+        uuid: 'order-uuid',
+        payment_next_step: { type: 'redirect', value: 'https://gateway.test/pay' },
+      },
+    } as never);
+    const component = makeCheckout('');
+
+    await component.placeOrder();
+
+    expect(window.location.href).toBe('https://gateway.test/pay');
+    expect(component.loading).toBe(true);
+  });
+
+  it('Order fails: enables the button again', async () => {
+    vi.mocked(checkoutApi.create).mockRejectedValue(new Error('Checkout failed'));
+    const component = makeCheckout('');
+
+    await component.placeOrder();
+
+    expect(component.loading).toBe(false);
+  });
 });
 
 describe('checkout with no payment method', () => {
