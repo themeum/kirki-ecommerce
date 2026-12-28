@@ -1,0 +1,151 @@
+info:
+  name: enable reviews
+  type: http
+  seq: 2
+  tags:
+    - reviews
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/settings"
+  body:
+    type: json
+    data: |-
+      {
+        "key": "product",
+        "data": {
+          "weight_unit": "kg",
+          "dimension_unit": "cm",
+          "is_enabled_reviews": true,
+          "is_enabled_star_ratings": true,
+          "review_permission": "logged_in",
+          "review_moderation": "manual",
+          "is_unit_price_visible": false,
+          "low_stock_threshold": 0
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        // A PUT replaces the whole product settings group, so start from the saved settings and
+        // change only the review keys. The defaults are used when the first request was not run.
+        const original = JSON.parse(bru.getVar('review_original_settings') || '{}');
+        const defaults = { weight_unit: 'kg', dimension_unit: 'cm', is_unit_price_visible: false, low_stock_threshold: 0 };
+        const reviews = {
+          is_enabled_reviews: true,
+          is_enabled_star_ratings: true,
+          review_permission: 'logged_in',
+          review_moderation: 'manual'
+        };
+        req.setBody({ key: 'product', data: Object.assign({}, defaults, original, reviews) });
+    - type: tests
+      code: |-
+        test('reviews are on, any logged-in user may review, new reviews wait for approval', function () {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.is_enabled_reviews).to.equal(true);
+          expect(res.body.data.review_permission).to.equal('logged_in');
+          expect(res.body.data.review_moderation).to.equal('manual');
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: "Success - Settings saved"
+    request:
+      url: "{{baseUrl}}/settings"
+      method: PUT
+      body:
+        type: json
+        data: |-
+          {
+            "key": "product",
+            "data": {
+              "weight_unit": "kg",
+              "dimension_unit": "m",
+              "is_enabled_reviews": true,
+              "is_enabled_star_ratings": true,
+              "review_permission": "logged_in",
+              "review_moderation": "manual",
+              "is_unit_price_visible": true,
+              "low_stock_threshold": 0
+            }
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "shop_page": null,
+              "weight_unit": "kg",
+              "dimension_unit": "m",
+              "display_layout": null,
+              "is_enabled_reviews": true,
+              "is_enabled_star_ratings": true,
+              "review_permission": "logged_in",
+              "review_moderation": "manual",
+              "is_unit_price_visible": true,
+              "low_stock_threshold": 0
+            },
+            "message": "Settings saved",
+            "success": true
+          }
+  - name: 422 Response
+    description: "Failure - A required key of the product settings group is missing"
+    request:
+      url: "{{baseUrl}}/settings"
+      method: PUT
+      body:
+        type: json
+        data: |-
+          {
+            "key": "product",
+            "data": {
+              "review_permission": "logged_in"
+            }
+          }
+    response:
+      status: 422
+      statusText: Unprocessable Entity
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Validation failed!",
+            "errors": {
+              "data.weight_unit": [
+                "The  field is required."
+              ],
+              "data.dimension_unit": [
+                "The  field is required."
+              ]
+            },
+            "success": false
+          }
+
+docs: |-
+  ## Enable Reviews
+
+  Turns reviews on and sets the two review settings of the product settings group.
+
+  - `review_permission`: `anyone`, `logged_in` or `verified_buyers`. This run uses `logged_in`, so the logged-in user can review without a purchase.
+  - `review_moderation`: `auto` publishes a new review at once. `manual` holds it as `pending`. This run uses `manual`.
+  - A PUT replaces the whole `product` group, so send every key of the group. In this run, the request script starts from the settings saved by **read product settings** and changes only the review keys.
+  - See `docs/reviews.md`, section 2.

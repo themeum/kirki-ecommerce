@@ -57,4 +57,5 @@ $has_more_pages = $orders['has_more_pages'] ?? false;
     </div>
 </div>
 
+<?php include_view('site.reviews.modal'); ?>
 <?php Template::get_footer(); ?>

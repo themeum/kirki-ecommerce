@@ -1,0 +1,417 @@
+{
+  "paypal": {
+    "code": "app/Payment/Providers/PayPal.php",
+    "pages": [
+      {
+        "url": "https://developer.paypal.com/api/rest/release-notes/release-notes-orders.md",
+        "expect": "Orders release notes"
+      },
+      {
+        "url": "https://developer.paypal.com/api/rest/deprecated-resources.md",
+        "expect": "Deprecated resources"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/checkout_orders_v2.json",
+        "expect": "/v2/checkout/orders"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/payments_payment_v2.json",
+        "expect": "/v2/payments/captures/{capture_id}/refund"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/notifications_webhooks_v1.json",
+        "expect": "verify-webhook-signature"
+      }
+    ]
+  },
+  "afterpay": {
+    "code": "payments/kirki-ecommerce-afterpay",
+    "pages": [
+      {
+        "url": "https://developers.afterpay.com/afterpay-online-developer/main/api-reference/reference/configuration/get-configuration.md",
+        "expect": "/v2/"
+      },
+      {
+        "url": "https://developers.afterpay.com/afterpay-online-developer/main/api-reference/reference/checkouts/create-checkout-1.md",
+        "expect": "/v2/"
+      },
+      {
+        "url": "https://developers.afterpay.com/afterpay-online-developer/main/api-reference/reference/payments/capture-full-payment.md",
+        "expect": "/v2/"
+      },
+      {
+        "url": "https://developers.afterpay.com/afterpay-online-developer/main/api-reference/reference/payments/get-payment-by-token.md",
+        "expect": "/v2/"
+      }
+    ]
+  },
+  "amazon-pay": {
+    "code": "payments/kirki-ecommerce-amazon-pay",
+    "pages": [
+      {
+        "url": "https://developer.amazon.com/docs/amazon-pay-checkout/release-notes.html",
+        "expect": "Release notes"
+      },
+      {
+        "url": "https://developer.amazon.com/docs/amazon-pay-api-v2/checkout-session.html",
+        "expect": "completeCheckoutSession"
+      },
+      {
+        "url": "https://developer.amazon.com/docs/amazon-pay-api-v2/charge.html",
+        "expect": "chargePermissionId"
+      },
+      {
+        "url": "https://developer.amazon.com/docs/amazon-pay-api-v2/refund.html",
+        "expect": "refundId"
+      }
+    ]
+  },
+  "authorizenet": {
+    "code": "payments/kirki-ecommerce-authorizenet",
+    "pages": [
+      {
+        "url": "https://developer.authorize.net/api/changes.html",
+        "expect": "API change log"
+      },
+      {
+        "url": "https://developer.authorize.net/api/system_changes.html",
+        "expect": "System change log"
+      },
+      {
+        "url": "https://developer.authorize.net/api/upgrade_guide.html",
+        "expect": "Accept Hosted"
+      }
+    ]
+  },
+  "billplz": {
+    "code": "payments/kirki-ecommerce-billplz",
+    "pages": [
+      {
+        "url": "https://support.billplz.com/api",
+        "expect": "/api/v3/bills"
+      }
+    ]
+  },
+  "bkash": {
+    "code": "payments/kirki-ecommerce-bkash",
+    "pages": [
+      {
+        "url": "https://developer.bka.sh/docs/grant-token.md",
+        "expect": "grant"
+      },
+      {
+        "url": "https://developer.bka.sh/docs/create-payment-3.md",
+        "expect": "payment/create"
+      },
+      {
+        "url": "https://developer.bka.sh/docs/execute-payment-4.md",
+        "expect": "payment/execute"
+      },
+      {
+        "url": "https://developer.bka.sh/docs/query-payment.md",
+        "expect": "query/payment"
+      },
+      {
+        "url": "https://developer.bka.sh/docs/refund.md",
+        "expect": "refund/payment/transaction"
+      }
+    ]
+  },
+  "braintree": {
+    "code": "payments/kirki-ecommerce-braintree",
+    "pages": [
+      {
+        "url": "https://raw.githubusercontent.com/braintree/graphql-api/master/CHANGELOG.md",
+        "expect": "Add new"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/braintree/braintree-web/v3.x/CHANGELOG.md",
+        "expect": "3.148.0"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/braintree/braintree-web/main/README.md",
+        "expect": "braintree-web"
+      }
+    ]
+  },
+  "clearpay": {
+    "code": "payments/kirki-ecommerce-clearpay",
+    "pages": [
+      {
+        "url": "https://developers.clearpay.co.uk/v-2/api-reference/get-configuration.md",
+        "expect": "/v2/"
+      },
+      {
+        "url": "https://developers.clearpay.co.uk/v-2/api-reference/create-checkout.md",
+        "expect": "/v2/"
+      },
+      {
+        "url": "https://developers.clearpay.co.uk/v-2/immediate-payment-flow/capture-full-payment.md",
+        "expect": "/v2/"
+      },
+      {
+        "url": "https://developers.clearpay.co.uk/v-2/api-reference/create-refund.md",
+        "expect": "/v2/"
+      }
+    ]
+  },
+  "eway": {
+    "code": "payments/kirki-ecommerce-eway",
+    "pages": [
+      {
+        "url": "https://eway.io/api-v3/",
+        "expect": "X-EWAY-APIVERSION"
+      }
+    ]
+  },
+  "flutterwave": {
+    "code": "payments/kirki-ecommerce-flutterwave",
+    "pages": [
+      {
+        "url": "https://developer.flutterwave.com/docs/changelog.md",
+        "expect": "breaking changes to the Flutterwave API"
+      }
+    ]
+  },
+  "klarna": {
+    "code": "payments/kirki-ecommerce-klarna",
+    "pages": [
+      {
+        "url": "https://docs.klarna.com/acquirer/klarna/api/payments.md",
+        "expect": "payments/v1/sessions"
+      },
+      {
+        "url": "https://docs.klarna.com/acquirer/klarna/api/hpp-merchant.md",
+        "expect": "hpp/v1/sessions"
+      },
+      {
+        "url": "https://docs.klarna.com/acquirer/klarna/api/ordermanagement.md",
+        "expect": "ordermanagement/v1/orders"
+      }
+    ]
+  },
+  "mercado-pago": {
+    "code": "payments/kirki-ecommerce-mercado-pago",
+    "pages": [
+      {
+        "url": "https://www.mercadopago.com.br/developers/en/changelog",
+        "expect": "Changelog"
+      },
+      {
+        "url": "https://www.mercadopago.com.br/developers/en/changelog?page=2",
+        "expect": "Changelog"
+      },
+      {
+        "url": "https://www.mercadopago.com.ar/developers/en/reference/online-payments/checkout-pro-preferences/create-preference/post",
+        "expect": "/checkout/preferences"
+      }
+    ]
+  },
+  "mollie": {
+    "code": "payments/kirki-ecommerce-mollie",
+    "pages": [
+      {
+        "url": "https://docs.mollie.com/changelog/llms.txt",
+        "expect": "## Changelog"
+      }
+    ]
+  },
+  "payfast": {
+    "code": "payments/kirki-ecommerce-payfast",
+    "pages": [
+      {
+        "url": "https://raw.githubusercontent.com/woocommerce/woocommerce-gateway-payfast/trunk/changelog.txt",
+        "expect": "PayFast Changelog"
+      }
+    ],
+    "unavailable": "The API docs need JavaScript. Only the changelog of the WooCommerce Payfast plugin is checked"
+  },
+  "paymongo": {
+    "code": "payments/kirki-ecommerce-paymongo",
+    "pages": [
+      {
+        "url": "https://docs.paymongo.com/reference/create_checkout_sessions_2.md",
+        "expect": "/v2/checkout_sessions"
+      },
+      {
+        "url": "https://docs.paymongo.com/reference/checkout-session-resource.md",
+        "expect": "Checkout Session"
+      },
+      {
+        "url": "https://docs.paymongo.com/docs/developer-tools-webhooks-events.md",
+        "expect": "checkout_session.payment.paid"
+      }
+    ]
+  },
+  "paystack": {
+    "code": "payments/kirki-ecommerce-paystack",
+    "pages": [
+      {
+        "url": "https://raw.githubusercontent.com/PaystackOSS/openapi/main/dist/paystack.yaml",
+        "expect": "/transaction/initialize"
+      }
+    ],
+    "unavailable": "The API changelog refuses automated requests. Only the official OpenAPI file is checked"
+  },
+  "paytabs": {
+    "code": "payments/kirki-ecommerce-paytabs",
+    "pages": [
+      {
+        "url": "https://docs.paytabs.com/manuals/PT-API-Endpoints/Integration-Types-Manuals/Hosted-Payment-Page/HPP-Step-2-Configure-Integration-Method/HPP-Step-2-Landing",
+        "expect": "Hosted Payment Page"
+      },
+      {
+        "url": "https://docs.paytabs.com/manuals/PT-API-Endpoints/Integration-Types-Manuals/Hosted-Payment-Page/HPP-Step-7-Manage-Transactions/HPP-Step-7-Query-Transaction",
+        "expect": "/payment/query"
+      },
+      {
+        "url": "https://docs.paytabs.com/manuals/PT-API-Endpoints/Integration-Types-Manuals/Hosted-Payment-Page/HPP-Step-7-Manage-Transactions/HPP-Step-7-Refund-Transaction",
+        "expect": "/payment/request"
+      }
+    ]
+  },
+  "payu": {
+    "code": "payments/kirki-ecommerce-payu",
+    "pages": [
+      {
+        "url": "https://developers.payu.com/europe/docs/changelog/",
+        "expect": "Keep up do date with changes"
+      },
+      {
+        "url": "https://developers.payu.com/europe/api/",
+        "expect": "/api/v2_1/orders"
+      }
+    ]
+  },
+  "quickpay": {
+    "code": "payments/kirki-ecommerce-quickpay",
+    "pages": [
+      {
+        "url": "https://learn.quickpay.net/tech-talk/api/",
+        "expect": "About versioning"
+      },
+      {
+        "url": "https://learn.quickpay.net/tech-talk/api/callback/",
+        "expect": "Callback"
+      },
+      {
+        "url": "https://learn.quickpay.net/tech-talk/payments/link/",
+        "expect": "Quickpay Link"
+      }
+    ]
+  },
+  "razorpay": {
+    "code": "payments/kirki-ecommerce-razorpay",
+    "pages": [
+      {
+        "url": "https://razorpay.com/docs/api/changelog.md",
+        "expect": "API Changelog"
+      },
+      {
+        "url": "https://razorpay.com/docs/payments/changelog.md",
+        "expect": "Payments Changelog"
+      }
+    ]
+  },
+  "redsys": {
+    "code": "payments/kirki-ecommerce-redsys",
+    "pages": [
+      {
+        "url": "https://pagosonline.redsys.es/desarrolladores-inicio/integrate-con-nosotros/area-de-descargas-y-documentacion/notas-de-cambios-de-la-version-de-los-descargables-ofrecidos/",
+        "expect": "Notas de cambios"
+      },
+      {
+        "url": "https://pagosonline.redsys.es/desarrolladores-inicio/documentacion-operativa/firmar-una-operacion/",
+        "expect": "HMAC"
+      },
+      {
+        "url": "https://pagosonline.redsys.es/desarrolladores-inicio/integrate-con-nosotros/parametros-de-entrada-y-salida/",
+        "expect": "Ds_Merchant_"
+      }
+    ]
+  },
+  "revolut": {
+    "code": "payments/kirki-ecommerce-revolut",
+    "pages": [
+      {
+        "url": "https://raw.githubusercontent.com/revolut-engineering/revolut-openapi/master/yaml/merchant-2026-10-06.yaml",
+        "expect": "Merchant API"
+      },
+      {
+        "url": "https://github.com/revolut-engineering/revolut-openapi/tree/master/yaml",
+        "expect": "merchant-2026-10-06.yaml"
+      }
+    ],
+    "unavailable": "The API changelog refuses automated requests. Only the official OpenAPI files are checked"
+  },
+  "square": {
+    "code": "payments/kirki-ecommerce-square",
+    "pages": [
+      {
+        "url": "https://developer.squareup.com/docs/changelog/connect.md",
+        "expect": "2026-08-19"
+      },
+      {
+        "url": "https://developer.squareup.com/docs/migrate-from-v1.md",
+        "expect": "deprecat"
+      },
+      {
+        "url": "https://developer.squareup.com/docs/migrate-from-v1/current-status.md",
+        "expect": "deprecated Square object"
+      }
+    ]
+  },
+  "sslcommerz": {
+    "code": "payments/kirki-ecommerce-sslcommerz",
+    "pages": [
+      {
+        "url": "https://plugins.svn.wordpress.org/wc-sslcommerz-easycheckout/trunk/readme.txt",
+        "expect": "SSLCommerz Payment Gateway"
+      }
+    ],
+    "unavailable": "The API docs refuse automated requests. Only the official WooCommerce plugin is checked"
+  },
+  "stripe": {
+    "code": "payments/kirki-ecommerce-stripe",
+    "pages": [
+      {
+        "url": "https://docs.stripe.com/changelog.md",
+        "expect": "Keep track of changes and upgrades to the Stripe API"
+      }
+    ]
+  },
+  "twocheckout": {
+    "code": "payments/kirki-ecommerce-twocheckout",
+    "pages": [
+      {
+        "url": "https://docs.2checkout.com/release-notes",
+        "expect": "2Checkout Release Notes"
+      },
+      {
+        "url": "https://docs.2checkout.com/shopping-carts/convertplus/convertplus-buy-link-signature-for-catalog-products",
+        "expect": "Signature Generation API"
+      }
+    ]
+  },
+  "xendit": {
+    "code": "payments/kirki-ecommerce-xendit",
+    "pages": [
+      {
+        "url": "https://docs.xendit.co/apidocs/create-session.md",
+        "expect": "/sessions"
+      },
+      {
+        "url": "https://docs.xendit.co/apidocs/create-a-refund.md",
+        "expect": "/v3/refunds"
+      },
+      {
+        "url": "https://docs.xendit.co/apidocs/webhook-notification-sent-defined-webhook-url-updates-payment-session.md",
+        "expect": "payment_session"
+      },
+      {
+        "url": "https://docs.xendit.co/apidocs/refund-webhook-notification.md",
+        "expect": "refund"
+      }
+    ]
+  }
+}

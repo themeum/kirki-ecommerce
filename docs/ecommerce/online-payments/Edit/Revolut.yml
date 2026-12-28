@@ -1,0 +1,28 @@
+info:
+  name: Revolut
+  type: http
+  seq: 16
+  tags:
+    - online-payments
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/online-payments/revolut"
+  body:
+    type: json
+    data: |-
+      {
+        "data": {
+          "secret_key": "sk_your-sandbox-secret-key",
+          "sandbox": true,
+          "webhook_secret": ""
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

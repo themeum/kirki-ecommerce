@@ -24,6 +24,7 @@ class CustomerOrderNotification
     const ORDER_NOTE = 'order_note';
     const ORDER_SHIPPED = 'order_shipped';
     const TRACKING_ADDED = 'tracking_added';
+    const REVIEW_REQUEST = 'review_request';
 
     /**
      * Get the email settings type these notifications belong to.

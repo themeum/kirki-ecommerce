@@ -38,6 +38,8 @@ export const RouteConfig = {
     CustomerDetail: defineRoute('/:id'),
   }),
 
+  Reviews: defineRoute('/reviews'),
+
   Settings: defineRoute('/settings', {
     GeneralSettings: defineRoute('/general'),
     ProductsSettings: defineRoute('/products'),

@@ -15,6 +15,7 @@ type SwitchFieldProps<
   infoText?: ReactNode;
   disabled?: boolean;
   cssOverride?: CSSObject;
+  ariaLabel?: string;
 };
 
 const SwitchField = <
@@ -27,6 +28,7 @@ const SwitchField = <
   infoText,
   disabled,
   cssOverride,
+  ariaLabel,
 }: SwitchFieldProps<TFieldValues, TName>) => {
   const { control } = useFormContext<TFieldValues>();
   const fieldId = String(name);
@@ -52,6 +54,7 @@ const SwitchField = <
               onCheckedChange={field.onChange}
               disabled={disabled}
               aria-invalid={fieldState.invalid}
+              aria-label={ariaLabel}
             />
           </Field>
           {description && <FieldDescription>{description}</FieldDescription>}

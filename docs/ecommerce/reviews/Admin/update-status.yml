@@ -1,0 +1,71 @@
+info:
+  name: update status (one review)
+  type: http
+  seq: 4
+  tags:
+    - reviews
+
+http:
+  method: POST
+  url: "{{baseUrl}}/reviews/bulk"
+  body:
+    type: json
+    data: |-
+      {
+        "action": "approve",
+        "ids": [{{review_id}}]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('publishes one review through the bulk route', function () {
+          expect(res.status).to.equal(200);
+          expect(res.body.data.affected).to.equal(1);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: "Success - One review is published"
+    request:
+      url: "{{baseUrl}}/reviews/bulk"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "action": "approve",
+            "ids": [1]
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "affected": 1
+            },
+            "message": "Reviews updated successfully.",
+            "success": true
+          }
+
+docs: |-
+  ## Update Status (One Review)
+
+  There is no route for the status of one review. Send `POST /reviews/bulk` with one ID. The actions are `approve`, `unapprove`, `hide`, `spam` and `delete`.
+
+  A status change fires the action `kirki_ecommerce_review_status_changed`. A review that already has the new status does not change. Only `approved` reviews are public and counted in ratings.

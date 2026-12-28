@@ -190,3 +190,15 @@ if (!function_exists('get_bloginfo')) {
         return $show === 'name' ? (string) ($GLOBALS['kirki_test_blog_name'] ?? 'Test Store') : '';
     }
 }
+
+if (!function_exists('rest_sanitize_boolean')) {
+    function rest_sanitize_boolean($value)
+    {
+        // WordPress treats the strings "false" and "0" as false.
+        if (is_string($value) && in_array(strtolower($value), ['false', '0'], true)) {
+            return false;
+        }
+
+        return (bool) $value;
+    }
+}

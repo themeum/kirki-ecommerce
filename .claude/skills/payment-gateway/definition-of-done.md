@@ -43,7 +43,7 @@ Test environment traps:
       has no script, event attribute or external reference, and render it at 20×20
 - [ ] `CHANGELOG.md` with `## 1.0.0` and `- First release.`
 - [ ] `src/<Name>Constant.php`: hosts, paths, statuses, field limits,
-      `TIMEOUT_SECONDS`, `DEFAULT_EXCEPTION_CODE = 0`, outcomes, check delays
+      `TIMEOUT_SECONDS`, `DEFAULT_EXCEPTION_CODE = 0`, outcomes, check delays (only with a check job)
 - [ ] `src/<Name>.php`: id, admin fields, `sanitize_settings`, `validate_settings`,
       `supported_currencies`, `get_client()` that checks credentials
 - [ ] Test: id, online, currencies, missing `sandbox` = sandbox host
@@ -87,10 +87,10 @@ Test environment traps:
       failure on a paid order, unknown result goes to the success page,
       ignored webhook event returns true, bad signature
 
-## 6. Check job
+## 6. Check job (only when the gateway has no webhook for the state)
 
-Do this group as decided in `SKILL.md` step 3. Webhook only: skip it, write the
-webhook retry tests in group 5, and say in `tasks.md` that the user chose it.
+Skip this group when a webhook covers payments (`lifecycle.md` section 7), and
+write "no check job: <reason>" in `design.md`.
 
 - [ ] `<Name>PaymentCheckJob` + `run_payment_check()`
 - [ ] Test: settled order makes no call, late success, older attempt, all
@@ -99,27 +99,29 @@ webhook retry tests in group 5, and say in `tasks.md` that the user chose it.
 ## 7. Refunds
 
 - [ ] `refund()` per `lifecycle.md` section 8 (or the "not supported" throw)
-- [ ] If refunds finish later: the refund webhook completes the row (webhook
-      only), or `<Name>RefundCheckJob`
+- [ ] Refund that finishes later: the refund webhook completes it (`confirm_refund()`);
+      `<Name>RefundCheckJob` only when the gateway has no refund webhook
 - [ ] Test: full, partial, rejected, unknown, missing transaction id,
-      same reference on a repeat, refund webhook or check job outcomes
+      same reference on a repeat, refund webhook outcomes (completed, failed, still open,
+      unknown result answers 4xx, missing or settled row makes no call)
 
 ## 8. Docs, API examples, standards
 
 - [ ] `docs/<slug>.md` in the structure of `docs/sslcommerz.md`: table of
-      contents, 1. Quick start, 2. Settings (+ sandbox test data),
-      3. Requirements and limits, 4. Payment flow, 5. Refunds,
-      6. Troubleshooting, and last "Where this differs from the official
+      contents, 1. Quick start, 2. Settings (+ sandbox test data), 3. Requirements and limits, 4. Payment flow, 5. Refunds, 6. Troubleshooting, and last "Where this differs from the official
       <Name> plugin" (be honest about every gap)
 - [ ] Bruno files: `docs/ecommerce/online-payments/Install/<Name>.yml`,
       `Edit/<Name>.yml`, `Set Enabled/<Name>.yml`, copied from the bKash files,
       placeholder sandbox values only
 - [ ] `docs/payments.md` section 6 table: add a row if the gateway declares currencies
+- [ ] API monitor: add the gateway's changelog and API pages to
+      `.claude/skills/gateway-api-monitor/sources.json`, as in "Add or fix the pages of a
+      gateway" of that skill
 - [ ] phpcs: `phpcs-wporg.xml.dist` excludes `payments/*`, so run phpcs with a
       temporary copy of the config without that exclude, inside the php
       container and with the ABSPATH prepend, or phpcs exits silently with no
       output: `php -d auto_prepend_file=bootstrap/abspath.php vendor/bin/phpcs
-      --standard=<copy> --report=json payments/kirki-ecommerce-<slug>`. Check that the
+  --standard=<copy> --report=json payments/kirki-ecommerce-<slug>`. Check that the
       report lists every file. Fix all findings; an `ExceptionNotEscaped`
       finding takes a justified `phpcs:ignore`, not `esc_html__()`. Delete the copy
 - [ ] `openspec validate add-<slug>-payment-gateway --strict`
@@ -146,13 +148,19 @@ Do not rediscover this each time.
   For PHP, pass the code as one argument: `... wpcli eval "$(cat file.php)"`.
 - Install the add-on without a copy by symlinking the mounted folder, then
   activate it: `docker compose --profile tools run --rm -T --entrypoint sh wpcli -c
-  'ln -sfn /var/www/html/wp-content/plugins/kirki-ecommerce/payments/kirki-<slug>
-  /var/www/html/wp-content/plugins/kirki-<slug> && wp --allow-root plugin activate
-  kirki-<slug>'`. Edits in `payments/` then show at once.
+'ln -sfn /var/www/html/wp-content/plugins/kirki-ecommerce/payments/kirki-<slug>
+/var/www/html/wp-content/plugins/kirki-<slug> && wp --allow-root plugin activate
+kirki-<slug>'`. Edits in `payments/` then show at once.
 - Save settings with `wp eval`: `$p = new Provider(); $p->save_settings([...]);
-  $p->set_is_enabled(true);`. Call protected methods with `ReflectionMethod`.
+$p->set_is_enabled(true);`. Call protected methods with `ReflectionMethod`.
   This tests the client, a token and a charge with a sandbox test nonce, with no
   browser and no product.
+- For an end-to-end run with the real client, write a temporary integration test
+  (extend `ConcurrencySafetyTest`: it has `create_order()`), read the credentials
+  from a temporary file next to it, and delete both when you finish. The test
+  calls `new <Name>()`, `save_settings()`, `set_is_enabled(true)`, `pay()`, drives
+  the simulator with PHP `curl`, and then calls `handle_return()` and `webhook()`
+  with `$_GET`/`$_POST` set. `git status` must show neither file.
 - Keep credentials in a file in the scratchpad, never in the repo, and delete the
   file when you finish. Ask the user to rotate keys that they pasted in chat.
 - Unit tests: `bash kirki-ecommerce-test unit --filter <Name>`. On the host,

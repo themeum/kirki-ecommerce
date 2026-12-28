@@ -101,6 +101,11 @@ class OrderService
 
         $orders = $this->paginated_orders($dto);
         $orders_resource = OrderListResource::paginated($orders);
+        $review_states = app(ReviewEligibilityService::class)->order_review_states($orders->items(), (int) user()->get_id());
+
+        foreach ($orders_resource['results'] as $index => $order) {
+            $orders_resource['results'][$index]['review'] = $review_states[$order['id']] ?? null;
+        }
 
         return [
             'orders' => $orders_resource,

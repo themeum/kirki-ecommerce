@@ -1,0 +1,71 @@
+info:
+  name: viewer after submit
+  type: http
+  seq: 7
+  tags:
+    - reviews
+
+http:
+  method: GET
+  url: "{{baseUrl}}/products/{{review_product_id}}/reviews"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('the customer has a review now, so they cannot review again', function () {
+          expect(res.status).to.equal(200);
+          const viewer = res.body.data.viewer;
+          expect(viewer.can_review).to.equal(false);
+          expect(viewer.reason).to.equal('already_reviewed');
+          expect(viewer.own_review.id).to.equal(Number(bru.getVar('review_id')));
+          expect(viewer.own_review.status).to.equal('pending');
+        });
+
+        test('a pending review is not public', function () {
+          const ids = res.body.data.reviews.results.map(function (review) { return review.id; });
+          expect(ids).to.not.include(Number(bru.getVar('review_id')));
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+examples:
+  - name: 200 Response
+    description: "Success - The viewer block holds the own review"
+    request:
+      url: "{{baseUrl}}/products/32/reviews"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "reviews": { "results": [], "total": 0 },
+              "summary": { "count": 0, "average": null, "breakdown": { "5": 0, "4": 0, "3": 0, "2": 0, "1": 0 }, "verified_count": 0 },
+              "is_enabled_reviews": true,
+              "viewer": {
+                "can_review": false,
+                "reason": "already_reviewed",
+                "would_be_verified": false,
+                "own_review": { "id": 1, "product_id": 32, "rating": 5, "status": "pending" }
+              }
+            },
+            "success": true
+          }
+
+docs: |-
+  ## Viewer After Submit
+
+  Reads the public list again after **submit review**. The `viewer` block says `already_reviewed`, and `own_review` holds the stored review with its status. The pending review is not in the public list.

@@ -29,8 +29,6 @@ class DatabaseSeeder extends Seeder
             ShippingProfilesSeeder::class,
             TaxProfilesSeeder::class,
             CurrencySeeder::class,
-            CategorySeeder::class,
-            TagSeeder::class,
             AttributeSeeder::class,
             BrandSeeder::class,
             ProductSeeder::class,
@@ -39,6 +37,7 @@ class DatabaseSeeder extends Seeder
             CartSeeder::class,
             OrderSeeder::class,
             RefundSeeder::class,
+            ReviewSeeder::class,
         ]);
     }
 }

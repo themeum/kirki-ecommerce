@@ -1,0 +1,27 @@
+info:
+  name: Flutterwave
+  type: http
+  seq: 17
+  tags:
+    - online-payments
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/online-payments/flutterwave"
+  body:
+    type: json
+    data: |-
+      {
+        "data": {
+          "secret_key": "FLWSECK_TEST-your-secret-key",
+          "webhook_secret": "your-secret-hash"
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

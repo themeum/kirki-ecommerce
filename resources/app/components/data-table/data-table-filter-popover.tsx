@@ -2,7 +2,6 @@ import type { CSSObject } from '@emotion/react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 
-import ActionGroup from '@/components/ui/action-group';
 import Button from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -83,14 +82,21 @@ const DataTableFilterPopover = (props: DataTableFilterPopoverProps) => {
           </Button>
         )}
       </Flex>
-      <DropdownMenuContent cssOverride={mergeCss(styles.content, contentCssOverride)}>
+      <DropdownMenuContent
+        collisionPadding={16}
+        cssOverride={mergeCss(styles.content, contentCssOverride)}
+      >
         <Flex cssOverride={styles.header}>
           <Text>{__('Filter', 'kirki-ecommerce')}</Text>
-          <ActionGroup>
-            <Button variant="ghost" size="icon" onClick={close} cssOverride={styles.closeButton}>
-              <CloseIcon />
-            </Button>
-          </ActionGroup>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={__('Close', 'kirki-ecommerce')}
+            onClick={close}
+            cssOverride={styles.closeButton}
+          >
+            <CloseIcon />
+          </Button>
         </Flex>
 
         <Flex direction="column" gap={4} cssOverride={styles.body}>
@@ -111,7 +117,12 @@ const DataTableFilterPopover = (props: DataTableFilterPopoverProps) => {
               {__('Clear all', 'kirki-ecommerce')}
             </Button>
           )}
-          <Button variant="primary" onClick={handleApply} size="sm">
+          <Button
+            variant="primary"
+            onClick={handleApply}
+            size="sm"
+            cssOverride={styles.applyButton}
+          >
             {__('Apply Filter', 'kirki-ecommerce')}
           </Button>
         </Flex>
@@ -140,13 +151,14 @@ const styles = defineStyles({
   },
   content: {
     minWidth: '288px',
-    maxHeight: '522px',
+    maxHeight: 'min(522px, var(--radix-dropdown-menu-content-available-height))',
   },
   header: {
     top: '-4px',
     position: 'sticky',
     backgroundColor: theme.colors.background.surface,
-    padding: `${theme.spacing[3]} ${theme.spacing[3]} ${theme.spacing[2]} ${theme.spacing[3]}`,
+    padding: theme.spacing[3],
+    borderBottom: `1px solid ${theme.colors.border.default}`,
     zIndex: theme.zIndex.sticky,
   },
   body: {
@@ -154,7 +166,13 @@ const styles = defineStyles({
     overflowY: 'auto',
   },
   closeButton: {
+    position: 'absolute',
+    top: theme.spacing[1],
+    right: theme.spacing[2],
     color: theme.colors.text.primary,
+  },
+  applyButton: {
+    marginLeft: 'auto',
   },
   footer: {
     padding: `${theme.spacing[2]} ${theme.spacing[3]}`,
