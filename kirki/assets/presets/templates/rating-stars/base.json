@@ -194,7 +194,7 @@
 			"type": "class",
 			"name": "k-dpl9xm1n",
 			"variant": {
-				"md": "display:flex;align-items:center;column-gap:2px;width:max-content;height:max-content;"
+				"md": "display:flex;align-items:center;column-gap:0px;width:max-content;height:max-content;row-gap:0px;"
 			}
 		},
 		"k-ayb8t7u8": {

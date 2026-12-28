@@ -324,7 +324,7 @@
 			"name": "k-asarwu0q",
 			"isDefault": false,
 			"variant": {
-				"md": "height:max-content;width:stretch;display:flex;flex-direction:column;row-gap:6px;column-gap:6px;flex-shrink:0;min-height:0.0001px;"
+				"md": "height:max-content;width:stretch;display:flex;flex-direction:column;row-gap:8px;column-gap:8px;flex-shrink:0;min-height:0.0001px;"
 			},
 			"isGlobalStyle": false
 		},
@@ -336,12 +336,36 @@
 				"md": "display:flex;width:max-content;height:max-content;flex-shrink:0;min-height:0.0001px;"
 			}
 		},
+		"k-rl41cr4p": {
+			"id": "k-rl41cr4p",
+			"type": "class",
+			"name": "k-h8fll0uk",
+			"variant": {
+				"md": "display:flex;align-items:center;column-gap:4px;flex-shrink:1;font-family:Inter;font-weight:400;font-size:13px;line-height:20px;"
+			}
+		},
+		"k-58mh1iw6": {
+			"id": "k-58mh1iw6",
+			"type": "class",
+			"name": "k-vlw473ny",
+			"variant": {
+				"md": "font-family:Inter;letter-spacing:-1%;font-size:13px;line-height:20px;color:rgba(0, 0, 0, 0.72);flex-shrink:1;"
+			}
+		},
 		"k-b8wspv4a": {
 			"id": "k-b8wspv4a",
 			"type": "class",
 			"name": "k-nexxv8qg",
 			"variant": {
 				"md": "font-family:Inter;letter-spacing:-1%;font-size:13px;line-height:20px;color:rgba(0, 0, 0, 0.72);"
+			}
+		},
+		"k-9d05s0es": {
+			"id": "k-9d05s0es",
+			"type": "class",
+			"name": "k-ipoqqsxa",
+			"variant": {
+				"md": "font-family:Inter;letter-spacing:-1%;font-size:13px;line-height:20px;color:rgba(0, 0, 0, 0.72);flex-shrink:1;"
 			}
 		},
 		"k-zgqjrf6e": {
@@ -374,30 +398,6 @@
 			"name": "k 19wpkyw1",
 			"variant": {
 				"md": "font-family:Inter;letter-spacing:-1%;font-size:13px;line-height:20px;color:rgba(0, 0, 0, 0.72);font-weight:400;flex-shrink:1;"
-			}
-		},
-		"k-rl41cr4p": {
-			"id": "k-rl41cr4p",
-			"type": "class",
-			"name": "k-h8fll0uk",
-			"variant": {
-				"md": "display:flex;align-items:center;column-gap:4px;flex-shrink:1;"
-			}
-		},
-		"k-58mh1iw6": {
-			"id": "k-58mh1iw6",
-			"type": "class",
-			"name": "k-vlw473ny",
-			"variant": {
-				"md": "font-family:Inter;letter-spacing:-1%;font-size:13px;line-height:20px;color:rgba(0, 0, 0, 0.72);flex-shrink:1;"
-			}
-		},
-		"k-9d05s0es": {
-			"id": "k-9d05s0es",
-			"type": "class",
-			"name": "k-ipoqqsxa",
-			"variant": {
-				"md": "font-family:Inter;letter-spacing:-1%;font-size:13px;line-height:20px;color:rgba(0, 0, 0, 0.72);flex-shrink:1;"
 			}
 		}
 	},

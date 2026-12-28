@@ -194,7 +194,7 @@
 			"type": "class",
 			"name": "k-dnsl61tr",
 			"variant": {
-				"md": "display:flex;align-items:center;column-gap:1px;width:max-content;height:max-content;row-gap:1px;"
+				"md": "display:flex;align-items:center;column-gap:0px;width:max-content;height:max-content;row-gap:0px;"
 			}
 		},
 		"k-cljoclv9": {
