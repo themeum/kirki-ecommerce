@@ -11,6 +11,7 @@ use Kirki\EcommerceElements\Renderers\Instance\InstanceFactory;
 use Kirki\EcommerceElements\Renderers\Item\ItemFactory;
 use Kirki\EcommerceElements\Renderers\Items\ItemsFactory;
 use Kirki\EcommerceElements\Renderers\Meta\MetaFactory;
+use Kirki\EcommerceElements\Renderers\Modal\ModalFactory;
 use Kirki\EcommerceElements\Renderers\Wrapper\WrapperFactory;
 
 defined('ABSPATH') || exit;
@@ -58,6 +59,8 @@ class ElementGenerator
                 return ItemsFactory::make($element)->render($this->props);
             case 'kirki-ecom-meta':
                 return MetaFactory::make($element)->render($this->props);
+            case 'kirki-ecom-modal':
+                return ModalFactory::make($element)->render($this->props);
             case 'kirki-ecom-wrapper':
                 return WrapperFactory::make($element)->render($this->props);
             case 'kirki-ecom-form':

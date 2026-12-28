@@ -55,13 +55,14 @@ kirki/
       {Product,Category,Brand,Wishlist,Review}Collection.php
     VisibilityConditions.php        Visibility conditions on review data (source kirki-ecommerce)
     Renderers/
-      Actions/                      ActionFactory and action renderers; Base/StatefulAction (submit-review, delete-review), edit-review
+      Actions/                      ActionFactory and action renderers; Base/StatefulAction (submit-review), edit-review, delete-review
       Form/                         FormFactory; kirki-ecom-form (Base/EcomForm, ReviewForm)
       Input/                        InputFactory; kirki-ecom-input (Base/EcomInput, RatingInput)
       Instance/                     InstanceFactory; ecommerce library instances by assetId
       Item/                         ItemFactory; product, product image, and variant items
       Items/                        ItemsFactory; variant group, gallery
       Meta/                         MetaFactory; product, gallery, and variant metadata
+      Modal/                        ModalFactory; kirki-ecom-modal (Base/EcomModal)
       Wrapper/                      WrapperFactory; cart, wishlist, quick-view assets
       Traits/RendersLibraryAsset.php
   src/
@@ -72,6 +73,7 @@ kirki/
       EcomItem/                     kirki-ecom-item and variant item settings
       EcomItems/                    kirki-ecom-items and variant group settings
       EcomMeta/                     kirki-ecom-meta
+      EcomModal/                    kirki-ecom-modal and dialog controls
       EcomWrapper/                  kirki-ecom-wrapper and type-based settings
       EcomForm/                     kirki-ecom-form and the form types' fields (forms.js)
       EcomInput/                    kirki-ecom-input
@@ -82,6 +84,7 @@ kirki/
       scripts/currencyDropdown/     Currency selection
       scripts/dropdown/             Open and close of the sort and currency dropdowns
       scripts/form/                 Sends kirki-ecom-form elements; star rating input
+      scripts/modal/                Find a local dialog and handle dismissal
       scripts/review/               Write button, delete with confirm, reload after a review change; star styles
 ```
 
@@ -144,7 +147,7 @@ Use ordinary Kirki nodes for editable layout and static text. Use ecommerce node
 
 All ecommerce frontend rendering goes through `core/ElementGenerator.php` and the ecommerce elements. When you add or change rendering:
 
-- Make the data-bound parts of a template ecommerce elements: `kirki-ecom-item`, `kirki-ecom-items`, `kirki-ecom-meta`, `kirki-ecom-action`, or `kirki-ecom-wrapper`, with `source: "KirkiEcommerce"`. Use ordinary Kirki nodes only for layout and static text.
+- Make the data-bound parts of a template ecommerce elements: `kirki-ecom-item`, `kirki-ecom-items`, `kirki-ecom-meta`, `kirki-ecom-action`, `kirki-ecom-wrapper`, or `kirki-ecom-modal`, with `source: "KirkiEcommerce"`. Use ordinary Kirki nodes only for layout and static text.
 - Fill in data inside the element's renderer, from the render options. If no element type fits, add one: a renderer class extending the kind's `Base\*` class, listed in its factory.
 - When child renderers need context from a containing ecommerce element, put it in `$props['options']` in the parent's `render()` before calling `parent::render()`. The render options then reach its children, as `CartItem` passes `kirki_ecommerce_product` to each cart line. Gallery children should read settings from `$options['kirki_ecommerce_gallery']`, supplied by `GalleryItems`, rather than walking `parentId` to find the gallery. A nested gallery supplies its own settings to its children. Editor components may still look up ancestors in the canvas store because they do not receive PHP render options.
 - Before reading a product field or deriving a value in another renderer, check whether an existing renderer already exposes it. Reuse its public data helper so both renderers follow the same source and fallback rules. `GalleryItems` calls `ProductImageItem::images()` and `selected_index()`; `ProductPriceInstance` calls `SalePriceMeta::sale_price()`, and `DiscountAmountMeta` calls both `RegularPriceMeta::regular_price()` and `SalePriceMeta::sale_price()`. Keep calculations in the renderer that owns the derived value; do not add fields to `ProductCollection` just for that calculation.
@@ -154,7 +157,7 @@ All ecommerce frontend rendering goes through `core/ElementGenerator.php` and th
 
 ## Builder elements and PHP renderers
 
-`src/main.js` calls `window.kirki.RegisterElement()` for EcomAction, EcomItem, EcomItems, EcomMeta, EcomWrapper, EcomForm, and EcomInput. Each sets `visibility: false`, so Kirki's Insert panel leaves them out of Base Elements; they reach the canvas through presets and prebuilts. Ecommerce nodes use source `KirkiEcommerce`. `core/ElementGenerator.php` handles that source and dispatches each element kind to its PHP factory.
+`src/main.js` calls `window.kirki.RegisterElement()` for EcomAction, EcomItem, EcomItems, EcomMeta, EcomWrapper, EcomModal, EcomForm, and EcomInput. Each sets `visibility: false`, so Kirki's Insert panel leaves them out of Base Elements; they reach the canvas through presets and prebuilts. Ecommerce nodes use source `KirkiEcommerce`. `core/ElementGenerator.php` handles that source and dispatches each element kind to its PHP factory.
 
 | Element name         | Role                        | PHP selection                                                                                                                                                                                             |
 | -------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -162,7 +165,16 @@ All ecommerce frontend rendering goes through `core/ElementGenerator.php` and th
 | `kirki-ecom-item`    | One product or variant item | `Item/ItemFactory.php` by `properties.type`: `product`, `product-image`, `variant`, `variant-color`, `variant-list`.                                                                                      |
 | `kirki-ecom-items`   | A group of items            | `Items/ItemsFactory.php`: `gallery`, `variants`, and `variant-group`, which holds color or list variant items.                                                                                            |
 | `kirki-ecom-meta`    | Product, price, and currency data | `Meta/MetaFactory.php`: `category-title`, `product-title`, `regular-price`, `sale-price`, `discount-amount`, `currency-code`, `currency-symbol`, `gallery-main-product-image`, `variant-name`, `variant-selected-value`, `variant-value`. |
+| `kirki-ecom-modal` | Dialog | `Modal/ModalFactory.php` returns `Modal/Base/EcomModal.php`, which uses `properties.assetId` for the modal attribute. |
 | `kirki-ecom-wrapper` | Response or overlay asset   | `Wrapper/WrapperFactory.php` selects by `properties.assetId`, falling back to `properties.type`. It includes cart, wishlist, quick-view, and currency dropdown wrappers.                                                     |
+
+Give each `kirki-ecom-modal` a `properties.assetId` and an accessible name in `properties.attributes` (`aria-label` or `aria-labelledby`). The canvas shows the editable children inside an open dialog. PHP renders a native `dialog` on the storefront.
+
+For a **Shipping details** popup on a product page, give the modal `assetId: "shipping-details"` and the Shipping details button `data-ecom-modal-open="shipping-details"`. Put the shipping information inside the modal and add `data-ecom-close="true"` to its Close button. The preview script opens the nearest matching modal, so each product section can have its own copy. For custom behavior, call `openModal(trigger, 'shipping-details')` from `src/preview/scripts/modal/modal.js` to get the opened dialog or `null` if none exists.
+
+Style the modal and its children in the builder using their own `styleIds` and `styles` entries, just like the Submit review button. The storefront uses the saved styles. `src/preview/scripts/modal/styles/_modal.scss` handles the closed state, positioning, backdrop and loading indicator.
+
+The review list, reviews section and product details prebuilts place one `delete-review` modal outside the repeating collection. The Delete action supplies `data-review-id`. The modal uses `data-ecom-close` for Cancel, `data-ecom-confirm` for Delete and `role="alert"` for errors. Saved layouts need the modal block to enable deletion.
 
 The base renderers preserve Kirki's generated markup and add the corresponding `kirki-ecom-*` attribute. `ProductItem` can add a product ID from render context. Variant item renderers expose `default`, `active`, or `disabled` as `data-variant-state`. The custom settings for actions, items, item groups, and wrappers dispatch from the selected element's `properties.type`. The wrapper settings currently cover the cart response types; additional registered wrappers can render without a custom settings panel.
 
