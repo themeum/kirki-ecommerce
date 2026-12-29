@@ -155,7 +155,7 @@ public function cancel_refund(Order $order, Refund $refund)  // base: throws "ca
 - `guard()` answers with the existing "not available for the order's current status" validation error when the status is not in the matrix.
 - Full refund: `OrderService::mark_refund_as_completed()` sets `order_status` and `payment_status` to `refunded` and leaves the fulfillment status alone. A refund moves money: it does not cancel an order, and it does not prove that the goods came back. `refunded` is not in the state matrix, so the order takes no more actions.
 - `ReviewEligibilityService::find_open_order()` skips refunded orders, because an unshipped refunded order keeps an open fulfillment status but is not on its way.
-- The "Refund requested" list filter uses `where_has('refunds', pending)` or the old status.
+- The "Refund requested" list filter uses `where_has('refunds', pending)`. Nothing sets the old `refund_requested` order status.
 
 ### 6. Stock
 

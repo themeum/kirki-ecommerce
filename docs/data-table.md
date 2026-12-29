@@ -278,8 +278,7 @@ so the labels and the conditions cannot drift apart across the API boundary.
 
 **The refund options.** `refund requested` lists the orders with a pending refund,
 because a refund request does not change `order_status`
-(see [Order Refunds](refunds.md)). It also matches the old `refund_requested`
-status. `refund declined` is resolved against `order_status`, and nothing sets that
+(see [Order Refunds](refunds.md)). `refund declined` is resolved against `order_status`, and nothing sets that
 status today. An empty result there is not a broken filter.
 
 **Customers filter on the default *shipping* address**, while the table's

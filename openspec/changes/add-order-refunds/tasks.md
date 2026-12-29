@@ -38,7 +38,7 @@ Run PHP tests with `composer test:unit` and `composer test:integration`, and lin
 
 - [x] 5.1 Add refund `items` and `refund_summary` to the admin `OrderResource`, and load the entries with the order. Verify: tests cover a partial refund, a full refund, an imported refund without entries, and an unchanged customer resource
 - [x] 5.2 Update `RefundSchema` and the order schema in `resources/app/features/orders/schemas/catalog/order.ts`. Verify: `order.test.ts` parses an order with and without the new fields
-- [x] 5.3 Change the "Refund requested" filter in `Order::scope_apply_status_filter()`. Verify: `RefundApiTest` covers a pending refund, a completed refund and the old status
+- [x] 5.3 Change the "Refund requested" filter in `Order::scope_apply_status_filter()`. Verify: `RefundApiTest` covers a pending refund and a completed refund
 - [x] 5.4 Verify: `composer test:unit`, `composer test:integration`, then `npm run typecheck && npm test`
 
 ## 6. Gateways

@@ -8,8 +8,7 @@ Selecting a status option SHALL narrow the list to the orders in that state, whi
 value carries it. Options describing how far the order has progressed SHALL be resolved against the
 order's fulfilment state; options describing money SHALL be resolved against its payment state; and
 options that exist only as a lifecycle state SHALL be resolved against that lifecycle state. Refund
-requested SHALL list orders that have a pending refund, and orders in the refund-requested lifecycle
-state.
+requested SHALL list orders that have a pending refund.
 
 An order SHALL be listed under a fulfilment-derived option regardless of whether it is paid.
 
@@ -32,7 +31,7 @@ An order SHALL be listed under a fulfilment-derived option regardless of whether
 #### Scenario: Refund requested
 
 - **WHEN** a merchant selects refund requested
-- **THEN** the list holds the orders with a pending refund and the orders in the refund-requested lifecycle state
+- **THEN** the list holds only orders with a pending refund
 - **AND** does not hold an order whose refunds are all completed
 
 #### Scenario: No status selected

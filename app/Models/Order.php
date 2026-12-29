@@ -330,10 +330,7 @@ class Order extends Model
         }
 
         if ($status === OrderListStatus::REFUND_REQUESTED) {
-            return $query->where(function (QueryBuilder $query) {
-                $query->where('order_status', OrderStatus::REFUND_REQUESTED)
-                    ->or_where_has('refunds', fn($refunds) => $refunds->where('status', RefundStatus::PENDING));
-            });
+            return $query->where_has('refunds', fn($refunds) => $refunds->where('status', RefundStatus::PENDING));
         }
 
         if ($status === OrderListStatus::REFUND_DECLINED) {

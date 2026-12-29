@@ -3870,24 +3870,16 @@ class OrderApiTest extends RestTestCase
      */
     public function test_list_orders_status_option_resolves_against_order_status(): void
     {
-        $requested = $this->create_order_in_state(
-            FulfillmentStatus::DELIVERED,
-            PaymentStatus::PAID,
-            OrderStatus::REFUND_REQUESTED
-        );
+        $paid = $this->create_order_in_state(FulfillmentStatus::DELIVERED, PaymentStatus::PAID);
         $declined = $this->create_order_in_state(
             FulfillmentStatus::DELIVERED,
             PaymentStatus::PAID,
             OrderStatus::REFUND_DECLINED
         );
 
-        $requested_ids = $this->listed_order_ids(['status' => OrderListStatus::REFUND_REQUESTED]);
-        $this->assertContains($requested, $requested_ids);
-        $this->assertNotContains($declined, $requested_ids);
-
         $declined_ids = $this->listed_order_ids(['status' => OrderListStatus::REFUND_DECLINED]);
         $this->assertContains($declined, $declined_ids);
-        $this->assertNotContains($requested, $declined_ids);
+        $this->assertNotContains($paid, $declined_ids);
     }
 
     /**
