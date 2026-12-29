@@ -9,6 +9,7 @@ use Kirki\Ecommerce\App\Constants\Order\RefundItemType;
 use Kirki\Ecommerce\App\Constants\Order\RefundStatus;
 use Kirki\Ecommerce\App\Constants\Order\RefundType;
 use Kirki\Ecommerce\App\DTO\Refund\CreateRefundDTO;
+use Kirki\Ecommerce\App\DTO\Refund\CreateRefundItemDTO;
 use Kirki\Ecommerce\App\Models\Order;
 use Kirki\Ecommerce\App\Models\OrderItem;
 use Kirki\Ecommerce\App\Models\Refund;
@@ -135,19 +136,19 @@ class RefundService
     }
 
     /**
-     * Tell whether the newest refund of an order is the one that covers the last item money.
+     * Get the type of a new refund: full when it covers the last item money of the order.
      *
      * @since 1.1.1
      *
-     * @param Order $order_before Order without the new refund.
-     * @param Order $order_after  Order with the new refund.
+     * @param Order                 $order Order without the new refund.
+     * @param CreateRefundItemDTO[] $items Entries of the new refund.
      * @return string A RefundType value.
      */
-    public function get_refund_type(Order $order_before, Order $order_after): string
+    public function get_refund_type(Order $order, array $items): string
     {
         $statuses = [RefundStatus::PENDING, RefundStatus::COMPLETED];
 
-        return !$this->covers_all_items($order_before, $statuses) && $this->covers_all_items($order_after, $statuses)
+        return !$this->covers_all_items($order, $statuses) && $this->covers_all_items($order, $statuses, $items)
             ? RefundType::FULL
             : RefundType::PARTIAL;
     }
@@ -157,14 +158,15 @@ class RefundService
      *
      * @since 1.1.1
      *
-     * @param Order    $order    Order.
-     * @param string[] $statuses Refund statuses to count.
+     * @param Order                 $order     Order.
+     * @param string[]              $statuses  Refund statuses to count.
+     * @param CreateRefundItemDTO[] $new_items Entries of a refund that is not saved yet, to count too.
      * @return bool
      */
-    protected function covers_all_items(Order $order, array $statuses): bool
+    protected function covers_all_items(Order $order, array $statuses, array $new_items = []): bool
     {
         $refunds = $this->get_refunds($order, $statuses);
-        $refunded_total = (int) $refunds->sum(fn($refund) => (int) $refund->base_amount);
+        $refunded_total = (int) $refunds->sum(fn($refund) => (int) $refund->base_amount) + array_sum(array_column($new_items, 'base_amount'));
         $items_total = (int) $order->base_total - (int) $order->base_shipping_total;
 
         if ($refunded_total <= 0) {
@@ -180,6 +182,10 @@ class RefundService
                 ->filter(fn($entry) => $entry->type === RefundItemType::SHIPPING)
                 ->sum(fn($entry) => (int) $entry->base_amount)
         );
+
+        foreach ($new_items as $item) {
+            $refunded_shipping_total += $item->type === RefundItemType::SHIPPING ? $item->base_amount : 0;
+        }
 
         return $refunded_total - $refunded_shipping_total >= $items_total;
     }

@@ -6,7 +6,6 @@ defined('ABSPATH') || exit;
 
 use Kirki\Ecommerce\App\Constants\Order\RefundItemType;
 use Kirki\Ecommerce\App\Constants\Order\RefundStatus;
-use Kirki\Ecommerce\App\Constants\Order\RefundType;
 use Kirki\Ecommerce\App\DTO\Refund\CreateRefundDTO;
 use Kirki\Ecommerce\App\DTO\Refund\CreateRefundItemDTO;
 use Kirki\Ecommerce\App\DTO\Refund\CreateRefundPayloadDTO;
@@ -248,17 +247,14 @@ class CreateRefundAction
             'invoiced_amount' => $invoiced_amount,
             'reason_type' => $dto->reason_type ?: null,
             'reason' => $dto->reason,
-            'refund_type' => RefundType::PARTIAL,
+            'refund_type' => $this->refund_service->get_refund_type($order, $items),
             'created_by' => $dto->created_by,
             'items' => $items,
         ]));
 
         $this->order_service->partial_update_order($order->id, ['is_refund_initiated' => true]);
 
-        $updated_order = $order->fresh('refunds.items');
-        $refund->update(['refund_type' => $this->refund_service->get_refund_type($order, $updated_order)]);
-
-        OrderActivity::refund_requested($updated_order, $refund);
+        OrderActivity::refund_requested($order, $refund);
 
         return $refund;
     }

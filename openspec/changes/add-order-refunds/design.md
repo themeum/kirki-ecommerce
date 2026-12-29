@@ -68,9 +68,9 @@ The migration fills `base_amount` of existing refunds with `invoiced_amount * ba
 ```
 RefundCreateRequest     validate and sanitize only, no query and no conversion
   -> OrderController    CreateRefundPayloadDTO
-  -> CreateRefundAction lock the order, convert, build the entries, check the limit
+  -> CreateRefundAction lock the order, convert, build the entries, check the limit, find the type
   -> RefundService::create_refund(CreateRefundDTO)   saves the refund and its items
-  -> CreateRefundAction order flag, refund type, activity, gateway call
+  -> CreateRefundAction order flag, activity, gateway call
 ```
 
 - `CreateRefundDTO` holds the refund data and a list of `CreateRefundItemDTO`. This follows `OrderService::create_order(CreateOrderDTO)`.

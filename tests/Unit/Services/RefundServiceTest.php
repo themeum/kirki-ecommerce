@@ -6,6 +6,7 @@ use Kirki\Ecommerce\App\Constants\Order\PaymentStatus;
 use Kirki\Ecommerce\App\Constants\Order\RefundItemType;
 use Kirki\Ecommerce\App\Constants\Order\RefundStatus;
 use Kirki\Ecommerce\App\Constants\Order\RefundType;
+use Kirki\Ecommerce\App\DTO\Refund\CreateRefundItemDTO;
 use Kirki\Ecommerce\App\Models\Order;
 use Kirki\Ecommerce\App\Models\OrderItem;
 use Kirki\Ecommerce\App\Models\Refund;
@@ -190,8 +191,32 @@ class RefundServiceTest extends TestCase
         $order = $this->make_order(0, [1 => [1, 10000]], [$this->make_refund([$this->custom(10000)], RefundStatus::PENDING)]);
 
         $this->assertFalse($this->service->is_fully_refunded($order));
-        $this->assertSame(RefundType::FULL, $this->service->get_refund_type($this->make_order(0, [1 => [1, 10000]]), $order));
-        $this->assertSame(RefundType::PARTIAL, $this->service->get_refund_type($order, $order));
+    }
+
+    /**
+     * @dataProvider new_refunds
+     *
+     * @param int                               $shipping Shipping total. The items cost 10000.
+     * @param int                               $refunded Custom amount of an earlier pending refund.
+     * @param array<int, array<string, mixed>>  $entries  Entries of the new refund.
+     * @param string                            $expected RefundType value.
+     */
+    public function test_the_type_of_a_new_refund(int $shipping, int $refunded, array $entries, string $expected): void
+    {
+        $refunds = $refunded > 0 ? [$this->make_refund([$this->custom($refunded)], RefundStatus::PENDING)] : [];
+
+        $this->assertSame($expected, $this->service->get_refund_type($this->make_order($shipping, [1 => [1, 10000]], $refunds), CreateRefundItemDTO::from_list($entries)));
+    }
+
+    public function new_refunds(): array
+    {
+        return [
+            'all items' => [1000, 0, [$this->item(1, 1, 10000)], RefundType::FULL],
+            'a part' => [1000, 0, [$this->custom(9999)], RefundType::PARTIAL],
+            'shipping does not count' => [1000, 0, [$this->custom(9000), $this->shipping(1000)], RefundType::PARTIAL],
+            'the last part' => [1000, 4000, [$this->custom(6000)], RefundType::FULL],
+            'after the items are covered' => [1000, 10000, [$this->shipping(1000)], RefundType::PARTIAL],
+        ];
     }
 
     public function test_an_order_with_free_items_is_full_when_the_shipping_is_refunded(): void
