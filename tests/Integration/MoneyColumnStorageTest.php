@@ -70,8 +70,8 @@ class MoneyColumnStorageTest extends RestTestCase
             'order_taxes' => ['invoiced_amount', 'base_amount'],
             'order_coupons' => ['base_max_discount_amount', 'invoiced_discount_amount', 'base_discount_amount'],
             'order_item_coupons' => ['invoiced_discount_amount', 'base_discount_amount'],
-            'refunds' => ['invoiced_amount'],
-            'refund_items' => ['invoiced_amount'],
+            'refunds' => ['invoiced_amount', 'base_amount'],
+            'refund_items' => ['invoiced_amount', 'base_amount'],
             'coupons' => ['base_discount_amount_fixed', 'spend_condition_value'],
             'variants' => ['base_price', 'base_sale_price', 'base_cost_of_goods'],
         ];

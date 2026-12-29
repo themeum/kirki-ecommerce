@@ -155,7 +155,9 @@ class OrderResource extends Resource
                 return [
                     'id' => $refund->id,
                     'invoiced_amount_money_object' => Money::prepare_amount_object_from_minor($refund->invoiced_amount, $this->currency_code),
+                    'base_amount_money_object' => Money::prepare_amount_object_from_minor($refund->base_amount, $this->base_currency_code),
                     'type' => $refund->refund_type,
+                    'reason_type' => $refund->reason_type,
                     'reason' => $refund->reason,
                     'transaction_id' => $refund->refund_id,
                     'status' => $refund->status,
@@ -167,6 +169,7 @@ class OrderResource extends Resource
                         'order_item_id' => $entry->order_item_id,
                         'quantity' => $entry->quantity,
                         'invoiced_amount_money_object' => Money::prepare_amount_object_from_minor($entry->invoiced_amount, $this->currency_code),
+                        'base_amount_money_object' => Money::prepare_amount_object_from_minor($entry->base_amount, $this->base_currency_code),
                         'should_restock' => $entry->should_restock,
                         'restocked_quantity' => $entry->restocked_quantity,
                     ])->values()->all(),
@@ -195,22 +198,26 @@ class OrderResource extends Resource
     {
         $refund_service = app(RefundService::class);
         $order = $this->resource;
-        $completed_total = $refund_service->get_completed_total($order);
         $refund_status = 'none';
 
-        if ($completed_total > 0) {
+        if ($refund_service->get_completed_total($order, RefundService::BASE) > 0) {
             $refund_status = $refund_service->is_fully_refunded($order) ? RefundType::FULL : RefundType::PARTIAL;
         }
 
-        $net_payment = $refund_service->has_refundable_status($order) ? $this->invoiced_total - $completed_total : 0;
+        $summary = ['refund_status' => $refund_status];
+        $currency_codes = [RefundService::INVOICED => $this->currency_code, RefundService::BASE => $this->base_currency_code];
 
-        return [
-            'refund_status' => $refund_status,
-            'invoiced_refunded_money_object' => Money::prepare_amount_object_from_minor($completed_total, $this->currency_code),
-            'invoiced_pending_money_object' => Money::prepare_amount_object_from_minor($refund_service->get_pending_total($order), $this->currency_code),
-            'invoiced_refundable_money_object' => Money::prepare_amount_object_from_minor($refund_service->get_refundable_total($order), $this->currency_code),
-            'invoiced_net_payment_money_object' => Money::prepare_amount_object_from_minor($net_payment, $this->currency_code),
-        ];
+        foreach ($currency_codes as $currency => $currency_code) {
+            $completed_total = $refund_service->get_completed_total($order, $currency);
+            $net_payment = $refund_service->has_refundable_status($order) ? $order->{$currency . '_total'} - $completed_total : 0;
+
+            $summary[$currency . '_refunded_money_object'] = Money::prepare_amount_object_from_minor($completed_total, $currency_code);
+            $summary[$currency . '_pending_money_object'] = Money::prepare_amount_object_from_minor($refund_service->get_pending_total($order, $currency), $currency_code);
+            $summary[$currency . '_refundable_money_object'] = Money::prepare_amount_object_from_minor($refund_service->get_refundable_total($order, $currency), $currency_code);
+            $summary[$currency . '_net_payment_money_object'] = Money::prepare_amount_object_from_minor($net_payment, $currency_code);
+        }
+
+        return $summary;
     }
 
     /**

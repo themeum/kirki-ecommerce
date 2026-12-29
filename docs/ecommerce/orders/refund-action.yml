@@ -60,8 +60,17 @@ examples:
                       "symbol": "$"
                     }
                   },
+                  "base_amount_money_object": {
+                    "raw": 60,
+                    "display": "$60.00",
+                    "currency": {
+                      "code": "USD",
+                      "symbol": "$"
+                    }
+                  },
                   "type": "partial",
-                  "reason": "Damaged",
+                  "reason_type": "damaged_or_faulty",
+                  "reason": null,
                   "transaction_id": "GATEWAY-1",
                   "status": "completed",
                   "created_at": "2026-12-24T11:36:13.000000Z",
@@ -73,6 +82,14 @@ examples:
                       "order_item_id": 1,
                       "quantity": 1,
                       "invoiced_amount_money_object": {
+                        "raw": 50,
+                        "display": "$50.00",
+                        "currency": {
+                          "code": "USD",
+                          "symbol": "$"
+                        }
+                      },
+                      "base_amount_money_object": {
                         "raw": 50,
                         "display": "$50.00",
                         "currency": {
@@ -96,6 +113,14 @@ examples:
                           "symbol": "$"
                         }
                       },
+                      "base_amount_money_object": {
+                        "raw": 10,
+                        "display": "$10.00",
+                        "currency": {
+                          "code": "USD",
+                          "symbol": "$"
+                        }
+                      },
                       "should_restock": false,
                       "restocked_quantity": 0
                     }
@@ -112,7 +137,23 @@ examples:
                     "symbol": "$"
                   }
                 },
+                "base_refunded_money_object": {
+                  "raw": 60,
+                  "display": "$60.00",
+                  "currency": {
+                    "code": "USD",
+                    "symbol": "$"
+                  }
+                },
                 "invoiced_pending_money_object": {
+                  "raw": 0,
+                  "display": "$0.00",
+                  "currency": {
+                    "code": "USD",
+                    "symbol": "$"
+                  }
+                },
+                "base_pending_money_object": {
                   "raw": 0,
                   "display": "$0.00",
                   "currency": {
@@ -128,7 +169,23 @@ examples:
                     "symbol": "$"
                   }
                 },
+                "base_refundable_money_object": {
+                  "raw": 50,
+                  "display": "$50.00",
+                  "currency": {
+                    "code": "USD",
+                    "symbol": "$"
+                  }
+                },
                 "invoiced_net_payment_money_object": {
+                  "raw": 50,
+                  "display": "$50.00",
+                  "currency": {
+                    "code": "USD",
+                    "symbol": "$"
+                  }
+                },
+                "base_net_payment_money_object": {
                   "raw": 50,
                   "display": "$50.00",
                   "currency": {

@@ -22,7 +22,7 @@ The system SHALL record an order activity as belonging to exactly one order, car
 - **THEN** a refund-requested activity is recorded on that order
 
 #### Scenario: A refund deletion is recorded
-- **WHEN** an admin or a payment gateway cancels a refund, or an admin deletes it
+- **WHEN** an admin or a payment gateway cancels a refund
 - **THEN** a refund-deleted activity with the amount is recorded on that order, and stays after the refund is removed
 
 #### Scenario: A refund update is recorded

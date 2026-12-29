@@ -184,10 +184,7 @@ class DashboardService
     }
 
     /**
-     * Get the completed refunds of counted orders, converted to the base currency.
-     *
-     * Refunds are stored only in the order currency, so each order's refunded
-     * amount is scaled by that order's own base-to-invoiced total ratio.
+     * Get the completed refunds of counted orders, in the base currency.
      *
      * @since 1.0.0
      *
@@ -195,33 +192,10 @@ class DashboardService
      */
     protected function get_base_refunded_total()
     {
-        $refunded_by_order = Refund::query()
+        return (int) Refund::query()
             ->where('status', RefundStatus::COMPLETED)
             ->where_in('order_id', $this->counted_order_ids())
-            ->select_raw('order_id, SUM(invoiced_amount) AS invoiced_refunded')
-            ->group_by('order_id')
-            ->get()
-            ->pluck('invoiced_refunded', 'order_id')
-            ->all();
-
-        if (empty($refunded_by_order)) {
-            return 0;
-        }
-
-        $orders = Order::query()
-            ->where_in('id', array_keys($refunded_by_order))
-            ->where('invoiced_total', '>', 0)
-            ->get(['id', 'base_total', 'invoiced_total']);
-
-        $base_refunded = 0;
-
-        foreach ($orders as $order) {
-            $base_refunded += (int) round(
-                $refunded_by_order[$order->id] * $order->base_total / $order->invoiced_total
-            );
-        }
-
-        return $base_refunded;
+            ->sum('base_amount');
     }
 
     /**

@@ -155,6 +155,7 @@ describe('RefundSchema', () => {
   const documentedRefund = {
     id: 3,
     invoiced_amount_money_object: invoicedMoney(12),
+    base_amount_money_object: baseMoney(12),
     type: 'partial',
     reason: 'Damaged on arrival',
     transaction_id: 're_3QxYzA2eZvKYlo2C0abcdefg',
@@ -529,7 +530,9 @@ describe('OrderSchema', () => {
     const refund = {
       id: 3,
       invoiced_amount_money_object: money,
+      base_amount_money_object: money,
       type: 'partial',
+      reason_type: 'changed_mind',
       reason: null,
       transaction_id: null,
       status: 'pending',
@@ -541,6 +544,7 @@ describe('OrderSchema', () => {
       order_item_id: null,
       quantity: 0,
       invoiced_amount_money_object: money,
+      base_amount_money_object: money,
       should_restock: false,
       restocked_quantity: 0,
     };
@@ -560,12 +564,17 @@ describe('OrderSchema', () => {
       refund_summary: {
         refund_status: 'partial',
         invoiced_refunded_money_object: money,
+        base_refunded_money_object: money,
         invoiced_pending_money_object: money,
+        base_pending_money_object: money,
         invoiced_refundable_money_object: money,
+        base_refundable_money_object: money,
         invoiced_net_payment_money_object: money,
+        base_net_payment_money_object: money,
       },
     });
 
+    expect(result.refunds[0].reason_type).toBe('changed_mind');
     expect(result.refunds[0].items).toEqual([]);
     expect(result.refunds[1].items.map((item) => item.type)).toEqual(['order_item', 'shipping']);
     expect(result.refund_summary?.refund_status).toBe('partial');

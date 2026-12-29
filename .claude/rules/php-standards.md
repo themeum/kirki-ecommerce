@@ -184,10 +184,9 @@ on what currency the value is actually in:
   `display_*` keys in API responses.
 - **`invoiced_*`** — a historical snapshot in the order's transaction
   currency at the time the order was placed (orders, order items, refunds,
-  `orders.invoiced_payment_gateway_fee`). On `orders`/`order_items` every
-  `invoiced_*` field has a `base_*` sibling captured at the same time; on
-  `refunds` there is currently no `base_*` counterpart (refunds aren't
-  currency-converted), so `invoiced_*` stands alone there.
+  `orders.invoiced_payment_gateway_fee`). On `orders`, `order_items`,
+  `refunds` and `refund_items` every `invoiced_*` field has a `base_*` sibling
+  captured at the same time.
 
 Every `base_*`/`invoiced_*`/`display_*` money field in a Resource must ship
 with a matching `*_money_object` key built via `Money::prepare_amount_object_from_minor()`

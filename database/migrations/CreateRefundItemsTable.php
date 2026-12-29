@@ -34,7 +34,8 @@ class CreateRefundItemsTable implements Migration
             $table->unsigned_big_integer('order_item_id')->nullable()->comment('Set for the order_item type only');
 
             $table->integer('quantity')->default(0)->comment('Refunded units; 0 for shipping and custom');
-            $table->big_integer('invoiced_amount')->comment('Refunded amount with tax, in the order currency, minor units');
+            $table->big_integer('invoiced_amount')->comment('Refunded amount with tax, in the invoiced currency, minor units');
+            $table->big_integer('base_amount')->comment('Refunded amount with tax, in the base currency, minor units');
 
             $table->boolean('should_restock')->default(0)->comment('Whether the merchant chose to restock the units');
             $table->integer('restocked_quantity')->default(0)->comment('Units of this refund that went back to stock; written when the refund is completed');

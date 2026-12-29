@@ -93,12 +93,26 @@ export const RefundItemTypeSchema = z.enum(['order_item', 'shipping', 'custom'])
 
 export type RefundItemType = z.infer<typeof RefundItemTypeSchema>;
 
+export const RefundReasonTypeSchema = z.enum([
+  'does_not_fit',
+  'damaged_or_faulty',
+  'not_as_described',
+  'wrong_item_sent',
+  'changed_mind',
+  'arrived_late',
+  'lost_in_transit',
+  'other',
+]);
+
+export type RefundReasonType = z.infer<typeof RefundReasonTypeSchema>;
+
 export const RefundItemSchema = z.object({
   id: z.number(),
   type: RefundItemTypeSchema,
   order_item_id: z.number().nullish(),
   quantity: z.number(),
   invoiced_amount_money_object: MoneyObjectSchema,
+  base_amount_money_object: MoneyObjectSchema,
   should_restock: z.boolean(),
   restocked_quantity: z.number(),
 });
@@ -108,9 +122,13 @@ export type RefundItem = z.infer<typeof RefundItemSchema>;
 export const RefundSummarySchema = z.object({
   refund_status: z.enum(['none', 'partial', 'full']),
   invoiced_refunded_money_object: MoneyObjectSchema,
+  base_refunded_money_object: MoneyObjectSchema,
   invoiced_pending_money_object: MoneyObjectSchema,
+  base_pending_money_object: MoneyObjectSchema,
   invoiced_refundable_money_object: MoneyObjectSchema,
+  base_refundable_money_object: MoneyObjectSchema,
   invoiced_net_payment_money_object: MoneyObjectSchema,
+  base_net_payment_money_object: MoneyObjectSchema,
 });
 
 export type RefundSummary = z.infer<typeof RefundSummarySchema>;
@@ -118,7 +136,9 @@ export type RefundSummary = z.infer<typeof RefundSummarySchema>;
 export const RefundSchema = z.object({
   id: z.number(),
   invoiced_amount_money_object: MoneyObjectSchema,
+  base_amount_money_object: MoneyObjectSchema,
   type: RefundTypeSchema,
+  reason_type: RefundReasonTypeSchema.nullish(),
   reason: z.string().nullish(),
   transaction_id: z.string().nullish(),
   status: RefundStatusSchema,

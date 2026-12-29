@@ -195,7 +195,7 @@ switch ($mode) {
             if ($scenario === 'refund') {
                 Order::where('id', $state['order_id'])->update(['payment_status' => 'paid', 'fulfillment_status' => 'delivered']);
                 $order = Order::find($state['order_id']);
-                $state['refundable'] = (int) $order->invoiced_total;
+                $state['refundable'] = (int) $order->base_total;
             }
         }
 
@@ -236,7 +236,7 @@ switch ($mode) {
                 $result = $request('PUT', 'orders/' . $state['order_id'], $payload)->get_status() === 200;
             } else {
                 $amount = $state['refundable'] / 100;
-                $result = $request('POST', 'orders/' . $state['order_id'] . '/refunds', ['order_id' => $state['order_id'], 'invoiced_amount' => $amount, 'reason' => 'stress'])->get_status() === 200;
+                $result = $request('POST', 'orders/' . $state['order_id'] . '/refunds', ['order_id' => $state['order_id'], 'base_amount' => $amount, 'reason' => 'stress'])->get_status() === 200;
             }
 
             WP_CLI::log('RESULT ' . ($result ? 'ok' : 'rejected'));

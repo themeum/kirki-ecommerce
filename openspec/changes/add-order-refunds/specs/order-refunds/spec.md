@@ -26,7 +26,7 @@ The system SHALL accept a refund only when the order's payment status is paid or
 - **THEN** a refund request fails with a validation error
 
 ### Requirement: The refundable amount includes shipping
-The refundable amount of an order SHALL be the order total minus all its pending and completed refunds. The total includes tax and shipping, after discounts.
+The refundable amount of an order SHALL be the order total minus all its pending and completed refunds. The total includes tax and shipping, after discounts. The system SHALL calculate it in the base currency and in the invoiced currency of the order.
 
 #### Scenario: Pending refunds reduce the amount
 - **WHEN** an order of 100 has a completed refund of 20 and a pending refund of 30
@@ -56,15 +56,60 @@ A refund request SHALL contain either a custom amount, or a list of order items 
 - **THEN** the merchant can request an item refund on the same order
 
 ### Requirement: A custom amount cannot exceed the refundable amount
-The system SHALL refuse a custom amount that is not greater than zero or is greater than the refundable amount. The amount SHALL be read in the currency of the order.
+The system SHALL refuse a custom amount that is not greater than zero or is greater than the refundable amount. The amount SHALL be read in the base currency of the order and compared with the refundable amount in that currency.
 
 #### Scenario: Amount too high
 - **WHEN** the refundable amount is 50 and a merchant requests a custom amount of 60
 - **THEN** the request fails with the "Refund amount exceeds refundable amount" error
 
-#### Scenario: Order currency without decimals
-- **WHEN** a merchant refunds 500 on an order in JPY and the store's base currency is USD
-- **THEN** the refund is 500 JPY
+#### Scenario: The store changed its base currency
+- **WHEN** an order was placed with the base currency USD, the store now uses JPY, and a merchant refunds 10.50
+- **THEN** the refund is 10.50 USD
+
+### Requirement: A custom amount is converted with the rate of the order
+The system SHALL convert a custom amount to the invoiced currency with the exchange rate stored on the order, and MUST NOT use the current rate. The payment gateway SHALL receive the invoiced amount.
+
+#### Scenario: Custom amount on an order in another currency
+- **WHEN** an order has the base currency USD, the invoiced currency EUR and the stored rate 0.9, and a merchant refunds 10
+- **THEN** the refund has a base amount of 10.00 USD and an invoiced amount of 9.00 EUR, and the gateway gets 9.00 EUR
+
+#### Scenario: The current rate changed
+- **WHEN** the store's rate for EUR is changed to 0.8 after that order was placed, and a merchant refunds 10
+- **THEN** the invoiced amount is still 9.00 EUR
+
+#### Scenario: Invoiced currency without decimals
+- **WHEN** an order has the base currency USD, the invoiced currency JPY and the stored rate 150, and a merchant refunds 10
+- **THEN** the invoiced amount is 1500 JPY
+
+### Requirement: A refund has a base amount and an invoiced amount
+The system SHALL store each refund and each of its entries with an amount in the base currency and an amount in the invoiced currency of the order. Item and shipping amounts SHALL come from the totals stored on the order in each currency. A refund that takes all of the refundable base amount SHALL take all of the refundable invoiced amount.
+
+#### Scenario: Last refund takes the rounding
+- **WHEN** an order is refunded in several parts until no base amount is left
+- **THEN** the base amounts add up to the base total, and the invoiced amounts add up to the invoiced total
+
+#### Scenario: Refund made before the base amount was stored
+- **WHEN** the plugin is updated on a store that has a refund of 18 EUR on an order of 100 USD that was invoiced as 90 EUR
+- **THEN** that refund gets a base amount of 20 USD
+
+### Requirement: A refund can have a preset reason
+A refund request SHALL accept an optional reason type: does not fit, damaged or faulty, not as described, wrong item sent, changed mind, arrived late, lost in transit, or other. A written reason SHALL be required for the type other, and optional in all other cases. The system SHALL store both and return both in the admin order response.
+
+#### Scenario: Preset reason
+- **WHEN** a merchant requests a refund with the reason type changed mind and no written reason
+- **THEN** the refund is recorded with that reason type
+
+#### Scenario: Other without a written reason
+- **WHEN** a merchant requests a refund with the reason type other and no written reason
+- **THEN** the request fails with a validation error and no refund is recorded
+
+#### Scenario: No reason
+- **WHEN** a merchant requests a refund without a reason type
+- **THEN** the refund is recorded without a reason type
+
+#### Scenario: Unknown reason type
+- **WHEN** a request contains a reason type that is not in the list
+- **THEN** the request fails with a validation error and no refund is recorded
 
 ### Requirement: Item quantities are limited to what is not refunded yet
 For each order item, the system SHALL allow at most the ordered quantity minus the quantity in pending and completed refunds. Each order item MUST belong to the order and MUST appear at most once in a request.
@@ -207,7 +252,7 @@ Requesting a refund, or completing a refund that does not fully refund the order
 - **THEN** its order actions are available
 
 ### Requirement: A full refund marks the order as refunded
-An order SHALL become fully refunded when its completed refunds cover the paid total of all its items. Shipping is optional: a refunded shipping amount MUST NOT count towards a full refund. A custom amount SHALL count as item money. When the items cost nothing, the refunds MUST cover the order total. The order status and payment status SHALL then be refunded.
+An order SHALL become fully refunded when its completed refunds cover the paid total of all its items, in the base currency. Shipping is optional: a refunded shipping amount MUST NOT count towards a full refund. A custom amount SHALL count as item money. When the items cost nothing, the refunds MUST cover the order total. The order status and payment status SHALL then be refunded.
 
 #### Scenario: All items, without shipping
 - **WHEN** an order of 110 with 10 shipping has completed refunds of 100 for its items
@@ -244,7 +289,7 @@ When an order becomes fully refunded while it still reserves stock, the system S
 - **THEN** the committed quantity falls and the available quantity does not change
 
 ### Requirement: Merchants can read the refundable data of an order
-The system SHALL give, for one order, the order total, the completed, pending and refundable amounts, whether a refund is possible, whether a gateway processes it, whether restock has an effect, the shipping amount, and for each item its ordered, refunded and refundable quantity with the paid total and the refundable amount.
+The system SHALL give, for one order, the order total, the completed, pending and refundable amounts, whether a refund is possible, whether a gateway processes it, whether restock has an effect, the shipping amount, and for each item its ordered, refunded and refundable quantity with the paid total and the refundable amount. Each amount SHALL be given in the base currency and in the invoiced currency.
 
 #### Scenario: Order with a pending item refund
 - **WHEN** 1 of 2 units of an item is in a pending refund
@@ -255,7 +300,7 @@ The system SHALL give, for one order, the order total, the completed, pending an
 - **THEN** the response is a not-found error
 
 ### Requirement: The admin order response shows refunds
-The admin response of an order SHALL contain its refunds with their entries, and a summary with the completed, pending and refundable amounts, the net payment, and a refund status of none, partial or full. The refund status SHALL count completed refunds only.
+The admin response of an order SHALL contain its refunds with their entries, and a summary with the completed, pending and refundable amounts, the net payment, and a refund status of none, partial or full. The refund status SHALL count completed refunds only. Each amount SHALL be given in the base currency and in the invoiced currency.
 
 #### Scenario: Partially refunded order
 - **WHEN** an order of 333.32 has completed refunds of 68.36

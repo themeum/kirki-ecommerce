@@ -480,13 +480,14 @@ class ConcurrencySafetyTest extends RestTestCase
             'order_id' => $order['id'],
             'status' => RefundStatus::PENDING,
             'invoiced_amount' => $refundable,
+            'base_amount' => $refundable,
             'reason' => 'Competing request',
         ]);
         app()->instance(OrderService::class, $racing);
 
         $response = $this->request('POST', 'orders/' . $order['id'] . '/refunds', [
             'order_id' => $order['id'],
-            'invoiced_amount' => $refundable / 100,
+            'base_amount' => $refundable / 100,
             'reason' => 'Customer request',
         ]);
 
@@ -1700,7 +1701,7 @@ class ConcurrencySafetyTest extends RestTestCase
         foreach ([1, 2] as $attempt) {
             $this->assert_api_success($this->request('POST', 'orders/' . $order['id'] . '/refunds', [
                 'order_id' => $order['id'],
-                'invoiced_amount' => $half / 100,
+                'base_amount' => $half / 100,
                 'reason' => 'Part ' . $attempt,
             ]));
         }
@@ -1722,12 +1723,12 @@ class ConcurrencySafetyTest extends RestTestCase
 
         $this->assert_api_success($this->request('POST', 'orders/' . $order['id'] . '/refunds', [
             'order_id' => $order['id'],
-            'invoiced_amount' => $part / 100,
+            'base_amount' => $part / 100,
             'reason' => 'First',
         ]));
         $this->assert_api_error($this->request('POST', 'orders/' . $order['id'] . '/refunds', [
             'order_id' => $order['id'],
-            'invoiced_amount' => $part / 100,
+            'base_amount' => $part / 100,
             'reason' => 'Second',
         ]), 422);
 
@@ -1752,6 +1753,7 @@ class ConcurrencySafetyTest extends RestTestCase
             'order_id' => $order['id'],
             'status' => RefundStatus::PENDING,
             'invoiced_amount' => $competing,
+            'base_amount' => $competing,
             'reason' => 'Competing request',
         ]);
         app()->instance(OrderService::class, $racing);
@@ -1814,7 +1816,7 @@ class ConcurrencySafetyTest extends RestTestCase
         try {
             $response = $this->request('POST', 'orders/' . $order['id'] . '/refunds', [
                 'order_id' => $order['id'],
-                'invoiced_amount' => 1,
+                'base_amount' => 1,
                 'reason' => 'Customer request',
             ]);
         } finally {

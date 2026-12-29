@@ -4,7 +4,7 @@
 
 See proposal.md for the motivation. Facts from the code that shape the approach:
 
-- `CreateRefundAction`, `UpdateRefundAction` and `DeleteRefundAction` exist, with their routes, DTOs and requests. All are on `origin/main`, but no screen uses them.
+- `CreateRefundAction`, `UpdateRefundAction` and `DeleteRefundAction` exist, with their routes, DTOs and requests. All are on `origin/main`, but no screen uses them, so the create body and the idle routes can change. The `refunds` table is on live stores, and the WooCommerce import writes completed refunds to it.
 - Gateway add-ons call `OrderManager::get_refund()` and `OrderManager::update_refund(UpdateRefundPayloadDTO)` with status `pending`, `completed` or `cancelled`. They write the gateway reference with `$refund->update(['refund_id' => ...])`.
 - `CreateRefundAction` calls `$provider->refund()` inside the transaction that holds the order lock. Released add-ons (for example PayTabs) wait on that lock in their webhook, so that they see the refund with its reference.
 - Database transactions do not nest: a second `START TRANSACTION` commits the first one.
@@ -12,7 +12,9 @@ See proposal.md for the motivation. Facts from the code that shape the approach:
 - Stock of an order stays in `committed_quantity` until the order is **delivered and paid** (not until it ships). Cancelling releases it. Orders imported from WooCommerce never reserved stock.
 - `release_committed()` and `confirm_committed()` take from a quantity that all orders share. If one order releases too much, it takes the reservation of another order.
 - `OrderStatus::REFUNDED` is not in `order-state-matrix.json`, so `OrderStatus::get_state()` throws a plain exception for it.
-- `Money::to_minor($amount)` without a currency uses the base currency. `RefundCreateRequest` does this today, which is wrong for an order in another currency.
+- `Money::to_minor($amount)` without a currency uses the base currency. The store can change its base currency later, so an amount of an order needs the order's own `base_currency_code`.
+- `orders.exchange_rate` is the rate from the base to the invoiced currency, frozen when the order was placed. The WooCommerce import stores 1: it keeps the order currency in the invoiced amounts and saves the same number in the base currency, without exchange.
+- The admin order screens show the `base_*` amounts.
 - `v1.1.0` is released. The next version is 1.1.1, so new code uses `@since 1.1.1`.
 
 ## Goals / Non-Goals
@@ -29,7 +31,7 @@ See proposal.md for the motivation. Facts from the code that shape the approach:
 
 ## Decisions
 
-### 1. One new table, no change to `refunds`
+### 1. One new table, two new columns on `refunds`
 
 `kirki_ecommerce_refund_items`:
 
@@ -40,37 +42,64 @@ See proposal.md for the motivation. Facts from the code that shape the approach:
 | `type` | string(50) | `order_item`, `shipping`, `custom` |
 | `order_item_id` | unsigned bigint, null | FK to `order_items`, null on delete. Set for `order_item` only |
 | `quantity` | integer, default 0 | Refunded units. 0 for shipping and custom |
-| `invoiced_amount` | bigint | Order currency, minor units, tax included, after the cap |
+| `invoiced_amount` | bigint | Invoiced currency, minor units, tax included, after the cap |
+| `base_amount` | bigint | Base currency, minor units, tax included, after the cap |
 | `should_restock` | boolean, default 0 | The merchant's choice |
 | `restocked_quantity` | integer, default 0 | Units that belong to this refund and really went back to stock. Written on completion |
 | timestamps | | |
 
-The kind of a refund is the type of its entries. A refund without entries (WooCommerce import) is a custom amount refund, so there is no backfill.
+The kind of a refund is the type of its entries. A refund without entries (WooCommerce import) is a custom amount refund, so no entries are added for old refunds. A new custom amount refund has one `custom` entry.
+
+A new migration adds to the released `refunds` table:
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `base_amount` | bigint, default 0 | Refund amount in the base currency, minor units |
+| `reason_type` | string(50), null | A `RefundReasonType` value |
+
+The migration fills `base_amount` of existing refunds with `invoiced_amount * base_total / invoiced_total` of the order, rounded half up, and 0 when `invoiced_total` is 0. This is the formula that Analytics uses today, so its numbers do not change. A copy of `invoiced_amount` would be wrong for an imported order whose currency has other decimals than the base currency, for example JPY and USD. The migration checks that the columns do not exist before it adds them. `CreateRefundItemsTable` is not released, so it is edited directly.
 
 `restocked_quantity` lets the stock code find what an order still reserves with one sum, without a look at the refund status.
 
 *Alternative:* a JSON column on `refunds`. Rejected: quantities per item could not be summed in a query.
 
-### 2. `RefundService` does all arithmetic
-
-New `app/Services/RefundService.php`. The GET endpoint, the POST action, the completion and the order resource use it.
+### 2. The action builds the refund, `RefundService` saves it
 
 ```
-completed  = sum(refunds where completed)
-pending    = sum(refunds where pending)
-refundable = invoiced_total - completed - pending
-full when  completed - completed shipping entries >= invoiced_total - invoiced_shipping_total
-           (completed >= invoiced_total when the items cost nothing)
+RefundCreateRequest     validate and sanitize only, no query and no conversion
+  -> OrderController    CreateRefundPayloadDTO
+  -> CreateRefundAction lock the order, convert, build the entries, check the limit
+  -> RefundService::create_refund(CreateRefundDTO)   saves the refund and its items
+  -> CreateRefundAction order flag, refund type, activity, gateway call
+```
+
+- `CreateRefundDTO` holds the refund data and a list of `CreateRefundItemDTO`. This follows `OrderService::create_order(CreateOrderDTO)`.
+- `build_custom_entries()` and `build_selected_entries()` move from `RefundService` to `CreateRefundAction`. The check for a quantity below 1 stays there: the `required` rule for `items.*.quantity` does not run when the key is missing.
+- `RefundService` keeps the arithmetic that the GET endpoint, the completion and the order resource also use.
+
+```
+for each currency (base, invoiced):
+  completed  = sum(refunds where completed)
+  pending    = sum(refunds where pending)
+  refundable = total - completed - pending
+
+full, in the base currency only:
+  completed - completed shipping entries >= base_total - base_shipping_total
+  (completed >= base_total when the items cost nothing)
 
 item amount for q units, r units already refunded, Q ordered:
   round(item_total * (r + q) / Q) - round(item_total * r / Q)
 ```
 
-`item_total` is `order_items.invoiced_total` (after discounts, tax included). The difference of two rounded totals makes the last unit take the rest: 116.71 gives 58.36, then 58.35.
+`item_total` is `order_items.base_total` for the base amount and `order_items.invoiced_total` for the invoiced amount (after discounts, tax included). Neither is converted from the other. Shipping uses `base_shipping_total` and `invoiced_shipping_total`. The difference of two rounded totals makes the last unit take the rest: 116.71 gives 58.36, then 58.35.
 
 `invoiced_payment_provider_fee` is not used. The old code subtracted it, but the column is not part of `invoiced_total`.
 
-**Cap:** go through the entries in request order, shipping last, and give each `min(amount, what is left)`. The sum is always exact. Quantities stay as selected.
+**Custom amount:** the base amount is converted to minor units with the order's `base_currency_code`, and refused when it is above the refundable base amount. The invoiced amount is `Money::convert_to_currency()` of it with the order's `exchange_rate`.
+
+*Alternative:* the ratio `invoiced_total / base_total`. Rejected: the order's amounts were converted with the stored rate, and the other order code uses it too. The ratio is used only in the migration, to keep the report numbers.
+
+**Cap:** go through the entries in request order, shipping last. An entry whose base amount is equal to or above the base amount that is left takes everything that is left in both currencies. Any other entry keeps its base amount, and its invoiced amount is at most what is left. The refund amounts are the sums of the entries, and the last refund takes the rounding cents, so no cent stays behind. Quantities stay as selected. A custom amount uses the same rule after its limit check. A refund with an invoiced amount of 0 is refused.
 
 The full rule follows the product decision: an order is fully refunded when all its items are refunded, and shipping is optional. A refunded shipping amount does not count, so on an order of 100 with 10 shipping, 80 for items plus 10 for shipping is a partial refund. A custom amount counts as item money. The rule compares money and not quantities, because a custom amount has no quantities, and because refunding all quantities always reaches the item total or takes everything that is left.
 
@@ -83,19 +112,19 @@ POST   /refunds ----------------> CreateRefundAction --> provider->refund()
                                     [pending]
                                      |     |
 PATCH  /action complete --+          |     |
-PUT    status completed --+--> UpdateRefundAction (lock order, read again)
-webhook / check job ------+          |     |
+webhook / check job ------+--> UpdateRefundAction (lock order, read again)
+                                     |     |
                                      |     +--> cancelled: delete + activity
                                      +--------> completed: restock, close, activity
-PATCH  /action cancel ----+               ^
-DELETE /refunds/{id} -----+--> DeleteRefundAction
-PUT    status cancelled --+      |
+PATCH  /action cancel -------> DeleteRefundAction
+                                 |
                                  +--> provider->cancel_refund() if it was sent
 ```
 
 - `UpdateRefundAction` is the trusted settlement. It locks the order, reads the refund again, and does nothing if it is already completed. This gives idempotency for repeated webhooks and for a merchant who races a webhook.
 - `DeleteRefundAction` is the merchant's cancel. It asks the gateway first, without a transaction, then passes `cancelled` to `UpdateRefundAction`. If the refund is completed when that returns, it fails with a validation error.
-- The class names stay, because they are released. No new action classes.
+- The class names stay. `OrderManager::get_refund()` and `update_refund()` stay too, because released gateway add-ons call them. No new action classes.
+- The `PUT` and `DELETE` refund routes, `RefundUpdateRequest` and their controller methods are removed. No screen or add-on uses them, and `PATCH .../action` follows `PATCH /orders/{id}/action`. A merchant cannot change the reason of a refund after the request.
 - The actor of completion and cancel activities is the current user, so a webhook has none. Today the code uses the creator of the refund.
 - The line that resets `created_at` on completion is removed. Analytics uses `updated_at`.
 
@@ -117,7 +146,7 @@ public function cancel_refund(Order $order, Refund $refund)  // base: throws "ca
 - `charge.refunded` is sent only when a refund is made. Stripe reports a later result with `refund.updated` and `refund.failed`, so the add-on listens to these events too. An existing webhook gets them when the merchant clears the webhook secret and saves the settings.
 - Stripe's `refund()` accepts `requires_action` as a sent refund. Before, it threw an error, and the refund continued at Stripe without a local record.
 
-**"Was it sent?"** is derived, not stored: the order has a transaction ID, its provider is registered, and the provider supports refunds. If the provider is not registered but the refund has a `refund_id`, the cancel is refused with "activate the gateway". *Alternative:* a column on `refunds`. Rejected to keep the released table unchanged; see Risks.
+**"Was it sent?"** is derived, not stored: the order has a transaction ID, its provider is registered, and the provider supports refunds. If the provider is not registered but the refund has a `refund_id`, the cancel is refused with "activate the gateway". *Alternative:* a column on `refunds`. Rejected, because the rule covers all known cases; see Risks.
 
 ### 5. Order status
 
@@ -158,6 +187,7 @@ A custom amount refund never restocks. When it closes an unshipped order, the re
 ```json
 {
   "order_id": 12, "currency_code": "EUR",
+  "base_currency_code": "USD",
   "is_refundable": true, "is_gateway_refund": true, "can_restock": true,
   "invoiced_total_money_object": {}, "invoiced_refunded_money_object": {},
   "invoiced_pending_money_object": {}, "invoiced_refundable_money_object": {},
@@ -170,27 +200,34 @@ A custom amount refund never restocks. When it closes an unshipped order, the re
 }
 ```
 
+Each `invoiced_*_money_object` in this response, in `refunds[]`, in `refunds[].items[]` and in `refund_summary` has a `base_*_money_object` next to it.
+
 `refunded_quantity` counts pending and completed refunds.
 
 `POST /orders/{order_id}/refunds` with exactly one of:
 
 ```json
-{ "invoiced_amount": 10, "reason": "" }
-{ "items": [{ "order_item_id": 5, "quantity": 1 }], "include_shipping": true, "should_restock": true, "reason": "" }
+{ "base_amount": 10, "reason_type": "other", "reason": "Goodwill" }
+{ "items": [{ "order_item_id": 5, "quantity": 1 }], "include_shipping": true, "should_restock": true, "reason_type": "changed_mind" }
 ```
 
-`items` can be empty when `include_shipping` is true. A selection with a total of 0 is refused. The custom amount keeps the released field name, so the current body still works. `should_restock` with a custom amount is refused.
+`items` can be empty when `include_shipping` is true. A selection with a total of 0 is refused. `base_amount` is in the base currency of the order, in major units. `should_restock` with a custom amount is refused.
+
+`reason_type` is optional. The values are `does_not_fit`, `damaged_or_faulty`, `not_as_described`, `wrong_item_sent`, `changed_mind`, `arrived_late`, `lost_in_transit` and `other`. `reason` is required when the type is `other`, and optional in all other cases.
 
 `PATCH /orders/{order_id}/refunds/{id}/action` with `{ "action": "complete" | "cancel" }`. This follows `PATCH /orders/{id}/action`.
 
 All write endpoints return the order resource, as today. `OrderResource.refunds[]` gets `items`, and the resource gets `refund_summary` (`refund_status`, completed, pending, refundable, net payment). Net payment is the order total minus completed refunds when the order was paid. The customer resource does not change.
 
-### 8. Amount currency
+### 8. Reports read the stored base amount
 
-`RefundCreateRequest` converts with the order's currency. This corrects a released behaviour that was wrong for orders outside the base currency.
+`DashboardService` and `AnalyticsQueryService` sum `refunds.base_amount` instead of a calculation from `invoiced_amount`. A refund of 10.00 in the base currency is then always reported as 10.00. The WooCommerce import writes `base_amount` too; like the other base amounts of an imported order, it is the same number in minor units of the base currency, without exchange.
+
+The timeline keeps the invoiced amount, the same as its payment activities.
 
 ## Risks / Trade-offs
 
+- [An external script calls the removed `PUT` or `DELETE` route, or sends `invoiced_amount`] → accepted. The feature had no screen, and the request fails with an error and does not refund a wrong amount.
 - [A merchant removes the gateway add-on while a refund is pending, and the gateway never stored a reference] → the refund counts as manual and can be cancelled while the gateway pays it. Documented. If it happens in practice, store the fact on the refund.
 - [The gateway call times out after it accepted the refund] → the local refund is rolled back, as today. The add-ons already check for this or tell the merchant to look in the gateway's dashboard.
 - [The order lock is held during the gateway call] → only actions on the same order wait. Unchanged from today.
@@ -201,6 +238,7 @@ All write endpoints return the order resource, as today. `OrderResource.refunds[
 
 ## Migration Plan
 
-1. The new migration runs on update, listed under `// Since v1.1.1` in `config/migrations.php`. It creates a table only.
-2. Rollback: an older version ignores the table. Refunds created by the new version stay valid rows in `refunds`.
+1. The two new migrations run on update, listed under `// Since v1.1.1` in `config/migrations.php`. One creates a table. The other adds two columns to `refunds` and fills `base_amount`.
+   A development site that already ran the first `CreateRefundItemsTable` must drop that table and run the migration again.
+2. Rollback: an older version ignores the table and the columns. Refunds created by the new version stay valid rows in `refunds`.
 3. Release the Stripe and Billplz add-ons after core. They do not raise their minimum core version, because the new methods are only called by the new core.

@@ -28,6 +28,7 @@ class RefundSeeder extends Seeder
             'order_id' => 1,
             'status' => 'completed',
             'invoiced_amount' => 2500,
+            'base_amount' => 2500,
             'reason' => 'Customer requested partial refund for returned item.',
             'refund_type' => 'partial',
             'refund_id' => 're_sample_123456789',

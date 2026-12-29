@@ -681,7 +681,7 @@ class OrderSeeder extends Seeder
         $refunded_at = min($now - MINUTE_IN_SECONDS, $paid_at + mt_rand(4, 25) * DAY_IN_SECONDS);
         $is_pending = !$is_returned && $roll < 0.01;
         $is_full = $is_returned || $roll < 0.02;
-        $amount = $is_full ? $order['invoiced_total'] : (int) round($order['invoiced_total'] * mt_rand(15, 60) / 100);
+        $share = $is_full ? 1 : mt_rand(15, 60) / 100;
 
         $order['is_refund_initiated'] = 1;
 
@@ -698,7 +698,8 @@ class OrderSeeder extends Seeder
         $this->rows['refunds'][] = [
             'order_id' => $order['id'],
             'status' => $is_pending ? RefundStatus::PENDING : RefundStatus::COMPLETED,
-            'invoiced_amount' => $amount,
+            'invoiced_amount' => (int) round($order['invoiced_total'] * $share),
+            'base_amount' => (int) round($order['base_total'] * $share),
             'reason' => $is_returned ? 'Customer returned the items.' : 'Item arrived damaged.',
             'refund_type' => $is_full ? 'full' : 'partial',
             'refund_id' => 're_seed_' . $order['id'],

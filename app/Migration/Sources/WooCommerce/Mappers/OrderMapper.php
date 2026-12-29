@@ -361,6 +361,7 @@ class OrderMapper
 
             $refunds[] = [
                 'invoiced_amount' => Money::to_minor($amount, $currency),
+                'base_amount' => Money::to_minor($amount, $this->base_currency),
                 'reason' => $refund['reason'] !== '' ? $refund['reason'] : null,
                 'refund_type' => $amount >= (float) $source['order_total'] ? 'full' : 'partial',
                 'created_at' => $refund['date_gmt'],

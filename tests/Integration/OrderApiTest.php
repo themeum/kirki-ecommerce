@@ -1799,7 +1799,7 @@ class OrderApiTest extends RestTestCase
 
         $response = $this->request('POST', 'orders/' . $this->order_id . '/refunds', [
             'order_id' => $this->order_id,
-            'invoiced_amount' => 10,
+            'base_amount' => 10,
             'reason' => 'Customer request',
         ]);
 

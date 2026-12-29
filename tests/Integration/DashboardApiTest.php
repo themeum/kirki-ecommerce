@@ -127,12 +127,12 @@ class DashboardApiTest extends RestTestCase
     }
 
     /**
-     * A refund in another currency is converted with its own order's base-to-invoiced ratio.
+     * A refund in another currency counts with its stored base amount.
      *
      * @return void
      * @since 1.0.0
      */
-    public function test_refund_in_another_currency_uses_the_order_ratio(): void
+    public function test_refund_in_another_currency_uses_its_base_amount(): void
     {
         $order = $this->create_order([
             'currency_code' => 'EUR',
@@ -140,7 +140,7 @@ class DashboardApiTest extends RestTestCase
             'invoiced_total' => 20000,
         ], [['quantity' => 1]]);
 
-        $this->create_refund($order, 4000, RefundStatus::COMPLETED);
+        $this->create_refund($order, 2000, RefundStatus::COMPLETED);
 
         $metrics = $this->get_overview()['metrics'];
 
@@ -428,19 +428,20 @@ class DashboardApiTest extends RestTestCase
     /**
      * Record a refund on an order.
      *
-     * @param Order  $order           Refunded order.
-     * @param int    $invoiced_amount Amount in the order currency, in minor units.
-     * @param string $status          Refund status.
+     * @param Order  $order       Refunded order.
+     * @param int    $base_amount Amount in the base currency, in minor units.
+     * @param string $status      Refund status.
      *
      * @return Refund
      * @since 1.0.0
      */
-    protected function create_refund(Order $order, int $invoiced_amount, string $status): Refund
+    protected function create_refund(Order $order, int $base_amount, string $status): Refund
     {
         return Refund::create([
             'order_id' => $order->id,
             'status' => $status,
-            'invoiced_amount' => $invoiced_amount,
+            'base_amount' => $base_amount,
+            'invoiced_amount' => intdiv($base_amount * $order->invoiced_total, $order->base_total),
         ]);
     }
 }

@@ -34,7 +34,7 @@ shipping. All routes need an admin user.
 
    ```
    POST /orders/12/refunds
-   { "items": [{ "order_item_id": 5, "quantity": 1 }], "include_shipping": true, "should_restock": true, "reason": "Damaged" }
+   { "items": [{ "order_item_id": 5, "quantity": 1 }], "include_shipping": true, "should_restock": true, "reason_type": "damaged_or_faulty" }
    ```
 
    The order now has a pending refund of 60.00. If the payment gateway supports refunds,
@@ -61,23 +61,47 @@ One request makes one kind of refund:
 
 | Kind | Fields | Restock |
 |---|---|---|
-| Custom amount | `invoiced_amount`, `reason` | No |
-| Items and/or shipping | `items`, `include_shipping`, `should_restock`, `reason` | Optional, for all selected items |
+| Custom amount | `base_amount` | No |
+| Items and/or shipping | `items`, `include_shipping`, `should_restock` | Optional, for all selected items |
 
 A request with both kinds is refused. An order can have many refunds.
+
+**Reason.** Both kinds accept an optional `reason_type` and `reason`:
+
+| `reason_type` | Label |
+|---|---|
+| `does_not_fit` | Doesn't fit |
+| `damaged_or_faulty` | Damaged or faulty |
+| `not_as_described` | Not as described |
+| `wrong_item_sent` | Wrong item sent |
+| `changed_mind` | Changed mind |
+| `arrived_late` | Arrived late |
+| `lost_in_transit` | Lost in transit |
+| `other` | Other. `reason` is then required |
 
 ---
 
 ## 3. Amounts
 
-All amounts are in the **order currency**.
+Each refund and each of its entries has two amounts:
+
+- `base_amount`: in the **base currency** of the order. The admin works with this amount, and
+  the reports use it.
+- `invoiced_amount`: in the **invoiced currency**, which the customer paid. The payment gateway
+  and the order timeline use it.
 
 - **Refundable amount** = order total − pending refunds − completed refunds.
 - **Item:** what the customer paid for the units, after discounts and with tax. The amounts
   of all units always add up to the paid total of the line. For 116.71 over two units, one
-  unit is 58.36 and the other is 58.35.
+  unit is 58.36 and the other is 58.35. Both amounts come from the totals stored on the line.
 - **Shipping:** the whole shipping charge with its tax, one time for each order.
-- **Custom amount:** any amount up to the refundable amount. A larger amount is refused.
+- **Custom amount:** any amount up to the refundable amount. A larger amount is refused. You
+  enter it in the base currency, and the store converts it with the exchange rate stored on
+  the order. Example: with the rate 0.9, a refund of 10.00 USD is 9.00 EUR. A later change of
+  the store's rates has no effect.
+
+A refund that takes all of the base amount that is left also takes all of the invoiced amount
+that is left. Refunds in several parts therefore end at exactly both order totals.
 
 An item refund is **capped** to the refundable amount. Example: 60.00 of a 100.00 order was
 refunded as a custom amount. A refund of all items is then recorded for 40.00. The refund
@@ -99,7 +123,7 @@ request ──> pending ──> completed
 | Step | Who | What changes |
 |---|---|---|
 | Request | Merchant | The refund is recorded. The gateway gets it, if it supports refunds. The order does not change. |
-| Update | Merchant or gateway | The reason or the gateway reference changes. |
+| Update | Gateway | The gateway reference changes. |
 | Complete | Merchant or gateway | Stock changes (section 5). After a full refund, the order becomes refunded. |
 | Cancel | Merchant or gateway | The refund and its entries are deleted. The amount and the units are refundable again. |
 
@@ -149,8 +173,6 @@ A full refund also ends the stock reservation of the order:
 | `GET /orders/{order_id}/refundable` | What can be refunded now |
 | `POST /orders/{order_id}/refunds` | Request a refund |
 | `PATCH /orders/{order_id}/refunds/{id}/action` | `complete` or `cancel` a pending refund |
-| `PUT /orders/{order_id}/refunds/{id}` | Change the reason. The status `completed` or `cancelled` works like the action |
-| `DELETE /orders/{order_id}/refunds/{id}` | The same as `cancel` |
 
 ### Refundable data
 
@@ -158,10 +180,12 @@ A full refund also ends the stock reservation of the order:
 {
   "order_id": 12,
   "currency_code": "USD",
+  "base_currency_code": "USD",
   "is_refundable": true,
   "is_gateway_refund": true,
   "can_restock": true,
   "invoiced_total_money_object": { "raw": 110, "display": "$110.00", "currency": { "code": "USD", "symbol": "$" } },
+  "base_total_money_object": { "raw": 110, "...": "" },
   "invoiced_refunded_money_object": { "raw": 0, "...": "" },
   "invoiced_pending_money_object": { "raw": 0, "...": "" },
   "invoiced_refundable_money_object": { "raw": 110, "...": "" },
@@ -182,6 +206,8 @@ A full refund also ends the stock reservation of the order:
 }
 ```
 
+- Each `invoiced_*_money_object` has a `base_*_money_object` next to it. The example shows only
+  the first one. The order response does the same.
 - `is_gateway_refund`: `false` means that you must send the money yourself.
 - `can_restock`: `false` means that `should_restock` has no effect.
 - `refunded_quantity` counts pending and completed refunds.
@@ -195,6 +221,7 @@ The write routes return the order. Each entry of `refunds` has `items`, and the 
 
 | Field | Meaning |
 |---|---|
+| `refunds[].reason_type` | One of the values in section 2, or `null` |
 | `refunds[].items[]` | `type` (`order_item`, `shipping`, `custom`), `order_item_id`, `quantity`, `invoiced_amount_money_object`, `should_restock`, `restocked_quantity`. Empty for an imported refund |
 | `refund_summary.refund_status` | `none`, `partial` or `full`. Counts completed refunds only |
 | `refund_summary.invoiced_refunded_money_object` | Completed refunds |
@@ -239,7 +266,7 @@ webhook secret in the Stripe settings and save.
 | `Refund amount exceeds refundable amount.` | Pending refunds count too. Cancel a pending refund, or use a smaller amount. |
 | `You can refund at most 1 of ...` | The other units are in a pending or completed refund. |
 | `The shipping of this order cannot be refunded.` | The shipping was free, or it is already in a refund. |
-| `There is no money to refund for this request.` | The selected items cost nothing, or no money is left. |
+| `There is no money to refund for this request.` | The selected items cost nothing, no money is left, or the amount is zero in the invoiced currency. |
 | `... cannot cancel a refund that it already received.` | The gateway has no way to cancel. Wait for the result, or complete the refund. |
 | `The payment gateway of this order has this refund. Activate the gateway to cancel the refund.` | The gateway plugin is not active. Activate it, then cancel again. |
 | A refund stays pending | The webhook of the gateway did not arrive, or the gateway sends none. Check the gateway dashboard, then complete the refund. |
@@ -258,6 +285,11 @@ webhook secret in the Stripe settings and save.
   another amount, use a custom refund. It is not linked to items and does not restock.
 - **No tax split.** An item refund is the price with tax in one amount. Refunds do not reduce
   the tax reports.
+- **The admin enters the base currency.** WooCommerce uses the order currency. Here a custom
+  amount is in the base currency, and the store converts it for the customer.
+- **A reason has a type.** WooCommerce has only free text. The preset types are fixed, and there
+  is no setting to change them.
+- **The reason cannot be changed** after the request.
 - **Shipping is refunded as a whole.** For a part of the shipping, use a custom amount.
 - **You can cancel a pending refund.** A completed refund cannot be deleted. WooCommerce lets
   you delete one.

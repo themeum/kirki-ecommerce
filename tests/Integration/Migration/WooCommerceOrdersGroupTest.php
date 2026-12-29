@@ -159,9 +159,27 @@ class WooCommerceOrdersGroupTest extends RestTestCase
 
         $refund = Refund::query()->where('order_id', $order->id)->first();
         $this->assertSame(1000, (int) $refund->invoiced_amount);
+        $this->assertSame(1000, $refund->base_amount);
         $this->assertSame('partial', $refund->refund_type);
         $this->assertSame('completed', $refund->status);
         $this->assertTrue((bool) $order->is_refund_initiated);
+    }
+
+    /**
+     * A refund keeps the same number in both currencies, like the totals of an order in another currency.
+     *
+     * @return void
+     */
+    public function test_a_refund_in_another_currency_has_the_same_number_in_the_base_currency()
+    {
+        $order_id = $this->legacy_order($this->order_attributes(['currency' => 'JPY', 'order_total' => '1000']), [], [], [['amount' => '1000', 'reason' => '']]);
+        $this->migrate(['orders']);
+
+        $order = Order::find((new RecordLedger('woocommerce'))->resolve('order', $order_id));
+        $refund = Refund::query()->where('order_id', $order->id)->first();
+
+        $this->assertSame([1000, 100000], [(int) $order->invoiced_total, (int) $order->base_total]);
+        $this->assertSame([1000, 100000], [$refund->invoiced_amount, $refund->base_amount]);
     }
 
     /**

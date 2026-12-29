@@ -23,6 +23,7 @@ class RefundItem extends Model
         'order_item_id',
         'quantity',
         'invoiced_amount',
+        'base_amount',
         'should_restock',
         'restocked_quantity',
     ];
@@ -33,6 +34,7 @@ class RefundItem extends Model
         'order_item_id' => 'integer',
         'quantity' => 'integer',
         'invoiced_amount' => 'integer',
+        'base_amount' => 'integer',
         'should_restock' => 'boolean',
         'restocked_quantity' => 'integer',
     ];

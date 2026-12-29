@@ -353,6 +353,7 @@ class OrdersGroup extends WooCommerceGroup
                 'order_id' => $order_id,
                 'status' => 'completed',
                 'invoiced_amount' => $refund['invoiced_amount'],
+                'base_amount' => $refund['base_amount'],
                 'reason' => $refund['reason'],
                 'refund_type' => $refund['refund_type'],
             ]);

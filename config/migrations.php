@@ -51,6 +51,7 @@ use Kirki\Ecommerce\Database\Migrations\AddMethodToOrderCouponsTable;
 use Kirki\Ecommerce\Database\Migrations\CreateReviewsTable;
 use Kirki\Ecommerce\Database\Migrations\CreateReviewRepliesTable;
 use Kirki\Ecommerce\Database\Migrations\CreateRefundItemsTable;
+use Kirki\Ecommerce\Database\Migrations\AddBaseAmountAndReasonTypeToRefundsTable;
 
 return [
     CreateLanguagesTable::class,
@@ -110,4 +111,5 @@ return [
 
     // Since v1.1.1
     CreateRefundItemsTable::class,
+    AddBaseAmountAndReasonTypeToRefundsTable::class,
 ];

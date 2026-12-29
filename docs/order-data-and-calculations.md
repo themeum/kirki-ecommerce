@@ -499,8 +499,9 @@ Per coupon, the lines add up to `order_coupons.base_discount_amount`. Per line, 
 | `order_id` | The order. |
 | `status` | `pending`, `completed`, `failed`, `cancelled`. |
 | `refund_type` | `full` when this refund covers the last item money of the order, or `partial`. |
-| `invoiced_amount` | The refund amount in cents, in the **order currency**. There is no `base_` value. |
-| `reason` | Free text. |
+| `base_amount` / `invoiced_amount` | The refund amount in cents. A custom amount is entered in the base currency and converted with the exchange rate of the order. |
+| `reason_type` | A preset reason, for example `changed_mind` or `other`, or empty. |
+| `reason` | Free text. Required for the type `other`. |
 | `refund_id` | The payment provider's refund reference. |
 | `created_by`, `updated_by`, dates | Who and when. |
 
@@ -513,7 +514,7 @@ The amount is always the sum of the refund's entries. A cancelled refund is dele
 | `refund_id` | The refund. The entries are deleted with it. |
 | `type` | `order_item`, `shipping` or `custom`. |
 | `order_item_id`, `quantity` | The line and its refunded units. Empty and `0` for shipping and custom. |
-| `invoiced_amount` | The amount of this entry in cents, in the **order currency**. |
+| `base_amount` / `invoiced_amount` | The amount of this entry in cents. |
 | `should_restock` | `1` when the merchant wants the units back in stock. |
 | `restocked_quantity` | The units that really went back, set when the refund is completed. |
 
@@ -646,7 +647,7 @@ Cancelling does **not** change any money on the order. It:
 | G5 | **No history.** The old totals, old items and old coupons are lost on edit. The timeline gets no entry. |
 | G6 | **Fixed.** ~~Tax profile is not passed on create or edit.~~ The preview, order creation (manual and checkout) and the edit now build their calculation input in one place, `OrderCalculationContextService`, which passes the variant's tax profile (or the product's when the variant has none). |
 | G7 | **Fixed.** ~~A coupon that expired after the order was placed was removed by an edit.~~ A coupon on the order is locked and keeps its stored terms, even when it expired, changed or was deleted. |
-| G8 | **Fixed in part.** ~~Refunds are not connected to lines.~~ A refund has entries for items, shipping or a custom amount (`refund_items`). The amount is still in the order currency only, and it is not split into price and tax. A paid or refunded order cannot be edited, so an edit never meets a refund. |
+| G8 | **Fixed in part.** ~~Refunds are not connected to lines.~~ A refund has entries for items, shipping or a custom amount (`refund_items`). The amount is in both currencies, but it is not split into price and tax. A paid or refunded order cannot be edited, so an edit never meets a refund. |
 | G9 | **Fixed.** ~~`charge_taxes` on the variant is not used by the calculation.~~ A variant with `charge_taxes` off gets no item tax in the cart and on new order lines, when tax calculation is on. A line already on an order keeps its stored tax. Shipping tax does not depend on it. With an EU tax region, shipping tax is shared only across the taxed items. When no item is taxed, shipping uses the plain rate of the member country. |
 | G10 | **Original shipping fee is not saved.** Only the total after discount and tax is. The free-shipping discount is mixed into `discount_total`. |
 | G11 | **Rounding:** `invoiced_` amounts are converted one by one. A sum of parts can differ from the total by a cent or two. |

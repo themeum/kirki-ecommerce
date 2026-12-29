@@ -54,6 +54,21 @@ Run PHP tests with `composer test:unit` and `composer test:integration`, and lin
 - [x] 7.2 Update `docs/order-data-and-calculations.md` (sections 6 and 8, and gap G8) and `docs/concurrency.md`, and the API collection in `docs/ecommerce/orders/` (new `get-refundable.yml` and `refund-action.yml`, updated `create-refund.yml`). Verify: no text still says that shipping cannot be refunded or that a refund blocks order actions
 - [x] 7.3 Verify: `composer phpcs:wporg`, `openspec validate add-order-refunds --strict`, then `npm run typecheck && npm test`
 
+## 8. Revision: DTO flow, two currencies and reasons
+
+This group replaces the parts of groups 1 to 7 that name `invoiced_amount` as an input, the `PUT` and `DELETE` routes, or the entry builders in `RefundService`.
+
+- [x] 8.1 Add `base_amount` to `CreateRefundItemsTable`. Add a new migration for `refunds.base_amount` and `refunds.reason_type` that fills `base_amount` of existing refunds, and list it under `// Since v1.1.1`. Update both models and `RefundSeeder`. Verify: an integration test fills an old refund on a foreign currency order, on an imported JPY order in a USD store, and on an order with a total of 0, a second run changes nothing, and `MoneyColumnStorageTest` covers both columns
+- [x] 8.2 Give `RefundService` its totals, item amounts and shipping in both currencies, and make the full-refund check use the base currency (design decision 2). Verify: `RefundServiceTest` covers both currencies, and item amounts that add up to both item totals
+- [x] 8.3 Add `CreateRefundDTO`, `CreateRefundItemDTO` and `RefundService::create_refund()`, which saves the refund and its items. Move the entry builders to `CreateRefundAction`, convert the custom amount there with the order's `base_currency_code` and `exchange_rate`. Verify: integration tests cover USD to EUR, USD to JPY, a changed current rate, a changed store base currency, several refunds that end at exactly both totals, and the invoiced amount that the gateway receives
+- [x] 8.4 Add `RefundReasonType`. Change `RefundCreateRequest` to `base_amount`, `reason_type` and `reason`, without an order query, and update `CreateRefundPayloadDTO`. Verify: integration tests cover each reason scenario of `order-refunds` and each refused body
+- [x] 8.5 Remove the `PUT` and `DELETE` refund routes, `RefundUpdateRequest`, `update_refund()` and `delete_refund()` of `OrderController`, and their tests. Keep `OrderManager::get_refund()` and `update_refund()`. Verify: `AdminApiAccessTest` and `RefundApiTest` pass, and no code refers to the removed class
+- [x] 8.6 Add `base_*_money_object` fields and `reason_type` to `RefundableResource` and the admin `OrderResource`, and to the schemas in `resources/app/features/orders/schemas/catalog/order.ts`. Verify: `RefundApiTest` and `order.test.ts` cover the new fields, and the customer resource does not change
+- [x] 8.7 Make `DashboardService` and `AnalyticsQueryService` sum `refunds.base_amount`, and make the WooCommerce import write it. Verify: `DashboardApiTest`, the analytics tests and the import tests pass, with a refund on a foreign currency order and an imported JPY refund in a USD store
+- [x] 8.8 Update `ConcurrencySafetyTest` and `bin/concurrency-stress.php` to `base_amount`. Verify: `ConcurrencySafetyTest` passes
+- [x] 8.9 Update `docs/refunds.md`, `docs/order-data-and-calculations.md`, `docs/concurrency.md`, `create-refund.yml`, `get-refundable.yml` and `refund-action.yml`, and delete `update-refund.yml` and `delete-refund.yml`. Check `.claude/skills/payment-gateway` for the removed routes. Verify: no doc names a removed route or `invoiced_amount` as an input
+- [x] 8.10 Verify: `composer test:unit`, `composer test:integration`, `composer phpcs:wporg`, `openspec validate add-order-refunds --strict`, then `npm run typecheck && npm test`
+
 ## Workflow follow-up
 
 - Release core before the Stripe and Billplz add-ons.

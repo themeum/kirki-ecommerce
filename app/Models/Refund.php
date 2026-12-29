@@ -21,6 +21,8 @@ class Refund extends Model
         'order_id',
         'status',
         'invoiced_amount',
+        'base_amount',
+        'reason_type',
         'reason',
         'refund_type',
         'refund_id',
@@ -31,6 +33,7 @@ class Refund extends Model
     /** @inheritDoc */
     protected $casts = [
         'invoiced_amount' => 'integer',
+        'base_amount' => 'integer',
     ];
 
     /**

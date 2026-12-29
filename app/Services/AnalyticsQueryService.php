@@ -611,11 +611,10 @@ class AnalyticsQueryService
     protected function query_returns(array $bounds, $granularity)
     {
         $bucket = $granularity === null ? "''" : $this->bucket_sql($this->local_date_sql('r.updated_at', $bounds), $granularity);
-        $amount = 'CASE WHEN o.invoiced_total = 0 THEN 0 ELSE (2 * r.invoiced_amount * o.base_total + o.invoiced_total) DIV (2 * o.invoiced_total) END';
         $order_scope = $this->order_currency_sql('o');
 
         $rows = DB::connection()->select(
-            "SELECT {$bucket} AS bucket_key, COALESCE(SUM({$amount}), 0) AS returned_amount
+            "SELECT {$bucket} AS bucket_key, COALESCE(SUM(r.base_amount), 0) AS returned_amount
                 FROM {$this->table('refunds')} r
                 INNER JOIN {$this->table('orders')} o ON o.id = r.order_id
                 WHERE r.status = %s AND r.updated_at >= %s AND r.updated_at < %s

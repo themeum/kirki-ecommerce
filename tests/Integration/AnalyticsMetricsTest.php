@@ -674,10 +674,10 @@ class AnalyticsMetricsTest extends RestTestCase
      * @return void
      * @since 1.0.0
      */
-    public function test_partial_refund_is_converted_by_the_order_ratio(): void
+    public function test_partial_refund_uses_its_stored_base_amount(): void
     {
         $order = $this->make_sale('2026-09-03 10:00:00', 10000, ['invoiced_total' => 9000, 'invoiced_subtotal' => 9000]);
-        $this->make_refund($order, 1800, RefundStatus::COMPLETED, '2026-09-20 10:00:00');
+        $this->make_refund($order, 2000, RefundStatus::COMPLETED, '2026-09-20 10:00:00', 1800);
 
         $paid_day = $this->overview_between('2026-09-03', '2026-09-03');
         $refund_day = $this->overview_between('2026-09-20', '2026-09-20');
@@ -817,7 +817,7 @@ class AnalyticsMetricsTest extends RestTestCase
             'base_total' => 10000,
             'invoiced_total' => 9000,
         ]], '2026-10-02 10:00:00', '2026-10-02 10:00:00');
-        $this->make_refund($eur_order, 1800, RefundStatus::COMPLETED, '2026-10-03 10:00:00');
+        $this->make_refund($eur_order, 2000, RefundStatus::COMPLETED, '2026-10-03 10:00:00', 1800);
 
         $all = $this->overview_between('2026-10-01', '2026-10-14');
         $eur = $this->overview_between('2026-10-01', '2026-10-14', ['currency' => 'EUR']);
@@ -1508,38 +1508,6 @@ class AnalyticsMetricsTest extends RestTestCase
         $this->assertSame($is_sale ? 1000 : 0, $this->minor($data['kpis']['gross_sales']['current_money_object']));
         $this->assertSame($is_sale ? 1 : 0, $data['cards']['new_vs_returning_customers']['total']['current']);
         $this->assertSame($is_placed ? 1 : 0, $data['kpis']['orders']['current']);
-    }
-
-    /**
-     * Scenario "Partial refund": the base amount is rounded half up (1 x 3 / 2 = 1.5 gives 2).
-     *
-     * @return void
-     * @since 1.0.0
-     */
-    public function test_refund_base_amount_is_rounded_half_up(): void
-    {
-        $order = $this->make_sale('2026-09-03 10:00:00', 3, ['base_total' => 3, 'invoiced_total' => 2]);
-        $this->make_refund($order, 1, RefundStatus::COMPLETED, '2026-09-20 10:00:00');
-
-        $data = $this->overview_between('2026-09-20', '2026-09-20');
-
-        $this->assertSame(2, $this->breakdown_minor($data, 'returns'));
-    }
-
-    /**
-     * Returns: a refund on an order with invoiced_total 0 has a base amount of 0.
-     *
-     * @return void
-     * @since 1.0.0
-     */
-    public function test_refund_on_a_zero_invoiced_total_order_returns_nothing(): void
-    {
-        $order = $this->make_sale('2026-09-03 10:00:00', 0, ['base_total' => 0, 'invoiced_total' => 0]);
-        $this->make_refund($order, 500, RefundStatus::COMPLETED, '2026-09-20 10:00:00');
-
-        $data = $this->overview_between('2026-09-20', '2026-09-20');
-
-        $this->assertSame(0, $this->breakdown_minor($data, 'returns'));
     }
 
     /**

@@ -196,19 +196,21 @@ trait SeedsAnalyticsData
      * Record a refund on an order.
      *
      * @param Order       $order           Refunded order.
-     * @param int         $invoiced_amount Amount in the order currency, in minor units.
+     * @param int         $base_amount     Amount in the base currency, in minor units.
      * @param string      $status          Refund status.
      * @param string|null $updated_at      Time the refund last changed, UTC.
+     * @param int|null    $invoiced_amount Amount in the order currency, in minor units. The base amount when null.
      *
      * @return Refund
      * @since 1.0.0
      */
-    protected function make_refund(Order $order, int $invoiced_amount, string $status, ?string $updated_at = null): Refund
+    protected function make_refund(Order $order, int $base_amount, string $status, ?string $updated_at = null, ?int $invoiced_amount = null): Refund
     {
         $refund = Refund::create([
             'order_id' => $order->id,
             'status' => $status,
-            'invoiced_amount' => $invoiced_amount,
+            'base_amount' => $base_amount,
+            'invoiced_amount' => $invoiced_amount ?? $base_amount,
         ]);
 
         if ($updated_at !== null) {
