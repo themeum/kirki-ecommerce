@@ -42,7 +42,7 @@ refund stays pending, and a payment settles only when the customer returns to th
 | Public Key | Starts with `pkey_`. |
 | Secret Key | Starts with `skey_`. The store keeps all of its characters. |
 | Webhook Secret | Optional. Omise dashboard: Webhooks. A Base64 string. Test mode and live mode have different secrets. If it is set, a webhook without a valid signature is rejected. |
-| Payment options | The other methods that you offer. PromptPay and TrueMoney by default. See [section 3](#3-other-payment-methods). |
+| Payment options | The other methods that you offer. None by default. See [section 3](#3-other-payment-methods). |
 | Sandbox Mode | The last setting. Off by default. Turn it on for test keys. See [Sandbox Mode](#sandbox-mode). |
 
 ### Sandbox Mode
@@ -82,8 +82,7 @@ test charge does not ask for 3-D Secure. See the
 ## 3. Other payment methods
 
 The payment form always offers cards. In **Payment options**, use **+** to add each other method that you
-want, and **x** to remove it. A new store starts with PromptPay and TrueMoney, the common methods in
-Thailand. Remove them if your account is in another country or does not have them. A label shows the currency when a method has one.
+want, and **x** to remove it. A new store starts with no other method. A label shows the currency when a method has one.
 Your Omise account must have the method enabled. Which methods you can get depends on the country of
 your account (ask support@omise.co).
 

@@ -83,14 +83,17 @@ class ClearpayClient
     /**
      * Get the payment of a checkout token.
      *
-     * @param string $token The checkout token.
+     * @param string $token                   The checkout token.
+     * @param bool   $successful_refunds_only Whether the refund list holds only accepted refunds.
      * @return array<string, mixed>
      * @throws ClearpayRejectedException      If Clearpay refuses the request, with not_found when no payment exists.
      * @throws ClearpayUnknownResultException If the request has no clear result.
      */
-    public function get_payment_by_token(string $token): array
+    public function get_payment_by_token(string $token, bool $successful_refunds_only = false): array
     {
-        return $this->send('GET', ClearpayConstant::PAYMENTS_PATH . ClearpayConstant::PAYMENT_BY_TOKEN_PREFIX . rawurlencode($token));
+        $path = ClearpayConstant::PAYMENTS_PATH . ClearpayConstant::PAYMENT_BY_TOKEN_PREFIX . rawurlencode($token);
+
+        return $this->send('GET', $successful_refunds_only ? $path . ClearpayConstant::SUCCESSFUL_REFUNDS_QUERY : $path);
     }
 
     /**

@@ -619,7 +619,7 @@ class OmiseTest extends TestCase
     public function stored_settings(): array
     {
         return [
-            'never saved' => [[], ['promptpay', 'truemoney']],
+            'never saved' => [[], []],
             'emptied by the merchant' => [['payment_methods' => []], []],
             'chosen by the merchant' => [['payment_methods' => ['grabpay']], ['grabpay']],
         ];
@@ -628,7 +628,7 @@ class OmiseTest extends TestCase
     /**
      * @dataProvider stored_settings
      */
-    public function test_a_new_store_starts_with_the_default_methods(array $stored, array $expected): void
+    public function test_the_saved_methods_are_the_only_ones_added(array $stored, array $expected): void
     {
         $provider = $this->make_provider();
         $this->options['omise'] = $stored;
@@ -639,7 +639,7 @@ class OmiseTest extends TestCase
 
         $this->call($provider, 'init_settings', []);
 
-        $this->assertSame($expected, $provider->settings()['payment_methods']);
+        $this->assertSame($expected, $provider->settings()['payment_methods'] ?? []);
     }
 
     public function method_lists(): array

@@ -37,6 +37,16 @@ class ClearpayClientTest extends ClearpayTestCase
         $this->assertSame('application/json', $this->http_calls[1]['headers']['content-type']);
     }
 
+    public function test_payment_by_token_can_ask_for_accepted_refunds_only(): void
+    {
+        $path = '/v2/payments/token:' . static::TOKEN . '?successfulRefundsOnly=true';
+        $this->respond($path, 200, $this->payment());
+
+        (new ClearpayClient('600032000', static::SECRET, true, 'UA'))->get_payment_by_token(static::TOKEN, true);
+
+        $this->assertSame(static::SANDBOX_HOST . $path, $this->http_calls[0]['url']);
+    }
+
     public function test_live_mode_uses_the_live_host(): void
     {
         $this->respond('/v2/configuration', 200, $this->configuration());

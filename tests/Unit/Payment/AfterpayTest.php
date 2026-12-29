@@ -16,6 +16,7 @@ class AfterpayTest extends AfterpayTestCase
     const CAPTURE_PATH = '/v2/payments/capture';
     const TOKEN_PATH = '/v2/payments/token:' . self::TOKEN;
     const PAYMENT_PATH = '/v2/payments/' . self::AFTERPAY_ORDER_ID;
+    const ACCEPTED_REFUNDS_PATH = self::TOKEN_PATH . '?successfulRefundsOnly=true';
     const REFUND_PATH = '/v2/payments/' . self::AFTERPAY_ORDER_ID . '/refund';
 
     // Provider and settings.
@@ -874,10 +875,27 @@ class AfterpayTest extends AfterpayTestCase
         $refund = $this->make_refund(1000);
         $request_id = $this->call($this->make_provider(), 'refund_request_id', [$this->order, $refund]);
         $this->respond(static::REFUND_PATH, 0, null);
-        $this->respond(static::PAYMENT_PATH, 200, $this->payment(['refunds' => [['refundId' => 'R9', 'requestId' => $request_id]]]));
+        $this->respond(static::ACCEPTED_REFUNDS_PATH, 200, $this->payment(['refunds' => [['refundId' => 'R9', 'requestId' => $request_id]]]));
 
         $this->assertTrue($this->make_provider()->refund($this->order, $refund));
         $this->assertSame([['refund_id' => 'R9']], $this->refund_updates);
+    }
+
+    public function test_unclear_refund_without_a_token_is_not_accepted(): void
+    {
+        $this->prepare_paid_order();
+        $this->order->payment_metadata = [];
+        $this->respond(static::REFUND_PATH, 0, null);
+
+        try {
+            $this->make_provider()->refund($this->order, $this->make_refund(1000));
+            $this->fail('An exception was expected.');
+        } catch (Exception $e) {
+            $this->assertStringContainsString('a repeat does not refund twice', $e->getMessage());
+        }
+
+        $this->assertCount(1, $this->http_calls);
+        $this->assertSame([], $this->refund_updates);
     }
 
     /**
@@ -887,7 +905,7 @@ class AfterpayTest extends AfterpayTestCase
     {
         $this->prepare_paid_order();
         $this->respond(static::REFUND_PATH, $status, $status === 0 ? null : $this->error('conflict', $status));
-        $this->respond(static::PAYMENT_PATH, 200, $this->payment());
+        $this->respond(static::ACCEPTED_REFUNDS_PATH, 200, $this->payment());
 
         try {
             $this->make_provider()->refund($this->order, $this->make_refund(1000));
@@ -949,12 +967,24 @@ class AfterpayTest extends AfterpayTestCase
     {
         $this->prepare_paid_order();
         $this->seed_pending_refund();
-        $this->respond(static::PAYMENT_PATH, 200, $this->payment(['refunds' => [['refundId' => 'R1']]]));
+        $this->respond(static::ACCEPTED_REFUNDS_PATH, 200, $this->payment(['refunds' => [['refundId' => 'R1']]]));
 
         $this->make_provider()->run_refund_check(7, 1, 0);
 
         $this->assertSame(RefundStatus::COMPLETED, $this->refund_updates[0]->status);
         $this->assertSame([], $this->scheduled_refund_checks);
+    }
+
+    public function test_refund_check_without_a_token_reads_the_payment_by_order_id(): void
+    {
+        $this->prepare_paid_order();
+        $this->order->payment_metadata = [];
+        $this->seed_pending_refund();
+        $this->respond(static::PAYMENT_PATH, 200, $this->payment(['refunds' => [['refundId' => 'R1']]]));
+
+        $this->make_provider()->run_refund_check(7, 1, 0);
+
+        $this->assertSame(RefundStatus::COMPLETED, $this->refund_updates[0]->status);
     }
 
     /**
@@ -964,7 +994,7 @@ class AfterpayTest extends AfterpayTestCase
     {
         $this->prepare_paid_order();
         $this->seed_pending_refund();
-        $this->respond(static::PAYMENT_PATH, $status, $body);
+        $this->respond(static::ACCEPTED_REFUNDS_PATH, $status, $body);
 
         $this->make_provider()->run_refund_check(7, 1, 0);
 

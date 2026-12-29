@@ -25,6 +25,7 @@ class AfterpayConstant
     const PAYMENTS_PATH = '/v2/payments/';
     const PAYMENT_BY_TOKEN_PREFIX = 'token:';
     const REFUND_PATH = '/refund';
+    const SUCCESSFUL_REFUNDS_QUERY = '?successfulRefundsOnly=true';
 
     const REGION_AU = 'AU';
     const REGION_NZ = 'NZ';
