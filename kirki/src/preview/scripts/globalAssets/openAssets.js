@@ -4,6 +4,12 @@
  */
 export const openAssets = new Map();
 
+/** Only a pending modal blocks dismissal. Other assets can close while loading. */
+export const isBusyModal = (container) => {
+	const selector = '[kirki-ecom-modal][aria-busy="true"]';
+	return container.matches(selector) || Boolean(container.querySelector(selector));
+};
+
 /**
  * Calls onDismiss after the given seconds, if the asset is still open.
  *

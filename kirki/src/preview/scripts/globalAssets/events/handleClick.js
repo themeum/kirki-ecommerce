@@ -1,9 +1,9 @@
 /** A close button closes its asset; a click outside closes the assets set to close that way. */
 import { closeGlobalAsset } from '../globalAssets';
 import { closesOnClickOutside } from '../settings';
-import { openAssets } from '../openAssets';
+import { isBusyModal, openAssets } from '../openAssets';
 
-const CLOSE_SELECTOR = '[data-ecom-close]';
+const CLOSE_SELECTOR = '[data-ecom-close], [data-ecom-cancel]';
 const OVERLAY_SELECTOR = '[kirki-ecom-meta="overlay"]';
 
 /**
@@ -18,7 +18,7 @@ const closeFromCloseButton = (target) => {
 
 	for (const [assetId, { container }] of openAssets) {
 		if (container.contains(closeButton)) {
-			closeGlobalAsset(assetId);
+			if (!isBusyModal(container)) closeGlobalAsset(assetId);
 			return true;
 		}
 	}
@@ -31,11 +31,12 @@ const closeOnClickOutside = (target) => {
 		const { container } = openAsset;
 
 		const overlay = target.closest(OVERLAY_SELECTOR);
-		const clickedOverlay = target === container || (overlay && container.contains(overlay));
+		const clickedOverlay = target === container || target.matches('[kirki-ecom-modal]') ||
+			(overlay && container.contains(overlay));
 		const clickedInside = container.contains(target) && !clickedOverlay;
 		const clickedTrigger = openAsset.trigger && openAsset.trigger.contains(target);
 
-		if (!clickedInside && !clickedTrigger && closesOnClickOutside(container)) {
+		if (!clickedInside && !clickedTrigger && closesOnClickOutside(container) && !isBusyModal(container)) {
 			closeGlobalAsset(assetId);
 		}
 	});

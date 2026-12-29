@@ -84,7 +84,7 @@ kirki/
       scripts/currencyDropdown/     Currency selection
       scripts/dropdown/             Open and close of the sort and currency dropdowns
       scripts/form/                 Sends kirki-ecom-form elements; star rating input
-      scripts/modal/                Find a local dialog and handle dismissal
+      scripts/modal/                Open a dialog and handle dismissal
       scripts/review/               Write button, delete with confirm, reload after a review change; star styles
 ```
 
@@ -110,7 +110,7 @@ The catalog is organized as follows. Names in parentheses describe template file
 
 | Category     | Asset IDs and variants                                                                                                                                                                                                                                                                          |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Product list | `product-grid-01` (base, secondary), `product-gallery`, `product-price`, `quantity-stepper`, `quick-view` (base, icon), `quick-view-side-panel`, `quick-view-popup`, `quick-view-bottom-drawer`, `quick-view-card-overlay`, `variant-color` (base, secondary), `variant-list` (base, secondary) |
+| Product list | `product-grid-01` (base, secondary), `product-gallery`, `product-price`, `quantity-stepper`, `quick-view` (base, icon), `quick-view-side-panel`, `quick-view-popup`, `quick-view-bottom-drawer`, `quick-view-card-overlay`, `delete-review` (Review delete popup), `variant-color` (base, secondary), `variant-list` (base, secondary) |
 | Cart         | `add-to-cart` (base, small), `cart-wrapper`, `floating-cart`, `mini-cart-overlay`, `cart-success-toast` (base, small), `cart-fail-toast` (base, small), `cart-success-banner`, `cart-fail-banner`                                                                                                               |
 | Wishlist     | `add-to-wishlist` (base, icon), `wishlist-success-banner`, `wishlist-fail-banner`, `wishlist-success-toast`, `wishlist-fail-toast`, `mini-wishlist`, `login-prompt-overlay`                                                                                                                     |
 
@@ -170,11 +170,13 @@ All ecommerce frontend rendering goes through `core/ElementGenerator.php` and th
 
 Give each `kirki-ecom-modal` a `properties.assetId` and an accessible name in `properties.attributes` (`aria-label` or `aria-labelledby`). The canvas shows the editable children inside an open dialog. PHP renders a native `dialog` on the storefront.
 
-For a **Shipping details** popup on a product page, give the modal `assetId: "shipping-details"` and the Shipping details button `data-ecom-modal-open="shipping-details"`. Put the shipping information inside the modal and add `data-ecom-close="true"` to its Close button. The preview script opens the nearest matching modal, so each product section can have its own copy. For custom behavior, call `openModal(trigger, 'shipping-details')` from `src/preview/scripts/modal/modal.js` to get the opened dialog or `null` if none exists.
+For a **Shipping details** popup on a product page, give the modal `assetId: "shipping-details"` and the Shipping details button `data-ecom-modal-open="shipping-details"`. Put the shipping information inside the modal and add `data-ecom-close="true"` to its Close button. The preview script opens the matching modal by asset ID. For custom behavior, call `openModal(trigger, 'shipping-details')` from `src/preview/scripts/modal/modal.js` to get the opened dialog or `null` if none exists.
 
-Style the modal and its children in the builder using their own `styleIds` and `styles` entries, just like the Submit review button. The storefront uses the saved styles. `src/preview/scripts/modal/styles/_modal.scss` handles the closed state, positioning, backdrop and loading indicator.
+Style the modal and its children in the builder using their own `styleIds` and `styles` entries, just like the Submit review button. The storefront uses the saved styles. `src/preview/scripts/globalAssets/styles/globalAssets.scss` handles the closed state, positioning and backdrop.
 
-The review list, reviews section and product details prebuilts place one `delete-review` modal outside the repeating collection. The Delete action supplies `data-review-id`. The modal uses `data-ecom-close` for Cancel, `data-ecom-confirm` for Delete and `role="alert"` for errors. Saved layouts need the modal block to enable deletion.
+The library offers `delete-review` as an editable modal asset with one default state. The Delete action uses `OpensGlobalAssets` to register `settings.popup` (default `delete-review`) and print `data-ecom-popup` beside `data-review-id`. Kirki renders the accepted template once in the footer. The modal uses `data-ecom-close` for the header close button, `data-ecom-cancel` for Cancel, `data-ecom-confirm` for Delete and `role="alert"` for the error message. Sync and accept the asset before using review deletion.
+
+In Library Edit, select the modal to set **Close when click outside**, **Close button** and **Overlay background**. The modal saves the three values in `properties.settings` and PHP prints them as `data-ecom-settings`. The overlay toggle adds or removes a `kirki-ecom-meta` of type `overlay` before the positioned panel. The close button toggle controls the header icon. Cancel and Escape remain available while the dialog is idle.
 
 The base renderers preserve Kirki's generated markup and add the corresponding `kirki-ecom-*` attribute. `ProductItem` can add a product ID from render context. Variant item renderers expose `default`, `active`, or `disabled` as `data-variant-state`. The custom settings for actions, items, item groups, and wrappers dispatch from the selected element's `properties.type`. The wrapper settings currently cover the cart response types; additional registered wrappers can render without a custom settings panel.
 

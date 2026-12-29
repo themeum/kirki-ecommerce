@@ -14,6 +14,7 @@ import './ProductDetails/variants';
 import './ProductDetails/gallery';
 import './filter/filter';
 import './form/form';
+import './modal/modal';
 import './review/review';
 import './dropdown/dropdown';
 import './currencyDropdown/currencyDropdown';

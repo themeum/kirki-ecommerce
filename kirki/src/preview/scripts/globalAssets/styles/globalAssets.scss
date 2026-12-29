@@ -9,6 +9,16 @@ $asset: '[kirki-ecom-global-asset]';
 	display: none !important;
 }
 
+// The browser's backdrop stays clear so the asset's overlay meta controls the background.
+[kirki-ecom-modal]:modal {
+	position: fixed;
+	inset: 0;
+
+	&::backdrop {
+		background: transparent;
+	}
+}
+
 // data-loading: the live content is being fetched.
 #{$asset}[data-loading] {
 	cursor: progress;
