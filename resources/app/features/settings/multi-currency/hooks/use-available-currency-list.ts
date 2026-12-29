@@ -19,6 +19,7 @@ import {
   useDeleteCurrencyMutation,
   useUpdateCurrencyMutation,
 } from '@/features/settings/multi-currency/services/currency';
+import { toastMutationSuccess } from '@/services/helpers';
 
 type UseAvailableCurrencyListResult = {
   currencyList: CurrencyListItem[];
@@ -58,7 +59,10 @@ export const useAvailableCurrencyList = (): UseAvailableCurrencyListResult => {
       return;
     }
     updateCurrencyMutate(payload, {
-      onSuccess: () => refetch(),
+      onSuccess: (response) => {
+        toastMutationSuccess(response.message);
+        void refetch();
+      },
     });
   };
 

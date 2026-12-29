@@ -65,6 +65,57 @@ On a WordPress outside Docker, define `KIRKI_ECOMMERCE_PAYMENT_CATALOG_URL` in
 (user and password: `minioadmin`). Set `S3_PORT` and `S3_CONSOLE_PORT` to change
 the host ports.
 
+### Developing an installed gateway
+
+An installed gateway is a copy of its source. To send your changes in
+`payments/` to the Docker dev store without a new publish, install the gateway
+from the catalog one time, then run this command and keep it open:
+
+```bash
+npm run watch:payments
+```
+
+Each second it compares every installed gateway with
+`payments/kirki-ecommerce-<name>/` and copies the differences. It also deletes
+installed files that are no longer in the source. It prints each file that it
+changes. PHP can serve the old file for 2 more seconds (OPcache).
+
+- **The source always wins**, also at the start. If your branch has an older
+  version than the store, the store gets the older version. Reinstall the
+  gateway from the catalog to go back.
+- It copies one way only and never writes to `payments/`. Do not symlink a
+  gateway into `wp-content/plugins`: a plugin delete in WordPress follows the
+  link and erases your source. The command skips a symlinked gateway.
+- It does not install a gateway, and it does not touch `vendor/`. After a
+  change to the Composer dependencies, publish the gateway and reinstall it.
+- It skips a gateway whose main file is not in `payments/` on your branch.
+
+To debug a gateway, set `XDEBUG_MODE=debug` in `.env` and run `bin/dev-up`. In
+VS Code, install the PHP Debug extension and use this `.vscode/launch.json`
+(the file is not in git):
+
+```json
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Listen for Xdebug (Docker)",
+      "type": "php",
+      "request": "launch",
+      "port": 9003,
+      "pathMappings": {
+        "/var/www/html/wp-content/plugins/kirki-ecommerce": "${workspaceFolder}",
+        "/var/www/html/wp-content/plugins": "${workspaceFolder}/payments"
+      }
+    }
+  ]
+}
+```
+
+The second mapping covers every gateway. Set the breakpoint in
+`payments/kirki-ecommerce-<name>/`, and keep `npm run watch:payments` open, so
+that the line numbers of the source and the installed copy are the same.
+
 ---
 
 ## 2. Building the zips

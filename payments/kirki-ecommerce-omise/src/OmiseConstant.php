@@ -45,7 +45,6 @@ class OmiseConstant
     const METHOD_GOOGLEPAY = 'googlepay';
     const METHOD_APPLEPAY = 'applepay';
     const METHODS_SETTING = 'payment_methods';
-    const DEFAULT_METHODS = ['promptpay', 'truemoney'];
     const METHOD_SETTINGS = [
         'googlepay' => self::METHOD_GOOGLEPAY,
         'applepay' => self::METHOD_APPLEPAY,

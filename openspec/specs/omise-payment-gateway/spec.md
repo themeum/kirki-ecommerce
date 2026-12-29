@@ -13,8 +13,7 @@ order.
 The system SHALL provide an online payment provider with the id `omise`. Its key settings SHALL be the
 Public Key, the Secret Key, and an optional Webhook Secret. It SHALL also have the Sandbox Mode and
 payment method settings. The system SHALL store the Secret Key with every character unchanged.
-The system SHALL reject a Public Key or a Secret Key of the wrong type, and SHALL NOT read the test or
-live mode from a key. The system SHALL read the supported currencies from the Omise account, and SHALL
+The system SHALL reject a Public Key or a Secret Key of the wrong type. The system SHALL read the supported currencies from the Omise account, and SHALL
 allow every currency when the account cannot be read.
 
 #### Scenario: Provider is registered
@@ -32,7 +31,7 @@ allow every currency when the account cannot be read.
 #### Scenario: Test and live keys are mixed
 
 - **WHEN** the merchant saves a test Public Key with a live Secret Key and Sandbox Mode on
-- **THEN** the save fails because Omise reports a live account, not because of the key text
+- **THEN** the save fails because the Secret Key does not start with `skey_test_`
 
 #### Scenario: Account currencies
 
@@ -270,40 +269,30 @@ Omise message.
 - **WHEN** the order has no stored transaction ID
 - **THEN** core does not call `refund()`
 
-### Requirement: Sandbox Mode matches the Omise account
+### Requirement: Sandbox Mode matches the Omise keys
 
-The system SHALL provide a Sandbox Mode setting that is off by default. It SHALL decide whether the
-account is in test or live mode from the answer of Omise, and SHALL NOT decide it from the text of a
-key. With Sandbox Mode on, the system SHALL start a payment only when Omise reports that the account
-is not live. With Sandbox Mode off, the system SHALL NOT start a payment when Omise reports a test
-account. A payment that already started SHALL still be confirmed and refunded.
+The system SHALL provide a Sandbox Mode setting that is off by default. It SHALL read the test or live
+mode from the prefix of each key: a test key starts with `pkey_test_` or `skey_test_`. It SHALL NOT
+call Omise for this check. With Sandbox Mode on, the system SHALL start a payment only when both keys
+are test keys. With Sandbox Mode off, the system SHALL NOT start a payment when a key is a test key.
+A payment that already started SHALL still be confirmed and refunded.
 
-#### Scenario: Sandbox Mode with a test account
+#### Scenario: Sandbox Mode with test keys
 
-- **WHEN** Sandbox Mode is on and Omise reports a test account
+- **WHEN** Sandbox Mode is on and both keys are test keys
 - **THEN** the payment starts
 
-#### Scenario: Sandbox Mode with a live account
+#### Scenario: Sandbox Mode with a live key
 
-- **WHEN** Sandbox Mode is on and Omise reports a live account
+- **WHEN** Sandbox Mode is on and one or both keys are not test keys
 - **THEN** the save fails with a validation message
 - **AND** no payment starts
 
-#### Scenario: Live mode with a test account
+#### Scenario: Live mode with a test key
 
-- **WHEN** Sandbox Mode is off and Omise reports a test account
+- **WHEN** Sandbox Mode is off and one or both keys are test keys
 - **THEN** the save fails with a validation message
 - **AND** no payment starts
-
-#### Scenario: Omise cannot be reached in Sandbox Mode
-
-- **WHEN** Sandbox Mode is on and the account cannot be read
-- **THEN** no payment starts
-
-#### Scenario: Omise cannot be reached in live mode
-
-- **WHEN** Sandbox Mode is off and the account cannot be read
-- **THEN** the payment starts
 
 ### Requirement: Merchant chooses the other payment methods
 

@@ -811,19 +811,6 @@ class Omise extends PaymentProvider
     }
 
     /**
-     * Load the settings. A store that has never saved the payment options gets the default ones, and a
-     * list that the merchant emptied stays empty.
-     *
-     * @return void
-     */
-    protected function init_settings()
-    {
-        parent::init_settings();
-
-        $this->settings += [OmiseConstant::METHODS_SETTING => OmiseConstant::DEFAULT_METHODS];
-    }
-
-    /**
      * Define the admin settings fields.
      *
      * @return void
