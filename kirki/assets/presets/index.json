@@ -1110,6 +1110,12 @@
 					"id": "base",
 					"template": "templates/filter-list-item/base.json",
 					"isDefault": true
+				},
+				{
+					"title": "Secondary",
+					"id": "secondary",
+					"template": "templates/filter-list-item/secondary.json",
+					"isDefault": false
 				}
 			],
 			"metadata": {

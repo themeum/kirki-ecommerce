@@ -47,10 +47,30 @@
 				"k-9l2tlihz"
 			],
 			"children": [
-				"k-38dc3dib",
+				"k-lu85mqq0",
 				"k-gy1qfeyv"
 			],
 			"customTitle": "Rating"
+		},
+		"k-lu85mqq0": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Frame",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"children": [
+				"k-38dc3dib",
+				"k-33cnmrrp"
+			],
+			"id": "k-lu85mqq0",
+			"parentId": "k-xye8o2dy",
+			"styleIds": [
+				"k-c8rkmp18"
+			]
 		},
 		"k-38dc3dib": {
 			"visibility": true,
@@ -67,11 +87,30 @@
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-38dc3dib",
-			"parentId": "k-xye8o2dy",
+			"parentId": "k-lu85mqq0",
 			"styleIds": [
 				"k-vcp5rlfk"
 			],
 			"customTitle": "Rating average"
+		},
+		"k-33cnmrrp": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"contents": [
+					"/ 5"
+				],
+				"tag": "span"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-33cnmrrp",
+			"parentId": "k-lu85mqq0",
+			"styleIds": [
+				"k-3j96dr2s"
+			]
 		},
 		"k-gy1qfeyv": {
 			"visibility": true,
@@ -307,15 +346,33 @@
 			"type": "class",
 			"name": "k-syde2abo",
 			"variant": {
-				"md": "display:flex;flex-direction:column;align-items:flex-start;row-gap:12px;width:max-content;height:max-content;"
+				"md": "display:flex;flex-direction:column;align-items:flex-start;row-gap:8px;width:max-content;height:max-content;column-gap:8px;"
 			}
+		},
+		"k-c8rkmp18": {
+			"id": "k-c8rkmp18",
+			"type": "class",
+			"name": "k-5opmt6wz",
+			"isDefault": false,
+			"variant": {
+				"md": "height:max-content;width:stretch;display:flex;flex-direction:row;row-gap:8px;column-gap:8px;flex-shrink:0;min-height:0.0001px;align-items:flex-end;justify-content:flex-start;"
+			},
+			"isGlobalStyle": false
 		},
 		"k-vcp5rlfk": {
 			"id": "k-vcp5rlfk",
 			"type": "class",
 			"name": "k-2arx8uyj",
 			"variant": {
-				"md": "font-family:Inter;letter-spacing:-2.5%;font-size:36px;line-height:40px;font-weight:600;color:rgba(0, 0, 0, 1);"
+				"md": "font-family:Inter;letter-spacing:-2.5%;font-size:36px;line-height:40px;font-weight:600;color:rgba(0, 0, 0, 1);flex-shrink:1;"
+			}
+		},
+		"k-3j96dr2s": {
+			"id": "k-3j96dr2s",
+			"type": "class",
+			"name": "k-3j96dr2s",
+			"variant": {
+				"md": "font-family:Inter;font-size:16px;font-weight:400;line-height:24px;width:stretch;height:max-content;flex-shrink:1;min-height:0.0001px;color:rgba(0, 0, 0, 0.56);letter-spacing:-1%;padding:0px;margin:0px;"
 			}
 		},
 		"k-2zcosoee": {
