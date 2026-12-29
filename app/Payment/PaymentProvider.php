@@ -311,6 +311,21 @@ class PaymentProvider
     }
 
     /**
+     * Check whether the payment settings lists show this provider.
+     *
+     * A provider that the settings of another provider control can return false.
+     * Checkout, webhooks and refunds do not use this.
+     *
+     * @since 1.0.4
+     *
+     * @return bool
+     */
+    public function is_listed()
+    {
+        return true;
+    }
+
+    /**
      * Check whether the provider shows fields on the checkout.
      *
      * @since 1.0.0

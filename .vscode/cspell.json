@@ -28,6 +28,12 @@
     "kecom",
     "bloginfo",
     "gtin",
-    "Globalpayments"
+    "Globalpayments",
+    "livemode",
+    "Omise",
+    "googlepay",
+    "applepay",
+    "phpcs",
+    "merchantid"
   ]
 }

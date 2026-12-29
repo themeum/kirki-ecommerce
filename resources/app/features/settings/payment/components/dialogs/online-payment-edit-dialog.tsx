@@ -2,7 +2,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 
-import Alert from '@/components/ui/alert';
 import Button from '@/components/ui/button';
 import {
   Dialog,
@@ -16,8 +15,9 @@ import {
 } from '@/components/ui/dialog';
 import Flex from '@/components/ui/flex';
 import { Form } from '@/components/ui/form';
-import Text from '@/components/ui/text';
+import { Separator } from '@/components/ui/separator';
 import { DynamicOnlinePaymentFields } from '@/features/settings/payment/components/fields/dynamic-online-payment-field';
+import WebhookUrl from '@/features/settings/payment/components/fields/webhook-url';
 import type { OnlinePayment } from '@/features/settings/payment/schemas/catalog/payment';
 import {
   onlinePaymentEditDefaultValues,
@@ -31,6 +31,10 @@ import { applyServerErrors } from '@/libs/form-errors';
 import { isDefined } from '@/utils/object';
 import { __ } from '@/wpi18n';
 
+const SANDBOX_FIELD_NAME = 'sandbox';
+
+const EMPTY_FIELD_VALUES: Record<string, unknown> = { checkbox: false, option_list: [] };
+
 type OnlinePaymentEditPopupProps = {
   editedItem: OnlinePayment | null;
   isOpen: boolean;
@@ -39,7 +43,7 @@ type OnlinePaymentEditPopupProps = {
 
 const buildFormValues = (item: OnlinePayment | null): OnlinePaymentEditFormInput => {
   const fieldDefaults = Object.fromEntries(
-    (item?.fields ?? []).map((field) => [field.name, field.type === 'checkbox' ? false : '']),
+    (item?.fields ?? []).map((field) => [field.name, EMPTY_FIELD_VALUES[field.type ?? ''] ?? '']),
   );
 
   return { ...fieldDefaults, ...(item?.settings ?? {}) };
@@ -84,6 +88,11 @@ const OnlinePaymentEditPopup = ({ editedItem, isOpen, onClose }: OnlinePaymentEd
     }
   };
 
+  const fields = editedItem?.fields ?? [];
+  const settingFields = fields.filter((field) => field.name !== SANDBOX_FIELD_NAME);
+  const sandboxFields = fields.filter((field) => field.name === SANDBOX_FIELD_NAME);
+  const hasWebhook = isDefined(editedItem) && editedItem.has_webhook !== false;
+
   return (
     <Dialog
       open={isOpen}
@@ -102,22 +111,12 @@ const OnlinePaymentEditPopup = ({ editedItem, isOpen, onClose }: OnlinePaymentEd
           <form onSubmit={form.handleSubmit(handleUpdateData)}>
             <DialogBody>
               <Flex direction="column" gap={4}>
-                <DynamicOnlinePaymentFields fields={editedItem?.fields} />
-                {isDefined(editedItem) && editedItem.has_webhook !== false && (
-                  <Alert
-                    hasHighlight
-                    text={
-                      <Flex direction="column" gap={1}>
-                        <Text variant="tiny" weight="semibold">
-                          {__('Webhook URL: ', 'kirki-ecommerce')}
-                        </Text>
-                        <Text variant="tiny" weight="semibold" color="emphasis">
-                          {editedItem?.webhook_url}
-                        </Text>
-                      </Flex>
-                    }
-                  />
+                <DynamicOnlinePaymentFields fields={settingFields} />
+                {settingFields.length > 0 && (sandboxFields.length > 0 || hasWebhook) && (
+                  <Separator />
                 )}
+                {sandboxFields.length > 0 && <DynamicOnlinePaymentFields fields={sandboxFields} />}
+                {hasWebhook && <WebhookUrl url={editedItem?.webhook_url ?? ''} />}
               </Flex>
             </DialogBody>
             <DialogFooter>
