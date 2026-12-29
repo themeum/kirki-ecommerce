@@ -554,7 +554,7 @@ middleware).
 
 Data: `core/Resource/ReviewResource.php` calls the plugin's `ReviewService` (page, summary, find) and
 `ReviewEligibilityService` (what the visitor may do). It returns plain arrays in the shape of the public review
-API, plus `time_ago`, `is_mine`, `has_reply`, `reply_content` and `reply_author`.
+API, plus `time_ago`, `is_mine`, `has_reply`, `reply_content`, `reply_author`, `reply_created_at` and `reply_time_ago`.
 
 ```
 Product page (template, itemType kirki_ecommerce_product)
@@ -595,7 +595,7 @@ section under its product row. The rating filter rows stay the library assets `f
 - `ReviewCollection` (`kirki_ecommerce_reviews`, item type `kirki_ecommerce_review`) lists the approved reviews
   of its parent product (relation "Inherit" on the product page, or inside a product item). Without a product
   it is empty; the editor then shows `ReviewCollection::samples()`. Fields: rating, title, content,
-  author_name, time_ago, created_at, reply_content, reply_author.
+  author_name, time_ago, created_at, reply_content, reply_author, reply_created_at, reply_time_ago.
 - The rating metas read the review inside a review item (`kirki_ecommerce_review` render option), else the
   product (`ProductResource` `review_count`, `rating_average`). On the canvas they keep the designed text.
 - Count label (`kirki-ecom-meta` type `count-label`, `CountLabelMeta`): a plain span for the word after a count. It

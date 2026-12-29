@@ -63,6 +63,8 @@ class ReviewCollection extends CollectionSource
             ['id' => 'created_at', 'title' => __('Created at', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'reply_content', 'title' => __('Reply', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'reply_author', 'title' => __('Reply author', 'kirki-ecommerce'), 'type' => 'text'],
+            ['id' => 'reply_created_at', 'title' => __('Reply date', 'kirki-ecommerce'), 'type' => 'text'],
+            ['id' => 'reply_time_ago', 'title' => __('Reply time ago', 'kirki-ecommerce'), 'type' => 'text'],
         ];
     }
 
@@ -143,6 +145,9 @@ class ReviewCollection extends CollectionSource
         $items   = [];
 
         foreach ($samples as $index => [$rating, $title, $content, $author, $verified, $has_reply]) {
+            $created_at       = ReviewResource::days_ago(($index + 1) * 3);
+            $reply_created_at = $has_reply ? ReviewResource::days_ago(($index + 1) * 2) : '';
+
             $items[] = [
                 'id'            => 'sample-' . ($index + 1),
                 'rating'        => $rating,
@@ -150,13 +155,14 @@ class ReviewCollection extends CollectionSource
                 'content'       => $content,
                 'author_name'   => $author,
                 'is_verified'   => $verified,
-                'created_at'    => '',
-                /* translators: %s: time span, e.g. "3 days" */
-                'time_ago'      => sprintf(__('%s ago', 'kirki-ecommerce'), human_time_diff(time() - ($index + 1) * 3 * DAY_IN_SECONDS)),
+                'created_at'    => $created_at,
+                'time_ago'      => ReviewResource::time_ago($created_at),
                 'is_mine'       => false,
                 'has_reply'     => $has_reply,
                 'reply_content' => $has_reply ? $reply : '',
-                'reply_author'  => $has_reply ? get_bloginfo('name') : '',
+                'reply_author'  => $has_reply ? ReviewResource::store_name() : '',
+                'reply_created_at' => $reply_created_at,
+                'reply_time_ago'   => ReviewResource::time_ago($reply_created_at),
                 'replies'       => [],
             ];
         }
