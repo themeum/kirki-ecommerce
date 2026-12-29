@@ -19,6 +19,7 @@ use Kirki\Ecommerce\Framework\Http\RedirectResponse;
 use Kirki\Ecommerce\Framework\Http\Request;
 use Kirki\Ecommerce\Framework\Sanitizer;
 use Kirki\Ecommerce\Framework\Supports\Facades\Cache;
+use Kirki\Ecommerce\Framework\Supports\Facades\Date;
 use Kirki\Ecommerce\Framework\Supports\Facades\DB;
 use Kirki\Ecommerce\Framework\Supports\Facades\Log;
 use Kirki\Ecommerce\Framework\Http\Superglobals;
@@ -536,7 +537,7 @@ class Globalpayments extends PaymentProvider
         ));
         $page_url = (string) ($response['url'] ?? '');
 
-        if (strpos($page_url, 'https://') !== 0) {
+        if (stripos($page_url, 'https://') !== 0) {
             throw_anyway(__('Global Payments did not return a payment page.', 'kirki-ecommerce-global-payments'));
         }
 
@@ -611,7 +612,7 @@ class Globalpayments extends PaymentProvider
         $payment_id = $this->field($data, GlobalpaymentsConstant::FIELD_PAYMENT_ID);
 
         if (!preg_match(GlobalpaymentsConstant::PAYMENT_ID_PATTERN, $payment_id) || !empty($this->stored_gateway_data($order)['sale_sent'])) {
-            throw_anyway('The card token is not valid.');
+            throw_anyway(__('The card token is not valid.', 'kirki-ecommerce-global-payments'));
         }
 
         $builder = new GlobalpaymentsTransactionBuilder($order);
@@ -633,7 +634,8 @@ class Globalpayments extends PaymentProvider
         $authentication_id = (string) ($response['id'] ?? '');
 
         if ($enrolled !== GlobalpaymentsConstant::NOT_ENROLLED && ($enrolled !== GlobalpaymentsConstant::ENROLLED || $authentication_id === '')) {
-            throw_anyway(sprintf('3-D Secure enrollment is "%s".', $enrolled));
+            /* translators: %s: enrollment status */
+            throw_anyway(sprintf(__('3-D Secure enrollment is "%s".', 'kirki-ecommerce-global-payments'), $enrolled));
         }
 
         $this->store_gateway_data($order->id, [
@@ -666,7 +668,7 @@ class Globalpayments extends PaymentProvider
         $stored = $this->stored_gateway_data($order);
 
         if (empty($stored['enrolled']) || empty($stored['authentication_id'])) {
-            throw_anyway('There is no enrollment to authenticate.');
+            throw_anyway(__('There is no enrollment to authenticate.', 'kirki-ecommerce-global-payments'));
         }
 
         $builder = new GlobalpaymentsTransactionBuilder($order);
@@ -681,7 +683,7 @@ class Globalpayments extends PaymentProvider
             'method_url_completion_status' => in_array($this->field($data, 'method_status'), ['YES', 'NO'], true) ? $this->field($data, 'method_status') : 'UNAVAILABLE',
             'payment_method' => ['id' => (string) $stored['payment_id']],
             'order' => [
-                'time_created_reference' => gmdate('Y-m-d\TH:i:s.000\Z'),
+                'time_created_reference' => Date::now('UTC')->format('Y-m-d\TH:i:s.000\Z'),
                 'amount' => $builder->amount(),
                 'currency' => $builder->currency(),
                 'reference' => (string) $stored['attempt'],
@@ -699,8 +701,8 @@ class Globalpayments extends PaymentProvider
         if ($status === GlobalpaymentsConstant::CHALLENGE_REQUIRED) {
             $url = (string) ($response['three_ds']['acs_challenge_request_url'] ?? '');
 
-            if (strpos($url, 'https://') !== 0) {
-                throw_anyway('There is no challenge page.');
+            if (stripos($url, 'https://') !== 0) {
+                throw_anyway(__('There is no challenge page.', 'kirki-ecommerce-global-payments'));
             }
 
             return [
@@ -778,7 +780,7 @@ class Globalpayments extends PaymentProvider
         }
 
         if (empty($stored['payment_id'])) {
-            throw_anyway('There is no card to charge.');
+            throw_anyway(__('There is no card to charge.', 'kirki-ecommerce-global-payments'));
         }
 
         $payment_method = [

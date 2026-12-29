@@ -27,6 +27,7 @@
     "booleanish",
     "kecom",
     "bloginfo",
-    "gtin"
+    "gtin",
+    "Globalpayments"
   ]
 }
