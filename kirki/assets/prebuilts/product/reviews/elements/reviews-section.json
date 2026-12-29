@@ -93,72 +93,9 @@
 			"className": "",
 			"source": "kirki",
 			"id": "k-xwdn8vlx",
-			"parentId": "k-zotpfwqq",
+			"parentId": "k-1hvwq1k8",
 			"styleIds": [
 				"k-ydexx7nf"
-			]
-		},
-		"k-zotpfwqq": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-item",
-			"title": "Ecommerce item",
-			"properties": {
-				"tag": "div",
-				"type": "action-state",
-				"state": "default"
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-zotpfwqq",
-			"parentId": "k-1hvwq1k8",
-			"styleIds": [
-				"k-gefsegcu"
-			],
-			"customTitle": "Default state",
-			"children": [
-				"k-xwdn8vlx"
-			]
-		},
-		"k-pcstykkr": {
-			"visibility": true,
-			"collapse": false,
-			"name": "text",
-			"title": "Text",
-			"properties": {
-				"tag": "span",
-				"contents": [
-					"Click again to delete"
-				]
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-pcstykkr",
-			"parentId": "k-3z2rtqxy",
-			"styleIds": [
-				"k-um3tdiau"
-			]
-		},
-		"k-3z2rtqxy": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-item",
-			"title": "Ecommerce item",
-			"properties": {
-				"tag": "div",
-				"type": "action-state",
-				"state": "confirm"
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-3z2rtqxy",
-			"parentId": "k-1hvwq1k8",
-			"styleIds": [
-				"k-ovpg7fga"
-			],
-			"customTitle": "Confirm state",
-			"children": [
-				"k-pcstykkr"
 			]
 		},
 		"k-1hvwq1k8": {
@@ -171,9 +108,6 @@
 				"type": "delete-review",
 				"attributes": {
 					"type": "button"
-				},
-				"settings": {
-					"state": "default"
 				}
 			},
 			"className": "",
@@ -185,8 +119,7 @@
 			],
 			"customTitle": "Delete review",
 			"children": [
-				"k-zotpfwqq",
-				"k-3z2rtqxy"
+				"k-xwdn8vlx"
 			]
 		},
 		"k-97n4ommk": {
@@ -3071,14 +3004,6 @@
 				"md": "color:inherit;"
 			}
 		},
-		"k-um3tdiau": {
-			"id": "k-um3tdiau",
-			"type": "class",
-			"name": "k um3tdiau",
-			"variant": {
-				"md": "color:inherit;"
-			}
-		},
 		"k-dpqcz0v1": {
 			"id": "k-dpqcz0v1",
 			"type": "class",
@@ -3125,22 +3050,6 @@
 			"name": "k xbyjj935",
 			"variant": {
 				"md": "color:inherit;"
-			}
-		},
-		"k-gefsegcu": {
-			"id": "k-gefsegcu",
-			"type": "class",
-			"name": "k gefsegcu",
-			"variant": {
-				"md": "display:flex;"
-			}
-		},
-		"k-ovpg7fga": {
-			"id": "k-ovpg7fga",
-			"type": "class",
-			"name": "k ovpg7fga",
-			"variant": {
-				"md": "display:flex;"
 			}
 		},
 		"k-0pbj4p8k": {
