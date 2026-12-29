@@ -526,7 +526,7 @@ An older or migrated refund has no entries.
 |---|---|
 | `order_id` | The order. |
 | `activity_type` | For example `order-placed`, `payment-completed`, `status-changed`, `comment-added`, `partially-refunded`, `refunded`. |
-| `description`, `metadata` | Text and extra data for the entry. A `payment-completed` entry keeps the provider id and the provider name at the time of payment, so a renamed provider does not change old entries. |
+| `description`, `metadata` | Text and extra data for the entry. A `payment-completed` entry keeps the provider id and the provider name at the time of payment, so a renamed provider does not change old entries. A payment or refund entry keeps `base_amount` with `base_currency_code` and `invoiced_amount` with `currency_code`, and shows the base amount. An entry from before 1.1.1 has only `amount` with `currency_code`, and shows that. |
 | `created_by`, `created_at` | Who and when. |
 
 An order **edit does not write a timeline entry today**, and it does not keep the old values. See section 9.

@@ -724,6 +724,27 @@ class RefundApiTest extends RestTestCase
         $this->assertSame('partial', $data['refund_summary']['refund_status']);
     }
 
+    /** The timeline shows the base amount, and each entry keeps both amounts with their currencies. */
+    public function test_the_timeline_shows_the_base_amount_of_a_foreign_currency_order(): void
+    {
+        $this->use_currency('EUR', 0.9, 9000, 900);
+        $refund = $this->create_refund(['base_amount' => 10]);
+        $this->assert_base_activity('Refund of $10.00 requested');
+        $this->assert_api_success($this->refund_action($refund->id, 'cancel'));
+        $this->assert_base_activity('Refund of $10.00 cancelled.');
+        $this->complete($this->create_refund(['base_amount' => 10]));
+        $this->assert_base_activity('Partial refund of $10.00 issued.');
+    }
+
+    protected function assert_base_activity(string $description): void
+    {
+        $activity = $this->last_activity();
+        $amounts = array_intersect_key($activity->metadata, array_flip(['amount', 'base_amount', 'base_currency_code', 'invoiced_amount', 'currency_code']));
+
+        $this->assertStringStartsWith($description, OrderActivity::describe($activity));
+        $this->assertEquals(['base_amount' => 1000, 'base_currency_code' => 'USD', 'invoiced_amount' => 900, 'currency_code' => 'EUR'], $amounts);
+    }
+
     // Cancel
 
     public function test_a_merchant_cancels_a_manual_refund(): void

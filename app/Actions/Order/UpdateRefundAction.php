@@ -140,6 +140,7 @@ class UpdateRefundAction
     {
         $snapshot = [
             'id' => $refund->id,
+            'base_amount' => $refund->base_amount,
             'invoiced_amount' => $refund->invoiced_amount,
             'currency_code' => $order->currency_code,
         ];

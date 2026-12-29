@@ -121,12 +121,10 @@ class OrderActivityManager
      */
     protected function payment_completed(Order $order)
     {
-        return $this->record($order->id, OrderActivityType::PAYMENT_COMPLETED, [
-            'amount' => $order->invoiced_total,
-            'currency_code' => $order->currency_code,
+        return $this->record($order->id, OrderActivityType::PAYMENT_COMPLETED, array_merge($this->prepare_amounts($order, $order->base_total, $order->invoiced_total), [
             'provider' => $order->payment_provider,
             'provider_name' => is_array($order->payment_metadata) ? ($order->payment_metadata['payment_provider']['name'] ?? null) : null,
-        ], $this->resolve_author());
+        ]), $this->resolve_author());
     }
 
     /**
@@ -264,11 +262,9 @@ class OrderActivityManager
      */
     public function partially_refunded(Order $order, Refund $refund, int $restocked_quantity = 0)
     {
-        return $this->record($order->id, OrderActivityType::PARTIALLY_REFUNDED, [
-            'amount' => $refund->invoiced_amount,
-            'currency_code' => $order->currency_code,
+        return $this->record($order->id, OrderActivityType::PARTIALLY_REFUNDED, array_merge($this->prepare_amounts($order, $refund->base_amount, $refund->invoiced_amount), [
             'restocked_quantity' => $restocked_quantity,
-        ], $this->resolve_author());
+        ]), $this->resolve_author());
     }
 
     /**
@@ -283,11 +279,9 @@ class OrderActivityManager
      */
     public function refunded(Order $order, Refund $refund, int $restocked_quantity = 0)
     {
-        return $this->record($order->id, OrderActivityType::REFUNDED, [
-            'amount' => $refund->invoiced_amount,
-            'currency_code' => $order->currency_code,
+        return $this->record($order->id, OrderActivityType::REFUNDED, array_merge($this->prepare_amounts($order, $refund->base_amount, $refund->invoiced_amount), [
             'restocked_quantity' => $restocked_quantity,
-        ], $this->resolve_author());
+        ]), $this->resolve_author());
     }
 
     /**
@@ -301,11 +295,9 @@ class OrderActivityManager
      */
     public function refund_requested(Order $order, Refund $refund)
     {
-        return $this->record($order->id, OrderActivityType::REFUND_REQUESTED, [
-            'amount' => $refund->invoiced_amount,
-            'currency_code' => $order->currency_code,
+        return $this->record($order->id, OrderActivityType::REFUND_REQUESTED, array_merge($this->prepare_amounts($order, $refund->base_amount, $refund->invoiced_amount), [
             'reason' => $refund->reason,
-        ], $this->resolve_author($refund->created_by));
+        ]), $this->resolve_author($refund->created_by));
     }
 
     /**
@@ -319,11 +311,9 @@ class OrderActivityManager
      */
     public function refund_updated(Order $order, Refund $refund)
     {
-        return $this->record($order->id, OrderActivityType::REFUND_UPDATED, [
-            'amount' => $refund->invoiced_amount,
-            'currency_code' => $order->currency_code,
+        return $this->record($order->id, OrderActivityType::REFUND_UPDATED, array_merge($this->prepare_amounts($order, $refund->base_amount, $refund->invoiced_amount), [
             'reason' => $refund->reason,
-        ], $this->resolve_author());
+        ]), $this->resolve_author());
     }
 
     /**
@@ -332,13 +322,15 @@ class OrderActivityManager
      * @since 1.0.0
      *
      * @param Order                $order
-     * @param array<string, mixed> $refund_snapshot Accepts id, invoiced_amount and currency_code keys.
+     * @param array<string, mixed> $refund_snapshot Accepts id, base_amount, invoiced_amount and currency_code keys.
      * @return OrderActivity
      */
     public function refund_deleted(Order $order, array $refund_snapshot)
     {
         return $this->record($order->id, OrderActivityType::REFUND_DELETED, [
-            'amount' => $refund_snapshot['invoiced_amount'] ?? null,
+            'base_amount' => $refund_snapshot['base_amount'] ?? null,
+            'base_currency_code' => $order->base_currency_code,
+            'invoiced_amount' => $refund_snapshot['invoiced_amount'] ?? null,
             'currency_code' => $refund_snapshot['currency_code'] ?? $order->currency_code,
         ], $this->resolve_author());
     }
@@ -714,22 +706,49 @@ class OrderActivityManager
     }
 
     /**
-     * Format the amount held in activity metadata.
+     * Prepare the amounts of an activity, in the base and the invoiced currency of the order.
      *
+     * @since 1.1.1
+     *
+     * @param Order    $order           Order.
+     * @param int|null $base_amount     Amount in minor units of the base currency.
+     * @param int|null $invoiced_amount Amount in minor units of the invoiced currency.
+     * @return array<string, mixed>
+     */
+    protected function prepare_amounts(Order $order, $base_amount, $invoiced_amount)
+    {
+        return [
+            'base_amount' => $base_amount,
+            'base_currency_code' => $order->base_currency_code,
+            'invoiced_amount' => $invoiced_amount,
+            'currency_code' => $order->currency_code,
+        ];
+    }
+
+    /**
+     * Format the amount held in activity metadata, in the base currency.
+     *
+     * An activity from before 1.1.1 has only an `amount` in the invoiced currency, and shows that.
      * Returns null when the metadata has no amount.
      *
      * @since 1.0.0
      *
-     * @param array<string, mixed> $metadata Stored metadata with an amount in minor units and an optional currency_code.
+     * @param array<string, mixed> $metadata Stored metadata with amounts in minor units and their currency codes.
      * @return string|null
      */
     protected function format_amount(array $metadata)
     {
-        if (!isset($metadata['amount'])) {
+        if (isset($metadata['base_amount'])) {
+            return Money::format_from_minor($metadata['base_amount'], $metadata['base_currency_code'] ?? null);
+        }
+
+        $invoiced_amount = $metadata['invoiced_amount'] ?? $metadata['amount'] ?? null;
+
+        if (!isset($invoiced_amount)) {
             return null;
         }
 
-        return Money::format_from_minor($metadata['amount'], $metadata['currency_code'] ?? null);
+        return Money::format_from_minor($invoiced_amount, $metadata['currency_code'] ?? null);
     }
 
     protected function prepare_shipping_info(Order $order)

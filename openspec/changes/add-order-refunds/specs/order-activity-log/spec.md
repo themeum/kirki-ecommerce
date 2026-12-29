@@ -40,3 +40,16 @@ The system SHALL record an order activity as belonging to exactly one order, car
 #### Scenario: A gateway completes a refund
 - **WHEN** a payment webhook completes a refund that an admin requested
 - **THEN** the completion activity stores no actor
+
+## ADDED Requirements
+
+### Requirement: Payment and refund activities show the base amount
+The system SHALL record the amount of a payment-completed or refund activity in both the base currency and the invoiced currency of the order, each with its currency code. The description SHALL show the base amount. For an older activity that has only one recorded amount, the description SHALL show that amount in its recorded currency.
+
+#### Scenario: A foreign currency order
+- **WHEN** a payment or a refund is recorded on an order whose invoiced currency is not its base currency
+- **THEN** the activity keeps both amounts with their currency codes, and its description shows the base amount
+
+#### Scenario: An older activity
+- **WHEN** an activity that was recorded with only an invoiced amount is displayed
+- **THEN** its description shows that amount in the invoiced currency

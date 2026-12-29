@@ -68,6 +68,7 @@ This group replaces the parts of groups 1 to 7 that name `invoiced_amount` as an
 - [x] 8.8 Update `ConcurrencySafetyTest` and `bin/concurrency-stress.php` to `base_amount`. Verify: `ConcurrencySafetyTest` passes
 - [x] 8.9 Update `docs/refunds.md`, `docs/order-data-and-calculations.md`, `docs/concurrency.md`, `create-refund.yml`, `get-refundable.yml` and `refund-action.yml`, and delete `update-refund.yml` and `delete-refund.yml`. Check `.claude/skills/payment-gateway` for the removed routes. Verify: no doc names a removed route or `invoiced_amount` as an input
 - [x] 8.10 Verify: `composer test:unit`, `composer test:integration`, `composer phpcs:wporg`, `openspec validate add-order-refunds --strict`, then `npm run typecheck && npm test`
+- [x] 8.11 Record both amounts with their currencies in payment-completed and refund activities, and show the base amount, with a fallback to the released `amount` key. Verify: `RefundApiTest` and `OrderPaymentMetadataTest` cover a EUR order in a USD store and an old entry
 
 ## Workflow follow-up
 

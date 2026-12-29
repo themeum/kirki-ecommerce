@@ -86,9 +86,9 @@ A request with both kinds is refused. An order can have many refunds.
 Each refund and each of its entries has two amounts:
 
 - `base_amount`: in the **base currency** of the order. The admin works with this amount, and
-  the reports use it.
+  the reports and the order timeline use it.
 - `invoiced_amount`: in the **invoiced currency**, which the customer paid. The payment gateway
-  and the order timeline use it.
+  uses it.
 
 - **Refundable amount** = order total − pending refunds − completed refunds.
 - **Item:** what the customer paid for the units, after discounts and with tax. The amounts

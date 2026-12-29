@@ -223,7 +223,7 @@ All write endpoints return the order resource, as today. `OrderResource.refunds[
 
 `DashboardService` and `AnalyticsQueryService` sum `refunds.base_amount` instead of a calculation from `invoiced_amount`. A refund of 10.00 in the base currency is then always reported as 10.00. The WooCommerce import writes `base_amount` too; like the other base amounts of an imported order, it is the same number in minor units of the base currency, without exchange.
 
-The timeline keeps the invoiced amount, the same as its payment activities.
+The timeline shows the base amount too, for refunds and for completed payments. Each new entry keeps `base_amount`, `base_currency_code`, `invoiced_amount` and `currency_code`. Released entries have only `amount` in the invoiced currency; they are not changed, and `format_amount()` falls back to it.
 
 ## Risks / Trade-offs
 

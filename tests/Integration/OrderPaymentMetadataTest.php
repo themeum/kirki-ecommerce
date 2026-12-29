@@ -7,6 +7,7 @@ use Kirki\Ecommerce\App\Constants\Order\OrderAction;
 use Kirki\Ecommerce\App\Constants\Order\OrderActivityType;
 use Kirki\Ecommerce\App\Constants\Order\PaymentStatus;
 use Kirki\Ecommerce\App\Models\Order;
+use Kirki\Ecommerce\App\Models\OrderActivity as OrderActivityModel;
 use Kirki\Ecommerce\App\Payment\Facades\Payment;
 use Kirki\Ecommerce\App\Payment\PaymentManager;
 use Kirki\Ecommerce\App\Services\OrderActivityService;
@@ -410,7 +411,24 @@ class OrderPaymentMetadataTest extends RestTestCase
             'provider' => 'bank_transfer',
         ], null);
 
-        $this->assertStringContainsString('via bank_transfer.', $this->payment_completed_description());
+        $this->assertSame('Payment of $10.00 completed via bank_transfer.', $this->payment_completed_description());
+    }
+
+    /**
+     * The payment-completed activity shows the base amount, and keeps both amounts with their currencies.
+     *
+     * @return void
+     * @since 1.1.1
+     */
+    public function test_payment_completed_activity_shows_the_base_amount(): void
+    {
+        Order::where('id', $this->order_id)->update(['currency_code' => 'EUR', 'base_total' => 1000, 'invoiced_total' => 900]);
+
+        OrderManager::mark_payment_as_paid($this->order_id);
+
+        $metadata = OrderActivityModel::where('order_id', $this->order_id)->where('activity_type', OrderActivityType::PAYMENT_COMPLETED)->first()->metadata;
+        $this->assertStringStartsWith('Payment of $10.00 completed', $this->payment_completed_description());
+        $this->assertEquals([1000, 'USD', 900, 'EUR'], [$metadata['base_amount'], $metadata['base_currency_code'], $metadata['invoiced_amount'], $metadata['currency_code']]);
     }
 
     /**
