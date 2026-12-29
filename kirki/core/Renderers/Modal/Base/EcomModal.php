@@ -29,6 +29,11 @@ class EcomModal
 
         $tags->set_attribute('kirki-ecom-modal', (string) ($element['properties']['assetId'] ?? ''));
 
+        $settings = $element['properties']['settings'] ?? [];
+        if ($settings) {
+            $tags->set_attribute('data-ecom-settings', wp_json_encode($settings));
+        }
+
         return $tags->get_updated_html();
     }
 }

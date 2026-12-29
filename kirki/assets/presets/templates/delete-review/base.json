@@ -33,7 +33,12 @@
 				},
 				"assetId": "delete-review",
 				"type": "delete-review",
-				"state": "default"
+				"state": "default",
+				"settings": {
+					"closeOnClickOutside": true,
+					"closeButton": true,
+					"overlayBackground": true
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -44,9 +49,8 @@
 			],
 			"customTitle": "Review delete popup",
 			"children": [
-				"k-b73aa80e",
-				"k-e4cb61d6",
-				"k-53dd6939"
+				"k-75c3354d",
+				"k-6b77c70d"
 			]
 		},
 		"k-b73aa80e": {
@@ -60,12 +64,13 @@
 			"className": "",
 			"source": "kirki",
 			"id": "k-b73aa80e",
-			"parentId": "k-5c71efe7",
+			"parentId": "k-6b77c70d",
 			"styleIds": [
 				"k-184dd191"
 			],
 			"children": [
-				"k-34984cd7"
+				"k-34984cd7",
+				"k-903e82b4"
 			],
 			"customTitle": "Header"
 		},
@@ -100,7 +105,7 @@
 			"className": "",
 			"source": "kirki",
 			"id": "k-e4cb61d6",
-			"parentId": "k-5c71efe7",
+			"parentId": "k-6b77c70d",
 			"styleIds": [
 				"k-c14d30c4"
 			],
@@ -141,7 +146,7 @@
 			"className": "",
 			"source": "kirki",
 			"id": "k-53dd6939",
-			"parentId": "k-5c71efe7",
+			"parentId": "k-6b77c70d",
 			"styleIds": [
 				"k-572ed2c8"
 			],
@@ -160,7 +165,7 @@
 				"tag": "button",
 				"attributes": {
 					"type": "button",
-					"data-ecom-close": "true"
+					"data-ecom-cancel": "true"
 				}
 			},
 			"className": "",
@@ -252,6 +257,93 @@
 				"k-1c831af5"
 			],
 			"customTitle": "Error"
+		},
+		"k-75c3354d": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-meta",
+			"title": "Overlay",
+			"properties": {
+				"tag": "div",
+				"type": "overlay",
+				"contents": [
+					""
+				],
+				"manualDelete": false
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-75c3354d",
+			"parentId": "k-5c71efe7",
+			"styleIds": [
+				"k-30341cde"
+			]
+		},
+		"k-6b77c70d": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Div",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-6b77c70d",
+			"parentId": "k-5c71efe7",
+			"styleIds": [
+				"k-01c80b8c"
+			],
+			"customTitle": "Content",
+			"children": [
+				"k-b73aa80e",
+				"k-e4cb61d6",
+				"k-53dd6939"
+			]
+		},
+		"k-903e82b4": {
+			"visibility": true,
+			"collapse": false,
+			"name": "button",
+			"title": "Button",
+			"properties": {
+				"tag": "button",
+				"attributes": {
+					"type": "button",
+					"data-ecom-close": "true",
+					"aria-label": "Close"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-903e82b4",
+			"parentId": "k-b73aa80e",
+			"styleIds": [
+				"k-07173dd5"
+			],
+			"customTitle": "Close",
+			"children": [
+				"k-b62ccf2a"
+			]
+		},
+		"k-b62ccf2a": {
+			"visibility": true,
+			"collapse": false,
+			"name": "svg",
+			"title": "Vector",
+			"properties": {
+				"tag": "svg",
+				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\"><path d=\"M4 4l12 12M16 4L4 16\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>",
+				"name": "Close",
+				"attributes": []
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-b62ccf2a",
+			"parentId": "k-903e82b4",
+			"styleIds": [
+				"k-68e1186a"
+			]
 		}
 	},
 	"styles": {
@@ -260,7 +352,7 @@
 			"type": "class",
 			"name": "k 9d8e9745",
 			"variant": {
-				"md": "font-family:Inter;letter-spacing:-1%;position:relative;display:flex;flex-direction:column;box-sizing:border-box;width:calc(100% - 32px);max-width:420px;height:max-content;max-height:90vh;margin:auto;padding:0px;border:1px solid #e4e4e7;border-radius:16px;background-color:#ffffff;color:#18181b;box-shadow:0 16px 48px rgba(24,24,27,0.16),0 2px 8px rgba(24,24,27,0.06);overflow:hidden;"
+				"md": "font-family:Inter;letter-spacing:-1%;position:relative;box-sizing:border-box;width:calc(100% - 32px);max-width:420px;height:max-content;max-height:90vh;margin:auto;padding:0px;border:none;background-color:transparent;color:#18181b;overflow:visible;"
 			}
 		},
 		"k-184dd191": {
@@ -268,7 +360,7 @@
 			"type": "class",
 			"name": "k 184dd191",
 			"variant": {
-				"md": "display:flex;align-items:center;padding:24px 24px 0px 24px;"
+				"md": "display:flex;align-items:center;justify-content:space-between;padding:24px 24px 0px 24px;"
 			}
 		},
 		"k-10b34a0a": {
@@ -327,6 +419,38 @@
 			"name": "k 1c831af5",
 			"variant": {
 				"md": "font-family:Inter;font-size:13px;line-height:20px;color:#b91c1c;"
+			}
+		},
+		"k-30341cde": {
+			"id": "k-30341cde",
+			"type": "class",
+			"name": "k 30341cde",
+			"variant": {
+				"md": "position:fixed;inset:0;z-index:0;background-color:rgba(0,0,0,0.5);height:auto;backdrop-filter:blur(2px);"
+			}
+		},
+		"k-01c80b8c": {
+			"id": "k-01c80b8c",
+			"type": "class",
+			"name": "k 01c80b8c",
+			"variant": {
+				"md": "position:relative;display:flex;flex-direction:column;box-sizing:border-box;width:100%;max-height:90vh;border:1px solid #e4e4e7;border-radius:16px;background-color:#ffffff;box-shadow:0 16px 48px rgba(24,24,27,0.16),0 2px 8px rgba(24,24,27,0.06);overflow:hidden;"
+			}
+		},
+		"k-07173dd5": {
+			"id": "k-07173dd5",
+			"type": "class",
+			"name": "k 07173dd5",
+			"variant": {
+				"md": "display:flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0px;border:none;background-color:transparent;color:#52525b;cursor:pointer;"
+			}
+		},
+		"k-68e1186a": {
+			"id": "k-68e1186a",
+			"type": "class",
+			"name": "k 68e1186a",
+			"variant": {
+				"md": "width:18px;height:18px;"
 			}
 		}
 	},

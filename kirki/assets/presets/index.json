@@ -855,7 +855,7 @@
 		},
 		{
 			"id": "delete-review",
-			"version": "1.0.4",
+			"version": "1.0.5",
 			"category": {
 				"id": "product-list",
 				"title": "Product list",

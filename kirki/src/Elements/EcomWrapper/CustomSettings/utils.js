@@ -101,8 +101,9 @@ export const toggleOverlay = (wrapperId, enabled, { type, customAttributes } = {
 		return;
 	}
 	const overlayId = findOverlayMeta(wrapper);
-	// The filter drawer positions its content inside the overlay frame.
-	const manageContentPosition = type !== 'filter-drawer';
+	// A modal's card already sits above the overlay, like the filter drawer's panel.
+	const isModal = wrapper.name === 'kirki-ecom-modal';
+	const manageContentPosition = type !== 'filter-drawer' && !isModal;
 
 	if (manageContentPosition && enabled && !overlayId) {
 		const contentId = (wrapper.children || []).find((id) => {
@@ -151,7 +152,9 @@ export const toggleOverlay = (wrapperId, enabled, { type, customAttributes } = {
 			index: 0,
 			properties: { tag: 'div', type: 'overlay', contents: [''], manualDelete: false, ...(customAttributes && { customAttributes }) },
 			changeSelectedElement: false,
-			styleVariant: { md: getOverlayStyle(type ?? wrapper.properties?.type) },
+			styleVariant: {
+				md: getOverlayStyle(type ?? wrapper.properties?.type) + (isModal ? 'backdrop-filter:blur(2px);' : ''),
+			},
 		});
 	} else if (!enabled && overlayId) {
 		kirki.deleteElement({ elementId: overlayId, forceDelete: true, changeElementSelector: false });
