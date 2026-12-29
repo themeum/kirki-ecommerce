@@ -1,0 +1,393 @@
+{
+	"root": "k-26b846ac",
+	"blocks": {
+		"k-26b846ac": {
+			"visibility": true,
+			"collapse": false,
+			"name": "states",
+			"title": "States",
+			"properties": {
+				"tag": "div",
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "delete-review"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-26b846ac",
+			"parentId": "body",
+			"styleIds": [],
+			"children": [
+				"k-5c71efe7"
+			]
+		},
+		"k-5c71efe7": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-modal",
+			"title": "Ecommerce modal",
+			"properties": {
+				"tag": "dialog",
+				"attributes": {
+					"aria-label": "Delete review"
+				},
+				"assetId": "delete-review",
+				"type": "delete-review",
+				"state": "default"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-5c71efe7",
+			"parentId": "k-26b846ac",
+			"styleIds": [
+				"k-9d8e9745"
+			],
+			"customTitle": "Review delete popup",
+			"children": [
+				"k-b73aa80e",
+				"k-e4cb61d6",
+				"k-53dd6939"
+			]
+		},
+		"k-b73aa80e": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Div",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-b73aa80e",
+			"parentId": "k-5c71efe7",
+			"styleIds": [
+				"k-184dd191"
+			],
+			"children": [
+				"k-34984cd7"
+			],
+			"customTitle": "Header"
+		},
+		"k-34984cd7": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "h2",
+				"contents": [
+					"Delete review"
+				]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-34984cd7",
+			"parentId": "k-b73aa80e",
+			"styleIds": [
+				"k-10b34a0a"
+			],
+			"customTitle": "Title"
+		},
+		"k-e4cb61d6": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Div",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-e4cb61d6",
+			"parentId": "k-5c71efe7",
+			"styleIds": [
+				"k-c14d30c4"
+			],
+			"children": [
+				"k-88c35a7f",
+				"k-351de081"
+			],
+			"customTitle": "Body"
+		},
+		"k-88c35a7f": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "p",
+				"contents": [
+					"Delete your review of this product? You cannot undo this. You can write a new review later."
+				]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-88c35a7f",
+			"parentId": "k-e4cb61d6",
+			"styleIds": [
+				"k-a3fcabb8"
+			],
+			"customTitle": "Message"
+		},
+		"k-53dd6939": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Div",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-53dd6939",
+			"parentId": "k-5c71efe7",
+			"styleIds": [
+				"k-572ed2c8"
+			],
+			"children": [
+				"k-db1f1f23",
+				"k-5199445c"
+			],
+			"customTitle": "Actions"
+		},
+		"k-db1f1f23": {
+			"visibility": true,
+			"collapse": false,
+			"name": "button",
+			"title": "Button",
+			"properties": {
+				"tag": "button",
+				"attributes": {
+					"type": "button",
+					"data-ecom-close": "true"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-db1f1f23",
+			"parentId": "k-53dd6939",
+			"styleIds": [
+				"k-7561ce57"
+			],
+			"children": [
+				"k-de95f1a6"
+			],
+			"customTitle": "Cancel"
+		},
+		"k-de95f1a6": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": [
+					"Cancel"
+				]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-de95f1a6",
+			"parentId": "k-db1f1f23",
+			"styleIds": []
+		},
+		"k-5199445c": {
+			"visibility": true,
+			"collapse": false,
+			"name": "button",
+			"title": "Button",
+			"properties": {
+				"tag": "button",
+				"attributes": {
+					"type": "button",
+					"data-ecom-confirm": "true"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-5199445c",
+			"parentId": "k-53dd6939",
+			"styleIds": [
+				"k-f648f1f6"
+			],
+			"children": [
+				"k-636f3fe9"
+			],
+			"customTitle": "Delete"
+		},
+		"k-636f3fe9": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": [
+					"Delete"
+				]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-636f3fe9",
+			"parentId": "k-5199445c",
+			"styleIds": []
+		},
+		"k-351de081": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Div",
+			"properties": {
+				"tag": "div",
+				"attributes": {
+					"role": "alert"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-351de081",
+			"parentId": "k-e4cb61d6",
+			"styleIds": [
+				"k-1c831af5"
+			],
+			"customTitle": "Error"
+		}
+	},
+	"styles": {
+		"k-9d8e9745": {
+			"id": "k-9d8e9745",
+			"type": "class",
+			"name": "k 9d8e9745",
+			"variant": {
+				"md": "font-family:Inter;letter-spacing:-1%;position:relative;display:flex;flex-direction:column;box-sizing:border-box;width:calc(100% - 32px);max-width:420px;height:max-content;max-height:90vh;margin:auto;padding:0px;border:1px solid #e4e4e7;border-radius:16px;background-color:#ffffff;color:#18181b;box-shadow:0 16px 48px rgba(24,24,27,0.16),0 2px 8px rgba(24,24,27,0.06);overflow:hidden;"
+			}
+		},
+		"k-184dd191": {
+			"id": "k-184dd191",
+			"type": "class",
+			"name": "k 184dd191",
+			"variant": {
+				"md": "display:flex;align-items:center;padding:24px 24px 0px 24px;"
+			}
+		},
+		"k-10b34a0a": {
+			"id": "k-10b34a0a",
+			"type": "class",
+			"name": "k 10b34a0a",
+			"variant": {
+				"md": "font-family:Inter;letter-spacing:-1%;margin:0px;font-size:20px;font-weight:600;line-height:28px;color:#18181b;"
+			}
+		},
+		"k-c14d30c4": {
+			"id": "k-c14d30c4",
+			"type": "class",
+			"name": "k c14d30c4",
+			"variant": {
+				"md": "flex-grow:1;display:flex;flex-direction:column;row-gap:8px;padding:8px 24px 24px 24px;overflow-y:auto;"
+			}
+		},
+		"k-a3fcabb8": {
+			"id": "k-a3fcabb8",
+			"type": "class",
+			"name": "k a3fcabb8",
+			"variant": {
+				"md": "font-family:Inter;letter-spacing:-1%;font-size:14px;line-height:22px;color:#52525b;margin:0px;"
+			}
+		},
+		"k-572ed2c8": {
+			"id": "k-572ed2c8",
+			"type": "class",
+			"name": "k 572ed2c8",
+			"variant": {
+				"md": "display:flex;align-items:center;justify-content:flex-end;column-gap:10px;padding:16px 24px;border-top:1px solid #e4e4e7;background-color:#fafafa;"
+			}
+		},
+		"k-7561ce57": {
+			"id": "k-7561ce57",
+			"type": "class",
+			"name": "k 7561ce57",
+			"variant": {
+				"md": "font-family:Inter;letter-spacing:-1%;display:inline-flex;align-items:center;justify-content:center;padding:9px 18px;border-radius:8px;font-size:14px;line-height:22px;font-weight:500;cursor:pointer;background-color:#ffffff;color:#18181b;border:1px solid #d4d4d8;",
+				"md_hover": "background-color:#f4f4f5;border-color:#a1a1aa;"
+			}
+		},
+		"k-f648f1f6": {
+			"id": "k-f648f1f6",
+			"type": "class",
+			"name": "k f648f1f6",
+			"variant": {
+				"md": "font-family:Inter;letter-spacing:-1%;display:inline-flex;align-items:center;justify-content:center;padding:9px 18px;border-radius:8px;font-size:14px;line-height:22px;font-weight:500;cursor:pointer;background-color:#dc2626;color:#ffffff;border:1px solid #dc2626;",
+				"md_hover": "background-color:#b91c1c;border-color:#b91c1c;"
+			}
+		},
+		"k-1c831af5": {
+			"id": "k-1c831af5",
+			"type": "class",
+			"name": "k 1c831af5",
+			"variant": {
+				"md": "font-family:Inter;font-size:13px;line-height:20px;color:#b91c1c;"
+			}
+		}
+	},
+	"customFonts": {
+		"Inter": {
+			"fontUrl": "https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap",
+			"family": "Inter",
+			"variants": [
+				"100",
+				"200",
+				"300",
+				"regular",
+				"500",
+				"600",
+				"700",
+				"800",
+				"900",
+				"100italic",
+				"200italic",
+				"300italic",
+				"italic",
+				"500italic",
+				"600italic",
+				"700italic",
+				"800italic",
+				"900italic"
+			],
+			"subsets": [
+				"cyrillic",
+				"cyrillic-ext",
+				"greek",
+				"greek-ext",
+				"latin",
+				"latin-ext",
+				"vietnamese"
+			],
+			"version": "v20",
+			"lastModified": "2025-09-10",
+			"files": {
+				"100": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyeMZhrib2Bg-4.ttf",
+				"200": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyfMZhrib2Bg-4.ttf",
+				"300": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuOKfMZhrib2Bg-4.ttf",
+				"500": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZhrib2Bg-4.ttf",
+				"600": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZhrib2Bg-4.ttf",
+				"700": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZhrib2Bg-4.ttf",
+				"800": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZhrib2Bg-4.ttf",
+				"900": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuBWYMZhrib2Bg-4.ttf",
+				"regular": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZhrib2Bg-4.ttf",
+				"100italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTc2dphjZ-Ek-7MeA.ttf",
+				"200italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTcWdthjZ-Ek-7MeA.ttf",
+				"300italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTch9thjZ-Ek-7MeA.ttf",
+				"italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTc2dthjZ-Ek-7MeA.ttf",
+				"500italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTc69thjZ-Ek-7MeA.ttf",
+				"600italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTcB9xhjZ-Ek-7MeA.ttf",
+				"700italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTcPtxhjZ-Ek-7MeA.ttf",
+				"800italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTcWdxhjZ-Ek-7MeA.ttf",
+				"900italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTccNxhjZ-Ek-7MeA.ttf"
+			},
+			"category": "sans-serif",
+			"kind": "webfonts#webfont",
+			"menu": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZlhjQ.ttf"
+		}
+	}
+}
