@@ -97,7 +97,7 @@ export const RefundSchema = z.object({
   transaction_id: z.string().nullish(),
   status: RefundStatusSchema,
   created_at: z.string().nullish(),
-  created_by: z.number().nullish(),
+  created_by: z.coerce.number().nullish(),
 });
 
 export type Refund = z.infer<typeof RefundSchema>;

@@ -1,0 +1,72 @@
+#!/bin/sh
+# Copy source changes in payments/ to the installed gateway plugins.
+#
+#   npm run watch:payments
+#
+# Runs in the php container. Each second it compares every installed gateway
+# with its source and copies the differences, one way only. It copies, because
+# a plugin delete in WordPress follows a symlink and erases the source.
+#
+#   watch-payments [--once] [plugins folder]
+set -u
+
+ONCE=''
+if [ "${1:-}" = --once ]; then
+	ONCE=1
+	shift
+fi
+
+PLUGINS="${1:-/var/www/html/wp-content/plugins}"
+PAYMENTS="$PLUGINS/kirki-ecommerce/payments"
+
+# The files of a gateway, without what the build leaves out or makes itself.
+list_files() {
+	(cd "$1" && find . \( -name vendor -o -name node_modules -o -name .git \) -prune \
+		-o -type f ! -name .DS_Store ! -name composer.lock -print)
+}
+
+sync_gateway() {
+	list_files "$1" | while IFS= read -r file; do
+		cmp -s "$1/$file" "$2/$file" && continue
+		mkdir -p "$(dirname "$2/$file")"
+		cp "$1/$file" "$2/$file" && echo "copied  ${2##*/}/${file#./}"
+	done
+
+	list_files "$2" | while IFS= read -r file; do
+		[ -e "$1/$file" ] && continue
+		rm -f "$2/$file" && echo "deleted ${2##*/}/${file#./}"
+	done
+}
+
+sync_all() {
+	for installed in "$PLUGINS"/kirki-ecommerce-*; do
+		slug="${installed##*/}"
+		source="$PAYMENTS/$slug"
+
+		# No main file: the source is not on this branch, or an install is in progress.
+		[ -f "$source/$slug.php" ] && [ -f "$installed/$slug.php" ] || continue
+		[ -L "$installed" ] && continue
+
+		changes="$(sync_gateway "$source" "$installed")"
+		[ -n "$changes" ] || continue
+
+		echo "$changes"
+		# www-data of the php image, so WordPress can still update or delete the plugin.
+		chown -R 33:33 "$installed" 2>/dev/null
+	done
+}
+
+for installed in "$PLUGINS"/kirki-ecommerce-*; do
+	[ -L "$installed" ] && echo "WARNING: ${installed##*/} is a symlink, skipped. Reinstall it from the catalog."
+done
+
+if [ -n "$ONCE" ]; then
+	sync_all
+	exit 0
+fi
+
+echo "Watching payments/ for the installed gateways. Press Ctrl+C to stop."
+while :; do
+	sync_all
+	sleep 1
+done
