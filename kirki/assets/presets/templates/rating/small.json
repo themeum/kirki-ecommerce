@@ -64,7 +64,7 @@
 				"library": "ecommerce",
 				"sourceId": "kirki-ecommerce",
 				"assetId": "rating-stars",
-				"assetVariantId": "small"
+				"assetVariantId": "base"
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
