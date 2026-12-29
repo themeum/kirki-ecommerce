@@ -194,7 +194,7 @@
 			"type": "class",
 			"name": "k-419uxk1i",
 			"variant": {
-				"md": "display:flex;align-items:center;column-gap:3px;width:max-content;height:max-content;row-gap:3px;"
+				"md": "display:flex;align-items:center;column-gap:0px;width:max-content;height:max-content;row-gap:0px;"
 			}
 		},
 		"k-6trp6tts": {

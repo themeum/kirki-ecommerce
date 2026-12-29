@@ -11,7 +11,7 @@
 				"library": "ecommerce",
 				"sourceId": "kirki-ecommerce",
 				"assetId": "filter-list-item",
-				"assetVariantId": "base"
+				"assetVariantId": "secondary"
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -256,8 +256,7 @@
 			"type": "class",
 			"name": "k b0365wrh",
 			"variant": {
-				"md": "display:flex;column-gap:20px;white-space:nowrap;",
-				"mobile": "display:grid;grid-template-columns:1fr 1fr;row-gap:8px;"
+				"md": "display:flex;flex-wrap:wrap;column-gap:8px;row-gap:8px;white-space:nowrap;"
 			}
 		},
 		"k-fpcq07gt": {

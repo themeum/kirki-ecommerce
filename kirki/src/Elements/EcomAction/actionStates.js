@@ -11,10 +11,6 @@ export const ACTION_STATES = {
 		{ value: 'login', label: __('Login', 'kirki-ecommerce') },
 		{ value: 'blocked', label: __('Blocked', 'kirki-ecommerce') },
 	],
-	'delete-review': [
-		{ value: 'default', label: __('Default', 'kirki-ecommerce') },
-		{ value: 'confirm', label: __('Confirm', 'kirki-ecommerce') },
-	],
 };
 
 /** @returns {string} The state the canvas shows for an action element. */
