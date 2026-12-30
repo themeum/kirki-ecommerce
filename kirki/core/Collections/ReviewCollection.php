@@ -60,10 +60,10 @@ class ReviewCollection extends CollectionSource
             ['id' => 'content', 'title' => __('Review', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'author_name', 'title' => __('Author', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'time_ago', 'title' => __('Time ago', 'kirki-ecommerce'), 'type' => 'text'],
-            ['id' => 'created_at', 'title' => __('Created at', 'kirki-ecommerce'), 'type' => 'text'],
+            ['id' => 'created_at', 'title' => __('Created at', 'kirki-ecommerce'), 'type' => 'text', 'filter_type' => 'date'],
             ['id' => 'reply_content', 'title' => __('Reply', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'reply_author', 'title' => __('Reply author', 'kirki-ecommerce'), 'type' => 'text'],
-            ['id' => 'reply_created_at', 'title' => __('Reply date', 'kirki-ecommerce'), 'type' => 'text'],
+            ['id' => 'reply_created_at', 'title' => __('Reply date', 'kirki-ecommerce'), 'type' => 'text', 'filter_type' => 'date'],
             ['id' => 'reply_time_ago', 'title' => __('Reply time ago', 'kirki-ecommerce'), 'type' => 'text'],
         ];
     }
