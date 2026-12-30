@@ -110,6 +110,11 @@ sandbox check tasks. Do not guess.
 - Return URLs: success, fail, cancel. GET or POST? Which fields come back?
 - Webhook / IPN: does it exist, how is it set up (per request, dashboard, or
   API), what events, and what is its retry policy?
+- Does the webhook **guarantee** a payment event for every end state (paid,
+  failed, expired, for every payment method), and does the gateway retry a
+  failed delivery? Quote the docs. Do two pages disagree? Write both. Show this
+  answer to the user with the question in SKILL.md step 3 (webhook only, or
+  scheduled checks).
 - Signature: algorithm, which bytes are signed (raw body, sorted fields),
   where the signature is, and a test vector from the docs. Is it an AWS SNS
   envelope (then the message holds no state, and the store must read the
@@ -144,15 +149,15 @@ sandbox check tasks. Do not guess.
 
 Finish with a short table in `design.md`:
 
-| Item | Decision |
-|---|---|
-| Pattern | A / B / C / D |
-| Reference gateway to copy | SSLCommerz / bKash |
-| Confirmation | query API / signed webhook / IPN + query / polling |
-| Attempt id | format and the field that echoes it |
-| Amount format | minor / decimal at currency scale / fixed 2 decimals |
-| `supported_currencies()` | list or `[]` |
-| Refund | sync / async + refund webhook / async + check job (no refund webhook) / not supported (throws) |
-| Webhook events and retry rule | events for paid, failed, expired, refund; retry count and delay |
-| Check job | no (default, when a webhook covers the state) / yes, and which reason from `lifecycle.md` section 7 |
-| Core changes needed | none, or stop and ask |
+| Item                          | Decision                                                                                            |
+| ----------------------------- | --------------------------------------------------------------------------------------------------- |
+| Pattern                       | A / B / C / D                                                                                       |
+| Reference gateway to copy     | SSLCommerz / bKash                                                                                  |
+| Confirmation                  | query API / signed webhook / IPN + query / polling                                                  |
+| Attempt id                    | format and the field that echoes it                                                                 |
+| Amount format                 | minor / decimal at currency scale / fixed 2 decimals                                                |
+| `supported_currencies()`      | list or `[]`                                                                                        |
+| Refund                        | sync / async + refund webhook / async + check job (no refund webhook) / not supported (throws)      |
+| Webhook events and retry rule | events for paid, failed, expired, refund; retry count and delay                                     |
+| Check job                     | no (default, when a webhook covers the state) / yes, and which reason from `lifecycle.md` section 7 |
+| Core changes needed           | none, or stop and ask                                                                               |

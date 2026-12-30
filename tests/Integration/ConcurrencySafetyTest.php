@@ -37,6 +37,7 @@ use Kirki\Ecommerce\Payments\AmazonpaySigner;
 use Kirki\Ecommerce\Payments\Billplz;
 use Kirki\Ecommerce\Payments\Braintree;
 use Kirki\Ecommerce\Payments\BraintreeClient;
+use Kirki\Ecommerce\Payments\Globalpayments;
 use Kirki\Ecommerce\Payments\Mercadopago;
 use Kirki\Ecommerce\Payments\MercadopagoClient;
 use Kirki\Ecommerce\Payments\Paytabs;
@@ -49,6 +50,7 @@ use Kirki\Ecommerce\Payments\XenditTransactionBuilder;
 use Kirki\Ecommerce\Payments\Bkash;
 use Kirki\Ecommerce\Payments\BkashRejectedException;
 use Kirki\Ecommerce\Payments\Clearpay;
+use Kirki\Ecommerce\Payments\Omise;
 use Kirki\Ecommerce\Payments\Sslcommerz;
 use Kirki\Ecommerce\Payments\SslcommerzClient;
 use Kirki\Ecommerce\Framework\Supports\Facades\Option;
@@ -692,6 +694,53 @@ class ConcurrencySafetyTest extends RestTestCase
     }
 
     /**
+     * Two Global Payments confirmations of one captured transaction settle the order once.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_two_globalpayments_settlements_of_one_payment_apply_once(): void
+    {
+        $id = $this->create_order()['id'];
+        Order::where('id', $id)->update(['payment_provider' => 'global-payments']);
+        OrderFacade::set_payment_metadata($id, wp_json_encode(['attempt' => $id . '-a1b2c3d4e5f6']));
+        $order = Order::find($id);
+        $transaction = ['id' => 'TRN_1', 'status' => 'CAPTURED', 'amount' => (string) (int) $order->invoiced_total, 'currency' => $order->currency_code];
+        $provider = $this->globalpayments_provider();
+
+        $this->assertSame('global-payments', $provider->id());
+        $this->assertSame('paid', $provider->settle($id, 'TRN_1', $transaction));
+        $paid_at = Order::find($id)->paid_at;
+        $this->assertSame('already_paid', $provider->settle($id, 'TRN_1', $transaction));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertEquals($paid_at, Order::find($id)->paid_at);
+        $this->assertSame('TRN_1', Order::find($id)->payment_transaction_id);
+        $this->assertSame($id . '-a1b2c3d4e5f6', Order::find($id)->payment_metadata['gateway']['attempt']);
+        $this->assertSame(1, $this->payment_completed_count($id));
+    }
+
+    /**
+     * Make a Global Payments provider that exposes its settlement path.
+     *
+     * @return Globalpayments
+     * @since 1.0.0
+     */
+    protected function globalpayments_provider()
+    {
+        foreach (['GlobalpaymentsConstant', 'Globalpayments'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-global-payments/src/' . $class . '.php';
+        }
+
+        return new class extends Globalpayments {
+            public function settle(int $order_id, string $transaction_id, array $transaction): string
+            {
+                return $this->apply_settlement($order_id, $transaction_id, $transaction);
+            }
+        };
+    }
+
+    /**
      * The real Amazon Pay provider registers under its own ID as an online provider.
      *
      * @return void
@@ -997,6 +1046,86 @@ class ConcurrencySafetyTest extends RestTestCase
                 return (string) $this->settings_key;
             }
         };
+    }
+
+    /**
+     * The real Omise provider registers under its own ID as an online provider.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_omise_provider_has_its_id(): void
+    {
+        $provider = $this->omise_provider();
+
+        $this->assertSame('omise', $provider->id());
+        $this->assertFalse($provider->is_offline());
+    }
+
+    /**
+     * Two Omise confirmations of one successful charge settle the order once.
+     *
+     * @return void
+     * @since 1.0.0
+     */
+    public function test_two_omise_settlements_of_one_charge_apply_once(): void
+    {
+        $id = $this->create_order()['id'];
+        OrderFacade::set_payment_metadata($id, wp_json_encode(['attempt' => 'ATTEMPT-1']));
+        $charge = $this->omise_charge($id);
+        $provider = $this->omise_provider();
+
+        $this->assertSame('paid', $provider->settle($id, $charge));
+        $paid_at = Order::find($id)->paid_at;
+        $this->assertSame('already_paid', $provider->settle($id, $charge));
+
+        $this->assertSame(PaymentStatus::PAID, Order::find($id)->payment_status);
+        $this->assertEquals($paid_at, Order::find($id)->paid_at);
+        $this->assertSame('chrg_test_1', Order::find($id)->payment_transaction_id);
+        $this->assertSame('ATTEMPT-1', Order::find($id)->payment_metadata['gateway']['attempt']);
+        $this->assertSame('chrg_test_1', Order::find($id)->payment_metadata['gateway']['charge_id']);
+        $this->assertSame(1, $this->payment_completed_count($id));
+    }
+
+    /**
+     * Make an Omise provider that exposes its settlement path.
+     *
+     * @return Omise
+     * @since 1.0.0
+     */
+    protected function omise_provider()
+    {
+        foreach (['OmiseConstant', 'OmiseRejectedException', 'OmiseUnknownResultException', 'OmiseClient', 'OmiseTransactionBuilder', 'OmiseApplePay', 'OmiseQrPopup', 'Omise', 'OmiseMethodProvider'] as $class) {
+            require_once dirname(__DIR__, 2) . '/payments/kirki-ecommerce-omise/src/' . $class . '.php';
+        }
+
+        return new class extends Omise {
+            public function settle(int $order_id, array $charge): string
+            {
+                return $this->apply_settlement($order_id, $charge);
+            }
+        };
+    }
+
+    /**
+     * Make an Omise successful charge that matches an order.
+     *
+     * @param int $order_id Order ID.
+     * @return array<string, mixed>
+     * @since 1.0.0
+     */
+    protected function omise_charge(int $order_id): array
+    {
+        $order = Order::find($order_id);
+
+        return [
+            'id' => 'chrg_test_1',
+            'status' => 'successful',
+            'paid' => true,
+            'amount' => (int) $order->invoiced_total,
+            'currency' => strtolower($order->currency_code),
+            'metadata' => ['order_id' => (string) $order_id, 'attempt' => 'ATTEMPT-1'],
+        ];
     }
 
     /**

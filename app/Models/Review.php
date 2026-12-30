@@ -4,6 +4,7 @@ namespace Kirki\Ecommerce\App\Models;
 
 defined('ABSPATH') || exit;
 
+use Kirki\Ecommerce\App\Constants\Review\ReviewReplyAuthor;
 use Kirki\Ecommerce\App\Constants\Review\ReviewStatus;
 use Kirki\Ecommerce\Framework\Database\Query\Model;
 use Kirki\Ecommerce\Framework\Database\Query\QueryBuilder;
@@ -103,5 +104,34 @@ class Review extends Model
     public function scope_approved(QueryBuilder $query)
     {
         return $query->where($this->get_table() . '.status', ReviewStatus::APPROVED);
+    }
+
+    /**
+     * Limit the query to approved reviews that wait for the store: the newest reply, if any, is not a store reply.
+     *
+     * That is a review with no reply, with only customer replies, or with a customer reply after the last store reply.
+     * Reply IDs grow with time, so the newest reply has the highest ID.
+     *
+     * @since 1.1.0
+     *
+     * @param QueryBuilder $query The query being built.
+     * @return QueryBuilder
+     */
+    public function scope_needs_reply(QueryBuilder $query)
+    {
+        $reviews = $this->get_table();
+        $replies = ReviewReply::get_table_name();
+
+        return $query->approved()->where_not_exists(function (QueryBuilder $store) use ($reviews, $replies) {
+            $store->from($replies . ' as store_reply')
+                ->where_column('store_reply.review_id', $reviews . '.id')
+                ->where('store_reply.author_type', ReviewReplyAuthor::STORE)
+                ->where_not_exists(function (QueryBuilder $customer) use ($replies) {
+                    $customer->from($replies . ' as customer_reply')
+                        ->where_column('customer_reply.review_id', 'store_reply.review_id')
+                        ->where('customer_reply.author_type', ReviewReplyAuthor::CUSTOMER)
+                        ->where_column('customer_reply.id', '>', 'store_reply.id');
+                });
+        });
     }
 }

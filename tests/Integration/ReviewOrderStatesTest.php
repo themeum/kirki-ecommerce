@@ -6,8 +6,10 @@ use Kirki\Ecommerce\App\Constants\Order\FulfillmentStatus;
 use Kirki\Ecommerce\App\Constants\Product\ProductStatus;
 use Kirki\Ecommerce\App\Constants\Review\ReviewStatus;
 use Kirki\Ecommerce\App\Models\Order;
+use Kirki\Ecommerce\App\Models\Product;
 use Kirki\Ecommerce\App\Models\Review;
 use Kirki\Ecommerce\App\Services\ReviewEligibilityService;
+use Kirki\Ecommerce\App\Services\ReviewService;
 use Kirki\Ecommerce\Tests\Support\CreatesReviewFixtures;
 use Kirki\Ecommerce\Tests\Support\CreatesTestProducts;
 use Kirki\Ecommerce\Tests\Support\RestTestCase;
@@ -81,6 +83,29 @@ class ReviewOrderStatesTest extends RestTestCase
         $this->assertSame(3, $state['reviewed_count']);
         $this->assertSame(4.3, $state['rating']);
         $this->assertSame([], $state['products']);
+    }
+
+    public function test_each_product_carries_the_purchase_of_its_order(): void
+    {
+        $order = $this->create_order_for_user($this->user_id, [$this->product_ids[0], $this->product_ids[1]], ['delivered_at' => '2026-12-12 10:00:00']);
+        $this->order_item_of($order, $this->product_ids[0])->update(['variant_name' => 'Blue · L']);
+
+        $purchases = array_column($this->states([$order])[$order->id]['products'], 'purchase', 'id');
+        $delivered_on = wp_date(get_option('date_format'), strtotime('2026-12-12 10:00:00 UTC'));
+
+        $this->assertSame(['order_number' => $order->order_number, 'delivered_on' => $delivered_on, 'variant' => 'Blue · L'], $purchases[$this->product_ids[0]]);
+        $this->assertNull($purchases[$this->product_ids[1]]['variant']);
+    }
+
+    public function test_product_page_window_has_a_purchase_only_for_a_buyer(): void
+    {
+        $this->configure_reviews(['review_permission' => 'logged_in']);
+        $section = fn() => app(ReviewService::class)->storefront_section(Product::find($this->product_ids[0]), $this->user_id);
+
+        $this->assertNull($section()['purchase']);
+
+        $order = $this->create_order_for_user($this->user_id, [$this->product_ids[0]]);
+        $this->assertSame($order->order_number, $section()['purchase']['order_number']);
     }
 
     public function test_repeat_order_lists_the_reviews_older_than_its_delivery(): void

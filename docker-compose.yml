@@ -37,6 +37,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-wordpress}
       DB_HOST: mariadb
       WP_URL: ${WP_URL:-http://localhost:20100}
+      ENABLE_PROXY: ${ENABLE_PROXY:-off}
       KECOM_WEBHOOK_BASE_URL: ${KECOM_WEBHOOK_BASE_URL:-http://localhost:20100}
       KIRKI_ECOMMERCE_PAYMENT_CATALOG_URL: ${KIRKI_ECOMMERCE_PAYMENT_CATALOG_URL:-}
       VITE_PORT: ${VITE_PORT:-5173}
@@ -97,6 +98,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-wordpress}
       DB_HOST: mariadb
       WP_URL: ${WP_URL:-http://localhost:20100}
+      ENABLE_PROXY: ${ENABLE_PROXY:-off}
       KECOM_WEBHOOK_BASE_URL: ${KECOM_WEBHOOK_BASE_URL:-http://localhost:20100}
       KIRKI_ECOMMERCE_PAYMENT_CATALOG_URL: ${KIRKI_ECOMMERCE_PAYMENT_CATALOG_URL:-}
     depends_on:
@@ -124,6 +126,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-wordpress}
       DB_HOST: mariadb
       WP_URL: ${WP_URL:-http://localhost:20100}
+      ENABLE_PROXY: ${ENABLE_PROXY:-off}
       KECOM_WEBHOOK_BASE_URL: ${KECOM_WEBHOOK_BASE_URL:-http://localhost:20100}
       KIRKI_ECOMMERCE_PAYMENT_CATALOG_URL: ${KIRKI_ECOMMERCE_PAYMENT_CATALOG_URL:-}
       WP_TITLE: ${WP_TITLE:-Kirki Ecommerce Dev}

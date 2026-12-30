@@ -22,5 +22,30 @@
 			"cart",
 			"page"
 		]
+	},
+	{
+		"id": "view-cart",
+		"label": "element-group",
+		"title": "View Cart",
+		"elements": [
+			{
+				"id": "view-cart",
+				"label": "element",
+				"title": "View Cart",
+				"elementUrl": "/view-cart/elements/view-cart.json",
+				"previewImage": "/view-cart/elements/view-cart.webp",
+				"keywords": [
+					"cart",
+					"view",
+					"icon",
+					"count",
+					"button"
+				]
+			}
+		],
+		"keywords": [
+			"cart",
+			"view"
+		]
 	}
 ]

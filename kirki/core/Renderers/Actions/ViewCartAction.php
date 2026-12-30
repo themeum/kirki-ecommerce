@@ -11,7 +11,7 @@ defined('ABSPATH') || exit;
 
 /**
  * ViewCartSettings stores settings.show, the global asset to open. The editor
- * shows the mini cart as picked when nothing is saved, so that is the default here too.
+ * shows the floating cart as picked when nothing is saved, so that is the default here too.
  * The button gets data-ecom-show and keeps href to the cart page (LinkAction) for when the
  * asset is not available, e.g. the button sits inside that same asset.
  */
@@ -19,7 +19,7 @@ class ViewCartAction extends LinkAction
 {
     use OpensGlobalAssets;
 
-    protected const DEFAULT_SHOW = 'mini-cart-overlay';
+    protected const DEFAULT_SHOW = 'floating-cart';
 
     protected function decorate(WP_HTML_Tag_Processor $tags, array $options)
     {

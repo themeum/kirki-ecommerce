@@ -30,30 +30,36 @@ The product page SHALL show the stars, the average with one decimal place, and t
 - **THEN** the page shows the stars, "4.3" and "12 reviews", and a click moves to the Customer Reviews section
 
 ### Requirement: Customer Reviews section
-While reviews are on, the product page SHALL have a separate Customer Reviews section below the product tabs. It SHALL show the total, the average, and a bar with the count for each rating from 5 to 1. Each review SHALL show the author name, a Verified Buyer icon with a tooltip when it is verified, the date, the date of the last edit when the author changed it, the stars, the title and text when they exist or the note "Rating only, no written review", and the replies of the store, oldest first. The first page of reviews SHALL be in the HTML that the server sends.
+While reviews are on, the product page SHALL have a separate Customer Reviews section below the product tabs, with the heading "Customer reviews". The section SHALL have two columns that stack on a narrow screen: a summary column and a review list column. The summary column SHALL show the average with one decimal place, stars filled to the average, "Based on N reviews", a bar with the count for each rating from 5 to 1, and the review action of the visitor. The rating bars SHALL fill in the dark text color and SHALL NOT be buttons. Colors and spacing SHALL come from the storefront design tokens.
+
+Each review card SHALL show the stars, the title when it exists, a line with the author name, the date, "Verified purchase" with a check icon when it is verified, and a "Your review" chip on the visitor's own review, then the text when it exists with "Read more" when the text is long, then the replies thread. The thread SHALL show the store replies and the customer replies of the review, oldest first. A store reply SHALL be labelled "Reply from {store name}", or "Reply from the store" when the store name is empty. A customer reply SHALL be labelled "Reply from {review author name}", or "Your reply" for the author. Each reply SHALL show its date. The first page of reviews SHALL be in the HTML that the server sends.
 
 #### Scenario: Section with reviews
 - **WHEN** a shopper opens a product with published reviews
-- **THEN** the section shows the summary, the bars and the newest reviews
+- **THEN** the section shows the summary column, the bars and the newest reviews
 
 #### Scenario: Reviews that are not published
 - **WHEN** a product also has pending, hidden and spam reviews of other customers
 - **THEN** none of them is in the list or in the numbers
 
 #### Scenario: No reviews yet
-- **WHEN** reviews are on and the product has no published review
-- **THEN** the section shows "No reviews yet" with no summary, filters or sort menu
+- **WHEN** reviews are on, the product has no published review and the visitor has no own review
+- **THEN** the summary column shows no stars and no bars, the text "No reviews yet" and "Be the first to review this product.", and the review action of the visitor; "Write a review" opens the review window
 
 #### Scenario: Store reply
-- **WHEN** a review has a reply
-- **THEN** the reply shows under the review with the store name and its date, and never the name of the administrator
+- **WHEN** a review has a store reply and the store name is "Acme"
+- **THEN** the reply shows under the review with "Reply from Acme" and its date, and never the name of the administrator
 
-#### Scenario: Edited review
-- **WHEN** the author changed the rating, title or text of a published review
-- **THEN** the review shows "Edited on" with the date of the change, below its original date
+#### Scenario: Customer reply
+- **WHEN** a review by "Priya Shah" has a store reply and then a reply by Priya
+- **THEN** the store reply shows first, then Priya's reply labelled "Reply from Priya Shah"; Priya sees "Your reply"
+
+#### Scenario: Rating bars do not filter
+- **WHEN** a shopper clicks the bar of 4 stars
+- **THEN** the list does not change
 
 #### Scenario: HTML in a review
-- **WHEN** a review title or text holds HTML or script code
+- **WHEN** a review title, text or reply holds HTML or script code
 - **THEN** it shows as plain text
 
 ### Requirement: Five reviews at a time
@@ -66,25 +72,6 @@ The section SHALL show five reviews first. While more reviews match, a "Load mor
 #### Scenario: Loading fails
 - **WHEN** the request for more reviews fails
 - **THEN** the shown reviews stay, an error message shows, and the shopper can try again
-
-### Requirement: Filter and sort the reviews
-The section SHALL have the filters All, Verified, 5 stars and Critical (1 and 2 stars), each with its count. All SHALL always show; another filter SHALL show only when its count is above zero. A click on a rating bar SHALL filter by that rating. The shopper SHALL be able to sort by most recent (the default), highest rated and lowest rated. Most recent SHALL show reviews with a title or text first, and rating-only reviews last. A new filter or sort SHALL start again with the first five reviews. The summary SHALL NOT change with the filter.
-
-#### Scenario: Critical reviews
-- **WHEN** a shopper chooses Critical
-- **THEN** only published reviews with 1 or 2 stars show
-
-#### Scenario: Rating bar
-- **WHEN** a shopper clicks the bar of 4 stars
-- **THEN** only 4-star reviews show
-
-#### Scenario: Rating-only reviews
-- **WHEN** a product has a written review and a newer review with only a rating
-- **THEN** the written review shows first, and both count in the average, the bars and the total
-
-#### Scenario: Sort
-- **WHEN** a shopper chooses "Highest rated"
-- **THEN** the 5-star reviews come first, and equal ratings are newest first
 
 ### Requirement: Reviews off hides every rating
 When the merchant turns reviews off, the storefront SHALL show no stars, no counts, no Customer Reviews section and no review button, also for products that already have reviews. The stored reviews SHALL stay, and SHALL show again when the merchant turns reviews on.
