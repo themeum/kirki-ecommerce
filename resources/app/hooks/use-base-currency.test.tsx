@@ -37,4 +37,13 @@ describe('useFormatCurrency', () => {
   it('formats a positive amount as before', () => {
     expect(format(1234.5)).toBe('$1,234.50');
   });
+
+  it('uses the given currency and never shortens it', () => {
+    settings.currency_preferences.currency_position = 'before';
+    settings.currency_preferences.currency_format = 'short';
+
+    const { result } = renderHook(() => useFormatCurrency({ code: 'JPY', symbol: '¥' }));
+
+    expect(result.current(20345)).toBe('¥20,345');
+  });
 });

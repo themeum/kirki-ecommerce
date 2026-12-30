@@ -25,6 +25,7 @@ type PaymentSummaryCardProps = PaymentSummary & {
   isShippingEditable?: boolean;
   badge?: ReactNode;
   actions?: ReactNode;
+  refunds?: ReactNode;
 };
 
 const getCouponLabel = (coupon: PaymentSummaryCoupon) => {
@@ -55,6 +56,7 @@ const PaymentSummaryCard = ({
   isShippingEditable,
   badge,
   actions,
+  refunds,
 }: PaymentSummaryCardProps) => {
   const subtotalDisplay = totals ? totals.base_items_subtotal_money_object.display : EMPTY_AMOUNT;
   const totalDisplay = totals ? totals.base_order_total_money_object.display : EMPTY_AMOUNT;
@@ -248,6 +250,8 @@ const PaymentSummaryCard = ({
               </Flex>
             </Flex>
           )}
+
+          {refunds}
         </Flex>
       </CardContent>
       {Boolean(actions) && <CardFooter>{actions}</CardFooter>}

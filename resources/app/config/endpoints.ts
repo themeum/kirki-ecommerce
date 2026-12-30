@@ -126,6 +126,10 @@ export const endpoints = {
   ORDER_EDIT: (id: string | number) => `/orders/${id}/edit`,
   ORDER_ACTION: (id: string | number) => `/orders/${id}/action`,
   ORDERS: '/orders',
+  ORDER_REFUNDABLE: (orderId: string | number) => `/orders/${orderId}/refundable`,
+  ORDER_REFUNDS: (orderId: string | number) => `/orders/${orderId}/refunds`,
+  ORDER_REFUND_ACTION: (orderId: string | number, refundId: string | number) =>
+    `/orders/${orderId}/refunds/${refundId}/action`,
   SHIPPING_METHODS: '/shipping-methods',
   CALCULATE_ORDER: '/calculate/order',
   ORDER_ACTIVITIES: (orderId: string | number) => `/orders/${orderId}/activities`,

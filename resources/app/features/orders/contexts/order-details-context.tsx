@@ -4,6 +4,7 @@ import type { UseFormReturn } from 'react-hook-form';
 import { useForm } from 'react-hook-form';
 
 import { getFulfillmentBadgeInfo, getPaymentBadgeInfo } from '@/features/orders/lib/order-badge';
+import { getRefundPaymentBadge } from '@/features/orders/lib/refund';
 import type { Order } from '@/features/orders/schemas/catalog/order';
 import type {
   OrderPartialField,
@@ -88,7 +89,9 @@ const OrderDetailsProvider = ({ children, orderId }: OrderDetailsProviderProps) 
     isFetching,
     refetch: () => void refetch(),
     form,
-    paymentBadge: order ? getPaymentBadgeInfo(order.payment_status) : undefined,
+    paymentBadge: order
+      ? (getRefundPaymentBadge(order) ?? getPaymentBadgeInfo(order.payment_status))
+      : undefined,
     fulfillmentBadge: order ? getFulfillmentBadgeInfo(order.fulfillment_status) : undefined,
     isSaving: updateMutation.isPending,
     handleSaveOrder,

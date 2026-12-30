@@ -143,11 +143,37 @@ export const RefundSchema = z.object({
   transaction_id: z.string().nullish(),
   status: RefundStatusSchema,
   created_at: z.string().nullish(),
-  created_by: z.number().nullish(),
+  created_by: z.coerce.number().nullish(),
   items: z.array(RefundItemSchema).default([]),
 });
 
 export type Refund = z.infer<typeof RefundSchema>;
+
+export const RefundableItemSchema = z.object({
+  order_item_id: z.number(),
+  product_name: z.string().nullish(),
+  variant_name: z.string().nullish(),
+  quantity: z.number(),
+  refunded_quantity: z.number(),
+  refundable_quantity: z.number(),
+  base_total_money_object: MoneyObjectSchema,
+});
+
+export type RefundableItem = z.infer<typeof RefundableItemSchema>;
+
+export const RefundableSchema = z.object({
+  can_restock: z.boolean(),
+  base_refunded_money_object: MoneyObjectSchema,
+  base_pending_money_object: MoneyObjectSchema,
+  base_refundable_money_object: MoneyObjectSchema,
+  items: z.array(RefundableItemSchema).default([]),
+  shipping: z.object({
+    is_refundable: z.boolean(),
+    base_total_money_object: MoneyObjectSchema,
+  }),
+});
+
+export type Refundable = z.infer<typeof RefundableSchema>;
 
 export const ShippingTypeSchema = z.enum(['flat_rate', 'local_pickup', 'weight']);
 

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import ActionGroup from '@/components/ui/action-group';
@@ -20,6 +21,10 @@ import FlagCard from '@/features/orders/components/order-details/flag-card';
 import ItemsTable from '@/features/orders/components/order-details/items-table';
 import MarkAsPaidDialog from '@/features/orders/components/order-details/mark-as-paid-dialog';
 import MarkAsShippedDialog from '@/features/orders/components/order-details/mark-as-shipped-dialog';
+import RefreshPaymentButton from '@/features/orders/components/order-details/refresh-payment-button';
+import CancelOrderDialog from '@/features/orders/components/order-details/refund/cancel-order-dialog';
+import RefundDialog from '@/features/orders/components/order-details/refund/refund-dialog';
+import RefundList from '@/features/orders/components/order-details/refund/refund-list';
 import TakeActionCard from '@/features/orders/components/order-details/take-action-card';
 import Timeline from '@/features/orders/components/order-details/timeline';
 import CustomerCard from '@/features/orders/components/order-form/customer-card';
@@ -30,6 +35,7 @@ import { OrderDetailsProvider } from '@/features/orders/contexts/order-details-c
 import { useOrderAction } from '@/features/orders/hooks/use-order-action';
 import { useOrderDetails } from '@/features/orders/hooks/use-order-details';
 import { getActionLabel } from '@/features/orders/lib/order-actions';
+import { canRefund } from '@/features/orders/lib/refund';
 import OrderDetailsSkeleton from '@/features/orders/skeletons/order-details-skeleton';
 import { ShowMoreIcon } from '@/icons/common';
 import { theme } from '@/theme';
@@ -64,8 +70,11 @@ const OrderDetailsContent = () => {
     isActionPending,
     isMarkAsPaidDialogOpen,
     isMarkAsShippedDialogOpen,
+    isCancelDialogOpen,
+    setIsCancelDialogOpen,
     handleAction,
   } = useOrderAction();
+  const [isRefundDialogOpen, setIsRefundDialogOpen] = useState(false);
 
   if (isLoading) {
     return <OrderDetailsSkeleton />;
@@ -168,10 +177,25 @@ const OrderDetailsContent = () => {
                 itemsCount={order.items_count}
                 shippingMethodName={order.shipping_method_name}
                 isTaxInclusive={order.is_tax_inclusive}
-                badge={<Badge variant={paymentBadge.variant}>{paymentBadge.text}</Badge>}
+                badge={
+                  <>
+                    <Badge variant={paymentBadge.variant}>{paymentBadge.text}</Badge>
+                    <RefreshPaymentButton order={order} />
+                  </>
+                }
+                refunds={
+                  order.refunds.some((refund) => refund.status !== 'cancelled') && (
+                    <RefundList order={order} />
+                  )
+                }
                 actions={
-                  paymentActions.length > 0 && (
+                  (paymentActions.length > 0 || canRefund(order)) && (
                     <ActionGroup>
+                      {canRefund(order) && (
+                        <Button variant="secondary" onClick={() => setIsRefundDialogOpen(true)}>
+                          {__('Refund', 'kirki-ecommerce')}
+                        </Button>
+                      )}
                       {paymentActions.map((action) => (
                         <Button
                           key={action}
@@ -219,6 +243,14 @@ const OrderDetailsContent = () => {
 
         {isMarkAsPaidDialogOpen && <MarkAsPaidDialog />}
       </Form>
+
+      {isRefundDialogOpen && (
+        <RefundDialog order={order} onClose={() => setIsRefundDialogOpen(false)} />
+      )}
+
+      {isCancelDialogOpen && (
+        <CancelOrderDialog order={order} onClose={() => setIsCancelDialogOpen(false)} />
+      )}
     </Page>
   );
 };

@@ -10,6 +10,7 @@ import {
   type OrderActionPayload,
   PAYMENT_ACTION_GROUP,
 } from '@/features/orders/lib/order-actions';
+import { canRefund } from '@/features/orders/lib/refund';
 import type { AddTrackingFormPayload } from '@/features/orders/schemas/forms/add-tracking-form';
 import { useOrderActionMutation } from '@/features/orders/services/order';
 import { isDefined } from '@/utils/object';
@@ -29,6 +30,8 @@ export type OrderActionContextValue = {
   setIsMarkAsPaidDialogOpen: (open: boolean) => void;
   isMarkAsShippedDialogOpen: boolean;
   setIsMarkAsShippedDialogOpen: (open: boolean) => void;
+  isCancelDialogOpen: boolean;
+  setIsCancelDialogOpen: (open: boolean) => void;
   handleAction: (action: OrderAction) => void;
   handleAddTracking: (values: AddTrackingFormPayload) => void;
   handleRemoveTracking: () => void;
@@ -46,6 +49,8 @@ const OrderActionProvider = ({ children }: OrderActionProviderProps) => {
   const [isTrackingDialogOpen, setIsTrackingDialogOpen] = useState(false);
   const [isMarkAsPaidDialogOpen, setIsMarkAsPaidDialogOpen] = useState(false);
   const [isMarkAsShippedDialogOpen, setIsMarkAsShippedDialogOpen] = useState(false);
+
+  const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
 
   const { order } = useOrderDetails();
   const actionMutation = useOrderActionMutation();
@@ -70,6 +75,11 @@ const OrderActionProvider = ({ children }: OrderActionProviderProps) => {
 
     if (action === ORDER_ACTIONS.MARK_AS_SHIPPED) {
       setIsMarkAsShippedDialogOpen(true);
+      return;
+    }
+
+    if (action === ORDER_ACTIONS.CANCEL_ORDER && order && canRefund(order)) {
+      setIsCancelDialogOpen(true);
       return;
     }
 
@@ -120,6 +130,8 @@ const OrderActionProvider = ({ children }: OrderActionProviderProps) => {
     setIsMarkAsPaidDialogOpen,
     isMarkAsShippedDialogOpen,
     setIsMarkAsShippedDialogOpen,
+    isCancelDialogOpen,
+    setIsCancelDialogOpen,
     handleAction,
     handleAddTracking,
     handleRemoveTracking,

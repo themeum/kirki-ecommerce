@@ -4,6 +4,7 @@ export const DATE_FORMATS = {
   ATOM: "yyyy-MM-dd'T'HH:mm:ssxxx",
   YEAR_MONTH_DAY: 'yyyy/MM/dd',
   HUMAN_READABLE: 'MMMM d, yyyy',
+  MONTH_DAY: 'MMM d',
   HUMAN_READABLE_MIDIUM: 'do MMM, yyyy',
   HUMAN_READABLE_SHORT: 'd MMM, yy',
   HUMAN_READABLE_WITH_TIME: 'MMM do, yyyy hh:mm a',

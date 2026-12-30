@@ -24,11 +24,12 @@ import {
   type OrderAction,
 } from '@/features/orders/lib/order-actions';
 import { getOrderStateBadgeInfo } from '@/features/orders/lib/order-badge';
+import { getRefundableAmount, hasPendingRefund } from '@/features/orders/lib/refund';
 import { isTrackingNumberAdded } from '@/features/orders/lib/shipping-tracking';
 import { theme } from '@/theme';
 import { cardStyles } from '@/theme/card-styles';
 import { isDefined } from '@/utils/object';
-import { __ } from '@/wpi18n';
+import { __, sprintf } from '@/wpi18n';
 
 const TakeActionCard = () => {
   const [selectedAction, setSelectedAction] = useState<OrderAction | null>(null);
@@ -40,7 +41,24 @@ const TakeActionCard = () => {
   }
   const availableActions = getAvailableActions(order, FULFILLMENT_ACTION_GROUP);
   const orderState = getOrderStateBadgeInfo(order);
-  const isTrackingAvailable = order.fulfillment_status === 'shipped' && order.shipping_method_type !== 'local_pickup';
+  const isRefundedBeforeShipping =
+    order.refund_summary?.refund_status === 'full' &&
+    !['shipped', 'delivered'].includes(order.fulfillment_status);
+  const isNothingLeftToRefund =
+    ['paid', 'refunded'].includes(order.payment_status) &&
+    !!order.refund_summary &&
+    getRefundableAmount(order) === 0;
+  const isTrackingAvailable =
+    order.fulfillment_status === 'shipped' &&
+    order.shipping_method_type !== 'local_pickup' &&
+    !isNothingLeftToRefund;
+  const refundHint = order.payment_provider_is_offline
+    ? __('Mark as refunded after you pay', 'kirki-ecommerce')
+    : sprintf(
+        /* translators: %s: payment provider name */
+        __('Waiting for %s', 'kirki-ecommerce'),
+        order.payment_provider_name ?? order.payment_provider ?? '',
+      );
 
   const handleUpdate = () => {
     if (!selectedAction) {
@@ -62,13 +80,21 @@ const TakeActionCard = () => {
             <Flex gap={1} align="center">
               {orderState.icon}
               <Text variant="tiny" color={orderState.textColor}>
-                {orderState.text}
+                {isRefundedBeforeShipping
+                  ? __('Refunded in full', 'kirki-ecommerce')
+                  : orderState.text}
               </Text>
             </Flex>
             <Text variant="tiny" color="subdued">
               {orderState.hintText}
             </Text>
           </Flex>
+
+          {hasPendingRefund(order) && (
+            <Text variant="tiny" color="secondary">
+              {refundHint}
+            </Text>
+          )}
 
           {isTrackingNumberAdded(order.shipping_tracking) ? (
             <TrackingInfo

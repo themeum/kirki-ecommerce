@@ -295,5 +295,4 @@ webhook secret in the Stripe settings and save.
   you delete one.
 - **No choice between a gateway refund and a manual refund.** If the gateway supports refunds,
   the refund is always sent to it.
-- **No refund email and no admin screen yet.** Customers get no message and do not see the
-  refund entries.
+- **No refund email.** Customers get no message and do not see the refund entries.

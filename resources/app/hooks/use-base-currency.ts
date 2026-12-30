@@ -47,7 +47,7 @@ const getFractionDigits = (code?: string): number => {
   return maximumFractionDigits ?? DEFAULT_FRACTION_DIGITS;
 };
 
-const useFormatCurrency = () => {
+const useFormatCurrency = (currency?: { code: string; symbol: string }) => {
   const base = useBaseCurrency();
   const preferences = useCurrencyPreferences();
 
@@ -61,10 +61,12 @@ const useFormatCurrency = () => {
     const decimalSeparator = resolveSeparator(preferences?.decimal_separator ?? '.');
     const thousandSeparator = resolveSeparator(preferences?.thousand_separator ?? ',');
     const position = preferences?.currency_position ?? 'before';
-    const symbol = base?.symbol ?? '';
-    const digits = getFractionDigits(base?.code);
+    const symbol = currency?.symbol ?? base?.symbol ?? '';
+    const digits = getFractionDigits(currency?.code ?? base?.code);
     const isCompact =
-      (preferences?.currency_format ?? 'short') === 'short' && Math.abs(value) >= COMPACT_THRESHOLD;
+      !currency &&
+      (preferences?.currency_format ?? 'short') === 'short' &&
+      Math.abs(value) >= COMPACT_THRESHOLD;
 
     const formatter = new Intl.NumberFormat(
       'en-US',
@@ -97,5 +99,5 @@ const useFormatCurrency = () => {
 };
 
 export default useBaseCurrency;
-export { useBaseCurrencySymbol, useCurrencyPreferences, useFormatCurrency };
+export { getFractionDigits, useBaseCurrencySymbol, useCurrencyPreferences, useFormatCurrency };
 export type { BaseCurrency };

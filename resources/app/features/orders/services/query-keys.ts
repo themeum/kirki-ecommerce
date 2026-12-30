@@ -19,6 +19,7 @@ const orderKeys = {
   shippingCarriers: (orderId: string | number) =>
     [...orderKeys.detail(orderId), 'shipping-carriers'] as const,
   lastUsedShippingCarrier: () => [...orderKeys.all, 'last-used-shipping-carrier'] as const,
+  refundable: (orderId: string | number) => [...orderKeys.detail(orderId), 'refundable'] as const,
 };
 
 export { orderKeys };

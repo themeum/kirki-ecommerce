@@ -51,16 +51,17 @@ type DialogContentProps = Omit<
   'className'
 > & {
   cssOverride?: CSSObject;
+  overlayCssOverride?: CSSObject;
 };
 
 const DialogContent = forwardRef<ComponentRef<typeof DialogPrimitive.Content>, DialogContentProps>(
   (props, ref) => {
-    const { cssOverride, children, ...rest } = props;
+    const { cssOverride, overlayCssOverride, children, ...rest } = props;
     const { isWpMediaFrameOpen, isWpMediaNode } = useWordpressMedia();
 
     return (
       <DialogPortal>
-        <DialogOverlay />
+        <DialogOverlay cssOverride={overlayCssOverride} />
         <DialogPrimitive.Content
           ref={ref}
           css={scopedMerge(styles.content, cssOverride)}
