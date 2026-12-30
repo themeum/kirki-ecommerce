@@ -44,17 +44,19 @@ const isSelectionInside = (elementId) => {
 };
 
 /** Follows the selection: the editor calls the listener on every store change. */
-const useSelectionInside = (elementId) => {
-	const [inside, setInside] = kirki.hooks.useState(() =>
-		isSelectionInside(elementId),
+const useSelectionInside = (elementId, enabled) => {
+	const [inside, setInside] = kirki.hooks.useState(
+		() => enabled && isSelectionInside(elementId),
 	);
 
 	kirki.hooks.useEffect(() => {
+		// Other wrappers must not re-render on a selection change: Kirki then remounts their children.
+		if (!enabled) return undefined;
 		const update = () => setInside(isSelectionInside(elementId));
 		update();
 		// Older Kirki builds have no kirki.subscribe: the list then follows the selection only on a re-render.
 		return kirki.subscribe?.(update);
-	}, [elementId]);
+	}, [elementId, enabled]);
 
 	return inside;
 };
@@ -82,7 +84,7 @@ const EcomWrapper = ({
 		: undefined;
 	const attributes = kirki.getAllAttributes(element);
 	const isDropdown = DROPDOWN_LISTS.includes(type);
-	const selected = useSelectionInside(elementId);
+	const selected = useSelectionInside(elementId, isDropdown);
 	const hideLists =
 		isDropdown &&
 		!selected &&

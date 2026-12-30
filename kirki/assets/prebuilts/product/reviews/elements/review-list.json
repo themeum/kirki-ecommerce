@@ -60,7 +60,7 @@
 								"value": "true",
 								"title": "✔ True"
 							},
-							"operand": null,
+							"operand": {"value": "", "title": ""},
 							"source": "kirki-ecommerce"
 						}
 					]
@@ -206,7 +206,7 @@
 								"value": "true",
 								"title": "✔ True"
 							},
-							"operand": null,
+							"operand": {"value": "", "title": ""},
 							"source": "kirki-ecommerce"
 						}
 					]
@@ -383,7 +383,7 @@
 								"value": "true",
 								"title": "✔ True"
 							},
-							"operand": null,
+							"operand": {"value": "", "title": ""},
 							"source": "kirki-ecommerce"
 						}
 					]

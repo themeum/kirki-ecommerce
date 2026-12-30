@@ -31,13 +31,14 @@
     color: $text-secondary;
   }
 
+  // Colors marked "darkened" mix the token with black to reach WCAG AA contrast (4.5:1).
   &-primary {
     background-color: $background-fill-secondary;
-    color: $background-fill-brand;
+    color: color-mix(in srgb, $background-fill-brand 80%, #000); // darkened
   }
 
   &-success {
-    background-color: $background-fill-success;
+    background-color: color-mix(in srgb, $background-fill-success 75%, #000); // darkened
     color: $text-light;
 
     &-light {
@@ -73,7 +74,7 @@
 
     &-light {
       background-color: $background-fill-caution-secondary;
-      color: $text-caution;
+      color: color-mix(in srgb, $text-caution 80%, #000); // darkened
     }
   }
 
@@ -83,7 +84,7 @@
 
     &-light {
       background-color: $background-fill-special-secondary;
-      color: $text-special2;
+      color: color-mix(in srgb, $text-special2 80%, #000); // darkened
     }
   }
 

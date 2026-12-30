@@ -11,6 +11,7 @@ use Kirki\Ecommerce\App\Services\ReviewEligibilityService;
 use Kirki\Ecommerce\App\Services\ReviewService;
 use Kirki\Ecommerce\App\Supports\Facades\Settings;
 use Kirki\Ecommerce\Framework\Exceptions\NotFoundException;
+use Kirki\Ecommerce\Framework\Supports\Facades\Date;
 
 use function Kirki\Ecommerce\Framework\app;
 
@@ -39,6 +40,8 @@ defined('ABSPATH') || exit;
  *     has_reply: bool,
  *     reply_content: string,          // the first reply; '' without one
  *     reply_author: string,
+ *     reply_created_at: string,       // date of the first reply; '' without one
+ *     reply_time_ago: string,         // e.g. '2 days ago'; '' without a reply
  *     replies: list<Reply>,
  * }
  * @phpstan-type Summary array{
@@ -239,13 +242,34 @@ class ReviewResource
         return $cache[$product_id];
     }
 
+    /** The author of a store reply: the store name, never the administrator who wrote it. */
+    public static function store_name(): string
+    {
+        return (string) Settings::get('general.store_name', '');
+    }
+
+    /** A UTC datetime the given number of days ago, in the format of the stored dates (editor samples). */
+    public static function days_ago(int $days): string
+    {
+        return Date::now('UTC')->sub_days($days)->to_date_time_string();
+    }
+
+    /** "3 days ago" for a stored datetime; '' without one. */
+    public static function time_ago(string $datetime): string
+    {
+        $timestamp = $datetime ? strtotime($datetime) : false;
+
+        /* translators: %s: time span, e.g. "3 days" */
+        return $timestamp ? sprintf(__('%s ago', 'kirki-ecommerce'), human_time_diff($timestamp)) : '';
+    }
+
     /**
      * @param object $review A Review model with its replies loaded.
      * @return Review
      */
     protected static function to_array($review): array
     {
-        $store_name = (string) Settings::get('general.store_name', '');
+        $store_name = static::store_name();
         $replies    = [];
         foreach ($review->replies ?: [] as $reply) {
             $replies[] = [
@@ -256,8 +280,8 @@ class ReviewResource
             ];
         }
 
-        $created_at = (string) $review->created_at;
-        $timestamp  = strtotime($created_at);
+        $created_at       = (string) $review->created_at;
+        $reply_created_at = $replies[0]['created_at'] ?? '';
 
         return [
             'id'            => (int) $review->id,
@@ -267,12 +291,13 @@ class ReviewResource
             'author_name'   => wp_strip_all_tags((string) $review->author_name),
             'is_verified'   => (bool) $review->is_verified,
             'created_at'    => $created_at,
-            /* translators: %s: time span, e.g. "3 days" */
-            'time_ago'      => $timestamp ? sprintf(__('%s ago', 'kirki-ecommerce'), human_time_diff($timestamp)) : '',
+            'time_ago'      => static::time_ago($created_at),
             'is_mine'       => is_user_logged_in() && (int) $review->user_id === get_current_user_id(),
             'has_reply'     => !empty($replies),
             'reply_content' => $replies[0]['content'] ?? '',
             'reply_author'  => $replies[0]['author_name'] ?? '',
+            'reply_created_at' => $reply_created_at,
+            'reply_time_ago'   => static::time_ago($reply_created_at),
             'replies'       => $replies,
         ];
     }

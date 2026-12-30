@@ -5,16 +5,16 @@ exist any more, check the code and fix this file.
 
 ## 1. Core payment layer (`app/Payment/`)
 
-| Part                | File                                                       | What it does                                                                                                                            |
-| ------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Part                | File                                                       | What it does                                                                                                                                             |
+| ------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `PaymentProvider`   | `app/Payment/PaymentProvider.php`                          | Base class. Settings, admin fields, currencies, `pay()`, `refund()`, `webhook()`, `handle_return()`, `webhook_url()`, `has_webhook()`, `format_amount()` |
-| `PaymentManager`    | `app/Payment/PaymentManager.php`                           | Registry. Builds the list from offline methods + PayPal + the filter. `Payment::get_provider($id)`                                      |
-| `Payment` facade    | `app/Payment/Facades/Payment.php`                          | Static access to the manager                                                                                                            |
-| `WebhookController` | `app/Payment/WebhookController.php`                        | `POST /payment/webhook/{id}` -> `webhook()`; `GET /payment/webhook/{id}` -> `handle_return($request)`                                   |
-| `PaymentActionDTO`  | `app/DTO/Payment/PaymentActionDTO.php`                     | `{type, value}` that `pay()` returns                                                                                                    |
-| `PaymentActionType` | `app/Constants/Payment/PaymentActionType.php`              | `REDIRECT` (value = URL) or `HTML` (value = markup)                                                                                     |
-| `Order` facade      | `app/Facades/Order.php` -> `app/Managers/OrderManager.php` | The only way a gateway changes an order                                                                                                 |
-| PayPal              | `app/Payment/Providers/PayPal.php`                         | Built-in gateway, not in the catalog                                                                                                    |
+| `PaymentManager`    | `app/Payment/PaymentManager.php`                           | Registry. Builds the list from offline methods + PayPal + the filter. `Payment::get_provider($id)`                                                       |
+| `Payment` facade    | `app/Payment/Facades/Payment.php`                          | Static access to the manager                                                                                                                             |
+| `WebhookController` | `app/Payment/WebhookController.php`                        | `POST /payment/webhook/{id}` -> `webhook()`; `GET /payment/webhook/{id}` -> `handle_return($request)`                                                    |
+| `PaymentActionDTO`  | `app/DTO/Payment/PaymentActionDTO.php`                     | `{type, value}` that `pay()` returns                                                                                                                     |
+| `PaymentActionType` | `app/Constants/Payment/PaymentActionType.php`              | `REDIRECT` (value = URL) or `HTML` (value = markup)                                                                                                      |
+| `Order` facade      | `app/Facades/Order.php` -> `app/Managers/OrderManager.php` | The only way a gateway changes an order                                                                                                                  |
+| PayPal              | `app/Payment/Providers/PayPal.php`                         | Built-in gateway, not in the catalog                                                                                                                     |
 
 Hook name: `DevHookNames::PAYMENT_PROVIDERS` = `kirki_ecommerce_payment_providers`.
 
@@ -152,25 +152,32 @@ slug without `kirki-ecommerce-` (`sslcommerz`), and `settings_key` is the same v
 
 Every gateway is one of these. Choose one in `research.md`.
 
-|    | Pattern                                                                                                                                  | `pay()` returns                                                       | Reference                                                                           |
-| -- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| A  | Hosted page + server verify API: create a session, send the shopper there, then confirm with a server call                               | `REDIRECT` to the gateway page                                        | SSLCommerz                                                                          |
-| B  | Redirect + server execute/capture: the payment is not final until the store calls execute                                                | `REDIRECT`                                                            | bKash                                                                               |
-| C  | Signed form post: the store builds signed fields that the browser POSTs                                                                  | `HTML` auto-submit `<form>`                                           | Redsys (`RedsysSignature`), PayFast                                                 |
-| D  | JS widget, modal or hosted checkout started by the gateway's script                                                                      | `HTML` with `<script src>` + init code                                | Amazon Pay (`initCheckout` with a server-signed payload), Razorpay                  |
-| D+ | Payment fields or wallets in the store page (the gateway's iframes and sheets) give a one-time nonce; the store charges it on the server | `HTML`: an empty root, the add-on's `assets/checkout.js` and a config | Braintree (Hosted Fields, PayPal, Venmo, Apple Pay, Google Pay, local methods, ACH) |
+|     | Pattern                                                                                                                                  | `pay()` returns                                                       | Reference                                                                           |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| A   | Hosted page + server verify API: create a session, send the shopper there, then confirm with a server call                               | `REDIRECT` to the gateway page                                        | SSLCommerz                                                                          |
+| B   | Redirect + server execute/capture: the payment is not final until the store calls execute                                                | `REDIRECT`                                                            | bKash                                                                               |
+| C   | Signed form post: the store builds signed fields that the browser POSTs                                                                  | `HTML` auto-submit `<form>`                                           | Redsys (`RedsysSignature`), PayFast                                                 |
+| D   | JS widget, modal or hosted checkout started by the gateway's script                                                                      | `HTML` with `<script src>` + init code                                | Amazon Pay (`initCheckout` with a server-signed payload), Razorpay                  |
+| D+  | Payment fields or wallets in the store page (the gateway's iframes and sheets) give a one-time nonce; the store charges it on the server | `HTML`: an empty root, the add-on's `assets/checkout.js` and a config | Braintree (Hosted Fields, PayPal, Venmo, Apple Pay, Google Pay, local methods, ACH) |
+
+Patterns C and D put their scripts in the `pay()` HTML, because `pay()` runs in
+the REST call `POST /checkout` and the checkout script injects the markup. The
+WordPress `wp_enqueue_script()` and `wp_add_inline_script()` hooks print only
+when a page renders, so they cannot carry per-order values from `pay()`. The
+user decided to keep the script tag in the `pay()` HTML (Omise). A change to
+this needs a core hook or event, so stop and ask.
 
 Confirmation methods (one or more):
 
-| Method                                                | How to trust it                                                                                                                  | Reference                                        |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Server query/validate API                             | Trust only this answer                                                                                                           | SSLCommerz `validate()`, bKash `query_payment()` |
-| Signed webhook (HMAC)                                 | Verify the signature on the raw body with `hash_equals`, then still match amount and currency                                    | Stripe (`Webhook::constructEvent`), Razorpay     |
+| Method                                                | How to trust it                                                                                                                                             | Reference                                        |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Server query/validate API                             | Trust only this answer                                                                                                                                      | SSLCommerz `validate()`, bKash `query_payment()` |
+| Signed webhook (HMAC)                                 | Verify the signature on the raw body with `hash_equals`, then still match amount and currency                                                               | Stripe (`Webhook::constructEvent`), Razorpay     |
 | HMAC over a manifest, not the body                    | Build the documented manifest from query values and headers, `hash_hmac` + `hash_equals`; with a query API, a bad signature only logs and the query decides | Mercado Pago (`MercadopagoSignature`)            |
-| IPN/ITN with a signature                              | Verify, then confirm with the query API if one exists                                                                            | PayFast, SSLCommerz IPN                          |
-| No webhook                                            | Browser return + `PaymentCheckJob` polling (the only case for a payment job)                                                                                      | bKash                                            |
-| AWS SNS notification (no state inside)                | Verify the SNS signature (`SigningCertURL` on `sns.<region>.amazonaws.com`, SHA1/SHA256), then read the object with the API      | Amazon Pay (`AmazonpayNotificationVerifier`)     |
-| Form-posted signed XML (`bt_signature`, `bt_payload`) | HMAC-SHA1 keyed with the raw SHA-1 of the private key, also over the payload plus `"\n"`; then read the transaction with the API | Braintree (`BraintreeWebhookVerifier`)           |
+| IPN/ITN with a signature                              | Verify, then confirm with the query API if one exists                                                                                                       | PayFast, SSLCommerz IPN                          |
+| No webhook                                            | Browser return + `PaymentCheckJob` polling (the only case for a payment job)                                                                                | bKash                                            |
+| AWS SNS notification (no state inside)                | Verify the SNS signature (`SigningCertURL` on `sns.<region>.amazonaws.com`, SHA1/SHA256), then read the object with the API                                 | Amazon Pay (`AmazonpayNotificationVerifier`)     |
+| Form-posted signed XML (`bt_signature`, `bt_payload`) | HMAC-SHA1 keyed with the raw SHA-1 of the private key, also over the payload plus `"\n"`; then read the transaction with the API                            | Braintree (`BraintreeWebhookVerifier`)           |
 
 Prefer a server query over any message. A browser return or a webhook is only
 a hint, unless it is signed and the gateway has no query API.
@@ -311,6 +318,41 @@ JSON_HEX_APOS | JSON_HEX_QUOT)`.
   critical log. Decide "bank debit" from the transaction, never from a value
   the browser posts.
 
+### Traps for wallets, redirect methods and test mode
+
+- **A script form can return two kinds of ID** (a card token or a source for another method). Read the
+  source from the gateway before you charge it, and check its type is turned on and its amount and
+  currency equal the order. The browser value is not trusted.
+- **Many optional methods: use one `option_list` field**, not one checkbox per method.
+  Put the settings of a method in the `fields` of its option. Do not validate the fields of a method that
+  is not added, because the merchant cannot see the error. See `docs/payment-gateways.md`, section 9.
+- **Sandbox Mode is the last admin field**, as in the other gateways.
+- **A list in a form-encoded body is sent as `name[0]=`.** Some APIs accept only `name[]=` and
+  answer HTTP 500. Send JSON (`Http::as_json()`) when the API takes it, and test a request that has
+  a list against the real sandbox, because a unit test cannot find this.
+- **A server redirect to an external page goes to wp-admin.** `redirect()->send()` uses
+  `wp_safe_redirect()`. Add the host with the `allowed_redirect_hosts` filter just before you return
+  the redirect. A test that reads only the redirect URL does not catch this.
+- **One API host for test and live:** a sandbox checkbox alone changes nothing. Ask the gateway for
+  the mode of the key (for example an account `livemode` flag) and refuse a mismatch.
+- **Client certificates:** the framework `Http` has no option for them. Stop and ask. One user chose
+  the `http_api_curl` action, limited to the exact URL, with owner-only temporary files that are
+  deleted in `finally`. `File::put()` cannot keep a file owner-only.
+- **`JsonResponse` adds a `success` key.** When a third party needs the exact body (a wallet
+  merchant session), use `wp_send_json()`.
+- **A method that the script form cannot show** can be its own provider in the same add-on: a
+  subclass with its own id that reads the keys of the main provider and is enabled by a switch there.
+  Return `false` from `is_listed()`, so the payment settings show no row for it (checkout still offers
+  it; core before 1.0.4 lists it). A row would also let "Remove" delete the whole plugin. Keep it
+  registered after its switch is off if it ever took a payment, because core records a refund without
+  calling the gateway when the provider is missing. Let the main provider's webhook accept the orders
+  of these providers, and give check jobs the provider id.
+- **QR payments:** show the code in a modal on the checkout page and poll a status endpoint that
+  needs the private attempt token and runs the normal confirmation. A QR charge can also have a
+  hosted page URL, so decide by the method type, not by which fields exist.
+- **Browser `fetch` goes to `Route::url()`**, not `webhook_url()`: the development override can move
+  `webhook_url()` to a tunnel host.
+
 ## 4. Packaging and release
 
 `npm run build:payments` builds changed gateways into `gateways/` (zip,
@@ -331,7 +373,7 @@ and its workaround here and in `lifecycle.md`.
 | 3   | `format_amount()` always gives 2 decimals. Wrong for JPY (0) and KWD/BHD/OMR (3)                                                     | `PaymentProvider::format_amount()`           | Use the currency's own scale (`lifecycle.md` section 2)                                                                                                           |
 | 4   | No authorize-then-capture in core. No capture on shipment                                                                            | core order flow                              | Use sale / auto-capture. If the gateway only authorizes, capture right after the confirmed authorization, inside the settlement path                              |
 | 5   | Only 4 admin field types. No multi-line field                                                                                        | React field renderer                         | A PEM private key: use a `password` field and rebuild the PEM (section 3, Amazon Pay). Any other multi-line value (certificate chain, config block): stop and ask |
-| 6   | Only bKash, SSLCommerz, Amazon Pay and Mercado Pago check amount and currency, lock the order, and have tests| older add-ons                                | Copy only bKash, SSLCommerz, Amazon Pay and Mercado Pago                                                                                                                        |
+| 6   | Only bKash, SSLCommerz, Amazon Pay and Mercado Pago check amount and currency, lock the order, and have tests                        | older add-ons                                | Copy only bKash, SSLCommerz, Amazon Pay and Mercado Pago                                                                                                          |
 | 7   | Razorpay returns `false` (HTTP 400) for events it does not handle, so Razorpay sends them again and again                            | `Razorpay::webhook()`                        | Return `true` for an event you do not handle                                                                                                                      |
 | 8   | Older headers say "for Kirki ecommerce"                                                                                              | add-on `Description` headers                 | New headers say "for Kirki eCommerce"                                                                                                                             |
 | 9   | No saved cards, subscriptions or recurring charges in core                                                                           | core                                         | Out of scope; say so in the gateway doc                                                                                                                           |

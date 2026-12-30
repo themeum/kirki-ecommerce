@@ -1,14 +1,15 @@
 /**
- * Alpine component: productReviews
- * Filters, sorts and loads the rows of the Customer Reviews section.
- * Rows come from the server as HTML, with the same view that printed the first page.
+ * Alpine components: productReviews and ownReview
+ * productReviews loads more rows of the Customer Reviews section, most recent first.
+ * ownReview runs the inline edit, delete and reply forms of the visitor's own review.
+ * Rows and replies come from the server as HTML, with the same views that printed the page.
  */
 
+import type { OwnReview } from '../api/reviews';
 import { reviewsApi } from '../api/reviews';
 import { toastManager } from '../services/toast/runtime';
 import type { ReviewWindow } from './review-modal';
-
-type ReviewSort = 'recent' | 'highest' | 'lowest';
+import { reviewContentError, SAVED_MESSAGE_KEY } from './review-modal';
 
 type ProductReviewsConfig = {
   productId: number;
@@ -19,42 +20,18 @@ type ProductReviewsConfig = {
   reviewWindow: ReviewWindow;
 };
 
-const FILTER_PARAMS: Record<string, Record<string, number>> = {
-  all: {},
-  verified: { verified: 1 },
-  five: { rating: 5 },
-  critical: { max_rating: 2 },
-};
+type OwnReviewMode = 'view' | 'edit' | 'delete' | 'reply' | 'reply-edit' | 'reply-delete';
 
-const SORT_PARAMS: Record<ReviewSort, Record<string, string>> = {
-  recent: { sort_by: 'created_at', sort_order: 'desc' },
-  highest: { sort_by: 'rating', sort_order: 'desc' },
-  lowest: { sort_by: 'rating', sort_order: 'asc' },
-};
-
-/** A filter is one of the named filters, or the number of stars of a rating bar. */
-export function reviewListParams(filter: string, sort: ReviewSort, page: number, limit: number) {
-  return {
-    ...(FILTER_PARAMS[filter] ?? { rating: Number(filter) }),
-    ...SORT_PARAMS[sort],
-    page,
-    limit,
-  };
-}
+export const LIST_PARAMS = { sort_by: 'created_at', sort_order: 'desc' };
 
 export function productReviews(config: ProductReviewsConfig) {
   const { __, sprintf } = window.wp.i18n;
 
   return {
-    filter: 'all',
-    sort: 'recent' as ReviewSort,
     page: 1,
     total: config.total,
     hasMore: config.hasMore,
     isLoading: false,
-    isDeleting: false,
-    deleteError: '',
-    requestId: 0,
 
     get showingText(): string {
       const shown = Math.min(this.page * config.pageSize, this.total);
@@ -64,77 +41,185 @@ export function productReviews(config: ProductReviewsConfig) {
         : sprintf(__('Showing %1$s of %2$s reviews', 'kirki-ecommerce'), shown, this.total);
     },
 
-    setFilter(filter: string) {
-      return this.load(this.filter === filter ? 'all' : filter, this.sort, 1);
-    },
+    async loadMore() {
+      if (this.isLoading) {
+        return;
+      }
 
-    setSort(sort: ReviewSort) {
-      return this.load(this.filter, sort, 1);
-    },
-
-    loadMore() {
-      return this.load(this.filter, this.sort, this.page + 1);
-    },
-
-    async load(filter: string, sort: ReviewSort, page: number) {
-      const requestId = ++this.requestId;
       this.isLoading = true;
 
       try {
-        const params = reviewListParams(filter, sort, page, config.pageSize);
+        const page = this.page + 1;
+        const params = { ...LIST_PARAMS, page, limit: config.pageSize };
         const { reviews } = (await reviewsApi.getRows(config.productId, params)).data;
 
-        if (requestId !== this.requestId) {
-          return;
-        }
-
-        const list = (this as any).$refs.list as HTMLElement;
-
-        if (page === 1) {
-          list.innerHTML = reviews.results;
-        } else {
-          list.insertAdjacentHTML('beforeend', reviews.results);
-        }
-
-        this.filter = filter;
-        this.sort = sort;
+        ((this as any).$refs.list as HTMLElement).insertAdjacentHTML('beforeend', reviews.results);
         this.page = page;
         this.total = reviews.total;
         this.hasMore = reviews.has_more_pages;
       } catch {
-        if (requestId === this.requestId) {
-          toastManager.error(
-            __('Reviews could not be loaded. Please try again.', 'kirki-ecommerce'),
-          );
-        }
+        toastManager.error(__('Reviews could not be loaded. Please try again.', 'kirki-ecommerce'));
       } finally {
-        if (requestId === this.requestId) {
-          this.isLoading = false;
-        }
+        this.isLoading = false;
       }
     },
 
     openWindow() {
       (this as any).$dispatch('kecom-review-open', config.reviewWindow);
     },
+  };
+}
 
-    async deleteReview() {
-      const { review } = config.reviewWindow.products[0];
+export function ownReview(review: Pick<OwnReview, 'id' | 'rating' | 'title' | 'content'>) {
+  const { __ } = window.wp.i18n;
 
-      if (!review || this.isDeleting) {
+  return {
+    mode: 'view' as OwnReviewMode,
+    rating: review.rating,
+    hover: 0,
+    title: review.title ?? '',
+    content: review.content ?? '',
+    contentError: '',
+    replyDraft: '',
+    editingReplyId: 0,
+    confirmReplyId: 0,
+    error: '',
+    isSaving: false,
+
+    /** Only one inline form is open at a time; opening one closes the others. */
+    openForm(mode: OwnReviewMode) {
+      this.closeForms();
+      this.mode = mode;
+    },
+
+    closeForms() {
+      Object.assign(this, {
+        mode: 'view',
+        rating: review.rating,
+        hover: 0,
+        title: review.title ?? '',
+        content: review.content ?? '',
+        contentError: '',
+        replyDraft: '',
+        editingReplyId: 0,
+        confirmReplyId: 0,
+        error: '',
+      });
+    },
+
+    editReply(replyId: number, text: string) {
+      this.openForm('reply-edit');
+      this.editingReplyId = replyId;
+      this.replyDraft = text;
+    },
+
+    askDeleteReply(replyId: number) {
+      this.openForm('reply-delete');
+      this.confirmReplyId = replyId;
+    },
+
+    async saveReview() {
+      this.contentError = reviewContentError(this.content);
+
+      if (this.isSaving || this.rating < 1 || this.contentError) {
         return;
       }
 
-      this.isDeleting = true;
-      this.deleteError = '';
+      this.isSaving = true;
+      this.error = '';
+
+      try {
+        const { data } = await reviewsApi.update(review.id, {
+          rating: this.rating,
+          title: this.title.trim() || null,
+          content: this.content.trim() || null,
+        });
+        const message =
+          data.status === 'pending'
+            ? __('Your changes are saved and wait for approval.', 'kirki-ecommerce')
+            : __('Your changes are saved.', 'kirki-ecommerce');
+
+        // The status, the summary and the bars can change, so the page loads again and shows the message.
+        window.sessionStorage.setItem(SAVED_MESSAGE_KEY, message);
+        window.location.reload();
+      } catch (error) {
+        this.error = (error as Error).message;
+        this.isSaving = false;
+      }
+    },
+
+    async deleteReview() {
+      if (this.isSaving) {
+        return;
+      }
+
+      this.isSaving = true;
+      this.error = '';
 
       try {
         await reviewsApi.delete(review.id);
         window.location.reload();
       } catch (error) {
-        this.deleteError = (error as Error).message;
-        this.isDeleting = false;
+        this.error = (error as Error).message;
+        this.isSaving = false;
+      }
+    },
+
+    async saveReply() {
+      const content = this.replyDraft.trim();
+
+      if (this.isSaving || content === '') {
+        return;
+      }
+
+      this.isSaving = true;
+      this.error = '';
+
+      try {
+        if (this.editingReplyId) {
+          const { data } = await reviewsApi.updateReply(review.id, this.editingReplyId, content);
+          replyNode(this.editingReplyId)?.replaceWith(htmlToNode(data.html));
+        } else {
+          const { data } = await reviewsApi.createReply(review.id, content);
+          ((this as any).$refs.replies as HTMLElement).insertAdjacentHTML('beforeend', data.html);
+        }
+
+        this.closeForms();
+      } catch (error) {
+        this.error = (error as Error).message;
+      } finally {
+        this.isSaving = false;
+      }
+    },
+
+    async deleteReply(replyId: number) {
+      if (this.isSaving) {
+        return;
+      }
+
+      this.isSaving = true;
+      this.error = '';
+
+      try {
+        await reviewsApi.deleteReply(review.id, replyId);
+        replyNode(replyId)?.remove();
+        this.closeForms();
+      } catch (error) {
+        this.error = (error as Error).message;
+      } finally {
+        this.isSaving = false;
       }
     },
   };
+}
+
+function replyNode(replyId: number): HTMLElement | null {
+  return document.getElementById(`kecom-review-reply-${replyId}`);
+}
+
+function htmlToNode(html: string): Node {
+  const template = document.createElement('template');
+  template.innerHTML = html.trim();
+
+  return template.content;
 }

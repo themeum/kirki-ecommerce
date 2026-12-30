@@ -13,22 +13,29 @@ namespace Kirki\Ecommerce\App\Http\Controllers\Api\Site;
 
 defined('ABSPATH') || exit;
 
+use Kirki\Ecommerce\App\Actions\Review\CreateReviewReplyAction;
 use Kirki\Ecommerce\App\Actions\Review\CreateReviewsAction;
 use Kirki\Ecommerce\App\Actions\Review\DeleteReviewAction;
 use Kirki\Ecommerce\App\Actions\Review\UpdateReviewAction;
 use Kirki\Ecommerce\App\Constants\Pagination;
+use Kirki\Ecommerce\App\Constants\Review\ReviewReplyAuthor;
 use Kirki\Ecommerce\App\Constants\Review\ReviewStatus;
 use Kirki\Ecommerce\App\DTO\Review\CreateReviewDTO;
 use Kirki\Ecommerce\App\DTO\Review\ReviewListFilterDTO;
 use Kirki\Ecommerce\App\DTO\Review\UpdateReviewDTO;
 use Kirki\Ecommerce\App\Http\Requests\Review\ReviewListRequest;
+use Kirki\Ecommerce\App\Http\Requests\Review\ReviewReplyRequest;
 use Kirki\Ecommerce\App\Http\Requests\Review\ReviewsCreateRequest;
 use Kirki\Ecommerce\App\Http\Requests\Review\ReviewUpdateRequest;
 use Kirki\Ecommerce\App\Resources\Review\OwnReviewResource;
 use Kirki\Ecommerce\App\Resources\Review\ReviewableItemResource;
+use Kirki\Ecommerce\App\Models\Review;
+use Kirki\Ecommerce\App\Models\ReviewReply;
 use Kirki\Ecommerce\App\Resources\Review\ReviewListResource;
+use Kirki\Ecommerce\App\Resources\Review\ReviewReplyResource;
 use Kirki\Ecommerce\App\Services\ProductService;
 use Kirki\Ecommerce\App\Services\ReviewEligibilityService;
+use Kirki\Ecommerce\App\Services\ReviewReplyService;
 use Kirki\Ecommerce\App\Services\ReviewService;
 use Kirki\Ecommerce\Framework\Collections\Collection;
 use Kirki\Ecommerce\Framework\Database\Query\Paginator;
@@ -144,9 +151,9 @@ class ReviewController
 
         return response()->json([
             'data' => OwnReviewResource::collection($reviews),
-            'message' => $reviews[0]->status === ReviewStatus::APPROVED
-                ? __('Thank you. Your review is published.', 'kirki-ecommerce')
-                : __('Thank you. Your review is waiting for approval.', 'kirki-ecommerce'),
+            'message' => array_filter($reviews, fn($review) => $review->status === ReviewStatus::PENDING)
+                ? __('Thank you. Your review is waiting for approval.', 'kirki-ecommerce')
+                : __('Thank you. Your review is published.', 'kirki-ecommerce'),
         ], Response::CREATED);
     }
 
@@ -206,4 +213,81 @@ class ReviewController
         ]);
     }
 
+    /**
+     * Add a customer reply under the logged-in user's own published review.
+     *
+     * @since 1.1.0
+     *
+     * @param ReviewReplyRequest      $request The reply text; the route `id` is the review ID.
+     * @param CreateReviewReplyAction $action  Stores the reply and fires the reply hook.
+     * @return \Kirki\Ecommerce\Framework\Http\JsonResponse The reply and its rendered HTML, with a 201 status.
+     */
+    public function add_reply(ReviewReplyRequest $request, CreateReviewReplyAction $action)
+    {
+        $reply = $action->execute_as_customer($request->int('id'), (int) user()->get_id(), $request->validated()['content']);
+
+        return response()->json([
+            'data' => $this->reply_payload($reply, $this->review_service->find_or_fail((int) $reply->review_id)),
+            'message' => __('Reply posted.', 'kirki-ecommerce'),
+        ], Response::CREATED);
+    }
+
+    /**
+     * Change the text of a customer reply under the logged-in user's own review.
+     *
+     * @since 1.1.0
+     *
+     * @param ReviewReplyRequest $request       The reply text; the route `id` is the review ID and `reply_id` the reply ID.
+     * @param ReviewReplyService $reply_service Changes the reply.
+     * @return \Kirki\Ecommerce\Framework\Http\JsonResponse The reply and its rendered HTML.
+     */
+    public function update_reply(ReviewReplyRequest $request, ReviewReplyService $reply_service)
+    {
+        $review = $this->review_service->find_owned_or_fail($request->int('id'), (int) user()->get_id());
+        $reply = $reply_service->update($review->id, $request->int('reply_id'), $request->validated()['content'], ReviewReplyAuthor::CUSTOMER);
+
+        return response()->json([
+            'data' => $this->reply_payload($reply, $review),
+            'message' => __('Reply updated.', 'kirki-ecommerce'),
+        ]);
+    }
+
+    /**
+     * Delete a customer reply under the logged-in user's own review. The other replies stay.
+     *
+     * @since 1.1.0
+     *
+     * @param Request            $request       The request; the route `id` is the review ID and `reply_id` the reply ID.
+     * @param ReviewReplyService $reply_service Deletes the reply.
+     * @return \Kirki\Ecommerce\Framework\Http\JsonResponse Success response.
+     */
+    public function delete_reply(Request $request, ReviewReplyService $reply_service)
+    {
+        $review = $this->review_service->find_owned_or_fail($request->int('id'), (int) user()->get_id());
+        $reply_service->delete($review->id, $request->int('reply_id'), ReviewReplyAuthor::CUSTOMER);
+
+        return response()->json([
+            'data' => true,
+            'message' => __('Reply deleted.', 'kirki-ecommerce'),
+        ]);
+    }
+
+    /**
+     * Get the public shape of a customer reply and its HTML, as the review author sees it.
+     *
+     * @since 1.1.0
+     *
+     * @param ReviewReply $reply  The reply.
+     * @param Review      $review The review it answers.
+     * @return array<string, mixed> Keys `reply` and `html`.
+     */
+    protected function reply_payload(ReviewReply $reply, Review $review)
+    {
+        $data = ReviewReplyResource::make($reply, (string) $review->author_name);
+
+        ob_start();
+        include_view('site.reviews.reply', ['reply' => $data, 'is_own' => true]);
+
+        return ['reply' => $data, 'html' => (string) ob_get_clean()];
+    }
 }

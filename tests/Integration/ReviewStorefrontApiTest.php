@@ -477,6 +477,31 @@ class ReviewStorefrontApiTest extends RestTestCase
     }
 
     /**
+     * Under manual moderation a rating-only entry is published, and the message waits when any entry is pending.
+     *
+     * @return void
+     * @since 1.1.0
+     */
+    public function test_manual_moderation_publishes_rating_only_entries(): void
+    {
+        $this->configure_reviews(['review_moderation' => 'manual']);
+        $rating_only_id = $this->published_product();
+        $written_id = $this->published_product();
+        $this->login_as_shopper();
+        $rating_only = ['title' => null, 'content' => null];
+
+        $payload = $this->assert_api_success($this->submit([array_merge($this->entry($rating_only_id), $rating_only), $this->entry($written_id)]), 201);
+
+        $this->assertSame([ReviewStatus::APPROVED, ReviewStatus::PENDING], array_column($payload['data'], 'status'));
+        $this->assertStringContainsString('waiting for approval', $payload['message']);
+        $this->assertCount(1, $this->list_reviews($rating_only_id)['reviews']['results']);
+
+        $other_id = $this->published_product();
+        $payload = $this->assert_api_success($this->submit([array_merge($this->entry($other_id), $rating_only)]), 201);
+        $this->assertStringContainsString('is published', $payload['message']);
+    }
+
+    /**
      * Every text and number limit, a missing list and a repeated product answer 422 and store nothing.
      *
      * @return void

@@ -241,6 +241,13 @@ export function checkout(componentConfig: CheckoutConfig = {}) {
 
       listen(EVENTS.ADDRESS_CHANGED, () => debouncedUpdateCart());
 
+      // Back from the gateway can restore this page with the button still disabled.
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) {
+          this.loading = false;
+        }
+      });
+
       // Save the guest contact email to the cart once it is valid, so email-based
       // coupon rules can be checked before the order is placed.
       const debouncedSyncContactEmail = debounce(() => {
@@ -700,13 +707,13 @@ export function checkout(componentConfig: CheckoutConfig = {}) {
           window.location.href = url.toString();
         }
       } catch (caughtError: unknown) {
+        // Reset only on failure: after success the page is leaving or shows the payment step.
+        this.loading = false;
         const apiError = caughtError as Error & { errors?: Record<string, string[]> };
         this.error = apiError.message ?? __('Checkout failed', 'kirki-ecommerce');
         this.handleApiErrors(apiError, __('Checkout failed', 'kirki-ecommerce'), (errorMessage) => {
           this.shippingMethodError = errorMessage;
         });
-      } finally {
-        this.loading = false;
       }
     },
 

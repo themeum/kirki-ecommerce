@@ -65,6 +65,57 @@ On a WordPress outside Docker, define `KIRKI_ECOMMERCE_PAYMENT_CATALOG_URL` in
 (user and password: `minioadmin`). Set `S3_PORT` and `S3_CONSOLE_PORT` to change
 the host ports.
 
+### Developing an installed gateway
+
+An installed gateway is a copy of its source. To send your changes in
+`payments/` to the Docker dev store without a new publish, install the gateway
+from the catalog one time, then run this command and keep it open:
+
+```bash
+npm run watch:payments
+```
+
+Each second it compares every installed gateway with
+`payments/kirki-ecommerce-<name>/` and copies the differences. It also deletes
+installed files that are no longer in the source. It prints each file that it
+changes. PHP can serve the old file for 2 more seconds (OPcache).
+
+- **The source always wins**, also at the start. If your branch has an older
+  version than the store, the store gets the older version. Reinstall the
+  gateway from the catalog to go back.
+- It copies one way only and never writes to `payments/`. Do not symlink a
+  gateway into `wp-content/plugins`: a plugin delete in WordPress follows the
+  link and erases your source. The command skips a symlinked gateway.
+- It does not install a gateway, and it does not touch `vendor/`. After a
+  change to the Composer dependencies, publish the gateway and reinstall it.
+- It skips a gateway whose main file is not in `payments/` on your branch.
+
+To debug a gateway, set `XDEBUG_MODE=debug` in `.env` and run `bin/dev-up`. In
+VS Code, install the PHP Debug extension and use this `.vscode/launch.json`
+(the file is not in git):
+
+```json
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Listen for Xdebug (Docker)",
+      "type": "php",
+      "request": "launch",
+      "port": 9003,
+      "pathMappings": {
+        "/var/www/html/wp-content/plugins/kirki-ecommerce": "${workspaceFolder}",
+        "/var/www/html/wp-content/plugins": "${workspaceFolder}/payments"
+      }
+    }
+  ]
+}
+```
+
+The second mapping covers every gateway. Set the breakpoint in
+`payments/kirki-ecommerce-<name>/`, and keep `npm run watch:payments` open, so
+that the line numbers of the source and the installed copy are the same.
+
 ---
 
 ## 2. Building the zips
@@ -457,9 +508,51 @@ sent by the browser is ignored. It clears the list cache, then:
    catalog does not have it. The other gateways are kept.
 3. Upload `gateways/kirki-ecommerce-<name>/`, then `gateways/payments` last (section 4).
    Or run `npm run publish:payments` (production) with the AWS credentials.
+4. Add the changelog and API pages of the provider to
+   `.claude/skills/gateway-api-monitor/sources.json`. A weekly check compares these
+   pages and reports API changes to Slack. The skill in the same folder tells how to
+   choose the pages. Without an entry, the report lists the gateway as "Not monitored".
 
 The gateway appears in the dialog when the store cache refreshes (up to 15
 minutes, plus the `max-age=60` of the catalog object).
+
+### Settings fields
+
+A gateway declares its settings with `set_admin_fields()` in `init_admin_fields()`. The types are `text`,
+`password`, `select`, `checkbox`, and `option_list`. The dialog shows a field named `sandbox` after all
+other fields, under a separator and before the webhook URL.
+
+Use `option_list` when the merchant chooses from many options, such as payment methods:
+
+```php
+[
+    'name' => 'payment_methods',
+    'label' => __('Payment options', 'my-gateway'),
+    'type' => 'option_list',
+    'options' => [
+        ['value' => 'promptpay', 'label' => 'PromptPay', 'group' => 'QR payments'],
+        [
+            'value' => 'applepay',
+            'label' => 'Apple Pay',
+            'group' => 'Wallets',
+            'fields' => [
+                ['name' => 'applepay_merchant_id', 'label' => 'Merchant ID', 'type' => 'text', 'required' => true],
+            ],
+        ],
+    ],
+]
+```
+
+- The saved value is a list of option values: `['promptpay', 'applepay']`. Keep only the values that you
+  know when you sanitize it.
+- `group` and `fields` are optional. The values of the option fields save under their own names, next to
+  the other settings. They stay when the merchant removes the option.
+- An added option shows "Needs setup" while a `required` field of it is empty. This does not block a save,
+  so check the values before you offer the option.
+- A search shows when there are more than 10 options.
+- Do not set `required` on the `option_list` field itself. The setup checklist supports it only for text.
+- An older Kirki eCommerce version does not show the field. Set `Requires Kirki eCommerce` to a version
+  that has it.
 
 ---
 

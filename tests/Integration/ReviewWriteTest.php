@@ -134,6 +134,22 @@ class ReviewWriteTest extends RestTestCase
 
         $this->configure_reviews(['review_moderation' => 'manual']);
         $this->assertSame(ReviewStatus::PENDING, $this->create_review($this->review_data($product_id, $this->create_shopper()))->status);
+        $this->assertSame(ReviewStatus::PENDING, $this->create_review($this->review_data($product_id, $this->create_shopper(), ['content' => null]))->status);
+    }
+
+    /**
+     * A rating with no title and no text has nothing to check, so manual moderation publishes it at once.
+     *
+     * @return void
+     * @since 1.1.0
+     */
+    public function test_rating_only_review_is_published_under_manual_moderation(): void
+    {
+        $this->configure_reviews(['review_moderation' => 'manual']);
+
+        $review = $this->create_review($this->review_data($this->published_product(), $this->create_shopper(), ['title' => ' ', 'content' => '']));
+
+        $this->assertSame(ReviewStatus::APPROVED, $review->status);
     }
 
     /**
@@ -327,12 +343,15 @@ class ReviewWriteTest extends RestTestCase
         $review = $this->create_review($this->review_data($product_id, $user_id));
         $this->configure_reviews(['review_moderation' => 'manual']);
 
-        $updated = app(UpdateReviewAction::class)->execute($review->id, $user_id, new UpdateReviewDTO(['rating' => 3]));
+        $updated = app(UpdateReviewAction::class)->execute($review->id, $user_id, new UpdateReviewDTO(['rating' => 3, 'content' => 'It shrank a little after the first wash.']));
 
         $this->assertSame(ReviewStatus::PENDING, $updated->status);
         $calls = $this->hook_calls[DevHookNames::REVIEW_STATUS_CHANGED] ?? [];
         $this->assertCount(1, $calls);
         $this->assertSame(ReviewStatus::APPROVED, $calls[0][1]);
+
+        $updated = app(UpdateReviewAction::class)->execute($review->id, $user_id, new UpdateReviewDTO(['rating' => 3]));
+        $this->assertSame(ReviewStatus::APPROVED, $updated->status, 'Removing all text leaves a rating with nothing to check.');
     }
 
     /**

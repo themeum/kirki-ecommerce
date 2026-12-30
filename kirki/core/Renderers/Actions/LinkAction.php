@@ -31,6 +31,7 @@ class LinkAction extends EcomAction
         }
 
         switch ($this->type) {
+            case 'view-cart':
             case 'view-cart-link':
                 return (string) Url::get_cart_url();
             case 'checkout':

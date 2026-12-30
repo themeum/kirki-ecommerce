@@ -7,7 +7,7 @@ defined('ABSPATH') || exit;
 use Kirki\Ecommerce\Framework\Database\Query\Model;
 
 /**
- * Model for a reply the store wrote to a review.
+ * Model for a reply to a review, from the store or from the review author.
  *
  * @since 1.1.0
  */
@@ -22,6 +22,7 @@ class ReviewReply extends Model
     protected $fillable = [
         'review_id',
         'user_id',
+        'author_type',
         'content',
     ];
 

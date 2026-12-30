@@ -132,10 +132,13 @@ class ReviewStorefrontPagesTest extends RestTestCase
         $this->assertStringContainsString('Published 6', $html);
         $this->assertStringNotContainsString('Published 1<', $html);
         $this->assertStringNotContainsString('Secret pending', $html);
-        $this->assertStringContainsString('title="Verified Buyer"', $html);
-        $this->assertStringContainsString('Corner Shop', $html);
+        $this->assertStringContainsString('Verified purchase', $html);
+        $this->assertStringContainsString('Reply from Corner Shop', $html);
         $this->assertStringNotContainsString('Hidden Admin', $html);
         $this->assertStringNotContainsString('Critical', $html);
+        $this->assertStringNotContainsString('kecom-reviews-sort', $html);
+        $this->assertStringNotContainsString('setFilter', $html);
+        $this->assertStringContainsString('kecom-reviews-bar-fill', $html);
     }
 
     public function test_section_prints_review_text_as_plain_text(): void
@@ -154,8 +157,9 @@ class ReviewStorefrontPagesTest extends RestTestCase
     {
         $html = $this->section();
         $this->assertStringContainsString('No reviews yet', $html);
-        $this->assertStringNotContainsString('kecom-reviews-summary', $html);
-        $this->assertStringNotContainsString('kecom-reviews-toolbar', $html);
+        $this->assertStringContainsString('Be the first to review this product.', $html);
+        $this->assertStringNotContainsString('kecom-stars', $html);
+        $this->assertStringNotContainsString('kecom-reviews-bars', $html);
 
         $this->make_review($this->product_id);
         $this->configure_reviews(['is_enabled_reviews' => false]);
@@ -165,14 +169,14 @@ class ReviewStorefrontPagesTest extends RestTestCase
     public function test_section_action_fits_the_visitor(): void
     {
         $html = $this->section();
-        $this->assertStringContainsString('Write a Review', $html);
+        $this->assertStringContainsString('Write a review', $html);
         $this->assertStringContainsString('wp-login.php?redirect_to=', $html);
         $this->assertStringContainsString('write_review%3D1', $html);
         $this->assertStringNotContainsString('data-write-review', $html);
 
         $user_id = $this->login_as_shopper();
         $html = $this->section();
-        $this->assertStringNotContainsString('Write a Review', $html);
+        $this->assertStringNotContainsString('Write a review', $html);
         $this->assertStringNotContainsString('kecom-reviews-note', $html);
 
         $order = $this->create_order_for_user($user_id, [$this->product_id], ['fulfillment_status' => FulfillmentStatus::SHIPPED]);
@@ -188,6 +192,30 @@ class ReviewStorefrontPagesTest extends RestTestCase
         $this->assertStringContainsString('data-write-review', $this->section());
     }
 
+    public function test_own_review_shows_its_store_reply(): void
+    {
+        $user_id = $this->login_as_shopper();
+        $own = $this->make_review($this->product_id, ['title' => 'My review', 'user_id' => $user_id]);
+        ReviewReply::create(['review_id' => $own->id, 'content' => 'Thanks for the review']);
+
+        ReviewReply::create(['review_id' => $own->id, 'author_type' => 'customer', 'content' => 'My follow-up']);
+        Settings::update('general.store_name', '');
+
+        $html = $this->section();
+        $this->assertStringContainsString('Thanks for the review', $html);
+        $this->assertStringContainsString('Reply from the store', $html);
+        $this->assertStringContainsString('Your reply', $html);
+        $this->assertStringContainsString('Reply to the store', $html);
+        $this->assertSame(1, substr_count($html, 'Reply options'));
+        $this->assertLessThan(strpos($html, 'My follow-up'), strpos($html, 'Thanks for the review'));
+
+        $this->login_as_shopper();
+        $html = $this->section();
+        $this->assertStringContainsString('Reply from Reviewer', $html);
+        $this->assertStringNotContainsString('Your reply', $html);
+        $this->assertStringNotContainsString('editReply(', $html);
+    }
+
     public function test_own_review_shows_once_and_apart_from_the_list(): void
     {
         $user_id = $this->login_as_shopper();
@@ -196,8 +224,12 @@ class ReviewStorefrontPagesTest extends RestTestCase
 
         $html = $this->section();
         $this->assertSame(1, substr_count($html, '>My review<'));
-        $this->assertStringContainsString('(you)', $html);
-        $this->assertStringContainsString('Edit Your Review', $html);
+        $this->assertStringContainsString('Your review<', $html);
+        $this->assertStringContainsString('ownReview(', $html);
+        $this->assertStringNotContainsString('data-write-review', $html);
+        $this->assertStringNotContainsString('Write a review', $html);
+        $this->assertStringNotContainsString('<dialog class="kecom-modal-content kecom-modal-content-sm', $html);
+        $this->assertStringContainsString("x-on:click=\"openForm('reply')\"", $html);
         $this->assertStringContainsString('Based on 2 reviews', $html);
 
         $set = fn($values) => Review::where('id', $own->id)->update($values);
@@ -205,28 +237,29 @@ class ReviewStorefrontPagesTest extends RestTestCase
         $html = $this->section();
         $this->assertStringContainsString('Waiting for approval', $html);
         $this->assertStringContainsString('Based on 1 review', $html);
+        $this->assertStringNotContainsString("x-on:click=\"openForm('reply')\"", $html);
 
-        $this->assertStringContainsString('kecom-review-link-critical', $html);
+        $this->assertStringContainsString("x-on:click=\"openForm('delete')\"", $html);
         $this->assertStringNotContainsString('Edited on', $html);
 
         $set(['status' => ReviewStatus::SPAM, 'updated_at' => gmdate('Y-m-d H:i:s', time() + DAY_IN_SECONDS)]);
         $html = $this->section();
         $this->assertStringContainsString('Not published', $html);
-        $this->assertStringContainsString('Edited on', $html);
-        $this->assertStringNotContainsString('kecom-review-link-critical', $html);
+        $this->assertStringNotContainsString('Edited on', $html);
+        $this->assertStringNotContainsString("x-on:click=\"openForm('delete')\"", $html);
+        $this->assertStringContainsString("x-on:click=\"openForm('edit')\"", $html);
 
         $this->login_as_shopper();
         $this->assertStringNotContainsString('My review', $this->section());
     }
 
-    public function test_rating_only_reviews_come_last_in_most_recent_and_have_a_note(): void
+    public function test_rating_only_reviews_come_last_in_most_recent(): void
     {
         $this->make_review($this->product_id, ['title' => 'Written review', 'content' => null, 'rating' => 4]);
         $this->make_review($this->product_id, ['title' => null, 'content' => null, 'rating' => 2]);
 
         $html = $this->section();
-        $this->assertSame(1, substr_count($html, 'Rating only, no written review'));
-        $this->assertLessThan(strpos($html, 'Rating only, no written review'), strpos($html, 'Written review'));
+        $this->assertStringNotContainsString('Rating only, no written review', $html);
         $this->assertStringContainsString('Based on 2 reviews', $html);
 
         $ratings = fn($params) => array_column(
