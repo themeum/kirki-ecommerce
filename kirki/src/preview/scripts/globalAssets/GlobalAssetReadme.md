@@ -226,9 +226,12 @@ form. It follows the quick view popup:
    ```
 2. `scripts/review/review.js` opens it: `openGlobalAsset(button.dataset.ecomPopup, { productId, trigger: button })`.
    The server renders the form for the visitor, so "Change your review" gets the saved review with no extra code.
-3. The settings are on the asset's own wrapper (Library Edit): `overlayBackground`, `overlayCloseBtn`,
-   `closeOnOutsideClick`, as quick view, but no position (always centered).
-4. After `kirki:ecom-form-submitted` (type `review`) inside it, `review.js` waits 2.5 seconds on the success state,
+3. The settings are on the asset's own wrapper (Library Edit), as quick view: `position`, `overlayBackground`,
+   `overlayCloseBtn`, `closeOnOutsideClick`.
+4. The asset has the states `default` (the form), `submitting` (the form, disabled), `success` and `fail` (no form
+   element). The footer copy and the live render hold all of them side by side (`FormInstance`, `data-form-state`); `scripts/form/form.js`
+   shows the state of the answer. `submitting` has its own copy of the form, filled with the typed values before it shows.
+5. After `kirki:ecom-form-submitted` (type `review`) inside it, `review.js` waits 2.5 seconds on the success state,
    calls `closeGlobalAsset()`, and on `kirki:ecom-global-asset-close` reloads the reviews.
 
 ---

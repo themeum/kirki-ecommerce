@@ -32,7 +32,7 @@ const WRAPPER_SETTINGS = {
 	'quick-view-popup': { Component: QuickViewOverlaySettings },
 	'quick-view-bottom-drawer': { Component: QuickViewOverlaySettings },
 	'quick-view-card-overlay': { Component: QuickViewOverlaySettings },
-	'review-form-popup': { Component: QuickViewOverlaySettings, props: { showPosition: false } },
+	'review-form-popup': { Component: QuickViewOverlaySettings },
 	rating: { Component: RatingSettings },
 	'wishlist-success-toast': { Component: BannerToastSettings },
 	'wishlist-success-banner': { Component: BannerToastSettings },
@@ -71,7 +71,7 @@ const CustomSettings = () => {
 
 	if (!config) return null;
 
-	const { Component: Settings, props: configProps } = config;
+	const { Component: Settings } = config;
 
 	const settings = element?.properties?.settings || {};
 	const parent = kirki.getCanvasElement(element?.parentId);
@@ -123,7 +123,6 @@ const CustomSettings = () => {
 				position={position}
 				onPositionChange={(value) => updatePanels({ position: value })}
 				onOverlayChange={onOverlayChange}
-				{...configProps}
 			/>
 		</Wrapper>
 	);

@@ -4,7 +4,7 @@
 
 namespace Kirki\EcommerceElements\GlobalAssets;
 
-use Kirki\EcommerceElements\Renderers\Traits\RendersLibraryAsset;
+use Kirki\EcommerceElements\Renderers\Instance\InstanceFactory;
 
 defined('ABSPATH') || exit;
 
@@ -25,8 +25,6 @@ defined('ABSPATH') || exit;
  */
 class GlobalAssetRenderer
 {
-    use RendersLibraryAsset;
-
     /** State shown in the footer copy until the live content arrives. Falls back to the first state. */
     protected const FOOTER_STATE = 'loading';
 
@@ -63,6 +61,8 @@ class GlobalAssetRenderer
      */
     public function render(string $asset_id, array $options): string
     {
-        return $this->render_library_asset(GlobalAssetRegistry::reference($asset_id), $options);
+        $instance = InstanceFactory::make(['properties' => GlobalAssetRegistry::reference($asset_id)]);
+
+        return $instance->render_asset($options);
     }
 }

@@ -1,6 +1,6 @@
 <?php
 
-/** Form states instance: renders every state of a form's feedback. */
+/** Form states: renders every state of a form, for the form and review-form-popup assets. */
 
 namespace Kirki\EcommerceElements\Renderers\Instance;
 
@@ -9,9 +9,10 @@ use Kirki\EcommerceElements\Renderers\Instance\Base\EcomInstance;
 defined('ABSPATH') || exit;
 
 /**
- * The form asset has one state per direct child of its `states` root: default (empty), submitting,
- * success and fail. Every state renders, as data-form-state; all but `default` start hidden
- * (data-element_hide), for src/preview/scripts/form/form.js to switch. The metas inside read the
+ * The asset has one state per direct child of its `states` root. The form asset sits inside a form: default
+ * (the buttons), submitting, success and fail. The review-form-popup global asset holds the whole form: default
+ * (the form), submitting (the form, disabled), success and fail (no form element). Every state renders, as
+ * data-form-state; all but `default` start hidden (data-element_hide), for src/preview/scripts/form/form.js to switch. The metas inside read the
  * form from the `ecom_form` render option, as everywhere in the form.
  */
 class FormInstance extends EcomInstance

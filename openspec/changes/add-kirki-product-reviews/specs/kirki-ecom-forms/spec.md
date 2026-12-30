@@ -36,7 +36,7 @@ A `field-count` meta SHALL show the current length and the maximum of its field 
 - **THEN** the counter shows "42 / 1500"
 
 ### Requirement: Form states come from the form instance
-A form SHALL show its states through an `instance` of the `form` library asset inside it. The asset SHALL have the states `default` (with the form's Cancel and Submit buttons), `submitting`, `success` and `fail`, and no state for a field error. The form SHALL NOT hold its own Cancel and Submit buttons, so in `submitting`, `success` and `fail` only that state's blocks show. The page SHALL render every state and show only the current one, `default` first. The form SHALL NOT hold its own state blocks, and its settings SHALL NOT have a State control: the designer edits the states in Library Edit. After a successful answer the script SHALL fire the `kirki:ecom-form-submitted` event with the form type and the response.
+A form other than the review form (which has the states of its popup, see below) SHALL show its states through an `instance` of the `form` library asset inside it. The asset SHALL have the states `default` (with the form's Cancel and Submit buttons), `submitting`, `success` and `fail`, and no state for a field error. The form SHALL NOT hold its own Cancel and Submit buttons, so in `submitting`, `success` and `fail` only that state's blocks show. The page SHALL render every state and show only the current one, `default` first. The form SHALL NOT hold its own state blocks, and its settings SHALL NOT have a State control: the designer edits the states in Library Edit. After a successful answer the script SHALL fire the `kirki:ecom-form-submitted` event with the form type and the response.
 
 #### Scenario: Page load
 - **WHEN** a shopper opens a page with a review form
@@ -102,3 +102,18 @@ A new form type SHALL need only a form class (fields, rules, endpoint, button la
 #### Scenario: Coupon form later
 - **WHEN** a developer adds a form type `coupon` with one field `code`
 - **THEN** the existing input, field states, error meta, submit action, form instance and script work for it without a change
+
+### Requirement: The review form popup has the form states
+The `review-form-popup` asset SHALL have the states `default`, `submitting`, `success` and `fail`. `default` SHALL hold the form with its fields and its Cancel and Submit buttons. `success` and `fail` SHALL show their design with no form element. The form SHALL NOT hold a `form` instance. `submitting` SHALL show the form with the typed values, every field disabled, and a "Submitting…" button in place of Cancel and Submit. After a send the popup SHALL show the state of the answer; "Try again" SHALL show `default` again with the typed values.
+
+#### Scenario: Success shows only the success design
+- **WHEN** the server accepts a review
+- **THEN** the popup shows the success message and "Done", and no field, label, heading or Cancel and Submit button
+
+#### Scenario: Fail shows only the error design
+- **WHEN** the send fails
+- **THEN** the popup shows the error message and "Try again" and no form element; after "Try again" the form shows with the typed values
+
+#### Scenario: Submitting keeps the fields
+- **WHEN** the shopper submits the form
+- **THEN** the popup shows the fields with the typed values, all disabled, and one "Submitting…" button, and the values are sent

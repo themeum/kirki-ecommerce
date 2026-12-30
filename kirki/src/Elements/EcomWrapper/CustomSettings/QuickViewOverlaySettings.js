@@ -10,12 +10,11 @@ const QuickViewOverlaySettings = ({
 	position,
 	onPositionChange,
 	onOverlayChange,
-	showPosition = true,
 }) => {
 	const { closeOnOutsideClick = false, overlayCloseBtn = false, overlayBackground = false } = settings;
 	return (
 		<Wrapper>
-			{showPosition ? <PositionSettings position={position} onChange={onPositionChange} /> : null}
+			<PositionSettings position={position} onChange={onPositionChange} />
 			<Wrapper>
 				<Flex align="center" justify="between">
 					<Label name={window.wp.i18n.__('Overlay background', 'kirki-ecommerce')} />

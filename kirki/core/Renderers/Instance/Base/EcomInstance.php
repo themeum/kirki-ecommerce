@@ -55,6 +55,12 @@ class EcomInstance
         return substr($wrapper, 0, $closing_tag) . $asset_html . substr($wrapper, $closing_tag);
     }
 
+    /** The asset without the instance element around it, for global assets (GlobalAssetRenderer). */
+    public function render_asset(array $options): string
+    {
+        return $this->asset_html($options);
+    }
+
     /** The accepted template rendered with the given options. */
     protected function asset_html(array $options): string
     {
