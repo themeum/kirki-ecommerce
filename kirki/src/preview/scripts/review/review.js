@@ -18,7 +18,7 @@ import { apiRoute } from '../../../utils/apiRoute';
 import { FORM_EVENTS } from '../../customEvents';
 import kirkiPreview from '../../kirki';
 import { fetchFreshPage, getCollections, getTargetCollections, reloadCollection } from '../filter/collections';
-import { ASSET_ATTRIBUTE, closeGlobalAsset, getGlobalAsset, openMountedAsset } from '../globalAssets/globalAssets';
+import { closeGlobalAsset, getGlobalAsset, openMountedAsset } from '../globalAssets/globalAssets';
 import { INPUT_SELECTOR, REVIEWS_TYPE } from '../filter/constants';
 
 const { __ } = window.wp.i18n;
@@ -65,12 +65,6 @@ const goToFilteredReviews = (event) => {
 const refreshReviews = async () => {
 	const ids = reviewCollections();
 	const fresh = await fetchFreshPage();
-	// A first review can introduce a Delete button and its footer asset together.
-	const popup = fresh.querySelector(DELETE_SELECTOR)?.dataset.ecomPopup;
-	if (popup && !getGlobalAsset(popup)) {
-		const asset = fresh.querySelector(`[${ASSET_ATTRIBUTE}="${CSS.escape(popup)}"]`);
-		if (asset) document.body.appendChild(asset);
-	}
 	ids.forEach((id) => reloadCollection(id, fresh));
 	const { DATA_ATTRIBUTE_FOR_ELEMENT_ID: idAttribute, getHTMLElementByID, initPreviewScripts } = kirkiPreview;
 	const collections = ids.map((id) => getHTMLElementByID(id, false)).filter(Boolean);

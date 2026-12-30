@@ -655,6 +655,8 @@ section under its product row. The rating filter rows stay the library assets `f
 - Delete (`DeleteReviewAction`, `data-review-id`) registers the popup named by `settings.popup` (default `delete-review`).
   Select the Delete review button and choose **Review delete popup** under **Popup**. The edit icon beside the selection opens the asset in Library Edit.
   The preview reads `data-ecom-popup` and opens the accepted wrapper asset from the footer without a separate request.
+  When a review refresh, filter, sort or Load more first brings in the Delete button, the preview also mounts
+  its missing footer asset from the same page response.
   In Library Edit, select the wrapper to change its three settings. **Close when click outside** controls backdrop clicks.
   **Close button** shows the header close icon. **Overlay background** adds or removes the editable overlay meta.
   Cancel and Escape dismiss the idle popup. Only `data-ecom-confirm` sends `reviews.delete`. The popup

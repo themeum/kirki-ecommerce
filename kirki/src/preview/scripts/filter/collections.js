@@ -1,5 +1,6 @@
 /** The collections the filters apply to, and their re-render. */
 import kirkiPreview from '../../kirki';
+import { ASSET_ATTRIBUTE, getGlobalAsset } from '../globalAssets/globalAssets';
 import { PRODUCTS_TYPE, REVIEWS_TYPE } from './constants';
 import { isLatest } from './latestRequest';
 
@@ -43,7 +44,17 @@ export const fetchFreshPage = async (params = {}) => {
 	Object.entries(params).forEach(([name, value]) => url.searchParams.set(name, value));
 	const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
 	if (!response.ok) throw new Error(`Could not reload the page: ${response.status}`);
-	return new DOMParser().parseFromString(await response.text(), 'text/html');
+	const fresh = new DOMParser().parseFromString(await response.text(), 'text/html');
+
+	// A new review, a different sort or the next page can introduce the first Delete button.
+	// Its popup is in the footer, outside the collection we copy into the page.
+	const popupAssetId = fresh.querySelector('[kirki-ecom-action="delete-review"]')?.dataset.ecomPopup;
+	if (popupAssetId && !getGlobalAsset(popupAssetId)) {
+		const asset = fresh.querySelector(`[${ASSET_ATTRIBUTE}="${CSS.escape(popupAssetId)}"]`);
+		if (asset) document.body.appendChild(asset);
+	}
+
+	return fresh;
 };
 
 /**
