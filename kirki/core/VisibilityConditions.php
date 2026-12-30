@@ -12,8 +12,9 @@ defined('ABSPATH') || exit;
  * Kirki's visibility editor lists the fields of kirki_visibility_condition_fields and saves the picked
  * field's source with the condition; at render Kirki calls kirki_visibility_condition_check_<source>.
  *
- * - Inside a review item (ReviewCollection): is_verified, has_reply, is_mine.
- * - On the product page or in a review item: can_review, has_own_review, login_required (the
+ * - Inside a review item (ReviewCollection): is_verified, has_reply, is_mine, is_pending (the visitor's own review
+ *   waits for approval).
+ * - On the product page or in a review item: can_review, has_own_review, login_required, has_open_order (the
  *   visitor's eligibility for the page's product, ReviewResource::eligibility()).
  *
  * All are true / false conditions (operators 'true' and 'false').
@@ -22,9 +23,9 @@ class VisibilityConditions
 {
     public const SOURCE = 'kirki-ecommerce';
 
-    protected const REVIEW_FIELDS = ['is_verified', 'has_reply', 'is_mine'];
+    protected const REVIEW_FIELDS = ['is_verified', 'has_reply', 'is_mine', 'is_pending'];
 
-    protected const ACCESS_FIELDS = ['can_review', 'has_own_review', 'login_required'];
+    protected const ACCESS_FIELDS = ['can_review', 'has_own_review', 'login_required', 'has_open_order'];
 
     /**
      * @param array $conditions      Field groups: group => ['title' => string, 'fields' => array[]].
@@ -42,9 +43,11 @@ class VisibilityConditions
             'is_verified'           => __('Verified buyer', 'kirki-ecommerce'),
             'has_reply'             => __('Has a store reply', 'kirki-ecommerce'),
             'is_mine'               => __('Written by the visitor', 'kirki-ecommerce'),
+            'is_pending'            => __('Waiting for approval', 'kirki-ecommerce'),
             'can_review'            => __('Visitor can write a review', 'kirki-ecommerce'),
             'has_own_review'        => __('Visitor has a review', 'kirki-ecommerce'),
             'login_required'        => __('Visitor must log in to review', 'kirki-ecommerce'),
+            'has_open_order'        => __('Visitor has an order not delivered yet', 'kirki-ecommerce'),
         ];
 
         if ('kirki_ecommerce_reviews' === $type) {
@@ -97,6 +100,10 @@ class VisibilityConditions
         $eligibility = ReviewResource::eligibility((int) ($options['kirki_ecommerce_product']['id'] ?? 0));
         if ('login_required' === $field) {
             return 'login_required' === $eligibility['reason'];
+        }
+
+        if ('has_open_order' === $field) {
+            return !empty($eligibility['open_order']);
         }
 
         return $eligibility[$field];

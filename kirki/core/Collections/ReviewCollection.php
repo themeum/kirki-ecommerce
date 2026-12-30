@@ -117,6 +117,13 @@ class ReviewCollection extends CollectionSource
             return new CollectionResult(array_slice($samples, 0, $query->per_page), count($samples));
         }
 
+        // The visitor's own review, whatever its status, comes first on the first page (as in the plugin's review
+        // section): the list leaves it out, and "Show more reviews" (page 2 and on) never repeats it.
+        $own = $product_id && $query->page <= 1 && !$query->offset ? ReviewResource::own_item($product_id) : null;
+        if ($own) {
+            $result->items = array_merge([$own], $result->items);
+        }
+
         return $result;
     }
 
@@ -158,6 +165,8 @@ class ReviewCollection extends CollectionSource
                 'created_at'    => $created_at,
                 'time_ago'      => ReviewResource::time_ago($created_at),
                 'is_mine'       => false,
+                'status'        => 'approved',
+                'is_pending'    => false,
                 'has_reply'     => $has_reply,
                 'reply_content' => $has_reply ? $reply : '',
                 'reply_author'  => $has_reply ? ReviewResource::store_name() : '',

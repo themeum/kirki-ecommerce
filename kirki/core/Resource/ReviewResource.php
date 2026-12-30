@@ -10,6 +10,7 @@ use Kirki\Ecommerce\App\DTO\Review\ReviewListFilterDTO;
 use Kirki\Ecommerce\App\Services\ReviewEligibilityService;
 use Kirki\Ecommerce\App\Services\ReviewService;
 use Kirki\Ecommerce\App\Supports\Facades\Settings;
+use Kirki\Ecommerce\App\Supports\Url;
 use Kirki\Ecommerce\Framework\Exceptions\NotFoundException;
 use Kirki\Ecommerce\Framework\Supports\Facades\Date;
 
@@ -37,6 +38,8 @@ defined('ABSPATH') || exit;
  *     created_at: string,             // e.g. '2026-12-01 10:00:00'
  *     time_ago: string,               // e.g. '3 days ago'
  *     is_mine: bool,                  // written by the logged-in visitor
+ *     status: string,                 // ReviewStatus; only the visitor's own review is not always approved
+ *     is_pending: bool,               // waits for the store's approval (the "Waiting for approval" badge)
  *     has_reply: bool,
  *     reply_content: string,          // the first reply; '' without one
  *     reply_author: string,
@@ -113,7 +116,8 @@ class ReviewResource
                 'limit'      => max(1, $limit),
             ]
         );
-        $result                 = app(ReviewService::class)->paginated_for_product($product_id, $filters);
+        // The visitor's own review comes first on page 1 (own_item()), so the list leaves it out.
+        $result                 = app(ReviewService::class)->paginated_for_product($product_id, $filters, get_current_user_id());
 
         return [array_map([static::class, 'to_array'], $result->items()->all()), $result->total()];
     }
@@ -138,6 +142,20 @@ class ReviewResource
         }
 
         return ReviewStatus::APPROVED === (string) $review->status ? static::to_array($review) : null;
+    }
+
+    /**
+     * The logged-in visitor's review of a product at any status, as the plugin shows it above the list: also
+     * while it waits for approval, with the edit and delete buttons (is_mine).
+     *
+     * @param int $product_id
+     * @return Review|null null for a guest, without one, or when reviews are off.
+     */
+    public static function own_item(int $product_id): ?array
+    {
+        $own = static::find_own_review($product_id);
+
+        return $own ? static::to_array($own) : null;
     }
 
     /**
@@ -186,14 +204,16 @@ class ReviewResource
      * What the current visitor may do on a product's reviews.
      *
      * @param int $product_id
-     * @return array{can_review: bool, reason: string, message: string, has_own_review: bool}
+     * @return array{can_review: bool, reason: string, message: string, has_own_review: bool, open_order: array{order_number: string, url: string}|null}
      *               reason: '' when allowed, else the plugin's ReviewIneligibleReason (login_required, ...).
      *               message: the plugin's translated text of the reason, '' when allowed.
+     *               open_order: with reason purchase_required, the visitor's newest order of the product that is
+     *               not delivered yet (the plugin's "You can review this once your order is delivered").
      */
     public static function eligibility(int $product_id): array
     {
         static $cache = [];
-        $answer = ['can_review' => false, 'reason' => 'disabled', 'message' => '', 'has_own_review' => false];
+        $answer = ['can_review' => false, 'reason' => 'disabled', 'message' => '', 'has_own_review' => false, 'open_order' => null];
         if (!$product_id || !class_exists(ReviewEligibilityService::class)) {
             return $answer;
         }
@@ -201,14 +221,17 @@ class ReviewResource
             return $cache[$product_id];
         }
 
-        $result = app(ReviewEligibilityService::class)->check($product_id, get_current_user_id());
-        $reason = $result->can_review ? '' : (string) $result->reason;
+        $service = app(ReviewEligibilityService::class);
+        $result  = $service->check($product_id, get_current_user_id());
+        $reason  = $result->can_review ? '' : (string) $result->reason;
+        $order   = ReviewIneligibleReason::PURCHASE_REQUIRED === $reason ? $service->find_open_order($product_id, get_current_user_id()) : null;
 
         return $cache[$product_id] = [
             'can_review'            => (bool) $result->can_review,
             'reason'                => $reason,
             'message'               => (string) (ReviewIneligibleReason::get_messages()[$reason] ?? ''),
             'has_own_review'        => !empty($result->own_review),
+            'open_order'            => $order ? ['order_number' => (string) $order->order_number, 'url' => Url::get_account_url('orders/' . $order->uuid)] : null,
         ];
     }
 
@@ -221,23 +244,30 @@ class ReviewResource
      */
     public static function own_review(int $product_id): ?array
     {
-        static $cache = [];
-        if (!$product_id || !is_user_logged_in() || !class_exists(ReviewEligibilityService::class)) {
-            return null;
-        }
-        if (array_key_exists($product_id, $cache)) {
-            return $cache[$product_id];
-        }
+        $own = static::find_own_review($product_id);
 
-        $own = app(ReviewEligibilityService::class)->check($product_id, get_current_user_id())->own_review;
-
-        $cache[$product_id] = $own ? [
+        return $own ? [
             'id'      => (int) $own->id,
             'rating'  => (int) $own->rating,
             'title'   => (string) $own->title,
             'content' => (string) $own->content,
             'status'  => (string) $own->status,
         ] : null;
+    }
+
+    /**
+     * @param int $product_id
+     * @return object|null The visitor's Review model with its replies, any status; null for a guest or without one.
+     */
+    protected static function find_own_review(int $product_id)
+    {
+        static $cache = [];
+        if (!$product_id || !is_user_logged_in() || !class_exists(ReviewEligibilityService::class)) {
+            return null;
+        }
+        if (!array_key_exists($product_id, $cache)) {
+            $cache[$product_id] = app(ReviewEligibilityService::class)->check($product_id, get_current_user_id())->own_review ?: null;
+        }
 
         return $cache[$product_id];
     }
@@ -293,6 +323,8 @@ class ReviewResource
             'created_at'    => $created_at,
             'time_ago'      => static::time_ago($created_at),
             'is_mine'       => is_user_logged_in() && (int) $review->user_id === get_current_user_id(),
+            'status'        => (string) ($review->status ?: ReviewStatus::APPROVED),
+            'is_pending'    => ReviewStatus::PENDING === (string) $review->status,
             'has_reply'     => !empty($replies),
             'reply_content' => $replies[0]['content'] ?? '',
             'reply_author'  => $replies[0]['author_name'] ?? '',
