@@ -122,6 +122,8 @@ class ReviewCollection extends CollectionSource
         $own = $product_id && $query->page <= 1 && !$query->offset ? ReviewResource::own_item($product_id) : null;
         if ($own) {
             $result->items = array_merge([$own], $result->items);
+            // The total leaves it out too: with 0 pages Kirki would show "Show more reviews" with nothing to load.
+            $result->total = max(1, $result->total);
         }
 
         return $result;

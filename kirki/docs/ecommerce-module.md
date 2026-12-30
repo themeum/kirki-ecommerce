@@ -641,9 +641,9 @@ section under its product row. The rating filter rows stay the library assets `f
   `has_own_review`, `login_required`, `has_open_order`. All are true / false.
 - The visitor's own review comes first on page 1 of the list, at any status, as in the plugin's review section
   (`ReviewResource::own_item()`, added by `ReviewCollection::items()`). The list leaves it out, so "Show more
-  reviews" never repeats it. It has `is_mine` (edit and delete buttons) and, while the store has not approved it
-  (setting "review before publishing"), `is_pending`: the review item holds a "Waiting for approval" badge with
-  that condition.
+  reviews" never repeats it. When it is the only review, the total is 1, so that
+  button does not show. It has `is_mine` (edit and delete buttons) and, while the store has not approved it (setting
+  "review before publishing"), `is_pending`: the review item holds a "Waiting for approval" badge with that condition.
 - Open order notice: its own element in the reviews section (under the header), not part of the button, so the
   design is edited in Library Edit. Condition `has_open_order` (the visitor bought the product but the order is
   not delivered yet, `eligibility()['open_order']`): an icon, the text "You can review this once your order is

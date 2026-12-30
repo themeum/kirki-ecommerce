@@ -1830,7 +1830,7 @@
 								"value": "true",
 								"title": "✔ True"
 							},
-							"operand": null,
+							"operand": {"value": "", "title": ""},
 							"source": "kirki-ecommerce"
 						}
 					]
@@ -3330,7 +3330,7 @@
 								"value": "true",
 								"title": "✔ True"
 							},
-							"operand": null,
+							"operand": {"value": "", "title": ""},
 							"source": "kirki-ecommerce"
 						}
 					]
@@ -3825,7 +3825,7 @@
 								"value": "true",
 								"title": "✔ True"
 							},
-							"operand": null,
+							"operand": {"value": "", "title": ""},
 							"source": "kirki-ecommerce"
 						}
 					]
@@ -3860,8 +3860,7 @@
 			"parentId": "k-vc3fe4wz",
 			"styleIds": [
 				"k-7dnmhu2n"
-			],
-			"hide": true
+			]
 		},
 		"k-nrmq8mvf": {
 			"visibility": true,
@@ -3883,7 +3882,7 @@
 								"value": "true",
 								"title": "✔ True"
 							},
-							"operand": null,
+							"operand": {"value": "", "title": ""},
 							"source": "kirki-ecommerce"
 						}
 					]

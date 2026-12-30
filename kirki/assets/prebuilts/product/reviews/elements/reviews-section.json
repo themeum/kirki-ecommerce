@@ -2941,7 +2941,7 @@
 								"value": "true",
 								"title": "✔ True"
 							},
-							"operand": null,
+							"operand": {"value": "", "title": ""},
 							"source": "kirki-ecommerce"
 						}
 					]
@@ -2976,8 +2976,7 @@
 			"parentId": "k-31oiaev8",
 			"styleIds": [
 				"k-jd7efe6g"
-			],
-			"hide": true
+			]
 		},
 		"k-2mxcm8ar": {
 			"visibility": true,
@@ -2999,7 +2998,7 @@
 								"value": "true",
 								"title": "✔ True"
 							},
-							"operand": null,
+							"operand": {"value": "", "title": ""},
 							"source": "kirki-ecommerce"
 						}
 					]
