@@ -1614,7 +1614,7 @@
 								"value": "true",
 								"title": "✔ True"
 							},
-							"operand": null,
+							"operand": {"value": "", "title": ""},
 							"source": "kirki-ecommerce"
 						}
 					]
@@ -2060,7 +2060,7 @@
 								"value": "true",
 								"title": "✔ True"
 							},
-							"operand": null,
+							"operand": {"value": "", "title": ""},
 							"source": "kirki-ecommerce"
 						}
 					]
@@ -2323,7 +2323,7 @@
 								"value": "true",
 								"title": "✔ True"
 							},
-							"operand": null,
+							"operand": {"value": "", "title": ""},
 							"source": "kirki-ecommerce"
 						}
 					],
@@ -2339,7 +2339,7 @@
 								"value": "true",
 								"title": "✔ True"
 							},
-							"operand": null,
+							"operand": {"value": "", "title": ""},
 							"source": "kirki-ecommerce"
 						}
 					]
@@ -2423,7 +2423,50 @@
 			"styleIds": [
 				"k-fivqvyad"
 			],
-			"customTitle": "Label"
+			"customTitle": "Change your review",
+			"children": [
+				"k-9pj96arb",
+				"k-5lm6ylvu"
+			]
+		},
+		"k-hf9q84no": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Product information",
+			"properties": {
+				"tag": "div",
+				"visibilityConditions": [
+					[
+						{
+							"field": {
+								"value": "is_mine",
+								"title": "Written by the visitor",
+								"group": "kirki_ecommerce_review",
+								"groupTitle": "Review"
+							},
+							"operator": {
+								"value": "true",
+								"title": "✔ True"
+							},
+							"operand": {"value": "", "title": ""},
+							"source": "kirki-ecommerce"
+						}
+					]
+				]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-hf9q84no",
+			"parentId": "k-cm5exy2j",
+			"styleIds": [
+				"k-z7po4ziy"
+			],
+			"customTitle": "Review actions",
+			"children": [
+				"k-qumpmhs4",
+				"k-1hvwq1k8"
+			]
 		},
 		"k-u9ad2bf6": {
 			"visibility": true,
