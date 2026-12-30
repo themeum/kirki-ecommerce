@@ -56,9 +56,9 @@
 					"isDefault": true
 				},
 				{
-					"title": "Text",
-					"id": "text",
-					"template": "templates/view-cart/text.json",
+					"title": "Secondary",
+					"id": "secondary",
+					"template": "templates/view-cart/secondary.json",
 					"isDefault": false
 				}
 			],
