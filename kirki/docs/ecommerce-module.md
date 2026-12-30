@@ -554,7 +554,7 @@ middleware).
 
 Data: `core/Resource/ReviewResource.php` calls the plugin's `ReviewService` (page, summary, find) and
 `ReviewEligibilityService` (what the visitor may do). It returns plain arrays in the shape of the public review
-API, plus `time_ago`, `is_mine`, `has_reply`, `reply_content`, `reply_author`, `reply_created_at` and `reply_time_ago`.
+API, plus `time_ago`, `is_mine`, `status`, `is_pending`, `has_reply`, `reply_content`, `reply_author`, `reply_created_at` and `reply_time_ago`.
 
 ```
 Product page (template, itemType kirki_ecommerce_product)
@@ -577,6 +577,7 @@ Product page (template, itemType kirki_ecommerce_product)
 ├─ kirki-ecom-wrapper type: sort            key review_sort: newest, oldest, highest, lowest
 ├─ kirki-ecom-action type: submit-review     states write / login / blocked (action-state children)
 │  └─ blocked state: kirki-ecom-meta review-notice   the plugin's text of the reason
+├─ div Open order notice (has_open_order): icon, text, kirki-ecom-action review-order-link (a) > meta review-order
 ├─ collection kirki_ecommerce_reviews       relation "Inherit": the page's product
 │  └─ item: Kirki text bound to the review fields; instance rating-stars (the review's rating);
 │     row "Review actions" (condition is_mine): kirki-ecom-action edit-review ("Change your review"),
@@ -636,13 +637,25 @@ section under its product row. The rating filter rows stay the library assets `f
   (`filter/sync.js`), so a pick in one replaces the pick in the other. All is the picked option while nothing is
   picked; it is never in the URL. Both are radios.
 - Visibility conditions (`core/VisibilityConditions.php`, source `kirki-ecommerce`): in a review item
-  `is_verified`, `has_reply`, `is_mine`; on the product page and in a review item `can_review`,
-  `has_own_review`, `login_required`. All are true / false.
+  `is_verified`, `has_reply`, `is_mine`, `is_pending`; on the product page and in a review item `can_review`,
+  `has_own_review`, `login_required`, `has_open_order`. All are true / false.
+- The visitor's own review comes first on page 1 of the list, at any status, as in the plugin's review section
+  (`ReviewResource::own_item()`, added by `ReviewCollection::items()`). The list leaves it out, so "Show more
+  reviews" never repeats it. It has `is_mine` (edit and delete buttons) and, while the store has not approved it
+  (setting "review before publishing"), `is_pending`: the review item holds a "Waiting for approval" badge with
+  that condition.
+- Open order notice: its own element in the reviews section (under the header), not part of the button, so the
+  design is edited in Library Edit. Condition `has_open_order` (the visitor bought the product but the order is
+  not delivered yet, `eligibility()['open_order']`): an icon, the text "You can review this once your order is
+  delivered." and a `review-order-link` action (tag a, `ReviewOrderLinkAction`, href to the account order)
+  holding a `review-order` meta (`ReviewOrderMeta`, "Track order #000003"). Blocks of these types need the source
+  `KirkiEcommerce`.
 - Reviews off (`product.is_enabled_reviews`): the collection is not offered (`is_available()`), the list is
   empty and the summary is zero.
 - Write button (`SubmitReviewAction`): `write` when they can review, `login` when the reason is `login_required`,
-  `blocked` for other reasons (`review-notice` shows the plugin's translated text, e.g. "Only customers who
-  received this product can review it."). Reviews off, no product, or the visitor already has a review: nothing.
+  `blocked` for other reasons (`review-notice`, inside the blocked state, shows the plugin's translated text, e.g.
+  "Only customers who received this product can review it."). Reviews off, no product, the visitor already has a
+  review, or an order not delivered yet (the open order notice explains): nothing.
   A click (`src/preview/scripts/review/review.js`): write scrolls to the review form on the page and focuses its
   first field; login goes to `loginUrl`.
 - Change your review (`EditReviewAction`, type `edit-review`): a button inside each review item, beside Delete,
