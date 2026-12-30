@@ -9,16 +9,6 @@ $asset: '[kirki-ecom-global-asset]';
 	display: none !important;
 }
 
-// The browser's backdrop stays clear so the asset's overlay meta controls the background.
-[kirki-ecom-modal]:modal {
-	position: fixed;
-	inset: 0;
-
-	&::backdrop {
-		background: transparent;
-	}
-}
-
 // data-loading: the live content is being fetched.
 #{$asset}[data-loading] {
 	cursor: progress;
@@ -408,18 +398,23 @@ $asset: '[kirki-ecom-global-asset]';
 	bottom: var(--kirki-ecom-offset-y, 0px);
 }
 
-// The popup and the login prompt zoom from the panel inside: the container only fades, so their
+// Popups and the login prompt zoom from the panel inside: the container only fades, so their
 // fixed backdrops stay viewport-sized.
+[kirki-ecom-global-asset='delete-review'][data-enter][data-animation='zoom'],
 [kirki-ecom-global-asset='quick-view-popup'][data-enter][data-animation='zoom'],
 [kirki-ecom-global-asset='login-prompt-overlay'][data-enter][data-animation='zoom'] {
 	animation-name: kirki-ecom-fade;
 }
 
+[kirki-ecom-global-asset='delete-review'][data-open][data-closing][data-animation='zoom'],
 [kirki-ecom-global-asset='quick-view-popup'][data-open][data-closing][data-animation='zoom'],
 [kirki-ecom-global-asset='login-prompt-overlay'][data-open][data-closing][data-animation='zoom'] {
 	animation-name: kirki-ecom-fade-out;
 }
 
+[kirki-ecom-global-asset='delete-review'][data-enter][data-animation='zoom']
+	[kirki-ecom-wrapper='delete-review']
+	> div:not([kirki-ecom-meta='overlay']),
 [kirki-ecom-global-asset='quick-view-popup'][data-enter][data-animation='zoom']
 	[kirki-ecom-wrapper='quick-view-popup']
 	> div:not([kirki-ecom-meta='overlay']),
@@ -428,6 +423,9 @@ $asset: '[kirki-ecom-global-asset]';
 	animation: kirki-ecom-zoom-in 0.2s ease;
 }
 
+[kirki-ecom-global-asset='delete-review'][data-open][data-closing][data-animation='zoom']
+	[kirki-ecom-wrapper='delete-review']
+	> div:not([kirki-ecom-meta='overlay']),
 [kirki-ecom-global-asset='quick-view-popup'][data-open][data-closing][data-animation='zoom']
 	[kirki-ecom-wrapper='quick-view-popup']
 	> div:not([kirki-ecom-meta='overlay']),

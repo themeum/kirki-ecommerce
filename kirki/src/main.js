@@ -2,7 +2,6 @@ import EcomAction from './Elements/EcomAction';
 import EcomItem from './Elements/EcomItem';
 import EcomItems from './Elements/EcomItems';
 import EcomMeta from './Elements/EcomMeta';
-import EcomModal from './Elements/EcomModal';
 import EcomWrapper from './Elements/EcomWrapper';
 import EcomForm from './Elements/EcomForm';
 import EcomInput from './Elements/EcomInput';
@@ -14,7 +13,6 @@ window.kirki.RegisterElement(EcomItem);
 window.kirki.RegisterElement(EcomItems);
 window.kirki.RegisterElement(EcomMeta);
 window.kirki.RegisterElement(EcomWrapper);
-window.kirki.RegisterElement(EcomModal);
 window.kirki.RegisterElement(EcomForm);
 window.kirki.RegisterElement(EcomInput);
 
