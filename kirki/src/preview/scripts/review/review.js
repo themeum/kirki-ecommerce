@@ -19,12 +19,11 @@ import { FORM_EVENTS } from '../../customEvents';
 import kirkiPreview from '../../kirki';
 import { fetchFreshPage, getCollections, getTargetCollections, reloadCollection } from '../filter/collections';
 import { closeGlobalAsset, getGlobalAsset, openMountedAsset } from '../globalAssets/globalAssets';
-import { INPUT_SELECTOR, REVIEWS_TYPE } from '../filter/constants';
+import { DELETE_REVIEW_SELECTOR, INPUT_SELECTOR, REVIEWS_TYPE } from '../filter/constants';
 
 const { __ } = window.wp.i18n;
 const SUBMIT_SELECTOR = '[kirki-ecom-action="submit-review"]';
 const EDIT_SELECTOR = '[kirki-ecom-action="edit-review"]';
-const DELETE_SELECTOR = '[kirki-ecom-action="delete-review"]';
 const FORM_SELECTOR = 'form[kirki-ecom-form="review"]';
 const FIELD_SELECTOR = '[kirki-ecom-input]:is(input, textarea, select), [kirki-ecom-input] [tabindex="0"]';
 const REFRESH_SELECTOR = [
@@ -130,7 +129,7 @@ const loadMoreReviews = async (button) => {
 	}
 };
 
-const deleteReview = async (action, popup, confirm, errorMessage) => {
+const deleteReview = async (action, container, confirm, errorMessage) => {
 	const { nonce } = window.wp_kirki_ecommerce || {};
 	const { method, url } = apiRoute('reviews.delete', { id: action.dataset.reviewId });
 	const headers = { Accept: 'application/json' };
@@ -138,7 +137,7 @@ const deleteReview = async (action, popup, confirm, errorMessage) => {
 
 	if (errorMessage) errorMessage.textContent = '';
 	action.setAttribute('aria-busy', 'true');
-	popup.setAttribute('aria-busy', 'true');
+	container.setAttribute('aria-busy', 'true');
 	confirm.disabled = true;
 
 	try {
@@ -152,7 +151,7 @@ const deleteReview = async (action, popup, confirm, errorMessage) => {
 		return;
 	} finally {
 		action.removeAttribute('aria-busy');
-		popup.removeAttribute('aria-busy');
+		container.removeAttribute('aria-busy');
 		confirm.disabled = false;
 	}
 
@@ -170,7 +169,7 @@ const openDeletePopup = (action) => {
 	if (!confirm || container.hasAttribute('data-open')) return;
 
 	const errorMessage = popup.querySelector('[role="alert"]');
-	const onConfirm = () => deleteReview(action, popup, confirm, errorMessage);
+	const onConfirm = () => deleteReview(action, container, confirm, errorMessage);
 	confirm.addEventListener('click', onConfirm);
 	openMountedAsset(assetId, container, action, () => {
 		confirm.removeEventListener('click', onConfirm);
@@ -210,7 +209,7 @@ const handleClick = (event) => {
 		return;
 	}
 
-	const remove = target?.closest(DELETE_SELECTOR);
+	const remove = target?.closest(DELETE_REVIEW_SELECTOR);
 	if (!remove || !remove.dataset.reviewId || remove.getAttribute('aria-busy') === 'true') return;
 	event.preventDefault();
 	openDeletePopup(remove);

@@ -1,7 +1,7 @@
 /** The collections the filters apply to, and their re-render. */
 import kirkiPreview from '../../kirki';
-import { ASSET_ATTRIBUTE, getGlobalAsset } from '../globalAssets/globalAssets';
-import { PRODUCTS_TYPE, REVIEWS_TYPE } from './constants';
+import { getGlobalAsset, globalAssetSelector } from '../globalAssets/globalAssets';
+import { DELETE_REVIEW_SELECTOR, PRODUCTS_TYPE, REVIEWS_TYPE } from './constants';
 import { isLatest } from './latestRequest';
 
 const {
@@ -48,9 +48,9 @@ export const fetchFreshPage = async (params = {}) => {
 
 	// A new review, a different sort or the next page can introduce the first Delete button.
 	// Its popup is in the footer, outside the collection we copy into the page.
-	const popupAssetId = fresh.querySelector('[kirki-ecom-action="delete-review"]')?.dataset.ecomPopup;
+	const popupAssetId = fresh.querySelector(DELETE_REVIEW_SELECTOR)?.dataset.ecomPopup;
 	if (popupAssetId && !getGlobalAsset(popupAssetId)) {
-		const asset = fresh.querySelector(`[${ASSET_ATTRIBUTE}="${CSS.escape(popupAssetId)}"]`);
+		const asset = fresh.querySelector(globalAssetSelector(popupAssetId));
 		if (asset) document.body.appendChild(asset);
 	}
 

@@ -1,7 +1,7 @@
 /** A close button closes its asset; a click outside closes the assets set to close that way. */
 import { closeGlobalAsset } from '../globalAssets';
 import { closesOnClickOutside } from '../settings';
-import { isBusyReviewPopup, openAssets } from '../openAssets';
+import { isBusyAsset, openAssets } from '../openAssets';
 
 const CLOSE_SELECTOR = '[data-ecom-close], [data-ecom-cancel]';
 const OVERLAY_SELECTOR = '[kirki-ecom-meta="overlay"]';
@@ -18,7 +18,7 @@ const closeFromCloseButton = (target) => {
 
 	for (const [assetId, { container }] of openAssets) {
 		if (container.contains(closeButton)) {
-			if (!isBusyReviewPopup(container)) closeGlobalAsset(assetId);
+			if (!isBusyAsset(container)) closeGlobalAsset(assetId);
 			return true;
 		}
 	}
@@ -35,7 +35,7 @@ const closeOnClickOutside = (target) => {
 		const clickedInside = container.contains(target) && !clickedOverlay;
 		const clickedTrigger = openAsset.trigger && openAsset.trigger.contains(target);
 
-		if (!clickedInside && !clickedTrigger && closesOnClickOutside(container) && !isBusyReviewPopup(container)) {
+		if (!clickedInside && !clickedTrigger && closesOnClickOutside(container) && !isBusyAsset(container)) {
 			closeGlobalAsset(assetId);
 		}
 	});
