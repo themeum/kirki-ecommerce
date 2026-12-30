@@ -846,6 +846,12 @@
 					"id": "small",
 					"template": "templates/rating/small.json",
 					"isDefault": false
+				},
+				{
+					"title": "Card",
+					"id": "card",
+					"template": "templates/rating/card.json",
+					"isDefault": false
 				}
 			],
 			"metadata": {
@@ -1110,6 +1116,12 @@
 					"id": "base",
 					"template": "templates/filter-list-item/base.json",
 					"isDefault": true
+				},
+				{
+					"title": "Secondary",
+					"id": "secondary",
+					"template": "templates/filter-list-item/secondary.json",
+					"isDefault": false
 				}
 			],
 			"metadata": {

@@ -127,7 +127,7 @@
 			"type": "class",
 			"name": "k 8080azr5",
 			"variant": {
-				"md": "display:flex;flex-direction:column;flex-grow:1;min-width:240px;max-width:420px;"
+				"md": "display:flex;flex-direction:column;flex-grow:0;min-width:240px;flex-shrink:1;"
 			}
 		},
 		"k-rm41arx0": {
@@ -135,15 +135,7 @@
 			"type": "class",
 			"name": "k rm41arx0",
 			"variant": {
-				"md": "display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:40px;row-gap:24px;width:100%;"
-			}
-		},
-		"k-5cs1etqq": {
-			"id": "k-5cs1etqq",
-			"type": "class",
-			"name": "k-mzfg4t6f",
-			"variant": {
-				"md": "display:flex;width:max-content;height:max-content;"
+				"md": "display:flex;flex-wrap:wrap;align-items:center;column-gap:40px;row-gap:24px;width:100%;justify-content:space-between;border-radius:12px;background-color:rgba(255, 255, 255, 1);padding:24px 32px 24px 32px;border:1px solid rgba(0,0,0, 0.08);"
 			}
 		}
 	},

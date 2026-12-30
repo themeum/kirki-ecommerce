@@ -5,12 +5,11 @@
 			"visibility": true,
 			"collapse": false,
 			"name": "svg",
-			"title": "Svg",
+			"title": "Vector",
 			"properties": {
 				"tag": "svg",
-				"name": "Icon",
-				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\"><circle cx=\"8\" cy=\"8\" r=\"7\" fill=\"currentColor\"/><path d=\"M5 8.2l2 2 4-4.2\" stroke=\"#fff\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
-				"attributes": {}
+				"name": "Vector",
+				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\">\n<path d=\"M8 0.835938C8.53132 0.835958 9.05443 0.969526 9.52051 1.22461C9.88756 1.42563 10.2094 1.69859 10.4697 2.02344C10.8858 1.97554 11.3084 2.00881 11.7129 2.12598C12.2257 2.27467 12.6937 2.55113 13.0713 2.92871C13.4486 3.30623 13.7244 3.77346 13.873 4.28613C13.9902 4.69049 14.0234 5.11328 13.9756 5.5293C14.3006 5.78971 14.5733 6.11128 14.7744 6.47852C15.0295 6.94456 15.164 7.46773 15.1641 7.99902C15.164 8.53045 15.0296 9.05437 14.7744 9.52051C14.5733 9.88772 14.3007 10.2094 13.9756 10.4697C14.023 10.8848 13.9898 11.3065 13.873 11.71C13.7247 12.2219 13.4497 12.6891 13.0732 13.0664C12.6967 13.4437 12.2305 13.7198 11.7188 13.8691C11.3151 13.9869 10.8932 14.0213 10.4775 13.9746C10.2171 14.3011 9.89534 14.5753 9.52734 14.7773C9.06053 15.0336 8.53643 15.1679 8.00391 15.168C7.47124 15.168 6.94644 15.0336 6.47949 14.7773C6.11157 14.5753 5.78869 14.302 5.52832 13.9756C5.11355 14.0228 4.69219 13.9888 4.28906 13.8721C3.77722 13.7238 3.31087 13.4486 2.93359 13.0723C2.55629 12.6957 2.2793 12.2294 2.12988 11.7178C2.01224 11.3146 1.97689 10.8927 2.02344 10.4775C1.6961 10.2174 1.42154 9.89457 1.21875 9.52637C0.961338 9.05871 0.826239 8.53284 0.826172 7.99902C0.826238 7.46519 0.961322 6.93934 1.21875 6.47168C1.42159 6.10335 1.69597 5.7807 2.02344 5.52051C1.97698 5.10564 2.01239 4.68415 2.12988 4.28125C2.27926 3.7695 2.55626 3.30335 2.93359 2.92676C3.31092 2.55026 3.77708 2.27527 4.28906 2.12695C4.69254 2.0101 5.11417 1.97506 5.5293 2.02246C5.78968 1.69756 6.11236 1.42564 6.47949 1.22461C6.94562 0.969457 7.4686 0.835959 8 0.835938ZM8 1.83594C7.6364 1.83596 7.2789 1.92794 6.95996 2.10254C6.64111 2.27714 6.3707 2.52873 6.1748 2.83496C6.06157 3.01185 5.8495 3.09941 5.64453 3.05371C5.28858 2.97391 4.91777 2.98545 4.56738 3.08691C4.21698 3.1884 3.89787 3.37708 3.63965 3.63477C3.38156 3.8924 3.19202 4.21145 3.08984 4.56152C2.98786 4.91144 2.97571 5.28187 3.05469 5.6377C3.10017 5.84336 3.012 6.05629 2.83398 6.16895C2.52545 6.36429 2.27089 6.63422 2.09473 6.9541C1.91864 7.27403 1.82624 7.63384 1.82617 7.99902C1.82624 8.36415 1.91869 8.72406 2.09473 9.04395C2.27092 9.36382 2.52542 9.63475 2.83398 9.83008C3.01193 9.94285 3.10035 10.1556 3.05469 10.3613C2.9758 10.7172 2.98778 11.0876 3.08984 11.4375C3.19208 11.7875 3.38154 12.1067 3.63965 12.3643C3.89783 12.6218 4.2171 12.8107 4.56738 12.9121C4.91769 13.0135 5.28867 13.0251 5.64453 12.9453L5.72168 12.9336C5.90149 12.9221 6.07688 13.0086 6.17578 13.1641C6.37144 13.4715 6.6415 13.725 6.96094 13.9004C7.28041 14.0757 7.63948 14.168 8.00391 14.168C8.36819 14.1679 8.72656 14.0757 9.0459 13.9004C9.36538 13.725 9.63637 13.4716 9.83203 13.1641L9.87793 13.1025C9.99694 12.9671 10.1824 12.9044 10.3623 12.9443C10.7183 13.0233 11.0885 13.0113 11.4385 12.9092C11.7885 12.807 12.1076 12.6184 12.3652 12.3604C12.6227 12.1023 12.8106 11.7827 12.9121 11.4326C13.0136 11.0823 13.025 10.7113 12.9453 10.3555C12.8994 10.1504 12.9871 9.93854 13.1641 9.8252C13.4704 9.62932 13.7228 9.35894 13.8975 9.04004C14.0721 8.72114 14.164 8.36259 14.1641 7.99902C14.164 7.63564 14.0719 7.27776 13.8975 6.95898C13.7228 6.64006 13.4704 6.36974 13.1641 6.17383C12.9871 6.06061 12.8996 5.84855 12.9453 5.64355C13.0254 5.28718 13.0147 4.9153 12.9131 4.56445C12.8114 4.21374 12.6224 3.89402 12.3643 3.63574C12.1059 3.37741 11.7854 3.18866 11.4346 3.08691C11.0837 2.98527 10.7128 2.97359 10.3564 3.05371C10.1513 3.09984 9.93861 3.01203 9.8252 2.83496C9.62943 2.52897 9.35957 2.2771 9.04102 2.10254C8.72204 1.92789 8.36366 1.83596 8 1.83594ZM9.64648 6.3125C9.84171 6.11727 10.1582 6.11734 10.3535 6.3125C10.5485 6.50778 10.5487 6.82436 10.3535 7.01953L7.6875 9.68652C7.49231 9.88156 7.17473 9.88148 6.97949 9.68652L5.64648 8.35254C5.45153 8.1573 5.45145 7.84069 5.64648 7.64551C5.84167 7.45046 6.15828 7.45055 6.35352 7.64551L7.33301 8.625L9.64648 6.3125Z\"/>\n</svg>"
 			},
 			"className": "",
 			"source": "kirki",
@@ -38,7 +37,8 @@
 			"parentId": "k-lsdtynvl",
 			"styleIds": [
 				"k-jd7efe6g"
-			]
+			],
+			"hide": true
 		},
 		"k-lsdtynvl": {
 			"visibility": true,
@@ -282,7 +282,7 @@
 			"className": "",
 			"source": "kirki",
 			"id": "k-7wje72uu",
-			"parentId": "k-wjfif3ez",
+			"parentId": "k-jo06tapj",
 			"styleIds": [
 				"k-lcfga0vd"
 			],
@@ -459,7 +459,7 @@
 			"className": "",
 			"source": "kirki",
 			"id": "k-bsbmsbpw",
-			"parentId": "k-wjfif3ez",
+			"parentId": "k-rqaodwm0",
 			"styleIds": [
 				"k-36sahi3w"
 			],
@@ -480,12 +480,12 @@
 				"library": "ecommerce",
 				"sourceId": "kirki-ecommerce",
 				"assetId": "rating-stars",
-				"assetVariantId": "small"
+				"assetVariantId": "base"
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
 			"id": "k-usfhttzk",
-			"parentId": "k-wjfif3ez",
+			"parentId": "k-jccax60w",
 			"styleIds": [
 				"k-yn3clfxa"
 			],
@@ -510,7 +510,7 @@
 			"className": "",
 			"source": "kirki",
 			"id": "k-cm5exy2j",
-			"parentId": "k-wjfif3ez",
+			"parentId": "k-jo06tapj",
 			"styleIds": [
 				"k-7v7mq0zn"
 			],
@@ -534,7 +534,7 @@
 			"className": "",
 			"source": "kirki",
 			"id": "k-ds3uxkap",
-			"parentId": "k-wjfif3ez",
+			"parentId": "k-jo06tapj",
 			"styleIds": [
 				"k-mbblvyet"
 			],
@@ -559,11 +559,7 @@
 			"customTitle": "Item",
 			"children": [
 				"k-392ixogv",
-				"k-usfhttzk",
-				"k-cm5exy2j",
-				"k-ds3uxkap",
-				"k-7wje72uu",
-				"k-bsbmsbpw"
+				"k-jccax60w"
 			]
 		},
 		"k-hpb91dey": {
@@ -703,7 +699,7 @@
 			"properties": {
 				"tag": "span",
 				"contents": [
-					"Show more reviews"
+					"Load more reviews"
 				]
 			},
 			"className": "",
@@ -805,7 +801,7 @@
 			"properties": {
 				"tag": "h2",
 				"contents": [
-					"Ratings & reviews"
+					"Customer Reviews"
 				]
 			},
 			"className": "",
@@ -846,7 +842,7 @@
 			"properties": {
 				"tag": "span",
 				"contents": [
-					"Write a review"
+					"Write a Review"
 				]
 			},
 			"className": "",
@@ -876,6 +872,7 @@
 			],
 			"customTitle": "Write state",
 			"children": [
+				"k-lckl6vgj",
 				"k-bnyxghev"
 			]
 		},
@@ -1115,7 +1112,7 @@
 				"library": "ecommerce",
 				"sourceId": "kirki-ecommerce",
 				"assetId": "filter-list-item",
-				"assetVariantId": "base"
+				"assetVariantId": "secondary"
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -1192,7 +1189,8 @@
 			"parentId": "k-z83byl9l",
 			"styleIds": [
 				"k-fhayyv0l"
-			]
+			],
+			"hide": true
 		},
 		"k-po2azftn": {
 			"visibility": true,
@@ -2843,6 +2841,87 @@
 				"k-aklfksbv"
 			],
 			"customTitle": "Form states"
+		},
+		"k-lckl6vgj": {
+			"visibility": true,
+			"collapse": false,
+			"name": "svg",
+			"title": "Svg",
+			"properties": {
+				"tag": "svg",
+				"name": "Icon",
+				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7\"/><path d=\"M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z\"/></svg>",
+				"attributes": {}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-lckl6vgj",
+			"parentId": "k-3pxb3vx8",
+			"styleIds": [
+				"k-vyea33am"
+			],
+			"customTitle": "Icon"
+		},
+		"k-jccax60w": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Frame",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-jccax60w",
+			"parentId": "k-wjfif3ez",
+			"styleIds": [
+				"k-g4coj6vy"
+			],
+			"children": [
+				"k-usfhttzk",
+				"k-rqaodwm0"
+			]
+		},
+		"k-rqaodwm0": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Frame",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-rqaodwm0",
+			"parentId": "k-jccax60w",
+			"styleIds": [
+				"k-9me0hhb0"
+			],
+			"children": [
+				"k-jo06tapj",
+				"k-bsbmsbpw"
+			]
+		},
+		"k-jo06tapj": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Frame",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-jo06tapj",
+			"parentId": "k-rqaodwm0",
+			"styleIds": [
+				"k-c4rfgztt"
+			],
+			"children": [
+				"k-cm5exy2j",
+				"k-ds3uxkap",
+				"k-7wje72uu"
+			]
 		}
 	},
 	"styles": {
@@ -2851,7 +2930,7 @@
 			"type": "class",
 			"name": "k 36sahi3w",
 			"variant": {
-				"md": "display:flex;flex-direction:column;row-gap:4px;padding:12px 14px;border-radius:8px;background-color:#f4f4f5;"
+				"md": "display:flex;flex-direction:column;row-gap:4px;border-radius:12px;background-color:rgba(0, 0, 0, 0.04);flex-shrink:1;padding:12px 14px 12px 14px;"
 			}
 		},
 		"k-uhyrvj8i": {
@@ -2859,7 +2938,7 @@
 			"type": "class",
 			"name": "k uhyrvj8i",
 			"variant": {
-				"md": "display:flex;flex-direction:column;row-gap:10px;width:100%;padding:20px 0px;border-bottom:1px solid #e4e4e7;"
+				"md": "display:flex;flex-direction:row;row-gap:10px;width:100%;border-bottom:1px solid #e4e4e7;padding:20px 0px 20px 0px;border-width:0px 0px 1px 0px;border-style:solid;border-color:rgba(0,0,0, 0.08);"
 			}
 		},
 		"k-aslxfnnw": {
@@ -2875,7 +2954,7 @@
 			"type": "class",
 			"name": "k bxe1lo23",
 			"variant": {
-				"md": "font-family:Inter;letter-spacing:-1%;display:inline-flex;align-items:center;justify-content:center;padding:9px 18px;border-radius:8px;border:1px solid #18181b;font-size:14px;line-height:22px;font-weight:500;cursor:pointer;background-color:#ffffff;color:#18181b;",
+				"md": "font-family:Inter;letter-spacing:-1%;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;font-size:14px;line-height:22px;font-weight:500;cursor:pointer;background-color:#ffffff;color:rgba(0, 0, 0, 1.00);padding:8px 12px 8px 12px;border:1px solid rgba(0, 0, 0, 0.08);",
 				"md_hover": "background-color:#f4f4f5;"
 			}
 		},
@@ -2884,7 +2963,7 @@
 			"type": "class",
 			"name": "k rm79h36n",
 			"variant": {
-				"md": "display:flex;justify-content:center;width:100%;margin-top:20px;"
+				"md": "display:flex;justify-content:center;width:100%;margin:32px 0px 0px 0px;"
 			}
 		},
 		"k-lusyhg8b": {
@@ -2892,7 +2971,7 @@
 			"type": "class",
 			"name": "k lusyhg8b",
 			"variant": {
-				"md": "display:flex;align-items:center;column-gap:8px;"
+				"md": "display:flex;align-items:center;column-gap:6px;"
 			}
 		},
 		"k-ue992igq": {
@@ -2900,7 +2979,7 @@
 			"type": "class",
 			"name": "k ue992igq",
 			"variant": {
-				"md": "display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:40px;row-gap:24px;width:100%;"
+				"md": "display:flex;flex-wrap:wrap;align-items:center;column-gap:40px;row-gap:24px;width:100%;justify-content:space-between;border-radius:12px;background-color:rgba(255, 255, 255, 1);padding:24px 32px 24px 32px;border:1px solid rgba(0,0,0, 0.08);"
 			}
 		},
 		"k-yibgt5sg": {
@@ -2908,7 +2987,7 @@
 			"type": "class",
 			"name": "k yibgt5sg",
 			"variant": {
-				"md": "display:flex;align-items:center;column-gap:8px;padding:7px 12px;border:1px solid #e4e4e7;border-radius:8px;cursor:pointer;"
+				"md": "display:flex;align-items:center;column-gap:8px;border-radius:8px;cursor:pointer;justify-content:center;padding:7px 12px 7px 12px;border-width:1px;border-style:solid;border-color:#e4e4e7;"
 			}
 		},
 		"k-g1th0tc4": {
@@ -3020,7 +3099,7 @@
 			"type": "class",
 			"name": "k rzieowuv",
 			"variant": {
-				"md": "display:flex;flex-direction:column;row-gap:24px;width:100%;padding:48px 0px;"
+				"md": "display:flex;flex-direction:column;row-gap:24px;width:100%;flex-shrink:1;padding:48px 0px 48px 0px;"
 			}
 		},
 		"k-yn3clfxa": {
@@ -3028,7 +3107,7 @@
 			"type": "class",
 			"name": "k-fidlau1f",
 			"variant": {
-				"md": "display:flex;width:max-content;height:max-content;"
+				"md": "display:flex;width:max-content;height:max-content;flex-shrink:0;min-width:0.0001px;min-height:0.0001px;"
 			}
 		},
 		"k-ftn2bifl": {
@@ -3036,7 +3115,7 @@
 			"type": "class",
 			"name": "k ftn2bifl",
 			"variant": {
-				"md": "display:flex;width:14px;height:14px;"
+				"md": "fill:#1C732A;min-width:0.0001px;min-height:8px;width:16px;height:16px;overflow:visible;flex-shrink:0;"
 			}
 		},
 		"k-gpu09bq5": {
@@ -3092,7 +3171,7 @@
 			"type": "class",
 			"name": "k 5p0n4117",
 			"variant": {
-				"md": "color:inherit;"
+				"md": "color:rgba(0, 0, 0, 1.00);font-family:Inter;font-weight:500;font-size:12px;line-height:18px;letter-spacing:0%;"
 			}
 		},
 		"k-6whmkzr9": {
@@ -3100,7 +3179,7 @@
 			"type": "class",
 			"name": "k 6whmkzr9",
 			"variant": {
-				"md": "color:inherit;"
+				"md": "color:inherit;text-align:center;"
 			}
 		},
 		"k-op0clvix": {
@@ -3148,8 +3227,7 @@
 			"type": "class",
 			"name": "k 0pbj4p8k",
 			"variant": {
-				"md": "display:flex;column-gap:20px;white-space:nowrap;",
-				"mobile": "display:grid;grid-template-columns:1fr 1fr;row-gap:8px;"
+				"md": "display:flex;flex-wrap:wrap;column-gap:8px;row-gap:8px;white-space:nowrap;"
 			}
 		},
 		"k-qx8r59c7": {
@@ -3157,7 +3235,7 @@
 			"type": "class",
 			"name": "k qx8r59c7",
 			"variant": {
-				"md": "display:flex;"
+				"md": "display:flex;align-items:center;justify-content:flex-end;"
 			}
 		},
 		"k-kkndoy0h": {
@@ -3183,7 +3261,7 @@
 			"type": "class",
 			"name": "k lcfga0vd",
 			"variant": {
-				"md": "display:flex;flex-wrap:wrap;align-items:center;column-gap:16px;row-gap:4px;"
+				"md": "display:flex;flex-wrap:wrap;align-items:center;column-gap:16px;row-gap:4px;flex-shrink:1;"
 			}
 		},
 		"k-s3xui506": {
@@ -3199,7 +3277,7 @@
 			"type": "class",
 			"name": "k rt692bvg",
 			"variant": {
-				"md": "display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;row-gap:4px;"
+				"md": "display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:6px;flex-shrink:1;"
 			}
 		},
 		"k-o0hn8mqk": {
@@ -3207,7 +3285,7 @@
 			"type": "class",
 			"name": "k o0hn8mqk",
 			"variant": {
-				"md": "font-family:Inter;letter-spacing:-1%;font-size:12px;line-height:18px;color:#71717a;"
+				"md": "font-family:Inter;letter-spacing:-1%;font-size:12px;line-height:18px;color:rgba(0, 0, 0, 0.56);flex-shrink:1;"
 			}
 		},
 		"k-lbrrairh": {
@@ -3255,7 +3333,7 @@
 			"type": "class",
 			"name": "k dxe0eu2o",
 			"variant": {
-				"md": "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:12px;row-gap:4px;width:100%;"
+				"md": "display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:flex-start;column-gap:2px;row-gap:2px;width:stretch;flex-direction:column;flex-shrink:1;min-width:0.0001px;max-width:40%;height:230px;"
 			}
 		},
 		"k-vrjfd74k": {
@@ -3263,7 +3341,7 @@
 			"type": "class",
 			"name": "k vrjfd74k",
 			"variant": {
-				"md": "font-family:Inter;letter-spacing:-1%;font-size:12px;line-height:18px;font-weight:600;color:#18181b;"
+				"md": "font-family:Inter;letter-spacing:-1%;font-size:13px;line-height:20px;font-weight:600;color:rgba(0, 0, 0, 1.00);"
 			}
 		},
 		"k-qk1o03kw": {
@@ -3271,7 +3349,7 @@
 			"type": "class",
 			"name": "k qk1o03kw",
 			"variant": {
-				"md": "font-family:Inter;letter-spacing:-1%;font-size:13px;line-height:20px;color:#3f3f46;"
+				"md": "font-family:Inter;letter-spacing:-1%;font-size:13px;line-height:20px;color:rgba(0, 0, 0, 0.72);margin:0px;"
 			}
 		},
 		"k-7v7mq0zn": {
@@ -3279,7 +3357,7 @@
 			"type": "class",
 			"name": "k 7v7mq0zn",
 			"variant": {
-				"md": "font-family:Inter;letter-spacing:-1%;font-size:15px;line-height:22px;font-weight:600;color:#18181b;"
+				"md": "font-family:Inter;letter-spacing:-2%;font-size:16px;line-height:22px;font-weight:600;color:rgba(0, 0, 0, 1.00);flex-shrink:1;margin:0px;"
 			}
 		},
 		"k-pczbhq7x": {
@@ -3295,7 +3373,7 @@
 			"type": "class",
 			"name": "k mbblvyet",
 			"variant": {
-				"md": "font-family:Inter;letter-spacing:-1%;font-size:14px;line-height:22px;color:#3f3f46;"
+				"md": "font-family:Inter;letter-spacing:-1%;font-size:14px;line-height:22px;color:rgba(0, 0, 0, 1.00);flex-shrink:1;margin:0px;"
 			}
 		},
 		"k-e8ohp59q": {
@@ -3336,7 +3414,7 @@
 			"type": "class",
 			"name": "k zeham9ev",
 			"variant": {
-				"md": "font-family:Inter;letter-spacing:-1%;font-size:24px;line-height:32px;font-weight:600;color:#18181b;"
+				"md": "font-family:Inter;letter-spacing:-2.5%;font-size:24px;line-height:32px;font-weight:600;color:rgba(0, 0, 0, 1.00);"
 			}
 		},
 		"k-c14le8ul": {
@@ -3360,7 +3438,7 @@
 			"type": "class",
 			"name": "k zzntpdh6",
 			"variant": {
-				"md": "font-family:Inter;letter-spacing:-1%;display:inline-flex;align-items:center;justify-content:center;padding:9px 18px;border-radius:8px;border:1px solid #18181b;font-size:14px;line-height:22px;font-weight:500;cursor:pointer;background-color:#18181b;color:#ffffff;",
+				"md": "font-family:Inter;letter-spacing:0%;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;font-size:12px;line-height:18px;font-weight:500;cursor:pointer;background-color:rgba(22, 123, 255, 1.00);color:#ffffff;text-align:center;padding:8px 12px 8px 12px;border-width:0px;border-style:none;",
 				"md_hover": "background-color:#3f3f46;"
 			}
 		},
@@ -3402,7 +3480,7 @@
 			"type": "class",
 			"name": "k 86dodmp0",
 			"variant": {
-				"md": "display:flex;flex-direction:column;flex-grow:1;min-width:240px;max-width:420px;"
+				"md": "display:flex;flex-direction:column;flex-grow:0;min-width:240px;flex-shrink:1;"
 			}
 		},
 		"k-m03tn6iz": {
@@ -3779,6 +3857,38 @@
 			"name": "k aklfksbv",
 			"variant": {
 				"md": "display:flex;width:100%;"
+			}
+		},
+		"k-vyea33am": {
+			"id": "k-vyea33am",
+			"type": "class",
+			"name": "k vyea33am",
+			"variant": {
+				"md": "display:flex;width:16px;height:16px;flex-shrink:0;"
+			}
+		},
+		"k-g4coj6vy": {
+			"id": "k-g4coj6vy",
+			"type": "class",
+			"name": "k g4coj6vy",
+			"variant": {
+				"md": "height:max-content;width:stretch;display:flex;flex-direction:column;row-gap:12px;column-gap:12px;flex-shrink:1;"
+			}
+		},
+		"k-9me0hhb0": {
+			"id": "k-9me0hhb0",
+			"type": "class",
+			"name": "k 9me0hhb0",
+			"variant": {
+				"md": "height:max-content;width:stretch;display:flex;flex-direction:column;row-gap:12px;column-gap:12px;flex-shrink:0;min-height:0.0001px;"
+			}
+		},
+		"k-c4rfgztt": {
+			"id": "k-c4rfgztt",
+			"type": "class",
+			"name": "k c4rfgztt",
+			"variant": {
+				"md": "height:max-content;width:stretch;display:flex;flex-direction:column;row-gap:8px;column-gap:8px;flex-shrink:0;min-height:0.0001px;"
 			}
 		}
 	},

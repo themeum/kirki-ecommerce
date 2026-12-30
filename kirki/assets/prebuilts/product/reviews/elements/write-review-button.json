@@ -29,7 +29,7 @@
 			"properties": {
 				"tag": "span",
 				"contents": [
-					"Write a review"
+					"Write a Review"
 				]
 			},
 			"className": "",
@@ -59,6 +59,7 @@
 			],
 			"customTitle": "Write state",
 			"children": [
+				"k-3bhcxo3f",
 				"k-aeozx0zw"
 			]
 		},
@@ -153,6 +154,26 @@
 				"k-8i3m6gid",
 				"k-hfc35dnr"
 			]
+		},
+		"k-3bhcxo3f": {
+			"visibility": true,
+			"collapse": false,
+			"name": "svg",
+			"title": "Svg",
+			"properties": {
+				"tag": "svg",
+				"name": "Icon",
+				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7\"/><path d=\"M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z\"/></svg>",
+				"attributes": {}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-3bhcxo3f",
+			"parentId": "k-rhs84mb8",
+			"styleIds": [
+				"k-8zeg4oli"
+			],
+			"customTitle": "Icon"
 		}
 	},
 	"styles": {
@@ -169,7 +190,7 @@
 			"type": "class",
 			"name": "k 5wu7ybcx",
 			"variant": {
-				"md": "color:inherit;"
+				"md": "color:inherit;text-align:center;"
 			}
 		},
 		"k-atuwrwqf": {
@@ -177,7 +198,7 @@
 			"type": "class",
 			"name": "k atuwrwqf",
 			"variant": {
-				"md": "display:flex;align-items:center;column-gap:8px;"
+				"md": "display:flex;align-items:center;column-gap:6px;"
 			}
 		},
 		"k-ia2pslla": {
@@ -185,7 +206,7 @@
 			"type": "class",
 			"name": "k ia2pslla",
 			"variant": {
-				"md": "font-family:Inter;letter-spacing:-1%;display:inline-flex;align-items:center;justify-content:center;padding:9px 18px;border-radius:8px;border:1px solid #18181b;font-size:14px;line-height:22px;font-weight:500;cursor:pointer;background-color:#18181b;color:#ffffff;",
+				"md": "font-family:Inter;letter-spacing:0%;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;font-size:12px;line-height:18px;font-weight:500;cursor:pointer;background-color:rgba(22, 123, 255, 1.00);color:#ffffff;text-align:center;padding:8px 12px 8px 12px;border-width:0px;border-style:none;width:max-content;",
 				"md_hover": "background-color:#3f3f46;"
 			}
 		},
@@ -211,6 +232,14 @@
 			"name": "k y8533isk",
 			"variant": {
 				"md": "display:flex;align-items:center;column-gap:8px;"
+			}
+		},
+		"k-8zeg4oli": {
+			"id": "k-8zeg4oli",
+			"type": "class",
+			"name": "k 8zeg4oli",
+			"variant": {
+				"md": "display:flex;width:16px;height:16px;flex-shrink:0;"
 			}
 		}
 	},
