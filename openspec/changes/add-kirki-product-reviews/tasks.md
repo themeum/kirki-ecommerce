@@ -73,3 +73,39 @@ Conventions for every task: read `.claude/rules/kirki-module.md` and `kirki/docs
 - [x] 7.1 Replace the `review_verified` filter with `review_filter`: All, Verified, 5 stars and Critical, with counts from `ReviewService::summary()`; it shares the URL key `review_rating` with the breakdown. (Checked on `yoga-mat`: 12, 6, 5 and 2, equal to the filtered lists.)
 - [x] 7.2 Take the filters of a wrapper on the canvas from its linked collection, so a review filter no longer turns into the first product attribute, and count for the product on the canvas.
 - [ ] 7.3 Browser check by the developer after a build: the options and counts on the canvas, a pick in the filter and in the breakdown, and All.
+
+## 8. Review form popup (global asset)
+
+All popup work is in this group (design decision 8). Follow `src/preview/scripts/globalAssets/GlobalAssetReadme.md` ("Adding a new global asset") and the quick view popup.
+
+- [x] 8.1 Add the library asset `kirki/assets/presets/templates/review-form-popup/base.json` (built like `quick-view-popup`: `states` root, `default` wrapper with the overlay meta, a box with a `data-ecom-close` button and the review form from `review-form.json`, and a `loading` state) and its entry in `kirki/assets/presets/index.json` (category and `metadata` as `quick-view-popup`). (No `loading` state: `quick-view-popup` has none, and the footer copy falls back to the first state. The form sits in a `div` box with the close button, because the overlay setting needs a `div` as the content.)
+- [x] 8.2 Add `review-form-popup` to `GlobalAssetRegistry::ASSETS`, and `ReviewFormPopupWrapper` (like `QuickViewPopupWrapper`) in `WrapperFactory` in place of the `EcomWrapper` stub. Verify the footer copy, and that `GET /global-assets/review-form-popup?product_id=` gives the empty form for a new review and the filled form for a visitor with a review. (Checked: the asset renders with the overlay, the close button and the settings; with the product the form gets `POST account/reviews` and `product_id`. The dev site has reviews off, so the form itself shows only with the conditions forced in the test; the filled edit form is for the browser check. A new asset of a known source needs a Library refresh before it renders.)
+- [x] 8.3 Add the wrapper's custom settings (overlay background, close button, close on outside click; the keys of `QuickViewOverlaySettings`, no position) in `src/Elements/EcomWrapper/CustomSettings/index.js`, and the centered position and animation durations in `globalAssets.scss` as for `quick-view-popup`.
+- [x] 8.4 Use `OpensGlobalAssets` (key `popup`) and `add_product_attributes()` in `SubmitReviewAction` and `EditReviewAction`, and add their custom settings (the popup and "Edit response component", like `QuickViewSettings`).
+- [x] 8.5 In `review.js`, open the popup from `write` and from `edit-review` with `openGlobalAsset()`; after `kirki:ecom-form-submitted` (type `review`) in the popup, keep the success state for `SUCCESS_CLOSE_DELAY` (2500 ms), close, and run `refreshReviews()` (also when the shopper closed it first). Keep `goToForm()` for a button without `data-ecom-popup`.
+- [x] 8.6 Remove the review form from `reviews-section.json` and `product-details.json`, set `settings.popup` on their review buttons, and remove `review-form` from the "Rating & Review" group of `product/all.json` (keep the file). (Also `review-list.json` and `write-review-button.json`, which hold review buttons. The removed subtrees had no other references; `reviews-section.json` also lost its dead guest group.)
+- [x] 8.7 Update `kirki/docs/ecommerce-module.md`, `kirki/docs/product-details.md` and the global asset list in `GlobalAssetReadme.md`.
+- [x] 8.8 Run the verify checks for this group. (`php -l` and phpcs: 0 errors; esbuild on the changed JS; JSON valid; footer copy printed; product page 200 with no PHP notice. `resources/app` is unchanged: typecheck has 9 errors and Vitest 106 unhandled errors from before, 1493 tests pass. The SCSS was not compiled: the module's `sass` does not start (`chokidar` ESM).)
+- [ ] 8.9 Browser check by the developer after a build and a Library accept: write, change with the saved values, close button, Cancel, Escape, outside click on and off, overlay on and off, success then close and reload, fail and "Try again", and Library Edit of the popup.
+
+## 9. Form buttons in the form asset
+
+Design decision 9.
+
+- [x] 9.1 Add `labels()` to `Base/EcomForm` (default `[]`) and `labels` to its `context()`; add `ReviewForm::labels()` (`submit`: "Submit review", or "Update review" with an own review; `cancel`: "Cancel"; translated).
+- [x] 9.2 Add the meta `form-button-label` (`FormButtonLabelMeta`, in `MetaFactory`): the word of `properties.label` from `ecom_form['labels']`, else the designed text. Verify with a render test: new review, own review, a form without labels.
+- [x] 9.3 Add the meta's canvas title and its right panel setting (Label: Submit, Cancel) in `src/Elements/EcomMeta/`.
+- [x] 9.4 Move the Buttons row (Cancel and Submit, each with a `form-button-label` meta) into the `default` state of `templates/form/base.json`, and bump `form` in `kirki/assets/presets/index.json`.
+- [x] 9.5 Remove the Buttons row from the form in `templates/review-form-popup/base.json` (bump its version) and in `review-form.json`. Verify with a render test: the `default` state holds the buttons, the other states do not, and Submit is inside the `<form>`. (Checked after the Library accept: `default` shows Cancel and "Submit review" with their label metas, `submitting` has no button, `success` only Done, `fail` only Try again; no button outside the states; Submit is inside the `<form>`.)
+- [x] 9.6 Update the "Forms" section of `kirki/docs/ecommerce-module.md`.
+- [x] 9.7 Run the verify checks for this group. (`php -l` and phpcs: 0 errors; esbuild on the changed JS; JSON valid; label render test: new, own review and no labels; product page 200 with no PHP notice. `resources/app` unchanged.)
+- [ ] 9.8 Browser check by the developer after a build and a Library accept of `form` and `review-form-popup`: the buttons hide while submitting and in success and fail, "Try again" brings them back, the words for a new and an edited review, and the canvas text.
+
+## 10. Button label key from the button
+
+Design decision 9 (correction 2026-12-28, button label key).
+
+- [x] 10.1 In `FormButtonAction`, pass the button's key to its children as the `ecom_form_button` render option (`form-submit` → `submit`, `form-cancel` → `cancel`, `form-retry` → `retry`). In `FormButtonLabelMeta`, read that key instead of `properties.label`. Verify with a render test: the meta in each button shows that button's word, and a meta outside a button keeps its designed text.
+- [x] 10.2 Remove the Label setting: delete `src/Elements/EcomMeta/CustomSettings/FormButtonLabelSettings.js` and its entry in `CustomSettings/index.js`, and make the canvas title "Button label".
+- [x] 10.3 Remove `properties.label` from the two `form-button-label` metas in `templates/form/base.json`, and bump `form` in `kirki/assets/presets/index.json`.
+- [x] 10.4 Update the "Forms" section of `kirki/docs/ecommerce-module.md`, and run the verify checks for this group. (`php -l` and phpcs: 0 errors; esbuild on the changed JS; JSON valid; render test of the key per button. The product page shows the 3 known Kirki warnings of `Preview.php:1205`, not from this change.)

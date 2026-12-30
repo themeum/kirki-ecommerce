@@ -1,9 +1,9 @@
 import React from 'react';
-import { currencyMetaValue } from '../../utils/currencyCanvas';
-import CustomSettings from './CustomSettings';
-import { getCanvasProductId, getVariantSettings, removeHyphenAndCapitalize } from '../utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
+import { currencyMetaValue } from '../../utils/currencyCanvas';
 import { isIndicatorHidden } from '../EcomItems/CustomSettings/Gallery/galleryIndicators';
+import { getCanvasProductId, getVariantSettings, removeHyphenAndCapitalize } from '../utils';
+import CustomSettings from './CustomSettings';
 
 const { kirki } = window;
 
@@ -18,7 +18,7 @@ const PRODUCT_FIELDS = {
 	'sale-price': 'display_sale_price',
 	'sale-price-amount': 'display_sale_price_amount',
 	'currency-code': 'currency',
-	'description': 'description',
+	description: 'description',
 	'rating-average': 'rating_average',
 };
 
@@ -110,6 +110,9 @@ const getTitle = (element) => {
 			break;
 		case 'quantity-info':
 			elementName = 'Quantity information';
+			break;
+		case 'form-button-label':
+			elementName = 'Button label';
 			break;
 
 		default:

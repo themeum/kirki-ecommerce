@@ -4,11 +4,18 @@ import PositionSettings from './PositionSettings';
 const { kirki } = window;
 const { Flex, Label, Wrapper, ToggleButton } = kirki.molecules;
 
-const QuickViewOverlaySettings = ({ settings = {}, onChange, position, onPositionChange, onOverlayChange }) => {
+const QuickViewOverlaySettings = ({
+	settings = {},
+	onChange,
+	position,
+	onPositionChange,
+	onOverlayChange,
+	showPosition = true,
+}) => {
 	const { closeOnOutsideClick = false, overlayCloseBtn = false, overlayBackground = false } = settings;
 	return (
 		<Wrapper>
-			<PositionSettings position={position} onChange={onPositionChange} />
+			{showPosition ? <PositionSettings position={position} onChange={onPositionChange} /> : null}
 			<Wrapper>
 				<Flex align="center" justify="between">
 					<Label name={window.wp.i18n.__('Overlay background', 'kirki-ecommerce')} />

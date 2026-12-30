@@ -1,21 +1,26 @@
 /**
  * Reviews on a product page (core/Renderers/Actions/SubmitReviewAction.php, DeleteReviewAction.php):
  *
- * - [kirki-ecom-action="submit-review"]: data-ecom-state write scrolls to the review form on the page
- *   and focuses its first field; login goes to the login page; blocked does nothing.
- * - [kirki-ecom-action="edit-review"] ("Change your review", in a review item): scrolls to the review form.
+ * - [kirki-ecom-action="submit-review"]: data-ecom-state write opens the button's data-ecom-popup global asset
+ *   (review-form-popup) for its data-product-id; login goes to the login page; blocked does nothing.
+ * - [kirki-ecom-action="edit-review"] ("Change your review", in a review item): opens the same popup, whose
+ *   live render holds the visitor's review. A button without data-ecom-popup scrolls to a review form on the
+ *   page and focuses its first field.
  * - [kirki-ecom-action="delete-review"] data-review-id: the first click shows its confirm state, the second
  *   deletes the review. The confirm state goes back after CONFIRM_TIMEOUT ms.
  * - Show more reviews (the review collection's load_more button): loads the next page of the product page
  *   (PAGE_PARAM, ReviewCollection::items()) and appends its reviews. Kirki's own pagination would call its
  *   collection API, which refuses a product page's empty context.
+ * - A review saved in a popup keeps the success state for SUCCESS_CLOSE_DELAY ms, then the popup closes and the
+ *   reviews reload (also when the shopper closes it first). The next open loads the form again, with the new values.
  * - After a review form is sent (FORM_EVENTS.SUBMITTED, type review) or a review is deleted, the review
  *   collections reload, and the summary, the write button and the review filters are replaced with the
  *   page's fresh HTML. The form gets the fresh endpoint, method and body shape, so a new review turns the
  *   form into an edit form (and a deleted one back into a new review form).
  */
 import kirkiPreview from '../../kirki';
-import { FORM_EVENTS } from '../../customEvents';
+import { FORM_EVENTS, GLOBAL_ASSET_EVENTS } from '../../customEvents';
+import { ASSET_ATTRIBUTE, closeGlobalAsset, openGlobalAsset } from '../globalAssets/globalAssets';
 import { apiRoute } from '../../../utils/apiRoute';
 import { fetchFreshPage, getCollections, reloadCollection } from '../filter/collections';
 import { REVIEWS_TYPE } from '../filter/constants';
@@ -36,6 +41,7 @@ const LOAD_MORE_SELECTOR = '[data-kirki-pagination] [data-kirki-type="load_more"
 const WRAPPER_SELECTOR = '[kirki-collection="wrapper"]';
 const PAGE_PARAM = 'review_page'; // ReviewCollection::PAGE_PARAM
 const CONFIRM_TIMEOUT = 5000;
+const SUCCESS_CLOSE_DELAY = 2500;
 
 /** Shows one state of a stateful action (its data-action-state children). */
 const setState = (action, state) => {
@@ -52,6 +58,16 @@ const goToForm = () => {
 	if (!form) return;
 	form.scrollIntoView({ behavior: 'smooth', block: 'start' });
 	form.querySelector(FIELD_SELECTOR)?.focus({ preventScroll: true });
+};
+
+/** Opens the button's review form popup, or goes to a review form on the page when it has none. */
+const openForm = (button) => {
+	const { ecomPopup: assetId, productId } = button.dataset;
+	if (!assetId) {
+		goToForm();
+		return;
+	}
+	openGlobalAsset(assetId, { productId, trigger: button });
 };
 
 const reviewCollections = () => {
@@ -161,7 +177,7 @@ const handleClick = (event) => {
 		const { ecomState } = submit.dataset;
 		if (ecomState === 'write') {
 			event.preventDefault();
-			goToForm();
+			openForm(submit);
 		} else if (ecomState === 'login' && window.wp_kirki_ecommerce?.loginUrl) {
 			event.preventDefault();
 			window.location.href = window.wp_kirki_ecommerce.loginUrl;
@@ -169,9 +185,10 @@ const handleClick = (event) => {
 		return;
 	}
 
-	if (target?.closest(EDIT_SELECTOR)) {
+	const edit = target?.closest(EDIT_SELECTOR);
+	if (edit) {
 		event.preventDefault();
-		goToForm();
+		openForm(edit);
 		return;
 	}
 
@@ -188,7 +205,26 @@ const handleClick = (event) => {
 };
 
 document.addEventListener('click', handleClick, true);
+// The popup a review was just saved in, and the timer that closes it.
+let savedPopup = null;
+let closeTimer = null;
+
 document.addEventListener(FORM_EVENTS.SUBMITTED, (event) => {
 	if (event.detail?.type !== 'review') return;
+	const popup = event.target instanceof Element ? event.target.closest(`[${ASSET_ATTRIBUTE}]`) : null;
+	if (!popup) {
+		refreshReviews().catch((error) => console.error(error));
+		return;
+	}
+	savedPopup = popup.getAttribute(ASSET_ATTRIBUTE);
+	clearTimeout(closeTimer);
+	closeTimer = setTimeout(() => closeGlobalAsset(savedPopup), SUCCESS_CLOSE_DELAY);
+});
+
+// The reviews reload once the popup is closed: by the timer, or by the shopper first.
+document.addEventListener(GLOBAL_ASSET_EVENTS.CLOSE, (event) => {
+	if (!savedPopup || event.detail?.assetId !== savedPopup) return;
+	savedPopup = null;
+	clearTimeout(closeTimer);
 	refreshReviews().catch((error) => console.error(error));
 });

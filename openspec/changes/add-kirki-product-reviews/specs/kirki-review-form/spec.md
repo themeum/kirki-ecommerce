@@ -37,8 +37,31 @@ The review form SHALL send a new review to `POST /account/reviews`, with the pro
 - **THEN** the fail state shows the server message and nothing changes in the list
 
 ### Requirement: Edit and delete own review
-The edit state SHALL open the review form with the visitor's review values and send it to `PUT /account/reviews/{id}`. The delete action SHALL ask for a confirmation in the page and then call `DELETE /account/reviews/{id}`. After either, the list, the summary and the write button SHALL reload.
+The "Change your review" button (`edit-review`) SHALL open the review form popup with the visitor's review values and send it to `PUT /account/reviews/{id}`. The delete action SHALL ask for a confirmation in the page and then call `DELETE /account/reviews/{id}`. After either, the list, the summary and the write button SHALL reload.
 
 #### Scenario: Delete
 - **WHEN** a customer confirms "Delete" on their review
 - **THEN** the review leaves the list, the count drops by one, and the button shows `write`
+
+### Requirement: Review form popup
+The review form SHALL live only in the `review-form-popup` global asset, not on the page and not in the Insert panel. "Write a review" (`submit-review`, state `write`) SHALL open it empty, and "Change your review" (`edit-review`) SHALL open it with the visitor's review values. The popup SHALL be centered and SHALL have the settings overlay background, close button and close on outside click. After a save the success state SHALL show for a short time, then the popup SHALL close and the list, the summary and the buttons SHALL reload.
+
+#### Scenario: Write a review
+- **WHEN** a customer who can review clicks "Write a review"
+- **THEN** the popup opens with an empty form
+
+#### Scenario: Change your review
+- **WHEN** a customer clicks "Change your review" on their review
+- **THEN** the popup opens with their rating, title and text filled in
+
+#### Scenario: Close without saving
+- **WHEN** the visitor clicks the close button or Cancel, presses Escape, or clicks outside with "close on outside click" on
+- **THEN** the popup closes and the focus goes back to the button
+
+#### Scenario: Save
+- **WHEN** the review is saved
+- **THEN** the success state shows for a short time, the popup closes, the reviews reload, and a later "Change your review" shows the new values
+
+#### Scenario: Save fails
+- **WHEN** the server refuses the review
+- **THEN** the popup stays open with the fail state and "Try again"

@@ -125,18 +125,6 @@
 					"write",
 					"button"
 				]
-			},
-			{
-				"id": "review-form",
-				"label": "element",
-				"title": "Review Form",
-				"elementUrl": "/reviews/elements/review-form.json",
-				"previewImage": "/reviews/elements/review-form.webp",
-				"keywords": [
-					"review",
-					"form",
-					"write"
-				]
 			}
 		],
 		"keywords": [

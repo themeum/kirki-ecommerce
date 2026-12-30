@@ -36,7 +36,7 @@ A `field-count` meta SHALL show the current length and the maximum of its field 
 - **THEN** the counter shows "42 / 1500"
 
 ### Requirement: Form states come from the form instance
-A form SHALL show its states through an `instance` of the `form` library asset inside it. The asset SHALL have the states `default` (empty), `submitting`, `success` and `fail`, and no state for a field error. The page SHALL render every state and show only the current one, `default` first. The form SHALL NOT hold its own state blocks, and its settings SHALL NOT have a State control: the designer edits the states in Library Edit. After a successful answer the script SHALL fire the `kirki:ecom-form-submitted` event with the form type and the response.
+A form SHALL show its states through an `instance` of the `form` library asset inside it. The asset SHALL have the states `default` (with the form's Cancel and Submit buttons), `submitting`, `success` and `fail`, and no state for a field error. The form SHALL NOT hold its own Cancel and Submit buttons, so in `submitting`, `success` and `fail` only that state's blocks show. The page SHALL render every state and show only the current one, `default` first. The form SHALL NOT hold its own state blocks, and its settings SHALL NOT have a State control: the designer edits the states in Library Edit. After a successful answer the script SHALL fire the `kirki:ecom-form-submitted` event with the form type and the response.
 
 #### Scenario: Page load
 - **WHEN** a shopper opens a page with a review form
@@ -49,6 +49,10 @@ A form SHALL show its states through an `instance` of the `form` library asset i
 #### Scenario: Try again after a failure
 - **WHEN** the instance shows its `fail` state and the shopper clicks "Try again"
 - **THEN** the instance shows its `default` state and the fields keep the typed values
+
+#### Scenario: Buttons give way to the state
+- **WHEN** the shopper submits a review form and the answer is a success
+- **THEN** Cancel and Submit are not shown while it submits and in the success state; only "Submitting…", then the message and "Done", show
 
 #### Scenario: Edit the messages once
 - **WHEN** a designer changes the success message of the `form` asset in Library Edit
@@ -73,8 +77,27 @@ A field SHALL have one `kirki-ecom-item` of type `field-state` for each of its s
 - **WHEN** a designer selects an input in a field state and sets State to Error
 - **THEN** the canvas shows the `error` blocks of that field and hides its `default` blocks
 
+### Requirement: Button words from the form class
+A `kirki-ecom-meta` type `form-button-label` inside a form button SHALL show the word that the form class gives for the button it sits in (`form-submit` → `submit`, `form-cancel` → `cancel`, `form-retry` → `retry`), translated. The meta SHALL have no setting for the key. A form class without that key SHALL leave the meta's designed text. On the canvas and in Library Edit the meta SHALL show its designed text. The meta SHALL NOT change the button's role or the form's request.
+
+#### Scenario: New review
+- **WHEN** a customer without a review opens the review form
+- **THEN** the submit button shows "Submit review" and the cancel button "Cancel"
+
+#### Scenario: Edit a review
+- **WHEN** a customer opens the review form with their review
+- **THEN** the submit button shows "Update review"
+
+#### Scenario: Word follows the button
+- **WHEN** a `form-button-label` meta sits in the `form-cancel` button
+- **THEN** it shows the form's `cancel` word, never the `submit` word
+
+#### Scenario: Form type without labels
+- **WHEN** a form class gives no labels
+- **THEN** the button labels keep the text designed in the `form` asset
+
 ### Requirement: Reusable for other forms
-A new form type SHALL need only a form class (fields, rules, endpoint) and a preset. The input, meta, action, item and instance renderers and the form script SHALL NOT need a change for a new form type.
+A new form type SHALL need only a form class (fields, rules, endpoint, button labels) and a preset. The input, meta, action, item and instance renderers and the form script SHALL NOT need a change for a new form type.
 
 #### Scenario: Coupon form later
 - **WHEN** a developer adds a form type `coupon` with one field `code`

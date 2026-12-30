@@ -35,7 +35,7 @@ class WrapperFactory
         'wishlist-fail-toast'      => WishlistFailToastWrapper::class,
         'mini-wishlist'            => MiniWishlistWrapper::class,
         'login-prompt-overlay'     => LoginPromptOverlayWrapper::class,
-        'review-form-popup'        => EcomWrapper::class,
+        'review-form-popup'        => ReviewFormPopupWrapper::class,
         'rating'                   => EcomWrapper::class,
         'rating-breakdown'         => EcomWrapper::class,
         'rating-stars'             => EcomWrapper::class,

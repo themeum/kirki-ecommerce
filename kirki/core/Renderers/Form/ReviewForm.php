@@ -66,6 +66,16 @@ class ReviewForm extends EcomForm
         return UrlHelper::method($this->own_review($options) ? 'reviews.update' : 'reviews.store');
     }
 
+    protected function labels(array $options): array
+    {
+        return [
+            'submit' => $this->own_review($options)
+                ? __('Update review', 'kirki-ecommerce')
+                : __('Submit review', 'kirki-ecommerce'),
+            'cancel' => __('Cancel', 'kirki-ecommerce'),
+        ];
+    }
+
     protected function honeypot(): string
     {
         return 'website';

@@ -1,19 +1,19 @@
 import React from 'react';
-import { toggleOverlay } from './utils';
-import SubmitReviewFormSettings from './SubmitReviewFormSettings';
-import FloatingCartSettings from './FloatingCartSettings';
-import MiniCartSettings from './MiniCartSettings';
 import BannerToastSettings from './BannerToastSettings';
-import InButtonResponseSettings from './InButtonResponseSettings';
-import QuickViewOverlaySettings from './QuickViewOverlaySettings';
-import RatingSettings from './RatingSettings';
-import RatingBreakdown from './RatingBreakdownSettings';
-import CustomerContactSettings from './CustomerContactSettings';
-import RatingStars from './RatingStarsSettings';
-import FilterSettings, { FILTER_ITEM_ASSETS } from './FilterSettings';
 import CartWrapperSettings from './CartWrapperSettings';
-import RelatedProductsSettings from './RelatedProductsSettings';
+import CustomerContactSettings from './CustomerContactSettings';
 import FilterSelectedGroupSettings from './FilterSelectedGroupSettings';
+import FilterSettings, { FILTER_ITEM_ASSETS } from './FilterSettings';
+import FloatingCartSettings from './FloatingCartSettings';
+import InButtonResponseSettings from './InButtonResponseSettings';
+import MiniCartSettings from './MiniCartSettings';
+import QuickViewOverlaySettings from './QuickViewOverlaySettings';
+import RatingBreakdown from './RatingBreakdownSettings';
+import RatingSettings from './RatingSettings';
+import RatingStars from './RatingStarsSettings';
+import RelatedProductsSettings from './RelatedProductsSettings';
+import SubmitReviewFormSettings from './SubmitReviewFormSettings';
+import { toggleOverlay } from './utils';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
@@ -33,7 +33,8 @@ const WRAPPER_SETTINGS = {
 	'quick-view-popup': { Component: QuickViewOverlaySettings },
 	'quick-view-bottom-drawer': { Component: QuickViewOverlaySettings },
 	'quick-view-card-overlay': { Component: QuickViewOverlaySettings },
-	'rating': { Component: RatingSettings },
+	'review-form-popup': { Component: QuickViewOverlaySettings, props: { showPosition: false } },
+	rating: { Component: RatingSettings },
 	'rating-breakdown': { Component: RatingBreakdown },
 	'rating-stars': { Component: RatingStars },
 	'wishlist-success-toast': { Component: BannerToastSettings },
@@ -71,7 +72,7 @@ const CustomSettings = () => {
 
 	if (!config) return null;
 
-	const { Component: Settings } = config;
+	const { Component: Settings, props: configProps } = config;
 
 	const settings = element?.properties?.settings || {};
 	const parent = kirki.getCanvasElement(element?.parentId);
@@ -110,6 +111,7 @@ const CustomSettings = () => {
 				position={position}
 				onPositionChange={(value) => updatePanels({ position: value })}
 				onOverlayChange={onOverlayChange}
+				{...configProps}
 			/>
 		</Wrapper>
 	);

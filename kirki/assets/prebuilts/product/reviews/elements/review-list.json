@@ -238,6 +238,9 @@
 				"type": "edit-review",
 				"attributes": {
 					"type": "button"
+				},
+				"settings": {
+					"popup": "review-form-popup"
 				}
 			},
 			"className": "",

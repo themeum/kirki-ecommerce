@@ -50,7 +50,7 @@ kirki-ecom-form   type: review | (later: coupon, checkout-…)   FormFactory
 │  ├─ kirki-ecom-meta   type: field-error  (properties.field)
 │  └─ kirki-ecom-meta   type: field-count  ("0 / 1500")
 ├─ kirki-ecom-action  type: form-submit | form-cancel
-└─ instance           assetId: form  (default | submitting | success | fail)
+└─ instance           assetId: form  (default: Cancel, Submit | submitting | success | fail)
 ```
 
 - Only two new elements, because a form and an input need their own tag, attributes and behaviour. Field groups and labels are plain Kirki elements. Errors and counters are metas, submit and cancel are actions. The form states are an instance of the `form` library asset, and the field states are items (corrections 2026-12-21 and 2026-12-23).
@@ -86,12 +86,52 @@ kirki-ecom-form   type: review | (later: coupon, checkout-…)   FormFactory
 
 ### 7. Review form and the write button
 
-- The review form is a prebuilt (`kirki-ecom-form` type `review`) that the designer drops on the page; it is not a library asset and not in a popup (correction 2026-12-14). `ReviewForm` sets `data-endpoint`: `POST /account/reviews` for a new review, or `PUT /account/reviews/{id}` with the own review's values for an edit.
+- The review form is a prebuilt (`kirki-ecom-form` type `review`) that the designer drops on the page; it is not a library asset and not in a popup (correction 2026-12-14). Replaced by decision 8 (correction 2026-12-24): the form is in the `review-form-popup` global asset. `ReviewForm` sets `data-endpoint`: `POST /account/reviews` for a new review, or `PUT /account/reviews/{id}` with the own review's values for an edit.
 - The `submit-review` action renders one of four states from `ReviewEligibilityService::check()`: `write` (`can_review`), `edit` (`own_review` present), `login` (`login_required`, links to the account login page), `blocked` (other reasons, with a translated note: `purchase_required` "Only verified buyers can review this product", `disabled` hides the action). Only logged-in visitors review, so the form has no name or email field (correction 2026-12-21).
 - The own review's "Delete" link is a `kirki-ecom-action` type `delete-review` that calls `DELETE /account/reviews/{id}` after a confirm step in the page (no browser `confirm()`).
 - After `kirki:ecom-form-submitted` with type `review`, the review script reloads the review collection (`reloadCollection()`), the summary and the write button. With `manual` moderation the success state shows the backend message ("waits for approval"), and the list does not change.
 
-### 8. Files
+### 8. Review form popup (global asset)
+
+```
+templates/review-form-popup/base.json      library asset, category and conventions of quick-view-popup
+states  (assetId: review-form-popup)
+├─ kirki-ecom-wrapper  type: review-form-popup  state: default   ReviewFormPopupWrapper
+│  │  settings: overlayBackground, overlayCloseBtn, closeOnOutsideClick (ReviewFormPopupSettings)
+│  ├─ kirki-ecom-meta  type: overlay
+│  └─ div (Kirki)      Content, the box: close button (data-ecom-close), then
+│     └─ kirki-ecom-form  type: review   (fields, field states, form instance, Cancel, Submit)
+```
+
+No `loading` state, as `quick-view-popup`: the footer copy is the `default` state. The content is a `div`, because the
+overlay setting (`toggleOverlay()`) takes a `div` child as the content.
+
+- **Same path as quick view.** `review-form-popup` is listed in `GlobalAssetRegistry::ASSETS`. `SubmitReviewAction` and `EditReviewAction` use `OpensGlobalAssets` with the setting key `popup` (`data-ecom-popup="review-form-popup"`, `data-product-id`), so the footer has the hidden copy. A click calls `openGlobalAsset('review-form-popup', { productId, trigger })`, and `GET /global-assets/review-form-popup?product_id=` renders the form with `kirki_ecommerce_product` and the visitor (X-WP-Nonce). `ReviewForm` sets the endpoint and fills the saved review itself, so the edit needs no extra code.
+- **Settings** are the wrapper's own, edited in Library Edit and printed as `data-ecom-settings`: overlay background, close button and close on outside click, the keys of `QuickViewOverlaySettings` (`overlayBackground`, `overlayCloseBtn`, `closeOnOutsideClick`). `globalAssets.js` already reads them. The position is fixed to the center (no position setting), so the animation is the centered zoom.
+- **Buttons.** The button's custom settings show the popup it opens and an "Edit response component" link to Library Edit, like `QuickViewSettings`. The prebuilt buttons save `settings.popup: "review-form-popup"`.
+- **Close.** The close button (`data-ecom-close`), Escape, an outside click (when set) and the form's Cancel (`form-cancel` already closes the global asset it is in).
+- **After a save.** The success state shows for `SUCCESS_CLOSE_DELAY` (2500 ms, so "waits for approval" can be read), then `closeGlobalAsset()` and `refreshReviews()`. If the shopper closes it first, the reviews still reload. `openGlobalAsset()` loads the asset again on each open, so the next "Change your review" has the new values. A fail keeps the popup open with "Try again".
+- **Not on the page.** The review form is removed from `reviews-section.json` and `product-details.json`, and `review-form` is removed from the "Rating & Review" group of `product/all.json`. The file `review-form.json` stays, so the change can be reverted. `goToForm()` stays for a button without a popup (a page built before this change).
+- **Alternative considered:** keep the form on the page, shown in place on the canvas and opened as a mounted popup on the frontend (`openMountedAsset()`, like the filter drawer). Rejected 2026-12-24: the popup is to be a normal global asset, designed once in the Library.
+
+### 9. Form buttons in the form asset, words from the form class
+
+```
+instance assetId: form   (inside kirki-ecom-form)
+└─ states
+   ├─ default      Buttons row: kirki-ecom-action form-cancel  > kirki-ecom-meta form-button-label  (word: cancel)
+   │                            kirki-ecom-action form-submit  > kirki-ecom-meta form-button-label  (word: submit)
+   ├─ submitting   "Submitting…"
+   ├─ success      message, Done (form-cancel)
+   └─ fail         message, Try again (form-retry)
+```
+
+- **The states replace the buttons.** Cancel and Submit move from each form into the `default` state of the shared `form` asset. `FormInstance` and `form.js` already show one state at a time, so no script change is needed: in `submitting`, `success` and `fail` the buttons are hidden. The buttons still sit inside the `<form>`, so Submit submits it and the form's own `data-endpoint` is used.
+- **Words at render time.** `EcomForm::context()` adds `labels` (default `[]`), from a new `labels()` method of the form class. `ReviewForm::labels()`: `submit` "Submit review" ("Update review" when the visitor has a review), `cancel` "Cancel", with `__()`. The new meta `form-button-label` (`FormButtonLabelMeta`) shows the word of the button it sits in: `FormButtonAction` passes its own key to its children as the `ecom_form_button` render option (`form-submit` → `submit`, `form-cancel` → `cancel`, `form-retry` → `retry`), and the meta reads `ecom_form['labels'][ecom_form_button]`. Without that key it keeps its designed text. No renderer checks the form type.
+- **Canvas.** The meta shows its designed text and has no setting: the word always belongs to the button around it, so it cannot show the submit word in the Cancel button. The meta never changes the button's role or the API call: the role comes from the button's action type, the call from the form class. A designer who wants fixed words replaces the meta with plain text.
+- **Alternatives considered:** a CSS rule that hides the form's own buttons outside `default` (keeps a styled empty row, and the words stay in each form); one `form` asset variant per form type (a new variant file per form, and the words cannot follow new or edit). Rejected 2026-12-28.
+
+### 10. Files
 
 ```
 kirki/core/Collections/ReviewCollection.php              new; listed in CollectionRegistry::SOURCES
@@ -108,6 +148,9 @@ kirki/core/Renderers/Instance/FormInstance.php            new; the states of the
 kirki/assets/presets/templates/form/                      new `form` asset; listed in index.json
 kirki/core/Renderers/Wrapper/RatingBreakdownWrapper.php   new; rating-stars wrapper
 kirki/core/VisibilityConditions.php                       new; hooked in KirkiCore
+kirki/core/Renderers/Wrapper/ReviewFormPopupWrapper.php   new; the review form popup (decision 8)
+kirki/core/Renderers/Meta/FormButtonLabelMeta.php        new; button words from the form class (decision 9)
+kirki/assets/presets/templates/review-form-popup/         new `review-form-popup` global asset; listed in index.json
 kirki/core/Renderers/Wrapper/FilterWrapper.php, Items/Base/FilterItems.php, Http/Controllers/FilterController.php
                                                           source-aware
 kirki/src/Elements/EcomForm/, EcomInput/                  new canvas components and settings
@@ -192,3 +235,15 @@ kirki/docs/ecommerce-module.md, product-details.md, README.md
 - **A field has one block per state.** `kirki-ecom-item` type `field-state` (`FieldStateItem`, `properties.state` `default` or `error`) holds the input as designed for that state, and in `error` also the `field-error` meta. The rating works the same way. The input's right panel has a State setting that picks the state the canvas shows (`settings.preview`).
 - **Only the shown input counts.** The server disables the inputs of the hidden state. `setFieldState()` in `form.js` switches the blocks, moves the value, the rating and the focus, and enables the shown input, so each field is sent once.
 - **No `error` state in the `form` asset.** The form instance covers the whole form; field errors belong to the fields. An `error` state in the asset was tried and dropped because it repeated the field states.
+
+2026-12-24, review form popup:
+
+- **The review form is a global asset.** It moves into `review-form-popup` (decision 8), with the quick view popup's settings and conventions. It is not on the page and not in the Insert panel. This replaces the "review form is inline" note of 2026-12-14; the `review-form-popup` wrapper type is no longer a stub.
+
+2026-12-28, form buttons:
+
+- **Cancel and Submit are in the `form` asset's `default` state**, so the `submitting`, `success` and `fail` states replace them (decision 9). Their words come from the form class through the `form-button-label` meta. This replaces "`default` (empty)" of 2026-12-21.
+
+2026-12-28, button label key:
+
+- **The label key comes from the button, not from a setting.** The first version gave the meta a Label setting (`properties.label`). It could put the submit word in the Cancel button, so it is removed: `FormButtonAction` passes `ecom_form_button`, and the meta reads it (decision 9).

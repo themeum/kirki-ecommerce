@@ -550,19 +550,27 @@ Product page (template, itemType kirki_ecommerce_product)
 │     ├─ kirki-ecom-meta filter-title / filter-count; bar fill width: var(--kecom-rating-percent)
 ├─ kirki-ecom-wrapper type: filter-list     key review_filter: All, Verified, 5 stars, Critical
 ├─ kirki-ecom-wrapper type: sort            key review_sort: newest, oldest, highest, lowest
-├─ kirki-ecom-action type: submit-review     states write / login / blocked (action-state children)
+├─ kirki-ecom-action type: submit-review     states write / login / blocked (action-state children);
+│  │                                         settings.popup: review-form-popup (opens the review form)
 │  └─ blocked state: kirki-ecom-meta review-notice   the plugin's text of the reason
 ├─ collection kirki_ecommerce_reviews       relation "Inherit": the page's product
 │  └─ item: Kirki text bound to the review fields; kirki-ecom-meta rating (the review's rating);
 │     row "Review actions" (condition is_mine): kirki-ecom-action edit-review ("Change your review"),
 │     kirki-ecom-action delete-review       states default / confirm
-└─ kirki-ecom-form type: review             inline; condition can_review OR has_own_review
+└─ (no review form on the page: it is in the review-form-popup global asset)
+
+global asset review-form-popup (assets/presets/templates/review-form-popup/, ReviewFormPopupWrapper)
+└─ states → kirki-ecom-wrapper review-form-popup   settings overlayBackground, overlayCloseBtn, closeOnOutsideClick
+   ├─ kirki-ecom-meta overlay
+   └─ div Content: close button (data-ecom-close), kirki-ecom-form type: review   condition can_review OR has_own_review
 ```
 
 Prebuilts (Insert panel > Product > "Rating & Review", `assets/prebuilts/product/reviews/elements/`, generated as
 plain Kirki blocks, not library assets): `reviews-section` (all parts below, the filters and the sort linked to
 its list by `collectionFilter.collectionId`), `review-summary` (average, stars, count, rating breakdown),
-`review-list`, `review-toolbar` (review filter, sort), `write-review-button`, `review-form`. The parts dropped
+`review-list`, `review-toolbar` (review filter, sort), `write-review-button`. The review form is not a prebuilt: it
+is the `review-form-popup` global asset (below), so it is not in the Insert panel (`review-form.json` stays as a
+file, unlisted). The parts dropped
 alone have no collection link; link them in the right panel. The Product Details prebuilt holds the whole
 section under its product row. The rating filter rows stay the library assets `filter-rating-item` and
 `collection-filter-rating`, as for every filter (the filter endpoint renders option rows from an asset id).
@@ -589,15 +597,26 @@ section under its product row. The rating filter rows stay the library assets `f
 - Write button (`SubmitReviewAction`): `write` when they can review, `login` when the reason is `login_required`,
   `blocked` for other reasons (`review-notice` shows the plugin's translated text, e.g. "Only customers who
   received this product can review it."). Reviews off, no product, or the visitor already has a review: nothing.
-  A click (`src/preview/scripts/review/review.js`): write scrolls to the review form on the page and focuses its
-  first field; login goes to `loginUrl`.
+  A click (`src/preview/scripts/review/review.js`): write opens the global asset of `settings.popup`
+  (`data-ecom-popup`, `OpensGlobalAssets`, with `data-product-id`); login goes to `loginUrl`. The right panel
+  picks the popup and links to Library Edit (`ReviewPopupSettings.js`). A button without a popup scrolls to a
+  review form on the page, as on pages built before the popup.
 - Change your review (`EditReviewAction`, type `edit-review`): a button inside each review item, beside Delete,
-  in a row with the condition `is_mine`. A click scrolls to the review form, which holds the visitor's review.
-- Review form: inline on the page (no popup). `ReviewForm` sends a new review to `reviews.store`
+  in a row with the condition `is_mine`. A click opens the same popup (`settings.popup`); its live render holds the
+  visitor's review.
+- Review form popup (`review-form-popup`, a global asset like `quick-view-popup`; `GlobalAssetReadme.md`): the footer
+  holds the hidden copy, `openGlobalAsset()` loads it with `GET /global-assets/review-form-popup?product_id=`, and
+  `GlobalAssetController` passes the product, so the form sets its endpoint and the saved review itself. Settings in
+  Library Edit: overlay background, close button, close on outside click (`QuickViewOverlaySettings` without the
+  position; always centered). It closes on its close button, Cancel (`form-cancel`), Escape and, when set, an
+  outside click. After a save the success state shows for 2.5 seconds (`SUCCESS_CLOSE_DELAY`), then the popup
+  closes and the reviews reload (also when the shopper closes it first). Each open loads it again, so a later
+  edit shows the new values. A fail keeps it open with "Try again".
+- Review form: `ReviewForm` sends a new review to `reviews.store`
   (`POST account/reviews`), or the visitor's own review (prefilled) to `reviews.update`. Only logged-in visitors
   review, so the form has no name or email field. A new review is sent as `{reviews: [{product_id, rating, title,
   content}], website}`: the form has `data-body` (`EcomForm::body()`) and the form script wraps the fields with it;
-  `website` is the honeypot. The `review-form-popup` wrapper type is an unused stub.
+  `website` is the honeypot.
 - Delete (`DeleteReviewAction`, `data-review-id`): the first click shows the `confirm` state, the second sends
   `reviews.delete`; the confirm state goes back after 5 seconds. No browser `confirm()`.
 - A review collection is reloaded from the page, not from Kirki's collection endpoint: a product page has no Kirki
@@ -665,15 +684,19 @@ kirki-ecom-form       type: review          <form kirki-ecom-form="review" noval
 ├─ div (Kirki)                              the rating field: field-state default (rating input + rating-label) and error
 │                                           (its own rating input + label + field-error), as above
 ├─ kirki-ecom-meta      type: form-message  the server's message after a submit (aria-live)
-├─ kirki-ecom-action    type: form-submit   <button type="submit">
-├─ kirki-ecom-action    type: form-cancel   resets the form, closes the global asset it is in
-├─ kirki-ecom-action    type: form-retry    leaves the fail state, keeps the typed values
-└─ instance             assetId: form   a `states` root: default (empty) | submitting | success | fail
+└─ instance             assetId: form   a `states` root: default | submitting | success | fail
+   ├─ default           Buttons row:
+   │  ├─ kirki-ecom-action  type: form-cancel   resets the form, closes the global asset it is in
+   │  │  └─ kirki-ecom-meta type: form-button-label   the button's word (cancel)
+   │  └─ kirki-ecom-action  type: form-submit   <button type="submit">
+   │     └─ kirki-ecom-meta type: form-button-label   the button's word (submit)
+   ├─ success           ... kirki-ecom-action form-cancel ("Done")
+   └─ fail              ... kirki-ecom-action form-retry ("Try again": leaves the fail state, keeps the typed values)
 ```
 
 - PHP: `FormFactory` picks the class by `properties.type` (`Renderers/Form/`). `EcomForm::context()` gives the
   children the `ecom_form` render option: `fields` (field => rules: `required`, `minlength`, `maxlength`, `min`,
-  `max`), `values`, `endpoint`, `method`. `EcomInput` (`Renderers/Input/`) sets `name`, `id`, `type`, `value` and
+  `max`), `values`, `endpoint`, `method`, `labels` (the button words). `EcomInput` (`Renderers/Input/`) sets `name`, `id`, `type`, `value` and
   the rules from it. `FieldMeta` fills `field-error`, `field-count`, `rating-label` and `form-message`.
   The form states are an instance of the `form` library asset (`templates/form/base.json`), like
   add to cart: the right panel of the form has no "State" setting. Edit the messages in Library Edit, where Kirki
@@ -681,6 +704,15 @@ kirki-ecom-form       type: review          <form kirki-ecom-form="review" noval
   `data-form-state`, hides all but `default` (`data-element_hide`), and `form.js` switches them. The metas inside
   (`form-message`) read the form from the `ecom_form` render option. A form with a honeypot (`EcomForm::honeypot()`)
   gets a hidden text input that people leave empty.
+  The form's Cancel and Submit are in the `default` state of the `form` asset, not in the form, so the other
+  states replace them: while it submits, and after a success or a fail, the buttons are hidden. They still sit
+  inside the `<form>`, so Submit submits it to the form's own endpoint. Their words come from the form class:
+  `EcomForm::labels()` (key => text, e.g. `ReviewForm`: `submit` "Submit review", or "Update review" with an own
+  review; `cancel` "Cancel"), shown by the `kirki-ecom-meta` type `form-button-label` (`FormButtonLabelMeta`). The meta has no setting: it
+  shows the word of the button it sits in, because `FormButtonAction` passes its key (`form-submit` → `submit`,
+  `form-cancel` → `cancel`, `form-retry` → `retry`) as the `ecom_form_button` render option. A key the form class
+  does not list, or a meta outside a form button, keeps the designed text, as on the canvas and in Library Edit.
+  The meta changes only the text: the role comes from the button's type, the request from the form class.
   The `form` template follows the Figma states: `submitting` (a blue "Submitting…" bar), `success` (a box with the
   server message and a `form-cancel` "Done" button) and `fail` (a box with the server message and a `form-retry`
   "Try again" button).
@@ -693,7 +725,7 @@ kirki-ecom-form       type: review          <form kirki-ecom-form="review" noval
   blocks while the field is invalid and disables the default ones, moves the typed value, the picked rating
   and the focus to the input that shows, and goes back when the field passes. Only the shown state's input is
   sent, and only shown inputs are checked. A `field-error` meta outside a field state still works (`setError`
-  shows it). The review prebuilts (`review-form`, `reviews-section`, `product-details`) ship every field this way.
+  shows it). The review form (`review-form-popup` asset, and the unlisted `review-form.json`) ships every field this way.
 - Script (`src/preview/scripts/form/form.js`): on submit it checks the same rules in the browser, sends the
   form as JSON to `data-endpoint` (a full URL from `UrlHelper`) with `X-WP-Nonce`, shows the states, and puts the first message of
   each field of a 422 answer (`errors`) in its `field-error` meta. On success it dispatches
@@ -703,7 +735,7 @@ kirki-ecom-form       type: review          <form kirki-ecom-form="review" noval
 - Editor: `src/Elements/EcomForm/` (form type, canvas state) and `src/Elements/EcomInput/` (input type, field).
   `EcomForm/forms.js` lists the fields of each form type for the field picker.
 - New form type: add a class that extends `EcomForm` with `fields()`, `endpoint()` and `method()` (and
-  `values()` to fill an edit form), list it in `FormFactory::FORMS`, and add its fields to `forms.js`. Keep the
+  `values()` to fill an edit form, `labels()` for the button words), list it in `FormFactory::FORMS`, and add its fields to `forms.js`. Keep the
   rules equal to the plugin's request class: the server stays the authority.
 
 ### Global assets
