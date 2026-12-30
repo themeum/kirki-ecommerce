@@ -27,6 +27,18 @@ type ReviewRowsResponse = {
 
 type ReviewResponse<T> = { data: T; message: string };
 
+/** A customer reply and its HTML, rendered as the review author sees it. */
+export type ReplyResult = {
+  reply: {
+    id: number;
+    content: string;
+    author_type: 'store' | 'customer';
+    author_name: string;
+    created_at: string;
+  };
+  html: string;
+};
+
 export const reviewsApi = {
   getRows(productId: number, params: Record<string, string | number>): Promise<ReviewRowsResponse> {
     return apiRequest<ReviewRowsResponse>(ENDPOINTS.products.reviews(productId), {
@@ -50,6 +62,33 @@ export const reviewsApi = {
 
   delete(id: number): Promise<ReviewResponse<boolean>> {
     return apiRequest<ReviewResponse<boolean>>(ENDPOINTS.account.reviewSingle(id), {
+      method: 'DELETE',
+    });
+  },
+
+  createReply(reviewId: number, content: string): Promise<ReviewResponse<ReplyResult>> {
+    return apiRequest<ReviewResponse<ReplyResult>>(ENDPOINTS.account.reviewReplies(reviewId), {
+      method: 'POST',
+      body: { content },
+    });
+  },
+
+  updateReply(
+    reviewId: number,
+    replyId: number,
+    content: string,
+  ): Promise<ReviewResponse<ReplyResult>> {
+    return apiRequest<ReviewResponse<ReplyResult>>(
+      ENDPOINTS.account.reviewReply(reviewId, replyId),
+      {
+        method: 'PUT',
+        body: { content },
+      },
+    );
+  },
+
+  deleteReply(reviewId: number, replyId: number): Promise<ReviewResponse<boolean>> {
+    return apiRequest<ReviewResponse<boolean>>(ENDPOINTS.account.reviewReply(reviewId, replyId), {
       method: 'DELETE',
     });
   },

@@ -1,16 +1,16 @@
 import React from 'react';
+import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 import { useCurrencyCanvas } from '../../utils/currencyCanvas';
-import CustomSettings from './CustomSettings';
+import { renderFilterOptions } from '../../utils/filterApi';
 import {
 	FILTER_ITEM_ASSETS,
 	FILTER_SETTINGS_EVENT,
 	changeFilter,
 	loadFilters,
 } from '../EcomWrapper/CustomSettings/FilterSettings';
-import { renderFilterOptions } from '../../utils/filterApi';
 import { getCanvasProductId, getGallerySettings, removeHyphenAndCapitalize } from '../utils';
+import CustomSettings from './CustomSettings';
 import { galleryShowsImageList } from './CustomSettings/utils';
-import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 
 const { kirki } = window;
 const { useState, useEffect } = kirki.hooks;
@@ -22,6 +22,7 @@ const { useState, useEffect } = kirki.hooks;
  */
 const FilterOptions = ({ element, className, elementRef, renderChildren, productId }) => {
 	const Tag = element.properties?.tag || 'div';
+
 	const wrapper = kirki.getCanvasElement(element.parentId);
 	const settings = wrapper?.properties?.collectionFilter || {};
 	const instance = (element.children || [])

@@ -102,19 +102,6 @@
 				]
 			},
 			{
-				"id": "review-toolbar",
-				"label": "element",
-				"title": "Review Filter & Sort",
-				"elementUrl": "/reviews/elements/review-toolbar.json",
-				"previewImage": "/reviews/elements/review-toolbar.webp",
-				"keywords": [
-					"review",
-					"filter",
-					"sort",
-					"verified"
-				]
-			},
-			{
 				"id": "write-review-button",
 				"label": "element",
 				"title": "Write a Review Button",

@@ -2,11 +2,12 @@ import React from 'react';
 
 const { kirki } = window;
 const { Label, Wrapper, ToggleButton, Flex } = kirki.molecules;
+const { __ } = window.wp.i18n;
 
 const RatingSettings = () => {
 	const elementId = kirki.getSelectedElementId();
 	const settings = kirki.getCanvasElement(elementId)?.properties?.settings || {};
-	const { ratingCount = false, stars = false } = settings;
+	const { ratingCount = true, stars = true } = settings;
 	const onChange = (changes) => {
 		const currentSettings = kirki.getCanvasElement(elementId)?.properties?.settings || {};
 		kirki.updateElementProperties(elementId, { settings: { ...currentSettings, ...changes } });
@@ -15,7 +16,7 @@ const RatingSettings = () => {
 	return (
 		<Wrapper>
 			<Flex align="center" justify="between">
-				<Label name={window.wp.i18n.__('Rating count', 'kirki-ecommerce')} />
+				<Label name={__('Rating count', 'kirki-ecommerce')} />
 				<ToggleButton
 					name="ratingCount"
 					defaultChecked={ratingCount}
@@ -23,7 +24,7 @@ const RatingSettings = () => {
 				/>
 			</Flex>
 			<Flex align="center" justify="between">
-				<Label name={window.wp.i18n.__('Stars', 'kirki-ecommerce')} />
+				<Label name={__('Stars', 'kirki-ecommerce')} />
 				<ToggleButton name="stars" defaultChecked={stars} onToggleChange={(value) => onChange({ stars: value })} />
 			</Flex>
 		</Wrapper>

@@ -311,6 +311,26 @@
 			],
 			"customTitle": "Cart items"
 		},
+		"k-cibainst0": {
+			"id": "k-cibainst0",
+			"name": "instance",
+			"title": "Cart item",
+			"customTitle": "Cart item",
+			"properties": {
+				"tag": "div",
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "cart-item",
+				"assetVariantId": "base"
+			},
+			"styleIds": [],
+			"children": [],
+			"parentId": "k-5y6782lo",
+			"visibility": true,
+			"collapse": false,
+			"className": "",
+			"source": "KirkiEcommerce"
+		},
 		"k-fc000064": {
 			"visibility": true,
 			"collapse": false,
@@ -1813,26 +1833,6 @@
 			],
 			"children": [],
 			"customTitle": "Loading button"
-		},
-		"k-cibainst0": {
-			"id": "k-cibainst0",
-			"name": "instance",
-			"title": "Cart item",
-			"customTitle": "Cart item",
-			"properties": {
-				"tag": "div",
-				"library": "ecommerce",
-				"sourceId": "kirki-ecommerce",
-				"assetId": "cart-item",
-				"assetVariantId": "base"
-			},
-			"styleIds": [],
-			"children": [],
-			"parentId": "k-5y6782lo",
-			"visibility": true,
-			"collapse": false,
-			"className": "",
-			"source": "KirkiEcommerce"
 		}
 	},
 	"styles": {
@@ -1968,6 +1968,14 @@
 			},
 			"isGlobalStyle": false
 		},
+		"k-47bspxdr": {
+			"id": "k-47bspxdr",
+			"type": "class",
+			"name": "k 47bspxdr",
+			"variant": {
+				"md": "display:inline-flex;align-items:baseline;width:max-content;flex-shrink:0;"
+			}
+		},
 		"k-9f19feacbc": {
 			"id": "k-9f19feacbc",
 			"type": "class",
@@ -2035,6 +2043,14 @@
 				"md": "font-family:Inter;font-size:13px;line-height:20px;color:rgba(0, 0, 0, 1);width:max-content;height:max-content;letter-spacing:-1%;font-weight:600;"
 			},
 			"isGlobalStyle": false
+		},
+		"k-4ggl94bx": {
+			"id": "k-4ggl94bx",
+			"type": "class",
+			"name": "k 4ggl94bx",
+			"variant": {
+				"md": "display:inline-flex;align-items:baseline;width:max-content;flex-shrink:0;"
+			}
 		},
 		"k-ef08a8658f": {
 			"id": "k-ef08a8658f",
@@ -2508,28 +2524,12 @@
 			"variant": {
 				"md": "width:100%;height:40px;border-radius:6px;background-color:rgba(0, 0, 0, 0.04);flex-shrink:0;min-height:0.0001px;"
 			}
-		},
-		"k-47bspxdr": {
-			"id": "k-47bspxdr",
-			"type": "class",
-			"name": "k 47bspxdr",
-			"variant": {
-				"md": "display:inline-flex;align-items:baseline;width:max-content;flex-shrink:0;"
-			}
-		},
-		"k-4ggl94bx": {
-			"id": "k-4ggl94bx",
-			"type": "class",
-			"name": "k 4ggl94bx",
-			"variant": {
-				"md": "display:inline-flex;align-items:baseline;width:max-content;flex-shrink:0;"
-			}
 		}
 	},
 	"customFonts": [],
 	"componentBody": {
 		"md": {
-			"backgroundColor": "rgba(255, 220, 220, 1)"
+			"backgroundColor": "rgba(255, 255, 255, 1)"
 		}
 	},
 	"fields": []

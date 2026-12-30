@@ -34,7 +34,7 @@
 				"type": "view-cart",
 				"state": "default",
 				"settings": {
-					"show": "mini-cart-overlay"
+					"show": "floating-cart"
 				},
 				"attributes": {
 					"aria-label": "View cart",
@@ -52,7 +52,7 @@
 			"visibility": true,
 			"collapse": false,
 			"template_mounted": true,
-			"customTitle": "Default"
+			"customTitle": "Empty cart"
 		},
 		"k-vc7svg001": {
 			"id": "k-vc7svg001",
@@ -82,9 +82,9 @@
 			"properties": {
 				"tag": "a",
 				"type": "view-cart",
-				"state": "icon",
+				"state": "added",
 				"settings": {
-					"show": "mini-cart-overlay"
+					"show": "floating-cart"
 				},
 				"attributes": {
 					"aria-label": "View cart",
@@ -103,7 +103,7 @@
 			"visibility": true,
 			"collapse": false,
 			"template_mounted": true,
-			"customTitle": "Icon with count"
+			"customTitle": "Cart with items"
 		},
 		"k-vc7svg002": {
 			"id": "k-vc7svg002",

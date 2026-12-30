@@ -618,7 +618,7 @@
 			"name": "k fbis0001",
 			"type": "class",
 			"variant": {
-				"md": "display:flex;width:100%;height:max-content;"
+				"md": "display:flex;width:auto;height:max-content;"
 			}
 		},
 		"k-fbis0002": {

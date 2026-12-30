@@ -15,4 +15,5 @@ import './ProductDetails/gallery';
 import './filter/filter';
 import './form/form';
 import './review/review';
+import './dropdown/dropdown';
 import './currencyDropdown/currencyDropdown';

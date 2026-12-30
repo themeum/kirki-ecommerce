@@ -1,36 +1,123 @@
 import React from 'react';
-import { useCurrencyCanvas } from '../../utils/currencyCanvas';
-import CustomSettings from './CustomSettings';
-import { removeHyphenAndCapitalize } from '../utils';
 import { EcomComponentIcon } from '../../EcommerceIcons/EcomComponentIcon';
 import { EcommerceIcon } from '../../EcommerceIcons/EcommerceIcon';
+import { useCurrencyCanvas } from '../../utils/currencyCanvas';
+import { getRatingSettings, removeHyphenAndCapitalize } from '../utils';
+import CustomSettings from './CustomSettings';
 
 const { kirki } = window;
 
 const shouldReversePriceChildren = (children, currencyPosition) => {
 	if (children?.length !== 2) return false;
 
-	const [first, second] = children.map((id) => kirki.getCanvasElement(id)?.properties?.type);
+	const [first, second] = children.map(
+		(id) => kirki.getCanvasElement(id)?.properties?.type,
+	);
 	const symbolAfter = currencyPosition === 'after';
 
-	return symbolAfter ? first === 'currency-symbol' : second === 'currency-symbol';
+	return symbolAfter
+		? first === 'currency-symbol'
+		: second === 'currency-symbol';
 };
 
-const EcomWrapper = ({ elementId, className, elementRef, renderChildren, otherProps }) => {
+const DROPDOWN_LISTS = ['sort', 'currency-dropdown'];
+const LIST_TYPES = ['sort', 'currency-options'];
+
+/** Ids of a dropdown's option lists (kirki-ecom-items) inside the wrapper. */
+const findLists = (id) =>
+	(kirki.getCanvasElement(id)?.children || []).flatMap((childId) => {
+		const child = kirki.getCanvasElement(childId);
+		return child?.name === 'kirki-ecom-items' &&
+			LIST_TYPES.includes(child.properties?.type)
+			? [childId]
+			: findLists(childId);
+	});
+
+/** True when the selected element is the wrapper or inside it. */
+const isSelectionInside = (elementId) => {
+	let id = kirki.getSelectedElementId();
+	while (id && id !== 'body') {
+		if (id === elementId) return true;
+		id = kirki.getCanvasElement(id)?.parentId;
+	}
+	return false;
+};
+
+/** Follows the selection: the editor calls the listener on every store change. */
+const useSelectionInside = (elementId, enabled) => {
+	const [inside, setInside] = kirki.hooks.useState(
+		() => enabled && isSelectionInside(elementId),
+	);
+
+	kirki.hooks.useEffect(() => {
+		// Other wrappers must not re-render on a selection change: Kirki then remounts their children.
+		if (!enabled) return undefined;
+		const update = () => setInside(isSelectionInside(elementId));
+		update();
+		// Older Kirki builds have no kirki.subscribe: the list then follows the selection only on a re-render.
+		return kirki.subscribe?.(update);
+	}, [elementId, enabled]);
+
+	return inside;
+};
+
+/**
+ * A dropdown's list is hidden on the canvas, as a Kirki navigation item hides its sub menu, until the dropdown or
+ * something inside it is selected (or Show on is Always), so the open state can be designed on its own.
+ */
+const EcomWrapper = ({
+	elementId,
+	className,
+	elementRef,
+	renderChildren,
+	otherProps,
+}) => {
 	const element = kirki.getCanvasElement(elementId);
 	const type = element?.properties?.type;
 	const isCurrencyDropdown = type === 'currency-dropdown';
-	const { currentCurrency, currencyPosition } = useCurrencyCanvas(isCurrencyDropdown || type === 'price-with-currency');
+	const { currentCurrency, currencyPosition } = useCurrencyCanvas(
+		isCurrencyDropdown || type === 'price-with-currency',
+	);
 	const Tag = isCurrencyDropdown ? 'div' : element?.properties?.tag || 'div';
-	const childSettings = isCurrencyDropdown ? { otherProps: { ...otherProps, currency: currentCurrency } } : undefined;
+	const childSettings = isCurrencyDropdown
+		? { otherProps: { ...otherProps, currency: currentCurrency } }
+		: undefined;
 	const attributes = kirki.getAllAttributes(element);
+	const isDropdown = DROPDOWN_LISTS.includes(type);
+	const selected = useSelectionInside(elementId, isDropdown);
+	const hideLists =
+		isDropdown &&
+		!selected &&
+		element.properties?.dropdown?.showOn !== 'always';
+	const hiddenLists = hideLists ? findLists(elementId) : [];
 	// Match the storefront visually while keeping the saved block order.
-	if (type === 'price-with-currency' && shouldReversePriceChildren(element.children, currencyPosition)) {
+	if (
+		type === 'price-with-currency' &&
+		shouldReversePriceChildren(element.children, currencyPosition)
+	) {
 		attributes.style = { ...attributes.style, flexDirection: 'row-reverse' };
+	}
+	if (
+		type === 'rating-count' &&
+		getRatingSettings(element).ratingCount === false
+	) {
+		return null;
+	}
+	// Stars turned off: the stars sit in an instance's server-rendered preview, so CSS hides them
+	const hideStars =
+		type === 'rating' && element?.properties?.settings?.stars === false;
+	if (hideStars) {
+		attributes['data-ecom-stars'] = 'false';
 	}
 
 	return (
 		<Tag {...attributes} className={className} ref={elementRef}>
+			{hiddenLists.length > 0 && (
+				<style>{`${hiddenLists.map((id) => `[data-kirki="${id}"]`).join(',')}{display:none}`}</style>
+			)}
+			{hideStars && (
+				<style>{`[data-ecom-stars='false'] [kirki-ecom-items='rating-star-group']{display:none}`}</style>
+			)}
 			{renderChildren?.(childSettings)}
 		</Tag>
 	);

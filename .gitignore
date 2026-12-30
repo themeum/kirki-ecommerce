@@ -57,7 +57,7 @@ languages/kirki-ecommerce.pot
 *.tmp
 
 # Vscode settings
-.vscode/launch.json
+# .vscode/launch.json
 
 .cursor/debug-*.log
 

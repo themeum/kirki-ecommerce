@@ -124,7 +124,7 @@ foreach ($media as $media_item) {
                             <span class="kecom-rating-average" aria-hidden="true"><?php echo esc_html(number_format_i18n($product['rating_average'], 1)); ?></span>
                             <span class="kecom-rating-count" aria-hidden="true">
                                 <?php /* translators: %s: number of reviews */ ?>
-                                <?php printf(esc_html(_n('%s review', '%s reviews', $review_count, 'kirki-ecommerce')), esc_html(number_format_i18n($review_count))); ?>
+                                <?php printf(esc_html(_n('(%s review)', '(%s reviews)', $review_count, 'kirki-ecommerce')), esc_html(number_format_i18n($review_count))); ?>
                             </span>
                         </a>
                     <?php endif; ?>

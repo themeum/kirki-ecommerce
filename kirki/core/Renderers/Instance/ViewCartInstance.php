@@ -1,6 +1,6 @@
 <?php
 
-/** View cart instance: shows the count state when the cart has items. */
+/** View cart instance: the default state for an empty cart, the added state (with the count) otherwise. */
 
 namespace Kirki\EcommerceElements\Renderers\Instance;
 
@@ -9,6 +9,7 @@ use Kirki\EcommerceElements\Renderers\Instance\Base\EcomInstance;
 
 defined('ABSPATH') || exit;
 
+/** Both states are on the page: scripts/viewCart/viewCart.js switches them when the cart changes. */
 class ViewCartInstance extends EcomInstance
 {
     protected function asset_html(array $options): string
@@ -24,13 +25,13 @@ class ViewCartInstance extends EcomInstance
         }
 
         $count      = $cart['items_count'] ?? count($cart['items'] ?? []);
-        $active     = (int) $count > 0 ? 'icon' : 'default';
+        $has_items  = (int) $count > 0;
         $attributes = [];
         foreach ($this->asset_states() as $state) {
             $attributes[$state] = [
                 'data-ecom-state'       => 'view-cart',
                 'data-ecom-state-value' => $state,
-                'data-element_hide'     => $state === $active ? null : 'true',
+                'data-element_hide'     => ('default' === $state) === $has_items ? 'true' : null,
             ];
         }
 

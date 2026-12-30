@@ -27,6 +27,13 @@
     "booleanish",
     "kecom",
     "bloginfo",
-    "gtin"
+    "gtin",
+    "Globalpayments",
+    "livemode",
+    "Omise",
+    "googlepay",
+    "applepay",
+    "phpcs",
+    "merchantid"
   ]
 }

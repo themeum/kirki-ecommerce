@@ -3,20 +3,20 @@ import SelectField from '@/components/form/select-field';
 import SwitchField from '@/components/form/switch-field';
 import TextField from '@/components/form/text-field';
 import Flex from '@/components/ui/flex';
+import OptionListField, {
+  type ListOption,
+} from '@/features/settings/payment/components/fields/option-list-field';
 import type { OnlinePaymentFields } from '@/features/settings/payment/schemas/catalog/payment';
 
 type OnlinePaymentField = {
   name: string;
   label?: string;
-  type?: 'text' | 'password' | 'checkbox' | 'select';
+  type?: 'text' | 'password' | 'checkbox' | 'select' | 'option_list';
   required?: boolean;
   description?: string;
   placeholder?: string;
   default?: unknown;
-  options?: {
-    label: string;
-    value: string;
-  }[];
+  options?: ListOption<OnlinePaymentField>[];
 };
 
 type DynamicOnlinePaymentFieldsProps = {
@@ -65,6 +65,17 @@ function renderField(field: OnlinePaymentField, index: number) {
           infoText={field.description}
         />
       );
+    case 'option_list':
+      return (
+        <OptionListField
+          key={index}
+          name={field.name}
+          label={field.label}
+          infoText={field.description}
+          options={field.options ?? []}
+          renderField={renderField}
+        />
+      );
     default:
       return null;
   }
@@ -73,9 +84,7 @@ function renderField(field: OnlinePaymentField, index: number) {
 export const DynamicOnlinePaymentFields = ({ fields = [] }: DynamicOnlinePaymentFieldsProps) => {
   return (
     <Flex direction="column" gap={4}>
-      {fields.map((field, index) => {
-        return renderField(field as OnlinePaymentField, index);
-      })}
+      {(fields as OnlinePaymentField[]).map(renderField)}
     </Flex>
   );
 };

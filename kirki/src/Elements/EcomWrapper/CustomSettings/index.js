@@ -2,15 +2,14 @@ import React from 'react';
 import BannerToastSettings from './BannerToastSettings';
 import CartWrapperSettings from './CartWrapperSettings';
 import CustomerContactSettings from './CustomerContactSettings';
+import DropdownSettings from './DropdownSettings';
 import FilterSelectedGroupSettings from './FilterSelectedGroupSettings';
 import FilterSettings, { FILTER_ITEM_ASSETS } from './FilterSettings';
 import FloatingCartSettings from './FloatingCartSettings';
 import InButtonResponseSettings from './InButtonResponseSettings';
 import MiniCartSettings from './MiniCartSettings';
 import QuickViewOverlaySettings from './QuickViewOverlaySettings';
-import RatingBreakdown from './RatingBreakdownSettings';
 import RatingSettings from './RatingSettings';
-import RatingStars from './RatingStarsSettings';
 import RelatedProductsSettings from './RelatedProductsSettings';
 import SubmitReviewFormSettings from './SubmitReviewFormSettings';
 import { toggleOverlay } from './utils';
@@ -35,8 +34,6 @@ const WRAPPER_SETTINGS = {
 	'quick-view-card-overlay': { Component: QuickViewOverlaySettings },
 	'review-form-popup': { Component: QuickViewOverlaySettings, props: { showPosition: false } },
 	rating: { Component: RatingSettings },
-	'rating-breakdown': { Component: RatingBreakdown },
-	'rating-stars': { Component: RatingStars },
 	'wishlist-success-toast': { Component: BannerToastSettings },
 	'wishlist-success-banner': { Component: BannerToastSettings },
 	'wishlist-fail-toast': { Component: BannerToastSettings },
@@ -44,6 +41,7 @@ const WRAPPER_SETTINGS = {
 	'customer-contact-info': { Component: CustomerContactSettings },
 	'submit-review-form': { Component: SubmitReviewFormSettings },
 	'filter-selected-group': { Component: FilterSelectedGroupSettings },
+	'currency-dropdown': { Component: DropdownSettings },
 };
 
 const CustomSettings = () => {
@@ -55,6 +53,7 @@ const CustomSettings = () => {
 		return (
 			<Wrapper>
 				<FilterSettings key={elementId} />
+				{type === 'sort' && <DropdownSettings key={`${elementId}-dropdown`} />}
 			</Wrapper>
 		);
 	}
@@ -78,22 +77,35 @@ const CustomSettings = () => {
 	const parent = kirki.getCanvasElement(element?.parentId);
 	const states = parent?.name === 'states' ? parent : null;
 	const firstStatePosition = states?.children
-		?.map((childId) => kirki.getCanvasElement(childId)?.properties?.settings?.position)
+		?.map(
+			(childId) =>
+				kirki.getCanvasElement(childId)?.properties?.settings?.position,
+		)
 		.find(Boolean);
 	const position = settings.position || firstStatePosition;
 	const onChange = (changes) => {
-		const currentSettings = kirki.getCanvasElement(elementId)?.properties?.settings || {};
-		kirki.updateElementProperties(elementId, { settings: { ...currentSettings, ...changes } });
+		const currentSettings =
+			kirki.getCanvasElement(elementId)?.properties?.settings || {};
+		kirki.updateElementProperties(elementId, {
+			settings: { ...currentSettings, ...changes },
+		});
 	};
 	// Library Edit shows every state in one frame, so their panels share position and overlay.
 	const panelIds = (states?.children || [elementId]).filter((id) => {
 		const panel = kirki.getCanvasElement(id);
-		return panel?.name === 'kirki-ecom-wrapper' && panel.properties?.type === type;
+		return (
+			panel?.name === 'kirki-ecom-wrapper' && panel.properties?.type === type
+		);
 	});
 	const updatePanels = (changes) => {
 		const elements = {};
 		panelIds.forEach((id) => {
-			elements[id] = { settings: { ...kirki.getCanvasElement(id).properties.settings, ...changes } };
+			elements[id] = {
+				settings: {
+					...kirki.getCanvasElement(id).properties.settings,
+					...changes,
+				},
+			};
 		});
 		kirki.updateElementsProperties({ elements });
 	};

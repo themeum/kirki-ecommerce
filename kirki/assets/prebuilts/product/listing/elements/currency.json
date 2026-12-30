@@ -6,7 +6,7 @@
 			"name": "kirki-ecom-wrapper",
 			"title": "Currency dropdown",
 			"properties": {
-				"tag": "details",
+				"tag": "div",
 				"type": "currency-dropdown",
 				"attributes": {
 					"data-currency-dropdown": "true"
@@ -31,8 +31,13 @@
 			"name": "kirki-ecom-meta",
 			"title": "Currency trigger",
 			"properties": {
-				"tag": "summary",
-				"type": "currency-trigger"
+				"tag": "div",
+				"type": "currency-trigger",
+				"attributes": {
+					"data-dropdown-trigger": "true",
+					"role": "button",
+					"tabindex": "0"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",
@@ -97,7 +102,10 @@
 			"title": "Currency options",
 			"properties": {
 				"tag": "div",
-				"type": "currency-options"
+				"type": "currency-options",
+				"attributes": {
+					"data-dropdown-list": "true"
+				}
 			},
 			"className": "",
 			"source": "KirkiEcommerce",

@@ -38,21 +38,31 @@ if (!is_user_logged_in() || !app(ReviewService::class)->is_enabled()) {
                 <div class="kecom-review-entry">
                     <div class="kecom-review-entry-product">
                         <img x-bind:src="entry.image" alt="" width="56" height="56">
-                        <div>
+                        <div class="kecom-review-entry-info">
+                            <template x-if="entry.purchase">
+                                <span class="kecom-review-muted" x-text="purchaseLine(entry.purchase)"></span>
+                            </template>
                             <div class="kecom-review-entry-title" x-text="entry.product_title"></div>
-                            <fieldset class="kecom-review-stars">
-                                <legend class="kecom-sr-only"><?php esc_html_e('Your rating', 'kirki-ecommerce'); ?> <span x-text="entry.product_title"></span></legend>
-                                <template x-for="star in 5" x-bind:key="star">
-                                    <label x-bind:class="{ 'active': star <= (entry.hover || entry.rating) }" x-on:mouseenter="entry.hover = star" x-on:mouseleave="entry.hover = 0">
-                                        <input type="radio" class="kecom-sr-only" x-bind:name="'kecom-rating-' + index" x-bind:value="star" x-bind:checked="entry.rating === star" x-on:change="entry.rating = star">
-                                        <span class="kecom-sr-only" x-text="star + ' / 5, ' + ratingWord(star)"></span>
-                                        <?php Icon::render('star', ['size' => 28]); ?>
-                                    </label>
-                                </template>
-                                <span class="kecom-review-muted" aria-hidden="true" x-text="ratingWord(entry.hover || entry.rating)"></span>
-                            </fieldset>
+                            <template x-if="entry.purchase && entry.purchase.variant">
+                                <span class="kecom-review-muted" x-text="entry.purchase.variant"></span>
+                            </template>
+                            <template x-if="!entry.purchase">
+                                <span class="kecom-review-muted"><?php esc_html_e('Not a verified purchase. Your review will show without the Verified purchase badge.', 'kirki-ecommerce'); ?></span>
+                            </template>
                         </div>
                     </div>
+
+                    <fieldset class="kecom-review-stars">
+                        <legend class="kecom-field-label"><?php esc_html_e('Your rating', 'kirki-ecommerce'); ?> <span class="kecom-sr-only" x-text="entry.product_title"></span></legend>
+                        <template x-for="star in 5" x-bind:key="star">
+                            <label x-bind:class="{ 'active': star <= (entry.hover || entry.rating) }" x-on:mouseenter="entry.hover = star" x-on:mouseleave="entry.hover = 0">
+                                <input type="radio" class="kecom-sr-only" x-bind:name="'kecom-rating-' + index" x-bind:value="star" x-bind:checked="entry.rating === star" x-on:change="entry.rating = star">
+                                <span class="kecom-sr-only" x-text="star + ' / 5, ' + ratingWord(star)"></span>
+                                <?php Icon::render('star', ['size' => 28]); ?>
+                            </label>
+                        </template>
+                        <span class="kecom-review-muted" aria-hidden="true" x-text="ratingWord(entry.hover || entry.rating)"></span>
+                    </fieldset>
 
                     <div class="kecom-review-entry-fields" x-show="entry.rating > 0 || entries.length === 1">
                         <div class="kecom-field">

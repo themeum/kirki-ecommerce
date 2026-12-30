@@ -35,20 +35,21 @@ const reply = {
   id: 9,
   review_id: 1,
   content: 'Thank you!',
+  author_type: 'store' as const,
   user_id: 1,
   author_name: 'Sam Lee',
   created_at: '2026-10-14T10:00:00.000000Z',
   updated_at: '2026-10-14T10:00:00.000000Z',
 };
 
-const renderModal = (overrides: Partial<Review> = {}) =>
+const renderModal = (overrides: Partial<Review> = {}, onClose = vi.fn()) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter>
         <ReviewModal
           review={{ ...review, ...overrides }}
           isReplyFocused={false}
-          onClose={vi.fn()}
+          onClose={onClose}
         />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -101,6 +102,29 @@ describe('ReviewModal', () => {
     expect(screen.getByRole('button', { name: 'Post reply' })).toBeTruthy();
   });
 
+  it('labels a customer reply with the review author and offers only delete', () => {
+    renderModal({
+      status: 'approved',
+      has_reply: false,
+      replies: [
+        {
+          ...reply,
+          author_type: 'customer',
+          content: 'Fits well now.',
+          user_id: 5,
+          author_name: 'owen',
+        },
+      ],
+    });
+
+    expect(screen.getByText('Fits well now.')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Customer reply' })).toBeTruthy();
+    expect(screen.getByText('· Customer')).toBeTruthy();
+    expect(screen.getAllByText('Owen Ahmed').length).toBeGreaterThan(1);
+    expect(screen.queryByRole('button', { name: 'Edit reply' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Delete reply' })).toBeTruthy();
+  });
+
   it('edits a reply in place, beside the box for a new reply', async () => {
     const saved = vi.fn();
     server.use(
@@ -125,8 +149,9 @@ describe('ReviewModal', () => {
     await waitFor(() => expect(screen.queryByLabelText('Edit the reply')).toBeNull());
   });
 
-  it('posts a new reply to a review that has one, then empties the box', async () => {
+  it('posts a new reply to a review that has one, then closes the dialog', async () => {
     const posted = vi.fn();
+    const onClose = vi.fn();
     server.use(
       http.post(
         `${window.kirki_ecommerce.rest_url_base}${endpoints.REVIEW_REPLIES(1)}`,
@@ -136,14 +161,15 @@ describe('ReviewModal', () => {
         },
       ),
     );
-    renderModal({ status: 'approved', has_reply: true, replies: [reply] });
-    const box = screen.getByLabelText<HTMLTextAreaElement>('Write a public reply');
+    renderModal({ status: 'approved', has_reply: true, replies: [reply] }, onClose);
 
-    fireEvent.change(box, { target: { value: 'A second reply' } });
+    fireEvent.change(screen.getByLabelText('Write a public reply'), {
+      target: { value: 'A second reply' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Post reply' }));
 
     await waitFor(() => expect(posted).toHaveBeenCalledWith({ content: 'A second reply' }));
-    await waitFor(() => expect(box.value).toBe(''));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 
   it('keeps focus in the reply box when a button is pressed', () => {

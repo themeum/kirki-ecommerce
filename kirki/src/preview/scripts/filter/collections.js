@@ -49,12 +49,19 @@ export const fetchFreshPage = async (params = {}) => {
 /**
  * Puts a freshly rendered collection element in place of the one on the page.
  *
+ * The page only has CSS for the elements it first rendered (e.g. not for the empty state when it had items), so
+ * the fresh styles go inside the collection. The next swap replaces them.
+ *
  * @param {string} collectionId
- * @param {Element|null} next The collection element of the fresh page or response.
+ * @param {ParentNode} fresh The fresh page or response.
  */
-const swapCollection = (collectionId, next) => {
+const swapCollection = (collectionId, fresh) => {
+	const next = fresh.querySelector(`[${DATA_ATTRIBUTE_FOR_ELEMENT_ID}="${CSS.escape(collectionId)}"]`);
 	if (!next) return;
 	const node = document.importNode(next, true);
+	// Copies: review.js swaps several collections from one fresh page.
+	const styles = Array.from(fresh.querySelectorAll('style[data^="kirki-element-styles"]'));
+	node.prepend(...styles.filter((style) => !next.contains(style)).map((style) => document.importNode(style, true)));
 	getHTMLElementByID(collectionId, false)?.replaceWith(node);
 	maybeInitiateCollectionPagination(collectionId);
 	initPreviewScripts(node, window);
@@ -79,7 +86,7 @@ export const reloadCollection = async (collectionId, page) => {
 		const stillLatest = isLatest(collectionId);
 		const fresh = page || (await fetchFreshPage());
 		if (!stillLatest()) return;
-		swapCollection(collectionId, fresh.querySelector(`[${DATA_ATTRIBUTE_FOR_ELEMENT_ID}="${CSS.escape(collectionId)}"]`));
+		swapCollection(collectionId, fresh);
 		return;
 	}
 
@@ -90,9 +97,6 @@ export const reloadCollection = async (collectionId, page) => {
 	const div = document.createElement('div');
 	div.innerHTML = html;
 
-	// The response is the whole collection element (plus its styles); the first match is the collection.
-	const newCollectionElement = div.querySelector(`[${DATA_ATTRIBUTE_FOR_ELEMENT_ID}="${collectionId}"]`);
-	if (!newCollectionElement) return;
-
-	swapCollection(collectionId, newCollectionElement);
+	// The response is the whole collection element, plus its styles next to it.
+	swapCollection(collectionId, div);
 };

@@ -26,11 +26,11 @@ place order --> pay() --> shopper on gateway --> return / webhook
 The client maps every response to one of three results. This split is the core
 of a safe gateway, because "no answer" can mean the money moved.
 
-| Result | When | Client does |
-|---|---|---|
-| Success | HTTP 2xx with a parsed body and a success status | return the body array |
+| Result   | When                                                                          | Client does                                                |
+| -------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Success  | HTTP 2xx with a parsed body and a success status                              | return the body array                                      |
 | Rejected | A final error status from the gateway (any HTTP code with a clear error body) | throw `<Name>RejectedException` with the gateway's message |
-| Unknown | Timeout, connection error, 5xx, non-JSON body, unclear status | throw `<Name>UnknownResultException` |
+| Unknown  | Timeout, connection error, 5xx, non-JSON body, unclear status                 | throw `<Name>UnknownResultException`                       |
 
 The provider names its own outcomes in the constants class:
 `OUTCOME_PAID`, `OUTCOME_ALREADY_PAID`, `OUTCOME_HELD`, `OUTCOME_CANCELLED`,

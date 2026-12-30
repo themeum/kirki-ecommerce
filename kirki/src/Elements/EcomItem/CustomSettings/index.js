@@ -1,9 +1,11 @@
 import React from 'react';
+import CartItemSettings from './CartItemSettings';
+import ProductSettings from './ProductSettings';
+import RatingBreakdownSettings from './RatingBreakdownSettings';
+import RatingStarSettings from './RatingStarSettings';
+import ReviewItemSettings from './ReviewItemSettings';
 import VariantItemSettings from './VariantItemSettings';
 import VariantSettings from './VariantSettings';
-import CartItemSettings from './CartItemSettings';
-import ReviewItemSettings from './ReviewItemSettings';
-import ProductSettings from './ProductSettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
@@ -15,6 +17,8 @@ const ITEM_SETTINGS = {
 	'variant-list': { Component: VariantItemSettings },
 	cart: { Component: CartItemSettings },
 	review: { Component: ReviewItemSettings },
+	'rating-star': { Component: RatingStarSettings },
+	'rating-option': { Component: RatingBreakdownSettings },
 };
 
 const CustomSettings = () => {

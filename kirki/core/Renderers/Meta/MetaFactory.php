@@ -54,6 +54,7 @@ class MetaFactory
         'rating-average'  => RatingAverageMeta::class,
         'rating-count'    => RatingCountMeta::class,
         'rating-percent'  => RatingPercentMeta::class,
+        'count-label'     => CountLabelMeta::class,
         'description'     => DescriptionMeta::class,
         'quantity-info'   => QuantityInfoMeta::class,
         'ribbon'          => RibbonMeta::class,
