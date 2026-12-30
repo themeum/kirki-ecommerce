@@ -4,7 +4,7 @@
  * - [kirki-ecom-action="submit-review"]: data-ecom-state write scrolls to the review form on the page
  *   and focuses its first field; login goes to the login page; blocked does nothing.
  * - [kirki-ecom-action="edit-review"] ("Change your review", in a review item): scrolls to the review form.
- * - Delete opens the review dialog. Only its confirmation sends the delete request.
+ * - Delete opens the review popup. Only its confirmation sends the delete request.
  * - Show more reviews (the review collection's load_more button): loads the next page of the product page
  *   (PAGE_PARAM, ReviewCollection::items()) and appends its reviews. Kirki's own pagination would call its
  *   collection API, which refuses a product page's empty context.
@@ -18,8 +18,7 @@ import { apiRoute } from '../../../utils/apiRoute';
 import { FORM_EVENTS } from '../../customEvents';
 import kirkiPreview from '../../kirki';
 import { fetchFreshPage, getCollections, getTargetCollections, reloadCollection } from '../filter/collections';
-import { ASSET_ATTRIBUTE, closeGlobalAsset, getGlobalAsset } from '../globalAssets/globalAssets';
-import { openModal } from '../modal/modal';
+import { ASSET_ATTRIBUTE, closeGlobalAsset, getGlobalAsset, openMountedAsset } from '../globalAssets/globalAssets';
 import { INPUT_SELECTOR, REVIEWS_TYPE } from '../filter/constants';
 
 const { __ } = window.wp.i18n;
@@ -137,7 +136,7 @@ const loadMoreReviews = async (button) => {
 	}
 };
 
-const deleteReview = async (action, dialog, confirm, errorMessage) => {
+const deleteReview = async (action, popup, confirm, errorMessage) => {
 	const { nonce } = window.wp_kirki_ecommerce || {};
 	const { method, url } = apiRoute('reviews.delete', { id: action.dataset.reviewId });
 	const headers = { Accept: 'application/json' };
@@ -145,7 +144,7 @@ const deleteReview = async (action, dialog, confirm, errorMessage) => {
 
 	if (errorMessage) errorMessage.textContent = '';
 	action.setAttribute('aria-busy', 'true');
-	dialog.setAttribute('aria-busy', 'true');
+	popup.setAttribute('aria-busy', 'true');
 	confirm.disabled = true;
 
 	try {
@@ -159,7 +158,7 @@ const deleteReview = async (action, dialog, confirm, errorMessage) => {
 		return;
 	} finally {
 		action.removeAttribute('aria-busy');
-		dialog.removeAttribute('aria-busy');
+		popup.removeAttribute('aria-busy');
 		confirm.disabled = false;
 	}
 
@@ -167,20 +166,23 @@ const deleteReview = async (action, dialog, confirm, errorMessage) => {
 	refreshReviews().catch((error) => console.error(error));
 };
 
-const openDeleteDialog = (action) => {
-	const dialog = openModal(action, action.dataset.ecomPopup);
-	if (!dialog) return;
+const openDeletePopup = (action) => {
+	const assetId = action.dataset.ecomPopup;
+	if (!assetId) return;
 
-	const confirm = dialog.querySelector('[data-ecom-confirm]');
-	if (!confirm) return;
+	const container = getGlobalAsset(assetId);
+	const popup = container?.querySelector('[kirki-ecom-wrapper="delete-review"]');
+	const confirm = popup?.querySelector('[data-ecom-confirm]');
+	if (!confirm || container.hasAttribute('data-open')) return;
 
-	const errorMessage = dialog.querySelector('[role="alert"]');
-	const onConfirm = () => deleteReview(action, dialog, confirm, errorMessage);
+	const errorMessage = popup.querySelector('[role="alert"]');
+	const onConfirm = () => deleteReview(action, popup, confirm, errorMessage);
 	confirm.addEventListener('click', onConfirm);
-	dialog.addEventListener('close', () => {
+	openMountedAsset(assetId, container, action, () => {
 		confirm.removeEventListener('click', onConfirm);
 		if (errorMessage) errorMessage.textContent = '';
-	}, { once: true });
+	});
+	popup.querySelector('[data-ecom-cancel]')?.focus();
 };
 
 const handleClick = (event) => {
@@ -217,7 +219,7 @@ const handleClick = (event) => {
 	const remove = target?.closest(DELETE_SELECTOR);
 	if (!remove || !remove.dataset.reviewId || remove.getAttribute('aria-busy') === 'true') return;
 	event.preventDefault();
-	openDeleteDialog(remove);
+	openDeletePopup(remove);
 };
 
 document.addEventListener('click', handleClick, true);

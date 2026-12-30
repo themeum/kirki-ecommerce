@@ -4,10 +4,10 @@
  */
 export const openAssets = new Map();
 
-/** Only a pending modal blocks dismissal. Other assets can close while loading. */
-export const isBusyModal = (container) => {
-	const selector = '[kirki-ecom-modal][aria-busy="true"]';
-	return container.matches(selector) || Boolean(container.querySelector(selector));
+/** Prevents dismissal of the review delete popup while deletion is pending. */
+export const isBusyReviewPopup = (container) => {
+	const selector = '[kirki-ecom-wrapper="delete-review"][aria-busy="true"]';
+	return Boolean(container.querySelector(selector));
 };
 
 /**

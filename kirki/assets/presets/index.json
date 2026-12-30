@@ -861,7 +861,7 @@
 		},
 		{
 			"id": "delete-review",
-			"version": "1.0.5",
+			"version": "1.0.6",
 			"category": {
 				"id": "product-list",
 				"title": "Product list",
@@ -880,7 +880,7 @@
 			],
 			"metadata": {
 				"provider": "kirki-ecommerce",
-				"element": "kirki-ecom-modal"
+				"element": "kirki-ecom-wrapper"
 			}
 		},
 		{

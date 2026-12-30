@@ -24,11 +24,12 @@
 		"k-5c71efe7": {
 			"visibility": true,
 			"collapse": false,
-			"name": "kirki-ecom-modal",
-			"title": "Ecommerce modal",
+			"name": "kirki-ecom-wrapper",
+			"title": "Ecommerce wrapper",
 			"properties": {
-				"tag": "dialog",
+				"tag": "div",
 				"attributes": {
+					"role": "dialog",
 					"aria-label": "Delete review"
 				},
 				"assetId": "delete-review",
@@ -352,7 +353,7 @@
 			"type": "class",
 			"name": "k 9d8e9745",
 			"variant": {
-				"md": "font-family:Inter;letter-spacing:-1%;position:relative;box-sizing:border-box;width:calc(100% - 32px);max-width:420px;height:max-content;max-height:90vh;margin:auto;padding:0px;border:none;background-color:transparent;color:#18181b;overflow:visible;"
+				"md": "font-family:Inter;letter-spacing:-1%;position:relative;box-sizing:border-box;width:calc(100vw - 32px);max-width:420px;height:max-content;max-height:90vh;margin:auto;padding:0px;border:none;background-color:transparent;color:#18181b;overflow:visible;"
 			}
 		},
 		"k-184dd191": {

@@ -101,9 +101,9 @@ export const toggleOverlay = (wrapperId, enabled, { type, customAttributes } = {
 		return;
 	}
 	const overlayId = findOverlayMeta(wrapper);
-	// A modal's card already sits above the overlay, like the filter drawer's panel.
-	const isModal = wrapper.name === 'kirki-ecom-modal';
-	const manageContentPosition = type !== 'filter-drawer' && !isModal;
+	// The review popup's card already sits above the overlay, like the filter drawer's panel.
+	const isReviewPopup = wrapper.properties?.type === 'delete-review';
+	const manageContentPosition = type !== 'filter-drawer' && !isReviewPopup;
 
 	if (manageContentPosition && enabled && !overlayId) {
 		const contentId = (wrapper.children || []).find((id) => {
@@ -153,7 +153,7 @@ export const toggleOverlay = (wrapperId, enabled, { type, customAttributes } = {
 			properties: { tag: 'div', type: 'overlay', contents: [''], manualDelete: false, ...(customAttributes && { customAttributes }) },
 			changeSelectedElement: false,
 			styleVariant: {
-				md: getOverlayStyle(type ?? wrapper.properties?.type) + (isModal ? 'backdrop-filter:blur(2px);' : ''),
+				md: getOverlayStyle(type ?? wrapper.properties?.type) + (isReviewPopup ? 'backdrop-filter:blur(2px);' : ''),
 			},
 		});
 	} else if (!enabled && overlayId) {
