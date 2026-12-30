@@ -10,6 +10,11 @@ const { __ } = window.wp.i18n;
 
 const VIEW_CART_SHOW_OPTIONS = [
 	{
+		value: 'floating-cart',
+		title: __('Floating Cart', 'kirki-ecommerce'),
+		icon: <InstanceIcon />,
+	},
+	{
 		value: 'mini-cart-overlay',
 		title: __('Mini Cart', 'kirki-ecommerce'),
 		icon: <InstanceIcon />,
@@ -67,7 +72,7 @@ const ViewCartSettings = () => {
 								title={option.title}
 								disableCheckIcon
 								leftIcon={option.icon}
-								isActive={settings?.show === option.value}
+								isActive={selected.value === option.value}
 								onClick={() => {
 									update({ show: option.value });
 									closePopover();
