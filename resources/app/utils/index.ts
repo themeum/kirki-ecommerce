@@ -24,11 +24,13 @@ export function createAcronym(user: { first_name?: string; last_name?: string })
 
   return '';
 }
-export async function copyToClipboard(content: string) {
+export async function copyToClipboard(content: string, { showSuccessToast = true } = {}) {
   if (typeof navigator.clipboard !== 'undefined' && window.isSecureContext) {
     try {
       await navigator.clipboard.writeText(content);
-      toast.success(__('Copied to clipboard', 'kirki-ecommerce'));
+      if (showSuccessToast) {
+        toast.success(__('Copied to clipboard', 'kirki-ecommerce'));
+      }
     } catch {
       toast.error(__('Could not copy to clipboard', 'kirki-ecommerce'));
       return false;
@@ -40,20 +42,26 @@ export async function copyToClipboard(content: string) {
   element.innerText = content;
   element.style.position = 'fixed';
   element.style.left = '-99999px';
-  document.body.appendChild(element);
+  // A dialog traps focus, so an element outside it cannot hold the selection to copy.
+  const container = document.activeElement?.closest('[role="dialog"]') ?? document.body;
+  container.appendChild(element);
 
   element.focus();
   element.select();
 
   try {
     // Legacy fallback for insecure contexts / browsers without the Clipboard API; deprecated but intentional.
-    document.execCommand('copy');
-    toast.success(__('Copied to clipboard', 'kirki-ecommerce'));
+    if (!document.execCommand('copy')) {
+      throw new Error('Copy was refused.');
+    }
+    if (showSuccessToast) {
+      toast.success(__('Copied to clipboard', 'kirki-ecommerce'));
+    }
   } catch {
     toast.error(__('Could not copy to clipboard', 'kirki-ecommerce'));
     return false;
   } finally {
-    document.body.removeChild(element);
+    element.remove();
   }
 
   return true;

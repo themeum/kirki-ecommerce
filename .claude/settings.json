@@ -1,5 +1,19 @@
 {
   "enabledPlugins": {
     "andrej-karpathy-skills@karpathy-skills": true
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/stop-checks.sh",
+            "timeout": 90,
+            "statusMessage": "Running typecheck, lint and tests..."
+          }
+        ]
+      }
+    ]
   }
 }

@@ -20,6 +20,11 @@ Test environment traps:
   needs `wp_normalize_path`); build the provider as in `AmazonpayTest::make_provider()`
   and test the real constructor in `tests/Integration/ConcurrencySafetyTest.php`.
   `Sanitizer::BOOL` needs `rest_sanitize_boolean`, which the Unit suite lacks.
+- Do not name a provider helper after a `PaymentProvider` method (`return_url($order)`,
+  `webhook_url()`, `format_amount()`). The Unit suite hides the clash, because
+  its provider is a test subclass. The real class fails with a fatal "Declaration
+  ... should be compatible" error only in the Integration suite
+  (`test_<slug>_provider_has_its_id`). Run that test before you finish.
 - The Integration suite needs `bash kirki-ecommerce-test install` once, and the
   `kirki_ecommerce_test` database, which the installer does not create:
   `docker compose exec -T mariadb mariadb -uroot -proot -e "CREATE DATABASE IF NOT EXISTS kirki_ecommerce_test; GRANT ALL PRIVILEGES ON kirki_ecommerce_test.* TO 'wordpress'@'%';"`.
@@ -103,19 +108,20 @@ write "no check job: <reason>" in `design.md`.
 ## 8. Docs, API examples, standards
 
 - [ ] `docs/<slug>.md` in the structure of `docs/sslcommerz.md`: table of
-      contents, 1. Quick start, 2. Settings (+ sandbox test data),
-      3. Requirements and limits, 4. Payment flow, 5. Refunds,
-      6. Troubleshooting, and last "Where this differs from the official
+      contents, 1. Quick start, 2. Settings (+ sandbox test data), 3. Requirements and limits, 4. Payment flow, 5. Refunds, 6. Troubleshooting, and last "Where this differs from the official
       <Name> plugin" (be honest about every gap)
 - [ ] Bruno files: `docs/ecommerce/online-payments/Install/<Name>.yml`,
       `Edit/<Name>.yml`, `Set Enabled/<Name>.yml`, copied from the bKash files,
       placeholder sandbox values only
 - [ ] `docs/payments.md` section 6 table: add a row if the gateway declares currencies
+- [ ] API monitor: add the gateway's changelog and API pages to
+      `.claude/skills/gateway-api-monitor/sources.json`, as in "Add or fix the pages of a
+      gateway" of that skill
 - [ ] phpcs: `phpcs-wporg.xml.dist` excludes `payments/*`, so run phpcs with a
       temporary copy of the config without that exclude, inside the php
       container and with the ABSPATH prepend, or phpcs exits silently with no
       output: `php -d auto_prepend_file=bootstrap/abspath.php vendor/bin/phpcs
-      --standard=<copy> --report=json payments/kirki-ecommerce-<slug>`. Check that the
+  --standard=<copy> --report=json payments/kirki-ecommerce-<slug>`. Check that the
       report lists every file. Fix all findings; an `ExceptionNotEscaped`
       finding takes a justified `phpcs:ignore`, not `esc_html__()`. Delete the copy
 - [ ] `openspec validate add-<slug>-payment-gateway --strict`
@@ -142,11 +148,11 @@ Do not rediscover this each time.
   For PHP, pass the code as one argument: `... wpcli eval "$(cat file.php)"`.
 - Install the add-on without a copy by symlinking the mounted folder, then
   activate it: `docker compose --profile tools run --rm -T --entrypoint sh wpcli -c
-  'ln -sfn /var/www/html/wp-content/plugins/kirki-ecommerce/payments/kirki-<slug>
-  /var/www/html/wp-content/plugins/kirki-<slug> && wp --allow-root plugin activate
-  kirki-<slug>'`. Edits in `payments/` then show at once.
+'ln -sfn /var/www/html/wp-content/plugins/kirki-ecommerce/payments/kirki-<slug>
+/var/www/html/wp-content/plugins/kirki-<slug> && wp --allow-root plugin activate
+kirki-<slug>'`. Edits in `payments/` then show at once.
 - Save settings with `wp eval`: `$p = new Provider(); $p->save_settings([...]);
-  $p->set_is_enabled(true);`. Call protected methods with `ReflectionMethod`.
+$p->set_is_enabled(true);`. Call protected methods with `ReflectionMethod`.
   This tests the client, a token and a charge with a sandbox test nonce, with no
   browser and no product.
 - For an end-to-end run with the real client, write a temporary integration test

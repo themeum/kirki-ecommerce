@@ -13,12 +13,12 @@ installs add-ons from a remote catalog (S3).
 Read these files before you write anything. They replace a scan of the
 gateways:
 
-| File | Read it for |
-|---|---|
-| [architecture.md](architecture.md) | Core contract, folder layout, the patterns, which gateway to copy |
-| [lifecycle.md](lifecycle.md) | Pay, confirm, settle, fail, refund, webhook first (check jobs only without a webhook): the exact rules |
-| [research.md](research.md) | What to find out from the gateway's docs before you design |
-| [definition-of-done.md](definition-of-done.md) | Definition of Done: code, tests, docs, packaging |
+| File                                           | Read it for                                                                                            |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| [architecture.md](architecture.md)             | Core contract, folder layout, the patterns, which gateway to copy                                      |
+| [lifecycle.md](lifecycle.md)                   | Pay, confirm, settle, fail, refund, webhook first (check jobs only without a webhook): the exact rules |
+| [research.md](research.md)                     | What to find out from the gateway's docs before you design                                             |
+| [definition-of-done.md](definition-of-done.md) | Definition of Done: code, tests, docs, packaging                                                       |
 
 ## The reference gateways
 
@@ -52,6 +52,15 @@ SDK), never to copy their settlement or refund code.
    and mark it as an open question for the sandbox check.
 3. **Choose the pattern** (A–D in `architecture.md`) and the confirmation
    method. Choose the closest reference gateway.
+   **If the gateway has a webhook, ask the user if they want webhook only**
+   (use the question tool, and give your recommendation first):
+   - **Yes, webhook only:** the webhook handles the payment and the refund.
+     Add no payment check job and no refund check job.
+   - **No:** use scheduled checks (`lifecycle.md` section 7).
+     A gateway with no webhook uses scheduled checks, and needs no question.
+     Show the user what the docs say about events and delivery, with the link.
+     Record the answer in `design.md` and plan the tasks to match. Never choose
+     this for the user.
 4. **Plan with OpenSpec.** This project plans every change with OpenSpec. Run
    the `opsx:propose` workflow for a change named
    `add-<slug>-payment-gateway`. Model the artifacts on
