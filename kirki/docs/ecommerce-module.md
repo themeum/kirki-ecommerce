@@ -162,7 +162,7 @@ Product Card items, numeric pagination, a product search, a sort dropdown and ev
 Product Search (`filters/search/elements/`): the search box alone, see "Product search" below;
 Filter Panel (`filters/panel/elements/`): the panel with filters, chips, Clear all and Apply, each piece alone, and the Filter Button, see
 "Filter panels, chips and counts" below),
-Cart & Checkout (`cart/`: Cart Page). Filter headings (`data-filter-collapse`) fold and the sort button (`data-filter-dropdown`) opens its list via `scripts/dropdown/dropdown.js`. Every filter wrapper
+Cart & Checkout (`cart/`: Cart Page, View Cart). Filter headings (`data-filter-collapse`) fold and the sort button (`data-filter-dropdown`) opens its list via `scripts/dropdown/dropdown.js`. Every filter wrapper
 saves its key (`collectionFilter.key`, e.g. `color`); the Shop Page sets the store-specific ones (`color`, `size`). When the store has no filter with that key and type,
 the editor switches the wrapper to the store's first filter of its type once it shows on the canvas, as "By" does
 (`EcomItems` `FilterOptions`, `changeFilter()` in `FilterSettings.js`), so it is saved with the page.
@@ -190,7 +190,7 @@ Catalog (template file names in parentheses; each asset has `base.json` unless s
 | Category     | Asset IDs and variants                                                                                                                                                                                                                  |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product list | `product-grid-01` (base, secondary), `quick-view` (base, icon), `quick-view-side-panel`, `quick-view-popup`, `quick-view-bottom-drawer`, `quick-view-card-overlay`, `variant-color` (base, secondary), `variant-list` (base, secondary) |
-| Cart         | `add-to-cart` (base, small), `cart-item` (base, mini, large; hidden), `floating-cart`, `free-shipping`, `mini-cart-overlay`, `cart-success-toast` (base, small), `cart-fail-toast` (base, small), `cart-success-banner`, `cart-fail-banner`                                      |
+| Cart         | `add-to-cart` (base, small), `view-cart` (base, secondary), `cart-item` (base, mini, large; hidden), `floating-cart`, `free-shipping`, `mini-cart-overlay`, `cart-success-toast` (base, small), `cart-fail-toast` (base, small), `cart-success-banner`, `cart-fail-banner`                                      |
 | Wishlist     | `add-to-wishlist` (base, icon), `wishlist-item` (hidden), `wishlist-success-banner`, `wishlist-fail-banner`, `wishlist-success-toast`, `wishlist-fail-toast`, `mini-wishlist`, `login-prompt-overlay`                                                             |
 | Filter       | `filter-category-item`, `filter-brand-item`, `filter-color-item`, `filter-list-item`, `filter-price-item`, `sort-item` (states `default`, `checked` / `active`, `disabled`; price has only `default`)                                   |
 
@@ -791,8 +791,9 @@ Data metas used by the global assets: `cart-count`, `cart-subtotal`, `cart-total
 (short description) and `product-image` (tag `img`, sets `src` / `alt`; the editor renders it as a void tag).
 Store links are `kirki-ecom-action` with tag `a` (`LinkAction` sets `href`): `view-cart-link`, `checkout`,
 `continue-shopping`, `view-wishlist`, `login` (back to the current page, or the calling page in the API).
-`view-cart` (only in the `view-cart` instance, the navbar cart button) is not a plain link: it carries
-`data-ecom-show` (ViewCartSettings, default `floating-cart`) and opens that asset; its href is the fallback.
+`view-cart` (in the `view-cart` instance, which the View Cart prebuilt drops) is not a plain link: it carries
+`data-ecom-show` (ViewCartSettings, default `floating-cart`) and opens that asset; its href (the cart page) is the fallback.
+`ViewCartInstance` renders both states, `default` (empty cart) and `added` (with the `cart-count` meta), and hides the inactive one.
 Each cart line (`CartItem`) carries `data-cart-item-id`, `data-variant-id`, `data-quantity` and
 `data-max-quantity` (empty when unlimited) for the quantity and remove buttons inside it.
 
@@ -820,7 +821,8 @@ and Escape close it too.
   `assetState` only when it names one of its own states; an outer asset's state is ignored.
 - Login prompt: Sign in is a `login` link; Continue browsing has `data-ecom-close`.
 - `view-cart`: open the asset in `data-ecom-show` unless the button is inside that asset; then follow the href.
-  `view-cart-link` is a plain cart page link, no script.
+  After `kirki:ecom-cart-update` or the store's `kecom:cart-updated`, `viewCart.js` loads `GET cart` and updates the
+  count and state of every `view-cart` instance. `view-cart-link` is a plain cart page link, no script.
 - Pass `variant_id` (the variant just added) with `product_id` when opening a cart asset after add to cart.
 - Inside a quick view, the add-to-cart button gets the product from the API render, so `addToCart.js` handles it.
 - Events follow the `kirki:ecom-<thing>-<change>` naming of `kirki:ecom-variant-change`, are dispatched

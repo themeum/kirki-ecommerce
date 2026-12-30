@@ -39,7 +39,7 @@
 		},
 		{
 			"id": "view-cart",
-			"version": "2.0.0",
+			"version": "2.1.0",
 			"category": {
 				"id": "cart",
 				"title": "Cart",
@@ -50,10 +50,16 @@
 			"visibility": false,
 			"variants": [
 				{
-					"title": "Default",
+					"title": "Icon",
 					"id": "base",
 					"template": "templates/view-cart/base.json",
 					"isDefault": true
+				},
+				{
+					"title": "Secondary",
+					"id": "secondary",
+					"template": "templates/view-cart/secondary.json",
+					"isDefault": false
 				}
 			],
 			"metadata": {

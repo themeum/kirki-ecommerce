@@ -1,0 +1,192 @@
+{
+	"blocks": {
+		"k-vct4root1": {
+			"id": "k-vct4root1",
+			"name": "states",
+			"title": "States",
+			"properties": {
+				"tag": "div",
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "view-cart"
+			},
+			"source": "kirki",
+			"className": "",
+			"children": [
+				"k-vct4empty",
+				"k-vct4added"
+			],
+			"parentId": "body",
+			"styleIds": [
+				"k-vct4sroot"
+			],
+			"visibility": true,
+			"collapse": false,
+			"customTitle": "View cart states"
+		},
+		"k-vct4empty": {
+			"id": "k-vct4empty",
+			"name": "kirki-ecom-action",
+			"title": "Link",
+			"source": "KirkiEcommerce",
+			"properties": {
+				"tag": "a",
+				"type": "view-cart",
+				"state": "default",
+				"settings": {
+					"show": "floating-cart"
+				},
+				"attributes": {
+					"href": ""
+				}
+			},
+			"className": "",
+			"children": [
+				"k-vct4text1"
+			],
+			"parentId": "k-vct4root1",
+			"styleIds": [
+				"k-vct4slink1"
+			],
+			"visibility": true,
+			"collapse": false,
+			"template_mounted": true,
+			"customTitle": "Empty cart"
+		},
+		"k-vct4text1": {
+			"id": "k-vct4text1",
+			"name": "text",
+			"title": "Text",
+			"source": "kirki",
+			"properties": {
+				"tag": "span",
+				"contents": [
+					"View cart"
+				]
+			},
+			"className": "",
+			"parentId": "k-vct4empty",
+			"styleIds": [
+				"k-vct4stext"
+			],
+			"visibility": true,
+			"collapse": false,
+			"customTitle": "Label"
+		},
+		"k-vct4added": {
+			"id": "k-vct4added",
+			"name": "kirki-ecom-action",
+			"title": "Link",
+			"source": "KirkiEcommerce",
+			"properties": {
+				"tag": "a",
+				"type": "view-cart",
+				"state": "added",
+				"settings": {
+					"show": "floating-cart"
+				},
+				"attributes": {
+					"href": ""
+				}
+			},
+			"className": "",
+			"children": [
+				"k-vct4text2",
+				"k-vct4count"
+			],
+			"parentId": "k-vct4root1",
+			"styleIds": [
+				"k-vct4slink2"
+			],
+			"visibility": true,
+			"collapse": false,
+			"template_mounted": true,
+			"customTitle": "Cart with items"
+		},
+		"k-vct4text2": {
+			"id": "k-vct4text2",
+			"name": "text",
+			"title": "Text",
+			"source": "kirki",
+			"properties": {
+				"tag": "span",
+				"contents": [
+					"View cart"
+				]
+			},
+			"className": "",
+			"parentId": "k-vct4added",
+			"styleIds": [
+				"k-vct4stext"
+			],
+			"visibility": true,
+			"collapse": false,
+			"customTitle": "Label"
+		},
+		"k-vct4count": {
+			"id": "k-vct4count",
+			"name": "kirki-ecom-meta",
+			"title": "Cart count",
+			"source": "KirkiEcommerce",
+			"properties": {
+				"tag": "span",
+				"type": "cart-count",
+				"contents": [
+					"4"
+				]
+			},
+			"className": "",
+			"parentId": "k-vct4added",
+			"styleIds": [
+				"k-vct4scount"
+			],
+			"visibility": true,
+			"collapse": false,
+			"customTitle": "Cart count"
+		}
+	},
+	"styles": {
+		"k-vct4sroot": {
+			"id": "k-vct4sroot",
+			"name": "k vct4sroot",
+			"type": "class",
+			"variant": {
+				"md": "display:flex;width:max-content;height:max-content;position:relative;"
+			}
+		},
+		"k-vct4slink1": {
+			"id": "k-vct4slink1",
+			"name": "k vct4slink1",
+			"type": "class",
+			"variant": {
+				"md": "display:flex;align-items:center;justify-content:center;column-gap:8px;width:max-content;height:max-content;background-color:transparent;color:#4d4c56;font-family:Inter;font-size:14px;font-weight:500;line-height:20px;text-decoration:none;cursor:pointer;padding:0px;margin:0px;"
+			}
+		},
+		"k-vct4slink2": {
+			"id": "k-vct4slink2",
+			"name": "k vct4slink2",
+			"type": "class",
+			"variant": {
+				"md": "display:flex;align-items:center;justify-content:center;column-gap:8px;width:max-content;height:max-content;background-color:transparent;color:#4d4c56;font-family:Inter;font-size:14px;font-weight:500;line-height:20px;text-decoration:none;cursor:pointer;padding:0px;margin:0px;"
+			}
+		},
+		"k-vct4stext": {
+			"id": "k-vct4stext",
+			"name": "k vct4stext",
+			"type": "class",
+			"variant": {
+				"md": "padding:0px;margin:0px;"
+			}
+		},
+		"k-vct4scount": {
+			"id": "k-vct4scount",
+			"name": "k vct4scount",
+			"type": "class",
+			"variant": {
+				"md": "display:flex;align-items:center;justify-content:center;min-width:20px;height:20px;box-sizing:border-box;border-radius:10px;background-color:#000000;color:#ffffff;font-size:12px;font-weight:500;line-height:1;padding:0px 6px 0px 6px;margin:0px;"
+			}
+		}
+	},
+	"root": "k-vct4root1",
+	"customFonts": []
+}

@@ -1,0 +1,39 @@
+{
+	"root": "k-vci9inst1",
+	"blocks": {
+		"k-vci9inst1": {
+			"visibility": true,
+			"collapse": false,
+			"name": "instance",
+			"title": "Instance",
+			"properties": {
+				"tag": "div",
+				"attributes": {},
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "view-cart",
+				"assetVariantId": "base"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-vci9inst1",
+			"parentId": "body",
+			"styleIds": [
+				"k-vci9sins1"
+			],
+			"children": [],
+			"customTitle": "View cart"
+		}
+	},
+	"styles": {
+		"k-vci9sins1": {
+			"id": "k-vci9sins1",
+			"type": "class",
+			"name": "k vci9sins1",
+			"variant": {
+				"md": "display:flex;width:max-content;height:max-content;"
+			}
+		}
+	},
+	"customFonts": {}
+}

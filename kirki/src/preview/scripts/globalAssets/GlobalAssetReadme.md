@@ -107,7 +107,7 @@ No markup is built in JS. Inside every global asset:
   `sale-price`, `category-title`, `description`, `product-image`, and in the floating cart's `free-shipping`
   instance `free-shipping-remaining`, `free-shipping-threshold` and `free-shipping-progress` (bar width).
 - **Store links** are real `<a href>`: `view-cart-link`, `checkout`, `continue-shopping`, `view-wishlist`, `login`.
-  They need no script. `view-cart` (the navbar `view-cart` instance) is different: it has `data-ecom-show`
+  They need no script. `view-cart` (in the `view-cart` instance, a cart button) is different: it has `data-ecom-show`
   (the asset to open, default `floating-cart`) and follows its href only when it sits inside that same asset.
 - **Close buttons** have `data-ecom-close`; `globalAssets.js` handles them.
 - **Cart lines** (`[kirki-ecom-item="cart"]`) have `data-cart-item-id`, `data-variant-id`, `data-quantity`
