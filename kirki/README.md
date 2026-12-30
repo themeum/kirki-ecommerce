@@ -215,7 +215,7 @@ Sync only looks at IDs: an ID the site does not have is added, an ID it has is n
 
 If the file is missing or is not valid JSON, no variables are sent: assets still sync and **no error is shown**. If the file is readable but one entry is invalid (ID, title, type, or value), the whole source sync fails, assets included.
 
-Kirki syncs a source automatically only the first time (or when the accepted assets table is empty). A site that has already synced receives catalog changes only after `POST /kirki/v1/library-assets/sync` with `library=ecommerce`. Reload an open editor to see them.
+Kirki syncs a source automatically the first time (or when the accepted assets table is empty), and then when the Library opens and the last sync is at least 8 hours old. To get catalog changes sooner, call `POST /kirki/v1/library-assets/sync` with `library=ecommerce`. Reload an open editor to see them.
 
 ### User changes
 

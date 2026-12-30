@@ -121,7 +121,8 @@ Module code: `kirki/core/LibraryProvider.php` (filter `kirki_library_asset_sourc
 Flow:
 
 1. Kirki fetches the provider catalog (in process for a local provider), validates it (`AssetValidator`) and
-   caches it (`ProviderCatalogCache`, global data `kirki_library_assets_sync_state`).
+   caches it (`ProviderCatalogCache`, global data `kirki_library_assets_sync_state`). It fetches again when the
+   Library opens and the last sync is at least 8 hours old.
 2. Kirki stores one **accepted** row per variant in the table `wp_kirki_library_assets` (`AssetRepository`).
    The Builder, previews, instances and the frontend use the accepted row, not the provider file.
 3. A page stores only a reference, never a copy of the template:
@@ -143,7 +144,7 @@ What this means for module work:
 
 REST routes (`kirki/v1`): `GET /library-assets`, `POST /library-assets/sync`, `GET|POST /library-assets/template`,
 `GET /library-assets/preview`, `POST /library-assets/preview-batch`, `POST /library-assets/apply-update`,
-`POST /library-assets/reset`.
+`POST /library-assets/apply-all-updates`, `POST /library-assets/reset`.
 
 Detail: `../kirki/.agents/docs/library-assets.md`.
 
