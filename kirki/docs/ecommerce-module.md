@@ -178,6 +178,11 @@ collection sources are registered through `kirki_collection_sources` (see
 [`kirki-core.md`](kirki-core.md#external-collections)). Item types: `kirki_ecommerce_product`,
 `kirki_ecommerce_category`, `kirki_ecommerce_brand`; collection types add an `s` / `ies`.
 
+Image fields of the collections (`type => 'image'` in `fields()`) must hold a URL, `''` when there is no image. Kirki
+does not resolve attachment ids: it would print `src="http://96"`. The plugin stores the category `image`, brand `logo`
+and store collection `banner` as attachment ids, so `to_array()` of their resource class converts them with
+`wp_get_attachment_image_url($id, 'large')`. Product and wishlist images are already URLs.
+
 ## Library provider and preset catalog
 
 `core/LibraryProvider.php` registers source `kirki-ecommerce` for library `ecommerce`; `LibraryAssetController` serves
@@ -713,10 +718,9 @@ Where this differs from the plugin's own product page (`resources/views/site/sho
 - No "Helpful" votes and no report link (the backend has none).
 - After a change the page parts are replaced from a fresh page load, not from a JSON answer; elements hidden by a
   visibility condition at page load (for example the form after a delete) show only after a page reload.
-- Kirki's own pagination calls its collection endpoint, which answers 403 "Unsupported context type." on a page with
-  an empty context such as a product page (Kirki core, not changed here). Review collections avoid it (see
-  "Reviews"), but only for `load_more`. Numbered pages and infinite scroll of a review collection still use
-  Kirki's endpoint and fail on a product page.
+- Numbered pages and infinite scroll of a review collection use Kirki's collection endpoint; only `load_more` loads
+  the page (see "Reviews"). They need a Kirki version with the `kirki_current_page_context` filter; an older Kirki
+  answers 403 "Unsupported context type." on a product page.
 - No "Showing 5 of 12" text: `rating-count` gives the total; Kirki's collection pagination gives the pages.
 - The rating filter has one value at a time; the verified filter is a single checkbox.
 - The browser checks of the review form repeat the backend rules by hand (`ReviewForm::fields()`). Keep them

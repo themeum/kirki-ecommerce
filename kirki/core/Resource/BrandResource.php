@@ -76,7 +76,7 @@ class BrandResource
 
     /**
      * @param int $id
-     * @return Brand|null null when it does not exist.
+     * @return Brand|null null when it does not exist or is not active.
      */
     public static function find(int $id): ?array
     {
@@ -86,7 +86,7 @@ class BrandResource
             return null;
         }
 
-        return static::to_array($brand->to_array());
+        return $brand->is_active ? static::to_array($brand->to_array()) : null;
     }
 
     /**
@@ -132,12 +132,14 @@ class BrandResource
      */
     protected static function to_array($brand): array
     {
+        $logo_id = (int) $brand['logo'];
+
         return [
             'id'          => (int) $brand['id'],
             'title'       => wp_strip_all_tags((string) $brand['name']),
             'slug'        => (string) $brand['slug'],
             'description' => wp_strip_all_tags((string) $brand['description']),
-            'logo'        => (string) $brand['logo'],
+            'logo'        => $logo_id ? (string) wp_get_attachment_image_url($logo_id, 'large') : '',
             'count'       => (int) $brand['products_count'],
         ];
     }
