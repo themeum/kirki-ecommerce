@@ -144,19 +144,33 @@ const deleteReview = async (action, container, confirm, errorMessage) => {
 		const response = await fetch(url, { method, credentials: 'same-origin', headers });
 		if (!response.ok) throw new Error(`Review delete failed: ${response.status}`);
 	} catch (error) {
+		action.removeAttribute('aria-busy');
 		console.error(error);
 		if (errorMessage) {
 			errorMessage.textContent = __('Could not delete your review. Please try again.', 'kirki-ecommerce');
 		}
 		return;
 	} finally {
-		action.removeAttribute('aria-busy');
 		container.removeAttribute('aria-busy');
 		confirm.disabled = false;
 	}
 
-	closeGlobalAsset(action.dataset.ecomPopup);
-	refreshReviews().catch((error) => console.error(error));
+	try {
+		closeGlobalAsset(action.dataset.ecomPopup);
+		await refreshReviews();
+	} catch (error) {
+		console.error(error);
+		const message = document.createElement('p');
+		message.setAttribute('role', 'alert');
+		message.textContent = __('Your review was deleted. Reload the page to see the updated reviews.', 'kirki-ecommerce');
+		if (action.isConnected) {
+			action.replaceWith(message);
+		} else {
+			document.querySelector(FORM_SELECTOR)?.before(message);
+		}
+	} finally {
+		action.removeAttribute('aria-busy');
+	}
 };
 
 const openDeletePopup = (action) => {
