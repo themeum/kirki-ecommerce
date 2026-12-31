@@ -194,6 +194,7 @@ All in `kirki/core/KirkiCore.php`:
 | `kirki_template_seo_post_data` | Sample item data for the SEO panel. |
 | `document_title_parts` (11) | Item page title (product, category, brand, collection). |
 | `kirki_page_preview_url` | Preview URL of a store template. |
+| `kirki_current_page_context` | The page's item (product, category, brand or store collection) as the page context, for collection requests (`TemplateInclude::page_context()`). A new item page adds its item type to `PAGE_ITEM_TYPES`. |
 | `kirki_library_asset_sources` | Registers the `kirki-ecommerce` library provider. |
 | `kirki_collection_sources` | Registers the product, category, brand and wishlist collections. |
 | `kirki_element_generator_KirkiEcommerce` | Renders every `source: "KirkiEcommerce"` block. |

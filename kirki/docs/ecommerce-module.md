@@ -178,6 +178,11 @@ collection sources are registered through `kirki_collection_sources` (see
 [`kirki-core.md`](kirki-core.md#external-collections)). Item types: `kirki_ecommerce_product`,
 `kirki_ecommerce_category`, `kirki_ecommerce_brand`; collection types add an `s` / `ies`.
 
+Image fields of the collections (`type => 'image'` in `fields()`) must hold a URL, `''` when there is no image. Kirki
+does not resolve attachment ids: it would print `src="http://96"`. The plugin stores the category `image`, brand `logo`
+and store collection `banner` as attachment ids, so `to_array()` of their resource class converts them with
+`wp_get_attachment_image_url($id, 'large')`. Product and wishlist images are already URLs.
+
 ## Library provider and preset catalog
 
 `core/LibraryProvider.php` registers source `kirki-ecommerce` for library `ecommerce`; `LibraryAssetController` serves
@@ -614,7 +619,7 @@ Product page (template, itemType kirki_ecommerce_product)
 ├─ collection kirki_ecommerce_reviews       relation "Inherit": the page's product
 │  └─ item: Kirki text bound to the review fields; instance rating-stars (the review's rating);
 │     row "Review actions" (condition is_mine): kirki-ecom-action edit-review ("Change your review"),
-│     kirki-ecom-action delete-review       states default / confirm
+│     kirki-ecom-action delete-review       opens the shared popup
 └─ kirki-ecom-form type: review             inline; condition can_review OR has_own_review
 ```
 
@@ -698,8 +703,16 @@ section under its product row. The rating filter rows stay the library assets `f
   review, so the form has no name or email field. A new review is sent as `{reviews: [{product_id, rating, title,
   content}], website}`: the form has `data-body` (`EcomForm::body()`) and the form script wraps the fields with it;
   `website` is the honeypot. The `review-form-popup` wrapper type is an unused stub.
-- Delete (`DeleteReviewAction`, `data-review-id`): the first click shows the `confirm` state, the second sends
-  `reviews.delete`; the confirm state goes back after 5 seconds. No browser `confirm()`.
+- Delete (`DeleteReviewAction`, `data-review-id`) registers the popup named by `settings.popup` (default `delete-review`).
+  Select the Delete review button and choose **Review delete popup** under **Popup**. The edit icon beside the selection opens the asset in Library Edit.
+  The preview reads `data-ecom-popup` and opens the accepted wrapper asset from the footer without a separate request.
+  When a review refresh, filter, sort or Load more first brings in the Delete button, the preview also mounts
+  its missing footer asset from the same page response.
+  In Library Edit, select the wrapper to change its settings. **Close when click outside** controls backdrop clicks.
+  **Close button** shows the header close icon. **Overlay background** adds or removes the editable overlay meta.
+  Select **Popup error** to style the failure message.
+  Cancel and Escape dismiss the idle popup. Only `data-ecom-confirm` sends `reviews.delete`. The popup
+  stays open on failure and enables Delete for retry. The default popup shows the error below the confirmation text. If the asset is unavailable, the action sends no delete request.
 - A review collection is reloaded from the page, not from Kirki's collection endpoint: a product page has no Kirki
   context (`context: []`), so that endpoint answers 403. `reloadCollection()` (`filter/collections.js`) fetches the
   page, whose server render reads the URL's `filter[...]`, and swaps the collection element by its Kirki id. The URL
@@ -738,10 +751,9 @@ Where this differs from the plugin's own product page (`resources/views/site/sho
 - No "Helpful" votes and no report link (the backend has none).
 - After a change the page parts are replaced from a fresh page load, not from a JSON answer; elements hidden by a
   visibility condition at page load (for example the form after a delete) show only after a page reload.
-- Kirki's own pagination calls its collection endpoint, which answers 403 "Unsupported context type." on a page with
-  an empty context such as a product page (Kirki core, not changed here). Review collections avoid it (see
-  "Reviews"), but only for `load_more`. Numbered pages and infinite scroll of a review collection still use
-  Kirki's endpoint and fail on a product page.
+- Numbered pages and infinite scroll of a review collection use Kirki's collection endpoint; only `load_more` loads
+  the page (see "Reviews"). They need a Kirki version with the `kirki_current_page_context` filter; an older Kirki
+  answers 403 "Unsupported context type." on a product page.
 - No "Showing 5 of 12" text: `rating-count` gives the total; Kirki's collection pagination gives the pages.
 - The rating filter has one value at a time; the verified filter is a single checkbox.
 - The browser checks of the review form repeat the backend rules by hand (`ReviewForm::fields()`). Keep them

@@ -45,6 +45,8 @@ class KirkiCore
         // Its SEO: the picked product's values in the editor's preview, the product's SEO title by default.
         add_filter('kirki_template_seo_post_data', [$template_include, 'seo_post_data'], 10, 3);
         add_filter('document_title_parts', [$template_include, 'default_document_title'], 11);
+        // The page's item (e.g. the product) as the page context, so collection requests (pagination, filters) keep it as their parent.
+        add_filter('kirki_current_page_context', [$template_include, 'page_context']);
         // The editor's URL of the store pages (publish popover).
         add_filter('kirki_page_preview_url', [$template_include, 'preview_url'], 10, 2);
 

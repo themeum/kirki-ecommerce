@@ -78,6 +78,7 @@ defined('ABSPATH') || exit;
  *     ribbon: string,                 // e.g. 'New Arrival'
  *     ribbon_color: string,           // e.g. '#1F2937'
  *     description: string,            // plain text
+ *     short_description: string,      // plain text
  *     seo_title: string,              // product editor > SEO, else the title
  *     seo_description: string,        // else the short description (ProductSeo::resolve())
  *     seo_keywords: string,           // comma separated, e.g. 'tote, cotton'
@@ -332,6 +333,7 @@ class ProductResource
         $item['rating_average'] = null === $summary['average'] ? '' : number_format_i18n($summary['average'], 1);
 
         $item['description'] = $model ? wp_strip_all_tags((string) $model->description) : '';
+        $item['short_description'] = $model ? wp_strip_all_tags((string) $model->short_description) : '';
         $item                = array_merge($item, static::seo($item, $model));
         // The product list and find() load the categories with the product.
         $item['category_title'] = $model ? wp_strip_all_tags((string) ($model->categories->first()->name ?? '')) : '';

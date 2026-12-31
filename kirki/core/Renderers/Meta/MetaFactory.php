@@ -71,6 +71,7 @@ class MetaFactory
         'price-max'       => PriceRangeMeta::class,
         'price-max-amount' => PriceRangeMeta::class,
         'overlay'         => OverlayMeta::class,
+        'popup-error'     => FieldMeta::class,
         'field-error'     => FieldMeta::class,
         'field-count'     => FieldMeta::class,
         'rating-label'    => FieldMeta::class,
