@@ -60,7 +60,10 @@
 								"value": "true",
 								"title": "✔ True"
 							},
-							"operand": {"value": "", "title": ""},
+							"operand": {
+								"value": "",
+								"title": ""
+							},
 							"source": "kirki-ecommerce"
 						}
 					]
@@ -273,7 +276,10 @@
 								"value": "true",
 								"title": "✔ True"
 							},
-							"operand": {"value": "", "title": ""},
+							"operand": {
+								"value": "",
+								"title": ""
+							},
 							"source": "kirki-ecommerce"
 						}
 					]
@@ -450,7 +456,10 @@
 								"value": "true",
 								"title": "✔ True"
 							},
-							"operand": {"value": "", "title": ""},
+							"operand": {
+								"value": "",
+								"title": ""
+							},
 							"source": "kirki-ecommerce"
 						}
 					]

@@ -359,7 +359,7 @@
 				"library": "ecommerce",
 				"sourceId": "kirki-ecommerce",
 				"assetId": "rating",
-				"assetVariantId": "card"
+				"assetVariantId": "small"
 			},
 			"className": "",
 			"source": "KirkiEcommerce",

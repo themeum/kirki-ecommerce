@@ -851,7 +851,7 @@
 			"type": "class",
 			"name": "k 6ozor84v",
 			"variant": {
-				"md": "display:block;flex:0 0 54%;width:stretch;min-width:0.0001px;height:max-content;flex-shrink:1;min-height:0.0001px;",
+				"md": "display:block;width:stretch;min-width:0.0001px;height:max-content;flex-shrink:1;min-height:0.0001px;",
 				"tablet": "flex:none;width:100%;flex-shrink:1;",
 				"mobile": "width:100%;"
 			}

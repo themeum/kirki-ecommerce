@@ -1830,7 +1830,10 @@
 								"value": "true",
 								"title": "✔ True"
 							},
-							"operand": {"value": "", "title": ""},
+							"operand": {
+								"value": "",
+								"title": ""
+							},
 							"source": "kirki-ecommerce"
 						}
 					]
@@ -2415,53 +2418,7 @@
 			"styleIds": [
 				"k-fivqvyad"
 			],
-			"customTitle": "Change your review",
-			"children": [
-				"k-9pj96arb",
-				"k-5lm6ylvu"
-			]
-		},
-		"k-hf9q84no": {
-			"visibility": true,
-			"collapse": false,
-			"name": "div",
-			"title": "Product information",
-			"properties": {
-				"tag": "div",
-				"visibilityConditions": [
-					[
-						{
-							"field": {
-								"value": "is_mine",
-								"title": "Written by the visitor",
-								"group": "kirki_ecommerce_review",
-								"groupTitle": "Review"
-							},
-							"operator": {
-								"value": "true",
-								"title": "✔ True"
-							},
-							"operand": {
-								"value": "",
-								"title": ""
-							},
-							"source": "kirki-ecommerce"
-						}
-					]
-				]
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-hf9q84no",
-			"parentId": "k-cm5exy2j",
-			"styleIds": [
-				"k-z7po4ziy"
-			],
-			"customTitle": "Review actions",
-			"children": [
-				"k-qumpmhs4",
-				"k-1hvwq1k8"
-			]
+			"customTitle": "Label"
 		},
 		"k-u9ad2bf6": {
 			"visibility": true,
@@ -3330,7 +3287,10 @@
 								"value": "true",
 								"title": "✔ True"
 							},
-							"operand": {"value": "", "title": ""},
+							"operand": {
+								"value": "",
+								"title": ""
+							},
 							"source": "kirki-ecommerce"
 						}
 					]
@@ -3825,7 +3785,10 @@
 								"value": "true",
 								"title": "✔ True"
 							},
-							"operand": {"value": "", "title": ""},
+							"operand": {
+								"value": "",
+								"title": ""
+							},
 							"source": "kirki-ecommerce"
 						}
 					]
@@ -3836,7 +3799,7 @@
 			"id": "k-vc3fe4wz",
 			"parentId": "k-jafusyso",
 			"styleIds": [
-				"k-lm6zh8qj"
+				"k-vc3fe4wb"
 			],
 			"customTitle": "Pending badge",
 			"children": [
@@ -3859,7 +3822,7 @@
 			"id": "k-je42m92v",
 			"parentId": "k-vc3fe4wz",
 			"styleIds": [
-				"k-7dnmhu2n"
+				"k-je42m92b"
 			]
 		},
 		"k-nrmq8mvf": {
@@ -3882,7 +3845,10 @@
 								"value": "true",
 								"title": "✔ True"
 							},
-							"operand": {"value": "", "title": ""},
+							"operand": {
+								"value": "",
+								"title": ""
+							},
 							"source": "kirki-ecommerce"
 						}
 					]
@@ -4002,7 +3968,7 @@
 			"id": "k-g4mpvi1y",
 			"parentId": "k-pd0iq39v",
 			"styleIds": [
-				"k-5xxgwgjn"
+				"k-g4mpvi1b"
 			],
 			"customTitle": "Order number"
 		},
@@ -4045,7 +4011,7 @@
 			"type": "class",
 			"name": "k qgnu1512",
 			"variant": {
-				"md": "display:block;flex:0 0 54%;width:54%;min-width:0;height:max-content;",
+				"md": "display:block;width:stretch;min-width:0.0001px;height:max-content;flex-shrink:1;",
 				"tablet": "flex:none;width:100%;",
 				"mobile": "width:100%;"
 			}
@@ -4055,7 +4021,7 @@
 			"type": "class",
 			"name": "k jb4n0mjk",
 			"variant": {
-				"md": "display:flex;flex:1;flex-direction:column;align-items:stretch;min-width:0.0001px;width:46%;height:max-content;flex-shrink:0;",
+				"md": "display:flex;flex-direction:column;align-items:stretch;min-width:0.0001px;width:stretch;height:max-content;flex-shrink:1;",
 				"tablet": "width:100%;",
 				"mobile": "width:100%;"
 			}
@@ -4617,6 +4583,14 @@
 				"md": "display:flex;align-items:center;column-gap:4px;color:#16a34a;"
 			}
 		},
+		"k-vc3fe4wb": {
+			"id": "k-vc3fe4wb",
+			"type": "class",
+			"name": "k vc3fe4wb",
+			"variant": {
+				"md": "display:flex;align-items:center;column-gap:4px;color:#16a34a;"
+			}
+		},
 		"k-t9d9bhhc": {
 			"id": "k-t9d9bhhc",
 			"type": "class",
@@ -4629,6 +4603,14 @@
 			"id": "k-7dnmhu2n",
 			"type": "class",
 			"name": "k 7dnmhu2n",
+			"variant": {
+				"md": "font-family:Inter;letter-spacing:-1%;font-size:12px;line-height:18px;font-weight:500;color:inherit;"
+			}
+		},
+		"k-je42m92b": {
+			"id": "k-je42m92b",
+			"type": "class",
+			"name": "k je42m92b",
 			"variant": {
 				"md": "font-family:Inter;letter-spacing:-1%;font-size:12px;line-height:18px;font-weight:500;color:inherit;"
 			}
@@ -5362,6 +5344,14 @@
 			"id": "k-5xxgwgjn",
 			"type": "class",
 			"name": "k 5xxgwgjn",
+			"variant": {
+				"md": "font-family:Inter;font-size:14px;line-height:20px;color:inherit;"
+			}
+		},
+		"k-g4mpvi1b": {
+			"id": "k-g4mpvi1b",
+			"type": "class",
+			"name": "k g4mpvi1b",
 			"variant": {
 				"md": "font-family:Inter;font-size:14px;line-height:20px;color:inherit;"
 			}

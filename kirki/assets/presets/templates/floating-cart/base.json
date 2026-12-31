@@ -1841,7 +1841,7 @@
 			"type": "class",
 			"name": "k q4fc8w2s",
 			"variant": {
-				"md": "display:flex;width:500px;max-width:100%;height:max-content;flex-direction:column;"
+				"md": "display:flex;width:500px;max-width:100vw;height:max-content;flex-direction:column;"
 			}
 		},
 		"k-dpav5sov": {
@@ -1849,7 +1849,7 @@
 			"type": "class",
 			"name": "k d9ggc7os",
 			"variant": {
-				"md": "display:flex;flex-direction:column;width:500px;max-width:100%;height:100vh;min-height:100vh;background-color:#ffffff;font-family:Inter;color:#111111;overflow:hidden;"
+				"md": "display:flex;flex-direction:column;width:100%;max-width:100%;height:100vh;min-height:100vh;background-color:#ffffff;font-family:Inter;color:#111111;overflow:hidden;"
 			}
 		},
 		"k-5q8o278z": {
@@ -1866,7 +1866,7 @@
 			"name": "k dkdplhmm",
 			"isDefault": false,
 			"variant": {
-				"md": "display:flex;flex-direction:column;width:500px;max-width:100%;height:100vh;min-height:100vh;background-color:#ffffff;font-family:Inter;color:#111111;overflow:hidden;position:relative;z-index:1;"
+				"md": "display:flex;flex-direction:column;width:100%;max-width:100%;height:100vh;min-height:100vh;background-color:#ffffff;font-family:Inter;color:#111111;overflow:hidden;position:relative;z-index:1;"
 			},
 			"isGlobalStyle": false
 		},
@@ -2125,7 +2125,7 @@
 			"type": "class",
 			"name": "k efjp682t",
 			"variant": {
-				"md": "display:flex;flex-direction:column;width:500px;max-width:100%;height:100vh;min-height:700px;background-color:#ffffff;font-family:Inter;color:#111111;overflow:hidden;"
+				"md": "display:flex;flex-direction:column;width:100%;max-width:100%;height:100vh;min-height:700px;background-color:#ffffff;font-family:Inter;color:#111111;overflow:hidden;min-width:400px;"
 			}
 		},
 		"k-wt3mnefu": {
@@ -2142,7 +2142,7 @@
 			"name": "k 35x0rtcg",
 			"isDefault": false,
 			"variant": {
-				"md": "display:flex;flex-direction:column;width:500px;max-width:100%;height:100vh;min-height:100vh;background-color:#ffffff;font-family:Inter;color:#111111;overflow:hidden;position:relative;z-index:1;"
+				"md": "display:flex;flex-direction:column;width:100%;max-width:100%;height:100vh;min-height:100vh;background-color:#ffffff;font-family:Inter;color:#111111;overflow:hidden;position:relative;z-index:1;"
 			},
 			"isGlobalStyle": false
 		},
@@ -2264,7 +2264,7 @@
 			"type": "class",
 			"name": "k sswmlhrr",
 			"variant": {
-				"md": "display:flex;flex-direction:column;width:500px;max-width:100%;height:100vh;min-height:700px;background-color:#ffffff;font-family:Inter;color:#111111;overflow:hidden;"
+				"md": "display:flex;flex-direction:column;width:100%;max-width:100%;height:100vh;min-height:700px;background-color:#ffffff;font-family:Inter;color:#111111;overflow:hidden;min-width:400px;"
 			}
 		},
 		"k-nom7c8x8": {
@@ -2281,7 +2281,7 @@
 			"name": "k z54kcfzh",
 			"isDefault": false,
 			"variant": {
-				"md": "display:flex;flex-direction:column;width:500px;max-width:100%;height:100vh;min-height:100vh;background-color:#ffffff;font-family:Inter;color:#111111;overflow:hidden;position:relative;"
+				"md": "display:flex;flex-direction:column;width:100%;max-width:100%;height:100vh;min-height:100vh;background-color:#ffffff;font-family:Inter;color:#111111;overflow:hidden;position:relative;"
 			},
 			"isGlobalStyle": false
 		},
