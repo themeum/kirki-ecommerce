@@ -59,11 +59,11 @@ class StoreCollectionResource
 
     /**
      * @param int $id
-     * @return StoreCollection|null null when it does not exist.
+     * @return StoreCollection|null null when it does not exist or is not active.
      */
     public static function find(int $id): ?array
     {
-        $collection = StoreCollectionModel::with_count('products')->find($id);
+        $collection = StoreCollectionModel::with_count('products')->where('is_active', 1)->find($id);
 
         return $collection ? static::to_array($collection->to_array()) : null;
     }

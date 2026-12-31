@@ -4,6 +4,7 @@ import AddToCartCustomSettings from './AddToCartCustomSettings';
 import QuickViewSettings from './QuickViewSettings';
 import ProductViewSettings from './ProductViewSettings';
 import ActionStateSettings from './ActionStateSettings';
+import DeleteReviewSettings from './DeleteReviewSettings';
 import AddToWishlistSettings from './AddToWishlistSettings';
 import RemoveFromCartSettings from './RemoveFromCartSettings';
 import RemoveFromWishlistSettings from './RemoveFromWishlistSettings';
@@ -33,7 +34,7 @@ const ACTION_SETTINGS = {
 	'quick-view': { Component: QuickViewSettings },
 	checkout: { Component: CheckoutSettings },
 	'submit-review': { Component: ActionStateSettings },
-	'delete-review': { Component: ActionStateSettings },
+	'delete-review': { Component: DeleteReviewSettings },
 	'product-view-toggle': { Component: ProductViewSettings },
 	'filter-apply': { Component: FilterApplySettings },
 	'filter-button': { Component: FilterDrawerSettings },

@@ -1,4 +1,5 @@
 import React from 'react';
+import { findDescendant } from './utils';
 
 const { kirki } = window;
 const { useState } = kirki.hooks;
@@ -14,26 +15,9 @@ const { __ } = window.wp.i18n;
  * a product item lists the products that share a category with it (ProductCollection::related_filters()).
  */
 
-/**
- * @param {object} wrapper
- * @returns {object|null} The first collection inside the wrapper.
- */
-const findCollection = (wrapper) => {
-	const queue = [...(wrapper?.children || [])];
-
-	while (queue.length) {
-		const element = kirki.getCanvasElement(queue.shift());
-		if (!element) continue;
-		if (element.name === 'collection') return element;
-		queue.push(...(element.children || []));
-	}
-
-	return null;
-};
-
 const RelatedProductsSettings = () => {
 	const elementId = kirki.getSelectedElementId();
-	const collection = findCollection(kirki.getCanvasElement(elementId));
+	const collection = findDescendant(kirki.getCanvasElement(elementId), (element) => element.name === 'collection');
 	// The store update does not re-render the right panel by itself.
 	const [, setVersion] = useState(0);
 

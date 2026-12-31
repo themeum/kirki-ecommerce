@@ -1926,9 +1926,6 @@
 				"type": "delete-review",
 				"attributes": {
 					"type": "button"
-				},
-				"settings": {
-					"state": "default"
 				}
 			},
 			"className": "",
@@ -1939,29 +1936,6 @@
 				"k-kpm8blpp"
 			],
 			"customTitle": "Delete review",
-			"children": [
-				"k-t2qxq974",
-				"k-fx7wn9l6"
-			]
-		},
-		"k-t2qxq974": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-item",
-			"title": "Ecommerce item",
-			"properties": {
-				"tag": "div",
-				"type": "action-state",
-				"state": "default"
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-t2qxq974",
-			"parentId": "k-dedu6f8x",
-			"styleIds": [
-				"k-qz0l4h31"
-			],
-			"customTitle": "Default state",
 			"children": [
 				"k-s65qhfd9"
 			]
@@ -1980,50 +1954,9 @@
 			"className": "",
 			"source": "kirki",
 			"id": "k-s65qhfd9",
-			"parentId": "k-t2qxq974",
-			"styleIds": [
-				"k-fla6uxqq"
-			]
-		},
-		"k-fx7wn9l6": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-item",
-			"title": "Ecommerce item",
-			"properties": {
-				"tag": "div",
-				"type": "action-state",
-				"state": "confirm"
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-fx7wn9l6",
 			"parentId": "k-dedu6f8x",
 			"styleIds": [
-				"k-0tny4s54"
-			],
-			"customTitle": "Confirm state",
-			"children": [
-				"k-n723tgrp"
-			]
-		},
-		"k-n723tgrp": {
-			"visibility": true,
-			"collapse": false,
-			"name": "text",
-			"title": "Text",
-			"properties": {
-				"tag": "span",
-				"contents": [
-					"Click again to delete"
-				]
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-n723tgrp",
-			"parentId": "k-fx7wn9l6",
-			"styleIds": [
-				"k-b1ro4mp9"
+				"k-fla6uxqq"
 			]
 		},
 		"k-q2ykreus": {
@@ -4713,34 +4646,10 @@
 				"md_hover": "text-decoration:underline;"
 			}
 		},
-		"k-qz0l4h31": {
-			"id": "k-qz0l4h31",
-			"type": "class",
-			"name": "k qz0l4h31",
-			"variant": {
-				"md": "display:flex;"
-			}
-		},
 		"k-fla6uxqq": {
 			"id": "k-fla6uxqq",
 			"type": "class",
 			"name": "k fla6uxqq",
-			"variant": {
-				"md": "color:inherit;"
-			}
-		},
-		"k-0tny4s54": {
-			"id": "k-0tny4s54",
-			"type": "class",
-			"name": "k 0tny4s54",
-			"variant": {
-				"md": "display:flex;"
-			}
-		},
-		"k-b1ro4mp9": {
-			"id": "k-b1ro4mp9",
-			"type": "class",
-			"name": "k b1ro4mp9",
 			"variant": {
 				"md": "color:inherit;"
 			}
