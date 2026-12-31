@@ -681,8 +681,8 @@ section under its product row. The rating filter rows stay the library assets `f
   `website` is the honeypot.
 - Delete (`DeleteReviewAction`, `data-review-id`): the first click shows the `confirm` state, the second sends
   `reviews.delete`; the confirm state goes back after 5 seconds. No browser `confirm()`.
-- A review collection is reloaded from the page, not from Kirki's collection endpoint: a product page has no Kirki
-  context (`context: []`), so that endpoint answers 403. `reloadCollection()` (`filter/collections.js`) fetches the
+- A review collection is reloaded from the page, not from Kirki's collection endpoint: in an older Kirki a
+  product page has no context (`context: []`), so that endpoint answers 403. `reloadCollection()` (`filter/collections.js`) fetches the
   page, whose server render reads the URL's `filter[...]`, and swaps the collection element by its Kirki id. The URL
   must already hold the new filter, so `applyFilters.js` calls `updateUrl()` before it reloads. Show more reviews
   does the same: `review.js` catches the click on the `load_more` button of a review collection (before Kirki's
@@ -719,10 +719,9 @@ Where this differs from the plugin's own product page (`resources/views/site/sho
 - No "Helpful" votes and no report link (the backend has none).
 - After a change the page parts are replaced from a fresh page load, not from a JSON answer; elements hidden by a
   visibility condition at page load (for example the form after a delete) show only after a page reload.
-- Kirki's own pagination calls its collection endpoint, which answers 403 "Unsupported context type." on a page with
-  an empty context such as a product page (Kirki core, not changed here). Review collections avoid it (see
-  "Reviews"), but only for `load_more`. Numbered pages and infinite scroll of a review collection still use
-  Kirki's endpoint and fail on a product page.
+- Numbered pages and infinite scroll of a review collection use Kirki's collection endpoint; only `load_more` loads
+  the page (see "Reviews"). They need a Kirki version with the `kirki_current_page_context` filter; an older Kirki
+  answers 403 "Unsupported context type." on a product page.
 - No "Showing 5 of 12" text: `rating-count` gives the total; Kirki's collection pagination gives the pages.
 - The rating filter has one value at a time; the verified filter is a single checkbox.
 - The browser checks of the review form repeat the backend rules by hand (`ReviewForm::fields()`). Keep them

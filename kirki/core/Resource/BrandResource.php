@@ -76,7 +76,7 @@ class BrandResource
 
     /**
      * @param int $id
-     * @return Brand|null null when it does not exist.
+     * @return Brand|null null when it does not exist or is not active.
      */
     public static function find(int $id): ?array
     {
@@ -86,7 +86,7 @@ class BrandResource
             return null;
         }
 
-        return static::to_array($brand->to_array());
+        return $brand->is_active ? static::to_array($brand->to_array()) : null;
     }
 
     /**

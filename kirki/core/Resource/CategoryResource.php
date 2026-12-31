@@ -79,11 +79,11 @@ class CategoryResource
 
     /**
      * @param int $id
-     * @return Category|null null when it does not exist.
+     * @return Category|null null when it does not exist or is not active.
      */
     public static function find(int $id): ?array
     {
-        $category = CategoryModel::with_count('products')->find($id);
+        $category = CategoryModel::with_count('products')->where('is_active', 1)->find($id);
 
         return $category ? static::to_array($category->to_array()) : null;
     }
