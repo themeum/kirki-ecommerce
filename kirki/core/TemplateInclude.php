@@ -6,8 +6,11 @@ namespace Kirki\EcommerceElements;
 
 use Kirki\App\ExternalCollections\CollectionQuery;
 use Kirki\EcommerceElements\Collections\ProductCollection;
+use Kirki\EcommerceElements\Collections\ReviewCollection;
+use Kirki\EcommerceElements\Resource\ReviewResource;
 use Kirki\Ecommerce\App\Supports\Url;
 use Kirki\HelperFunctions;
+use WP_HTML_Tag_Processor;
 
 defined('ABSPATH') || exit;
 
@@ -179,7 +182,7 @@ class TemplateInclude
             set_query_var(
                 'kirki_custom_data',
                 [
-                    'kirki_template_content' => apply_filters('kirki_html_generator', '', $page_id, $options),
+                    'kirki_template_content' => $this->render_template($page_id, $options),
                     'kirki_template_id'      => $page_id,
                 ]
             );
@@ -188,6 +191,56 @@ class TemplateInclude
         }
 
         return $template;
+    }
+
+    /**
+     * Older templates lack the Reviews enabled condition. Only hide the dedicated review
+     * section, since a product page can also contain standalone review controls.
+     */
+    protected function render_template(int $page_id, array $options)
+    {
+        $html = apply_filters('kirki_html_generator', '', $page_id, $options);
+        if (!isset($options['kirki_ecommerce_product']) || !$html || ReviewResource::is_available()) {
+            return $html;
+        }
+
+        $data = HelperFunctions::is_kirki_type_data($page_id);
+        $blocks = $data['blocks'] ?? [];
+        $review_type = (new ReviewCollection())->collection_type();
+        $sections = [];
+        foreach ($blocks as $block) {
+            $filter = $block['properties']['collectionFilter'] ?? [];
+            if (!in_array($filter['key'] ?? '', ['review_sort', 'review_rating', 'review_filter'], true)) {
+                continue;
+            }
+
+            $collection = $blocks[$filter['collectionId'] ?? ''] ?? [];
+            if ($review_type !== ($collection['properties']['dynamicContent']['collectionType'] ?? '')) {
+                continue;
+            }
+
+            // The bundled templates put the toolbar and the collection under the same wrapper.
+            $section = $collection['parentId'] ?? '';
+            $toolbar = $blocks[$block['parentId'] ?? ''] ?? [];
+            if ('div' === ($blocks[$section]['name'] ?? '') && $section === ($toolbar['parentId'] ?? '')) {
+                $sections[$section] = true;
+            }
+        }
+
+        if (!$sections) {
+            return $html;
+        }
+
+        $tags = new WP_HTML_Tag_Processor($html);
+        while ($tags->next_tag()) {
+            if (isset($sections[$tags->get_attribute('data-kirki')])
+                && null === $tags->get_attribute('kirki-ecom-item')) {
+                $tags->set_attribute('hidden', true);
+                $tags->set_attribute('data-element_hide', 'true');
+            }
+        }
+
+        return $tags->get_updated_html();
     }
 
     /**
