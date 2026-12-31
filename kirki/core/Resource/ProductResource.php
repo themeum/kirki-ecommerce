@@ -11,6 +11,7 @@ use Kirki\Ecommerce\App\Resources\Product\ProductListWithVariantsResource;
 use Kirki\Ecommerce\App\Services\ProductService;
 use Kirki\Ecommerce\App\Supports\Currency;
 use Kirki\Ecommerce\App\Supports\ProductSeo;
+use Kirki\Ecommerce\App\Supports\Url;
 use Kirki\Ecommerce\Framework\Database\Query\QueryBuilder;
 use Kirki\EcommerceElements\Collections\ProductFieldFilterQuery;
 
@@ -59,6 +60,7 @@ defined('ABSPATH') || exit;
  *     id: int,
  *     title: string,                  // e.g. 'Cotton Tote'
  *     slug: string,                   // e.g. 'cotton-tote'
+ *     url: string,                    // product page URL
  *     image: string,                  // featured image URL
  *     sku: string,
  *     inventory: string,              // e.g. '78'
@@ -313,6 +315,7 @@ class ProductResource
         foreach (['title', 'slug', 'image', 'sku', 'inventory', 'availability_status', 'availability_label', 'status', 'created_at', 'updated_at'] as $field) {
             $item[$field] = static::plain_value($product[$field] ?? '');
         }
+        $item['url'] = Url::get_product_url($item['slug']);
 
         // Prices are shown formatted with the currency, as the storefront does. The plugin resource
         // converts the display_* prices to the visitor's currency (the kecom_currency cookie).

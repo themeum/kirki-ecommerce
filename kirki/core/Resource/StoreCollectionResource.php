@@ -5,6 +5,7 @@
 namespace Kirki\EcommerceElements\Resource;
 
 use Kirki\Ecommerce\App\Models\Collection as StoreCollectionModel;
+use Kirki\EcommerceElements\TemplateInclude;
 
 defined('ABSPATH') || exit;
 
@@ -17,6 +18,7 @@ defined('ABSPATH') || exit;
  *     id: int,
  *     title: string,
  *     slug: string,
+ *     url: string,
  *     description: string,
  *     image: string,
  *     product_count: int,
@@ -87,6 +89,7 @@ class StoreCollectionResource
             'id'              => (int) $collection['id'],
             'title'           => wp_strip_all_tags((string) $collection['title']),
             'slug'            => (string) $collection['slug'],
+            'url'             => TemplateInclude::item_url('kirki_ecommerce_store_collections', (string) $collection['slug']),
             'description'     => wp_strip_all_tags((string) $collection['description']),
             'image'           => $banner_id ? (string) wp_get_attachment_image_url($banner_id, 'large') : '',
             'product_count'   => (int) $collection['products_count'],

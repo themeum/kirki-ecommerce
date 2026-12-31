@@ -50,6 +50,7 @@ class StoreCollectionCollection extends CollectionSource
             ['id' => 'description', 'title' => __('Description', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'image', 'title' => __('Image', 'kirki-ecommerce'), 'type' => 'image'],
             ['id' => 'slug', 'title' => __('Slug', 'kirki-ecommerce'), 'type' => 'text'],
+            ['id' => 'url', 'title' => __('Collection link', 'kirki-ecommerce'), 'type' => 'url', 'filter_type' => 'text'],
             ['id' => 'product_count', 'title' => __('Product count', 'kirki-ecommerce'), 'type' => 'number'],
             ['id' => 'seo_title', 'title' => __('SEO title', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'seo_description', 'title' => __('SEO description', 'kirki-ecommerce'), 'type' => 'text'],

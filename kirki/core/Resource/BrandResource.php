@@ -7,6 +7,7 @@ namespace Kirki\EcommerceElements\Resource;
 use Kirki\Ecommerce\App\DTO\ListFilterDTO;
 use Kirki\Ecommerce\App\Models\Brand as BrandModel;
 use Kirki\Ecommerce\App\Services\BrandService;
+use Kirki\EcommerceElements\TemplateInclude;
 
 use function Kirki\Ecommerce\Framework\app;
 
@@ -19,6 +20,7 @@ defined('ABSPATH') || exit;
  *     id: int,                        // e.g. 1
  *     title: string,                  // e.g. 'Acme'
  *     slug: string,                   // e.g. 'acme'
+ *     url: string,                    // page URL
  *     description: string,            // plain text
  *     logo: string,                   // logo URL; '' when none
  *     count: int,                     // the brand's products
@@ -141,6 +143,7 @@ class BrandResource
             'id'          => (int) $brand['id'],
             'title'       => wp_strip_all_tags((string) $brand['name']),
             'slug'        => (string) $brand['slug'],
+            'url'         => TemplateInclude::item_url('kirki_ecommerce_brands', (string) $brand['slug']),
             'description' => wp_strip_all_tags((string) $brand['description']),
             'logo'        => $logo_id ? (string) wp_get_attachment_image_url($logo_id, 'large') : '',
             'count'       => (int) $brand['products_count'],
