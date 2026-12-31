@@ -12,6 +12,8 @@ defined('ABSPATH') || exit;
 
 class BrandCollection extends CollectionSource
 {
+    const ITEM_TYPE = 'kirki_ecommerce_brand';
+
     public function collection_type()
     {
         return 'kirki_ecommerce_brands';
@@ -19,7 +21,7 @@ class BrandCollection extends CollectionSource
 
     public function item_type()
     {
-        return 'kirki_ecommerce_brand';
+        return self::ITEM_TYPE;
     }
 
     public function title()
@@ -58,8 +60,13 @@ class BrandCollection extends CollectionSource
         );
     }
 
-    public function find_item($id)
+    /**
+     * @param int|string $id     e.g. 12, or 'man' with $column 'slug' (page URL).
+     * @param string     $column 'id' when not given.
+     * @return array|null
+     */
+    public function find_item($id, $column = 'id')
     {
-        return BrandResource::find((int) $id);
+        return BrandResource::find('id' === $column ? (int) $id : (string) $id, $column);
     }
 }
