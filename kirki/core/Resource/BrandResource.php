@@ -5,8 +5,8 @@
 namespace Kirki\EcommerceElements\Resource;
 
 use Kirki\Ecommerce\App\DTO\ListFilterDTO;
+use Kirki\Ecommerce\App\Models\Brand as BrandModel;
 use Kirki\Ecommerce\App\Services\BrandService;
-use Kirki\Ecommerce\Framework\Exceptions\NotFoundException;
 
 use function Kirki\Ecommerce\Framework\app;
 
@@ -75,18 +75,21 @@ class BrandResource
     }
 
     /**
-     * @param int $id
-     * @return Brand|null null when it does not exist.
+     * An active brand, looked up by id, or by another column such as slug (page URL).
+     *
+     * @param int|string $value  e.g. 12, or 'man' with $column 'slug'.
+     * @param string     $column Table column; 'id' when not given.
+     * @return Brand|null null when it does not exist or is not active.
      */
-    public static function find(int $id): ?array
+    public static function find($value, string $column = 'id'): ?array
     {
-        try {
-            $brand = app(BrandService::class)->find($id);
-        } catch (NotFoundException $exception) {
+        if (empty($value) || !class_exists(BrandModel::class)) {
             return null;
         }
 
-        return static::to_array($brand->to_array());
+        $brand = BrandModel::with_count('products')->where($column, $value)->where('is_active', 1)->first();
+
+        return $brand ? static::to_array($brand->to_array()) : null;
     }
 
     /**
@@ -132,12 +135,14 @@ class BrandResource
      */
     protected static function to_array($brand): array
     {
+        $logo_id = (int) $brand['logo'];
+
         return [
             'id'          => (int) $brand['id'],
             'title'       => wp_strip_all_tags((string) $brand['name']),
             'slug'        => (string) $brand['slug'],
             'description' => wp_strip_all_tags((string) $brand['description']),
-            'logo'        => (string) $brand['logo'],
+            'logo'        => $logo_id ? (string) wp_get_attachment_image_url($logo_id, 'large') : '',
             'count'       => (int) $brand['products_count'],
         ];
     }

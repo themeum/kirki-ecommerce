@@ -152,8 +152,9 @@ Detail: `../kirki/.agents/docs/library-assets.md`.
 
 ## 8. Templates, store pages and SEO
 
-- Store pages (shop, product details, cart, ...) are `kirki_template` posts with conditions, for example
-  `{ type: 'kirki_ecommerce_products', where: 'single' }`. The module adds its condition items
+- Store pages (shop, product details, category, brand, collection, cart, ...) are `kirki_template` posts with
+  conditions, for example `{ type: 'kirki_ecommerce_products', where: 'single' }` (also `kirki_ecommerce_categories`,
+  `kirki_ecommerce_brands`, `kirki_ecommerce_store_collections`; `TemplateInclude::ITEM_PAGES`). The module adds its condition items
   (`kirki_template_condition_items`) and page type constants (`kirki_utility_page_type_constant`), and swaps
   the template on the frontend (`template_include`, priority 9990). Code: `kirki/core/TemplateInclude.php`.
 - Page types come from `addNewCustomPageType` in `kirki/src/main.js`. A type's `seoSettings` is saved as the new
@@ -174,8 +175,8 @@ Detail: `../kirki/.agents/docs/library-assets.md`.
   A dynamic `value` is `[{ type: 'kirki_ecommerce_product', value: '<field>' }]`. Kirki resolves it in
   `Preview::getSeoValue()` with the collection item. The product fields `seo_title`, `seo_description`,
   `seo_keywords`, `og_title`, `og_description`, `og_image` come from `ProductResource::seo()`.
-- `kirki_template_seo_post_data` gives the editor's SEO panel a sample product. `document_title_parts`
-  (priority 11) sets the product page title.
+- `kirki_template_seo_post_data` gives the editor's SEO panel a sample item (product, category, brand or
+  collection). `document_title_parts` (priority 11) sets the item page title.
 
 ## 9. Hooks the module registers
 
@@ -188,12 +189,14 @@ All in `kirki/core/KirkiCore.php`:
 | Hook | Purpose |
 |---|---|
 | `wp_enqueue_scripts` (20) | Editor and preview bundles (`kirki/core/Asset.php`). |
+| `parse_request` (5) | Category, brand and collection page URLs. |
 | `template_include` (9990) | Store pages render their template. |
 | `kirki_utility_page_type_constant` | Store page type constants. |
 | `kirki_template_condition_items` | Template conditions for store pages. |
-| `kirki_template_seo_post_data` | Sample product data for the SEO panel. |
-| `document_title_parts` (11) | Product page title. |
+| `kirki_template_seo_post_data` | Sample item data for the SEO panel. |
+| `document_title_parts` (11) | Item page title (product, category, brand, collection). |
 | `kirki_page_preview_url` | Preview URL of a store template. |
+| `kirki_current_page_context` | The page's item (product, category, brand or store collection) as the page context, for collection requests (`TemplateInclude::page_context()`). A new item page adds its item type to `PAGE_ITEM_TYPES`. |
 | `kirki_library_asset_sources` | Registers the `kirki-ecommerce` library provider. |
 | `kirki_collection_sources` | Registers the product, category, brand and wishlist collections. |
 | `kirki_element_generator_KirkiEcommerce` | Renders every `source: "KirkiEcommerce"` block. |

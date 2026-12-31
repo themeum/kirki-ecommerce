@@ -93,6 +93,20 @@ static::PAGINATION_LIMIT;
   in long DTOs, `// phpcs:ignore ... -- reason` directives, and genuinely
   non-obvious context. Don't add comments that just restate what the code does.
 
+### Missing Keys and Null Objects
+
+Saved data, request data and hook arguments can miss a key, and a lookup can return `null`. Reading a missing key or a
+property of `null` gives a PHP warning on the page.
+
+- Use `!empty()` when an empty value means "not set". It checks the whole path, so do not check each level:
+  `!empty($settings['openGraph']['openGraphTitle'])`, not `$settings['openGraph'] && $settings['openGraph']['openGraphTitle']`.
+- `!empty($post->post_type)` is also safe when `$post` is `null`; do not add `$post &&` before it. A method call is not
+  safe: `!empty($post->get_type())` still fails on `null`.
+- `empty()` is true for `0`, `'0'`, `false` and `[]`. When one of these is a valid value (a price, a quantity, a switch
+  that is off), use `isset()` or `??`.
+- Use `??` to read a value with a default: `$conditions[0] ?? []`.
+- Do not add these checks where the value is always set.
+
 ### Alpine Attributes in Views
 
 Write Alpine directives in the long form in `resources/views/` and in PHP

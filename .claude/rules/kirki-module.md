@@ -48,6 +48,8 @@ method braces on a new line, control-structure braces on the same line). Module 
 - PHP: 4 spaces, `defined('ABSPATH') || exit;` after the namespace and `use` lines, PSR-12 spacing. Check with
   `php -d auto_prepend_file=bootstrap/abspath.php vendor/bin/phpcs kirki` (0 errors; the PSR1 side-effect warnings
   come from the ABSPATH guard, as in `app/`). JS: tabs, single quotes, print width 120. Match the file you edit.
+- Check values that can be missing with `!empty()`, `isset()` or `??`: follow "Missing Keys and Null Objects" in
+  `.claude/rules/php-standards.md`.
 - Text domain is `kirki-ecommerce` in PHP (`__('...', 'kirki-ecommerce')`) and JS
   (`window.wp.i18n.__( '...', 'kirki-ecommerce' )`). `kirki/core/Asset.php` loads the JS translations of both
   bundles with `wp_set_script_translations()`. Do not change the `'kirki'` script handle or `?action=kirki`.

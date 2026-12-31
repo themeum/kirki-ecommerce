@@ -109,7 +109,7 @@ kirki/
     KirkiCore.php                   bootstrap(): module constants and every add_action / add_filter
     Asset.php                       Editor and preview scripts (wp_kirki_ecommerce), is_editor()
     LibraryProvider.php             Registers the kirki-ecommerce library source
-    TemplateInclude.php             Store pages render their utility page; page type constants
+    TemplateInclude.php             Store pages (utility and item pages) render their template; page type constants
     Http/Controllers/               FilterController, GlobalAssetController, LibraryAssetController
     GlobalAssets/                   Global asset registry and renderer
     ElementGenerator.php            Dispatches ecommerce source elements
@@ -177,6 +177,11 @@ These Insert-panel prebuilts are separate from the library assets in `assets/pre
 collection sources are registered through `kirki_collection_sources` (see
 [`kirki-core.md`](kirki-core.md#external-collections)). Item types: `kirki_ecommerce_product`,
 `kirki_ecommerce_category`, `kirki_ecommerce_brand`; collection types add an `s` / `ies`.
+
+Image fields of the collections (`type => 'image'` in `fields()`) must hold a URL, `''` when there is no image. Kirki
+does not resolve attachment ids: it would print `src="http://96"`. The plugin stores the category `image`, brand `logo`
+and store collection `banner` as attachment ids, so `to_array()` of their resource class converts them with
+`wp_get_attachment_image_url($id, 'large')`. Product and wishlist images are already URLs.
 
 ## Library provider and preset catalog
 
@@ -353,6 +358,39 @@ is involved in finding the products:
   collection shows any products as a preview.
 - Right panel (`EcomWrapper/CustomSettings/RelatedProductsSettings.js`): Products (the collection's `items`) and
   Current product (its `inherit`). Sort, filters and relation stay in the collection's own options popover.
+
+### Category, brand and collection pages
+
+Pages > Ecommerce has three more page types next to Products and Cart: Category, Brand and Collection. Each is a `kirki_template`
+with a `single` condition on `kirki_ecommerce_categories`, `kirki_ecommerce_brands` or
+`kirki_ecommerce_store_collections`, like Product details, so the editor has the item selector and SEO from the item.
+Each has a starter template (`assets/pages/products/<category|brand|collection>/standard/package.zip`, made from the Storefront page): the item's name and description, a search box, a sort, the filters and a Products collection with relation Inherit. The brand page leaves out the brand filter; the mobile filter drawer is not part of the starters. The thumbnails are copies of the Storefront thumbnail for now.
+
+- **URLs** are served by the module, the plugin is not changed: `/categories/{slug}`, `/brands/{slug}` and
+  `/collections/{slug}`. `ItemPageUrls::intercept_request()` (`parse_request`, priority 5) matches the path and
+  replaces the query vars with `kirki_ecommerce_item_page` (the condition type) and `kirki_ecommerce_p_slug`, as the
+  plugin's router does for its own routes. No rewrite rule is added, so there is nothing to flush; pretty permalinks are
+  needed. The module takes the URL only when a template for the type is published and an active item has the slug. In
+  every other case it does nothing and WordPress answers as before: a 404 for an unknown or inactive slug or a store
+  without a template, and a published WordPress page with the slug `categories`, `brands` or `collections` is shown.
+- `TemplateInclude::ITEM_PAGES` maps a condition type to its collection source and its URL prefix (a product page keeps
+  the plugin's view). On `template_include` the module renders the published template of that condition type
+  (`find_template($type)`) for the item found by the URL slug (`find_item($slug, 'slug')`, active items only), with
+  `itemType` and the item as render options, as for a product.
+- Inherit: a Products collection with relation Inherit inside the page lists the item's products
+  (`ProductCollection::items()`): a category page lists the products of the category only (not its child categories'; the
+  category filter, which lists every category that has products, leads to the others), a brand page the products of the brand, a collection page the products of the collection. Visitor filters
+  (`filter[category]`, `filter[brand]`) narrow that list, they do not widen it. An item with no products is still a
+  page: the Products collection shows its own empty state.
+- Editor: the Category page's item selector lists the active categories that have a published product of their own,
+  through `CategoryResource::with_products()`. A child shows its parent's name when the parent is listed too
+  ("Man / Jacket"). A parent with products only in its sub categories is not listed and not shown before a child. The first one is also the default preview. The shop's category filter is separate: it builds its tree from
+  `CategoryResource::all()` (`FilterCategoryItems`).
+- SEO: the template's SEO title and description are dynamic values of the item (`seoSettings` in `src/main.js`). A
+  template with a cleared SEO title gets the item's SEO title, else its title (`default_document_title()`).
+- Where this differs from the product page: the URLs are the module's, not the plugin's (when the plugin ships its own
+  category, brand and collection pages, one side must give way: the code is `ItemPageUrls.php` and blocks marked `MODULE URLS`; its header lists the steps to switch to the plugin's URLs, and `ITEM_PAGES` has the `PLUGIN URLS` lines ready to uncomment). No nested
+  category URLs (`/categories/man/shirts`), no editable prefixes and no index pages (`/categories`).
 
 ### Filters and sorts
 
@@ -587,7 +625,7 @@ Product page (template, itemType kirki_ecommerce_product)
 ├─ collection kirki_ecommerce_reviews       relation "Inherit": the page's product
 │  └─ item: Kirki text bound to the review fields; instance rating-stars (the review's rating);
 │     row "Review actions" (condition is_mine): kirki-ecom-action edit-review ("Change your review"),
-│     kirki-ecom-action delete-review       states default / confirm
+│     kirki-ecom-action delete-review       opens the shared popup
 └─ kirki-ecom-form type: review             inline; condition can_review OR has_own_review
 ```
 
@@ -671,8 +709,16 @@ section under its product row. The rating filter rows stay the library assets `f
   review, so the form has no name or email field. A new review is sent as `{reviews: [{product_id, rating, title,
   content}], website}`: the form has `data-body` (`EcomForm::body()`) and the form script wraps the fields with it;
   `website` is the honeypot. The `review-form-popup` wrapper type is an unused stub.
-- Delete (`DeleteReviewAction`, `data-review-id`): the first click shows the `confirm` state, the second sends
-  `reviews.delete`; the confirm state goes back after 5 seconds. No browser `confirm()`.
+- Delete (`DeleteReviewAction`, `data-review-id`) registers the popup named by `settings.popup` (default `delete-review`).
+  Select the Delete review button and choose **Review delete popup** under **Popup**. The edit icon beside the selection opens the asset in Library Edit.
+  The preview reads `data-ecom-popup` and opens the accepted wrapper asset from the footer without a separate request.
+  When a review refresh, filter, sort or Load more first brings in the Delete button, the preview also mounts
+  its missing footer asset from the same page response.
+  In Library Edit, select the wrapper to change its settings. **Close when click outside** controls backdrop clicks.
+  **Close button** shows the header close icon. **Overlay background** adds or removes the editable overlay meta.
+  Select **Popup error** to style the failure message.
+  Cancel and Escape dismiss the idle popup. Only `data-ecom-confirm` sends `reviews.delete`. The popup
+  stays open on failure and enables Delete for retry. The default popup shows the error below the confirmation text. If the asset is unavailable, the action sends no delete request.
 - A review collection is reloaded from the page, not from Kirki's collection endpoint: a product page has no Kirki
   context (`context: []`), so that endpoint answers 403. `reloadCollection()` (`filter/collections.js`) fetches the
   page, whose server render reads the URL's `filter[...]`, and swaps the collection element by its Kirki id. The URL
@@ -711,10 +757,9 @@ Where this differs from the plugin's own product page (`resources/views/site/sho
 - No "Helpful" votes and no report link (the backend has none).
 - After a change the page parts are replaced from a fresh page load, not from a JSON answer; elements hidden by a
   visibility condition at page load (for example the form after a delete) show only after a page reload.
-- Kirki's own pagination calls its collection endpoint, which answers 403 "Unsupported context type." on a page with
-  an empty context such as a product page (Kirki core, not changed here). Review collections avoid it (see
-  "Reviews"), but only for `load_more`. Numbered pages and infinite scroll of a review collection still use
-  Kirki's endpoint and fail on a product page.
+- Numbered pages and infinite scroll of a review collection use Kirki's collection endpoint; only `load_more` loads
+  the page (see "Reviews"). They need a Kirki version with the `kirki_current_page_context` filter; an older Kirki
+  answers 403 "Unsupported context type." on a product page.
 - No "Showing 5 of 12" text: `rating-count` gives the total; Kirki's collection pagination gives the pages.
 - The rating filter has one value at a time; the verified filter is a single checkbox.
 - The browser checks of the review form repeat the backend rules by hand (`ReviewForm::fields()`). Keep them
