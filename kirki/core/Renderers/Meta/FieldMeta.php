@@ -1,6 +1,6 @@
 <?php
 
-/** Metas of one form field: its error, its length counter and the word of a rating. */
+/** Form field and message metas. */
 
 namespace Kirki\EcommerceElements\Renderers\Meta;
 
@@ -16,6 +16,7 @@ defined('ABSPATH') || exit;
  * - field-error:  the browser check's or the server's (422) message; hidden while empty.
  * - field-count:  "42 / 1500" while the shopper types (the field's maxlength).
  * - rating-label: the word of the picked rating ("Very good"), empty while none is picked.
+ * - popup-error: a popup failure message, independent of form fields.
  * - form-message: the server's message after a submit (properties.field not used).
  */
 class FieldMeta extends EcomMeta
@@ -34,12 +35,16 @@ class FieldMeta extends EcomMeta
             return $html;
         }
 
-        $tags->set_attribute('data-field', $field);
+        if ('popup-error' !== $this->type) {
+            $tags->set_attribute('data-field', $field);
+        }
         if ('field-count' === $this->type && isset($rules['maxlength'])) {
             $tags->set_attribute('data-max', (string) (int) $rules['maxlength']);
         }
-        if ('field-error' === $this->type) {
+        if ('field-error' === $this->type || 'popup-error' === $this->type) {
             $tags->set_attribute('role', 'alert');
+        }
+        if ('field-error' === $this->type) {
             $tags->set_attribute('data-element_hide', 'true');
         }
         if ('form-message' === $this->type) {
@@ -66,6 +71,7 @@ class FieldMeta extends EcomMeta
                 return isset($rules['maxlength']) ? sprintf('%d / %d', mb_strlen($value), (int) $rules['maxlength']) : null;
             case 'rating-label':
                 return RatingInput::labels()[(int) $value] ?? '';
+            case 'popup-error':
             case 'field-error':
             case 'form-message':
                 return '';

@@ -43,14 +43,13 @@ import { holdPageScroll, releasePageScroll } from './scrollLock';
 
 export const ASSET_ATTRIBUTE = 'kirki-ecom-global-asset';
 
+export const globalAssetSelector = (assetId) => `[${ASSET_ATTRIBUTE}="${CSS.escape(assetId)}"]`;
+
 /**
  * @param {string} assetId e.g. 'floating-cart'
  * @returns {HTMLElement|null} The hidden container of the asset.
  */
-export const getGlobalAsset = (assetId) => {
-	const selector = `[${ASSET_ATTRIBUTE}="${CSS.escape(assetId)}"]`;
-	return document.querySelector(selector);
-};
+export const getGlobalAsset = (assetId) => document.querySelector(globalAssetSelector(assetId));
 
 const showOpenAsset = (assetId, container, trigger, onClose) => {
 	stopDismissTimer(assetId);

@@ -79,11 +79,11 @@ class CategoryResource
 
     /**
      * @param int $id
-     * @return Category|null null when it does not exist.
+     * @return Category|null null when it does not exist or is not active.
      */
     public static function find(int $id): ?array
     {
-        $category = CategoryModel::with_count('products')->find($id);
+        $category = CategoryModel::with_count('products')->where('is_active', 1)->find($id);
 
         return $category ? static::to_array($category->to_array()) : null;
     }
@@ -94,13 +94,15 @@ class CategoryResource
      */
     protected static function to_array($category): array
     {
+        $image_id = (int) $category['image'];
+
         return [
             'id'          => (int) $category['id'],
             'parent_id'   => (int) $category['parent_id'],
             'title'       => wp_strip_all_tags((string) $category['name']),
             'slug'        => (string) $category['slug'],
             'description' => wp_strip_all_tags((string) $category['description']),
-            'image'       => (string) $category['image'],
+            'image'       => $image_id ? (string) wp_get_attachment_image_url($image_id, 'large') : '',
             'count'       => (int) $category['products_count'],
         ];
     }

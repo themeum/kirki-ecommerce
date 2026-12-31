@@ -866,6 +866,30 @@
 			}
 		},
 		{
+			"id": "delete-review",
+			"version": "2.0.0",
+			"category": {
+				"id": "product-list",
+				"title": "Product list",
+				"order": 10
+			},
+			"title": "Review delete popup",
+			"type": "element",
+			"visibility": true,
+			"variants": [
+				{
+					"title": "Default",
+					"id": "base",
+					"template": "templates/delete-review/base.json",
+					"isDefault": true
+				}
+			],
+			"metadata": {
+				"provider": "kirki-ecommerce",
+				"element": "kirki-ecom-wrapper"
+			}
+		},
+		{
 			"id": "collection-filter-category",
 			"version": "2.0.0",
 			"category": {

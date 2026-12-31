@@ -29,6 +29,14 @@ defined('ABSPATH') || exit;
  */
 class TemplateInclude
 {
+    /** Item types that can have their own page, see page_context(). */
+    protected const PAGE_ITEM_TYPES = [
+        'kirki_ecommerce_product',
+        'kirki_ecommerce_category',
+        'kirki_ecommerce_brand',
+        'kirki_ecommerce_store_collection',
+    ];
+
     public const PRODUCTS = 'kirki_ecommerce_products';
 
     /** kirki-ecommerce view => utility page type ('' for the product details template). */
@@ -126,6 +134,34 @@ class TemplateInclude
         }
 
         return $parts;
+    }
+
+    /**
+     * The page context of a page that shows one item (kirki_current_page_context, wp_kirki.context). Kirki's collection
+     * endpoint loads the item from it, so a collection with relation "Inherit" keeps its parent after the first page.
+     * The item is in the query var named after its item type, see product_details_options().
+     *
+     * @param array $context Empty when Kirki does not know the page.
+     * @return array
+     */
+    public function page_context($context)
+    {
+        if (!empty($context)) {
+            return $context;
+        }
+
+        foreach (static::PAGE_ITEM_TYPES as $item_type) {
+            $item = get_query_var($item_type);
+            if (is_array($item) && !empty($item['id'])) {
+                return [
+                    'type'      => 'external_item',
+                    'item_type' => $item_type,
+                    'id'        => $item['id'],
+                ];
+            }
+        }
+
+        return $context;
     }
 
     /**

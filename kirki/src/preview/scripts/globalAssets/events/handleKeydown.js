@@ -1,6 +1,6 @@
 /** Escape closes the asset opened last. */
 import { closeGlobalAsset } from '../globalAssets';
-import { openAssets } from '../openAssets';
+import { isBusyAsset, openAssets } from '../openAssets';
 
 /** @param {KeyboardEvent} event */
 export const handleKeydown = (event) => {
@@ -11,7 +11,7 @@ export const handleKeydown = (event) => {
 	const openAssetIds = Array.from(openAssets.keys());
 	const lastAssetId = openAssetIds[openAssetIds.length - 1];
 
-	if (lastAssetId) {
+	if (lastAssetId && !isBusyAsset(openAssets.get(lastAssetId).container)) {
 		closeGlobalAsset(lastAssetId);
 	}
 };
