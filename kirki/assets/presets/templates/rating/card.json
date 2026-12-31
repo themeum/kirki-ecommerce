@@ -139,76 +139,8 @@
 			"styleIds": [
 				"k-49f6gkuw"
 			],
-			"children": [
-				"k-ujcr18gl",
-				"k-3q74qkoz",
-				"k-6qi34r4z"
-			],
-			"customTitle": "Rating (no review)",
-			"hide": true
-		},
-		"k-ujcr18gl": {
-			"visibility": true,
-			"collapse": false,
-			"name": "instance",
-			"title": "Instance",
-			"properties": {
-				"tag": "div",
-				"attributes": [],
-				"library": "ecommerce",
-				"sourceId": "kirki-ecommerce",
-				"assetId": "rating-stars",
-				"assetVariantId": "small"
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-ujcr18gl",
-			"parentId": "k-vdjpqs4x",
-			"styleIds": [
-				"k-uuig3lqn"
-			],
 			"children": [],
-			"customTitle": "Rating stars"
-		},
-		"k-3q74qkoz": {
-			"visibility": true,
-			"collapse": false,
-			"name": "text",
-			"title": "Text",
-			"properties": {
-				"tag": "span",
-				"contents": [
-					"No reviews yet"
-				]
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-3q74qkoz",
-			"parentId": "k-vdjpqs4x",
-			"styleIds": [
-				"k-c5akecki"
-			],
-			"customTitle": "No review message"
-		},
-		"k-6qi34r4z": {
-			"visibility": true,
-			"collapse": false,
-			"name": "text",
-			"title": "Text",
-			"properties": {
-				"tag": "span",
-				"contents": [
-					"Be the first to review this product"
-				]
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-6qi34r4z",
-			"parentId": "k-vdjpqs4x",
-			"styleIds": [
-				"k-607dilkn"
-			],
-			"customTitle": "Be the first to review this product"
+			"customTitle": "Rating (no review)"
 		}
 	},
 	"styles": {
@@ -258,30 +190,6 @@
 			"name": "k-meqnroa1",
 			"variant": {
 				"md": "display:flex;flex-direction:column;align-items:flex-start;row-gap:8px;width:max-content;height:max-content;column-gap:8px;"
-			}
-		},
-		"k-uuig3lqn": {
-			"id": "k-uuig3lqn",
-			"type": "class",
-			"name": "k ltd6u0c1",
-			"variant": {
-				"md": "display:flex;width:max-content;height:max-content;flex-shrink:0;min-height:0.0001px;"
-			}
-		},
-		"k-c5akecki": {
-			"id": "k-c5akecki",
-			"type": "class",
-			"name": "k np7j4786",
-			"variant": {
-				"md": "font-family:Inter;letter-spacing:0%;font-size:14px;line-height:22px;color:rgba(0, 0, 0, 1.00);font-weight:500;flex-shrink:1;"
-			}
-		},
-		"k-607dilkn": {
-			"id": "k-607dilkn",
-			"type": "class",
-			"name": "k k43tbf5z",
-			"variant": {
-				"md": "font-family:Inter;letter-spacing:-1%;font-size:13px;line-height:20px;color:rgba(0, 0, 0, 0.72);font-weight:400;flex-shrink:1;"
 			}
 		}
 	},
