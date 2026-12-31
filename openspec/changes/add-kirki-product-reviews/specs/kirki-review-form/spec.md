@@ -63,7 +63,7 @@ The review form SHALL live only in the `review-form-popup` global asset, not on 
 - **THEN** the popup stays open with the fail state and "Try again"
 
 ### Requirement: Inline edit form
-"Change your review" (`edit-review`) SHALL show the `inline` variant of the `review-form-popup` asset in place of the visitor's own review, not the popup. The variant SHALL have the same states as the popup and no wrapper, overlay or close button. The page SHALL render it hidden with the visitor's review values, through the same library render as any asset variant, and SHALL NOT put the popup in the footer for this button. The button SHALL need no new setting.
+"Change your review" (`edit-review`) SHALL show the `inline` variant of the `review-form-popup` asset in place of the visitor's own review, not the popup. The variant SHALL show the same states as the popup (the shared `review-form` asset) and SHALL have no wrapper, overlay or close button. The page SHALL render it hidden with the visitor's review values, through the same library render as any asset variant, and SHALL NOT put the popup in the footer for this button. The button SHALL need no new setting.
 
 #### Scenario: Change your review
 - **WHEN** a customer clicks "Change your review" on their review

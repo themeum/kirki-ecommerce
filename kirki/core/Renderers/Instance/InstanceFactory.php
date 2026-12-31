@@ -25,7 +25,7 @@ class InstanceFactory
         'quantity-stepper'  => QuantityStepperInstance::class,
         'rating'            => RatingInstance::class,
         'rating-stars'      => RatingInstance::class,
-        'review-form-popup' => FormInstance::class,
+        'review-form'       => FormInstance::class,
         'variant-color'     => VariantInstance::class,
         'variant-list'      => VariantInstance::class,
         'view-cart'         => ViewCartInstance::class,

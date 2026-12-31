@@ -419,7 +419,7 @@ $asset: '[kirki-ecom-global-asset]';
 	> div:not([kirki-ecom-meta='overlay']),
 [kirki-ecom-global-asset='review-form-popup'][data-enter][data-animation='zoom']
 	[kirki-ecom-wrapper='review-form-popup']
-	> div:not([kirki-ecom-meta='overlay']),
+	> form,
 [kirki-ecom-global-asset='login-prompt-overlay'][data-enter][data-animation='zoom']
 	[kirki-ecom-wrapper='login-prompt-overlay'] {
 	animation: kirki-ecom-zoom-in 0.2s ease;
@@ -430,7 +430,7 @@ $asset: '[kirki-ecom-global-asset]';
 	> div:not([kirki-ecom-meta='overlay']),
 [kirki-ecom-global-asset='review-form-popup'][data-open][data-closing][data-animation='zoom']
 	[kirki-ecom-wrapper='review-form-popup']
-	> div:not([kirki-ecom-meta='overlay']),
+	> form,
 [kirki-ecom-global-asset='login-prompt-overlay'][data-open][data-closing][data-animation='zoom']
 	[kirki-ecom-wrapper='login-prompt-overlay'] {
 	animation: kirki-ecom-zoom-out 0.2s ease forwards;

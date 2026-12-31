@@ -104,7 +104,7 @@ A new form type SHALL need only a form class (fields, rules, endpoint, button la
 - **THEN** the existing input, field states, error meta, submit action, form instance and script work for it without a change
 
 ### Requirement: The review form popup has the form states
-The `review-form-popup` asset SHALL have the states `default`, `submitting`, `success` and `fail`. `default` SHALL hold the form with its fields and its Cancel and Submit buttons. `success` and `fail` SHALL show their design with no form element. The form SHALL NOT hold a `form` instance. `submitting` SHALL show the form with the typed values, every field disabled, and a "Submitting…" button in place of Cancel and Submit. After a send the popup SHALL show the state of the answer; "Try again" SHALL show `default` again with the typed values.
+The review form popup SHALL have one wrapper, one overlay, one close button and one form, in the canvas and on the page; only the form's content SHALL change per state. The states `default`, `submitting`, `success` and `fail` SHALL be the states of the hidden `review-form` asset, held by an instance inside the form, and both variants of `review-form-popup` (`base` and `inline`) SHALL use it. `default` SHALL hold the fields and the Cancel and Submit buttons. `success` and `fail` SHALL show their design with no field. The inputs of the hidden states SHALL NOT be sent. The form SHALL NOT hold a `form` instance. `submitting` SHALL show the form with the typed values, every field disabled, and a "Submitting…" button in place of Cancel and Submit. After a send the popup SHALL show the state of the answer; "Try again" SHALL show `default` again with the typed values.
 
 #### Scenario: Success shows only the success design
 - **WHEN** the server accepts a review
@@ -112,8 +112,12 @@ The `review-form-popup` asset SHALL have the states `default`, `submitting`, `su
 
 #### Scenario: Fail shows only the error design
 - **WHEN** the send fails
-- **THEN** the popup shows the error message and "Try again" and no form element; after "Try again" the form shows with the typed values
+- **THEN** the popup shows the error message and "Try again" and no field; after "Try again" the form shows with the typed values
 
 #### Scenario: Submitting keeps the fields
 - **WHEN** the shopper submits the form
 - **THEN** the popup shows the fields with the typed values, all disabled, and one "Submitting…" button, and the values are sent
+
+#### Scenario: One frame for all states
+- **WHEN** the form changes from `default` to `submitting`, `success` or `fail`
+- **THEN** the same popup, overlay, close button and form stay, and only the content inside the form changes

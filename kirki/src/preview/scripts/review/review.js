@@ -27,7 +27,6 @@ import { ASSET_ATTRIBUTE, closeGlobalAsset, openGlobalAsset } from '../globalAss
 import { apiRoute } from '../../../utils/apiRoute';
 import { fetchFreshPage, getCollections, getTargetCollections, reloadCollection } from '../filter/collections';
 import { INPUT_SELECTOR, REVIEWS_TYPE } from '../filter/constants';
-import { INLINE_FORM_ATTRIBUTE } from '../form/form';
 
 const SUBMIT_SELECTOR = '[kirki-ecom-action="submit-review"]';
 const EDIT_SELECTOR = '[kirki-ecom-action="edit-review"]';
@@ -47,6 +46,8 @@ const RATING_FILTER_SELECTOR = '[kirki-ecom-wrapper="filter-rating"][data-filter
 const LOAD_MORE_SELECTOR = '[data-kirki-pagination] [data-kirki-type="load_more"]';
 const WRAPPER_SELECTOR = '[kirki-collection="wrapper"]';
 const ITEM_SELECTOR = `${WRAPPER_SELECTOR} > *`;
+
+const INLINE_FORM_ATTRIBUTE = 'data-ecom-inline-form';
 const INLINE_SELECTOR = `[${INLINE_FORM_ATTRIBUTE}]`;
 const INLINE_CANCEL_SELECTOR = `${INLINE_SELECTOR} [kirki-ecom-action="form-cancel"]`;
 // Marks the review parts an inline edit form hides, so closing it shows only those again.

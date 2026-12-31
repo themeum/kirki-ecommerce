@@ -108,7 +108,11 @@ export const toggleOverlay = (wrapperId, enabled, { type, customAttributes } = {
 	if (manageContentPosition && enabled && !overlayId) {
 		const contentId = (wrapper.children || []).find((id) => {
 			const child = kirki.getCanvasElement(id);
-			return child?.name === 'div' || (child?.name === 'kirki-ecom-item' && child.properties?.type === 'product');
+			return (
+				child?.name === 'div' ||
+				child?.name === 'kirki-ecom-form' ||
+				(child?.name === 'kirki-ecom-item' && child.properties?.type === 'product')
+			);
 		});
 		if (!contentId) {
 			return;

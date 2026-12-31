@@ -3,9 +3,9 @@
  * The browser checks the rules the server put on the inputs first; a 422 answer puts the server's
  * messages (errors keyed by field) in the field-error metas. With data-body ({key, item, root}, see
  * EcomForm::body()) the fields are sent inside a list, {key: [{...fields, ...item}], ...root fields}. data-form-state items (FormInstance)
- * show the state: default, submitting, success or fail. In a popup (review-form-popup) and in an inline edit form
- * (its inline variant, EditReviewAction) they hold the whole form, and submitting holds a disabled copy of it with the
- * typed values (fillSubmittingForm). A field with a design per state (data-field-state blocks) shows its error
+ * show the state: default, submitting, success or fail. They are inside the form: in the form asset default holds the
+ * buttons; in the review-form asset (the form of review-form-popup and of its inline variant) default holds the fields,
+ * and submitting a disabled copy of them, filled with the typed values (fillSubmittingForm). A field with a design per state (data-field-state blocks) shows its error
  * blocks while it is invalid (setFieldState). After a success the form dispatches FORM_EVENTS.SUBMITTED.
  */
 import { FORM_EVENTS } from '../../customEvents';
@@ -15,21 +15,16 @@ import { setRating } from './rating';
 const { __, sprintf } = window.wp.i18n;
 
 const FORM_SELECTOR = 'form[kirki-ecom-form]';
-export const INLINE_FORM_ATTRIBUTE = 'data-ecom-inline-form';
 
 /** The global asset (popup) a form is in, or null. */
 const getAsset = (element) => element?.closest?.(`[${ASSET_ATTRIBUTE}]`) || null;
 
-/** The popup (base variant) or inline edit form (inline variant) that holds the form's states, or null. */
-const getFormContainer = (element) => element?.closest?.(`[${ASSET_ATTRIBUTE}], [${INLINE_FORM_ATTRIBUTE}]`) || null;
+/** A form button's form: the states, with their buttons, are inside it. */
+const getForm = (button) => button.closest(FORM_SELECTOR);
 
-/** The form of a popup, and a form button's form: the button of a success or fail state is outside it. */
-const getForm = (button) =>
-	button.closest(FORM_SELECTOR) || getFormContainer(button)?.querySelector(FORM_SELECTOR) || null;
-
-/** Shows one state of the form. In a popup or inline edit form the states hold the whole form, so they are around it. */
+/** Shows one state of the form (its data-form-state items). */
 const setState = (form, state) => {
-	const items = [...(getFormContainer(form) || form).querySelectorAll('[data-form-state]')];
+	const items = [...form.querySelectorAll('[data-form-state]')];
 	if (items.some((item) => item.dataset.formState === state)) {
 		items.forEach((item) => {
 			if (item.dataset.formState === state) {
@@ -45,9 +40,9 @@ const setState = (form, state) => {
 	});
 };
 
-/** The form's message metas: in the popup, the ones of its success and fail states are outside the form. */
+/** The form's message metas, in its success and fail states. */
 const setMessage = (form, text) => {
-	(getFormContainer(form) || form).querySelectorAll('[kirki-ecom-meta="form-message"]').forEach((meta) => {
+	form.querySelectorAll('[kirki-ecom-meta="form-message"]').forEach((meta) => {
 		meta.textContent = text;
 	});
 };
@@ -145,10 +140,10 @@ const checkField = (form, input) => {
 	return '';
 };
 
-/** The inputs of the fields as they show: those in a hidden state block (setFieldState) are left out. */
+/** The inputs of the fields as they show: those in a hidden field state (setFieldState) or form state are left out. */
 const visibleInputs = (form) =>
 	[...form.querySelectorAll('[kirki-ecom-input][data-field]')].filter(
-		(input) => !input.closest('[data-field-state][data-element_hide]'),
+		(input) => !input.closest('[data-field-state][data-element_hide], [data-form-state][data-element_hide]'),
 	);
 
 const checkForm = (form) => {
@@ -189,9 +184,9 @@ const setCount = (form, field, value) => {
 	});
 };
 
-/** The submitting state of a popup has its own form: puts the typed values in it and disables all of it. */
+/** The submitting state holds a copy of the fields: puts the typed values in it and disables all of it. */
 const fillSubmittingForm = (form) => {
-	const copy = getFormContainer(form)?.querySelector(`[data-form-state="submitting"] ${FORM_SELECTOR}`);
+	const copy = form.querySelector('[data-form-state="submitting"]');
 	if (!copy) return;
 	copy.querySelectorAll('[kirki-ecom-input][data-field]').forEach((input) => {
 		const field = input.dataset.field;

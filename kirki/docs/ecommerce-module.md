@@ -586,21 +586,22 @@ Product page (template, itemType kirki_ecommerce_product)
 └─ (no review form on the page: it is in the review-form-popup global asset)
 
 global asset review-form-popup (assets/presets/templates/review-form-popup/, ReviewFormPopupWrapper)
-└─ states → kirki-ecom-wrapper review-form-popup   settings position, overlayBackground, overlayCloseBtn, closeOnOutsideClick
-   ├─ kirki-ecom-wrapper review-form-popup   state: default   kirki-ecom-meta overlay (in every state)
-   │  └─ div Content (z-index 1, above the overlay): close button (data-ecom-close), kirki-ecom-form type: review   condition can_review OR has_own_review
-   │     └─ Buttons row: form-cancel, form-submit
-   ├─ kirki-ecom-wrapper review-form-popup   state: submitting   the same form, one input per field, and a "Submitting…" bar
-   ├─ kirki-ecom-wrapper review-form-popup   state: success   the success design and a form-cancel "Done" (no form element)
-   └─ kirki-ecom-wrapper review-form-popup   state: fail      the error design and a form-retry "Try again" (no form element)
+└─ states → kirki-ecom-wrapper review-form-popup   state: default   settings position, overlayBackground, overlayCloseBtn, closeOnOutsideClick
+   ├─ kirki-ecom-meta overlay
+   └─ kirki-ecom-form type: review   the popup box (z-index 1, above the overlay)   condition can_review OR has_own_review
+      ├─ close button (data-ecom-close)
+      └─ instance review-form   the states (below)
 
-variant inline ("Inline edit", templates/review-form-popup/inline.json): the same 4 states with no wrapper, overlay,
-content box or close button, heading "Edit your review"
+variant inline ("Inline edit", templates/review-form-popup/inline.json): no wrapper, overlay or close button
+└─ states → kirki-ecom-form type: review   state: default
+   └─ instance review-form
+
+library asset review-form (templates/review-form/base.json, hidden; FormInstance): the states of both variants
 └─ states
-   ├─ kirki-ecom-form type: review   state: default
-   ├─ kirki-ecom-form type: review   state: submitting
-   ├─ div Success state              state: success
-   └─ div Fail state                 state: fail
+   ├─ div   state: default      heading "Write a review", the fields (field states) and the Buttons row: form-cancel, form-submit
+   ├─ div   state: submitting   the heading, a copy of the fields, one input per field, and a "Submitting…" bar
+   ├─ div   state: success      the success design and a form-cancel "Done"
+   └─ div   state: fail         the error design and a form-retry "Try again"
 ```
 
 Prebuilts (Insert panel > Product > "Rating & Review", `assets/prebuilts/product/reviews/elements/`, generated as
@@ -681,15 +682,18 @@ section under its product row. The rating filter rows stay the library assets `f
 - Review form popup (`review-form-popup`, a global asset like `quick-view-popup`; `GlobalAssetReadme.md`): the footer
   holds the hidden copy, `openGlobalAsset()` loads it with `GET /global-assets/review-form-popup?product_id=`, and
   `GlobalAssetController` passes the product, so the form sets its endpoint and the saved review itself. Settings in
-  Library Edit: position, overlay background, close button, close on outside click (`QuickViewOverlaySettings`). It closes on its close button, Cancel (`form-cancel`), Escape and, when set, an
+  Library Edit: position, overlay background, close button, close on outside click (`QuickViewOverlaySettings`). With the close button off, the page hides it
+  (`data-close-button="false"`, as for every global asset) and so does the canvas (`EcomWrapper`, the same rule). It closes on its close button, Cancel (`form-cancel`), Escape and, when set, an
   outside click. After a save the success state shows for 2.5 seconds (`SUCCESS_CLOSE_DELAY`), then the popup
   closes and the reviews reload (also when the shopper closes it first). Each open loads it again, so a later
   edit shows the new values. A fail keeps it open with "Try again".
-  The form states are the states of this asset (`default`, `submitting`, `success`, `fail`), not a `form` instance.
-  `GlobalAssetRenderer` renders every global asset through `InstanceFactory`, and `FormInstance` renders this one once
-  per state (`data-form-state`, all but `default` hidden); `scripts/form/form.js` shows the state of the answer. `success` and
-  `fail` have no form element. `submitting` has its own copy of the form: before it shows, `fillSubmittingForm()` puts
-  the typed values in it and disables it. The form of `default` is the one that is sent.
+  One popup, one overlay and one form (the popup box, `overlayContentPosition.contentId`): only the form's content
+  changes per state. The states are an instance of the hidden `review-form` asset inside the form, shared by both
+  variants: `FormInstance` renders it once per state (`data-form-state`, all but `default` hidden, their inputs
+  disabled), and `scripts/form/form.js` shows the state of the answer inside the form. `submitting` holds a copy of
+  the fields: before it shows, `fillSubmittingForm()` puts the typed values in it and disables it; the fields of
+  `default` are the ones that are sent. Library Edit of `review-form` shows the 4 states; the popup's own Library
+  Edit shows its frame with the `default` state.
 - Review form: `ReviewForm` sends a new review to `reviews.store`
   (`POST account/reviews`), or the visitor's own review (prefilled) to `reviews.update`. Only logged-in visitors
   review, so the form has no name or email field. A new review is sent as `{reviews: [{product_id, rating, title,
@@ -771,8 +775,8 @@ kirki-ecom-form       type: review          <form kirki-ecom-form="review" noval
       └─ kirki-ecom-meta type: form-button-label   the button's word (submit)
 ```
 
-The review form has no `form` instance: its states are the states of the `review-form-popup` asset (see Review form
-popup). Other forms show their states through an `instance` of the `form` asset: a `states` root with
+The review form has no `form` instance: its states are an instance of the `review-form` asset (see Review form
+popup), whose `default` holds the fields too. Other forms show their states through an `instance` of the `form` asset: a `states` root with
 `default` (Cancel and Submit), `submitting`, `success` (form-cancel "Done") and `fail` (form-retry "Try again").
 
 - PHP: `FormFactory` picks the class by `properties.type` (`Renderers/Form/`). `EcomForm::context()` gives the
