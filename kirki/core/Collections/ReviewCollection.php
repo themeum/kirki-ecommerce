@@ -14,7 +14,7 @@ defined('ABSPATH') || exit;
 
 /**
  * The reviews of the product the collection is in: on the product details template with relation
- * "Inherit" (the page acts as a product item, TemplateInclude::product_details_options()), or inside a
+ * "Inherit" (the page acts as a product item, TemplateInclude::item_options()), or inside a
  * product collection item. Without a product it is empty; the editor then shows sample reviews.
  *
  * Filters: review_rating (the breakdown, one row per star value) and review_filter (All, Verified, 5 stars,

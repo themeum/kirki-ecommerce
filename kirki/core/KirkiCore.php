@@ -36,6 +36,9 @@ class KirkiCore
         // Store pages (product index, product details, cart) render their Kirki page: after
         // kirki-ecommerce picks its view (10), before Kirki picks the header and footer (9999).
         add_filter('template_include', [$template_include, 'may_be_change_template'], 9990);
+        // MODULE URLS begin (remove when kirki-ecommerce ships its own URLs, see ItemPageUrls)
+        add_action('parse_request', [new ItemPageUrls(), 'intercept_request'], 5);
+        // MODULE URLS end
         add_filter('kirki_utility_page_type_constant', [$template_include, 'add_utility_page_type_constant']);
         // Products for the editor's item selector of the product details template.
         add_filter('kirki_template_condition_items', [$template_include, 'condition_items'], 10, 4);

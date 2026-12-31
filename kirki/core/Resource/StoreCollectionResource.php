@@ -58,12 +58,19 @@ class StoreCollectionResource
     }
 
     /**
-     * @param int $id
+     * An active store collection, looked up by id, or by another column such as slug (page URL).
+     *
+     * @param int|string $value  e.g. 12, or 'man' with $column 'slug'.
+     * @param string     $column Table column; 'id' when not given.
      * @return StoreCollection|null null when it does not exist or is not active.
      */
-    public static function find(int $id): ?array
+    public static function find($value, string $column = 'id'): ?array
     {
-        $collection = StoreCollectionModel::with_count('products')->where('is_active', 1)->find($id);
+        if (empty($value) || !class_exists(StoreCollectionModel::class)) {
+            return null;
+        }
+
+        $collection = StoreCollectionModel::with_count('products')->where($column, $value)->where('is_active', 1)->first();
 
         return $collection ? static::to_array($collection->to_array()) : null;
     }

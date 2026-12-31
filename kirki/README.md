@@ -32,7 +32,8 @@ kirki/
     KirkiCore.php                   bootstrap(): module constants and every add_action / add_filter
     Asset.php                       Editor and preview scripts (wp_kirki_ecommerce), is_editor()
     LibraryProvider.php             Registers the kirki-ecommerce library source
-    TemplateInclude.php             Store pages render their utility page; page type constants
+    ItemPageUrls.php                Category, brand, collection page URLs (temporary, until the plugin ships them)
+    TemplateInclude.php             Store pages (utility and item pages) render their template; page type constants
     Http/Controllers/               CurrencyController, FilterController, GlobalAssetController, LibraryAssetController
     GlobalAssets/                   Global asset registry and renderer
     ElementGenerator.php            Dispatches ecommerce source elements

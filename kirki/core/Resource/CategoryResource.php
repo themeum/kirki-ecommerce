@@ -78,14 +78,75 @@ class CategoryResource
     }
 
     /**
-     * @param int $id
+     * An active category, looked up by id, or by another column such as slug (page URL).
+     *
+     * @param int|string $value  e.g. 12, or 'man' with $column 'slug'.
+     * @param string     $column Table column; 'id' when not given.
      * @return Category|null null when it does not exist or is not active.
      */
-    public static function find(int $id): ?array
+    public static function find($value, string $column = 'id'): ?array
     {
-        $category = CategoryModel::with_count('products')->where('is_active', 1)->find($id);
+        if (empty($value) || !class_exists(CategoryModel::class)) {
+            return null;
+        }
+
+        $category = CategoryModel::with_count('products')->where($column, $value)->where('is_active', 1)->first();
 
         return $category ? static::to_array($category->to_array()) : null;
+    }
+
+    /**
+     * Active categories that have a published product of their own, for the editor's item selector of the Category
+     * page. The shop's category filter does not use this: it builds its own tree from all().
+     *
+     * @param string $search Part of the path; '' for all.
+     * @param int    $limit
+     * @return list<array> Category rows with a 'path', e.g. 'Man / Jacket'.
+     */
+    public static function with_products(string $search, int $limit): array
+    {
+        $rows = CategoryModel::with_count('products')
+            ->where('is_active', 1)
+            ->where_has('products', fn($products) => $products->where('status', 'published'))
+            ->order_by('ordering')
+            ->get()
+            ->to_array();
+
+        $categories = array_column(array_map([static::class, 'to_array'], $rows), null, 'id');
+
+        $items = [];
+        foreach ($categories as $category) {
+            $category['path'] = static::path($category, $categories);
+
+            if ('' === $search || false !== stripos($category['path'], $search)) {
+                $items[] = $category;
+            }
+        }
+
+        return array_slice($items, 0, $limit);
+    }
+
+    /**
+     * The category's title after the titles of its parents, e.g. 'Man / Jacket'. Stops at a parent that is not in the list.
+     *
+     * @param array $category
+     * @param array $categories Category id => category.
+     * @return string
+     */
+    protected static function path(array $category, array $categories): string
+    {
+        $path = $category['title'];
+        unset($categories[$category['id']]);
+
+        while (isset($categories[$category['parent_id']])) {
+            $category = $categories[$category['parent_id']];
+            $path     = $category['title'] . ' / ' . $path;
+
+            // Use each parent once, so two categories that are each other's parent do not loop forever.
+            unset($categories[$category['id']]);
+        }
+
+        return $path;
     }
 
     /**
