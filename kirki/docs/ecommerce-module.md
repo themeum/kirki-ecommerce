@@ -178,6 +178,11 @@ collection sources are registered through `kirki_collection_sources` (see
 [`kirki-core.md`](kirki-core.md#external-collections)). Item types: `kirki_ecommerce_product`,
 `kirki_ecommerce_category`, `kirki_ecommerce_brand`; collection types add an `s` / `ies`.
 
+Image fields of the collections (`type => 'image'` in `fields()`) must hold a URL, `''` when there is no image. Kirki
+does not resolve attachment ids: it would print `src="http://96"`. The plugin stores the category `image`, brand `logo`
+and store collection `banner` as attachment ids, so `to_array()` of their resource class converts them with
+`wp_get_attachment_image_url($id, 'large')`. Product and wishlist images are already URLs.
+
 ## Library provider and preset catalog
 
 `core/LibraryProvider.php` registers source `kirki-ecommerce` for library `ecommerce`; `LibraryAssetController` serves
