@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Store Link Block
+ * Listing Link Block
  *
  * @package Kirki\Ecommerce\App\Blocks
  * @author Themeum <support@themeum.com>
@@ -13,16 +13,15 @@ namespace Kirki\Ecommerce\App\Blocks;
 
 defined('ABSPATH') || exit;
 
-use Kirki\Ecommerce\App\Constants\ListingTypes;
 use Kirki\Ecommerce\App\Services\ListingService;
 use Kirki\Ecommerce\Framework\Wordpress\ActionHook;
 
 /**
- * Registers the kirki-ecommerce/store-link block: a link to a category, brand or collection inside the Navigation block.
+ * Base of the blocks that link to a category, brand or collection inside the Navigation block.
  *
  * @since 1.2.0
  */
-class StoreLinkBlock
+abstract class ListingLinkBlock
 {
     /**
      * Listing service used to find the selected item.
@@ -45,6 +44,33 @@ class StoreLinkBlock
     }
 
     /**
+     * Get the type of the items that the block links to.
+     *
+     * @since 1.2.0
+     *
+     * @return string One of the ListingTypes constants.
+     */
+    abstract protected function get_type(): string;
+
+    /**
+     * Get the name of the block. Saved in the content, so it cannot change after a release.
+     *
+     * @since 1.2.0
+     *
+     * @return string
+     */
+    abstract protected function get_name(): string;
+
+    /**
+     * Get the title and description that the editor shows.
+     *
+     * @since 1.2.0
+     *
+     * @return array<string, string>
+     */
+    abstract protected function get_labels(): array;
+
+    /**
      * Register the block type. Hooked to init.
      *
      * @since 1.2.0
@@ -53,20 +79,11 @@ class StoreLinkBlock
      */
     public function register()
     {
-        register_block_type('kirki-ecommerce/store-link', [
+        register_block_type($this->get_name(), array_merge($this->get_labels(), [
             'api_version' => 3,
-            'title' => __('Store Link', 'kirki-ecommerce'),
-            'description' => __('Add a link to a product category, brand or collection to your navigation.', 'kirki-ecommerce'),
-            'keywords' => [
-                __('category', 'kirki-ecommerce'),
-                __('brand', 'kirki-ecommerce'),
-                __('collection', 'kirki-ecommerce'),
-            ],
             'category' => BlockRegister::CATEGORY,
-            'icon' => 'store',
             'parent' => ['core/navigation', 'core/navigation-submenu'],
             'attributes' => [
-                'listing' => ['type' => 'string', 'enum' => ListingTypes::get_constant_values(), 'default' => ListingTypes::CATEGORIES],
                 'id' => ['type' => 'integer', 'default' => 0],
                 // WordPress 7.2 permits only blocks with a content attribute in a header template part.
                 'label' => ['type' => 'string', 'default' => '', 'role' => 'content'],
@@ -74,7 +91,7 @@ class StoreLinkBlock
             'supports' => ['html' => false, 'reusable' => false],
             'editor_script_handles' => [BlockRegister::EDITOR_SCRIPT],
             'render_callback' => [$this, 'render'],
-        ]);
+        ]));
     }
 
     /**
@@ -87,7 +104,7 @@ class StoreLinkBlock
      */
     public function render($attributes)
     {
-        $type = $attributes['listing'];
+        $type = $this->get_type();
         $item = $this->service->find_active_by_id($type, (int) $attributes['id']);
 
         if ($item === null) {

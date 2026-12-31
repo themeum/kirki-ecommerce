@@ -14,7 +14,9 @@ namespace Kirki\Ecommerce\App\Blocks;
 defined('ABSPATH') || exit;
 
 use Kirki\Ecommerce\App\Blocks\MiniCartBlock;
-use Kirki\Ecommerce\App\Blocks\StoreLinkBlock;
+use Kirki\Ecommerce\App\Blocks\ProductBrandLinkBlock;
+use Kirki\Ecommerce\App\Blocks\ProductCategoryLinkBlock;
+use Kirki\Ecommerce\App\Blocks\ProductCollectionLinkBlock;
 use Kirki\Ecommerce\App\Constants\Hooks\WPHookNames;
 use Kirki\Ecommerce\App\Supports\Assets;
 use Kirki\Ecommerce\Framework\Wordpress\ActionHook;
@@ -55,7 +57,9 @@ class BlockRegister
     {
         $this->blocks = [
             MiniCartBlock::class,
-            StoreLinkBlock::class,
+            ProductCategoryLinkBlock::class,
+            ProductBrandLinkBlock::class,
+            ProductCollectionLinkBlock::class,
         ];
 
         ActionHook::add('init', [$this, 'register_editor_script']);

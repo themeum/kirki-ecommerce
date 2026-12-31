@@ -33,11 +33,19 @@ A classic menu item that points to a listing page SHALL keep its connection to t
 - **WHEN** a menu has a custom link to a page that is not a listing page
 - **THEN** its address stays as the merchant saved it
 
-### Requirement: Store Link block
-The block editor SHALL have a **Store Link** block, in a **Kirki eCommerce** block group, that a merchant can add inside the Navigation block and inside its submenus. The merchant SHALL be able to search and select one category, brand or collection, and change the label. The site SHALL show the current address of the selected item. When the item is deleted or not active, or when nothing is selected, the site MUST show nothing for this block.
+### Requirement: Link blocks for the Navigation block
+The block editor SHALL have three link blocks in a **Kirki eCommerce** block group: **Product Category Link**, **Product Brand Link** and **Product Collection Link**. A merchant SHALL be able to add each block inside the Navigation block and inside its submenus. The merchant SHALL be able to search and select one item of the type that the block names, and change the label. A block MUST NOT ask for the type of the link. The site SHALL show the current address of the selected item. When the item is deleted or not active, or when nothing is selected, the site MUST show nothing for this block.
+
+#### Scenario: Find the blocks
+- **WHEN** a merchant opens the block list inside a Navigation block
+- **THEN** the **Kirki eCommerce** group has the three link blocks, each with its own icon
+
+#### Scenario: Select a category
+- **WHEN** a merchant adds a Product Category Link block to the navigation
+- **THEN** the block offers only active categories, and has no field for the type
 
 #### Scenario: Select a collection
-- **WHEN** a merchant adds a Store Link block to the navigation and selects "Winter Sale"
+- **WHEN** a merchant adds a Product Collection Link block to the navigation and selects "Winter Sale"
 - **THEN** the site navigation shows a link "Winter Sale" to `/collections/winter-sale`
 
 #### Scenario: Slug change
@@ -47,6 +55,10 @@ The block editor SHALL have a **Store Link** block, in a **Kirki eCommerce** blo
 #### Scenario: Own label
 - **WHEN** the merchant sets the label "Sale"
 - **THEN** the navigation shows "Sale", also after the collection gets a new title
+
+#### Scenario: Nothing to show
+- **WHEN** a Product Brand Link block has no selected brand, or its brand is deleted or not active
+- **THEN** the site navigation shows nothing for the block
 
 ### Requirement: Links in the admin lists
 Each active row of the Categories, Brands and Collections lists SHALL have the actions **View page** and **Copy link**. **View page** SHALL open the page in a new tab. **Copy link** SHALL copy the full address and confirm it. A row that is not active MUST NOT show these actions.

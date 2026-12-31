@@ -99,13 +99,16 @@ Alternative: an own menu item type. WordPress does not support this in `wp_ajax_
 
 `shortcut:` each box lists all active items in one scrolling list. Add search and pages when a store has too many items for this.
 
-### 9. Navigation block: an own block
+### 9. Navigation block: three own blocks
 
-`kirki-ecommerce/store-link` is a dynamic block with `parent: ['core/navigation', 'core/navigation-submenu']` and the attributes `listing`, `id` and `label`. The editor permits a block in a parent when the block names that parent, although the Navigation block has a fixed list of permitted blocks. The `label` attribute must have `role: 'content'`: WordPress 7.2 handles a template part (such as the header) as a section and permits only blocks with a content attribute in it. Checked by running the editor code of WordPress 6.8 and 7.2 in Node. PHP prints the `<li>` with the core navigation classes and the current address. `BlockRegister` adds the block category **Kirki eCommerce**, and the Store Link and Mini Cart blocks are in it. Both blocks use one editor script, `assets/js/blocks.js`. The Mini Cart block had only `autoRegister`: WordPress 6.8 did not show it, and WordPress 7.2 did not accept it in a header template part. It now has an editor script and `supports.contentRole`. The Navigation block has a fixed list of permitted blocks, so the filter `blocks.registerBlockType` adds the Mini Cart to it, and `block_core_navigation_listable_blocks` prints it as a list item.
+`kirki-ecommerce/product-category-link`, `kirki-ecommerce/product-brand-link` and `kirki-ecommerce/product-collection-link` are dynamic blocks with `parent: ['core/navigation', 'core/navigation-submenu']` and the attributes `id` and `label`. The block name gives the type, so no type is saved. The names have "Product" because WordPress already has a "Category Link" for blog categories in the same list, and because the boxes of decision 8 use the same words. The technical names are saved in the content, so they cannot change after the release.
 
-The editor script searches the existing `/categories`, `/brands` and `/collections` admin endpoints. It uses the `wp.*` globals and no JSX. Vite cannot put it in `site.js`, so `resources/site` gets a second build config, and the build and package scripts must include the new file.
+An abstract `ListingLinkBlock` holds the registration and the output. Three small classes give only the block name, type, title and description. Each block has its own SVG icon, set in the editor script, because PHP accepts only a Dashicon name. In the editor script, one function makes the `edit` component for a type; it also gets the texts of that type. The editor permits a block in a parent when the block names that parent, although the Navigation block has a fixed list of permitted blocks. The `label` attribute must have `role: 'content'`: WordPress 7.2 handles a template part (such as the header) as a section and permits only blocks with a content attribute in it. Checked by running the editor code of WordPress 6.8 and 7.2 in Node. PHP prints the `<li>` with the core navigation classes and the current address. `BlockRegister` adds the block category **Kirki eCommerce**, and the three link blocks and the Mini Cart block are in it. All four blocks use one editor script, `assets/js/blocks.js`. The Mini Cart block had only `autoRegister`: WordPress 6.8 did not show it, and WordPress 7.2 did not accept it in a header template part. It now has an editor script and `supports.contentRole`. The Navigation block has a fixed list of permitted blocks, so the filter `blocks.registerBlockType` adds the Mini Cart to it, and `block_core_navigation_listable_blocks` prints it as a list item.
+
+Each link block searches only its own admin endpoint: `/categories`, `/brands` or `/collections`. It uses the `wp.*` globals and no JSX. Vite cannot put it in `site.js`, so `resources/site` gets a second build config, and the build and package scripts must include the new file.
 
 Rejected alternatives:
+- **One "Store Link" block with a type field.** This was the first version (never released). The name did not tell what the block links to, and the merchant had to select the type first.
 - **A variation of the core Navigation Link block.** With the kind `taxonomy`, WordPress 7.2 binds the address to `core/term-data`. Our ID is not a term ID, so the link would break or point to an unrelated term.
 - **A block without a script (`autoRegister`), as the Mini Cart block was before this change.** It has no searchable selector, and WordPress 6.8 does not show such a block in the editor.
 
@@ -121,7 +124,7 @@ The part of `ProductJsonLd::category_path()` that finds the deepest category mov
 
 - [The new framework version also contains the nested transaction change of 3.5.0, which changes what an outer rollback removes] → Update the framework as its own step, and run the full PHP test suite before other work starts.
 - [The update makes all active categories, brands and collections public] → This is the feature. The changelog and the user guide must say it.
-- [The Store Link block uses editor behaviour that was read only in WordPress 7.2] → Task 6.1 tests it on 6.8 and on the latest version before the full block is built. If it fails, stop and tell the user.
+- [The link blocks use editor behaviour that was checked only by running the editor code of WordPress 6.8 and 7.2 in Node] → Task 6.1 is the user's own check in the editor.
 - [A store whose Shop page slug is `categories`, `brands` or `collections` gets no listing pages for that type] → Existing product addresses are more important. The docs say how to change the Shop page slug.
 - [Content of a plugin that answers requests without WordPress query variables can still be hidden] → The docs name this limit. No known case.
 - [The condition runs the item lookup, and the controller runs it again] → Two small indexed queries, only on listing addresses.
@@ -132,4 +135,4 @@ The part of `ProductJsonLd::category_path()` that finds the deepest category mov
 
 1. Release the framework with `Route::when()`, then raise the minimum version in the plugin.
 2. Release the plugin. There is no migration, no rewrite flush and no setting.
-3. Rollback: install the previous version. The listing addresses then give a 404. Classic menu items keep their last saved address, and the unused meta has no effect. Store Link blocks show nothing.
+3. Rollback: install the previous version. The listing addresses then give a 404. Classic menu items keep their last saved address, and the unused meta has no effect. The link blocks show nothing.

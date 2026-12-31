@@ -43,7 +43,7 @@ PHP tests run with `bash kirki-ecommerce-test unit|integration [--filter=Name]`.
 
 ## 6. Menus
 
-- [ ] 6.1 Build a minimal Store Link block with a fixed link. Ask the user to add it to a Navigation block and to a submenu on WordPress 6.8 and on the latest version. If it cannot be added, stop and tell the user before task 6.4. Note: the editor code of WordPress 6.8 and 7.2, run in Node, accepts the finished block in a header menu and in a submenu. Open: the user's own check in the editor.
+- [ ] 6.1 The user adds the three link blocks to a Navigation block and to a submenu, on WordPress 6.8 and on the latest version. Do this after task 6.13.
 - [x] 6.2 Add the three boxes to **Appearance > Menus**, and the save and setup hooks for menu items (design decision 8).
 - [x] 6.3 Integration tests: each scenario of "Classic menu boxes" and "Classic menu links follow the item", with `wp_update_nav_menu_item()` and `wp_get_nav_menu_items()`; also a pasted listing address.
 - [x] 6.4 Complete the block: attributes, PHP output, and the editor script with type, search, selection and label. Show a clear message when the search request is refused.
@@ -52,6 +52,13 @@ PHP tests run with `bash kirki-ecommerce-test unit|integration [--filter=Name]`.
 - [x] 6.7 Verify: the tests above pass; `npm run typecheck`, `npm run lint` and `npm test` in `resources/site/` pass; the package has the editor script; `npm run typecheck && npm test` in `resources/app/` passes.
 - [x] 6.8 Add the block category **Kirki eCommerce** and put the Store Link and Mini Cart blocks in it. Verify: an integration test, and the editor code of WordPress 6.8 and 7.2.
 - [x] 6.9 Make the Mini Cart block available in the editor of WordPress 6.8 and in header template parts of WordPress 7.2, and inside the Navigation block. Verify: an integration test, and the editor code of both versions.
+
+Tasks 6.4 to 6.8 built one **Store Link** block. Decision of 31 December 2026: three blocks replace it (design decision 9).
+
+- [x] 6.10 Change `StoreLinkBlockTest.php` to `ListingLinkBlocksTest.php` and `store-link.test.ts` to `listing-link.test.ts`, for the three blocks: registration, parents, no `listing` attribute, group, output of each type, slug change, own and escaped label, nothing to show, and the editor texts of each type. `kirki-ecommerce/store-link` is not registered. The tests fail first.
+- [x] 6.11 Replace `StoreLinkBlock` with the abstract `ListingLinkBlock` and the classes `ProductCategoryLinkBlock`, `ProductBrandLinkBlock` and `ProductCollectionLinkBlock`. Register them in `BlockRegister`.
+- [x] 6.12 Change `store-link.ts` to `listing-link.ts`: one function that makes the `edit` component for a type, no **Type** field, and the type name on the search field. Register the three blocks in `index.ts`, and remove `storeLinkIcon` from `icons.ts`. Keep the Mini Cart icon.
+- [x] 6.13 Update `docs/storefront-listing-pages.md` and the user guide. Verify: the tests of 6.10 pass; the PHP unit and integration suites and phpcs pass; the build, `npm run typecheck`, `npm run lint` and `npm test` in `resources/site/` pass; the editor code of WordPress 6.8 and 7.2 accepts the three blocks in a header menu and in a submenu; no "Store Link" text is left outside this change; `npm run typecheck && npm test` in `resources/app/` passes; `openspec validate add-storefront-listing-pages --strict` passes.
 
 ## 7. Admin lists
 

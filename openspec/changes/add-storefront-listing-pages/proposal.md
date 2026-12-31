@@ -9,7 +9,7 @@ Merchants organise products into categories, brands and collections, but shopper
 - **Contextual product addresses:** a product opened from a listing page uses `/{listing address}/products/{product-slug}`. The breadcrumb names that listing. When the product is not in the listing, the address redirects (301) to the permanent address.
 - **Permanent address:** it stays `/{shop-page-slug}/{product-slug}`, and it is the canonical address on every product page. This replaces `/products/{slug}` in the team PDF of 29 December 2026.
 - **Product breadcrumb:** on the permanent address, it changes from Home > Shop > product to Home > category > product, with the deepest assigned category. This is visible on existing stores.
-- **Menus:** three boxes in **Appearance > Menus**, a **Store Link** block for the Navigation block, and **View page** and **Copy link** actions in the three admin lists.
+- **Menus:** three boxes in **Appearance > Menus**, the blocks **Product Category Link**, **Product Brand Link** and **Product Collection Link** for the Navigation block, and **View page** and **Copy link** actions in the three admin lists.
 - **SEO:** listing pages print a title, description, canonical link and social tags. An empty listing gets `noindex`.
 - **Existing content wins:** when a published WordPress page, post or term already uses an address, the update does not hide it.
 - **Framework first:** `themeum/framework` gets a way for a site route to decline a request. Today a matched route always takes the request, so the previous point is not possible.
@@ -30,7 +30,7 @@ Out of scope: back link and next/previous, redirects from old slugs, sitemap ent
 ## Impact
 
 - **Framework (`themeum/framework`, separate repository):** a new route condition in `Route` and `SiteRouter`. It needs a framework release, and then a new minimum version in `composer.json`.
-- **PHP:** `routes/site.php`, the site and API `SiteController`, `Url`, product SEO head hooks, a new listing service, menu hooks and a block.
+- **PHP:** `routes/site.php`, the site and API `SiteController`, `Url`, product SEO head hooks, a new listing service, menu hooks and three link blocks.
 - **Views and storefront assets:** a new listing view, `shop/single.php` (breadcrumb), small optional inputs in the shop parts, `resources/site` (listing styles, the list API address, a new editor script).
 - **Admin app:** the category, brand and collection tables and their catalog schemas.
 - **API (additions only):** `GET /shop/products` accepts `listing` and `listing_slug`. The category, brand and collection responses get `url`. The categories in the product response get `slug` and `is_active`.

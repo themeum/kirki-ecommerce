@@ -110,17 +110,27 @@ The menu item stays connected to the category, brand or collection:
 
 1. Go to **Appearance > Editor** and select the **Navigation** block of your header.
 2. Click **+** in the menu. If a link panel opens, click **Add block**.
-3. Click **Browse all** and select **Store Link** in the **Kirki eCommerce** group,
-   or search for it. The short list in step 2 does not show all blocks.
-4. Select the **Type** and the **Page**. Fill **Label** only if you want a text
+3. Click **Browse all** and select a block in the **Kirki eCommerce** group, or
+   search for it. The short list in step 2 does not show all blocks.
+
+   | Block | Links to |
+   |---|---|
+   | **Product Category Link** | A category page |
+   | **Product Brand Link** | A brand page |
+   | **Product Collection Link** | A collection page |
+
+4. Select the category, brand or collection. Fill **Label** only if you want a text
    other than the current name. To open these fields again, click the link.
 5. Save.
 
-You can add the block to a submenu too. It is only available inside a Navigation
+The **Category Link** block of WordPress is a different block. It links to a
+category of blog posts.
+
+You can add the blocks to a submenu too. They are only available inside a Navigation
 block. The site always uses the current address and name. When nothing is selected,
 or the item is not active or deleted, the site shows nothing for the block.
 
-Only a user who can manage Kirki eCommerce can select a page. Other users see a
+Only a user who can manage Kirki eCommerce can select an item. Other users see a
 message in the block.
 
 ---
@@ -168,7 +178,7 @@ menu item, with a value such as `brands:12`.
 - Slugs with letters outside the Latin alphabet (for example Japanese or Bengali)
   do not work. The product pages have the same limit. Use Latin letters in the slug.
 - The menu boxes show all active items in one list, without a search.
-- The Store Link block does not mark the link of the current page.
+- The three link blocks do not mark the link of the current page.
 
 ---
 
