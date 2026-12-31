@@ -53,6 +53,7 @@ class ActionFactory
         'submit-review'        => SubmitReviewAction::class,
         'delete-review'        => DeleteReviewAction::class,
         'edit-review'          => EditReviewAction::class,
+        'review-order-link'    => ReviewOrderLinkAction::class,
     ];
 
     public static function make(array $element): EcomAction

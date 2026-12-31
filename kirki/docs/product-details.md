@@ -261,6 +261,7 @@ ordinary div: Ratings & reviews (tag section)
 ├─ ordinary div: Header
 │  ├─ ordinary text: "Ratings & reviews" (h2)
 │  └─ submit-review action: action-state write / login / blocked (blocked holds a review-notice meta)
+├─ ordinary div: Open order notice (condition has_open_order): icon, text, review-order-link action (tag a) with a review-order meta
 ├─ ordinary div: Rating summary
 │  ├─ ordinary div: Score: rating-average meta, rating meta (5 SVG stars), rating-count meta
 │  └─ filter-rating wrapper (key review_rating) → filter-rating items → filter-rating-item instance
@@ -268,7 +269,7 @@ ordinary div: Ratings & reviews (tag section)
 │  ├─ filter-list wrapper (key review_filter: All, Verified, 5 stars, Critical) → filter-list-item instance
 │  └─ sort wrapper (key review_sort) → sort-item instance
 ├─ collection kirki_ecommerce_reviews (inherit, 5 per page, load more)
-│  └─ item: author, verified badge (condition is_verified), date, rating meta, title, text,
+│  └─ item: author, verified badge (condition is_verified), pending badge (condition is_pending), date, rating meta, title, text,
 │     row with edit-review and delete-review actions (condition is_mine), store reply (condition has_reply); Kirki text bound to the review fields
 └─ review form (kirki-ecom-form type review; condition can_review or has_own_review)
 ```

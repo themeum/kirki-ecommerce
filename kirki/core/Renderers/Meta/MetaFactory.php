@@ -77,6 +77,7 @@ class MetaFactory
         'rating-label'    => FieldMeta::class,
         'form-message'    => FieldMeta::class,
         'review-notice'   => ReviewNoticeMeta::class,
+        'review-order'    => ReviewOrderMeta::class,
     ];
 
     public static function make(array $element): EcomMeta

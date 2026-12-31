@@ -117,7 +117,7 @@
 			"className": "",
 			"parentId": "k-vct4added",
 			"styleIds": [
-				"k-vct4stext"
+				"k-vct4stext2"
 			],
 			"visibility": true,
 			"collapse": false,
@@ -173,6 +173,14 @@
 		"k-vct4stext": {
 			"id": "k-vct4stext",
 			"name": "k vct4stext",
+			"type": "class",
+			"variant": {
+				"md": "padding:0px;margin:0px;"
+			}
+		},
+		"k-vct4stext2": {
+			"id": "k-vct4stext2",
+			"name": "k vct4stext2",
 			"type": "class",
 			"variant": {
 				"md": "padding:0px;margin:0px;"
