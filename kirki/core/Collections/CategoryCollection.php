@@ -12,6 +12,8 @@ defined('ABSPATH') || exit;
 
 class CategoryCollection extends CollectionSource
 {
+    const ITEM_TYPE = 'kirki_ecommerce_category';
+
     public function collection_type()
     {
         return 'kirki_ecommerce_categories';
@@ -19,7 +21,7 @@ class CategoryCollection extends CollectionSource
 
     public function item_type()
     {
-        return 'kirki_ecommerce_category';
+        return self::ITEM_TYPE;
     }
 
     public function title()
@@ -64,8 +66,13 @@ class CategoryCollection extends CollectionSource
         );
     }
 
-    public function find_item($id)
+    /**
+     * @param int|string $id     e.g. 12, or 'man' with $column 'slug' (page URL).
+     * @param string     $column 'id' when not given.
+     * @return array|null
+     */
+    public function find_item($id, $column = 'id')
     {
-        return CategoryResource::find((int) $id);
+        return CategoryResource::find('id' === $column ? (int) $id : (string) $id, $column);
     }
 }

@@ -78,12 +78,19 @@ class CategoryResource
     }
 
     /**
-     * @param int $id
-     * @return Category|null null when it does not exist.
+     * An active category, looked up by id, or by another column such as slug (page URL).
+     *
+     * @param int|string $value  e.g. 12, or 'man' with $column 'slug'.
+     * @param string     $column Table column; 'id' when not given.
+     * @return Category|null null when it does not exist or is not active.
      */
-    public static function find(int $id): ?array
+    public static function find($value, string $column = 'id'): ?array
     {
-        $category = CategoryModel::with_count('products')->find($id);
+        if (empty($value) || !class_exists(CategoryModel::class)) {
+            return null;
+        }
+
+        $category = CategoryModel::with_count('products')->where($column, $value)->where('is_active', 1)->first();
 
         return $category ? static::to_array($category->to_array()) : null;
     }
