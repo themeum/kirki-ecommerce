@@ -232,6 +232,30 @@ class ProductCollection extends CollectionSource
                     $filters['collection_id'] = (int) $query->parent_id;
                 }
 
+                // Nested (Inherit) in a category page: only that category's own products.
+                if (CategoryCollection::ITEM_TYPE === $query->parent_type && $query->parent_id) {
+                    $categories = [(int) $query->parent_id];
+                    if (isset($filters['category_ids'])) {
+                        $categories = array_values(array_intersect($filters['category_ids'], $categories));
+                    }
+                    if (!$categories) {
+                        return [[], 0];
+                    }
+                    $filters['category_ids'] = $categories;
+                }
+
+                // Nested (Inherit) in a brand page: only that brand's products.
+                if (BrandCollection::ITEM_TYPE === $query->parent_type && $query->parent_id) {
+                    $brands = [(int) $query->parent_id];
+                    if (isset($filters['brand_ids'])) {
+                        $brands = array_values(array_intersect($filters['brand_ids'], $brands));
+                    }
+                    if (!$brands) {
+                        return [[], 0];
+                    }
+                    $filters['brand_ids'] = $brands;
+                }
+
                 // Storefront collection items receive the formatted prices from these product rows.
                 $editor_filters = $this->editor_filters_applied_by_source($query->editor_filters);
 
