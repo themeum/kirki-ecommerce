@@ -15,6 +15,7 @@ POT_FILE="languages/$PLUGIN_SLUG.pot"
 REQUIRED_BUILD_FILES=(
   "assets/manifest.json"
   "assets/js/site.js"
+  "assets/js/blocks.js"
 )
 
 # make-pot already skips node_modules, vendor, tests and *.min.js. These are

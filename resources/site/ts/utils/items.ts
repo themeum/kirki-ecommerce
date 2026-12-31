@@ -23,7 +23,7 @@ export async function fetchItems(
   try {
     const params = new URLSearchParams(window.location.search);
     const result = await apiRequest<ItemsResponse>(
-      `${state.apiUrl}?format=html&${params.toString()}`,
+      `${state.apiUrl}${state.apiUrl.includes('?') ? '&' : '?'}format=html&${params.toString()}`,
     );
 
     if (result && result.success !== false && result.data) {

@@ -7,6 +7,7 @@ export const CategorySchema = z.object({
   parent_id: z.number().nullish(),
   name: z.string(),
   slug: z.string(),
+  url: z.string().nullish(),
   description: z.string().nullish(),
   image: MediaRefSchema.nullish(),
   count: z.number().optional(),

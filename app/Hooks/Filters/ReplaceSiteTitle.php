@@ -17,12 +17,13 @@ use Kirki\Ecommerce\App\Constants\Hooks\WPHookNames;
 use Kirki\Ecommerce\Framework\Route;
 use Kirki\Ecommerce\Framework\Wordpress\BaseHook;
 use Kirki\Ecommerce\Framework\Wordpress\Constants\HookTypes;
+use Kirki\Ecommerce\App\Supports\ListingSeo;
 use Kirki\Ecommerce\App\Supports\Utils;
 
 use function Kirki\Ecommerce\Framework\view_data;
 
 /**
- * Replaces the document title on product, account, login and register pages.
+ * Replaces the document title on product, listing, account, login and register pages.
  *
  * @since 1.0.0
  */
@@ -52,7 +53,7 @@ class ReplaceSiteTitle extends BaseHook
      * Resolve the document title for the current route.
      *
      * Responds to pre_get_document_title. Uses the product SEO title (or its title plus the
-     * site name), or the account, login and register page title plus the site name.
+     * site name), the same for a category, brand or collection page, or the account, login and register page title plus the site name.
      *
      * @since 1.0.0
      *
@@ -73,6 +74,12 @@ class ReplaceSiteTitle extends BaseHook
                     return $product['title'] . ' - ' . $site_name;
                 }
             }
+        }
+
+        $listing_title = ListingSeo::document_title();
+
+        if ($listing_title !== null) {
+            return $listing_title;
         }
 
         // Account routes

@@ -79,6 +79,14 @@ declare global {
         _x: (text: string, context: string, domain?: string) => string;
         sprintf: (format: string, ...args: any[]) => string;
       };
+      // Only in the block editor.
+      apiFetch: any;
+      blockEditor: any;
+      blocks: any;
+      components: any;
+      element: any;
+      hooks: any;
+      serverSideRender: any;
     };
     Alpine: any;
     /** Cart API for themes. See docs/storefront-extension-points.md. */

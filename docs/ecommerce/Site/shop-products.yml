@@ -11,6 +11,14 @@ http:
       value: html
       type: query
       disabled: true
+    - name: listing
+      value: categories
+      type: query
+      disabled: true
+    - name: listing_slug
+      value: denim
+      type: query
+      disabled: true
   auth: inherit
 
 settings:

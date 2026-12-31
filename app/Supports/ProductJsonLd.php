@@ -178,7 +178,6 @@ class ProductJsonLd
     protected static function category_path(array $product)
     {
         $categories = $product['categories'] ?? [];
-        $categories = is_object($categories) && method_exists($categories, 'all') ? $categories->all() : (array) $categories;
         $by_id = [];
 
         foreach ($categories as $category) {
@@ -187,16 +186,7 @@ class ProductJsonLd
             }
         }
 
-        if ($by_id === []) {
-            return '';
-        }
-
-        usort($by_id, function ($first, $second) {
-            return (int) ($second['level'] ?? 0) <=> (int) ($first['level'] ?? 0);
-        });
-
-        $by_id = array_column($by_id, null, 'id');
-        $current = reset($by_id);
+        $current = Utils::get_deepest_category($by_id);
         $names = [];
 
         while ($current) {

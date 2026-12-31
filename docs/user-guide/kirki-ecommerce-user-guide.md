@@ -356,6 +356,31 @@ Use categories, tags, brands and collections to help customers find products.
 
 Deleting a collection does not delete its products.
 
+### Show a category, brand or collection on your site
+
+Every active category, brand and collection has its own page, for example
+`/categories/t-shirts`, `/brands/nike` or `/collections/winter-sale`. A category
+page also shows the products of its sub-categories.
+
+- To see the page, open the row menu in the list and click **View page**.
+- To use the address somewhere else, click **Copy link**.
+
+To add the pages to your menu in a classic theme:
+
+1. Go to **Appearance → Menus**.
+2. Open **Product categories**, **Product brands** or **Product collections**.
+3. Select the items, click **Add to Menu** and save the menu.
+
+To add the pages to your menu in a block theme:
+
+1. Go to **Appearance → Editor** and select the **Navigation** block.
+2. Click **+**, then **Add block**, then **Browse all**.
+3. Select **Store Link** in the **Kirki eCommerce** group.
+4. Select the type and the page, and save.
+
+The menu link follows the item when you change its slug. If you turn the item
+off or delete it, visitors do not see the link.
+
 ---
 
 ## 8. Inventory
@@ -1086,6 +1111,7 @@ theme.
 |---|---|
 | **Shop** | Browse products. Search, filter by category and brand, and sort by price. |
 | **Product page** | See images, choose options (for example, size and color), see stock and add to cart. |
+| **Category, brand and collection pages** | Browse the products of one category, brand or collection. |
 | **Cart** | Change quantities, remove items and apply coupon codes. |
 | **Checkout** | Enter addresses, choose shipping and payment, and place the order. |
 | **Order success / failed** | See the result of the payment. |
@@ -1122,8 +1148,9 @@ Visitors who are not logged in go to the login page when they click the heart.
 A mini cart shows the cart in your site header or sidebar. Add it in one of two
 ways:
 
-- **Block editor:** add the **Mini Cart** block (Kirki eCommerce) to a page, a
-  template or your site header.
+- **Block editor:** click **+**, then **Browse all**, and select **Mini Cart** in
+  the **Kirki eCommerce** group. You can add it to a page, a template, your site
+  header or the menu (the **Navigation** block).
 - **Shortcode:** add this shortcode where you want the mini cart:
 
 ```
