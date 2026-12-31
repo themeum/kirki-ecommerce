@@ -4,8 +4,7 @@
  * - [kirki-ecom-action="submit-review"]: data-ecom-state write scrolls to the review form on the page
  *   and focuses its first field; login goes to the login page; blocked does nothing.
  * - [kirki-ecom-action="edit-review"] ("Change your review", in a review item): scrolls to the review form.
- * - [kirki-ecom-action="delete-review"] data-review-id: the first click shows its confirm state, the second
- *   deletes the review. The confirm state goes back after CONFIRM_TIMEOUT ms.
+ * - Delete opens the review popup. Only its confirmation sends the delete request.
  * - Show more reviews (the review collection's load_more button): loads the next page of the product page
  *   (PAGE_PARAM, ReviewCollection::items()) and appends its reviews. Kirki's own pagination would call its
  *   collection API, which refuses a product page's empty context.
@@ -19,11 +18,12 @@ import { apiRoute } from '../../../utils/apiRoute';
 import { FORM_EVENTS } from '../../customEvents';
 import kirkiPreview from '../../kirki';
 import { fetchFreshPage, getCollections, getTargetCollections, reloadCollection } from '../filter/collections';
-import { INPUT_SELECTOR, REVIEWS_TYPE } from '../filter/constants';
+import { closeGlobalAsset, getGlobalAsset, openMountedAsset } from '../globalAssets/globalAssets';
+import { DELETE_REVIEW_SELECTOR, INPUT_SELECTOR, REVIEWS_TYPE } from '../filter/constants';
 
+const { __ } = window.wp.i18n;
 const SUBMIT_SELECTOR = '[kirki-ecom-action="submit-review"]';
 const EDIT_SELECTOR = '[kirki-ecom-action="edit-review"]';
-const DELETE_SELECTOR = '[kirki-ecom-action="delete-review"]';
 const FORM_SELECTOR = 'form[kirki-ecom-form="review"]';
 const FIELD_SELECTOR = '[kirki-ecom-input]:is(input, textarea, select), [kirki-ecom-input] [tabindex="0"]';
 const REFRESH_SELECTOR = [
@@ -39,17 +39,6 @@ const RATING_FILTER_SELECTOR = '[kirki-ecom-wrapper="filter-rating"][data-filter
 const LOAD_MORE_SELECTOR = '[data-kirki-pagination] [data-kirki-type="load_more"]';
 const WRAPPER_SELECTOR = '[kirki-collection="wrapper"]';
 const PAGE_PARAM = 'review_page'; // ReviewCollection::PAGE_PARAM
-const CONFIRM_TIMEOUT = 5000;
-
-/** Shows one state of a stateful action (its data-action-state children). */
-const setState = (action, state) => {
-	action.dataset.ecomState = state;
-	action.querySelectorAll('[data-action-state]').forEach((item) => {
-		if (item.closest('[kirki-ecom-action]') !== action) return;
-		if (item.dataset.actionState === state) item.removeAttribute('data-element_hide');
-		else item.setAttribute('data-element_hide', 'true');
-	});
-};
 
 const goToForm = () => {
 	const form = document.querySelector(FORM_SELECTOR);
@@ -140,26 +129,73 @@ const loadMoreReviews = async (button) => {
 	}
 };
 
-const deleteReview = async (action) => {
+const deleteReview = async (action, container, confirm, errorMessage) => {
 	const { nonce } = window.wp_kirki_ecommerce || {};
 	const { method, url } = apiRoute('reviews.delete', { id: action.dataset.reviewId });
 	const headers = { Accept: 'application/json' };
 	if (nonce) headers['X-WP-Nonce'] = nonce;
 
+	if (errorMessage) errorMessage.textContent = '';
 	action.setAttribute('aria-busy', 'true');
+	container.setAttribute('aria-busy', 'true');
+	confirm.disabled = true;
+
 	try {
 		const response = await fetch(url, { method, credentials: 'same-origin', headers });
 		if (!response.ok) throw new Error(`Review delete failed: ${response.status}`);
+	} catch (error) {
+		action.removeAttribute('aria-busy');
+		console.error(error);
+		if (errorMessage) {
+			errorMessage.textContent = __('Could not delete your review. Please try again.', 'kirki-ecommerce');
+		}
+		return;
+	} finally {
+		container.removeAttribute('aria-busy');
+		confirm.disabled = false;
+	}
+
+	try {
+		closeGlobalAsset(action.dataset.ecomPopup);
 		await refreshReviews();
 	} catch (error) {
 		console.error(error);
-		setState(action, 'default');
+		const message = document.createElement('p');
+		message.setAttribute('role', 'alert');
+		message.textContent = __('Your review was deleted. Reload the page to see the updated reviews.', 'kirki-ecommerce');
+		if (action.isConnected) {
+			action.replaceWith(message);
+		} else {
+			document.querySelector(FORM_SELECTOR)?.before(message);
+		}
 	} finally {
 		action.removeAttribute('aria-busy');
 	}
 };
 
-const confirmTimers = new WeakMap();
+const openDeletePopup = (action) => {
+	const assetId = action.dataset.ecomPopup;
+	if (!assetId) return;
+
+	const container = getGlobalAsset(assetId);
+	const popup = container?.querySelector('[kirki-ecom-wrapper="delete-review"]');
+	const confirm = popup?.querySelector('[data-ecom-confirm]');
+	if (!confirm || container.hasAttribute('data-open')) return;
+
+	// Older popups may have had their error block switched off.
+	const errorMessage = popup.querySelector('[kirki-ecom-meta="popup-error"]') || document.createElement('div');
+	if (!errorMessage.parentNode) {
+		errorMessage.setAttribute('role', 'alert');
+		confirm.before(errorMessage);
+	}
+	const onConfirm = () => deleteReview(action, container, confirm, errorMessage);
+	confirm.addEventListener('click', onConfirm);
+	openMountedAsset(assetId, container, action, () => {
+		confirm.removeEventListener('click', onConfirm);
+		if (errorMessage) errorMessage.textContent = '';
+	});
+	popup.querySelector('[data-ecom-cancel]')?.focus();
+};
 
 const handleClick = (event) => {
 	const target = event.target instanceof Element ? event.target : null;
@@ -192,19 +228,10 @@ const handleClick = (event) => {
 		return;
 	}
 
-	const remove = target?.closest(DELETE_SELECTOR);
+	const remove = target?.closest(DELETE_REVIEW_SELECTOR);
 	if (!remove || !remove.dataset.reviewId || remove.getAttribute('aria-busy') === 'true') return;
 	event.preventDefault();
-	clearTimeout(confirmTimers.get(remove));
-	if (remove.dataset.ecomState !== 'confirm') {
-		setState(remove, 'confirm');
-		confirmTimers.set(
-			remove,
-			setTimeout(() => setState(remove, 'default'), CONFIRM_TIMEOUT),
-		);
-		return;
-	}
-	deleteReview(remove);
+	openDeletePopup(remove);
 };
 
 document.addEventListener('click', handleClick, true);
