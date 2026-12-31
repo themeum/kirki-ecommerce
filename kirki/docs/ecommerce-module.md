@@ -109,7 +109,7 @@ kirki/
     KirkiCore.php                   bootstrap(): module constants and every add_action / add_filter
     Asset.php                       Editor and preview scripts (wp_kirki_ecommerce), is_editor()
     LibraryProvider.php             Registers the kirki-ecommerce library source
-    TemplateInclude.php             Store pages render their utility page; page type constants
+    TemplateInclude.php             Store pages (utility and item pages) render their template; page type constants
     Http/Controllers/               FilterController, GlobalAssetController, LibraryAssetController
     GlobalAssets/                   Global asset registry and renderer
     ElementGenerator.php            Dispatches ecommerce source elements
@@ -353,6 +353,39 @@ is involved in finding the products:
   collection shows any products as a preview.
 - Right panel (`EcomWrapper/CustomSettings/RelatedProductsSettings.js`): Products (the collection's `items`) and
   Current product (its `inherit`). Sort, filters and relation stay in the collection's own options popover.
+
+### Category, brand and collection pages
+
+Pages > Ecommerce has three more page types next to Products and Cart: Category, Brand and Collection. Each is a `kirki_template`
+with a `single` condition on `kirki_ecommerce_categories`, `kirki_ecommerce_brands` or
+`kirki_ecommerce_store_collections`, like Product details, so the editor has the item selector and SEO from the item.
+Each has a starter template (`assets/pages/products/<category|brand|collection>/standard/package.zip`, made from the Storefront page): the item's name and description, a search box, a sort, the filters and a Products collection with relation Inherit. The brand page leaves out the brand filter; the mobile filter drawer is not part of the starters. The thumbnails are copies of the Storefront thumbnail for now.
+
+- **URLs** are served by the module, the plugin is not changed: `/categories/{slug}`, `/brands/{slug}` and
+  `/collections/{slug}`. `ItemPageUrls::intercept_request()` (`parse_request`, priority 5) matches the path and
+  replaces the query vars with `kirki_ecommerce_item_page` (the condition type) and `kirki_ecommerce_p_slug`, as the
+  plugin's router does for its own routes. No rewrite rule is added, so there is nothing to flush; pretty permalinks are
+  needed. The module takes the URL only when a template for the type is published and an active item has the slug. In
+  every other case it does nothing and WordPress answers as before: a 404 for an unknown or inactive slug or a store
+  without a template, and a published WordPress page with the slug `categories`, `brands` or `collections` is shown.
+- `TemplateInclude::ITEM_PAGES` maps a condition type to its collection source and its URL prefix (a product page keeps
+  the plugin's view). On `template_include` the module renders the published template of that condition type
+  (`find_template($type)`) for the item found by the URL slug (`find_item($slug, 'slug')`, active items only), with
+  `itemType` and the item as render options, as for a product.
+- Inherit: a Products collection with relation Inherit inside the page lists the item's products
+  (`ProductCollection::items()`): a category page lists the products of the category only (not its child categories'; the
+  category filter, which lists every category that has products, leads to the others), a brand page the products of the brand, a collection page the products of the collection. Visitor filters
+  (`filter[category]`, `filter[brand]`) narrow that list, they do not widen it. An item with no products is still a
+  page: the Products collection shows its own empty state.
+- Editor: the Category page's item selector lists the active categories that have a published product of their own,
+  through `CategoryResource::with_products()`. A child shows its parent's name when the parent is listed too
+  ("Man / Jacket"). A parent with products only in its sub categories is not listed and not shown before a child. The first one is also the default preview. The shop's category filter is separate: it builds its tree from
+  `CategoryResource::all()` (`FilterCategoryItems`).
+- SEO: the template's SEO title and description are dynamic values of the item (`seoSettings` in `src/main.js`). A
+  template with a cleared SEO title gets the item's SEO title, else its title (`default_document_title()`).
+- Where this differs from the product page: the URLs are the module's, not the plugin's (when the plugin ships its own
+  category, brand and collection pages, one side must give way: the code is `ItemPageUrls.php` and blocks marked `MODULE URLS`; its header lists the steps to switch to the plugin's URLs, and `ITEM_PAGES` has the `PLUGIN URLS` lines ready to uncomment). No nested
+  category URLs (`/categories/man/shirts`), no editable prefixes and no index pages (`/categories`).
 
 ### Filters and sorts
 
