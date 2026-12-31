@@ -17,9 +17,10 @@ const POPUP_TYPES = [
 
 /**
  * The global asset a review button opens (settings.popup, core/Renderers/Actions/SubmitReviewAction.php and
- * EditReviewAction.php), and a link to edit it in Library Edit. Like QuickViewSettings.
+ * EditReviewAction.php), and a link to edit it in Library Edit, on the variant the button shows (variant: '' for
+ * the base popup, 'inline' for the edit button, EditReviewAction::INLINE_VARIANT). Like QuickViewSettings.
  */
-const ReviewPopupSettings = () => {
+const ReviewPopupSettings = ({ variant = '' }) => {
 	const [popover, setPopover] = useState(false);
 	const elementId = kirki.getSelectedElementId();
 	const element = kirki.getCanvasElement(elementId);
@@ -36,7 +37,7 @@ const ReviewPopupSettings = () => {
 
 	const editPopup = async () => {
 		try {
-			await openEcommerceLibraryAssetEdit(popup);
+			await openEcommerceLibraryAssetEdit(popup, variant);
 		} catch (error) {
 			kirki.showToastMessage('error', error.message || __('Unable to open the library asset.', 'kirki-ecommerce'));
 		}
@@ -95,5 +96,8 @@ export const SubmitReviewSettings = () => (
 		<ReviewPopupSettings />
 	</>
 );
+
+/** "Change your review": the popup asset, whose inline variant it shows in place of the review. */
+export const EditReviewSettings = () => <ReviewPopupSettings variant="inline" />;
 
 export default ReviewPopupSettings;

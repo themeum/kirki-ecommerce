@@ -270,9 +270,10 @@ ordinary div: Ratings & reviews (tag section)
 │  └─ sort wrapper (key review_sort) → sort-item instance
 ├─ collection kirki_ecommerce_reviews (inherit, 5 per page, load more)
 │  └─ item: author, verified badge (condition is_verified), date, rating meta, title, text,
-│     row with edit-review (settings.popup review-form-popup) and delete-review actions (condition is_mine),
+│     row with edit-review (settings.popup review-form-popup; its inline variant shows in place of the review)
+│     and delete-review actions (condition is_mine),
 │     store reply (condition has_reply); Kirki text bound to the review fields
-└─ (no review form: write and edit open the review-form-popup global asset)
+└─ (no review form: write opens the review-form-popup global asset; edit shows its inline variant in the item)
 ```
 
 The three filter wrappers link the collection by `collectionFilter.collectionId`. How each part works: the

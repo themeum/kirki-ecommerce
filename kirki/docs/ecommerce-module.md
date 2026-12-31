@@ -580,7 +580,8 @@ Product page (template, itemType kirki_ecommerce_product)
 │  └─ blocked state: kirki-ecom-meta review-notice   the plugin's text of the reason
 ├─ collection kirki_ecommerce_reviews       relation "Inherit": the page's product
 │  └─ item: Kirki text bound to the review fields; instance rating-stars (the review's rating);
-│     row "Review actions" (condition is_mine): kirki-ecom-action edit-review ("Change your review"),
+│     row "Review actions" (condition is_mine): kirki-ecom-action edit-review ("Change your review",
+│     settings.popup review-form-popup: its inline variant renders hidden after it),
 │     kirki-ecom-action delete-review       states default / confirm
 └─ (no review form on the page: it is in the review-form-popup global asset)
 
@@ -592,6 +593,14 @@ global asset review-form-popup (assets/presets/templates/review-form-popup/, Rev
    ├─ kirki-ecom-wrapper review-form-popup   state: submitting   the same form, one input per field, and a "Submitting…" bar
    ├─ kirki-ecom-wrapper review-form-popup   state: success   the success design and a form-cancel "Done" (no form element)
    └─ kirki-ecom-wrapper review-form-popup   state: fail      the error design and a form-retry "Try again" (no form element)
+
+variant inline ("Inline edit", templates/review-form-popup/inline.json): the same 4 states with no wrapper, overlay,
+content box or close button, heading "Edit your review"
+└─ states
+   ├─ kirki-ecom-form type: review   state: default
+   ├─ kirki-ecom-form type: review   state: submitting
+   ├─ div Success state              state: success
+   └─ div Fail state                 state: fail
 ```
 
 Prebuilts (Insert panel > Product > "Rating & Review", `assets/prebuilts/product/reviews/elements/`, generated as
@@ -661,7 +670,14 @@ section under its product row. The rating filter rows stay the library assets `f
   review form on the page, as on pages built before the popup.
 - Change your review (`EditReviewAction`, type `edit-review`): a button inside each review item, beside Delete,
   in a row with the condition `is_mine`. A click opens the same popup (`settings.popup`); its live render holds the
-  visitor's review.
+  visitor's review. It does not open the popup: it renders the `inline` variant of that asset
+  (`EditReviewAction::INLINE_VARIANT`; the write button opens the base variant) hidden right after itself, in a
+  `data-ecom-inline-form` container, as any library asset variant renders (`FormInstance`, all states, the saved
+  review filled in), and prints no `data-ecom-popup`. A click hides the review item's parts and shows the form in
+  the item (`review.js`); Cancel and Done hide it and show the review again. After a save the success state shows
+  for `SUCCESS_CLOSE_DELAY`, then the reviews reload, which replaces the item with the updated review and a new
+  hidden form. Its Edit response component button opens the `inline` variant in Library Edit. There is no
+  setting for this.
 - Review form popup (`review-form-popup`, a global asset like `quick-view-popup`; `GlobalAssetReadme.md`): the footer
   holds the hidden copy, `openGlobalAsset()` loads it with `GET /global-assets/review-form-popup?product_id=`, and
   `GlobalAssetController` passes the product, so the form sets its endpoint and the saved review itself. Settings in

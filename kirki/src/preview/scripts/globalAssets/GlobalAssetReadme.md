@@ -233,6 +233,10 @@ form. It follows the quick view popup:
    shows the state of the answer. `submitting` has its own copy of the form, filled with the typed values before it shows.
 5. After `kirki:ecom-form-submitted` (type `review`) inside it, `review.js` waits 2.5 seconds on the success state,
    calls `closeGlobalAsset()`, and on `kirki:ecom-global-asset-close` reloads the reviews.
+6. The asset has a second variant, `inline`, with no wrapper: it is not opened as a global asset. The `edit-review`
+   button always renders it in place, hidden (`EditReviewAction`, `data-ecom-inline-form`), and so neither prints
+   `data-ecom-popup` nor puts the popup in the footer; only `submit-review` opens the base variant as a popup. `form.js` finds its states in that
+   container as it does in the popup.
 
 ---
 
