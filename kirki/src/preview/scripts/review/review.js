@@ -182,7 +182,12 @@ const openDeletePopup = (action) => {
 	const confirm = popup?.querySelector('[data-ecom-confirm]');
 	if (!confirm || container.hasAttribute('data-open')) return;
 
-	const errorMessage = popup.querySelector('[kirki-ecom-meta="popup-error"]');
+	// Older popups may have had their error block switched off.
+	const errorMessage = popup.querySelector('[kirki-ecom-meta="popup-error"]') || document.createElement('div');
+	if (!errorMessage.parentNode) {
+		errorMessage.setAttribute('role', 'alert');
+		confirm.before(errorMessage);
+	}
 	const onConfirm = () => deleteReview(action, container, confirm, errorMessage);
 	confirm.addEventListener('click', onConfirm);
 	openMountedAsset(assetId, container, action, () => {

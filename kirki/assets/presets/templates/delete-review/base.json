@@ -38,8 +38,7 @@
 				"settings": {
 					"closeOnClickOutside": true,
 					"closeButton": true,
-					"overlayBackground": true,
-					"errorMessage": true
+					"overlayBackground": true
 				}
 			},
 			"className": "",

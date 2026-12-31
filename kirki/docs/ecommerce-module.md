@@ -659,9 +659,9 @@ section under its product row. The rating filter rows stay the library assets `f
   its missing footer asset from the same page response.
   In Library Edit, select the wrapper to change its settings. **Close when click outside** controls backdrop clicks.
   **Close button** shows the header close icon. **Overlay background** adds or removes the editable overlay meta.
-  **Error message** adds or removes the editable **Popup error** meta. Turning it back on restores the default styling.
+  Select **Popup error** to style the failure message.
   Cancel and Escape dismiss the idle popup. Only `data-ecom-confirm` sends `reviews.delete`. The popup
-  stays open on failure and enables Delete for retry. With **Error message** enabled, the error appears below the confirmation text. If the asset is unavailable, the action sends no delete request.
+  stays open on failure and enables Delete for retry. The default popup shows the error below the confirmation text. If the asset is unavailable, the action sends no delete request.
 - A review collection is reloaded from the page, not from Kirki's collection endpoint: a product page has no Kirki
   context (`context: []`), so that endpoint answers 403. `reloadCollection()` (`filter/collections.js`) fetches the
   page, whose server render reads the URL's `filter[...]`, and swaps the collection element by its Kirki id. The URL

@@ -116,36 +116,6 @@ const toggleMeta = (enabled, elementId, getElement) => {
 	}
 };
 
-export const findPopupError = (popup) =>
-	findDescendant(popup, (element) => element.name === 'kirki-ecom-meta' && element.properties?.type === 'popup-error');
-
-export const togglePopupError = (wrapperId, enabled) => {
-	const { kirki } = window;
-	const popup = kirki.getCanvasElement(wrapperId);
-	if (!popup) return;
-
-	const error = findPopupError(popup);
-	toggleMeta(enabled, error?.id, () => {
-		const card = (popup.children || []).map((id) => kirki.getCanvasElement(id)).find((child) => child?.name === 'div');
-		const sections = (card?.children || []).map((id) => kirki.getCanvasElement(id));
-		// The delete popup's card contains Header, Body and Actions in that order.
-		const body = sections.find((section) => section?.customTitle === 'Body')
-			|| (sections.length === 3 && sections[1]?.name === 'div' ? sections[1] : null);
-		const message = findDescendant(body || card, (element) => element.name === 'text');
-		const parent = message ? kirki.getCanvasElement(message.parentId) : body || card;
-		return {
-			title: __('Popup error', 'kirki-ecommerce'),
-			parentId: parent?.id,
-			index: message ? parent?.children.indexOf(message.id) + 1 : parent?.children?.length ?? 0,
-			properties: {
-				type: 'popup-error',
-				contents: [__('Could not delete your review. Please try again.', 'kirki-ecommerce')],
-			},
-			styleVariant: { md: 'font-family:Inter;font-size:13px;line-height:20px;color:#b91c1c;' },
-		};
-	});
-};
-
 const findOverlayMeta = (wrapper) =>
 	(wrapper.children || []).find((id) => {
 		const child = window.kirki.getCanvasElement(id);
