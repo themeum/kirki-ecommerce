@@ -363,7 +363,7 @@ carries the URL of its preset in `assets/presets/templates/collection-filters/` 
 
 ```text
 kirki-ecom-wrapper   type: filter-category      properties.collectionFilter = { collectionId, type, key,
-├─ text (heading)                                  overflow, limit, limitEnabled, accordion }
+├─ text (heading)                                  overflow, limit, limitEnabled, accordion, single }
 ├─ kirki-ecom-items  type: filter-category      one page of options
 │  └─ instance       assetId: filter-category-item   rendered once per option, inside a
 │                                                    kirki-ecom-item type filter-category (FilterItem)
@@ -420,6 +420,9 @@ Rendering (all through the existing factories):
   (`CollectionRegistry::sort_options()`), else the product sorts. `SortLabelMeta` reads the same list.
 - Single choice: the options of the wrapper types in `FilterItems::SINGLE_CHOICE_TYPES` (`sort`, `filter-rating`) are
   radios (`FilterItems::context()` `single`, `FilterAction`), so one value is picked at a time.
+- "Single choice" setting (`collectionFilter.single`, on unless saved as `false`; category, brand, color and list
+  filters): the options stay checkboxes, so a second click clears the pick. `FilterWrapper` adds
+  `data-single="true"` and `events/handleChange.js` unticks the other options.
 - Parent item: on the product page `FilterWrapper` puts the product's id in the context (`parent_id`) and in
   `data-parent-id`; the script sends it back as `parentId` to `/filters/render`, so a filter of the product's reviews
   can count them.
@@ -431,8 +434,8 @@ from settings and the item asset reference only (no page blocks), so it is publi
 re-rendered) go in one `POST /filters/render-batch` (`{items: [{id, ...params}]}` => `[{id, data}]`, `data` null for an
 item that fails; at most 20 per request from the script, 50 accepted by the server).
 
-Editor: the wrapper's right-panel settings (`EcomWrapper/CustomSettings/FilterSettings.js`) are By, Overflow, Limit
-and Accordion (categories only). Changing By between option filters switches the wrapper type, its items type and
+Editor: the wrapper's right-panel settings (`EcomWrapper/CustomSettings/FilterSettings.js`) are By, Overflow, Limit,
+Single choice and Accordion (categories only). Changing By between option filters switches the wrapper type, its items type and
 the instance's asset together.
 
 Frontend (`src/preview/scripts/filter/filter.js`): a filter works wherever it is on the page.
@@ -440,6 +443,9 @@ Frontend (`src/preview/scripts/filter/filter.js`): a filter works wherever it is
 - A filter applies to the collection it links (`data-collection-id`, from `collectionFilter.collectionId`), of any
   source, or to every product collection of the page when it has no link or the link is not on the page (e.g. a
   filter inside a library asset): `collections.js` `getTargetCollections()`.
+- A slider in dynamic mode with products is a product collection too: a filter can link it, and an unlinked filter
+  applies to it. `swapCollection()` restarts it after a re-render (`src/preview/kirki.js` `restartSlider()`). The
+  product search skips sliders, which have no empty state.
 - The picked values live in `store.js`, per collection; it is the source of the URL and the collections'
   `externalFilters`. On change: store, every copy of the filter (same key and collections, anywhere on the page,
   `sync.js`), URL, collection re-render, and the options of the filter and its copies.

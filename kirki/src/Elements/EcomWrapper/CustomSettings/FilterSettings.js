@@ -7,13 +7,14 @@ const { __ } = window.wp.i18n;
 
 /**
  * Settings of a filter wrapper (kirki-ecom-wrapper of type filter-*), stored in its
- * properties.collectionFilter: { collectionId, type, key, overflow, limit, limitEnabled, accordion }.
+ * properties.collectionFilter: { collectionId, type, key, overflow, limit, limitEnabled, accordion, single }.
  * Rendered on the server by Renderers/Wrapper/FilterWrapper.php.
  *
  * - By: switches between the filters of its collection's source (CollectionSource::filters()).
  *   Every filter has the same structure (wrapper > items > item asset instance), so the
  *   wrapper type, its items type and the instance's item asset change together.
  * - Overflow, Limit: how many options show and how more load (not for price, which has one).
+ * - Single choice (on by default): picking an option replaces the picked one. Ratings and reviews always do.
  * - Accordion: shows the toggle of options with sub options (categories only).
  */
 
@@ -67,7 +68,9 @@ const loadSources = () => {
  */
 export const loadFilters = async ({ collectionId, key } = {}) => {
 	const sources = await loadSources();
-	const linked = collectionId && kirki.getCanvasElement(collectionId)?.properties?.dynamicContent?.collectionType;
+	const linkedElement = collectionId ? kirki.getCanvasElement(collectionId) : null;
+	const contentKey = linkedElement?.name === 'slider' ? 'dynamicSliderContent' : 'dynamicContent';
+	const linked = linkedElement?.properties?.[contentKey]?.collectionType;
 	const byType = (type) => sources.find((item) => item?.collectionType === type)?.filters || [];
 	if (linked) return byType(linked);
 
@@ -242,6 +245,17 @@ const FilterSettings = () => {
 						</Flex>
 					</Wrapper>
 				</>
+			)}
+
+			{isPaged && type !== 'filter-rating' && !settings.key?.startsWith('review_') && (
+				<Flex align="center" justify="between">
+					<Label name={__('Single choice', 'kirki-ecommerce')} />
+					<ToggleButton
+						key={`${elementId}-single`}
+						defaultChecked={settings.single !== false}
+						onToggleChange={(value) => update({ single: Boolean(value?.checked ?? value) })}
+					/>
+				</Flex>
 			)}
 
 			{type === 'filter-category' && (

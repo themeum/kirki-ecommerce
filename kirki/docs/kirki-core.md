@@ -109,6 +109,8 @@ Detail: `../kirki/.agents/docs/external-collections.md`.
   `?filter[key]=a,b` to the URL and re-renders the collection with `handleCollectionApiCall`.
 - On page load Kirki reads `$_GET['filter']` and passes it to the source as `CollectionQuery::$visitor_filters`,
   only for the collections that a filter element links (`app/ExternalCollections/UrlFilterTargets.php`).
+- A dynamic slider works as a collection here: Kirki lists it in `kirkiCollections` and offers "Filter & sort" on it.
+  Its settings are in `kirkiSliders`, and `window.loadSliderUsingElementID()` restarts it after a re-render.
 - Kirki owns nothing else: the module owns the presets, rendering, scripts and settings.
 
 ## Library assets

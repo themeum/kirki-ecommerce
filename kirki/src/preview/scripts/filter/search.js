@@ -4,11 +4,15 @@
  *
  * A search sets ?q=, one value for the whole page: Kirki sends it with every collection render and page of every
  * collection. So a search re-renders every product collection of the page, then the chips and counts, which read
- * ?q= too, and every search box shows the same text. Imported once from filter.js.
+ * ?q= too, and every search box shows the same text. Product sliders are left alone: they have no empty state, so
+ * a search without results would blank them. Imported once from filter.js.
  */
+import { isSlider } from '../../kirki';
 import { getCollections, getProductCollections, reloadCollection } from './collections';
 import { refreshSummaries } from './summary';
 import { SEARCH_CLEAR_SELECTOR, SEARCH_INPUT_SELECTOR, SEARCH_PARAM, SEARCH_SELECTOR } from './constants';
+
+const getSearchedCollections = () => getProductCollections().filter((collectionId) => !isSlider(collectionId));
 
 const getSearch = () => new URL(window.location.href).searchParams.get(SEARCH_PARAM) || '';
 
@@ -56,7 +60,7 @@ const applySearch = (text) => {
 		syncClearButton(other);
 	});
 
-	getProductCollections().forEach(reloadCollection);
+	getSearchedCollections().forEach((collectionId) => reloadCollection(collectionId));
 	refreshSummaries();
 };
 
@@ -95,7 +99,7 @@ document.addEventListener('click', (event) => {
 export const initSearch = () => {
 	if (!getSearch()) return;
 
-	getProductCollections().forEach((collectionId) => {
+	getSearchedCollections().forEach((collectionId) => {
 		if (!getCollections()[collectionId]?.isSearchableCollection) reloadCollection(collectionId);
 	});
 };
