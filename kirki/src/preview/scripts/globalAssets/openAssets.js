@@ -4,6 +4,9 @@
  */
 export const openAssets = new Map();
 
+/** Only a busy container blocks dismissal. Its contents can load independently. */
+export const isBusyAsset = (container) => container.getAttribute('aria-busy') === 'true';
+
 /**
  * Calls onDismiss after the given seconds, if the asset is still open.
  *
