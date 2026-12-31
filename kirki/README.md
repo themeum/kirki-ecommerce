@@ -55,7 +55,7 @@ kirki/
       {Product,Category,Brand,Wishlist,Review}Collection.php
     VisibilityConditions.php        Visibility conditions on review data (source kirki-ecommerce)
     Renderers/
-      Actions/                      ActionFactory and action renderers; Base/StatefulAction (submit-review), edit-review, delete-review
+      Actions/                      ActionFactory and action renderers; Base/StatefulAction (submit-review, delete-review), edit-review
       Form/                         FormFactory; kirki-ecom-form (Base/EcomForm, ReviewForm)
       Input/                        InputFactory; kirki-ecom-input (Base/EcomInput, RatingInput)
       Instance/                     InstanceFactory; ecommerce library instances by assetId
@@ -144,7 +144,7 @@ Use ordinary Kirki nodes for editable layout and static text. Use ecommerce node
 
 All ecommerce frontend rendering goes through `core/ElementGenerator.php` and the ecommerce elements. When you add or change rendering:
 
-- Make the data-bound parts of a template ecommerce elements: `kirki-ecom-item`, `kirki-ecom-items`, `kirki-ecom-meta`, `kirki-ecom-action` or `kirki-ecom-wrapper`, with `source: "KirkiEcommerce"`. Use ordinary Kirki nodes only for layout and static text.
+- Make the data-bound parts of a template ecommerce elements: `kirki-ecom-item`, `kirki-ecom-items`, `kirki-ecom-meta`, `kirki-ecom-action`, or `kirki-ecom-wrapper`, with `source: "KirkiEcommerce"`. Use ordinary Kirki nodes only for layout and static text.
 - Fill in data inside the element's renderer, from the render options. If no element type fits, add one: a renderer class extending the kind's `Base\*` class, listed in its factory.
 - When child renderers need context from a containing ecommerce element, put it in `$props['options']` in the parent's `render()` before calling `parent::render()`. The render options then reach its children, as `CartItem` passes `kirki_ecommerce_product` to each cart line. Gallery children should read settings from `$options['kirki_ecommerce_gallery']`, supplied by `GalleryItems`, rather than walking `parentId` to find the gallery. A nested gallery supplies its own settings to its children. Editor components may still look up ancestors in the canvas store because they do not receive PHP render options.
 - Before reading a product field or deriving a value in another renderer, check whether an existing renderer already exposes it. Reuse its public data helper so both renderers follow the same source and fallback rules. `GalleryItems` calls `ProductImageItem::images()` and `selected_index()`; `ProductPriceInstance` calls `SalePriceMeta::sale_price()`, and `DiscountAmountMeta` calls both `RegularPriceMeta::regular_price()` and `SalePriceMeta::sale_price()`. Keep calculations in the renderer that owns the derived value; do not add fields to `ProductCollection` just for that calculation.

@@ -12,6 +12,8 @@ defined('ABSPATH') || exit;
 
 /**
  * The button keeps its default label and opens the shared confirmation asset.
+ * Older pages wrap the label in an action-state item. StatefulAction supplies
+ * the default state so that item still renders alongside newer plain labels.
  */
 class DeleteReviewAction extends StatefulAction
 {

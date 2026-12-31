@@ -87,7 +87,9 @@ $asset: '[kirki-ecom-global-asset]';
 	animation-duration: 0.25s;
 }
 
-// 200ms for the quick view popup and login prompt.
+// 200ms for the quick view popup, review deletion and login prompt.
+[kirki-ecom-global-asset='delete-review'][data-enter],
+[kirki-ecom-global-asset='delete-review'][data-open][data-closing],
 [kirki-ecom-global-asset='quick-view-popup'][data-enter],
 [kirki-ecom-global-asset='quick-view-popup'][data-open][data-closing],
 [kirki-ecom-global-asset='login-prompt-overlay'][data-enter],
