@@ -104,6 +104,7 @@ const toggleMeta = (enabled, elementId, getElement) => {
 	const { kirki } = window;
 	if (enabled && !elementId) {
 		const { properties, ...element } = getElement();
+		if (!element.parentId) return;
 		kirki.addElement({
 			...element,
 			name: 'kirki-ecom-meta',
@@ -125,12 +126,17 @@ export const togglePopupError = (wrapperId, enabled) => {
 
 	const error = findPopupError(popup);
 	toggleMeta(enabled, error?.id, () => {
-		const message = findDescendant(popup, (element) => element.properties?.tag === 'p');
-		const parent = message ? kirki.getCanvasElement(message.parentId) : popup;
+		const card = (popup.children || []).map((id) => kirki.getCanvasElement(id)).find((child) => child?.name === 'div');
+		const sections = (card?.children || []).map((id) => kirki.getCanvasElement(id));
+		// The delete popup's card contains Header, Body and Actions in that order.
+		const body = sections.find((section) => section?.customTitle === 'Body')
+			|| (sections.length === 3 && sections[1]?.name === 'div' ? sections[1] : null);
+		const message = findDescendant(body || card, (element) => element.name === 'text');
+		const parent = message ? kirki.getCanvasElement(message.parentId) : body || card;
 		return {
 			title: __('Popup error', 'kirki-ecommerce'),
-			parentId: parent.id,
-			index: message ? parent.children.indexOf(message.id) + 1 : parent.children.length,
+			parentId: parent?.id,
+			index: message ? parent?.children.indexOf(message.id) + 1 : parent?.children?.length ?? 0,
 			properties: {
 				type: 'popup-error',
 				contents: [__('Could not delete your review. Please try again.', 'kirki-ecommerce')],
