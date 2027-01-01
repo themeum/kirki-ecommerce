@@ -56,7 +56,7 @@ class MiniCartBlock
      */
     public function add_list_item_wrapper($block_names)
     {
-        $block_names[] = 'kirki-ecommerce/mini-cart';
+        $block_names[] = BlockNames::MINI_CART;
 
         return $block_names;
     }
@@ -70,7 +70,7 @@ class MiniCartBlock
      */
     public function register()
     {
-        $block_name = 'kirki-ecommerce/mini-cart';
+        $block_name = BlockNames::MINI_CART;
         $block_config = [
             'api_version'     => 3,
             'title'           => __('Mini Cart', 'kirki-ecommerce'),

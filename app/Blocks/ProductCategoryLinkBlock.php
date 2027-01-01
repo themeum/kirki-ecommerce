@@ -39,7 +39,7 @@ class ProductCategoryLinkBlock extends ListingLinkBlock
      */
     protected function get_name(): string
     {
-        return 'kirki-ecommerce/product-category-link';
+        return BlockNames::PRODUCT_CATEGORY_LINK;
     }
 
     /**

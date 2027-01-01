@@ -39,7 +39,7 @@ class ProductCollectionLinkBlock extends ListingLinkBlock
      */
     protected function get_name(): string
     {
-        return 'kirki-ecommerce/product-collection-link';
+        return BlockNames::PRODUCT_COLLECTION_LINK;
     }
 
     /**

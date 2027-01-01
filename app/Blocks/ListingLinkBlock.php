@@ -53,11 +53,11 @@ abstract class ListingLinkBlock
     abstract protected function get_type(): string;
 
     /**
-     * Get the name of the block. Saved in the content, so it cannot change after a release.
+     * Get the name of the block.
      *
      * @since 1.2.0
      *
-     * @return string
+     * @return string One of the BlockNames constants.
      */
     abstract protected function get_name(): string;
 
