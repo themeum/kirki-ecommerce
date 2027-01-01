@@ -190,6 +190,7 @@
 			"customTitle": "Review form",
 			"children": [
 				"k-36fp9up1",
+				"k-xwlfwsle",
 				"k-2xgxt9e2"
 			]
 		},
@@ -215,6 +216,29 @@
 				"k-95y838rj"
 			],
 			"customTitle": "Review form states"
+		},
+		"k-xwlfwsle": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "h3",
+				"contents": [
+					"Write a review"
+				],
+				"attributes": {
+					"data-form-show": "default submitting"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-xwlfwsle",
+			"parentId": "k-czd4adfl",
+			"styleIds": [
+				"k-6a0n0uhx"
+			],
+			"customTitle": "Heading"
 		}
 	},
 	"styles": {
@@ -273,6 +297,14 @@
 			"name": "k 95y838rj",
 			"variant": {
 				"md": "display:flex;width:100%;"
+			}
+		},
+		"k-6a0n0uhx": {
+			"id": "k-6a0n0uhx",
+			"type": "class",
+			"name": "k 6a0n0uhx",
+			"variant": {
+				"md": "font-family:Inter;letter-spacing:-1%;font-size:18px;line-height:26px;font-weight:600;color:#18181b;padding:24px 56px 0 24px;"
 			}
 		}
 	},

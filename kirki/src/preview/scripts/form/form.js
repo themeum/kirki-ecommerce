@@ -5,7 +5,8 @@
  * EcomForm::body()) the fields are sent inside a list, {key: [{...fields, ...item}], ...root fields}. data-form-state items (FormInstance)
  * show the state: default, submitting, success or fail. They are inside the form: in the form asset default holds the
  * buttons; in the review-form asset (the form of review-form-popup and of its inline variant) default holds the fields,
- * and submitting a disabled copy of them, filled with the typed values (fillSubmittingForm). A field with a design per state (data-field-state blocks) shows its error
+ * and submitting a disabled copy of them, filled with the typed values (fillSubmittingForm). An element of the form
+ * outside the states with data-form-show ("default submitting") shows only in those states. A field with a design per state (data-field-state blocks) shows its error
  * blocks while it is invalid (setFieldState). After a success the form dispatches FORM_EVENTS.SUBMITTED.
  */
 import { FORM_EVENTS } from '../../customEvents';
@@ -31,6 +32,14 @@ const setState = (form, state) => {
 				item.removeAttribute('data-element_hide');
 			} else {
 				item.setAttribute('data-element_hide', 'true');
+			}
+		});
+		// An element outside the states shows only in the states its data-form-show lists, e.g. "default submitting".
+		form.querySelectorAll('[data-form-show]').forEach((element) => {
+			if (element.dataset.formShow.split(/\s+/).includes(state)) {
+				element.removeAttribute('data-element_hide');
+			} else {
+				element.setAttribute('data-element_hide', 'true');
 			}
 		});
 	}

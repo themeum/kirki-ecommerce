@@ -629,6 +629,7 @@ global asset review-form-popup (assets/presets/templates/review-form-popup/, Rev
    ├─ kirki-ecom-meta overlay
    └─ kirki-ecom-form type: review   the popup box (z-index 1, above the overlay)   condition can_review OR has_own_review
       ├─ close button (data-ecom-close)
+      ├─ heading "Write a review"   data-form-show="default submitting" (hidden in success and fail)
       └─ instance review-form   the states (below)
 
 variant inline ("Inline edit", templates/review-form-popup/inline.json): no wrapper, overlay or close button
@@ -637,8 +638,8 @@ variant inline ("Inline edit", templates/review-form-popup/inline.json): no wrap
 
 library asset review-form (templates/review-form/base.json, hidden; FormInstance): the states of both variants
 └─ states
-   ├─ div   state: default      heading "Write a review", the fields (field states) and the Buttons row: form-cancel, form-submit
-   ├─ div   state: submitting   the heading, a copy of the fields, one input per field, and a "Submitting…" bar
+   ├─ div   state: default      the fields (field states) and the Buttons row: form-cancel, form-submit
+   ├─ div   state: submitting   a copy of the fields, one input per field, and a "Submitting…" bar
    ├─ div   state: success      the success design and a form-cancel "Done"
    └─ div   state: fail         the error design and a form-retry "Try again"
 ```
@@ -743,7 +744,9 @@ section under its product row. The rating filter rows stay the library assets `f
   disabled), and `scripts/form/form.js` shows the state of the answer inside the form. `submitting` holds a copy of
   the fields: before it shows, `fillSubmittingForm()` puts the typed values in it and disables it; the fields of
   `default` are the ones that are sent. Library Edit of `review-form` shows the 4 states; the popup's own Library
-  Edit shows its frame with the `default` state.
+  Edit shows its frame with the `default` state. The heading is in the popup's form, not in the states, so the inline
+  variant has none; `data-form-show="default submitting"` makes `setState()` hide it in success and fail. Any element
+  of a form outside its states can use `data-form-show` with a list of states.
 - Review form: `ReviewForm` sends a new review to `reviews.store`
   (`POST account/reviews`), or the visitor's own review (prefilled) to `reviews.update`. Only logged-in visitors
   review, so the form has no name or email field. A new review is sent as `{reviews: [{product_id, rating, title,

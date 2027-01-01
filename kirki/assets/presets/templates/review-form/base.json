@@ -508,7 +508,6 @@
 			],
 			"customTitle": "Default state",
 			"children": [
-				"k-xwlfwsle",
 				"k-4wud891e",
 				"k-0dkdt5qv",
 				"k-qvrqbwdg",
@@ -1405,7 +1404,6 @@
 			],
 			"customTitle": "Submitting state",
 			"children": [
-				"k-xdvhw17f",
 				"k-b7tz4sje",
 				"k-lu5680l1",
 				"k-0ux4ci0r",
@@ -1870,44 +1868,6 @@
 				"k-5hearjqz"
 			],
 			"customTitle": "Submitting"
-		},
-		"k-xwlfwsle": {
-			"visibility": true,
-			"collapse": false,
-			"name": "text",
-			"title": "Text",
-			"properties": {
-				"tag": "h3",
-				"contents": [
-					"Write a review"
-				]
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-xwlfwsle",
-			"parentId": "k-fff4wf8k",
-			"styleIds": [
-				"k-6a0n0uhx"
-			]
-		},
-		"k-xdvhw17f": {
-			"visibility": true,
-			"collapse": false,
-			"name": "text",
-			"title": "Text",
-			"properties": {
-				"tag": "h3",
-				"contents": [
-					"Write a review"
-				]
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-xdvhw17f",
-			"parentId": "k-kmdodr8l",
-			"styleIds": [
-				"k-jo3pqj28"
-			]
 		}
 	},
 	"styles": {
@@ -1996,7 +1956,7 @@
 			"type": "class",
 			"name": "k 9coc8s4n",
 			"variant": {
-				"md": "display:flex;flex-direction:column;row-gap:18px;width:100%;padding:24px;box-sizing:border-box;"
+				"md": "display:flex;flex-direction:column;row-gap:18px;width:100%;padding:18px 24px 24px;box-sizing:border-box;"
 			}
 		},
 		"k-c5zq0745": {
@@ -2414,7 +2374,7 @@
 			"type": "class",
 			"name": "k swfz9xne",
 			"variant": {
-				"md": "display:flex;flex-direction:column;row-gap:18px;width:100%;padding:24px;box-sizing:border-box;"
+				"md": "display:flex;flex-direction:column;row-gap:18px;width:100%;padding:18px 24px 24px;box-sizing:border-box;"
 			}
 		},
 		"k-hlovtbh9": {
@@ -2583,22 +2543,6 @@
 			"name": "k 5hearjqz",
 			"variant": {
 				"md": "font-family:Inter;font-size:15px;line-height:22px;font-weight:500;color:inherit;"
-			}
-		},
-		"k-6a0n0uhx": {
-			"id": "k-6a0n0uhx",
-			"type": "class",
-			"name": "k 6a0n0uhx",
-			"variant": {
-				"md": "font-family:Inter;letter-spacing:-1%;font-size:18px;line-height:26px;font-weight:600;color:#18181b;"
-			}
-		},
-		"k-jo3pqj28": {
-			"id": "k-jo3pqj28",
-			"type": "class",
-			"name": "k jo3pqj28",
-			"variant": {
-				"md": "font-family:Inter;letter-spacing:-1%;font-size:18px;line-height:26px;font-weight:600;color:#18181b;"
 			}
 		}
 	},
