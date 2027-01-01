@@ -21,4 +21,23 @@
 /** @type {KirkiPreview} */
 const kirkiPreview = window.kirkiPreview;
 
+/** @returns {object|null} A slider element's settings, null when the id is not a slider. */
+const getSliderConfig = (id) => kirkiPreview.getOwnElementConfig('kirkiSliders')?.[id] || null;
+
+/**
+ * @param {string} id Element id.
+ * @returns {boolean}
+ */
+export const isSlider = (id) => Boolean(getSliderConfig(id));
+
+/**
+ * Starts a slider again after its HTML was replaced; Kirki removes the old instance. Does nothing for other elements.
+ *
+ * @param {string} id Element id.
+ */
+export const restartSlider = (id) => {
+	const properties = getSliderConfig(id);
+	if (properties) window.loadSliderUsingElementID?.({ id, properties, devMode: false });
+};
+
 export default kirkiPreview;

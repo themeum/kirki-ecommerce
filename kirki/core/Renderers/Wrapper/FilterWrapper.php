@@ -13,8 +13,8 @@ defined('ABSPATH') || exit;
 
 /**
  * The wrapper keeps the filter's settings in properties.collectionFilter:
- *   { collectionId, type: 'filter'|'sort', key, overflow, limit, limitEnabled, accordion }
- * (collectionId: the product collection it was added from, set by Kirki's "Filter & sort").
+ *   { collectionId, type: 'filter'|'sort', key, overflow, limit, limitEnabled, accordion, single }
+ * (collectionId: the product collection or dynamic product slider it was added from, set by Kirki's "Filter & sort").
  *
  * It passes them to its children as the `ecom_filter` render option (FilterItems::context())
  * and exposes them to kirki/src/preview/scripts/filter/filter.js as data attributes. On the product page
@@ -63,6 +63,11 @@ class FilterWrapper extends EcomWrapper
         $tags->set_attribute('data-overflow', $filter['overflow']);
         $tags->set_attribute('data-accordion', $filter['accordion'] ? 'true' : 'false');
         $tags->set_attribute('data-limit', (string) $filter['per_page']);
+        // Single choice, off by default: the options stay checkboxes, the script unticks the others
+        // (events/handleChange.js). Radios ($filter['single']) and the price range do not need it.
+        if (!$filter['single'] && 'filter-price' !== $type && !empty($settings['single'])) {
+            $tags->set_attribute('data-single', 'true');
+        }
         if ($filter['parent_id']) {
             $tags->set_attribute('data-parent-id', (string) $filter['parent_id']);
         }

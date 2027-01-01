@@ -5,6 +5,7 @@
 import { DRAWER_SCOPE_SELECTOR, INPUT_SELECTOR, PRICE_DELAY, PRICE_SELECTOR, WRAPPER_SELECTOR } from '../constants';
 import { changeFilters } from '../applyFilters';
 import { closeDropdown } from '../dropdown';
+import { writeSelection } from '../sync';
 
 const priceTimers = new WeakMap();
 
@@ -15,6 +16,8 @@ export const handleChange = (event) => {
 	if (!wrapper) return;
 
 	if (input.matches(INPUT_SELECTOR)) {
+		// Single choice: the new option replaces the picked one. Still a checkbox, so a second click clears it.
+		if (wrapper.dataset.single === 'true' && input.checked) writeSelection(wrapper, [input.value]);
 		changeFilters([wrapper]);
 		closeDropdown(wrapper, input);
 		return;

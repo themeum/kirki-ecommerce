@@ -1,5 +1,5 @@
 /** The collections the filters apply to, and their re-render. */
-import kirkiPreview from '../../kirki';
+import kirkiPreview, { restartSlider } from '../../kirki';
 import { getGlobalAsset, globalAssetSelector } from '../globalAssets/globalAssets';
 import { DELETE_REVIEW_SELECTOR, PRODUCTS_TYPE, REVIEWS_TYPE } from './constants';
 import { isLatest } from './latestRequest';
@@ -29,7 +29,7 @@ export const getTargetCollections = (wrapper) => {
 	return linked && getCollections()[linked] ? [linked] : getProductCollections();
 };
 
-/** @returns {string[]} Every product collection of the page. */
+/** @returns {string[]} Every product collection of the page, dynamic product sliders included. */
 export const getProductCollections = () => {
 	const collections = getCollections();
 	return Object.keys(collections).filter((id) => collections[id]?.collectionType === PRODUCTS_TYPE);
@@ -76,6 +76,7 @@ const swapCollection = (collectionId, fresh) => {
 	getHTMLElementByID(collectionId, false)?.replaceWith(node);
 	maybeInitiateCollectionPagination(collectionId);
 	initPreviewScripts(node, window);
+	restartSlider(collectionId);
 };
 
 /**
