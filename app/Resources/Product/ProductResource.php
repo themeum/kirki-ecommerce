@@ -95,6 +95,8 @@ class ProductResource extends Resource
                     'name' => $item->name,
                     'parent_id' => $item->parent_id,
                     'level' => $item->level,
+                    'slug' => $item->slug,
+                    'is_active' => $item->is_active,
                 ];
             }),
             'tags' => $this->tags->map(function ($item) {

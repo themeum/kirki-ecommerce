@@ -6,6 +6,7 @@ import type { DataTableBulkAction, DataTableSelectionState } from '@/components/
 import DataTable, { DataTableEmptyState } from '@/components/data-table';
 import { actionsColumnMeta } from '@/components/data-table/column-styles';
 import DataTableRowActions from '@/components/data-table/data-table-row-actions';
+import { getStorefrontLinkActions } from '@/components/data-table/storefront-link-actions';
 import Button from '@/components/ui/button';
 import BrandAddEditPopover from '@/features/brands/components/brand-add-edit-dialog';
 import BrandTableFilters from '@/features/brands/components/brand-table/brand-table-filters';
@@ -78,6 +79,7 @@ const BrandTable = ({ data, isLoading = false }: ListingTableProps<Brand>) => {
           <DataTableRowActions
             edit={{ onClick: () => setEditingItem(row.original) }}
             actions={[
+              ...getStorefrontLinkActions(row.original.url),
               {
                 label: __('Delete', 'kirki-ecommerce'),
                 icon: <Trash2 size={16} />,

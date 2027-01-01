@@ -28,6 +28,44 @@
     padding: 0px;
   }
 
+  .kecom-listing-image {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: 240px;
+    align-self: flex-start;
+    border-radius: $radius-xl;
+    object-fit: cover;
+  }
+
+  .kecom-listing-children {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-4;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .kecom-listing-child {
+    @include typography(sm, medium);
+    display: inline-block;
+    padding: $spacing-3 $spacing-6;
+    border: 1px solid $border-default;
+    border-radius: $radius-lg;
+    background-color: $background-fill;
+    text-decoration: none;
+
+    &:hover {
+      border-color: $border-hover;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $background-fill-brand;
+      outline-offset: 2px;
+    }
+  }
+
   .kecom-products-page-meta {
     display: flex;
     align-items: center;
@@ -55,6 +93,8 @@
   }
 
   .kecom-products-page-meta-right {
+    // Stays on the right when a listing page has no description.
+    margin-inline-start: auto;
     display: flex;
     align-items: center;
     gap: $spacing-4;

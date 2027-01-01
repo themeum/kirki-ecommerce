@@ -12,12 +12,14 @@
 defined('ABSPATH') || exit;
 
 use Kirki\Ecommerce\App\Constants\Product\RibbonColor;
+use Kirki\Ecommerce\App\Services\ListingService;
 use Kirki\Ecommerce\App\Supports\Assets;
 use Kirki\Ecommerce\App\Supports\Template;
 use Kirki\Ecommerce\App\Supports\Icon;
 use Kirki\Ecommerce\App\Supports\Tax;
 use Kirki\Ecommerce\App\Supports\Url;
 
+use function Kirki\Ecommerce\Framework\app;
 use function Kirki\Ecommerce\Framework\include_view;
 use function Kirki\Ecommerce\Framework\request;
 use function Kirki\Ecommerce\Framework\view_data;
@@ -57,7 +59,7 @@ foreach ($media as $media_item) {
             [
                 'items' => [
                     ['label' => __('Home', 'kirki-ecommerce'), 'url' => home_url('/')],
-                    ['label' => __('Shop', 'kirki-ecommerce'), 'url' => Url::get_shop_url()],
+                    app(ListingService::class)->get_product_parent_link($product),
                 ],
                 'current' => $product['title'],
             ]

@@ -20,5 +20,5 @@ if (!empty($products)) {
         include_view('site.shop.parts.product-card', ['product' => $product]);
     }
 } else {
-    include_view('site.shop.parts.empty');
+    include_view('site.shop.parts.empty', ['clear_filters_url' => $data['clear_filters_url'] ?? null]);
 }

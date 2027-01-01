@@ -14,6 +14,7 @@ use Kirki\Ecommerce\App\Supports\Url;
 
 use function Kirki\Ecommerce\Framework\request;
 
+$clear_filters_url = $data['clear_filters_url'] ?? Url::get_shop_url();
 $has_filters = !empty(request()->text('search'))
     || (!empty(request()->text('sort_by')) && request()->text('sort_by') !== 'recommended')
     || !empty(request()->text('category'))
@@ -31,7 +32,7 @@ $has_filters = !empty(request()->text('search'))
     <?php if ($has_filters) : ?>
         <h3 class="kecom-products-empty-title"><?php esc_html_e('No matching products found', 'kirki-ecommerce'); ?></h3>
         <p class="kecom-products-empty-desc"><?php esc_html_e('We couldn\'t find any products matching your search or filter criteria.', 'kirki-ecommerce'); ?></p>
-        <a href="<?php echo esc_url(Url::get_shop_url()); ?>" class="kecom-btn kecom-btn-primary">
+        <a href="<?php echo esc_url($clear_filters_url); ?>" class="kecom-btn kecom-btn-primary">
             <?php esc_html_e('Clear all filters', 'kirki-ecommerce'); ?>
         </a>
     <?php else : ?>

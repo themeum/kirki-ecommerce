@@ -7,6 +7,7 @@ import type { DataTableBulkAction, DataTableSelectionState } from '@/components/
 import DataTable, { DataTableEmptyState } from '@/components/data-table';
 import { actionsColumnMeta } from '@/components/data-table/column-styles';
 import DataTableRowActions from '@/components/data-table/data-table-row-actions';
+import { getStorefrontLinkActions } from '@/components/data-table/storefront-link-actions';
 import Button from '@/components/ui/button';
 import { RouteConfig } from '@/config/route-config';
 import CollectionTableFilters from '@/features/collections/components/collection-table/collection-table-filters';
@@ -86,6 +87,7 @@ const CollectionTable = ({ data, isLoading = false }: ListingTableProps<Collecti
           <DataTableRowActions
             edit={{ onClick: () => handleRowClick(row.original) }}
             actions={[
+              ...getStorefrontLinkActions(row.original.url),
               {
                 label: __('Delete', 'kirki-ecommerce'),
                 icon: <Trash2 size={16} />,

@@ -223,7 +223,7 @@ Kirki eCommerce is open source. Find the full source code on [GitHub](https://gi
 The JavaScript and CSS in the `assets/` folder are compiled. Their readable source is in the public [GitHub repository](https://github.com/themeum/kirki-ecommerce):
 
 * `resources/app/` is the source of the admin app (`assets/js/kirki-ecommerce.*.js`, `assets/js/chunks/`, `assets/js/pages/` and the admin CSS).
-* `resources/site/` is the source of the storefront script and styles (`assets/js/site.js` and `assets/css/site.css`).
+* `resources/site/` is the source of the storefront script and styles (`assets/js/site.js` and `assets/css/site.css`) and of the blocks for the editor (`assets/js/blocks.js`).
 
 To build them, clone the repository. You need Node.js 22 or later:
 

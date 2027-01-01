@@ -461,4 +461,25 @@ class Utils
     {
         return version_compare((string) get_bloginfo('version'), $version, '>=');
     }
+
+    /**
+     * Get the deepest of the categories assigned to a product; the first one when several have the same depth.
+     *
+     * @since 1.2.0
+     *
+     * @param array<int, array<string, mixed>> $categories Categories with their `level`.
+     * @return array<string, mixed>|null
+     */
+    public static function get_deepest_category(array $categories)
+    {
+        $deepest = null;
+
+        foreach ($categories as $category) {
+            if ($deepest === null || (int) ($category['level'] ?? 0) > (int) ($deepest['level'] ?? 0)) {
+                $deepest = $category;
+            }
+        }
+
+        return $deepest;
+    }
 }

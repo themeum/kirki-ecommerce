@@ -6,6 +6,7 @@ export const BrandSchema = z.object({
   id: z.number(),
   name: z.string(),
   slug: z.string(),
+  url: z.string().nullish(),
   description: z.string().nullish(),
   logo: MediaRefSchema.nullish(),
   count: z.number().optional(),
