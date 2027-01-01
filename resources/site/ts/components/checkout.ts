@@ -188,6 +188,9 @@ export function checkout(componentConfig: CheckoutConfig = {}) {
     removingCouponCode: null as string | null,
     error: null as string | null,
 
+    // Bumped by each cart write; a response from an older write is discarded.
+    cartWriteSeq: 0,
+
     availableShippingMethods: [] as ShippingMethod[],
     shippingMethodError: null as string | null,
 
@@ -397,6 +400,7 @@ export function checkout(componentConfig: CheckoutConfig = {}) {
     },
 
     async updateCart() {
+      const seq = ++this.cartWriteSeq;
       try {
         const customerEmail = getValidContactEmail();
         const cartData = {
@@ -411,6 +415,9 @@ export function checkout(componentConfig: CheckoutConfig = {}) {
         };
 
         const response = await cartApi.update(cartData);
+        if (seq !== this.cartWriteSeq) {
+          return;
+        }
         this.cartData = response.data;
         this.availableShippingMethods = response.data.available_shipping_methods || [];
 
@@ -425,6 +432,9 @@ export function checkout(componentConfig: CheckoutConfig = {}) {
           this.setCouponLists(response.data.pricing);
         }
       } catch (caughtError: unknown) {
+        if (seq !== this.cartWriteSeq) {
+          return;
+        }
         this.handleApiErrors(
           caughtError as Error & { errors?: Record<string, string[]> },
           __('Failed to update cart', 'kirki-ecommerce'),
@@ -459,9 +469,12 @@ export function checkout(componentConfig: CheckoutConfig = {}) {
           await this.updateCart();
         }
 
+        const seq = ++this.cartWriteSeq;
         const response = await cartApi.applyCoupon(this.couponCode);
-        this.cartData = response.data;
-        this.setCouponLists(response.data.pricing);
+        if (seq === this.cartWriteSeq) {
+          this.cartData = response.data;
+          this.setCouponLists(response.data.pricing);
+        }
         this.couponCode = '';
         toastManager.success(__('Coupon applied successfully!', 'kirki-ecommerce'));
       } catch (caughtError: unknown) {
@@ -488,9 +501,12 @@ export function checkout(componentConfig: CheckoutConfig = {}) {
       this.error = null;
 
       try {
+        const seq = ++this.cartWriteSeq;
         const response = await cartApi.removeCoupon(code);
-        this.cartData = response.data;
-        this.setCouponLists(response.data.pricing);
+        if (seq === this.cartWriteSeq) {
+          this.cartData = response.data;
+          this.setCouponLists(response.data.pricing);
+        }
         this.couponCode = '';
         toastManager.success(__('Coupon removed successfully!', 'kirki-ecommerce'));
       } catch (caughtError: unknown) {

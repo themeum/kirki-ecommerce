@@ -197,8 +197,10 @@ const useDeleteProductMutation = () => {
       );
       void queryClient.invalidateQueries({ queryKey: productKeys.lists() });
       void queryClient.invalidateQueries({ queryKey: productKeys.withVariantsLists() });
+      // Do not refetch now: the open Edit Product page would GET the deleted product (404).
       void queryClient.invalidateQueries({
         queryKey: productKeys.details(),
+        refetchType: 'none',
       });
       void queryClient.invalidateQueries({ queryKey: inventoryKeys.all });
     },

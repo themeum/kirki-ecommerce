@@ -66,3 +66,11 @@ languages/kirki-ecommerce.pot
 
 # Sample product images (kept on S3, see docs/preset-data.md)
 /resources/data/preconfigured-data/*/images/
+
+# Playwright E2E artifacts and auth state
+tests/e2e/.auth/
+tests/e2e/test-results/
+tests/e2e/playwright-report/
+tests/e2e/blob-report/
+tests/e2e/coverage-report/
+assets/js/site.js.map
