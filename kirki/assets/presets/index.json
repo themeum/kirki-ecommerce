@@ -1380,12 +1380,12 @@
 					"id": "base",
 					"template": "templates/review-form-popup/base.json",
 					"isDefault": true
-        },
-        {
-          "title": "Inline edit",
-          "id": "inline",
-          "template": "templates/review-form-popup/inline.json"
-        }
+				},
+				{
+					"title": "Inline edit",
+					"id": "inline",
+					"template": "templates/review-form-popup/inline.json"
+				}
 			],
 			"metadata": {
 				"provider": "kirki-ecommerce",
