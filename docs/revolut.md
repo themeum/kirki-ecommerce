@@ -147,13 +147,13 @@ Refund an order from the order page. The store sends the refund amount to Revolu
 - Full and partial refunds work, and you can make several partial refunds up to the order total.
 - Revolut can take **up to 2 days** to finish a refund. The refund stays **pending** when Revolut
   accepts it. The webhook of the refund order completes it.
-- A refund that Revolut declines at once (for example a declined card refund) stops with Revolut's
-  reason, and the store keeps no refund. A refund that Revolut declines later is cancelled, with a
-  warning log. If the refund webhook is lost, the refund stays pending. Check it in Revolut Business.
+- A refund that Revolut declines at once (for example a declined card refund) becomes
+  **failed**, with Revolut's reason in the order timeline. A refund that Revolut declines later also
+  becomes failed, with a warning log. If the refund webhook is lost, the refund stays pending. Check it in Revolut Business.
 
 **Repeat after an unclear result.** If Revolut does not answer clearly, you see "Revolut did not
 confirm the refund. Try again in the same hour". Each refund has an idempotency key from the order,
-the number of earlier refunds, the amount and the current hour in UTC. A repeat in the same hour
+the number of earlier refunds that are not failed, the amount and the current hour in UTC. A repeat in the same hour
 sends the same key, so Revolut does not refund twice. After that hour, check Revolut Business before
 you try again.
 
@@ -182,7 +182,8 @@ The store listens to three events:
 |---|---|
 | `ORDER_COMPLETED` | Read the Revolut order and confirm it. |
 | `ORDER_FAILED`, `ORDER_CANCELLED` | Read the Revolut order. If it is failed or cancelled, mark the payment failed, unless the order is paid. |
-| Other events, and events of refund orders | No action |
+| Events of refund orders | See below |
+| Other events | No action |
 
 A webhook is only a hint: the store always reads the Revolut order from the API. The store checks
 the `Revolut-Signature` header with the Webhook Secret. A webhook whose signature does not match is
@@ -192,7 +193,9 @@ webhook can only make the store read a Revolut order of your own account.
 
 A refund is an order of type `refund` in Revolut, and it sends the same events. The store finds the
 refund from the reference of the refund order, reads the refund order from the API, and completes
-or cancels the pending refund.
+the refund or marks it failed. A completed refund order that the store does not have, for example one
+from Revolut Business, is recorded through its related order ID. The Revolut docs do not confirm the
+webhook of such a refund. Check it with a test refund.
 
 The store answers every webhook that it handles or ignores with HTTP 200. It answers HTTP 400 only
 when the Revolut API gives no clear result. Revolut then sends the webhook again 3 more times, 10

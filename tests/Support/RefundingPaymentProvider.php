@@ -18,8 +18,8 @@ class RefundingPaymentProvider extends PaymentProvider
     /** @var int[] Amounts sent to the gateway. */
     public $refunded_amounts = [];
 
-    /** @var string|null Message of the error that refund() throws. */
-    public $refund_error;
+    /** @var mixed Answer of refund(). An exception is thrown. */
+    public $refund_result = true;
 
     /** @var string|null Error of cancel_refund(): "unsupported" uses the base method, any other value is the thrown message. */
     public $cancel_error;
@@ -40,14 +40,18 @@ class RefundingPaymentProvider extends PaymentProvider
     /** @inheritDoc */
     public function refund(Order $order, Refund $refund)
     {
-        if ($this->refund_error) {
-            throw new Exception($this->refund_error);
+        if ($this->refund_result instanceof Exception) {
+            throw $this->refund_result;
+        }
+
+        if ($this->refund_result === false || is_wp_error($this->refund_result)) {
+            return $this->refund_result;
         }
 
         $this->refunded_amounts[] = $refund->invoiced_amount;
         $refund->update(['refund_id' => 'GATEWAY-' . $refund->id]);
 
-        return true;
+        return $this->refund_result;
     }
 
     /** @inheritDoc */

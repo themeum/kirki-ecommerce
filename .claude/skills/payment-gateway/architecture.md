@@ -32,10 +32,12 @@ pay(Order)              -> PaymentActionDTO               runs once, on order pl
 webhook()               POST to webhook URL, no Request arg; return bool (false = 400)
 has_webhook()           false hides the URL in the admin dialog; default true
 handle_return(Request)  GET to webhook URL; return RedirectResponse|null
-refund(Order, Refund)   override only with a refund API; throw to stop (false or WP_Error also stops)
+refund(Order, Refund)   override only with a refund API; runs in a queue job. true = accepted,
+                        RefundStatus::COMPLETED = done; throw, false or WP_Error = failed
 supports_refund()       true when the class overrides refund(); override only to return false
 cancel_refund(Order, Refund)  base throws "cannot cancel"; override only when the API can cancel
-                        a sent refund. Return = cancelled, ValidationException = not cancelled
+                        a sent refund. Return = cancelled, ValidationException = cancelled in
+                        the store only, with a warning in the timeline
 webhook_events()        names shown in the admin dialog (Stripe only)
 save_settings()         override only to add work (Stripe registers its webhook here)
 ```
@@ -71,6 +73,8 @@ mark_payment_as_unpaid(id)
 mark_as_on_hold(id)
 set_payment_provider_fee(id, minor_int)   also stores the base-currency fee
 get_refund(order, refund_id)  update_refund(UpdateRefundPayloadDTO)
+record_gateway_refund(order, gateway_refund_id, minor_int)   core 1.1.1: completes the
+                                matching refund, or records a dashboard refund
 ```
 
 Order fields you read: `id`, `uuid`, `order_number`, `currency_code`,
@@ -84,7 +88,7 @@ Order fields you read: `id`, `uuid`, `order_number`, `currency_code`,
 Statuses: `PaymentStatus` (`paid`, `unpaid`, `failed`, `pending`, `cancelled`,
 `refunding`, `refunded`), `OrderStatus` (for example `pending`, `on_hold_unpaid`,
 `failed_on_hold`, `unpaid_cancelled`, `failed_cancelled`), `RefundStatus`
-(`pending`, `completed`, `cancelled`).
+(`pending`, `completed`, `cancelled`, and `failed` from core 1.1.1).
 
 URLs: `Url::get_checkout_success_url($uuid)`, `Url::get_checkout_failed_url($uuid)`
 (`app/Supports/Url.php`).

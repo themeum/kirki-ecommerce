@@ -10,7 +10,7 @@ defined('ABSPATH') || exit;
 class RevolutConstant
 {
     /** The add-on version, sent in the User-Agent header. Keep it equal to the plugin header. */
-    const VERSION = '1.0.0';
+    const VERSION = '1.0.1';
 
     // API.
 
@@ -70,6 +70,7 @@ class RevolutConstant
     // Orders and payments.
 
     const ORDER_TYPE_PAYMENT = 'payment';
+    const ORDER_TYPE_REFUND = 'refund';
 
     const STATE_PENDING = 'pending';
     const STATE_PROCESSING = 'processing';

@@ -488,7 +488,7 @@ class FlutterwaveTest extends TestCase
         return [
             'completed' => ['completed', RefundStatus::COMPLETED],
             'completed mobile money' => ['completed-momo', RefundStatus::COMPLETED],
-            'failed' => ['failed', RefundStatus::CANCELLED],
+            'failed' => ['failed', RefundStatus::FAILED],
             'still pending' => ['pending-momo', null],
         ];
     }
@@ -506,7 +506,7 @@ class FlutterwaveTest extends TestCase
     /**
      * @dataProvider unmatched_refunds
      */
-    public function test_refund_webhook_with_no_pending_match_changes_nothing(string $status, string $refund_id, string $provider): void
+    public function test_refund_webhook_with_no_open_match_changes_no_stored_refund(string $status, string $refund_id, string $provider): void
     {
         $this->seed_pending_refund($status, $refund_id);
         $this->order->payment_provider = $provider;
@@ -522,6 +522,43 @@ class FlutterwaveTest extends TestCase
             'another refund id' => [RefundStatus::PENDING, '1', 'flutterwave'],
             'order of another gateway' => [RefundStatus::PENDING, self::REFUND_ID, 'paypal'],
         ];
+    }
+
+    /**
+     * @dataProvider closed_refund_statuses
+     */
+    public function test_refund_that_succeeds_late_is_completed(string $status): void
+    {
+        $this->seed_pending_refund($status);
+
+        $this->make_provider()->handle_notification($this->refund_body('completed'), static::HASH);
+
+        $this->assertSame(RefundStatus::COMPLETED, $this->calls_of('update_refund')[0][1][0]->status);
+    }
+
+    public function closed_refund_statuses(): array
+    {
+        return ['cancelled' => [RefundStatus::CANCELLED], 'failed' => [RefundStatus::FAILED]];
+    }
+
+    public function test_completed_refund_that_fails_later_becomes_failed(): void
+    {
+        $this->seed_pending_refund(RefundStatus::COMPLETED);
+
+        $this->assertTrue($this->make_provider()->handle_notification($this->refund_body('failed'), static::HASH));
+        $this->assertSame(RefundStatus::FAILED, $this->calls_of('update_refund')[0][1][0]->status);
+    }
+
+    public function test_refund_made_in_the_dashboard_is_recorded(): void
+    {
+        $this->prepare_paid_order();
+        $provider = $this->make_provider();
+
+        $provider->handle_notification($this->refund_body('failed'), static::HASH);
+        $this->assertSame([], $this->calls_of('record_gateway_refund'));
+
+        $provider->handle_notification($this->refund_body('completed'), static::HASH);
+        $this->assertSame([['record_gateway_refund', [$this->order, static::REFUND_ID, 500]]], $this->calls_of('record_gateway_refund'));
     }
 
     // Helpers.

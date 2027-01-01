@@ -636,8 +636,8 @@ PayPal is included in the plugin.
    **Client ID** and the **Client Secret**.
 2. In PayPal, create a webhook with your store's **Webhook URL**. You find this
    URL in the PayPal settings dialog in step 4. Select these events:
-   `CHECKOUT.ORDER.APPROVED`, `PAYMENT.CAPTURE.COMPLETED` and
-   `PAYMENT.CAPTURE.REFUNDED`. Copy the **Webhook ID**.
+   `CHECKOUT.ORDER.APPROVED`, `PAYMENT.CAPTURE.COMPLETED`,
+   `PAYMENT.CAPTURE.REFUNDED` and `PAYMENT.REFUND.FAILED`. Copy the **Webhook ID**.
 3. In WordPress, go to **eCommerce → Settings → Payments**.
 4. Move your pointer over **PayPal** and click **Edit**.
 5. Paste the **Client ID**, **Client Secret** and **Webhook ID**.

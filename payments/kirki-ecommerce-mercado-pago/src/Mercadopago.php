@@ -269,7 +269,64 @@ class Mercadopago extends PaymentProvider
             return true;
         }
 
+        $has_refund = (float) ($payment['transaction_amount_refunded'] ?? 0) > 0;
+
+        // A refund that failed no longer counts in the refunded amount.
+        if (($has_refund || count($order->refunds()->get()) > 0) && $data_id === (string) $order->payment_transaction_id) {
+            return $this->record_refunds($order, $data_id);
+        }
+
         return $this->confirm($order, $payment, false) !== MercadopagoConstant::OUTCOME_UNKNOWN;
+    }
+
+    /**
+     * Record every approved refund of a payment, also the ones made in the Mercado Pago dashboard, and fail the
+     * refunds of the store that Mercado Pago did not pay.
+     *
+     * @param Order  $order
+     * @param string $payment_id The Mercado Pago payment ID.
+     * @return bool False when the API gave no clear result, so Mercado Pago sends the notification again.
+     */
+    protected function record_refunds(Order $order, string $payment_id): bool
+    {
+        try {
+            $mercadopago_refunds = $this->get_client()->get_refunds($payment_id);
+        } catch (MercadopagoUnknownResultException $e) {
+            return false;
+        } catch (MercadopagoRejectedException $e) {
+            Log::warning(sprintf('Mercado Pago refunds of order %d cannot be read: %s', $order->id, $e->getMessage()));
+
+            return true;
+        }
+
+        foreach ($mercadopago_refunds as $mercadopago_refund) {
+            $refund_id = (string) ($mercadopago_refund['id'] ?? '');
+            $amount = $mercadopago_refund['amount'] ?? null;
+
+            if (in_array($mercadopago_refund['status'] ?? '', MercadopagoConstant::REFUND_FAILED_STATUSES, true)) {
+                $this->fail_refund($order, $refund_id);
+            } elseif ($refund_id !== '' && is_numeric($amount) && ($mercadopago_refund['status'] ?? '') === MercadopagoConstant::REFUND_APPROVED) {
+                OrderManager::record_gateway_refund($order, $refund_id, Money::to_minor((string) $amount, strtoupper((string) $order->currency_code)));
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Fail the refund with a Mercado Pago refund ID, if the store has it and it did not fail yet.
+     *
+     * @param Order  $order
+     * @param string $refund_id The Mercado Pago refund ID.
+     * @return void
+     */
+    protected function fail_refund(Order $order, string $refund_id): void
+    {
+        foreach ($order->refunds()->get() as $refund) {
+            if ($refund_id !== '' && (string) $refund->refund_id === $refund_id && $refund->status !== RefundStatus::FAILED) {
+                $this->update_refund_status($refund, RefundStatus::FAILED);
+            }
+        }
     }
 
     /**
@@ -303,7 +360,7 @@ class Mercadopago extends PaymentProvider
      * @param Order  $order
      * @param Refund $refund
      * @return bool True when Mercado Pago accepted the refund.
-     * @throws Exception If Mercado Pago did not accept the refund. CreateRefundAction ignores the return value, so only an exception stops the local refund.
+     * @throws Exception If Mercado Pago did not accept the refund. The refund then gets the status failed.
      */
     public function refund(Order $order, Refund $refund)
     {
@@ -992,7 +1049,7 @@ class Mercadopago extends PaymentProvider
 
         $refund = OrderManager::get_refund($order, $refund_id);
 
-        if (!$refund || $refund->status !== RefundStatus::PENDING || empty($refund->refund_id) || empty($order->payment_transaction_id)) {
+        if (!$refund || !in_array($refund->status, [RefundStatus::PENDING, RefundStatus::CANCELLED], true) || empty($refund->refund_id) || empty($order->payment_transaction_id)) {
             return false;
         }
 
@@ -1008,7 +1065,7 @@ class Mercadopago extends PaymentProvider
     }
 
     /**
-     * Complete or cancel a pending refund from the status that Mercado Pago reports.
+     * Complete or fail a refund from the status that Mercado Pago reports.
      *
      * @param Order                $order
      * @param Refund               $refund
@@ -1026,7 +1083,7 @@ class Mercadopago extends PaymentProvider
         }
 
         if (in_array($status, MercadopagoConstant::REFUND_FAILED_STATUSES, true)) {
-            $this->update_refund_status($refund, RefundStatus::CANCELLED);
+            $this->update_refund_status($refund, RefundStatus::FAILED);
             Log::warning(sprintf('Mercado Pago reports refund %d of order %d as %s. Check it in the Mercado Pago dashboard.', (int) $refund->id, $order->id, $status));
 
             return true;
@@ -1082,7 +1139,7 @@ class Mercadopago extends PaymentProvider
         $count = 0;
 
         foreach ($order->refunds()->get() as $earlier) {
-            if ((int) $earlier->id !== (int) $refund->id) {
+            if ((int) $earlier->id !== (int) $refund->id && $earlier->status !== RefundStatus::FAILED) {
                 $count++;
             }
         }
@@ -1094,7 +1151,7 @@ class Mercadopago extends PaymentProvider
      * Get the refund idempotency key.
      *
      * It is the same when an admin repeats a refund in the same hour after a refund with no clear
-     * result, because a thrown exception removes the refund row. Mercado Pago then returns its
+     * result, because a failed refund is not counted. Mercado Pago then returns its
      * first answer and does not refund twice. A refused refund can be tried again in the next
      * hour, or at once with another amount.
      *

@@ -173,12 +173,12 @@ the captured amount.
 | Clearpay answer | Result |
 |---|---|
 | HTTP 201 with a refund ID | Pending row, scheduled checks |
-| A refusal, for example `invalid_amount` (more than the amount available) or `precondition_failed` | Error with the Clearpay message. No local refund. |
+| A refusal, for example `invalid_amount` (more than the amount available) or `precondition_failed` | The refund becomes **failed**, with the Clearpay message in the timeline. |
 | No clear answer, and the payment lists a refund with the same request ID | Pending row, scheduled checks |
-| No clear answer, and the payment does not list the refund | Error that says to try again in the same hour. No local refund. |
+| No clear answer, and the payment does not list the refund | The refund becomes **failed**. The timeline says to try again in the same hour. |
 
 **Repeat refunds.** Each refund has a request ID. The store builds it from the order, the number of
-earlier refunds on the order, the refund amount, and the current hour in UTC. These rules follow:
+earlier refunds on the order that are not failed, the refund amount, and the current hour in UTC. These rules follow:
 
 - A repeat of the same refund (same amount, same refund count) in the same UTC hour gets the first
   answer from Clearpay. It never refunds twice.
@@ -187,6 +187,9 @@ earlier refunds on the order, the refund amount, and the current hour in UTC. Th
 - After a refund with no clear result, try again in the same hour. After that hour, look in the
   Clearpay Business Hub first. The refund can exist there, and a new request ID can refund a second
   time.
+
+A refund that you cancel in the store can still be paid by Clearpay. The checks then mark it completed. A
+refund that you make in the Clearpay Business Hub does not show in the store: Clearpay has no webhook.
 
 **Time limit.** The scheme rules give Clearpay no liability for returns that you process more than
 120 days after the approval. Refund early.

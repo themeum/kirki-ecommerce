@@ -81,7 +81,7 @@ export const LastUsedShippingCarrierSchema = z
 
 export type LastUsedShippingCarrier = z.infer<typeof LastUsedShippingCarrierSchema>;
 
-export const RefundStatusSchema = z.enum(['pending', 'completed', 'cancelled']);
+export const RefundStatusSchema = z.enum(['pending', 'completed', 'cancelled', 'failed']);
 
 export type RefundStatus = z.infer<typeof RefundStatusSchema>;
 

@@ -222,9 +222,12 @@ webhook for the same state.
 
 ## 8. Refunds
 
-Core (`CreateRefundAction`) holds a transaction and the order lock, creates the
-refund row, then calls `refund()` only if `payment_transaction_id` is set and
-`supports_refund()` is true. A throw, `false` or a `WP_Error` removes the row.
+Core (`CreateRefundAction`) saves a pending refund row and queues a job. The job
+(`SendRefundToGatewayAction`) locks the order and calls `refund()` once, only if
+`payment_transaction_id` is set and `supports_refund()` is true. Return `true` for
+an accepted refund, or `RefundStatus::COMPLETED` when the gateway finished it at
+once and sends no webhook (`Bkash`). A throw, `false` or a `WP_Error` makes the row
+`failed`; the row stays, and the message goes to the timeline.
 
 - With a refund API: override `refund()`. `supports_refund()` is then true.
 - No refund API: `supports_refund()` must be `false`. Core then records a pending
@@ -232,23 +235,23 @@ refund row, then calls `refund()` only if `payment_transaction_id` is set and
   that throws "<Name> cannot refund through the store. Refund the payment in the
   <Name> dashboard." for core up to 1.1.0 (`Billplz`).
 - Cancel: a merchant can cancel a pending refund. Core calls `cancel_refund()`
-  first, outside a transaction, and removes the row only when it returns. Override it
+  first, outside a transaction, and then cancels the row in all cases. Override it
   only when the API can cancel a sent refund (`Stripe::cancel_refund()`); throw a
-  `ValidationException` with the gateway's reason in all other cases. The base method
-  throws "cannot cancel".
+  `ValidationException` with the gateway's reason in all other cases, which core puts
+  in the timeline as a warning. The base method throws "cannot cancel".
 - Rejected -> throw with the gateway message. Unknown -> query the refund
   status if the API has one (`Bkash::confirm_refund_with_status()`); otherwise
   throw "did not confirm the refund. Check the dashboard before you try again."
 - Make the refund reference deterministic, so a repeat after an unknown result
   is deduplicated by the gateway: `order_id-earlier_refund_count-amount`
-  (`Sslcommerz::refund_trans_id()`). If the gateway keeps idempotency keys
+  (`Sslcommerz::refund_trans_id()`). Do not count refunds with the status
+  `RefundStatus::FAILED`: their rows stay, and a count would change the key. If the gateway keeps idempotency keys
   forever and may keep a refused answer too, add a time window (Amazon Pay:
   the UTC hour), or a refused refund can never be retried with the same amount.
   Say the window in the refund error and in the doc.
-- Do not complete a refund row inside `refund()` even when the gateway answers
-  "refunded" at once: `refund()` runs inside the transaction of
-  `CreateRefundAction`, and `Order::update_refund()` opens its own. Keep it pending and let the refund webhook complete it (or the refund check,
-  when the gateway has no refund webhook).
+- Do not call `Order::update_refund()` inside `refund()`: `refund()` runs inside the
+  transaction of the job, and `update_refund()` opens its own. Return
+  `RefundStatus::COMPLETED`, or let the refund webhook or the refund check complete it.
 - Amount: `$refund->invoiced_amount` (minor units, order currency), section 2.
 - Refund finishes later: store the gateway reference on the row
   (`$refund->update(['refund_id' => $ref])`), keep it `pending`, and let the
@@ -256,7 +259,9 @@ refund row, then calls `refund()` only if `payment_transaction_id` is set and
   with its own webhook event (Revolut: an order of type `refund`, same `ORDER_*`
   events, our refund reference in `merchant_order_ext_ref`). Use a reference
   shape that tells a refund from a payment. On the webhook: find the order, find
-  the pending row whose `refund_id` equals the gateway refund id, read the refund
+  the row whose `refund_id` equals the gateway refund id (in any status: a cancelled or failed
+  row can still succeed, and a completed row can still fail), skip it only when it already
+  has the reported status, read the refund
   from the API, and finish it (`Revolut::confirm_refund()`). Only when the
   gateway has no refund webhook, schedule `<Name>RefundCheckJob` (delays 1 h,
   6 h, 24 h, 72 h, 168 h; add a first check after 1 minute if the gateway
@@ -264,12 +269,19 @@ refund row, then calls `refund()` only if `payment_transaction_id` is set and
   `Order::update_refund(UpdateRefundPayloadDTO::from_array(array_merge($refund->to_array(), ['invoiced_amount' => $refund->invoiced_amount, 'status' => RefundStatus::COMPLETED])))`.
 - An order can have many refunds. A webhook that names only the payment must settle
   every pending refund of it, not only the newest.
-- The gateway reports a failed or cancelled refund: call `Order::update_refund()` with
-  `RefundStatus::CANCELLED`. Core removes the row and logs it on the timeline.
-- Core completes a refund once. A completed refund is final, so a repeat changes nothing.
+- The gateway reports a failed refund: call `Order::update_refund()` with
+  `RefundStatus::FAILED`. Core keeps the row and logs it on the timeline.
+- A refund check continues for a `cancelled` row, because the gateway can still pay it.
+- A succeeded refund that matches no row was made in the gateway dashboard, or its
+  answer was lost: find the order by the original payment ID, check the currency, and
+  call `Order::record_gateway_refund($order, $gateway_refund_id, $minor)`
+  (`Xendit::record_unknown_refund()`). Core locks the order and records it once.
+- Core completes a refund once, so a repeat changes nothing. A `FAILED` or `CANCELLED` result of a
+  completed refund takes back its stock and order changes. Always send the current status from the
+  gateway API when it has one, because an old webhook that arrives late would change the refund back.
 - `Order::update_refund()` opens its own transaction, and transactions do not nest, so do not call
   it inside `DB::begin_transaction()`. To wait for the core refund transaction and to finish once:
-  read the pending row under the order lock, commit, then update, all inside a `Cache::lock()` on
+  read the row under the order lock, commit, then update, all inside a `Cache::lock()` on
   the gateway's refund reference (`Paytabs::finish_refund()`).
 
 ## 9. Settings

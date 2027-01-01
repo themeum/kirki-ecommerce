@@ -70,7 +70,29 @@ This group replaces the parts of groups 1 to 7 that name `invoiced_amount` as an
 - [x] 8.10 Verify: `composer test:unit`, `composer test:integration`, `composer phpcs:wporg`, `openspec validate add-order-refunds --strict`, then `npm run typecheck && npm test`
 - [x] 8.11 Record both amounts with their currencies in payment-completed and refund activities, and show the base amount, with a fallback to the released `amount` key. Verify: `RefundApiTest` and `OrderPaymentMetadataTest` cover a EUR order in a USD store and an old entry
 
+## 9. Revision: statuses, queued gateway call and dashboard refunds
+
+This group replaces the parts of groups 3, 4 and 6 that remove a cancelled refund, call the gateway in the request, or refuse a cancel. It does not change the order statuses, `PerformOrderAction::guard()` or the list filters.
+
+- [x] 9.1 Add `RefundStatus::FAILED`. Make `UpdateRefundAction` follow the status table of design decision 3, keep cancelled and failed refunds, and give it a settlement method without a transaction. Keep `is_refund_initiated` correct. Verify: tests cover each cell of the table, the refundable amount and quantities after a cancel and a failure, and a late success with restock
+- [x] 9.2 Add the `refund-failed` activity, the reason and warning in the cancel activity, and the type in `ActivityTypeSchema`. Verify: tests cover the new scenarios of `order-activity-log`
+- [x] 9.3 Add `SendRefundToGatewayJob` with `$tries = 1`, and dispatch it from `CreateRefundAction` in the transaction that saves the refund. Verify: tests cover each gateway answer, a refund cancelled before the job, an order without gateway support that queues no job, and `ConcurrencySafetyTest` passes
+- [x] 9.4 Rename `DeleteRefundAction` to `CancelRefundAction` with the rules of design decision 3, and let the merchant complete only a pending refund. Verify: tests cover an accepted, a refused and an unsupported gateway cancel, a missing provider, each status that cannot be cancelled or completed, and a completion during the cancel
+- [x] 9.5 Add `OrderManager::record_gateway_refund()` (design decision 9). Verify: tests cover a partial and a full dashboard refund, a repeated call, a known reference, a failed refund without a reference, an amount above the rest, nothing left, and an order in another currency
+- [x] 9.6 PayPal: add the idempotency key, store the refund ID, and handle failed and dashboard refunds. Check the webhook event names in the PayPal docs and update the event list in the settings text. Verify: tests cover each case and a repeated webhook
+- [x] 9.7 bKash: return `'completed'` from `refund()`, and leave failed refunds out of `count_earlier_refunds()`. Verify: tests cover both
+- [x] 9.8 Leave failed refunds out of the refund key or reference in Afterpay, Clearpay, Amazon Pay, Braintree, Mercado Pago, SSLCommerz, Revolut, Xendit and PayTabs. Verify: a test per add-on gets the same key for a second try after a failed refund
+- [x] 9.9 Stripe, Amazon Pay, Flutterwave, Revolut, Xendit and PayTabs: send `failed` for a failed refund, accept late results, and record dashboard refunds. Verify: a test per add-on covers a failed refund, a late success and a dashboard refund
+- [x] 9.10 Afterpay, Clearpay, Braintree, Mercado Pago and SSLCommerz: send `failed` for a failed refund, and let the refund check continue for a cancelled refund. For Braintree and Mercado Pago, check the provider docs for a refund webhook and record dashboard refunds if there is one. Verify: a test per add-on covers a failed refund and a late success after a cancel
+- [x] 9.11 Update the version and changelog of each changed add-on, and the docblocks that say "CreateRefundAction ignores the return value". Raise `Requires Kirki eCommerce` to 1.1.1 (approved by the owner)
+- [x] 9.12 Add `failed` to `RefundSchema` in `order.ts`. Verify: `order.test.ts` parses each status
+- [x] 9.13 Update `docs/refunds.md` (life cycle, gateways, dashboard refunds, troubleshooting, "Where this differs from WooCommerce"), `docs/payment-gateways.md`, `docs/concurrency.md`, `docs/order-data-and-calculations.md`, `.claude/skills/payment-gateway`, `create-refund.yml` and `refund-action.yml`. Verify: no text says that a cancelled refund is removed or that a refused refund leaves no record
+- [x] 9.16 Calculate `is_refund_initiated` from the refunds, give `CancelRefundAction` a DTO with `is_merchant` in place of the extra argument, and replace the `refund-deleted` activity with `refund-cancelled` (removal approved by the owner). Verify: tests cover the list value and the cancel activity
+- [x] 9.15 Let a gateway take back a completed refund: `failed` and `cancelled` results reverse the stock, the reservation and the order status. Stripe, Amazon Pay, Flutterwave, Revolut, Xendit, PayTabs and Mercado Pago send such a result to core. Verify: tests cover each fulfillment status with a custom amount, restock and no restock, one of two refunds, units that were sold again, a cancelled order, and a test per add-on
+- [x] 9.14 Verify: `composer test:unit`, `composer test:integration`, `composer phpcs:wporg`, `openspec validate add-order-refunds --strict`, then `npm run typecheck && npm test`
+
 ## Workflow follow-up
 
-- Release core before the Stripe and Billplz add-ons.
+- Release core before the gateway add-ons.
+- Later decision: the order status of a partial refund, the guard for it, and the "Refund in progress" and "Refund declined" list filters.
 - Follow-up changes: the admin refund screen, and the refund email.

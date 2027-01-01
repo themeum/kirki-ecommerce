@@ -10,7 +10,7 @@ defined('ABSPATH') || exit;
 class PaytabsConstant
 {
     /** The add-on version, sent in the User-Agent header. Keep it equal to the plugin header. */
-    const VERSION = '1.0.0';
+    const VERSION = '1.0.1';
 
     // API.
 

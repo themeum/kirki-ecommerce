@@ -130,16 +130,16 @@ Refund an order from the order page. The store sends the refund to the Xendit Re
 payment ID of the order:
 
 - Full and partial refunds work when the payment channel allows them. A channel that does not allow a
-  partial refund, or a second partial refund, returns an error from Xendit, and the store shows it and
-  keeps no refund.
+  partial refund, or a second partial refund, returns an error from Xendit, and the refund becomes
+  **failed** with that error in the order timeline.
 - A refund goes back to the original payment method only.
 - The refund stays **pending** when Xendit accepts it. The `refund.succeeded` webhook completes it, and
-  `refund.failed` cancels it, with a warning log. `refund.succeeded` means Xendit sent the refund to
+  `refund.failed` marks it **failed**, with a warning log. `refund.succeeded` means Xendit sent the refund to
   the channel. If the refund webhook is lost, the refund stays pending. Check it in the Xendit
   Dashboard.
 
 **Repeat after an unclear result.** If Xendit does not answer clearly, you see "Xendit did not confirm
-the refund". Each refund has a reference from the order, the number of earlier refunds, the amount and
+the refund". Each refund has a reference from the order, the number of earlier refunds that are not failed, the amount and
 the current hour in UTC. Xendit refuses a reference that it has seen, so a repeat in the same hour
 cannot refund twice. After that hour, check the Xendit Dashboard before you try again.
 
@@ -159,8 +159,8 @@ The store listens to four events:
 |---|---|
 | `payment_session.completed` | Read the session and confirm it. |
 | `payment_session.expired` | Read the session. If it is expired, mark the payment failed, unless the order is paid. |
-| `refund.succeeded` | Read the refund. If it succeeded, complete the pending refund. |
-| `refund.failed` | Read the refund. If it failed, cancel the pending refund. |
+| `refund.succeeded` | Read the refund. If it succeeded, complete the refund. A refund that the store does not have, for example one from the Xendit Dashboard, is recorded. The Xendit docs do not confirm this event for a dashboard refund, so test it. |
+| `refund.failed` | Read the refund. If it failed, mark the refund failed. |
 | Other events | No action |
 
 A webhook is only a hint: the store always reads the session or the refund from the API. The store does

@@ -125,7 +125,7 @@ class OrderService
     public function paginated_orders(OrderListFilterDTO $dto)
     {
         $page = $this->list_query($dto)
-            ->with('items')
+            ->with('items', 'refunds')
             ->paginate($dto->limit ?? Pagination::LIMIT, $dto->page ?? 1);
 
         return ListPaginator::from($page, Order::query());
@@ -486,13 +486,13 @@ class OrderService
     /**
      * Mark an order's refund as completed.
      *
-     * Sets the order status and the payment status to refunded, but only when a refund was initiated.
+     * Sets the order status and the payment status to refunded, but only when it has a pending or completed refund.
      * The fulfillment status stays, because a refund neither cancels the order nor returns the goods.
      *
      * @since 1.0.0
      *
      * @param int $id Order ID.
-     * @return bool False when the order does not exist or has no initiated refund.
+     * @return bool False when the order does not exist or has no pending or completed refund.
      */
     public function mark_refund_as_completed(int $id)
     {

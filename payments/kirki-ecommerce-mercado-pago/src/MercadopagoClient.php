@@ -96,6 +96,19 @@ class MercadopagoClient
     }
 
     /**
+     * Get every refund of a payment.
+     *
+     * @param string $payment_id The Mercado Pago payment ID.
+     * @return array<int, array<string, mixed>>
+     * @throws MercadopagoRejectedException      If Mercado Pago refuses the request.
+     * @throws MercadopagoUnknownResultException If the request has no clear result.
+     */
+    public function get_refunds(string $payment_id): array
+    {
+        return array_values(array_filter($this->send('GET', MercadopagoConstant::PAYMENTS_PATH . rawurlencode($payment_id) . MercadopagoConstant::REFUNDS_PATH), 'is_array'));
+    }
+
+    /**
      * Get one refund of a payment.
      *
      * @param string $payment_id The Mercado Pago payment ID.

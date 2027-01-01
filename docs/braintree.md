@@ -271,16 +271,16 @@ A refund from the order screen goes to Braintree.
 The refund row stores the Braintree refund ID (or the payment ID for a void) and stays **pending**.
 A scheduled check reads it 1 hour, 6 hours, 24 hours, 3 days and 7 days after the refund. A refund
 that is settling or settled, or a voided payment, marks the row **completed**. A failed refund marks
-it **cancelled** and writes a warning log entry.
+it **failed** and writes a warning log entry.
 
 | Braintree answer | Result |
 |---|---|
 | Refund created, or payment voided | Pending row, scheduled checks |
-| A refusal | Error with the Braintree message. No local refund. |
-| No clear result | The store looks for the refund on the transaction. Found: pending row. Not found: an error that says to check the Control Panel first. |
+| A refusal | The refund becomes **failed**, with the Braintree message in the timeline. |
+| No clear result | The store looks for the refund on the transaction. Found: pending row. Not found: the refund becomes **failed**, and the timeline says to check the Control Panel first. |
 
 **Repeat refunds.** Each refund request has an idempotency key. The store builds it from the order,
-the number of earlier refunds, the refund amount, and the current hour in UTC. A repeat of the same
+the number of earlier refunds that are not failed, the refund amount, and the current hour in UTC. A repeat of the same
 refund in the same hour gets the first answer and never refunds twice. A refused refund can be tried
 again in the next hour, or at once with another amount.
 

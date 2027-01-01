@@ -5,6 +5,7 @@ namespace Kirki\Ecommerce\Payments;
 use Exception;
 use Kirki\Ecommerce\App\Constants\Order\OrderStatus;
 use Kirki\Ecommerce\App\Constants\Order\PaymentStatus;
+use Kirki\Ecommerce\App\Constants\Order\RefundStatus;
 use Kirki\Ecommerce\App\Constants\Payment\PaymentActionType;
 use Kirki\Ecommerce\App\DTO\Payment\PaymentActionDTO;
 use Kirki\Ecommerce\App\Facades\Order as OrderManager;
@@ -169,8 +170,8 @@ class Bkash extends PaymentProvider
      *
      * @param Order  $order
      * @param Refund $refund
-     * @return bool True when bKash completed the refund.
-     * @throws Exception If bKash did not complete the refund. CreateRefundAction ignores the return value, so only an exception stops the local refund.
+     * @return string RefundStatus::COMPLETED, because bKash completes a refund at once and has no webhook.
+     * @throws Exception If bKash did not complete the refund. The refund then gets the status failed.
      */
     public function refund(Order $order, Refund $refund)
     {
@@ -194,7 +195,7 @@ class Bkash extends PaymentProvider
             ]);
 
             if (($response['refundTransactionStatus'] ?? '') === BkashConstant::TRANSACTION_COMPLETED) {
-                return true;
+                return RefundStatus::COMPLETED;
             }
         } catch (BkashRejectedException $e) {
             /* translators: %s: error message. */
@@ -635,10 +636,10 @@ class Bkash extends PaymentProvider
      * @param string $payment_id
      * @param string $trx_id
      * @param string $amount     The refund amount with two decimal places.
-     * @return bool
+     * @return string RefundStatus::COMPLETED.
      * @throws Exception If Refund Status has no new completed refund of this amount.
      */
-    protected function confirm_refund_with_status(Order $order, Refund $refund, string $payment_id, string $trx_id, string $amount): bool
+    protected function confirm_refund_with_status(Order $order, Refund $refund, string $payment_id, string $trx_id, string $amount): string
     {
         try {
             $status = $this->get_client()->refund_status($payment_id, $trx_id);
@@ -657,7 +658,7 @@ class Bkash extends PaymentProvider
         }
 
         if ($completed > $this->count_earlier_refunds($order, $refund, $amount)) {
-            return true;
+            return RefundStatus::COMPLETED;
         }
 
         throw_anyway(__('bKash did not complete the refund. You can try again.', 'kirki-ecommerce-bkash'));
@@ -678,7 +679,7 @@ class Bkash extends PaymentProvider
         foreach ($order->refunds()->get() as $earlier) {
             $is_same_amount = static::format_amount($earlier->invoiced_amount, $order->currency_code) === $amount;
 
-            if ((int) $earlier->id !== (int) $refund->id && $is_same_amount) {
+            if ((int) $earlier->id !== (int) $refund->id && $is_same_amount && !in_array($earlier->status, [RefundStatus::FAILED, RefundStatus::CANCELLED], true)) {
                 $count++;
             }
         }

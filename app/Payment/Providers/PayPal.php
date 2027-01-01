@@ -124,7 +124,7 @@ class PayPal extends PaymentProvider
                 'name' => 'webhook_id',
                 'label' => __('Webhook ID', 'kirki-ecommerce'),
                 'type' => 'text',
-                'description' => __('Create a webhook in PayPal Developer Dashboard for events: CHECKOUT.ORDER.APPROVED, PAYMENT.CAPTURE.COMPLETED, PAYMENT.CAPTURE.REFUNDED', 'kirki-ecommerce'),
+                'description' => __('Create a webhook in PayPal Developer Dashboard for events: CHECKOUT.ORDER.APPROVED, PAYMENT.CAPTURE.COMPLETED, PAYMENT.CAPTURE.REFUNDED, PAYMENT.REFUND.FAILED', 'kirki-ecommerce'),
                 'required' => true,
                 'default' => '',
                 'placeholder' => __('Enter your webhook ID', 'kirki-ecommerce'),
@@ -298,6 +298,7 @@ class PayPal extends PaymentProvider
             $currency = strtoupper($order->currency_code);
 
             $response = Http::with_token($token)
+                ->with_headers(['PayPal-Request-Id' => $this->refund_request_id($order, $refund)])
                 ->as_json()
                 ->post($this->get_base_url() . "/v2/payments/captures/{$transaction_id}/refund", [
                     'amount' => [
@@ -305,17 +306,41 @@ class PayPal extends PaymentProvider
                         'currency_code' => $currency,
                     ],
                     'note_to_payer' => $refund->reason,
-                    'custom_id' => (string) $refund->id,
                 ]);
 
             /* translators: %s: PayPal API error response */
             throw_if($response->failed(), sprintf(__('PayPal Refund Error: %s', 'kirki-ecommerce'), $response->body()));
+
+            $paypal_refund = (array) $response->json();
+
+            throw_if(empty($paypal_refund['id']) || in_array($paypal_refund['status'] ?? '', ['FAILED', 'CANCELLED'], true), __('PayPal did not accept the refund.', 'kirki-ecommerce'));
+
+            $refund->update(['refund_id' => (string) $paypal_refund['id']]);
 
             return true;
         } catch (Exception $e) {
             /* translators: %s: underlying error message */
             throw_anyway(sprintf(__('PayPal Refund Error: %s', 'kirki-ecommerce'), $e->getMessage()));
         }
+    }
+
+    /**
+     * Get the idempotency key of a refund.
+     *
+     * A failed refund is not counted, so a second try in the same hour gets the same key and PayPal
+     * does not refund twice.
+     *
+     * @since 1.1.1
+     *
+     * @param Order  $order
+     * @param Refund $refund
+     * @return string
+     */
+    protected function refund_request_id(Order $order, Refund $refund)
+    {
+        $earlier_refunds = $order->refunds()->where('id', '!=', $refund->id)->where('status', '!=', RefundStatus::FAILED)->count();
+
+        return hash('sha256', sprintf('kirki-ecommerce-paypal|%s|%d|%d|%d|%s', $order->uuid, $order->id, $earlier_refunds, (int) $refund->invoiced_amount, gmdate('YmdH')));
     }
 
     /**
@@ -440,8 +465,8 @@ class PayPal extends PaymentProvider
      *
      * The event is verified with PayPal first and rejected, without touching any
      * order, when it cannot be verified. A verified CHECKOUT.ORDER.APPROVED,
-     * PAYMENT.CAPTURE.COMPLETED or PAYMENT.CAPTURE.REFUNDED event is then
-     * dispatched; other event types are ignored.
+     * PAYMENT.CAPTURE.COMPLETED, PAYMENT.CAPTURE.REFUNDED or PAYMENT.REFUND.FAILED
+     * event is then dispatched; other event types are ignored.
      *
      * @since 1.0.0
      *
@@ -473,6 +498,9 @@ class PayPal extends PaymentProvider
                 case 'PAYMENT.CAPTURE.REFUNDED':
                     // UpdateRefundAction runs its own transaction, and the database layer does not nest them.
                     $this->handle_payment_capture_refunded($event);
+                    break;
+                case 'PAYMENT.REFUND.FAILED':
+                    $this->handle_payment_refund_failed($event);
                     break;
             }
         } catch (Exception $e) {
@@ -677,11 +705,9 @@ class PayPal extends PaymentProvider
     }
 
     /**
-     * Update the matching refund after PayPal reports a refunded capture.
+     * Complete the matching refund after PayPal reports a refunded capture.
      *
-     * Finds the order through the capture ID linked from the event and the
-     * refund through its custom ID, then marks the refund completed or pending
-     * to match PayPal's status.
+     * A refund that was made in the PayPal dashboard is recorded as a new completed refund.
      *
      * @since 1.0.0
      *
@@ -691,47 +717,78 @@ class PayPal extends PaymentProvider
     protected function handle_payment_capture_refunded($event)
     {
         $resource = $event['resource'];
+        $order = $this->find_order_of_refund($resource);
+        $amount = $resource['amount']['value'] ?? null;
+        $currency = strtoupper($resource['amount']['currency_code'] ?? '');
 
-        $capture_id = null;
-
-        foreach (($resource['links'] ?? []) as $link) {
-            if ($link['rel'] === 'up') {
-                $parts = explode('/', rtrim($link['href'], '/'));
-                $capture_id = end($parts);
-                break;
-            }
-        }
-
-        $order = $capture_id ? OrderManager::find_by_transaction_id($capture_id) : null;
-
-        if (!$order) {
+        if (!$order || empty($resource['id']) || ($resource['status'] ?? '') !== 'COMPLETED') {
             return;
         }
 
-        $refund_request_id = $resource['custom_id'] ?? null;
+        if (!is_numeric($amount) || $currency !== strtoupper($order->currency_code)) {
+            $this->log_error(sprintf('refund %s of order %d has no amount in the order currency.', $resource['id'], $order->id));
 
-        if (!$refund_request_id) {
             return;
         }
 
-        $refund = OrderManager::get_refund($order, $refund_request_id);
+        OrderManager::record_gateway_refund($order, (string) $resource['id'], Money::to_minor($amount, $currency));
+    }
+
+    /**
+     * Mark the matching refund as failed after PayPal reports that it did not go through.
+     *
+     * @since 1.1.1
+     *
+     * @param array<string, mixed> $event Decoded webhook payload.
+     * @return void
+     */
+    protected function handle_payment_refund_failed($event)
+    {
+        $resource = $event['resource'];
+        $order = $this->find_order_of_refund($resource);
+        $refund = null;
+
+        if (!$order || empty($resource['id'])) {
+            return;
+        }
+
+        // The refund job locks the order until it saved the PayPal refund ID.
+        $this->in_transaction(function () use ($order, $resource, &$refund) {
+            $this->order_service->lock_order($order->id);
+            $refund = $order->refunds()->where('refund_id', (string) $resource['id'])->first();
+        });
 
         if (!$refund) {
             return;
         }
 
-        $paypal_status = $resource['status'] ?? '';
-        $resolved_status = $paypal_status === 'COMPLETED' ? RefundStatus::COMPLETED : RefundStatus::PENDING;
+        OrderManager::update_refund(UpdateRefundPayloadDTO::from_array([
+            'id' => $refund->id,
+            'order_id' => $order->id,
+            'status' => RefundStatus::FAILED,
+            'message' => (string) ($resource['status_details']['reason'] ?? ''),
+        ]));
+    }
 
-        if ($refund->status === $resolved_status && (string) $refund->refund_id === (string) $resource['id']) {
-            return;
+    /**
+     * Find the order of a PayPal refund, through the capture that the refund links to.
+     *
+     * @since 1.1.1
+     *
+     * @param array<string, mixed> $resource PayPal refund of a webhook event.
+     * @return Order|null
+     */
+    protected function find_order_of_refund(array $resource)
+    {
+        foreach (($resource['links'] ?? []) as $link) {
+            if ($link['rel'] === 'up') {
+                $parts = explode('/', rtrim($link['href'], '/'));
+
+                return OrderManager::find_by_transaction_id((string) end($parts));
+            }
         }
 
-        OrderManager::update_refund(UpdateRefundPayloadDTO::from_array(array_merge($refund->to_array(), [
-            'invoiced_amount' => $refund->invoiced_amount,
-            'refund_id' => $resource['id'],
-            'status' => $resolved_status,
-        ])));
+        return null;
     }
 
     /**

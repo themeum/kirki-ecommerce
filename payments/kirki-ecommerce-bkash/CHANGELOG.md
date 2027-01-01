@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3
+
+- Changed: A refund that bKash refuses is now kept with the status "failed".
+- Fixed: A refund that bKash completed stayed pending.
+- Fixed: A failed refund no longer affects the check of the next refund with the same amount.
+- Requires Kirki eCommerce 1.1.1.
+
 ## 1.0.2
 
 - The payment method settings no longer show a webhook URL, because bKash needs no webhook setup.

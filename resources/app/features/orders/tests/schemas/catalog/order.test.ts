@@ -133,13 +133,13 @@ describe('OrderTrackingSchema', () => {
 
 describe('RefundStatusSchema', () => {
   it('accepts every status defined by RefundStatus.php', () => {
-    ['pending', 'completed', 'cancelled'].forEach((status) => {
+    ['pending', 'completed', 'cancelled', 'failed'].forEach((status) => {
       expect(RefundStatusSchema.safeParse(status).success).toBe(true);
     });
   });
 
-  it('rejects "failed", which the refunds table enum allows but RefundStatus.php omits', () => {
-    expect(RefundStatusSchema.safeParse('failed').success).toBe(false);
+  it('rejects a status that RefundStatus.php does not define', () => {
+    expect(RefundStatusSchema.safeParse('unknown').success).toBe(false);
   });
 });
 

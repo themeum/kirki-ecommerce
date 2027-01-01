@@ -12,6 +12,7 @@ use Kirki\Ecommerce\App\Constants\Order\RefundReasonType;
 use Kirki\Ecommerce\App\Constants\Order\RefundStatus;
 use Kirki\Ecommerce\App\Facades\Order as OrderManager;
 use Kirki\Ecommerce\App\Facades\OrderActivity;
+use Kirki\Ecommerce\App\Jobs\SendRefundToGatewayJob;
 use Kirki\Ecommerce\App\Models\Customer;
 use Kirki\Ecommerce\App\Models\Order;
 use Kirki\Ecommerce\App\Models\OrderActivity as OrderActivityModel;
@@ -21,6 +22,7 @@ use Kirki\Ecommerce\App\Models\RefundItem;
 use Kirki\Ecommerce\App\Models\Variant;
 use Kirki\Ecommerce\App\Payment\Facades\Payment;
 use Kirki\Ecommerce\App\Payment\PaymentProvider;
+use Kirki\Ecommerce\App\Payment\Providers\PayPal;
 use Kirki\Ecommerce\App\Resources\Site\Order\OrderResource as CustomerOrderResource;
 use Kirki\Ecommerce\App\Services\ReviewEligibilityService;
 use Kirki\Ecommerce\Database\Migrations\AddBaseAmountAndReasonTypeToRefundsTable;
@@ -31,6 +33,9 @@ use Kirki\Ecommerce\Payments\Stripe;
 use Kirki\Ecommerce\Tests\Support\RefundingPaymentProvider;
 use Kirki\Ecommerce\Tests\Support\RestTestCase;
 use Kirki\Ecommerce\Tests\Support\SeedsTestShipping;
+use Kirki\Ecommerce\Framework\Queue\QueueManager;
+use Kirki\Ecommerce\Framework\Queue\Worker;
+use Kirki\Ecommerce\Framework\Supports\Facades\Queue;
 
 use function Kirki\Ecommerce\Framework\app;
 
@@ -223,10 +228,17 @@ class RefundApiTest extends RestTestCase
         return $this->request('POST', "orders/{$this->order_id}/refunds", $body);
     }
 
-    /** Request a refund and return the stored one. */
+    /** Run the queued gateway calls. */
+    protected function run_refund_jobs(): void
+    {
+        app(Worker::class)->run(['queues' => ['refunds']]);
+    }
+
+    /** Request a refund, run its gateway call and return the stored one. */
     protected function create_refund(array $body): Refund
     {
         $this->assert_api_success($this->post_refund($body));
+        $this->run_refund_jobs();
 
         return Refund::with('items')->where('order_id', $this->order_id)->order_by('id', 'desc')->first();
     }
@@ -246,11 +258,16 @@ class RefundApiTest extends RestTestCase
         return $this->assert_api_success($this->refund_action($refund->id, 'complete'))['data'];
     }
 
-    protected function assert_stock(int $available, int $committed): void
+    protected function stock(): array
     {
         $variant = Variant::find($this->variant_id);
 
-        $this->assertSame([$available, $committed], [(int) $variant->available_quantity, (int) $variant->committed_quantity]);
+        return [(int) $variant->available_quantity, (int) $variant->committed_quantity];
+    }
+
+    protected function assert_stock(int $available, int $committed): void
+    {
+        $this->assertSame([$available, $committed], $this->stock());
     }
 
     protected function assert_statuses(string $order_status, string $payment_status, string $fulfillment_status): void
@@ -593,7 +610,6 @@ class RefundApiTest extends RestTestCase
         $this->logout();
         $gateway->send_webhook($this->order_id, $refund->id);
         $gateway->send_webhook($this->order_id, $refund->id);
-        $gateway->send_webhook($this->order_id, $refund->id, RefundStatus::CANCELLED);
 
         $this->assertSame(RefundStatus::COMPLETED, Refund::find($refund->id)->status);
         $this->assertSame('GATEWAY-' . $refund->id, Refund::find($refund->id)->refund_id);
@@ -602,24 +618,309 @@ class RefundApiTest extends RestTestCase
         $this->assert_stock(99, 1);
     }
 
-    public function test_a_refused_gateway_call_leaves_no_refund(): void
+    public function test_a_job_is_queued_only_for_a_gateway_that_supports_refunds(): void
     {
-        $this->use_gateway()->refund_error = 'Card expired';
+        $queue = Queue::fake();
 
-        $this->assertGreaterThanOrEqual(400, $this->post_refund(['base_amount' => 10])->get_status());
-        $this->assertSame(0, Refund::where('order_id', $this->order_id)->count());
-        $this->assertFalse($this->order()->is_refund_initiated);
-        $this->assertSame([], $this->refund_activities());
+        try {
+            $this->assert_api_success($this->post_refund(['base_amount' => 10]));
+            $this->assertCount(0, $queue->pushed(SendRefundToGatewayJob::class));
+
+            $this->use_gateway();
+            $this->assert_api_success($this->post_refund(['base_amount' => 10]));
+            $this->assertCount(1, $queue->pushed(SendRefundToGatewayJob::class));
+        } finally {
+            static::forget_singleton(QueueManager::class);
+        }
     }
 
-    public function test_a_gateway_failure_removes_the_refund(): void
+    public function test_the_request_does_not_wait_for_the_gateway(): void
+    {
+        $gateway = $this->use_gateway();
+        $data = $this->assert_api_success($this->post_refund(['base_amount' => 10]))['data'];
+
+        $this->assertSame(RefundStatus::PENDING, $data['refunds'][0]['status']);
+        $this->assertSame([], $gateway->refunded_amounts);
+
+        $this->run_refund_jobs();
+        $this->run_refund_jobs();
+        $this->assertSame([1000], $gateway->refunded_amounts);
+    }
+
+    /**
+     * @dataProvider failed_gateway_calls
+     */
+    public function test_a_failed_gateway_call_fails_the_refund($error, string $message): void
+    {
+        $gateway = $this->use_gateway();
+        $gateway->refund_result = $error;
+        $refund = $this->create_refund(['base_amount' => 10]);
+
+        $this->assertSame(RefundStatus::FAILED, $refund->status);
+        $this->assertFalse($this->order()->is_refund_initiated);
+        $this->assertSame([OrderActivityType::REFUND_REQUESTED, OrderActivityType::REFUND_FAILED], $this->refund_activities());
+        $this->assertSame('Refund of $10.00 failed. ' . $message, OrderActivity::describe($this->last_activity()));
+
+        // The amount is free again, and the call is not repeated.
+        $gateway->refund_result = true;
+        $this->run_refund_jobs();
+        $this->assertSame([], $gateway->refunded_amounts);
+        $this->create_refund(['base_amount' => 110]);
+    }
+
+    public function failed_gateway_calls(): array
+    {
+        return [
+            'exception' => [new \Exception('Card expired'), 'Card expired'],
+            'WP_Error' => [new \WP_Error('refund', 'No balance'), 'No balance'],
+            'false' => [false, 'The payment gateway refused the refund.'],
+        ];
+    }
+
+    public function test_a_gateway_that_finishes_at_once_completes_the_refund(): void
+    {
+        $this->use_gateway()->refund_result = RefundStatus::COMPLETED;
+        $refund = $this->create_refund($this->item_refund(2, true));
+
+        $this->assertSame(RefundStatus::COMPLETED, $refund->status);
+        $this->assert_statuses(OrderStatus::REFUNDED, PaymentStatus::REFUNDED, FulfillmentStatus::UNFULFILLED);
+        $this->assert_stock(100, 0);
+    }
+
+    public function test_a_refund_cancelled_before_its_job_is_not_sent(): void
+    {
+        $gateway = $this->use_gateway();
+        $refund = $this->assert_api_success($this->post_refund(['base_amount' => 10]))['data']['refunds'][0];
+        $this->assert_api_success($this->refund_action($refund['id'], 'cancel'));
+        $this->run_refund_jobs();
+
+        $this->assertSame([], $gateway->refunded_amounts);
+        $this->assertSame('Refund of $10.00 cancelled.', OrderActivity::describe($this->last_activity()));
+    }
+
+    public function test_a_gateway_failure_fails_the_refund(): void
     {
         $gateway = $this->use_gateway();
         $refund = $this->create_refund(['base_amount' => 10]);
-        $gateway->send_webhook($this->order_id, $refund->id, RefundStatus::CANCELLED);
+        $gateway->send_webhook($this->order_id, $refund->id, RefundStatus::FAILED);
+        $gateway->send_webhook($this->order_id, $refund->id, RefundStatus::FAILED);
 
-        $this->assertNull(Refund::find($refund->id));
-        $this->assertSame([OrderActivityType::REFUND_REQUESTED, OrderActivityType::REFUND_DELETED], $this->refund_activities());
+        $this->assertSame([RefundStatus::FAILED], $this->refund_statuses());
+        $this->assertSame([OrderActivityType::REFUND_REQUESTED, OrderActivityType::REFUND_FAILED], $this->refund_activities());
+    }
+
+    /**
+     * @dataProvider refund_transitions
+     */
+    public function test_a_gateway_result_changes_the_status(string $from, string $to, string $expected): void
+    {
+        $gateway = $this->use_gateway();
+        $refund = $this->create_refund($this->item_refund(1, true));
+        $refund->update(['status' => $from]);
+
+        $gateway->send_webhook($this->order_id, $refund->id, $to);
+
+        $this->assertSame([$expected], $this->refund_statuses());
+        $this->assertSame($expected === RefundStatus::COMPLETED && $from !== $expected ? 1 : 0, (int) RefundItem::where('refund_id', $refund->id)->first()->restocked_quantity);
+        $this->assertSame(in_array($expected, [RefundStatus::PENDING, RefundStatus::COMPLETED], true), $this->order()->is_refund_initiated);
+    }
+
+    public function refund_transitions(): array
+    {
+        [$pending, $completed, $cancelled, $failed] = [RefundStatus::PENDING, RefundStatus::COMPLETED, RefundStatus::CANCELLED, RefundStatus::FAILED];
+
+        return [
+            [$pending, $completed, $completed], [$pending, $failed, $failed], [$pending, $cancelled, $cancelled],
+            [$completed, $completed, $completed], [$completed, $failed, $failed], [$completed, $cancelled, $cancelled], [$completed, $pending, $completed],
+        ];
+    }
+
+    /**
+     * @dataProvider late_results
+     */
+    public function test_a_late_gateway_result_updates_a_closed_refund(string $from, string $to, string $expected): void
+    {
+        $gateway = $this->use_gateway();
+        $refund = $this->create_refund($this->item_refund(2, true));
+        $gateway->send_webhook($this->order_id, $refund->id, $from);
+        $this->assertFalse($this->order()->is_refund_initiated);
+        $gateway->send_webhook($this->order_id, $refund->id, $to);
+
+        $this->assertSame([$expected], $this->refund_statuses());
+        $this->assertSame($expected === RefundStatus::COMPLETED, $this->order()->payment_status === PaymentStatus::REFUNDED);
+        $this->assertSame($expected === RefundStatus::COMPLETED, $this->order()->is_refund_initiated);
+        $expected === RefundStatus::COMPLETED ? $this->assert_stock(100, 0) : $this->assert_stock(98, 2);
+    }
+
+    public function late_results(): array
+    {
+        return [
+            'success after a cancel' => [RefundStatus::CANCELLED, RefundStatus::COMPLETED, RefundStatus::COMPLETED],
+            'failure after a cancel' => [RefundStatus::CANCELLED, RefundStatus::FAILED, RefundStatus::FAILED],
+            'success after a failure' => [RefundStatus::FAILED, RefundStatus::COMPLETED, RefundStatus::COMPLETED],
+            'cancel after a failure' => [RefundStatus::FAILED, RefundStatus::CANCELLED, RefundStatus::FAILED],
+        ];
+    }
+
+    public function test_a_late_success_does_not_restock_units_twice(): void
+    {
+        $gateway = $this->use_gateway();
+        $this->create_order(FulfillmentStatus::UNFULFILLED, PaymentStatus::PAID, 5);
+        $first = $this->create_refund($this->item_refund(1, true));
+        $gateway->send_webhook($this->order_id, $first->id, RefundStatus::FAILED);
+        $second = $this->create_refund(array_merge($this->item_refund(2, true)));
+        $second->items[0]->update(['quantity' => 2, 'restocked_quantity' => 2]);
+        $gateway->send_webhook($this->order_id, $first->id);
+
+        $this->assert_stock(93, 7);
+        $this->assertSame(0, (int) RefundItem::where('refund_id', $first->id)->first()->restocked_quantity);
+    }
+
+    // A completed refund that the gateway takes back
+
+    /**
+     * @dataProvider reversed_full_refunds
+     */
+    public function test_a_completed_refund_that_fails_gives_back_its_changes(string $fulfillment_status, string $kind, string $result): void
+    {
+        $order_status = OrderStatus::find_by_pair($fulfillment_status, PaymentStatus::PAID);
+        $this->set_order(['fulfillment_status' => $fulfillment_status, 'order_status' => $order_status]);
+        $this->create_order(FulfillmentStatus::UNFULFILLED, PaymentStatus::PAID, 5);
+        $before = $this->stock();
+
+        $gateway = $this->use_gateway();
+        $refund = $this->create_refund($kind === 'custom' ? ['base_amount' => 100] : $this->item_refund(2, $kind === 'restock'));
+        $gateway->send_webhook($this->order_id, $refund->id);
+        $completed = $this->stock();
+        $this->assert_statuses(OrderStatus::REFUNDED, PaymentStatus::REFUNDED, $fulfillment_status);
+
+        $gateway->send_webhook($this->order_id, $refund->id, $result);
+        $gateway->send_webhook($this->order_id, $refund->id, $result);
+
+        $this->assertSame([$result], $this->refund_statuses());
+        $this->assert_statuses($order_status, PaymentStatus::PAID, $fulfillment_status);
+        $this->assertFalse($this->order()->is_refund_initiated);
+        $this->assert_stock(...$before);
+        $this->assertCount(3, $this->refund_activities());
+
+        // The gateway pays it after all.
+        $gateway->send_webhook($this->order_id, $refund->id);
+        $this->assert_statuses(OrderStatus::REFUNDED, PaymentStatus::REFUNDED, $fulfillment_status);
+        $this->assert_stock(...$completed);
+    }
+
+    public function reversed_full_refunds(): array
+    {
+        $cases = [];
+
+        foreach ([FulfillmentStatus::UNFULFILLED, FulfillmentStatus::PROCESSING, FulfillmentStatus::ON_HOLD, FulfillmentStatus::SHIPPED, FulfillmentStatus::DELIVERED] as $fulfillment_status) {
+            foreach (['custom', 'restock', 'no restock'] as $kind) {
+                $cases["{$fulfillment_status}, {$kind}"] = [$fulfillment_status, $kind, RefundStatus::FAILED];
+            }
+        }
+
+        return $cases + ['cancelled by the gateway' => [FulfillmentStatus::UNFULFILLED, 'restock', RefundStatus::CANCELLED]];
+    }
+
+    public function test_only_the_failed_refund_of_a_refunded_order_is_taken_back(): void
+    {
+        $gateway = $this->use_gateway();
+        $first = $this->create_refund($this->item_refund(1, true));
+        $gateway->send_webhook($this->order_id, $first->id);
+        $this->assert_stock(99, 1);
+        $second = $this->create_refund($this->item_refund(1, true));
+        $gateway->send_webhook($this->order_id, $second->id);
+        $this->assert_stock(100, 0);
+
+        $gateway->send_webhook($this->order_id, $first->id, RefundStatus::FAILED);
+
+        $this->assertSame([RefundStatus::FAILED, RefundStatus::COMPLETED], $this->refund_statuses());
+        $this->assert_statuses(OrderStatus::PAID_UNFULFILLED, PaymentStatus::PAID, FulfillmentStatus::UNFULFILLED);
+        $this->assertTrue($this->order()->is_refund_initiated);
+        $this->assert_stock(99, 1);
+        $this->assertSame('Refund of $50.00 failed. 1 item taken out of stock again.', OrderActivity::describe($this->last_activity()));
+    }
+
+    public function test_a_failed_refund_of_units_that_were_sold_again_is_still_saved(): void
+    {
+        $gateway = $this->use_gateway();
+        $refund = $this->create_refund($this->item_refund(1, true));
+        $gateway->send_webhook($this->order_id, $refund->id);
+        Variant::where('id', $this->variant_id)->update(['available_quantity' => 0]);
+
+        $gateway->send_webhook($this->order_id, $refund->id, RefundStatus::FAILED);
+
+        $this->assertSame([RefundStatus::FAILED], $this->refund_statuses());
+        $this->assert_stock(-1, 2);
+    }
+
+    public function test_a_failed_refund_of_a_cancelled_order_does_not_change_the_stock(): void
+    {
+        $gateway = $this->use_gateway();
+        $refund = $this->create_refund($this->item_refund(1, true));
+        $gateway->send_webhook($this->order_id, $refund->id);
+        $this->assert_api_success($this->request('PATCH', "orders/{$this->order_id}/action", ['action' => 'cancel-order']));
+        $this->assert_stock(100, 0);
+
+        $gateway->send_webhook($this->order_id, $refund->id, RefundStatus::FAILED);
+
+        $this->assertSame([RefundStatus::FAILED], $this->refund_statuses());
+        $this->assert_stock(100, 0);
+    }
+
+    // Refunds made in the gateway dashboard
+
+    public function test_a_dashboard_refund_is_recorded_once(): void
+    {
+        $this->use_gateway();
+        $this->logout();
+        OrderManager::record_gateway_refund($this->order(), 'DASH-1', 2000);
+        OrderManager::record_gateway_refund($this->order(), 'DASH-1', 2000);
+
+        $refunds = Refund::with('items')->where('order_id', $this->order_id)->get();
+        $this->assertCount(1, $refunds);
+        $this->assertSame([RefundStatus::COMPLETED, 'DASH-1', 'partial', null], [$refunds[0]->status, $refunds[0]->refund_id, $refunds[0]->refund_type, $refunds[0]->created_by]);
+        $this->assertSame([2000, 2000], $this->amounts($refunds[0]));
+        $this->assertSame([RefundItemType::CUSTOM], $refunds[0]->items->pluck('type')->all());
+        $this->assertTrue($this->order()->is_refund_initiated);
+        $this->assertSame([OrderActivityType::PARTIALLY_REFUNDED], $this->refund_activities());
+        $this->assertNull($this->last_activity()->created_by);
+        $this->assert_stock(98, 2);
+    }
+
+    public function test_a_full_dashboard_refund_marks_the_order_and_is_limited_to_what_is_left(): void
+    {
+        $this->use_currency('EUR', 0.927, 9270, 927);
+        $this->use_gateway();
+        OrderManager::record_gateway_refund($this->order(), 'DASH-1', 1000);
+        OrderManager::record_gateway_refund($this->order(), 'DASH-2', 99999);
+        OrderManager::record_gateway_refund($this->order(), 'DASH-3', 100);
+
+        $refunds = Refund::where('order_id', $this->order_id)->order_by('id')->get();
+        $this->assertSame([[1079, 1000], [9921, 9197]], $refunds->map(fn($refund) => $this->amounts($refund))->all());
+        $this->assert_statuses(OrderStatus::REFUNDED, PaymentStatus::REFUNDED, FulfillmentStatus::UNFULFILLED);
+        $this->assert_stock(100, 0);
+    }
+
+    public function test_a_gateway_refund_completes_the_refund_of_the_store(): void
+    {
+        $this->use_gateway();
+        $sent = $this->create_refund($this->item_refund(1, true));
+        OrderManager::record_gateway_refund($this->order(), $sent->refund_id, 5000);
+
+        $this->assertSame([RefundStatus::COMPLETED], $this->refund_statuses());
+        $this->assert_stock(99, 1);
+    }
+
+    public function test_the_result_of_an_unclear_gateway_call_completes_the_failed_refund(): void
+    {
+        $this->use_gateway()->refund_result = false;
+        $refund = $this->create_refund($this->item_refund(1, true));
+        OrderManager::record_gateway_refund($this->order(), 'LATE-1', 5000);
+
+        $this->assertSame([RefundStatus::COMPLETED], $this->refund_statuses());
+        $this->assertSame('LATE-1', Refund::find($refund->id)->refund_id);
+        $this->assert_stock(99, 1);
     }
 
     // Complete
@@ -636,6 +937,18 @@ class RefundApiTest extends RestTestCase
         $this->assertSame('Partial refund of $50.00 issued. 1 item restocked.', OrderActivity::describe($this->last_activity()));
         $this->assert_stock(99, 1);
         $this->assert_statuses(OrderStatus::PAID_UNFULFILLED, PaymentStatus::PAID, FulfillmentStatus::UNFULFILLED);
+    }
+
+    public function test_a_merchant_cannot_change_a_cancelled_or_failed_refund(): void
+    {
+        foreach ([RefundStatus::CANCELLED, RefundStatus::FAILED] as $status) {
+            $refund = $this->create_refund(['base_amount' => 10]);
+            $refund->update(['status' => $status]);
+
+            $this->assert_api_error($this->refund_action($refund->id, 'complete'), 422);
+            $this->assert_api_error($this->refund_action($refund->id, 'cancel'), 422);
+            $this->assertSame($status, Refund::find($refund->id)->status);
+        }
     }
 
     /**
@@ -752,13 +1065,24 @@ class RefundApiTest extends RestTestCase
         $refund = $this->create_refund($this->item_refund(2, true));
         $data = $this->assert_api_success($this->refund_action($refund->id, 'cancel'))['data'];
 
-        $this->assertSame([], $data['refunds']);
+        $this->assertSame([RefundStatus::CANCELLED, 1], [$data['refunds'][0]['status'], count($data['refunds'][0]['items'])]);
         $this->assertFalse($data['is_refund_initiated']);
         $this->assertEquals(110, $data['refund_summary']['invoiced_refundable_money_object']['raw']);
         $this->assertSame('Refund of $100.00 cancelled.', OrderActivity::describe($this->last_activity()));
         $this->assertSame(get_current_user_id(), (int) $this->last_activity()->created_by);
         $this->assert_stock(98, 2);
         $this->create_refund($this->item_refund(2));
+    }
+
+    public function test_the_order_list_reads_the_refunds_and_not_the_old_column(): void
+    {
+        $listed = fn() => array_column($this->assert_api_success($this->request('GET', 'orders'))['data']['results'], 'is_refund_initiated', 'id')[$this->order_id];
+        $this->set_order(['is_refund_initiated' => true]);
+        $this->assertFalse($listed());
+
+        $this->set_order(['is_refund_initiated' => false]);
+        $this->create_refund(['base_amount' => 10]);
+        $this->assertTrue($listed());
     }
 
     public function test_a_completed_refund_cannot_be_cancelled(): void
@@ -770,18 +1094,25 @@ class RefundApiTest extends RestTestCase
         $this->assertSame(RefundStatus::COMPLETED, Refund::find($refund->id)->status);
     }
 
-    public function test_the_gateway_cancels_a_sent_refund_first(): void
+    /**
+     * @dataProvider gateway_cancel_answers
+     */
+    public function test_a_sent_refund_is_cancelled_with_or_without_the_gateway(?string $error, string $description): void
     {
-        $this->use_gateway()->cancel_error = 'unsupported';
+        $this->use_gateway()->cancel_error = $error;
         $refund = $this->create_refund(['base_amount' => 10]);
-
-        $error = $this->assert_api_error($this->refund_action($refund->id, 'cancel'), 422);
-        $this->assertSame('Refunding Pay cannot cancel a refund that it already received.', $error['message']);
-        $this->assertSame(RefundStatus::PENDING, Refund::find($refund->id)->status);
-
-        $this->gateway->cancel_error = null;
         $this->assert_api_success($this->refund_action($refund->id, 'cancel'));
-        $this->assertNull(Refund::find($refund->id));
+
+        $this->assertSame([RefundStatus::CANCELLED], $this->refund_statuses());
+        $this->assertSame($description, OrderActivity::describe($this->last_activity()));
+    }
+
+    public function gateway_cancel_answers(): array
+    {
+        return [
+            'cancelled' => [null, 'Refund of $10.00 cancelled.'],
+            'cannot cancel' => ['unsupported', 'Refund of $10.00 cancelled. Refunding Pay cannot cancel a refund that it already received. The payment gateway can still pay this refund. Check it in the gateway dashboard.'],
+        ];
     }
 
     public function test_a_refund_that_completes_during_the_cancel_stays(): void
@@ -793,24 +1124,23 @@ class RefundApiTest extends RestTestCase
         $this->assertSame(RefundStatus::COMPLETED, Refund::find($refund->id)->status);
     }
 
-    public function test_a_webhook_that_removes_the_refund_during_the_cancel_is_a_success(): void
+    public function test_a_webhook_that_cancels_the_refund_during_the_cancel_is_a_success(): void
     {
         $this->use_gateway()->webhook_status_during_cancel = RefundStatus::CANCELLED;
         $refund = $this->create_refund(['base_amount' => 10]);
 
         $this->assert_api_success($this->refund_action($refund->id, 'cancel'));
-        $this->assertSame([OrderActivityType::REFUND_REQUESTED, OrderActivityType::REFUND_DELETED], $this->refund_activities());
+        $this->assertSame([OrderActivityType::REFUND_REQUESTED, OrderActivityType::REFUND_CANCELLED], $this->refund_activities());
     }
 
-    public function test_a_sent_refund_of_a_removed_gateway_cannot_be_cancelled(): void
+    public function test_a_sent_refund_of_a_removed_gateway_is_cancelled_with_a_warning(): void
     {
         $this->set_order(['payment_provider' => 'removed-gateway', 'payment_transaction_id' => 'PAY-' . $this->order_id]);
-        $manual = $this->create_refund(['base_amount' => 10]);
         $sent = $this->create_refund(['base_amount' => 10]);
         $sent->update(['refund_id' => 'R-1']);
 
-        $this->assert_api_error($this->refund_action($sent->id, 'cancel'), 422);
-        $this->assert_api_success($this->refund_action($manual->id, 'cancel'));
+        $this->assert_api_success($this->refund_action($sent->id, 'cancel'));
+        $this->assertStringContainsString('can still pay this refund', OrderActivity::describe($this->last_activity()));
     }
 
     public function test_the_action_endpoint_refuses_a_wrong_action_and_a_wrong_order(): void
@@ -1006,8 +1336,28 @@ class RefundApiTest extends RestTestCase
         $activities = count($this->refund_activities());
         Payment::get_provider('stripe')->send_event('handle_refunded', $charge);
 
-        $this->assertSame([RefundStatus::COMPLETED, RefundStatus::COMPLETED], $this->refund_statuses());
+        $this->assertSame([RefundStatus::COMPLETED, RefundStatus::COMPLETED, RefundStatus::COMPLETED], $this->refund_statuses());
         $this->assertCount($activities, $this->refund_activities());
+        $dashboard_refund = Refund::where('refund_id', 're_3')->first();
+        $this->assertSame(100, (int) $dashboard_refund->invoiced_amount);
+        $this->assertSame([RefundItemType::CUSTOM], RefundItem::where('refund_id', $dashboard_refund->id)->get()->map(fn($item) => $item->type)->all());
+    }
+
+    public function test_stripe_takes_back_a_completed_refund(): void
+    {
+        $stripe = $this->use_stripe();
+        $this->create_refund(['base_amount' => 10]);
+        $stripe->refunds->stored['re_9'] = (object) ['id' => 're_9', 'status' => 'succeeded', 'amount' => 100, 'metadata' => (object) []];
+        $stripe->refunds->stored['re_1']->status = 'succeeded';
+        $charge = (object) ['id' => 'ch_1', 'payment_intent' => 'PAY-' . $this->order_id];
+        Payment::get_provider('stripe')->send_event('handle_refunded', $charge);
+        $this->assertSame([RefundStatus::COMPLETED, RefundStatus::COMPLETED], $this->refund_statuses());
+
+        $stripe->refunds->stored['re_1']->status = 'failed';
+        $stripe->refunds->stored['re_9']->status = 'failed';
+        Payment::get_provider('stripe')->send_event('handle_refunded', $charge);
+
+        $this->assertSame([RefundStatus::FAILED, RefundStatus::FAILED], $this->refund_statuses());
     }
 
     /**
@@ -1029,8 +1379,8 @@ class RefundApiTest extends RestTestCase
     {
         return [
             'succeeded' => ['succeeded', [RefundStatus::COMPLETED]],
-            'failed' => ['failed', []],
-            'canceled' => ['canceled', []],
+            'failed' => ['failed', [RefundStatus::FAILED]],
+            'canceled' => ['canceled', [RefundStatus::CANCELLED]],
             'pending' => ['pending', [RefundStatus::PENDING]],
             'requires action' => ['requires_action', [RefundStatus::PENDING]],
         ];
@@ -1045,18 +1395,116 @@ class RefundApiTest extends RestTestCase
         $this->assert_api_success($this->refund_action($refund->id, 'cancel'));
 
         $this->assertSame('canceled', $stripe->refunds->stored['re_1']->status);
-        $this->assertSame([], $this->refund_statuses());
+        $this->assertSame([RefundStatus::CANCELLED], $this->refund_statuses());
     }
 
-    public function test_a_refund_that_stripe_does_not_cancel_stays_pending(): void
+    public function test_a_refund_that_stripe_does_not_cancel_is_cancelled_and_can_still_succeed(): void
     {
-        $this->use_stripe();
+        $stripe = $this->use_stripe();
         $refund = $this->create_refund(['base_amount' => 10]);
 
-        $error = $this->assert_api_error($this->refund_action($refund->id, 'cancel'), 422);
+        $this->assert_api_success($this->refund_action($refund->id, 'cancel'));
+        $this->assertSame([RefundStatus::CANCELLED], $this->refund_statuses());
 
-        $this->assertSame('Stripe did not cancel the refund. Only refunds that require action can be canceled.', $error['message']);
-        $this->assertSame([RefundStatus::PENDING], $this->refund_statuses());
+        $stripe->refunds->stored['re_1']->status = 'succeeded';
+        Payment::get_provider('stripe')->send_event('handle_refund_updated', $stripe->refunds->stored['re_1']);
+        $this->assertSame([RefundStatus::COMPLETED], $this->refund_statuses());
+    }
+
+    /**
+     * Pay the test order with PayPal, and answer each PayPal request.
+     *
+     * @param array $refund_answers PayPal answers to the refund requests, in order.
+     * @return \ArrayObject The refund requests that were sent.
+     */
+    protected function use_paypal(array $refund_answers): \ArrayObject
+    {
+        $this->pay_with(new class extends PayPal {
+            public function __construct()
+            {
+                parent::__construct();
+                $this->is_enabled = true;
+                $this->settings = array_merge($this->settings, ['is_enabled' => true, 'client_id' => 'client', 'client_secret' => 'secret']);
+            }
+
+            public function send_event(string $handler, array $resource): void
+            {
+                $this->{$handler}(['resource' => $resource]);
+            }
+        });
+        $requests = new \ArrayObject();
+
+        add_filter('pre_http_request', function ($response, $request, $url) use ($requests, &$refund_answers) {
+            $body = ['access_token' => 'token'];
+
+            if (strpos($url, '/refund') !== false) {
+                $requests[] = $request;
+                $body = array_shift($refund_answers);
+            }
+
+            return ['headers' => [], 'body' => wp_json_encode($body), 'response' => ['code' => 200, 'message' => 'OK'], 'cookies' => [], 'filename' => null];
+        }, 10, 3);
+
+        return $requests;
+    }
+
+    protected function paypal_refund(string $id, string $status, string $amount = '10.00'): array
+    {
+        return [
+            'id' => $id,
+            'status' => $status,
+            'amount' => ['value' => $amount, 'currency_code' => 'USD'],
+            'links' => [['rel' => 'up', 'href' => 'https://api.paypal.com/v2/payments/captures/PAY-' . $this->order_id]],
+        ];
+    }
+
+    public function test_paypal_stores_the_refund_id_and_completes_the_refund_once(): void
+    {
+        $this->use_paypal([$this->paypal_refund('PR-1', 'PENDING')]);
+        $refund = $this->create_refund(['base_amount' => 10]);
+        $this->assertSame(['PR-1', RefundStatus::PENDING], [$refund->refund_id, $refund->status]);
+
+        Payment::get_provider('paypal')->send_event('handle_payment_capture_refunded', $this->paypal_refund('PR-1', 'COMPLETED'));
+        $activities = count($this->refund_activities());
+        Payment::get_provider('paypal')->send_event('handle_payment_capture_refunded', $this->paypal_refund('PR-1', 'COMPLETED'));
+
+        $this->assertSame([RefundStatus::COMPLETED], $this->refund_statuses());
+        $this->assertCount($activities, $this->refund_activities());
+    }
+
+    public function test_paypal_records_a_dashboard_refund(): void
+    {
+        $this->use_paypal([]);
+
+        Payment::get_provider('paypal')->send_event('handle_payment_capture_refunded', $this->paypal_refund('PR-9', 'COMPLETED', '12.50'));
+
+        $refund = Refund::where('order_id', $this->order_id)->first();
+        $this->assertSame([RefundStatus::COMPLETED, 1250, 'PR-9'], [$refund->status, (int) $refund->invoiced_amount, $refund->refund_id]);
+    }
+
+    public function test_paypal_reports_a_failed_refund(): void
+    {
+        $this->use_paypal([$this->paypal_refund('PR-1', 'PENDING')]);
+        $this->create_refund(['base_amount' => 10]);
+
+        Payment::get_provider('paypal')->send_event('handle_payment_refund_failed', $this->paypal_refund('PR-1', 'FAILED'));
+        Payment::get_provider('paypal')->send_event('handle_payment_refund_failed', $this->paypal_refund('PR-2', 'FAILED'));
+
+        $this->assertSame([RefundStatus::FAILED], $this->refund_statuses());
+    }
+
+    public function test_paypal_gets_the_same_key_for_a_second_try_after_a_failed_refund_only(): void
+    {
+        $requests = $this->use_paypal([$this->paypal_refund('PR-1', 'FAILED'), $this->paypal_refund('PR-2', 'PENDING'), $this->paypal_refund('PR-3', 'PENDING')]);
+
+        foreach ([1, 2, 3] as $try) {
+            $this->create_refund(['base_amount' => 10]);
+        }
+
+        $this->assertSame([RefundStatus::FAILED, RefundStatus::PENDING, RefundStatus::PENDING], $this->refund_statuses());
+        $keys = array_map(fn($request) => $request['headers']['PayPal-Request-Id'], $requests->getArrayCopy());
+        $this->assertSame($keys[0], $keys[1]);
+        $this->assertNotSame($keys[1], $keys[2]);
     }
 
     public function test_the_merchant_settles_a_billplz_refund(): void

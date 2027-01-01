@@ -29,7 +29,7 @@ use Kirki\Ecommerce\App\Constants\Order\RefundAction;
 use Kirki\Ecommerce\App\Constants\Order\RefundStatus;
 use Kirki\Ecommerce\App\Actions\Order\CreateRefundAction;
 use Kirki\Ecommerce\App\Actions\Order\UpdateRefundAction;
-use Kirki\Ecommerce\App\Actions\Order\DeleteRefundAction;
+use Kirki\Ecommerce\App\Actions\Order\CancelRefundAction;
 use Kirki\Ecommerce\App\Actions\Order\PerformOrderAction;
 use Kirki\Ecommerce\App\DTO\Order\PerformOrderActionDTO;
 use Kirki\Ecommerce\App\DTO\Refund\CreateRefundPayloadDTO;
@@ -403,30 +403,29 @@ class OrderController
      *
      * @param RefundActionRequest $request
      * @param UpdateRefundAction  $update_action
-     * @param DeleteRefundAction  $delete_action
+     * @param CancelRefundAction  $cancel_action
      * @return \Kirki\Ecommerce\Framework\Http\JsonResponse The updated order.
      */
-    public function refund_action(RefundActionRequest $request, UpdateRefundAction $update_action, DeleteRefundAction $delete_action)
+    public function refund_action(RefundActionRequest $request, UpdateRefundAction $update_action, CancelRefundAction $cancel_action)
     {
-        $order_id = $request->get_int('order_id');
-        $id = $request->get_int('id');
+        $dto = UpdateRefundPayloadDTO::from_array([
+            'id' => $request->get_int('id'),
+            'order_id' => $request->get_int('order_id'),
+            'updated_by' => user()->get_id() ?: null,
+            'is_merchant' => true,
+        ]);
 
         if ($request->get_string('action') === RefundAction::CANCEL) {
             return response()->json([
-                'data' => OrderResource::make($delete_action->execute($order_id, $id)),
+                'data' => OrderResource::make($cancel_action->execute($dto)),
                 'message' => __('Refund cancelled', 'kirki-ecommerce'),
             ]);
         }
 
-        $order = $update_action->execute(UpdateRefundPayloadDTO::from_array([
-            'id' => $id,
-            'order_id' => $order_id,
-            'status' => RefundStatus::COMPLETED,
-            'updated_by' => user()->get_id() ?? null,
-        ]));
+        $dto->status = RefundStatus::COMPLETED;
 
         return response()->json([
-            'data' => OrderResource::make($order),
+            'data' => OrderResource::make($update_action->execute($dto)),
             'message' => __('Refund completed', 'kirki-ecommerce'),
         ]);
     }

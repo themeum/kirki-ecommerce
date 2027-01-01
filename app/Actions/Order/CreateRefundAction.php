@@ -11,6 +11,7 @@ use Kirki\Ecommerce\App\DTO\Refund\CreateRefundItemDTO;
 use Kirki\Ecommerce\App\DTO\Refund\CreateRefundPayloadDTO;
 use Kirki\Ecommerce\App\Facades\Money;
 use Kirki\Ecommerce\App\Facades\OrderActivity;
+use Kirki\Ecommerce\App\Jobs\SendRefundToGatewayJob;
 use Kirki\Ecommerce\App\Models\Order;
 use Kirki\Ecommerce\App\Models\Refund;
 use Kirki\Ecommerce\App\Services\OrderService;
@@ -24,7 +25,7 @@ use Throwable;
 use function Kirki\Ecommerce\Framework\throw_if;
 
 /**
- * Records a pending refund for a paid order and sends it to the payment gateway when the gateway supports refunds.
+ * Records a pending refund for a paid order and queues it for the payment gateway when the gateway supports refunds.
  *
  * @since 1.0.0
  */
@@ -63,7 +64,7 @@ class CreateRefundAction
      * @return Order The order reloaded with its refunds, items and coupons.
      * @throws NotFoundException When the order does not exist.
      * @throws ValidationException When the order cannot be refunded or the request asks for more than what is refundable.
-     * @throws Throwable When the refund record or the gateway call fails; the transaction is rolled back.
+     * @throws Throwable When the refund or its job cannot be saved; the transaction is rolled back.
      */
     public function execute(CreateRefundPayloadDTO $dto)
     {
@@ -82,9 +83,10 @@ class CreateRefundAction
 
             $refund = $this->create_refund($order, $dto, $this->limit_items($order, $items));
 
-            // The gateway call comes last and inside the transaction. Its webhook waits for the order lock, so it
-            // always finds the refund with the gateway reference, and a refused refund leaves no record.
-            $this->send_to_gateway($order, $refund);
+            // The job is saved in the same transaction, so a refund never misses its gateway call.
+            if ($this->refund_service->get_refund_provider($order)) {
+                SendRefundToGatewayJob::dispatch($order->id, $refund->id);
+            }
 
             DB::commit();
 
@@ -252,34 +254,8 @@ class CreateRefundAction
             'items' => $items,
         ]));
 
-        $this->order_service->partial_update_order($order->id, ['is_refund_initiated' => true]);
-
         OrderActivity::refund_requested($order, $refund);
 
         return $refund;
-    }
-
-    /**
-     * Send the refund to the payment gateway, when the gateway took the payment and supports refunds.
-     *
-     * @since 1.1.1
-     *
-     * @param Order  $order  Order.
-     * @param Refund $refund Recorded refund.
-     * @return void
-     * @throws ValidationException When the gateway reports a failure without an exception.
-     */
-    protected function send_to_gateway(Order $order, Refund $refund)
-    {
-        $provider = $this->refund_service->get_refund_provider($order);
-
-        if (empty($provider)) {
-            return;
-        }
-
-        $result = $provider->refund($order, $refund);
-
-        throw_if(is_wp_error($result), is_wp_error($result) ? $result->get_error_message() : '', ValidationException::class, Response::UNPROCESSABLE_ENTITY);
-        throw_if($result === false, __('The payment gateway refused the refund.', 'kirki-ecommerce'), ValidationException::class, Response::UNPROCESSABLE_ENTITY);
     }
 }

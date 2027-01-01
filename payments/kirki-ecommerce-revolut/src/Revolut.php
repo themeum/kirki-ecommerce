@@ -397,26 +397,25 @@ class Revolut extends PaymentProvider
             return $this->confirm_refund((int) $matches[1], $this->field($event, 'order_id'));
         }
 
-        // Other integrations and older attempts carry no reference of a current attempt.
         $order = $this->find_order_for_reference($reference);
 
-        if (!$order) {
-            return true;
+        $stored_revolut_order_id = $order ? $this->stored_revolut_order_id($order) : '';
+        $is_current_attempt = $stored_revolut_order_id !== '' && hash_equals($stored_revolut_order_id, $this->field($event, 'order_id'));
+
+        if ($order && !$is_current_attempt) {
+            Log::warning(sprintf('Revolut webhook names another Revolut order than order %d stores.', $order->id));
         }
 
-        $stored_revolut_order_id = $this->stored_revolut_order_id($order);
-
-        if ($stored_revolut_order_id === '' || !hash_equals($stored_revolut_order_id, $this->field($event, 'order_id'))) {
-            Log::warning(sprintf('Revolut webhook names another Revolut order than order %d stores.', $order->id));
-
-            return true;
+        // Other integrations, older attempts and refunds from Revolut Business are not a current attempt.
+        if (!$is_current_attempt) {
+            return $event_type === RevolutConstant::EVENT_ORDER_COMPLETED ? $this->record_unknown_refund($this->field($event, 'order_id')) : true;
         }
 
         return $this->confirm_attempt($order) !== RevolutConstant::OUTCOME_UNKNOWN;
     }
 
     /**
-     * Complete or cancel a pending refund from a refund-order webhook. The webhook only names the
+     * Complete, fail or record a refund from a refund-order webhook. The webhook only names the
      * refund order. The state comes from the Revolut API.
      *
      * @param int    $order_id        The store order ID from the refund reference.
@@ -436,7 +435,7 @@ class Revolut extends PaymentProvider
         }
 
         foreach ($order->refunds()->get() as $refund) {
-            if ($refund->status !== RefundStatus::PENDING || !hash_equals((string) $refund->refund_id, $refund_order_id)) {
+            if (!hash_equals((string) $refund->refund_id, $refund_order_id)) {
                 continue;
             }
 
@@ -452,6 +451,51 @@ class Revolut extends PaymentProvider
 
             return $this->apply_refund_state($order, $refund, $refund_order);
         }
+
+        return $this->record_unknown_refund($refund_order_id);
+    }
+
+    /**
+     * Record a completed refund order that the store does not have, for example one made in Revolut
+     * Business. Any other Revolut order changes nothing.
+     *
+     * @param string $refund_order_id The Revolut order ID from the webhook.
+     * @return bool False when the Revolut API gave no clear result, so Revolut sends the webhook again.
+     */
+    protected function record_unknown_refund(string $refund_order_id): bool
+    {
+        if (!preg_match(RevolutConstant::UUID_PATTERN, $refund_order_id)) {
+            return true;
+        }
+
+        try {
+            $refund_order = $this->get_client()->get_order($refund_order_id);
+        } catch (RevolutUnknownResultException $e) {
+            return false;
+        } catch (Exception $e) {
+            Log::warning(sprintf('Revolut order %s from a webhook cannot be read: %s', $refund_order_id, $e->getMessage()));
+
+            return true;
+        }
+
+        $payment_order_id = $this->field($refund_order, 'related_order_id');
+        $is_done = strtolower($this->field($refund_order, 'type')) === RevolutConstant::ORDER_TYPE_REFUND
+            && $this->field($refund_order, 'state') === RevolutConstant::STATE_COMPLETED;
+        $order = $is_done && $payment_order_id !== '' ? OrderManager::find_by_transaction_id($payment_order_id) : null;
+
+        if (!$order || $order->payment_provider !== $this->id()) {
+            return true;
+        }
+
+        $amount = (int) $this->field($refund_order, 'amount');
+
+        if ($amount <= 0 || strtoupper($this->field($refund_order, 'currency')) !== strtoupper((string) $order->currency_code)) {
+            Log::warning(sprintf('Revolut refund %s of order %d has no amount in the order currency. Check it in Revolut Business.', $refund_order_id, $order->id));
+
+            return true;
+        }
+
+        OrderManager::record_gateway_refund($order, $refund_order_id, $amount);
 
         return true;
     }
@@ -889,7 +933,7 @@ class Revolut extends PaymentProvider
      * @param Order  $order
      * @param Refund $refund
      * @return bool True when Revolut accepted the refund.
-     * @throws Exception If Revolut did not accept the refund. CreateRefundAction ignores the return value, so only an exception stops the local refund.
+     * @throws Exception If Revolut did not accept the refund. The refund then gets the status failed.
      */
     public function refund(Order $order, Refund $refund)
     {
@@ -949,7 +993,7 @@ class Revolut extends PaymentProvider
      * Get the refund reference, which is also the idempotency key.
      *
      * It is the same when an admin repeats a refund in the same hour after a refund with no clear
-     * result, because a thrown exception removes the refund row. Revolut then does not refund
+     * result, because a failed refund is not counted. Revolut then does not refund
      * twice. A refused refund can be tried again in the next hour, or at once with another amount.
      * Its shape differs from an attempt reference, so a refund-order webhook matches no order.
      *
@@ -975,7 +1019,7 @@ class Revolut extends PaymentProvider
     }
 
     /**
-     * Get the number of the order's refunds other than this one.
+     * Get the number of the order's refunds other than this one. A failed refund is not counted.
      *
      * @param Order  $order
      * @param Refund $refund
@@ -986,7 +1030,7 @@ class Revolut extends PaymentProvider
         $count = 0;
 
         foreach ($order->refunds()->get() as $earlier) {
-            if ((int) $earlier->id !== (int) $refund->id) {
+            if ((int) $earlier->id !== (int) $refund->id && $earlier->status !== RefundStatus::FAILED) {
                 $count++;
             }
         }
@@ -1038,7 +1082,7 @@ class Revolut extends PaymentProvider
     }
 
     /**
-     * Complete or cancel a pending refund from the state that Revolut reports.
+     * Complete or fail a refund from the state that Revolut reports.
      *
      * @param Order                $order
      * @param Refund               $refund
@@ -1054,7 +1098,7 @@ class Revolut extends PaymentProvider
         }
 
         if ($this->is_declined_refund($refund_order)) {
-            $this->update_refund_status($refund, RefundStatus::CANCELLED);
+            $this->update_refund_status($refund, RefundStatus::FAILED);
             Log::warning(sprintf('Revolut declined refund %d of order %d: %s. Check it in Revolut Business.', (int) $refund->id, $order->id, $this->decline_reason($refund_order)));
 
             return true;
@@ -1072,6 +1116,10 @@ class Revolut extends PaymentProvider
      */
     protected function update_refund_status(Refund $refund, string $status): void
     {
+        if ($refund->status === $status) {
+            return;
+        }
+
         OrderManager::update_refund(UpdateRefundPayloadDTO::from_array(array_merge($refund->to_array(), [
             'invoiced_amount' => $refund->invoiced_amount,
             'status' => $status,

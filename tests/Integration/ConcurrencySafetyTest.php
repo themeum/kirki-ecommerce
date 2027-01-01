@@ -2,6 +2,7 @@
 
 namespace Kirki\Ecommerce\Tests\Integration;
 
+use Kirki\Ecommerce\App\Actions\Order\SendRefundToGatewayAction;
 use Kirki\Ecommerce\App\Constants\Coupon\DiscountType;
 use Kirki\Ecommerce\App\Constants\Coupon\EligibleItemType;
 use Kirki\Ecommerce\App\Constants\OptionKeys;
@@ -1800,12 +1801,12 @@ class ConcurrencySafetyTest extends RestTestCase
     }
 
     /**
-     * A refund the payment gateway rejects leaves no refund record.
+     * A refund the payment gateway rejects is kept as failed, and leaves the order as it is.
      *
      * @return void
      * @since 1.0.0
      */
-    public function test_refund_rejected_by_the_gateway_leaves_no_refund(): void
+    public function test_refund_rejected_by_the_gateway_is_kept_as_failed(): void
     {
         $order = $this->create_order();
         $this->make_refundable($order['id']);
@@ -1819,12 +1820,13 @@ class ConcurrencySafetyTest extends RestTestCase
                 'base_amount' => 1,
                 'reason' => 'Customer request',
             ]);
+            app(SendRefundToGatewayAction::class)->execute((int) $order['id'], (int) Refund::where('order_id', $order['id'])->first()->id);
         } finally {
             remove_filter('pre_http_request', $http_failure);
         }
 
-        $this->assertGreaterThanOrEqual(400, $response->get_status());
-        $this->assertSame(0, Refund::where('order_id', $order['id'])->count());
+        $this->assert_api_success($response);
+        $this->assertSame([RefundStatus::FAILED], Refund::where('order_id', $order['id'])->get()->map(fn($refund) => $refund->status)->all());
         $this->assertNotSame(OrderStatus::REFUND_REQUESTED, Order::find($order['id'])->order_status);
     }
 

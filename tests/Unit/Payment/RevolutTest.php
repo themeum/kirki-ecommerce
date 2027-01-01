@@ -1143,21 +1143,13 @@ class RevolutTest extends TestCase
         $this->assertSame([], $this->order_calls);
     }
 
-    public function test_refund_order_webhook_is_acknowledged_without_a_call(): void
-    {
-        $body = (string) wp_json_encode(['event' => 'ORDER_COMPLETED', 'order_id' => static::REFUND_ORDER_ID, 'merchant_order_ext_ref' => '7-r-' . str_repeat('a', 24)]);
-
-        $this->assertTrue($this->make_provider()->handle_notification($body, '', ''));
-        $this->assertSame([], $this->client_calls);
-        $this->assertSame([], $this->order_calls);
-    }
-
-    public function test_webhook_for_another_revolut_order_is_acknowledged_without_a_call(): void
+    public function test_webhook_for_another_revolut_order_changes_nothing(): void
     {
         $body = (string) wp_json_encode(['event' => 'ORDER_COMPLETED', 'order_id' => '00000000-0000-4000-8000-000000000000', 'merchant_order_ext_ref' => static::REFERENCE]);
+        $this->respond('get_order:00000000-0000-4000-8000-000000000000', $this->refund_order(['type' => 'payment', 'state' => 'completed']));
 
         $this->assertTrue($this->make_provider()->handle_notification($body, '', ''));
-        $this->assertSame([], $this->client_calls);
+        $this->assertSame([], $this->order_calls);
         $this->assert_logged('warning', 'names another Revolut order than order 7 stores');
     }
 
@@ -1337,6 +1329,21 @@ class RevolutTest extends TestCase
         $this->assertNotSame($this->client_calls[0][1][2], $this->client_calls[1][1][2]);
     }
 
+    public function test_second_try_after_a_failed_refund_sends_the_same_key(): void
+    {
+        $this->prepare_paid_order();
+        $this->respond('create_refund', $this->refund_order());
+        $provider = $this->make_provider();
+
+        $provider->refund($this->order, $this->make_refund(500, 1));
+        $failed = $this->make_refund(500, 1);
+        $failed->status = RefundStatus::FAILED;
+        $this->recorded_refunds = [$failed];
+        $provider->refund($this->order, $this->make_refund(500, 2));
+
+        $this->assertSame($this->client_calls[0][1][2], $this->client_calls[1][1][2]);
+    }
+
     /**
      * @dataProvider missing_transaction_ids
      */
@@ -1385,14 +1392,14 @@ class RevolutTest extends TestCase
     /**
      * @dataProvider declined_refund_orders
      */
-    public function test_refund_webhook_cancels_a_declined_refund(array $overrides, string $reason): void
+    public function test_refund_webhook_fails_a_declined_refund(array $overrides, string $reason): void
     {
         $this->seed_pending_refund();
         $this->respond('get_order:' . static::REFUND_ORDER_ID, $this->refund_order($overrides));
 
         $this->assertTrue($this->make_provider()->handle_notification($this->refund_event_body('ORDER_FAILED'), '', ''));
 
-        $this->assertSame(RefundStatus::CANCELLED, $this->refund_update_status());
+        $this->assertSame(RefundStatus::FAILED, $this->refund_update_status());
         $this->assert_logged('warning', 'declined refund 1 of order 7: ' . $reason);
     }
 
@@ -1436,23 +1443,77 @@ class RevolutTest extends TestCase
         $this->assert_logged('warning', 'refund 1 of order 7 cannot be read');
     }
 
-    public function test_refund_webhook_makes_no_call_for_a_missing_or_settled_row_or_a_foreign_order(): void
+    public function test_refund_webhook_makes_no_call_for_an_invalid_order(): void
     {
         $provider = $this->make_provider();
 
-        $provider->handle_notification($this->refund_event_body(), '', '');
-        $this->seed_pending_refund(RefundStatus::COMPLETED);
-        $provider->handle_notification($this->refund_event_body(), '', '');
-        $this->seed_pending_refund(RefundStatus::CANCELLED);
-        $provider->handle_notification($this->refund_event_body(), '', '');
-        $this->seed_pending_refund(RefundStatus::PENDING, null);
-        $provider->handle_notification($this->refund_event_body(), '', '');
         $this->seed_pending_refund();
         $provider->handle_notification($this->refund_event_body('ORDER_COMPLETED', '8-r-0123456789abcdef01234567'), '', '');
         $provider->handle_notification((string) wp_json_encode(['event' => 'ORDER_COMPLETED', 'order_id' => 'not-a-uuid', 'merchant_order_ext_ref' => '7-r-0123456789abcdef01234567']), '', '');
 
         $this->assertSame([], $this->client_calls);
         $this->assertSame([], $this->refund_updates);
+    }
+
+    /**
+     * @dataProvider closed_refund_statuses
+     */
+    public function test_refund_that_succeeds_late_is_completed(string $status): void
+    {
+        $this->seed_pending_refund($status);
+        $this->respond('get_order:' . static::REFUND_ORDER_ID, $this->refund_order(['state' => 'completed']));
+
+        $this->assertTrue($this->make_provider()->handle_notification($this->refund_event_body(), '', ''));
+
+        $this->assertSame(RefundStatus::COMPLETED, $this->refund_update_status());
+    }
+
+    public function closed_refund_statuses(): array
+    {
+        return ['cancelled' => [RefundStatus::CANCELLED], 'failed' => [RefundStatus::FAILED]];
+    }
+
+    public function test_completed_refund_that_fails_later_becomes_failed(): void
+    {
+        $this->seed_pending_refund(RefundStatus::COMPLETED);
+        $this->respond('get_order:' . static::REFUND_ORDER_ID, $this->refund_order(['state' => 'failed']));
+
+        $this->assertTrue($this->make_provider()->handle_notification($this->refund_event_body('ORDER_FAILED'), '', ''));
+        $this->assertSame(RefundStatus::FAILED, $this->refund_update_status());
+    }
+
+    /**
+     * @dataProvider dashboard_refunds
+     */
+    public function test_refund_made_in_revolut_business_is_recorded(array $overrides, string $reference, bool $is_recorded): void
+    {
+        $this->prepare_paid_order();
+        $refund_order = $this->refund_order(array_merge(['state' => 'completed', 'related_order_id' => static::REVOLUT_ORDER_ID], $overrides));
+        $this->respond('get_order:' . static::REFUND_ORDER_ID, $refund_order);
+
+        $this->assertTrue($this->make_provider()->handle_notification($this->refund_event_body('ORDER_COMPLETED', $reference), '', ''));
+
+        $this->assertSame($is_recorded ? [['record_gateway_refund', [$this->order, static::REFUND_ORDER_ID, 500]]] : [], $this->order_calls);
+    }
+
+    public function dashboard_refunds(): array
+    {
+        return [
+            'no reference' => [[], '', true],
+            'store reference with a lost answer' => [[], '7-r-0123456789abcdef01234567', true],
+            'reference of the payment' => [[], self::REFERENCE, true],
+            'payment order' => [['type' => 'payment'], '', false],
+            'open' => [['state' => 'processing'], '', false],
+            'other payment' => [['related_order_id' => '00000000-0000-4000-8000-000000000000'], '', false],
+            'other currency' => [['currency' => 'EUR'], '', false],
+        ];
+    }
+
+    public function test_dashboard_refund_with_an_unknown_result_asks_for_a_retry(): void
+    {
+        $this->respond('get_order:' . static::REFUND_ORDER_ID, new RevolutUnknownResultException('Revolut did not give a clear result.'));
+
+        $this->assertFalse($this->make_provider()->handle_notification($this->refund_event_body('ORDER_COMPLETED', ''), '', ''));
     }
 
     // Secrets.
@@ -1525,6 +1586,10 @@ class RevolutTest extends TestCase
 
         if ($method === $this->fail_on) {
             throw new Exception('boom');
+        }
+
+        if ($method === 'find_by_transaction_id') {
+            return $arguments[0] === $this->order->payment_transaction_id ? $this->order : null;
         }
 
         $this->order_calls[] = [$method, $arguments];

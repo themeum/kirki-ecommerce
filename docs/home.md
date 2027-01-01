@@ -610,8 +610,8 @@ wp option delete kirki_ecommerce_first_sale
   merchant makes, so Home cannot tell cash on delivery from bank transfer. An
   unpaid offline order counts both in Orders to ship and in Payments to collect,
   also before it is delivered.
-- **No failed refunds or returns.** Refunds have no failed status and there are
-  no return requests, so Needs your attention has no check for them.
+- **No failed refunds or returns.** Needs your attention has no check for failed
+  refunds, and there are no return requests.
 - **No Goal section and no import.** The Goal section and an Import products
   quick action are not built yet.
 - **No caching.** Each section runs its queries on each Home visit.

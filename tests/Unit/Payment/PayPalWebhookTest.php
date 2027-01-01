@@ -6,7 +6,6 @@ use Exception;
 use Kirki\Ecommerce\App\Constants\Order\PaymentStatus;
 use Kirki\Ecommerce\App\Managers\MoneyManager;
 use Kirki\Ecommerce\App\Managers\OrderManager;
-use Kirki\Ecommerce\App\Constants\Order\RefundStatus;
 use Kirki\Ecommerce\App\Models\Order;
 use Kirki\Ecommerce\App\Payment\Providers\PayPal;
 use Kirki\Ecommerce\Framework\Container;
@@ -34,7 +33,7 @@ class PayPalWebhookTest extends TestCase
 
     protected $order;
 
-    protected $refund;
+    protected $recorded_refund;
 
     protected $db_calls;
 
@@ -50,7 +49,7 @@ class PayPalWebhookTest extends TestCase
         $this->order_calls = [];
         $this->db_calls = [];
         $this->fail_on = null;
-        $this->refund = null;
+        $this->recorded_refund = null;
         $this->verification_response = ['status' => 200, 'body' => ['verification_status' => 'SUCCESS']];
         $this->capture_response = ['status' => 201, 'body' => ['status' => 'COMPLETED']];
         $this->order = new Order();
@@ -219,8 +218,8 @@ class PayPalWebhookTest extends TestCase
             $this->order->payment_status = PaymentStatus::PAID;
         }
 
-        if ($method === 'get_refund') {
-            return $this->refund;
+        if ($method === 'record_gateway_refund') {
+            $this->recorded_refund = $arguments;
         }
 
         return null;
@@ -487,7 +486,7 @@ class PayPalWebhookTest extends TestCase
 
     protected function refunded_payload(): string
     {
-        return '{"id":"WH-EVT-4","event_type":"PAYMENT.CAPTURE.REFUNDED","resource":{"id":"REFUND-1","status":"COMPLETED","custom_id":"12","links":[{"rel":"up","href":"https://api.sandbox.paypal.com/v2/payments/captures/CAPTURE-1"}]}}';
+        return '{"id":"WH-EVT-4","event_type":"PAYMENT.CAPTURE.REFUNDED","resource":{"id":"REFUND-1","status":"COMPLETED","amount":{"currency_code":"USD","value":"12.50"},"links":[{"rel":"up","href":"https://api.sandbox.paypal.com/v2/payments/captures/CAPTURE-1"}]}}';
     }
 
     protected function capture_calls(): array
@@ -495,32 +494,6 @@ class PayPalWebhookTest extends TestCase
         return array_values(array_filter($this->http_calls, function ($call) {
             return strpos($call['url'], '/v2/checkout/orders/PAYPAL-ORDER-1/capture') !== false;
         }));
-    }
-
-    protected function make_refund(string $status, ?string $refund_id): object
-    {
-        return new class($status, $refund_id) {
-            public $id = 12;
-
-            public $order_id = 7;
-
-            public $invoiced_amount = 5000;
-
-            public $status;
-
-            public $refund_id;
-
-            public function __construct($status, $refund_id)
-            {
-                $this->status = $status;
-                $this->refund_id = $refund_id;
-            }
-
-            public function to_array()
-            {
-                return ['id' => $this->id, 'order_id' => $this->order_id, 'status' => $this->status, 'refund_id' => $this->refund_id];
-            }
-        };
     }
 
     public function test_it_pays_the_order_and_commits_when_the_captured_amount_matches(): void
@@ -634,24 +607,25 @@ class PayPalWebhookTest extends TestCase
         $this->assertStringContainsString('WH-EVT-3', $this->provider->logs[0]);
     }
 
-    public function test_it_completes_a_pending_refund_once(): void
+    public function test_it_records_a_refunded_capture(): void
     {
         $this->send_signature_headers();
-        $this->refund = $this->make_refund(RefundStatus::PENDING, null);
 
         $this->assertTrue($this->make_provider($this->refunded_payload())->webhook());
 
-        $this->assertCount(1, array_keys($this->order_calls, 'update_refund', true));
+        $this->assertSame([$this->order, 'REFUND-1', 1250], $this->recorded_refund);
+        $this->assertCount(1, array_keys($this->order_calls, 'record_gateway_refund', true));
     }
 
-    public function test_it_ignores_a_refund_completed_event_for_a_refund_already_completed(): void
+    public function test_it_ignores_a_refund_event_that_is_not_completed_or_not_in_the_order_currency(): void
     {
         $this->send_signature_headers();
-        $this->refund = $this->make_refund(RefundStatus::COMPLETED, 'REFUND-1');
 
-        $this->assertTrue($this->make_provider($this->refunded_payload())->webhook());
+        $this->assertTrue($this->make_provider(str_replace('COMPLETED', 'PENDING', $this->refunded_payload()))->webhook());
+        $this->assertTrue($this->make_provider(str_replace('USD', 'EUR', $this->refunded_payload()))->webhook());
 
-        $this->assertNotContains('update_refund', $this->order_calls);
+        $this->assertNotContains('record_gateway_refund', $this->order_calls);
+        $this->assertCount(1, $this->provider->logs);
     }
 
     public function test_it_rolls_back_and_logs_when_handling_fails_part_way(): void

@@ -124,7 +124,7 @@ class FlutterwaveClientTest extends TestCase
         $this->assertSame($body, $request['body']);
         $this->assertSame(30, $request['timeout']);
         $this->assertSame('Bearer ' . static::KEY, $request['headers']['Authorization']);
-        $this->assertSame('Kirki Flutterwave/1.0.0', $request['headers']['User-Agent']);
+        $this->assertSame('Kirki Flutterwave/1.0.1', $request['headers']['User-Agent']);
     }
 
     public function client_calls(): array

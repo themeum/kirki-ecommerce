@@ -79,7 +79,7 @@ class DashboardApiTest extends RestTestCase
     }
 
     /**
-     * Net sales removes tax, shipping and completed refunds, but not pending or cancelled refunds.
+     * Net sales removes tax, shipping and completed refunds, but not pending, cancelled or failed refunds.
      *
      * @return void
      * @since 1.0.0
@@ -96,6 +96,7 @@ class DashboardApiTest extends RestTestCase
         $this->create_refund($order, 2000, RefundStatus::COMPLETED);
         $this->create_refund($order, 500, RefundStatus::PENDING);
         $this->create_refund($order, 700, RefundStatus::CANCELLED);
+        $this->create_refund($order, 900, RefundStatus::FAILED);
 
         $metrics = $this->get_overview()['metrics'];
 

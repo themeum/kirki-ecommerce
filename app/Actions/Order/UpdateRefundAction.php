@@ -4,6 +4,7 @@ namespace Kirki\Ecommerce\App\Actions\Order;
 
 defined('ABSPATH') || exit;
 
+use Kirki\Ecommerce\App\Constants\Order\OrderStatus;
 use Kirki\Ecommerce\App\Constants\Order\PaymentStatus;
 use Kirki\Ecommerce\App\Constants\Order\RefundStatus;
 use Kirki\Ecommerce\App\DTO\Refund\UpdateRefundPayloadDTO;
@@ -14,6 +15,7 @@ use Kirki\Ecommerce\App\Services\InventoryService;
 use Kirki\Ecommerce\App\Services\OrderService;
 use Kirki\Ecommerce\App\Services\RefundService;
 use Kirki\Ecommerce\Framework\Exceptions\NotFoundException;
+use Kirki\Ecommerce\Framework\Exceptions\ValidationException;
 use Kirki\Ecommerce\Framework\Http\Response;
 use Kirki\Ecommerce\Framework\Supports\Facades\DB;
 use Throwable;
@@ -21,7 +23,7 @@ use Throwable;
 use function Kirki\Ecommerce\Framework\throw_if;
 
 /**
- * Updates, completes or removes a pending refund, and settles the stock and status of its order.
+ * Changes the status of a refund, and settles the stock and status of its order.
  *
  * Merchants and gateways both complete a refund here, so a refund is settled only once.
  *
@@ -55,17 +57,19 @@ class UpdateRefundAction
     }
 
     /**
-     * Update a pending refund, complete it, or remove it when it was cancelled.
+     * Update a refund, or change its status.
      *
-     * A completed refund is final: any later update leaves it and the order as they are, so a gateway can
-     * repeat its message. This method trusts the caller and does not ask the gateway anything. To cancel a
-     * refund for a merchant, use DeleteRefundAction.
+     * The result of the gateway always counts. It can complete a cancelled or failed refund, and it can fail or
+     * cancel a completed refund, which then gives back its stock and order status changes. A repeated message
+     * changes nothing. A merchant cannot change a refund that is no longer pending.
+     * This method does not ask the gateway anything. To cancel a refund for a merchant, use CancelRefundAction.
      *
      * @since 1.0.0
      *
-     * @param UpdateRefundPayloadDTO $dto Order ID, refund ID and the fields to update. A null field is not changed.
+     * @param UpdateRefundPayloadDTO $dto Order ID, refund ID, who asks, and the fields to update. A null field is not changed.
      * @return Order The order reloaded with its refunds, items and coupons.
      * @throws NotFoundException When the order or the refund does not exist.
+     * @throws ValidationException When a merchant changes a cancelled or failed refund.
      * @throws Throwable When the update or the order sync fails; the transaction is rolled back.
      */
     public function execute(UpdateRefundPayloadDTO $dto)
@@ -80,7 +84,10 @@ class UpdateRefundAction
 
             throw_if(!$refund, __('Refund not found.', 'kirki-ecommerce'), NotFoundException::class, Response::NOT_FOUND);
 
-            if ($refund->status !== RefundStatus::COMPLETED) {
+            throw_if($dto->is_merchant && $refund->status !== $dto->status && in_array($refund->status, [RefundStatus::CANCELLED, RefundStatus::FAILED], true), __('A cancelled or failed refund cannot be changed.', 'kirki-ecommerce'), ValidationException::class, Response::UNPROCESSABLE_ENTITY);
+
+            // Only the gateway can take back a completed refund.
+            if (!$dto->is_merchant || $refund->status !== RefundStatus::COMPLETED) {
                 $this->apply($order, $refund, $dto);
             }
 
@@ -94,19 +101,20 @@ class UpdateRefundAction
     }
 
     /**
-     * Apply the payload to a pending refund.
+     * Apply the payload to a refund.
+     *
+     * Call this inside a transaction that locked the order before it read the order and the refund.
      *
      * @since 1.1.1
      *
      * @param Order                  $order  Order.
-     * @param Refund                 $refund Pending refund.
+     * @param Refund                 $refund Refund of the order.
      * @param UpdateRefundPayloadDTO $dto    Fields to update.
      * @return void
      */
-    protected function apply(Order $order, Refund $refund, UpdateRefundPayloadDTO $dto)
+    public function apply(Order $order, Refund $refund, UpdateRefundPayloadDTO $dto)
     {
-        if ($dto->status === RefundStatus::CANCELLED) {
-            $this->remove($order, $refund);
+        if ($refund->status === RefundStatus::COMPLETED && !$this->can_change_status($refund->status, $dto->status)) {
             return;
         }
 
@@ -115,9 +123,8 @@ class UpdateRefundAction
             'refund_id' => $dto->refund_id,
         ], fn($value, $field) => $value !== null && (string) $value !== (string) $refund->{$field}, ARRAY_FILTER_USE_BOTH);
 
-        if ($dto->status === RefundStatus::COMPLETED) {
-            $refund->update(array_merge($changes, ['status' => RefundStatus::COMPLETED, 'updated_by' => $dto->updated_by]));
-            $this->settle($order, $refund);
+        if ($this->can_change_status($refund->status, $dto->status)) {
+            $this->change_status($order, $refund, $dto, $changes);
             return;
         }
 
@@ -128,30 +135,59 @@ class UpdateRefundAction
     }
 
     /**
-     * Remove a cancelled refund, and keep its timeline entry.
+     * Check whether a refund can get another status.
      *
      * @since 1.1.1
      *
-     * @param Order  $order  Order.
-     * @param Refund $refund Pending refund.
-     * @return void
+     * @param string      $from Current RefundStatus value.
+     * @param string|null $to   New RefundStatus value.
+     * @return bool
      */
-    protected function remove(Order $order, Refund $refund)
+    protected function can_change_status(string $from, ?string $to): bool
     {
-        $snapshot = [
-            'id' => $refund->id,
-            'base_amount' => $refund->base_amount,
-            'invoiced_amount' => $refund->invoiced_amount,
-            'currency_code' => $order->currency_code,
+        $sources = [
+            RefundStatus::COMPLETED => [RefundStatus::PENDING, RefundStatus::CANCELLED, RefundStatus::FAILED],
+            RefundStatus::FAILED => [RefundStatus::PENDING, RefundStatus::CANCELLED, RefundStatus::COMPLETED],
+            RefundStatus::CANCELLED => [RefundStatus::PENDING, RefundStatus::COMPLETED],
         ];
 
-        $refund->delete();
+        return in_array($from, $sources[$to] ?? [], true);
+    }
 
-        if (!$order->refunds()->exists()) {
-            $this->order_service->partial_update_order($order->id, ['is_refund_initiated' => false]);
+    /**
+     * Save the new status of a refund, with its effect on the order and its timeline entry.
+     *
+     * @since 1.1.1
+     *
+     * @param Order                  $order   Order.
+     * @param Refund                 $refund  Refund.
+     * @param UpdateRefundPayloadDTO $dto     New status and message.
+     * @param array<string, mixed>   $changes Other changed fields.
+     * @return void
+     */
+    protected function change_status(Order $order, Refund $refund, UpdateRefundPayloadDTO $dto, array $changes)
+    {
+        $was_completed = $refund->status === RefundStatus::COMPLETED;
+
+        $refund->update(array_merge($changes, ['status' => $dto->status, 'updated_by' => $dto->updated_by]));
+
+        if ($dto->status === RefundStatus::COMPLETED) {
+            $this->settle($order, $refund);
+            return;
         }
 
-        OrderActivity::refund_deleted($order, $snapshot);
+        $message = (string) $dto->message;
+
+        if ($was_completed) {
+            $message = trim($message . ' ' . $this->unsettle($order, $refund));
+        }
+
+        if ($dto->status === RefundStatus::FAILED) {
+            OrderActivity::refund_failed($order, $refund, $message);
+            return;
+        }
+
+        OrderActivity::refund_cancelled($order, $refund, $message);
     }
 
     /**
@@ -180,5 +216,36 @@ class UpdateRefundAction
         }
 
         OrderActivity::refunded($order, $refund, $restocked_quantity);
+    }
+
+    /**
+     * Take back the effects of settle(), for a completed refund that the gateway reports as failed or cancelled.
+     *
+     * @since 1.1.1
+     *
+     * @param Order  $order  Order as it was while the refund was completed.
+     * @param Refund $refund Refund that is no longer completed.
+     * @return string What changed in the stock, or an empty string.
+     */
+    protected function unsettle(Order $order, Refund $refund): string
+    {
+        $is_reopened = $order->payment_status === PaymentStatus::REFUNDED
+            && !$this->refund_service->is_fully_refunded($this->order_service->find_order_or_fail($order->id));
+
+        if ($is_reopened) {
+            $this->order_service->partial_update_order($order->id, [
+                'payment_status' => PaymentStatus::PAID,
+                'order_status' => OrderStatus::find_by_pair($order->fulfillment_status, PaymentStatus::PAID),
+            ]);
+        }
+
+        $quantity = $this->inventory_service->reverse_refund($this->order_service->find_order_or_fail($order->id), $refund, $is_reopened);
+
+        if ($quantity === 0) {
+            return '';
+        }
+
+        /* translators: %d: number of units */
+        return sprintf(_n('%d item taken out of stock again.', '%d items taken out of stock again.', $quantity, 'kirki-ecommerce'), $quantity);
     }
 }

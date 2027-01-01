@@ -36,6 +36,17 @@ The refundable amount of an order SHALL be the order total minus all its pending
 - **WHEN** the pending refund of 30 is cancelled
 - **THEN** the refundable amount is 80
 
+#### Scenario: A failed refund gives the amount back
+- **WHEN** the pending refund of 30 fails
+- **THEN** the refundable amount is 80
+
+### Requirement: Cancelled and failed refunds keep their record
+A refund SHALL be pending, completed, cancelled or failed. The system MUST keep a cancelled or failed refund with its entries, and MUST NOT count it against the refundable amount or quantities.
+
+#### Scenario: Cancelled refund stays visible
+- **WHEN** a merchant cancels a pending refund
+- **THEN** the admin order response lists it with the status cancelled and its entries
+
 ### Requirement: A refund has one kind
 A refund request SHALL contain either a custom amount, or a list of order items and/or shipping. A request with both, or with neither, MUST be refused.
 
@@ -148,19 +159,42 @@ When the selected items and shipping cost more than the refundable amount, the s
 - **THEN** the refund amount is 70 and all selected quantities count as refunded
 
 ### Requirement: Refunds go to the gateway when it supports them
-When the order has a gateway payment and the gateway supports refunds, the system SHALL send the refund to the gateway. A sent refund SHALL stay pending until the gateway or the merchant completes it. If the gateway refuses the request, no refund SHALL remain.
+When the order has a gateway payment and the gateway supports refunds, the system SHALL record the refund as pending and send it to the gateway in the background. A sent refund SHALL stay pending until the gateway or the merchant completes it. When the gateway call fails, the refund SHALL become failed, and the system MUST NOT send it again.
+
+#### Scenario: The request does not wait
+- **WHEN** a merchant refunds an order paid with a gateway that supports refunds
+- **THEN** the response shows a pending refund before the gateway is called
 
 #### Scenario: Gateway accepts
-- **WHEN** a merchant refunds an order paid with a gateway that supports refunds and the gateway accepts
-- **THEN** the refund is pending
+- **WHEN** the gateway accepts the refund
+- **THEN** the refund is pending and has the gateway reference
+
+#### Scenario: Gateway finishes at once
+- **WHEN** the gateway answers that the refund is already completed
+- **THEN** the refund is completed without an action of the merchant
+
+#### Scenario: Gateway call fails
+- **WHEN** the gateway refuses the refund or gives no clear result
+- **THEN** the refund is failed, its amount is refundable again, and the timeline has the message
+
+#### Scenario: Cancelled before it was sent
+- **WHEN** a merchant cancels a refund before it is sent to the gateway
+- **THEN** the gateway is not called
 
 #### Scenario: Gateway confirms by webhook
 - **WHEN** the gateway reports that a pending refund succeeded
 - **THEN** the refund is completed
 
 #### Scenario: Gateway reports a failure
-- **WHEN** the gateway reports that a pending refund failed or was cancelled
-- **THEN** the refund is removed, its amount is refundable again, and the timeline has an entry
+- **WHEN** the gateway reports that a pending refund failed
+- **THEN** the refund is failed, its amount is refundable again, and the timeline has an entry
+
+### Requirement: A second try does not refund twice
+When a refund failed and the merchant requests the same amount again in the same hour, a gateway that supports idempotency keys SHALL get the same key as before.
+
+#### Scenario: Second try after an unclear result
+- **WHEN** a refund of 20 failed with no clear result and the merchant requests 20 again within the same hour
+- **THEN** the gateway gets the same idempotency key
 
 ### Requirement: Refunds without gateway support are settled by the merchant
 When the order has no gateway payment, or the gateway does not support refunds, the system SHALL record the refund as pending without contacting a gateway. The merchant SHALL be able to complete or cancel it.
@@ -174,7 +208,7 @@ When the order has no gateway payment, or the gateway does not support refunds, 
 - **THEN** the refund is recorded as pending, and the refundable data tells that the merchant must send the money manually
 
 ### Requirement: Completing a refund applies once
-A merchant or a gateway SHALL be able to complete a pending refund. Completing a refund that is already completed MUST change nothing: no second stock change, status change or timeline entry.
+A merchant or a gateway SHALL be able to complete a pending refund. A merchant MUST NOT complete a cancelled or failed refund. Completing a refund that is already completed MUST change nothing: no second stock change, status change or timeline entry.
 
 #### Scenario: Merchant completes a manual refund
 - **WHEN** a merchant completes a pending refund
@@ -184,31 +218,81 @@ A merchant or a gateway SHALL be able to complete a pending refund. Completing a
 - **WHEN** a gateway reports the same completed refund two times
 - **THEN** stock and the timeline change once
 
-### Requirement: A refund can be cancelled until it is completed
-The system SHALL let a merchant cancel a pending refund. Cancelling SHALL remove the refund with its entries and keep a timeline entry. A completed refund MUST NOT be cancelled.
+#### Scenario: Merchant completes a failed refund
+- **WHEN** a merchant completes a failed refund
+- **THEN** the request fails with a validation error and the refund stays failed
+
+### Requirement: A merchant can cancel a pending refund
+The system SHALL let a merchant cancel a pending refund, and SHALL keep a timeline entry. A completed, cancelled or failed refund MUST NOT be cancelled.
 
 #### Scenario: Cancel a manual refund
 - **WHEN** a merchant cancels a pending refund that no gateway has
-- **THEN** the refund is removed, and its amount and quantities are refundable again
+- **THEN** the refund is cancelled, and its amount and quantities are refundable again
 
 #### Scenario: Cancel a completed refund
 - **WHEN** a merchant cancels a completed refund
-- **THEN** the request fails with a validation error and the refund stays
+- **THEN** the request fails with a validation error and the refund stays completed
 
-### Requirement: The gateway cancels a sent refund first
-When a pending refund was sent to a gateway, the system SHALL ask the gateway to cancel it and SHALL remove the refund only after the gateway accepts. If the gateway refuses or cannot cancel refunds, the refund MUST stay pending and the merchant MUST get the reason.
+### Requirement: A gateway that can cancel is asked first
+When a pending refund was sent to a gateway that can cancel refunds, the system SHALL ask the gateway first. The refund SHALL be cancelled in the store also when the gateway refuses or cannot cancel. The timeline MUST then say that the gateway can still pay the refund.
 
 #### Scenario: Gateway accepts the cancel
 - **WHEN** a merchant cancels a sent refund and the gateway cancels it
-- **THEN** the refund is removed and the timeline has an entry
+- **THEN** the refund is cancelled and the timeline has an entry
 
-#### Scenario: Gateway cannot cancel refunds
-- **WHEN** a merchant cancels a sent refund and the gateway has no way to cancel refunds
-- **THEN** the request fails with a message that says so, and the refund stays pending
+#### Scenario: Gateway refuses or cannot cancel
+- **WHEN** a merchant cancels a sent refund and the gateway refuses or has no way to cancel refunds
+- **THEN** the refund is cancelled, and the timeline has the reason and the warning
 
 #### Scenario: The refund completes during the cancel
 - **WHEN** the refund is completed while the cancel request runs
 - **THEN** the refund stays completed and the cancel request fails
+
+### Requirement: A later gateway result updates the refund
+When a gateway reports a result for a cancelled or failed refund, the system SHALL follow it: a success completes the refund with all effects of a completion, and a failure makes a cancelled refund failed. A failure or a cancel of a completed refund SHALL also change its status, and SHALL take back the effects of its completion. A result that is still open MUST NOT change a completed refund. A merchant MUST NOT change a completed refund.
+
+#### Scenario: Success after a cancel
+- **WHEN** a refund was cancelled and the gateway reports that it succeeded
+- **THEN** the refund is completed, and its restock and the full-refund check are done
+
+#### Scenario: Success after an unclear call
+- **WHEN** a refund failed with no clear result and the gateway reports a succeeded refund of the same amount
+- **THEN** that refund is completed and no second refund is recorded
+
+#### Scenario: Failure after completion
+- **WHEN** the gateway reports a failure for a completed refund
+- **THEN** the refund is failed, its amount and units are refundable again, and the timeline shows the failure
+
+#### Scenario: Failure of a full refund
+- **WHEN** a completed refund made the order refunded, and the gateway reports that it failed
+- **THEN** the order is paid again with the order status of its fulfillment status, and it reserves its units again if it is not delivered
+
+#### Scenario: Failure of one of two refunds
+- **WHEN** two completed refunds made the order refunded, and the gateway reports that one failed
+- **THEN** the order is paid again, and only the restock of the failed refund is taken back
+
+#### Scenario: Restocked units were sold again
+- **WHEN** a completed refund with restock fails and its units are no longer available
+- **THEN** the refund is failed, and the available quantity goes below zero
+
+#### Scenario: Failure after the order was cancelled
+- **WHEN** a completed partial refund of an order that was cancelled later fails
+- **THEN** the refund is failed and the stock does not change
+
+### Requirement: Refunds made in the gateway dashboard are recorded
+When a gateway reports by webhook a succeeded refund that matches no refund of the store, the system SHALL record a completed custom amount refund with no creator and no restock. Its amount MUST NOT exceed the order total minus completed refunds.
+
+#### Scenario: Partial refund in the dashboard
+- **WHEN** 20 of an order of 100 is refunded in the gateway dashboard
+- **THEN** the order has a completed custom amount refund of 20 and stays paid
+
+#### Scenario: Full refund in the dashboard
+- **WHEN** the whole payment is refunded in the gateway dashboard
+- **THEN** the order is marked refunded
+
+#### Scenario: Repeated webhook of a dashboard refund
+- **WHEN** the gateway reports the same dashboard refund two times
+- **THEN** one refund is recorded
 
 ### Requirement: Restock happens when the refund is completed
 For an item refund with restock selected, the system SHALL add the refunded quantities to the available stock when the refund is completed. It MUST NOT change stock at the request, for a custom amount, for a refund without restock, for a variant that does not track inventory, or for a deleted variant.

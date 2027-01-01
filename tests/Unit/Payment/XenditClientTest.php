@@ -162,7 +162,7 @@ class XenditClientTest extends TestCase
 
         $headers = $this->http_calls[0]['headers'];
         $this->assertSame('Basic ' . base64_encode(static::KEY . ':'), $headers['Authorization']);
-        $this->assertSame('Kirki eCommerce Xendit/1.0.0', $headers['User-Agent']);
+        $this->assertSame('Kirki eCommerce Xendit/1.0.1', $headers['User-Agent']);
         $this->assertSame(XenditConstant::USER_AGENT, $headers['User-Agent']);
     }
 

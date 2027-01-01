@@ -1123,7 +1123,10 @@ class AmazonpayTest extends TestCase
             try {
                 $provider->refund($this->order, $this->make_refund(1000, $refund_id));
             } catch (Exception $e) {
-                // The row of a thrown refund is removed, so the repeat has no earlier refund either.
+                // A failed refund keeps its row, but the repeat does not count it.
+                $failed = $this->make_refund(1000, $refund_id);
+                $failed->status = RefundStatus::FAILED;
+                $this->recorded_refunds = [$failed];
             }
         }
 
@@ -1176,14 +1179,14 @@ class AmazonpayTest extends TestCase
         $this->assertSame([], $this->scheduled_refund_checks);
     }
 
-    public function test_refund_check_cancels_a_declined_refund(): void
+    public function test_refund_check_fails_a_declined_refund(): void
     {
         $this->seed_pending_refund();
         $this->respond('/refunds/R1', 200, $this->amazon_refund('Declined', 'ProcessingFailure'));
 
         $this->make_provider()->run_refund_check(7, 1, 0);
 
-        $this->assertSame(RefundStatus::CANCELLED, $this->refund_update_status());
+        $this->assertSame(RefundStatus::FAILED, $this->refund_update_status());
         $this->assert_logged('warning', 'declined refund 1 of order 7');
     }
 
@@ -1256,6 +1259,75 @@ class AmazonpayTest extends TestCase
 
         $this->assertTrue($this->make_provider()->handle_notification($this->sns_body('REFUND', 'R1')));
         $this->assertSame(RefundStatus::COMPLETED, $this->refund_update_status());
+    }
+
+    /**
+     * @dataProvider closed_refund_statuses
+     */
+    public function test_refund_that_succeeds_late_is_completed(string $status): void
+    {
+        $this->prepare_paid_order();
+        $this->seed_pending_refund($status);
+        $this->respond('/refunds/R1', 200, $this->amazon_refund('Refunded'));
+
+        $this->assertTrue($this->make_provider()->handle_notification($this->sns_body('REFUND', 'R1')));
+        $this->assertSame(RefundStatus::COMPLETED, $this->refund_update_status());
+    }
+
+    public function closed_refund_statuses(): array
+    {
+        return ['cancelled' => [RefundStatus::CANCELLED], 'failed' => [RefundStatus::FAILED]];
+    }
+
+    public function test_refund_check_continues_for_a_cancelled_refund(): void
+    {
+        $this->seed_pending_refund(RefundStatus::CANCELLED);
+        $this->respond('/refunds/R1', 200, $this->amazon_refund('Refunded'));
+
+        $this->make_provider()->run_refund_check(7, 1, 0);
+
+        $this->assertSame(RefundStatus::COMPLETED, $this->refund_update_status());
+    }
+
+    public function test_completed_refund_that_fails_later_becomes_failed(): void
+    {
+        $this->prepare_paid_order();
+        $this->seed_pending_refund(RefundStatus::COMPLETED);
+        $this->respond('/refunds/R1', 200, $this->amazon_refund('Declined'));
+
+        $this->assertTrue($this->make_provider()->handle_notification($this->sns_body('REFUND', 'R1')));
+        $this->assertSame(RefundStatus::FAILED, $this->refund_update_status());
+    }
+
+    public function test_refund_made_in_seller_central_is_recorded(): void
+    {
+        $this->prepare_paid_order();
+        $this->respond('/refunds/R1', 200, $this->amazon_refund('Refunded'));
+
+        $this->assertTrue($this->make_provider()->handle_notification($this->sns_body('REFUND', 'R1')));
+
+        $this->assertSame([['record_gateway_refund', [$this->order, 'R1', 1000]]], $this->order_calls);
+    }
+
+    /**
+     * @dataProvider unrecorded_refunds
+     */
+    public function test_unknown_refund_that_is_not_done_or_not_in_the_order_currency_is_not_recorded(array $overrides): void
+    {
+        $this->prepare_paid_order();
+        $this->respond('/refunds/R1', 200, array_merge($this->amazon_refund('Refunded'), $overrides));
+
+        $this->assertTrue($this->make_provider()->handle_notification($this->sns_body('REFUND', 'R1')));
+        $this->assertSame([], $this->order_calls);
+    }
+
+    public function unrecorded_refunds(): array
+    {
+        return [
+            'initiated' => [['statusDetails' => ['state' => 'RefundInitiated']]],
+            'other currency' => [['refundAmount' => ['amount' => '10.00', 'currencyCode' => 'EUR']]],
+            'no amount' => [['refundAmount' => null]],
+        ];
     }
 
     public function test_refund_notification_without_a_result_asks_for_a_retry(): void

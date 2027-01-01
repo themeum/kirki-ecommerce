@@ -270,7 +270,7 @@ class Amazonpay extends PaymentProvider
      * @param Order  $order
      * @param Refund $refund
      * @return bool True when Amazon Pay accepted the refund.
-     * @throws Exception If Amazon Pay did not accept the refund. CreateRefundAction ignores the return value, so only an exception stops the local refund.
+     * @throws Exception If Amazon Pay did not accept the refund. The refund then gets the status failed.
      */
     public function refund(Order $order, Refund $refund)
     {
@@ -1184,12 +1184,44 @@ class Amazonpay extends PaymentProvider
         }
 
         foreach ($order->refunds()->get() as $refund) {
-            if ((string) $refund->refund_id === $amazon_refund_id && $refund->status === RefundStatus::PENDING) {
-                $this->apply_refund_state($order, $refund, $amazon_refund);
+            if ((string) $refund->refund_id !== $amazon_refund_id) {
+                continue;
             }
+
+            $this->apply_refund_state($order, $refund, $amazon_refund);
+
+            return true;
         }
 
+        $this->record_unknown_refund($order, $amazon_refund_id, $amazon_refund);
+
         return true;
+    }
+
+    /**
+     * Record a completed refund that the store does not have, for example one made in Seller Central.
+     *
+     * @param Order                $order
+     * @param string               $amazon_refund_id
+     * @param array<string, mixed> $amazon_refund    The refund from the Amazon Pay API.
+     * @return void
+     */
+    protected function record_unknown_refund(Order $order, string $amazon_refund_id, array $amazon_refund): void
+    {
+        $amount = $amazon_refund['refundAmount']['amount'] ?? null;
+        $currency = strtoupper((string) ($amazon_refund['refundAmount']['currencyCode'] ?? ''));
+
+        if (($amazon_refund['statusDetails']['state'] ?? '') !== AmazonpayConstant::REFUND_REFUNDED) {
+            return;
+        }
+
+        if (!is_numeric($amount) || $currency !== strtoupper((string) $order->currency_code)) {
+            Log::warning(sprintf('Amazon Pay refund %s of order %d has no amount in the order currency. Check it in Seller Central.', $amazon_refund_id, $order->id));
+
+            return;
+        }
+
+        OrderManager::record_gateway_refund($order, $amazon_refund_id, Money::to_minor((string) $amount, $currency));
     }
 
     /**
@@ -1209,7 +1241,7 @@ class Amazonpay extends PaymentProvider
 
         $refund = OrderManager::get_refund($order, $refund_id);
 
-        if (!$refund || $refund->status !== RefundStatus::PENDING || empty($refund->refund_id)) {
+        if (!$refund || !in_array($refund->status, [RefundStatus::PENDING, RefundStatus::CANCELLED], true) || empty($refund->refund_id)) {
             return false;
         }
 
@@ -1225,7 +1257,7 @@ class Amazonpay extends PaymentProvider
     }
 
     /**
-     * Complete or cancel a pending refund from the state that Amazon Pay reports.
+     * Complete or fail a refund from the state that Amazon Pay reports.
      *
      * @param Order                $order
      * @param Refund               $refund
@@ -1243,7 +1275,7 @@ class Amazonpay extends PaymentProvider
         }
 
         if ($state === AmazonpayConstant::REFUND_DECLINED) {
-            $this->update_refund_status($refund, RefundStatus::CANCELLED);
+            $this->update_refund_status($refund, RefundStatus::FAILED);
             Log::warning(sprintf('Amazon Pay declined refund %d of order %d: %s. Check it in Seller Central.', (int) $refund->id, $order->id, (string) ($amazon_refund['statusDetails']['reasonCode'] ?? 'no reason')));
 
             return true;
@@ -1261,6 +1293,10 @@ class Amazonpay extends PaymentProvider
      */
     protected function update_refund_status(Refund $refund, string $status): void
     {
+        if ($refund->status === $status) {
+            return;
+        }
+
         OrderManager::update_refund(UpdateRefundPayloadDTO::from_array(array_merge($refund->to_array(), [
             'invoiced_amount' => $refund->invoiced_amount,
             'status' => $status,
@@ -1271,7 +1307,7 @@ class Amazonpay extends PaymentProvider
      * Get the refund idempotency key.
      *
      * It is the same when an admin repeats a refund in the same hour after a refund with no clear
-     * result, because a thrown exception removes the refund row. Amazon Pay then returns its
+     * result, because a failed refund is not counted. Amazon Pay then returns its
      * first answer and does not refund twice. A refund that Amazon Pay refused can be tried again
      * in the next hour, or at once with another amount.
      *
@@ -1284,7 +1320,7 @@ class Amazonpay extends PaymentProvider
         $earlier_refunds = 0;
 
         foreach ($order->refunds()->get() as $earlier) {
-            if ((int) $earlier->id !== (int) $refund->id) {
+            if ((int) $earlier->id !== (int) $refund->id && $earlier->status !== RefundStatus::FAILED) {
                 $earlier_refunds++;
             }
         }

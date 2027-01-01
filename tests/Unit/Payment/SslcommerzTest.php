@@ -1180,6 +1180,9 @@ class SslcommerzTest extends TestCase
             try {
                 $provider->refund($this->order, $this->make_refund(10000, $refund_id));
             } catch (Exception $e) {
+                $failed = $this->make_refund(10000, $refund_id);
+                $failed->status = RefundStatus::FAILED;
+                $this->recorded_refunds = [$failed];
                 $this->assertStringContainsString('Check the SSLCommerz panel', $e->getMessage());
             }
         }
@@ -1256,15 +1259,25 @@ class SslcommerzTest extends TestCase
         $this->assertSame([], $this->scheduled_refund_checks);
     }
 
-    public function test_cancelled_refund_is_cancelled_and_logged(): void
+    public function test_refund_that_sslcommerz_cancelled_fails_and_is_logged(): void
     {
         $this->seed_pending_refund();
         $this->respond(static::TRANSACTION, 200, ['APIConnect' => 'DONE', 'status' => 'cancelled']);
 
         $this->make_provider()->run_refund_check(7, 1, 0);
 
-        $this->assertSame(RefundStatus::CANCELLED, $this->order_call_arguments('update_refund')[0][0]->status);
+        $this->assertSame(RefundStatus::FAILED, $this->order_call_arguments('update_refund')[0][0]->status);
         $this->assert_logged('warning', 'cancelled refund');
+    }
+
+    public function test_refund_check_completes_a_cancelled_refund_that_is_refunded(): void
+    {
+        $this->seed_pending_refund(RefundStatus::CANCELLED);
+        $this->respond(static::TRANSACTION, 200, ['APIConnect' => 'DONE', 'status' => 'refunded']);
+
+        $this->make_provider()->run_refund_check(7, 1, 0);
+
+        $this->assertSame(RefundStatus::COMPLETED, $this->order_call_arguments('update_refund')[0][0]->status);
     }
 
     /**

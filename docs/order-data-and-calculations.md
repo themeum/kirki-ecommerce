@@ -356,7 +356,7 @@ Money columns come in pairs (`base_` and `invoiced_`) with the same meaning, so 
 | `order_status` | One combined status (for example `paid_processing`, `completed`, `unpaid_cancelled`, `refund_requested`). It is the pair of payment status and fulfillment status, with refund and failed variants. |
 | `payment_status` | `pending`, `unpaid`, `paid`, `failed`, `refunding`, `refunded`. |
 | `fulfillment_status` | `unfulfilled`, `processing`, `shipped`, `delivered`, `on-hold`, `cancelled` and return/refund variants. |
-| `is_refund_initiated` | `1` when the order has a refund, pending or completed. It goes back to `0` when the last refund is cancelled. It does not block other order actions. |
+| `is_refund_initiated` | Not used any more, and not updated since 1.1.1. The API field and `$order->is_refund_initiated` are calculated from the refunds: true when the order has a pending or completed refund. |
 
 **Money: these hold the calculation result**
 
@@ -505,7 +505,7 @@ Per coupon, the lines add up to `order_coupons.base_discount_amount`. Per line, 
 | `refund_id` | The payment provider's refund reference. |
 | `created_by`, `updated_by`, dates | Who and when. |
 
-The amount is always the sum of the refund's entries. A cancelled refund is deleted, and only the timeline keeps it.
+The amount is always the sum of the refund's entries. A cancelled or failed refund keeps its row, and does not count against the refundable amount.
 
 **`refund_items`: what one refund pays back**
 
@@ -626,7 +626,7 @@ Cancelling does **not** change any money on the order. It:
 - A refund can be made when `payment_status` is **paid** or **refunded** and money is left. The fulfillment status does not matter.
 - **Refundable amount** = `order total − refunds already pending or completed`. Shipping is included.
 - A refund is a custom amount, or a selection of items and/or the shipping. An item refund can put its units back to stock.
-- A refund is **pending** until the gateway or the merchant completes it. Until then the order and its stock do not change.
+- A refund is **pending** until the gateway or the merchant completes it. Until then the order and its stock do not change. A cancelled or failed refund changes nothing.
 - When all items are refunded, `order_status` and `payment_status` become `refunded`. The fulfillment status does not change, and the order is not cancelled. Refunded shipping does not count for this.
 - The order totals never change.
 

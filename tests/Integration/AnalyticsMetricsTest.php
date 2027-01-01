@@ -687,7 +687,7 @@ class AnalyticsMetricsTest extends RestTestCase
     }
 
     /**
-     * Scenario "Pending refund": pending and cancelled refunds are not in Returns.
+     * Scenario "Pending refund": pending, cancelled and failed refunds are not in Returns.
      *
      * @return void
      * @since 1.0.0
@@ -697,6 +697,7 @@ class AnalyticsMetricsTest extends RestTestCase
         $order = $this->make_sale('2026-09-03 10:00:00', 10000, ['invoiced_total' => 10000]);
         $this->make_refund($order, 500, RefundStatus::PENDING, '2026-09-20 10:00:00');
         $this->make_refund($order, 700, RefundStatus::CANCELLED, '2026-09-20 10:00:00');
+        $this->make_refund($order, 900, RefundStatus::FAILED, '2026-09-20 10:00:00');
 
         $data = $this->overview_between('2026-09-01', '2026-09-30');
 

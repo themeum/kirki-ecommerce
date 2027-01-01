@@ -4,7 +4,7 @@
  * Plugin Name:       Kirki eCommerce Afterpay
  * Plugin URI:        https://kirki.com/
  * Description:       Afterpay and Cash App Afterpay payment gateway for Kirki eCommerce.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Order:             140
  * Author:            Kirki
  * Author URI:        https://kirki.com/
@@ -12,7 +12,7 @@
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       kirki-ecommerce-afterpay
  * Requires Plugins:  kirki-ecommerce
- * Requires Kirki eCommerce: 1.0.1
+ * Requires Kirki eCommerce: 1.1.1
  */
 
 use Kirki\Ecommerce\App\Constants\Hooks\DevHookNames;

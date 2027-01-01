@@ -23,5 +23,5 @@ change Taxes or Shipping charges.
 
 #### Scenario: Pending refund
 
-- **WHEN** a refund has status `pending` or `cancelled`
+- **WHEN** a refund has status `pending`, `cancelled` or `failed`
 - **THEN** it does not count in Returns

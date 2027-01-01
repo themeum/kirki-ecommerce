@@ -34,7 +34,7 @@ SHALL show the Key numbers section (see the home-customize capability).
 
 #### Scenario: Pending refund
 
-- **WHEN** a refund on a counted order has the status `pending` or `cancelled`
+- **WHEN** a refund on a counted order has the status `pending`, `cancelled` or `failed`
 - **THEN** Net sales does not change
 
 #### Scenario: Order in another currency

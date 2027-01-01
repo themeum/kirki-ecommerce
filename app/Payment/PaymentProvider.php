@@ -596,7 +596,7 @@ class PaymentProvider
      *
      * @param Order  $order  Order.
      * @param Refund $refund Refund.
-     * @return bool|\WP_Error True or false based on success, or a WP_Error object.
+     * @return bool|string|\WP_Error True when the gateway accepted the refund, RefundStatus::COMPLETED when it already paid it, false or a WP_Error object when it failed.
      */
     public function refund(Order $order, Refund $refund)
     {
@@ -621,8 +621,9 @@ class PaymentProvider
     /**
      * Ask the gateway to cancel a refund that it already has.
      *
-     * Return only when the gateway cancelled the refund, and throw in all other cases. The base
-     * implementation always throws, because most gateways cannot cancel a refund.
+     * Return only when the gateway cancelled the refund, and throw in all other cases. The refund is
+     * cancelled in the store in both cases; the message of the exception goes in the order timeline. The
+     * base implementation always throws, because most gateways cannot cancel a refund.
      *
      * @since 1.1.1
      *

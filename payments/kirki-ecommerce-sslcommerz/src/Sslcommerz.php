@@ -219,7 +219,7 @@ class Sslcommerz extends PaymentProvider
      * @param Order  $order
      * @param Refund $refund
      * @return bool True when SSLCommerz accepted the refund.
-     * @throws Exception If SSLCommerz did not accept the refund. CreateRefundAction ignores the return value, so only an exception stops the local refund.
+     * @throws Exception If SSLCommerz did not accept the refund. The refund then gets the status failed.
      */
     public function refund(Order $order, Refund $refund)
     {
@@ -871,7 +871,7 @@ class Sslcommerz extends PaymentProvider
 
         $refund = OrderManager::get_refund($order, $refund_id);
 
-        if (!$refund || $refund->status !== RefundStatus::PENDING || empty($refund->refund_id)) {
+        if (!$refund || !in_array($refund->status, [RefundStatus::PENDING, RefundStatus::CANCELLED], true) || empty($refund->refund_id)) {
             return false;
         }
 
@@ -886,7 +886,7 @@ class Sslcommerz extends PaymentProvider
             }
 
             if ($status === SslcommerzConstant::REFUND_CANCELLED) {
-                $this->update_refund_status($refund, RefundStatus::CANCELLED);
+                $this->update_refund_status($refund, RefundStatus::FAILED);
                 Log::warning(sprintf('SSLCommerz cancelled refund %d of order %d. Check it in the SSLCommerz panel.', $refund_id, $order_id));
 
                 return false;
@@ -917,7 +917,7 @@ class Sslcommerz extends PaymentProvider
      * Get the refund transaction ID.
      *
      * The value is the same when an admin repeats a refund after a refund with no clear result,
-     * because a thrown exception removes the refund row.
+     * because a failed refund is not counted.
      *
      * @param Order  $order
      * @param Refund $refund
@@ -928,7 +928,7 @@ class Sslcommerz extends PaymentProvider
         $earlier_refunds = 0;
 
         foreach ($order->refunds()->get() as $earlier) {
-            if ((int) $earlier->id !== (int) $refund->id) {
+            if ((int) $earlier->id !== (int) $refund->id && $earlier->status !== RefundStatus::FAILED) {
                 $earlier_refunds++;
             }
         }

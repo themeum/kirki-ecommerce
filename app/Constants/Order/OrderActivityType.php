@@ -30,7 +30,8 @@ final class OrderActivityType
     const REFUNDED = 'refunded';
     const REFUND_REQUESTED = 'refund-requested';
     const REFUND_UPDATED = 'refund-updated';
-    const REFUND_DELETED = 'refund-deleted';
+    const REFUND_CANCELLED = 'refund-cancelled';
+    const REFUND_FAILED = 'refund-failed';
     const COMMENT_ADDED = 'comment-added';
 
     /**
@@ -58,7 +59,8 @@ final class OrderActivityType
             static::REFUNDED => __('Order Refunded', 'kirki-ecommerce'),
             static::REFUND_REQUESTED => __('Order Refund Requested', 'kirki-ecommerce'),
             static::REFUND_UPDATED => __('Order Refund Updated', 'kirki-ecommerce'),
-            static::REFUND_DELETED => __('Order Refund Cancelled', 'kirki-ecommerce'),
+            static::REFUND_CANCELLED => __('Order Refund Cancelled', 'kirki-ecommerce'),
+            static::REFUND_FAILED => __('Order Refund Failed', 'kirki-ecommerce'),
             static::COMMENT_ADDED => __('Comment Added', 'kirki-ecommerce'),
         ];
     }

@@ -207,7 +207,7 @@ class DashboardService
      */
     protected function get_recent_orders()
     {
-        $orders = Order::query()
+        $orders = Order::with('refunds')
             ->order_by('created_at', 'desc')
             ->order_by('id', 'desc')
             ->limit(static::LIST_LIMIT)

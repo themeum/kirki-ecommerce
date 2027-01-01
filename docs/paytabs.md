@@ -101,8 +101,8 @@ PayTabs webhooks.
 Refund an order in the store admin. Full and partial refunds are sent to PayTabs.
 
 - A refund that PayTabs accepts is **pending** in the store. The PayTabs webhook of the refund
-  completes it, or cancels it when PayTabs declines it.
-- A refund that PayTabs refuses is not recorded, and you see the reason.
+  completes it, or marks it **failed** when PayTabs declines it.
+- A refund that PayTabs refuses becomes **failed**, and the order timeline shows the reason.
 - If PayTabs gives no clear answer, the store looks the refund up. If it cannot find it, **check the
   PayTabs dashboard before you try again**. PayTabs blocks an identical request for only 2 minutes.
 
@@ -153,4 +153,5 @@ This plugin does less than the PayTabs WooCommerce plugin:
 - No authorize-then-capture. Every payment is a sale.
 - No invoices or PayLinks.
 - No scheduled status check, and no button to check one payment.
-- A refund made in the PayTabs dashboard does not show in the store.
+- A refund made in the PayTabs dashboard shows in the store only if PayTabs sends an IPN for it. The
+  PayTabs docs do not confirm that. Check it with a test refund.

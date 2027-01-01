@@ -150,19 +150,21 @@ two steps.
 1. The store sends the refund. On `success`, the refund row stores the SSLCommerz reference and stays
    **pending**.
 2. A scheduled check queries the refund at 1, 6, 24, 72, and 168 hours after the refund. `refunded` marks
-   it **completed**. `cancelled` marks it **cancelled** and writes a log entry. After the last check, the
+   it **completed**. `cancelled` marks it **failed** and writes a log entry. After the last check, the
    row stays pending, and a log entry tells you to check the panel.
 
 | SSLCommerz answer | Result |
 |---|---|
 | `success` | Pending row, scheduled checks |
-| `processing` | Error. No local refund. A refund has already started. |
-| `failed` | Error with the SSLCommerz reason. No local refund. |
-| No clear result | Error that says to check the panel. No local refund, and no automatic retry. |
+| `processing` | The refund becomes **failed**. Another refund has already started. |
+| `failed` | The refund becomes **failed**, with the SSLCommerz reason in the timeline. |
+| No clear result | The refund becomes **failed**. The timeline says to check the panel. There is no automatic retry. |
 
-**No clear result.** The refund can exist at SSLCommerz with no row in the store, and the SSLCommerz API
+**No clear result.** The refund can exist at SSLCommerz while the store shows it as failed, and the SSLCommerz API
 has no way to look it up. Check the panel before you try again. A repeat of the same amount sends the
 same `refund_trans_id`, but SSLCommerz does not say that this value removes duplicates.
+
+A refund that you make in the SSLCommerz panel does not show in the store.
 
 **Public IP.** SSLCommerz requires a registered public IP for refund calls on live. If your hosting
 changes your IP, refunds can fail with no fault in the store.

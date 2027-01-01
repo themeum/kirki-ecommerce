@@ -71,7 +71,7 @@ coupon or refund had already run out when the request started:
 | Same buyer used a per-customer coupon in a simultaneous order | `You have reached the usage limit for this coupon.` |
 | Another refund already covers the amount | `Refund amount exceeds refundable amount.` |
 | Another refund already has the unit | `You can refund at most 0 of <product>.` |
-| The gateway completed the refund during the cancel | `The refund was completed before it could be cancelled.` |
+| The gateway completed the refund, or reported a failure, during the cancel | `The refund was completed or failed before it could be cancelled.` |
 
 The failed request is rolled back completely: no order, no order items, no
 reserved stock and no counted coupon use remain from it.
@@ -102,7 +102,8 @@ The store therefore moves the check into the database:
   the request read.
 - **Refunds and order edits** lock the order row first (`SELECT ... FOR UPDATE`)
   and read the order after that, so a refund or edit that just committed is seen.
-  The gateway is called last, inside the transaction, so its webhook waits for the lock.
+  A refund request saves the refund and its job in one transaction. The job then calls the
+  gateway one time, while it holds the lock, so the webhook of the gateway waits for it.
   To cancel a refund, the gateway is called before the lock.
 
 The PHP checks that existed before stay as a fast path with a friendly message.

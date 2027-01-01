@@ -184,6 +184,26 @@ class Order extends Model
     }
 
     /**
+     * Tell whether this order has a pending or completed refund.
+     *
+     * The value comes from the refunds. The stored column is not updated any more, and is used only for an
+     * order that is not saved yet.
+     *
+     * @since 1.1.1
+     *
+     * @param mixed $value Stored column value.
+     * @return bool
+     */
+    public function get_is_refund_initiated_attribute($value): bool
+    {
+        if (empty($this->id)) {
+            return (bool) $value;
+        }
+
+        return $this->refunds->filter(fn($refund) => in_array($refund->status, [RefundStatus::PENDING, RefundStatus::COMPLETED], true))->is_not_empty();
+    }
+
+    /**
      * Define the line items of this order.
      *
      * @since 1.0.0

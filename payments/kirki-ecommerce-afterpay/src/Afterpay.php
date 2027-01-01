@@ -241,7 +241,7 @@ class Afterpay extends PaymentProvider
      * @param Order  $order
      * @param Refund $refund
      * @return bool True when Afterpay accepted the refund.
-     * @throws Exception If Afterpay did not accept the refund. CreateRefundAction ignores the return value, so only an exception stops the local refund.
+     * @throws Exception If Afterpay did not accept the refund. The refund then gets the status failed.
      */
     public function refund(Order $order, Refund $refund)
     {
@@ -1102,7 +1102,7 @@ class Afterpay extends PaymentProvider
 
         $refund = OrderManager::get_refund($order, $refund_id);
 
-        if (!$refund || $refund->status !== RefundStatus::PENDING || empty($refund->refund_id)) {
+        if (!$refund || !in_array($refund->status, [RefundStatus::PENDING, RefundStatus::CANCELLED], true) || empty($refund->refund_id)) {
             return false;
         }
 
@@ -1156,7 +1156,7 @@ class Afterpay extends PaymentProvider
      * Get the refund request ID, in UUID format.
      *
      * It is the same when an admin repeats a refund in the same hour after a refund with no clear
-     * result, because a thrown exception removes the refund row. Afterpay then returns its first
+     * result, because a failed refund is not counted. Afterpay then returns its first
      * answer and does not refund twice. A refund that Afterpay refused can be tried again in the
      * next hour, or at once with another amount.
      *
@@ -1169,7 +1169,7 @@ class Afterpay extends PaymentProvider
         $earlier_refunds = 0;
 
         foreach ($order->refunds()->get() as $earlier) {
-            if ((int) $earlier->id !== (int) $refund->id) {
+            if ((int) $earlier->id !== (int) $refund->id && $earlier->status !== RefundStatus::FAILED) {
                 $earlier_refunds++;
             }
         }

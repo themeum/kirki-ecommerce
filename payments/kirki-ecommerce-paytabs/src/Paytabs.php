@@ -385,6 +385,11 @@ class Paytabs extends PaymentProvider
             return $this->confirm_refund((int) $matches[1], $reference, $tran_ref);
         }
 
+        // A refund from the PayTabs dashboard has no refund reference of this store.
+        if (strtolower($this->field($message, 'tran_type')) === PaytabsConstant::TRAN_TYPE_REFUND) {
+            return $this->confirm_dashboard_refund($tran_ref);
+        }
+
         // Other integrations and older attempts carry no reference of a current attempt.
         $order = $this->find_order_for_reference($reference);
 
@@ -801,7 +806,7 @@ class Paytabs extends PaymentProvider
      * @param Order  $order
      * @param Refund $refund
      * @return bool True when PayTabs accepted the refund.
-     * @throws Exception If PayTabs did not accept the refund. CreateRefundAction ignores the return value, so only an exception stops the local refund.
+     * @throws Exception If PayTabs did not accept the refund. The refund then gets the status failed.
      */
     public function refund(Order $order, Refund $refund)
     {
@@ -887,7 +892,7 @@ class Paytabs extends PaymentProvider
     }
 
     /**
-     * Get the number of the order's refunds other than this one.
+     * Get the number of the order's refunds other than this one. A failed refund is not counted.
      *
      * @param Order  $order
      * @param Refund $refund
@@ -898,7 +903,7 @@ class Paytabs extends PaymentProvider
         $count = 0;
 
         foreach ($order->refunds()->get() as $earlier) {
-            if ((int) $earlier->id !== (int) $refund->id) {
+            if ((int) $earlier->id !== (int) $refund->id && $earlier->status !== RefundStatus::FAILED) {
                 $count++;
             }
         }
@@ -907,7 +912,7 @@ class Paytabs extends PaymentProvider
     }
 
     /**
-     * Complete or cancel a pending refund from a refund webhook. The webhook only names the
+     * Complete, fail or record a refund from a refund webhook. The webhook only names the
      * transaction. The status comes from the Query API.
      *
      * The callback and the IPN of one refund can arrive together, so a lock lets only one of them
@@ -949,14 +954,14 @@ class Paytabs extends PaymentProvider
         if ($status === PaytabsConstant::STATUS_AUTHORISED) {
             $refund_status = RefundStatus::COMPLETED;
         } elseif (in_array($status, PaytabsConstant::FAILED_STATUSES, true)) {
-            $refund_status = RefundStatus::CANCELLED;
+            $refund_status = RefundStatus::FAILED;
         } else {
             return true;
         }
 
         try {
-            return (bool) Cache::lock('paytabs_refund_' . $tran_ref, static::REFUND_LOCK_SECONDS)->get(function () use ($order_id, $tran_ref, $refund_status) {
-                $this->finish_refund($order_id, $tran_ref, $refund_status);
+            return (bool) Cache::lock('paytabs_refund_' . $tran_ref, static::REFUND_LOCK_SECONDS)->get(function () use ($order_id, $tran_ref, $refund_status, $transaction) {
+                $this->finish_refund($order_id, $tran_ref, $refund_status, $transaction);
 
                 return true;
             });
@@ -968,7 +973,7 @@ class Paytabs extends PaymentProvider
     }
 
     /**
-     * Give the pending refund row of a PayTabs refund its final status.
+     * Give the refund row of a PayTabs refund the status that PayTabs reports.
      *
      * PayTabs can send the webhook while the request that created the refund is still open. The
      * order lock waits for that request to commit, so the row is there to read. The core refund
@@ -980,11 +985,11 @@ class Paytabs extends PaymentProvider
      * @return void
      * @throws Throwable If the update fails.
      */
-    protected function finish_refund(int $order_id, string $tran_ref, string $refund_status): void
+    protected function finish_refund(int $order_id, string $tran_ref, string $refund_status, array $transaction = []): void
     {
-        $pending = $this->with_locked_order($order_id, function (Order $order) use ($tran_ref) {
+        $refund = $this->with_locked_order($order_id, function (Order $order) use ($tran_ref) {
             foreach ($order->refunds()->get() as $refund) {
-                if ($refund->status === RefundStatus::PENDING && hash_equals((string) $refund->refund_id, $tran_ref)) {
+                if (hash_equals((string) $refund->refund_id, $tran_ref)) {
                     return $refund;
                 }
             }
@@ -992,18 +997,79 @@ class Paytabs extends PaymentProvider
             return null;
         });
 
-        if (!$pending) {
+        if ($refund && $refund->status === $refund_status) {
             return;
         }
 
-        OrderManager::update_refund(UpdateRefundPayloadDTO::from_array(array_merge($pending->to_array(), [
-            'invoiced_amount' => $pending->invoiced_amount,
+        if (!$refund) {
+            if ($refund_status === RefundStatus::COMPLETED) {
+                $this->record_unknown_refund($this->order_service->find_order_or_fail($order_id), $tran_ref, $transaction);
+            }
+
+            return;
+        }
+
+        OrderManager::update_refund(UpdateRefundPayloadDTO::from_array(array_merge($refund->to_array(), [
+            'invoiced_amount' => $refund->invoiced_amount,
             'status' => $refund_status,
         ])));
 
-        if ($refund_status === RefundStatus::CANCELLED) {
+        if ($refund_status === RefundStatus::FAILED) {
             Log::warning(sprintf('PayTabs declined refund %s of order %d. Check it in the PayTabs dashboard.', $tran_ref, $order_id));
         }
+    }
+
+    /**
+     * Record a refund that was made in the PayTabs dashboard. The webhook only names the transaction.
+     * The order, the amount and the status come from the Query API.
+     *
+     * @param string $tran_ref The PayTabs reference of the refund.
+     * @return bool False when the result is not known yet, so PayTabs sends the webhook again.
+     */
+    protected function confirm_dashboard_refund(string $tran_ref): bool
+    {
+        try {
+            $transaction = $this->get_client()->query_transaction($tran_ref);
+        } catch (PaytabsUnknownResultException $e) {
+            return false;
+        } catch (Exception $e) {
+            Log::warning(sprintf('PayTabs refund %s cannot be read: %s', $tran_ref, $e->getMessage()));
+
+            return true;
+        }
+
+        $payment_tran_ref = $this->field($transaction, 'previous_tran_ref');
+        $is_done = strtolower($this->field($transaction, 'tran_type')) === PaytabsConstant::TRAN_TYPE_REFUND
+            && $this->status_of($transaction) === PaytabsConstant::STATUS_AUTHORISED;
+        $order = $is_done && $payment_tran_ref !== '' ? OrderManager::find_by_transaction_id($payment_tran_ref) : null;
+
+        if ($order && $order->payment_provider === $this->id()) {
+            $this->record_unknown_refund($order, $tran_ref, $transaction);
+        }
+
+        return true;
+    }
+
+    /**
+     * Record a completed refund that the store does not have.
+     *
+     * @param Order                $order
+     * @param string               $tran_ref    The PayTabs reference of the refund.
+     * @param array<string, mixed> $transaction The refund from the Query API.
+     * @return void
+     */
+    protected function record_unknown_refund(Order $order, string $tran_ref, array $transaction): void
+    {
+        $amount = $this->field($transaction, 'cart_amount');
+        $currency = strtoupper($this->field($transaction, 'cart_currency'));
+
+        if (!is_numeric($amount) || $currency !== strtoupper((string) $order->currency_code)) {
+            Log::warning(sprintf('PayTabs refund %s of order %d has no amount in the order currency. Check it in the PayTabs dashboard.', $tran_ref, $order->id));
+
+            return;
+        }
+
+        OrderManager::record_gateway_refund($order, $tran_ref, Money::to_minor($amount, $currency));
     }
 
     // -------------------------------------------------------------------------

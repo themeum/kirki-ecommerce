@@ -14,4 +14,5 @@ final class RefundStatus
     const PENDING = 'pending';
     const COMPLETED = 'completed';
     const CANCELLED = 'cancelled';
+    const FAILED = 'failed';
 }

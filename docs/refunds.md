@@ -38,7 +38,7 @@ shipping. All routes need an admin user.
    ```
 
    The order now has a pending refund of 60.00. If the payment gateway supports refunds,
-   it has the refund too.
+   a background job sends the refund to it.
 
 3. Complete the refund, when you sent the money yourself:
 
@@ -116,25 +116,37 @@ the full refund. A custom amount counts as item money.
 ## 4. Life cycle
 
 ```
-request ──> pending ──> completed
-                └─────> cancelled (the refund is deleted)
+request ──> pending ──> completed ──> failed or cancelled (late gateway result)
+               ├──────> failed ─────> completed (late gateway result)
+               └──────> cancelled ──> completed or failed (late gateway result)
 ```
 
 | Step | Who | What changes |
 |---|---|---|
-| Request | Merchant | The refund is recorded. The gateway gets it, if it supports refunds. The order does not change. |
+| Request | Merchant | The refund is recorded, and a job sends it to the gateway if the gateway supports refunds. The order does not change. |
 | Update | Gateway | The gateway reference changes. |
 | Complete | Merchant or gateway | Stock changes (section 5). After a full refund, the order becomes refunded. |
-| Cancel | Merchant or gateway | The refund and its entries are deleted. The amount and the units are refundable again. |
+| Fail | Gateway | The refund stays in the list as failed, and the timeline shows the reason. The amount and the units are refundable again. |
+| Cancel | Merchant or gateway | The refund stays in the list as cancelled. The amount and the units are refundable again. |
 
 Each step adds an entry to the order timeline, with the user who did it. A gateway has no
 user. Customers do not see refund entries.
 
-- **A completed refund is final.** It cannot be changed or cancelled. A gateway can repeat
+- **A merchant cannot change a completed refund.** Only the gateway can. A gateway can also repeat
   its message, and nothing happens again.
-- **Cancel asks the gateway first.** When a gateway has the refund, it must cancel it. If it
-  refuses, the refund stays pending and you get the reason. Most gateways cannot cancel a
-  refund that they received.
+- **You can cancel each pending refund.** When a gateway has the refund, the store asks it to
+  cancel too. Most gateways cannot do that. The refund is then cancelled in the store only, and
+  the timeline says that the gateway can still pay it. Check the gateway dashboard before you
+  make a new refund.
+- **A late result wins.** If a gateway pays a refund that is cancelled or failed in the store, the
+  refund becomes completed, with its stock change. A merchant cannot change a cancelled or failed
+  refund.
+- **A gateway can take back a completed refund.** If the gateway reports that a completed refund
+  failed or was cancelled, the store follows it. The amount and the units are refundable again. A
+  refunded order goes back to `paid`, with the order status it had before. Section 5 tells what
+  happens to the stock.
+- **The gateway call runs in the background.** It runs one time only, because a second call could
+  pay twice. If you cancel the refund before the job runs, the gateway never gets it.
 - **Order status.** A partial refund changes no status, and you can still ship or deliver the
   order. A full refund sets `order_status` and `payment_status` to `refunded`. The
   fulfillment status stays as it was. The order is **not** cancelled, its coupon use is not
@@ -164,6 +176,11 @@ A full refund also ends the stock reservation of the order:
 - **Not shipped:** the units go back to available, except the units that you refunded without
   restock.
 
+If the gateway takes back a completed refund (section 4), the restocked units leave the available
+stock again. An order that was refunded and is not delivered also gets its reservation back. The
+available quantity can go below zero, because the units can be sold in the meantime. A cancelled
+order changes no stock.
+
 ---
 
 ## 6. API
@@ -172,7 +189,7 @@ A full refund also ends the stock reservation of the order:
 |---|---|
 | `GET /orders/{order_id}/refundable` | What can be refunded now |
 | `POST /orders/{order_id}/refunds` | Request a refund |
-| `PATCH /orders/{order_id}/refunds/{id}/action` | `complete` or `cancel` a pending refund |
+| `PATCH /orders/{order_id}/refunds/{id}/action` | `complete` or `cancel` a pending refund. Any other refund gives an error, but to complete a completed refund again changes nothing |
 
 ### Refundable data
 
@@ -210,7 +227,7 @@ A full refund also ends the stock reservation of the order:
   the first one. The order response does the same.
 - `is_gateway_refund`: `false` means that you must send the money yourself.
 - `can_restock`: `false` means that `should_restock` has no effect.
-- `refunded_quantity` counts pending and completed refunds.
+- `refunded_quantity` counts pending and completed refunds, not cancelled or failed ones.
 - The amount of an item is for all its refundable units. The request can record less, because
   of the cap in section 3.
 
@@ -221,6 +238,7 @@ The write routes return the order. Each entry of `refunds` has `items`, and the 
 
 | Field | Meaning |
 |---|---|
+| `refunds[].status` | `pending`, `completed`, `cancelled` or `failed` |
 | `refunds[].reason_type` | One of the values in section 2, or `null` |
 | `refunds[].items[]` | `type` (`order_item`, `shipping`, `custom`), `order_item_id`, `quantity`, `invoiced_amount_money_object`, `should_restock`, `restocked_quantity`. Empty for an imported refund |
 | `refund_summary.refund_status` | `none`, `partial` or `full`. Counts completed refunds only |
@@ -237,14 +255,30 @@ The write routes return the order. Each entry of `refunds` has `items`, and the 
 |---|---|---|
 | Offline payment, manual order | Recorded only | The merchant |
 | Gateway without refund support, for example Billplz, Mollie, Klarna, Razorpay or Square | Recorded only. Send the money in the dashboard of the gateway | The merchant |
-| PayPal, Stripe, Xendit, PayTabs, Revolut, Flutterwave and others with refund support | Sent to the gateway | The gateway |
-| bKash | Sent to the gateway | The merchant, because bKash sends no later message |
+| PayPal, Stripe, Xendit, PayTabs, Revolut, Flutterwave and others with refund support | Sent to the gateway | The gateway, with a webhook or a scheduled check |
+| bKash | Sent to the gateway | The store at once, because bKash finishes a refund immediately |
 
-If the gateway refuses the request, no refund is recorded and you get its message.
+If the gateway refuses the refund, or gives no clear answer, the refund becomes **failed** and the
+timeline shows the message. After an unclear answer, check the gateway dashboard before you try again.
+
+**Refunds made in the gateway dashboard.** The store records such a refund as a completed custom
+amount refund, with the reason "Refunded in the payment gateway." It does not restock. If the
+order has a pending or failed refund with the same amount and no gateway reference, the store
+completes that one instead of a new one.
+
+| Gateway | Recorded in the store |
+|---|---|
+| PayPal, Stripe, Amazon Pay (needs the IPN) | Yes |
+| Flutterwave, Revolut, Xendit, PayTabs, Mercado Pago | Yes, when the gateway sends its webhook for the refund. The docs of these gateways do not confirm that for a dashboard refund, so test it in the sandbox |
+| Braintree, Afterpay, Clearpay, SSLCommerz, bKash | No. They send no webhook for it. Always start the refund in the store: a refund that you add later is sent to the gateway and pays the customer again |
+| Gateways without refund support | No. Add the refund in the store and complete it |
+
+**PayPal.** The webhook needs the event `PAYMENT.REFUND.FAILED` too. Add it to an existing webhook in
+the PayPal Developer Dashboard. Without it, a refund that PayPal fails later stays pending.
 
 **Complete by hand.** You can complete a refund that a gateway has, for example when its
 webhook was lost. Check the dashboard of the gateway first. If the gateway later reports a
-failure, the store ignores it.
+failure, the refund becomes failed, and the store takes back its stock and order changes.
 
 **Stripe.** Stripe can cancel only a refund that waits for the bank details of the customer.
 The plugin needs the webhook events `refund.updated` and `refund.failed` to see a later
@@ -253,8 +287,16 @@ webhook secret in the Stripe settings and save.
 
 **For developers.** A provider supports refunds when its class overrides
 `PaymentProvider::refund()`. Override `supports_refund()` only to return `false`, and
-`cancel_refund()` only when the gateway can cancel a sent refund. Finish a refund with
-`Order::update_refund()` and the status `completed` or `cancelled`.
+`cancel_refund()` only when the gateway can cancel a sent refund.
+
+- `refund()` runs in a job that holds the order lock. Return `true` when the gateway accepted the
+  refund, or `RefundStatus::COMPLETED` when the money is already returned. An exception, `false` or
+  a `WP_Error` makes the refund failed.
+- Finish a refund later with `Order::update_refund()` and the status `completed`, `failed` or
+  `cancelled`.
+- For a succeeded refund that the store does not know, call
+  `Order::record_gateway_refund($order, $gateway_refund_id, $invoiced_amount)`. You can repeat the
+  call: it records a refund one time.
 
 ---
 
@@ -267,8 +309,12 @@ webhook secret in the Stripe settings and save.
 | `You can refund at most 1 of ...` | The other units are in a pending or completed refund. |
 | `The shipping of this order cannot be refunded.` | The shipping was free, or it is already in a refund. |
 | `There is no money to refund for this request.` | The selected items cost nothing, no money is left, or the amount is zero in the invoiced currency. |
-| `... cannot cancel a refund that it already received.` | The gateway has no way to cancel. Wait for the result, or complete the refund. |
-| `The payment gateway of this order has this refund. Activate the gateway to cancel the refund.` | The gateway plugin is not active. Activate it, then cancel again. |
+| The timeline says that the gateway can still pay a cancelled refund | The gateway did not cancel it, or its plugin is not active. Check the gateway dashboard. |
+| A completed refund became failed | The gateway reported later that the customer did not get the money. The timeline shows it. Make a new refund. |
+| The available stock is below zero after a refund failed | The restocked units were sold again before the gateway reported the failure. Correct the stock, or refund the units another way. |
+| A refund is failed | The gateway refused it, or gave no clear answer. Read the reason in the timeline. Check the gateway dashboard, then make a new refund. |
+| `A cancelled or failed refund cannot be changed.` | Only a pending refund can be completed or cancelled. Make a new refund. |
+| A refund stays pending with no gateway reference | The background job did not run yet, or it stopped during the gateway call. Check that WP-Cron works, and check the gateway dashboard before you make a new refund. |
 | A refund stays pending | The webhook of the gateway did not arrive, or the gateway sends none. Check the gateway dashboard, then complete the refund. |
 
 ---
@@ -291,8 +337,12 @@ webhook secret in the Stripe settings and save.
   is no setting to change them.
 - **The reason cannot be changed** after the request.
 - **Shipping is refunded as a whole.** For a part of the shipping, use a custom amount.
-- **You can cancel a pending refund.** A completed refund cannot be deleted. WooCommerce lets
-  you delete one.
+- **No refund can be deleted.** You can cancel a pending refund, and it stays in the list.
+  WooCommerce lets you delete a refund.
+- **The gateway is called in the background.** WooCommerce calls it while you wait, and records no
+  refund when it fails. Here the refund is recorded first, and a refusal makes it failed.
+- **Not every dashboard refund is recorded.** It depends on the webhook of the gateway
+  (section 7).
 - **No choice between a gateway refund and a manual refund.** If the gateway supports refunds,
   the refund is always sent to it.
 - **No refund email and no admin screen yet.** Customers get no message and do not see the

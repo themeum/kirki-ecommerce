@@ -172,7 +172,7 @@ class RevolutClientTest extends TestCase
         $headers = $this->http_calls[0]['headers'];
         $this->assertSame('Bearer ' . static::KEY, $headers['Authorization']);
         $this->assertSame('2026-10-06', $headers['Revolut-Api-Version']);
-        $this->assertSame('Kirki eCommerce Revolut/1.0.0', $headers['User-Agent']);
+        $this->assertSame('Kirki eCommerce Revolut/1.0.1', $headers['User-Agent']);
     }
 
     public function test_idempotency_key_is_sent_only_with_a_refund(): void

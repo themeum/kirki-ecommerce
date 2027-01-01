@@ -8,6 +8,7 @@ use Brick\Math\RoundingMode;
 use Kirki\Ecommerce\App\Actions\Order\CreateOrderAction;
 use Kirki\Ecommerce\App\Actions\Order\CreateRefundAction;
 use Kirki\Ecommerce\App\Actions\Order\DeleteOrderAction;
+use Kirki\Ecommerce\App\Actions\Order\RecordGatewayRefundAction;
 use Kirki\Ecommerce\App\Actions\Order\UpdateOrderAction;
 use Kirki\Ecommerce\App\Actions\Order\UpdateRefundAction;
 use Kirki\Ecommerce\App\Constants\Order\FulfillmentStatus;
@@ -684,6 +685,24 @@ class OrderManager
     public function update_refund(UpdateRefundPayloadDTO $dto)
     {
         return $this->update_refund_action->execute($dto);
+    }
+
+    /**
+     * Record a refund that the payment gateway reports as succeeded.
+     *
+     * Completes the refund with this gateway reference. When the store has no such refund, because it was made
+     * in the gateway dashboard, a completed custom amount refund is created. A repeated call changes nothing.
+     *
+     * @since 1.1.1
+     *
+     * @param Order  $order
+     * @param string $gateway_refund_id Refund ID of the gateway.
+     * @param int    $invoiced_amount   Refunded amount in the invoiced currency of the order, minor units.
+     * @return Order The order with its refunds reloaded.
+     */
+    public function record_gateway_refund(Order $order, string $gateway_refund_id, int $invoiced_amount)
+    {
+        return app(RecordGatewayRefundAction::class)->execute($order->id, $gateway_refund_id, $invoiced_amount, $this->convert_fee_to_base_currency($invoiced_amount, $order));
     }
 
     /**

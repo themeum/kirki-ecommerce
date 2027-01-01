@@ -932,6 +932,21 @@ class AfterpayTest extends AfterpayTestCase
         $this->assertNotSame($this->http_calls[0]['body']['requestId'], $this->http_calls[1]['body']['requestId']);
     }
 
+    public function test_second_try_after_a_failed_refund_sends_the_same_request_id(): void
+    {
+        $this->prepare_paid_order();
+        $this->respond(static::REFUND_PATH, 201, ['refundId' => 'R1']);
+        $provider = $this->make_provider();
+
+        $provider->refund($this->order, $this->make_refund(1000, 1));
+        $failed = $this->make_refund(1000, 1);
+        $failed->status = RefundStatus::FAILED;
+        $this->recorded_refunds = [$failed];
+        $provider->refund($this->order, $this->make_refund(1000, 2));
+
+        $this->assertSame($this->http_calls[0]['body']['requestId'], $this->http_calls[1]['body']['requestId']);
+    }
+
     public function test_refund_without_a_transaction_id_makes_no_call(): void
     {
         $this->expectExceptionMessage('no Afterpay payment to refund');
@@ -955,6 +970,17 @@ class AfterpayTest extends AfterpayTestCase
 
         $this->assertSame(RefundStatus::COMPLETED, $this->refund_updates[0]->status);
         $this->assertSame([], $this->scheduled_refund_checks);
+    }
+
+    public function test_refund_check_completes_a_cancelled_refund_that_is_listed(): void
+    {
+        $this->prepare_paid_order();
+        $this->seed_pending_refund(RefundStatus::CANCELLED);
+        $this->respond(static::PAYMENT_PATH, 200, $this->payment(['refunds' => [['refundId' => 'R1']]]));
+
+        $this->make_provider()->run_refund_check(7, 1, 0);
+
+        $this->assertSame(RefundStatus::COMPLETED, $this->refund_updates[0]->status);
     }
 
     /**

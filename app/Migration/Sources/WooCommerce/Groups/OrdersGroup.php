@@ -187,7 +187,6 @@ class OrdersGroup extends WooCommerceGroup
             'order_number' => OrderNumberGenerator::generate_order_number((int) $row['id']),
             'customer_id' => $customer_id,
             'is_manual' => false,
-            'is_refund_initiated' => !empty($mapped['refunds']),
         ]));
 
         $this->restore_dates((int) $order->id, $dates);

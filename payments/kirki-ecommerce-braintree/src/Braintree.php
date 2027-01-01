@@ -376,7 +376,7 @@ class Braintree extends PaymentProvider
      * @param Order  $order
      * @param Refund $refund
      * @return bool True when Braintree accepted the refund.
-     * @throws Exception If Braintree did not accept the refund. CreateRefundAction ignores the return value, so only an exception stops the local refund.
+     * @throws Exception If Braintree did not accept the refund. The refund then gets the status failed.
      */
     public function refund(Order $order, Refund $refund)
     {
@@ -1635,7 +1635,7 @@ class Braintree extends PaymentProvider
         $count = 0;
 
         foreach ($order->refunds()->get() as $earlier) {
-            if ((int) $earlier->id !== (int) $refund->id) {
+            if ((int) $earlier->id !== (int) $refund->id && $earlier->status !== RefundStatus::FAILED) {
                 $count++;
             }
         }
@@ -1716,7 +1716,7 @@ class Braintree extends PaymentProvider
 
         $refund = OrderManager::get_refund($order, $refund_id);
 
-        if (!$refund || $refund->status !== RefundStatus::PENDING || empty($refund->refund_id)) {
+        if (!$refund || !in_array($refund->status, [RefundStatus::PENDING, RefundStatus::CANCELLED], true) || empty($refund->refund_id)) {
             return false;
         }
 
@@ -1738,7 +1738,7 @@ class Braintree extends PaymentProvider
     }
 
     /**
-     * Complete or cancel a pending refund from the state that Braintree reports. A refund is done
+     * Complete or fail a refund from the state that Braintree reports. A refund is done
      * when it settles, and a void when the payment is voided.
      *
      * @param Order                $order
@@ -1767,7 +1767,7 @@ class Braintree extends PaymentProvider
         }
 
         if (in_array($status, BraintreeConstant::REFUND_FAILED_STATUSES, true)) {
-            $this->update_refund_status($refund, RefundStatus::CANCELLED);
+            $this->update_refund_status($refund, RefundStatus::FAILED);
             Log::warning(sprintf('Braintree refund %d of order %d failed with status %s. Check it in the Braintree Control Panel.', (int) $refund->id, $order->id, $status));
 
             return true;

@@ -1130,6 +1130,21 @@ class MercadopagoTest extends TestCase
         $this->assertNotSame($this->http_calls[0]['headers']['X-Idempotency-Key'], $this->http_calls[1]['headers']['X-Idempotency-Key']);
     }
 
+    public function test_second_try_after_a_failed_refund_sends_the_same_key(): void
+    {
+        $this->prepare_paid_order();
+        $this->respond(static::REFUNDS_PATH, 201, ['id' => 9001, 'status' => 'approved']);
+        $provider = $this->make_provider();
+
+        $provider->refund($this->order, $this->make_refund(5000, 1));
+        $failed = $this->make_refund(5000, 1);
+        $failed->status = RefundStatus::FAILED;
+        $this->recorded_refunds = [$failed];
+        $provider->refund($this->order, $this->make_refund(5000, 2));
+
+        $this->assertSame($this->http_calls[0]['headers']['X-Idempotency-Key'], $this->http_calls[1]['headers']['X-Idempotency-Key']);
+    }
+
     public function test_refund_without_a_payment_id_throws_without_a_call(): void
     {
         $this->expectExceptionMessage('no Mercado Pago payment to refund');
@@ -1159,7 +1174,7 @@ class MercadopagoTest extends TestCase
     /**
      * @dataProvider failed_refund_statuses
      */
-    public function test_refund_check_cancels_a_failed_refund(string $status): void
+    public function test_refund_check_fails_a_failed_refund(string $status): void
     {
         $this->prepare_paid_order();
         $this->seed_pending_refund();
@@ -1167,7 +1182,7 @@ class MercadopagoTest extends TestCase
 
         $this->make_provider()->run_refund_check(7, 1, 0);
 
-        $this->assertSame(RefundStatus::CANCELLED, $this->refund_update_status());
+        $this->assertSame(RefundStatus::FAILED, $this->refund_update_status());
         $this->assert_logged('warning', 'as ' . $status);
     }
 
@@ -1200,6 +1215,66 @@ class MercadopagoTest extends TestCase
             'in process' => [200, ['id' => 9001, 'status' => 'in_process']],
             'server error' => [500, ['message' => 'internal']],
         ];
+    }
+
+    public function test_refund_check_completes_a_cancelled_refund_that_is_approved(): void
+    {
+        $this->prepare_paid_order();
+        $this->seed_pending_refund(RefundStatus::CANCELLED);
+        $this->respond(static::REFUNDS_PATH . '/9001', 200, ['id' => 9001, 'status' => 'approved']);
+
+        $this->make_provider()->run_refund_check(7, 1, 0);
+
+        $this->assertSame(RefundStatus::COMPLETED, $this->refund_update_status());
+    }
+
+    public function test_notification_of_a_refunded_payment_records_every_approved_refund(): void
+    {
+        $this->prepare_paid_order();
+        $this->respond_payment(['status' => 'refunded', 'transaction_amount_refunded' => 150]);
+        $this->respond(static::REFUNDS_PATH, 200, [
+            ['id' => 9001, 'status' => 'approved', 'amount' => 50],
+            ['id' => 9002, 'status' => 'in_process', 'amount' => 10],
+            ['id' => 9003, 'status' => 'approved', 'amount' => 99.9],
+        ]);
+
+        $this->assertTrue($this->make_provider()->handle_notification(['data_id' => static::PAYMENT_ID, 'type' => 'payment'], '', '', ''));
+
+        $this->assertSame([
+            ['record_gateway_refund', [$this->order, '9001', 5000]],
+            ['record_gateway_refund', [$this->order, '9003', 9990]],
+        ], $this->order_calls);
+    }
+
+    public function test_completed_refund_that_fails_later_becomes_failed(): void
+    {
+        $this->prepare_paid_order();
+        $this->seed_pending_refund(RefundStatus::COMPLETED);
+        $this->respond_payment(['status' => 'approved', 'transaction_amount_refunded' => 0]);
+        $this->respond(static::REFUNDS_PATH, 200, [['id' => 9001, 'status' => 'rejected', 'amount' => 50]]);
+
+        $this->assertTrue($this->make_provider()->handle_notification(['data_id' => static::PAYMENT_ID, 'type' => 'payment'], '', '', ''));
+        $this->assertSame(RefundStatus::FAILED, $this->refund_update_status());
+    }
+
+    public function test_notification_of_a_refunded_payment_asks_for_a_retry_without_a_result(): void
+    {
+        $this->prepare_paid_order();
+        $this->respond_payment(['transaction_amount_refunded' => 50]);
+        $this->respond(static::REFUNDS_PATH, 500, null);
+
+        $this->assertFalse($this->make_provider()->handle_notification(['data_id' => static::PAYMENT_ID, 'type' => 'payment'], '', '', ''));
+        $this->assertSame([], $this->order_calls);
+    }
+
+    public function test_refund_of_another_payment_of_the_order_is_not_recorded(): void
+    {
+        $this->prepare_paid_order();
+        $this->order->payment_transaction_id = '999';
+        $this->respond_payment(['status' => 'refunded', 'transaction_amount_refunded' => 150]);
+
+        $this->assertTrue($this->make_provider()->handle_notification(['data_id' => static::PAYMENT_ID, 'type' => 'payment'], '', '', ''));
+        $this->assertSame([], $this->order_calls);
     }
 
     public function test_refund_check_stops_for_a_missing_or_settled_row(): void

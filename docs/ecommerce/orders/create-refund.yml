@@ -422,7 +422,9 @@ docs: |-
   # Create Refund
 
   ## 1. Detailed description of the API function
-  Requests a refund. The refund is pending until the gateway or the merchant completes it.
+  Requests a refund. The refund is pending until the gateway or the merchant completes it. A
+  background job sends it to the gateway. If the gateway refuses it, the refund gets the status
+  `failed`.
 
   Send exactly one of these:
 

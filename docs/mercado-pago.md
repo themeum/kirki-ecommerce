@@ -195,8 +195,12 @@ Refund an order from the order page. The store sends the refund to Mercado Pago:
   goes with its amount.
 - The refund stays **pending** when Mercado Pago accepts it. A refund check completes it 1 minute
   later, or later checks after 1 hour, 6 hours, 24 hours, 72 hours, and 168 hours. A refund that
-  Mercado Pago rejects or cancels is cancelled, with a warning log.
-- If Mercado Pago refuses the refund, you see its reason and the store keeps no refund.
+  Mercado Pago rejects or cancels becomes **failed**, with a warning log.
+- If Mercado Pago refuses the refund, it becomes **failed**, and the order timeline shows the reason.
+- When a payment notification says that money was refunded, the store reads all refunds of the
+  payment and records the ones that it does not have, for example a refund from the dashboard. The
+  Mercado Pago docs do not confirm that a dashboard refund sends this notification. Check it with
+  your first refund.
 
 **Limits from Mercado Pago:**
 
@@ -207,7 +211,7 @@ Refund an order from the order page. The store sends the refund to Mercado Pago:
 
 **Repeat after an unclear result.** If Mercado Pago does not answer clearly, you see "Mercado Pago
 did not confirm the refund. Try again in the same hour". Each refund has an idempotency key from the
-order, the number of earlier refunds, the amount, and the current hour in UTC. A repeat in the same
+order, the number of earlier refunds that are not failed, the amount, and the current hour in UTC. A repeat in the same
 hour sends the same key, so Mercado Pago does not refund twice. After that hour, check the Mercado
 Pago dashboard before you try again.
 

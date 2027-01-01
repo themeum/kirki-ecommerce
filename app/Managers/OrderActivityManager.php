@@ -317,22 +317,37 @@ class OrderActivityManager
     }
 
     /**
-     * Record that a refund was cancelled and removed from an order.
+     * Record that a refund was cancelled.
      *
-     * @since 1.0.0
+     * @since 1.1.1
      *
-     * @param Order                $order
-     * @param array<string, mixed> $refund_snapshot Accepts id, base_amount, invoiced_amount and currency_code keys.
+     * @param Order  $order
+     * @param Refund $refund
+     * @param string $message Why the gateway can still pay the refund, or an empty string.
      * @return OrderActivity
      */
-    public function refund_deleted(Order $order, array $refund_snapshot)
+    public function refund_cancelled(Order $order, Refund $refund, string $message = '')
     {
-        return $this->record($order->id, OrderActivityType::REFUND_DELETED, [
-            'base_amount' => $refund_snapshot['base_amount'] ?? null,
-            'base_currency_code' => $order->base_currency_code,
-            'invoiced_amount' => $refund_snapshot['invoiced_amount'] ?? null,
-            'currency_code' => $refund_snapshot['currency_code'] ?? $order->currency_code,
-        ], $this->resolve_author());
+        return $this->record($order->id, OrderActivityType::REFUND_CANCELLED, array_merge($this->prepare_amounts($order, $refund->base_amount, $refund->invoiced_amount), [
+            'message' => $message,
+        ]), $this->resolve_author());
+    }
+
+    /**
+     * Record that a refund failed.
+     *
+     * @since 1.1.1
+     *
+     * @param Order  $order
+     * @param Refund $refund
+     * @param string $message Reason from the gateway.
+     * @return OrderActivity
+     */
+    public function refund_failed(Order $order, Refund $refund, string $message = '')
+    {
+        return $this->record($order->id, OrderActivityType::REFUND_FAILED, array_merge($this->prepare_amounts($order, $refund->base_amount, $refund->invoiced_amount), [
+            'message' => $message,
+        ]), $this->resolve_author());
     }
 
     /**
@@ -429,8 +444,10 @@ class OrderActivityManager
                 return $this->describe_refund_requested($metadata);
             case OrderActivityType::REFUND_UPDATED:
                 return $this->describe_refund_updated($metadata);
-            case OrderActivityType::REFUND_DELETED:
-                return $this->describe_refund_deleted($metadata);
+            case OrderActivityType::REFUND_CANCELLED:
+                return $this->describe_refund_cancelled($metadata);
+            case OrderActivityType::REFUND_FAILED:
+                return $this->describe_refund_failed($metadata);
             default:
                 return __('Order updated.', 'kirki-ecommerce');
         }
@@ -686,23 +703,31 @@ class OrderActivityManager
     }
 
     /**
-     * Describe a refund-deleted activity from its stored metadata.
+     * Describe a refund-cancelled activity from its stored metadata.
      *
-     * @since 1.0.0
+     * @since 1.1.1
      *
      * @param array<string, mixed> $metadata Stored activity metadata.
      * @return string
      */
-    protected function describe_refund_deleted(array $metadata)
+    protected function describe_refund_cancelled(array $metadata)
     {
-        $amount = $this->format_amount($metadata);
-
-        if (empty($amount)) {
-            return __('Refund cancelled.', 'kirki-ecommerce');
-        }
-
         /* translators: %s: refund amount */
-        return sprintf(__('Refund of %s cancelled.', 'kirki-ecommerce'), $amount);
+        return rtrim(sprintf(__('Refund of %s cancelled.', 'kirki-ecommerce'), $this->format_amount($metadata)) . ' ' . ($metadata['message'] ?? ''));
+    }
+
+    /**
+     * Describe a refund-failed activity from its stored metadata.
+     *
+     * @since 1.1.1
+     *
+     * @param array<string, mixed> $metadata Stored activity metadata.
+     * @return string
+     */
+    protected function describe_refund_failed(array $metadata)
+    {
+        /* translators: %s: refund amount */
+        return rtrim(sprintf(__('Refund of %s failed.', 'kirki-ecommerce'), $this->format_amount($metadata)) . ' ' . ($metadata['message'] ?? ''));
     }
 
     /**

@@ -94,6 +94,7 @@ class RefundServiceTest extends TestCase
             $this->make_refund([$this->custom(2000)]),
             $this->make_refund([$this->custom(3000)], RefundStatus::PENDING),
             $this->make_refund([$this->custom(500)], RefundStatus::CANCELLED),
+            $this->make_refund([$this->custom(700)], RefundStatus::FAILED),
         ]);
 
         $this->assertSame(2000, $this->service->get_completed_total($order, RefundService::BASE));

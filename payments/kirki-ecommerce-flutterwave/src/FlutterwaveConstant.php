@@ -10,7 +10,7 @@ defined('ABSPATH') || exit;
 class FlutterwaveConstant
 {
     /** The add-on version, sent in the User-Agent header. Keep it equal to the plugin header. */
-    const VERSION = '1.0.0';
+    const VERSION = '1.0.1';
 
     // API. Test and live keys use the same host; the key selects the mode.
 
@@ -52,6 +52,7 @@ class FlutterwaveConstant
 
     /** Only the refund webhook has this field. It names the refunded transaction. */
     const REFUND_TRANSACTION_FIELD = 'TransactionId';
+    const REFUND_AMOUNT_FIELD = 'AmountRefunded';
 
     // Statuses.
 

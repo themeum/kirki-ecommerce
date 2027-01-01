@@ -624,7 +624,7 @@ class Stripe extends PaymentProvider
     }
 
     /**
-     * Complete or cancel the pending refund of an order that matches a Stripe refund.
+     * Complete, fail or cancel the refund of an order that matches a Stripe refund, or record a refund from the Stripe dashboard.
      *
      * @param Order  $order
      * @param object $stripe_refund
@@ -634,20 +634,28 @@ class Stripe extends PaymentProvider
     {
         $statuses = [
             'succeeded' => RefundStatus::COMPLETED,
-            'failed' => RefundStatus::CANCELLED,
+            'failed' => RefundStatus::FAILED,
             'canceled' => RefundStatus::CANCELLED,
         ];
         $status = $statuses[$stripe_refund->status] ?? null;
         $refund_request_id = $stripe_refund->metadata->refund_request_id ?? null;
 
-        // A refund from the Stripe dashboard has no request ID.
-        if (!$status || !$refund_request_id) {
+        if (!$status) {
             return;
         }
 
-        $refund = $this->find_pending_refund($order, (int) $refund_request_id);
+        // A refund from the Stripe dashboard has no request ID.
+        if (!$refund_request_id && $status === RefundStatus::COMPLETED) {
+            OrderManager::record_gateway_refund($order, $stripe_refund->id, (int) $stripe_refund->amount);
 
-        if (!$refund) {
+            return;
+        }
+
+        $refund = $refund_request_id
+            ? $this->find_refund($order, 'id', (int) $refund_request_id)
+            : $this->find_refund($order, 'refund_id', (string) $stripe_refund->id);
+
+        if (!$refund || $refund->status === $status) {
             return;
         }
 
@@ -657,27 +665,28 @@ class Stripe extends PaymentProvider
             'status' => $status,
         ])));
 
-        if ($status === RefundStatus::CANCELLED) {
+        if ($status !== RefundStatus::COMPLETED) {
             Log::warning(sprintf('Stripe refund %s of order %d did not succeed (%s). Check it in the Stripe dashboard.', $stripe_refund->id, $order->id, $stripe_refund->status));
         }
     }
 
     /**
-     * Find a pending refund of an order, after the request that creates it is done.
+     * Find a refund of an order, after the request that creates it is done.
      *
      * The new transaction ends the one of webhook(), so that the refund is read as it is after the wait for the lock.
      *
-     * @param Order $order
-     * @param int   $refund_id
+     * @param Order      $order
+     * @param string     $column Column to search, 'id' or 'refund_id'.
+     * @param int|string $value
      * @return Refund|null
      */
-    protected function find_pending_refund(Order $order, int $refund_id)
+    protected function find_refund(Order $order, string $column, $value)
     {
         DB::begin_transaction();
 
         try {
             $this->order_service->lock_order($order->id);
-            $refund = $order->refunds()->where('id', $refund_id)->where('status', RefundStatus::PENDING)->first();
+            $refund = $order->refunds()->where($column, $value)->first();
             DB::commit();
         } catch (Exception $e) {
             DB::rollback();

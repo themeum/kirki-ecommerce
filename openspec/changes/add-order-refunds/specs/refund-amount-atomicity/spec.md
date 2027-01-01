@@ -27,4 +27,4 @@ When a refund is requested, the system SHALL calculate the refundable amount fro
 
 #### Scenario: A failed gateway call leaves no refund
 - **WHEN** the payment gateway rejects the refund request
-- **THEN** no refund record remains, and the refundable amount is the same as before the request
+- **THEN** the refund is failed, no pending or completed refund remains, and the refundable amount is the same as before the request

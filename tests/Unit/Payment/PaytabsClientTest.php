@@ -116,7 +116,7 @@ class PaytabsClientTest extends TestCase
         $request = $this->http_calls[0];
         $this->assertSame($host . '/payment/request', $request['url']);
         $this->assertSame(static::KEY, $request['headers']['authorization']);
-        $this->assertSame('Kirki eCommerce PayTabs/1.0.0', $request['headers']['User-Agent']);
+        $this->assertSame('Kirki eCommerce PayTabs/1.0.1', $request['headers']['User-Agent']);
         $this->assertSame('application/json', $request['headers']['content-type']);
         $this->assertSame(30, $request['timeout']);
         $this->assertSame('{"profile_id":12345,"cart_id":"7-abc"}', $request['body']);

@@ -574,7 +574,7 @@ class Flutterwave extends PaymentProvider
      * @param Order  $order
      * @param Refund $refund
      * @return bool True when Flutterwave accepted the refund.
-     * @throws Exception If Flutterwave did not accept the refund. CreateRefundAction ignores the return value, so only an exception stops the local refund.
+     * @throws Exception If Flutterwave did not accept the refund. The refund then gets the status failed.
      */
     public function refund(Order $order, Refund $refund)
     {
@@ -614,7 +614,7 @@ class Flutterwave extends PaymentProvider
     }
 
     /**
-     * Complete or cancel a pending refund from the refund webhook. The secret hash is the proof,
+     * Complete, fail or record a refund from the refund webhook. The secret hash is the proof,
      * because Flutterwave documents no request that reads one refund.
      *
      * @param array<string, mixed> $data The refund webhook fields.
@@ -633,7 +633,7 @@ class Flutterwave extends PaymentProvider
         if (strpos($status, FlutterwaveConstant::REFUND_COMPLETED_PREFIX) === 0) {
             $new_status = RefundStatus::COMPLETED;
         } elseif (strpos($status, FlutterwaveConstant::REFUND_FAILED_PREFIX) === 0) {
-            $new_status = RefundStatus::CANCELLED;
+            $new_status = RefundStatus::FAILED;
         } else {
             return true;
         }
@@ -649,8 +649,12 @@ class Flutterwave extends PaymentProvider
         $order = $this->order_service->find_order_or_fail((int) $order->id);
 
         foreach ($order->refunds()->get() as $refund) {
-            if ($refund->status !== RefundStatus::PENDING || (string) $refund->refund_id !== $refund_id) {
+            if ((string) $refund->refund_id !== $refund_id) {
                 continue;
+            }
+
+            if ($refund->status === $new_status) {
+                return true;
             }
 
             OrderManager::update_refund(UpdateRefundPayloadDTO::from_array(array_merge($refund->to_array(), [
@@ -658,9 +662,18 @@ class Flutterwave extends PaymentProvider
                 'status' => $new_status,
             ])));
 
-            if ($new_status === RefundStatus::CANCELLED) {
+            if ($new_status === RefundStatus::FAILED) {
                 Log::warning(sprintf('Flutterwave could not complete refund %d of order %d. Check it in the Flutterwave dashboard.', (int) $refund->id, $order->id));
             }
+
+            return true;
+        }
+
+        $amount = $this->field($data, FlutterwaveConstant::REFUND_AMOUNT_FIELD);
+
+        // The store does not have this refund, for example because it was made in the Flutterwave dashboard.
+        if ($new_status === RefundStatus::COMPLETED && is_numeric($amount)) {
+            OrderManager::record_gateway_refund($order, $refund_id, Money::to_minor($amount, strtoupper((string) $order->currency_code)));
         }
 
         return true;

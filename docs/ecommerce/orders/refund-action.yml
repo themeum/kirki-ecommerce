@@ -219,7 +219,7 @@ examples:
         type: json
         data: |-
           {
-            "message": "A completed refund cannot be cancelled.",
+            "message": "Only a pending refund can be cancelled.",
             "errors": null,
             "success": false
           }
@@ -255,8 +255,10 @@ docs: |-
 
   - `complete` restocks the units of the refund when the merchant asked for it. After a full
     refund, the order becomes `refunded`.
-  - `cancel` asks the payment gateway first, if it has the refund. Then the refund is deleted.
+  - `cancel` asks the payment gateway first, if it has the refund. Then the refund gets the status
+    `cancelled`, also when the gateway cannot cancel it. The timeline then has a warning.
   - A completed refund cannot be cancelled. To complete it again changes nothing.
+  - A cancelled or failed refund cannot be completed or cancelled.
 
   The response is the whole order. The example shows only the fields about the refund.
   See `docs/refunds.md`.

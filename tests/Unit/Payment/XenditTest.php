@@ -1407,6 +1407,21 @@ class XenditTest extends TestCase
         $this->assertNotSame($this->client_calls[0][1][0]['reference_id'], $this->client_calls[1][1][0]['reference_id']);
     }
 
+    public function test_second_try_after_a_failed_refund_sends_the_same_reference(): void
+    {
+        $this->prepare_paid_order();
+        $this->respond('create_refund', $this->xendit_refund());
+        $provider = $this->make_provider();
+
+        $provider->refund($this->order, $this->make_refund(500, 1));
+        $failed = $this->make_refund(500, 1);
+        $failed->status = RefundStatus::FAILED;
+        $this->recorded_refunds = [$failed];
+        $provider->refund($this->order, $this->make_refund(500, 2));
+
+        $this->assertSame($this->client_calls[0][1][0]['reference_id'], $this->client_calls[1][1][0]['reference_id']);
+    }
+
     public function test_refund_of_another_amount_gets_a_new_reference(): void
     {
         $this->prepare_paid_order();
@@ -1463,14 +1478,14 @@ class XenditTest extends TestCase
         $this->assertSame(1, $this->recorded_refunds[0]->id);
     }
 
-    public function test_refund_failed_webhook_cancels_the_refund_with_a_warning(): void
+    public function test_refund_failed_webhook_fails_the_refund_with_a_warning(): void
     {
         $this->seed_pending_refund();
         $this->respond_refund(['status' => 'FAILED', 'failure_code' => 'REFUND_FAILED_BY_CHANNEL']);
 
         $this->assertTrue($this->make_provider()->handle_notification($this->refund_event_body('refund.failed')));
 
-        $this->assertSame(RefundStatus::CANCELLED, $this->refund_update_status());
+        $this->assertSame(RefundStatus::FAILED, $this->refund_update_status());
         $this->assert_logged('warning', 'failed refund 1 of order 7: REFUND_FAILED_BY_CHANNEL');
     }
 
@@ -1513,27 +1528,15 @@ class XenditTest extends TestCase
         $this->assertTrue($this->make_provider()->handle_notification($this->refund_event_body()));
 
         $this->assertSame([], $this->refund_updates);
-        $this->assert_logged('warning', 'refund 1 of order 7 cannot be read: Refund not found');
+        $this->assert_logged('warning', 'of order 7 cannot be read: Refund not found');
     }
 
-    public function test_refund_webhook_makes_no_call_for_a_missing_settled_or_foreign_row(): void
+    public function test_refund_webhook_makes_no_call_for_a_foreign_row(): void
     {
         $provider = $this->make_provider();
 
-        $this->assertTrue($provider->handle_notification($this->refund_event_body()));
-        $this->seed_pending_refund(RefundStatus::COMPLETED);
-        $this->assertTrue($provider->handle_notification($this->refund_event_body()));
-        $this->seed_pending_refund(RefundStatus::CANCELLED);
-        $this->assertTrue($provider->handle_notification($this->refund_event_body()));
-        $this->seed_pending_refund(RefundStatus::PENDING, null);
-        $this->assertTrue($provider->handle_notification($this->refund_event_body()));
-        $this->seed_pending_refund(RefundStatus::PENDING, 'rfd-other');
-        $this->assertTrue($provider->handle_notification($this->refund_event_body()));
-
         $this->seed_pending_refund();
         $this->assertTrue($provider->handle_notification($this->refund_event_body('refund.succeeded', '8-r-0123456789abcdef01234567')));
-        $this->assertTrue($provider->handle_notification($this->refund_event_body('refund.succeeded', '7-r-0123')));
-        $this->assertTrue($provider->handle_notification($this->refund_event_body('refund.succeeded', static::REFERENCE)));
         $this->assertTrue($provider->handle_notification($this->refund_event_body('refund.succeeded', static::REFUND_REFERENCE, 'rfd/../1')));
         $this->assertTrue($provider->handle_notification($this->refund_event_body('refund.succeeded', static::REFUND_REFERENCE, null)));
 
@@ -1542,6 +1545,15 @@ class XenditTest extends TestCase
 
         $this->assertSame([], $this->client_calls);
         $this->assertSame([], $this->refund_updates);
+    }
+
+    public function test_completed_refund_that_fails_later_becomes_failed(): void
+    {
+        $this->seed_pending_refund(RefundStatus::COMPLETED);
+        $this->respond_refund(['status' => 'FAILED']);
+
+        $this->assertTrue($this->make_provider()->handle_notification($this->refund_event_body('refund.failed')));
+        $this->assertSame(RefundStatus::FAILED, $this->refund_update_status());
     }
 
     public function test_second_refund_webhook_does_not_complete_twice(): void
@@ -1554,8 +1566,49 @@ class XenditTest extends TestCase
         $this->assertTrue($provider->handle_notification($this->refund_event_body()));
 
         $this->assertCount(1, $this->refund_updates);
-        $this->assertCount(1, $this->client_calls);
         $this->assertSame(RefundStatus::COMPLETED, $this->recorded_refunds[0]->status);
+    }
+
+    /**
+     * @dataProvider closed_refund_statuses
+     */
+    public function test_refund_that_succeeds_late_is_completed(string $status): void
+    {
+        $this->seed_pending_refund($status);
+        $this->respond_refund(['status' => 'SUCCEEDED']);
+
+        $this->assertTrue($this->make_provider()->handle_notification($this->refund_event_body()));
+
+        $this->assertSame(RefundStatus::COMPLETED, $this->refund_update_status());
+    }
+
+    public function closed_refund_statuses(): array
+    {
+        return ['cancelled' => [RefundStatus::CANCELLED], 'failed' => [RefundStatus::FAILED]];
+    }
+
+    /**
+     * @dataProvider dashboard_refunds
+     */
+    public function test_refund_made_in_the_dashboard_is_recorded(array $overrides, string $reference, bool $is_recorded): void
+    {
+        $this->prepare_paid_order();
+        $this->respond_refund(array_merge(['status' => 'SUCCEEDED'], $overrides));
+
+        $this->assertTrue($this->make_provider()->handle_notification($this->refund_event_body('refund.succeeded', $reference)));
+
+        $this->assertSame($is_recorded ? [['record_gateway_refund', [$this->order, static::REFUND_ID, 500]]] : [], $this->order_calls);
+    }
+
+    public function dashboard_refunds(): array
+    {
+        return [
+            'no reference of the store' => [[], 'dashboard-1', true],
+            'store reference with a lost answer' => [[], self::REFUND_REFERENCE, true],
+            'pending' => [['status' => 'PENDING'], 'dashboard-1', false],
+            'other payment' => [['payment_id' => 'py-other'], 'dashboard-1', false],
+            'other currency' => [['currency' => 'IDR'], 'dashboard-1', false],
+        ];
     }
 
     // Secrets.
@@ -1627,6 +1680,10 @@ class XenditTest extends TestCase
     {
         if ($method === $this->fail_on) {
             throw new Exception('boom');
+        }
+
+        if ($method === 'find_by_transaction_id') {
+            return $arguments[0] === $this->order->payment_transaction_id ? $this->order : null;
         }
 
         $this->order_calls[] = [$method, $arguments];

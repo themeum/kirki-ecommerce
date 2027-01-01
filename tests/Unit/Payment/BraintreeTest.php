@@ -1763,14 +1763,14 @@ class BraintreeTest extends TestCase
         $this->assertSame(RefundStatus::COMPLETED, $this->refund_update_status());
     }
 
-    public function test_refund_check_cancels_a_failed_refund_with_a_warning(): void
+    public function test_refund_check_fails_a_failed_refund_with_a_warning(): void
     {
         $this->seed_pending_refund();
         $this->answer(self::OP_NODE, ['node' => $this->braintree_refund('FAILED')]);
 
         $this->make_provider()->run_refund_check(7, 1, 0);
 
-        $this->assertSame(RefundStatus::CANCELLED, $this->refund_update_status());
+        $this->assertSame(RefundStatus::FAILED, $this->refund_update_status());
         $this->assertSame([], $this->scheduled_refund_checks);
         $this->assert_logged('warning', 'refund 1 of order 7 failed with status FAILED');
     }
@@ -1800,7 +1800,7 @@ class BraintreeTest extends TestCase
     /**
      * @dataProvider unchecked_refund_rows
      */
-    public function test_refund_check_without_a_pending_row_does_nothing(?string $status): void
+    public function test_refund_check_without_an_open_row_does_nothing(?string $status): void
     {
         if ($status !== null) {
             $this->seed_pending_refund($status);
@@ -1818,8 +1818,33 @@ class BraintreeTest extends TestCase
         return [
             'missing row' => [null],
             'completed row' => [RefundStatus::COMPLETED],
-            'cancelled row' => [RefundStatus::CANCELLED],
+            'failed row' => [RefundStatus::FAILED],
         ];
+    }
+
+    public function test_refund_check_completes_a_cancelled_refund_that_settles(): void
+    {
+        $this->seed_pending_refund(RefundStatus::CANCELLED);
+        $this->answer(self::OP_NODE, ['node' => $this->braintree_refund('SETTLED')]);
+
+        $this->make_provider()->run_refund_check(7, 1, 0);
+
+        $this->assertSame(RefundStatus::COMPLETED, $this->refund_update_status());
+    }
+
+    public function test_second_try_after_a_failed_refund_sends_the_same_key(): void
+    {
+        $this->prepare_paid_order();
+        $first = $this->make_refund(1000, 1);
+        $this->answer_refund();
+        $provider = $this->make_provider();
+
+        $provider->refund($this->order, $first);
+        $first->status = RefundStatus::FAILED;
+        $provider->refund($this->order, $this->make_refund(1000, 2));
+
+        $calls = $this->calls_of(self::OP_REFUND);
+        $this->assertSame($calls[0]['variables']['input']['apiRequestKey'], $calls[1]['variables']['input']['apiRequestKey']);
     }
 
     public function test_last_refund_check_logs_a_warning_and_schedules_nothing(): void

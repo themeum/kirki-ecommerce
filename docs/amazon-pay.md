@@ -211,7 +211,7 @@ flow has two steps.
 1. The store sends the refund with the charge ID of the order. The amount is in the order currency.
    The refund row stores the Amazon Pay refund ID and stays **pending**.
 2. A scheduled check reads the refund 1 hour, 6 hours, 24 hours, 72 hours, and 168 hours after the
-   refund. `Refunded` marks the row **completed**. `Declined` marks it **cancelled** and writes a
+   refund. `Refunded` marks the row **completed**. `Declined` marks it **failed** and writes a
    warning log entry. After the last check, the row stays pending, and a warning log entry tells
    you to look in Seller Central.
 
@@ -220,16 +220,16 @@ A refund notification also runs the check at once. See [section 6](#6-notificati
 | Amazon Pay answer | Result |
 |---|---|
 | `RefundInitiated` or `Refunded` | Pending row, scheduled checks |
-| `Declined` | Error with the reason code. No local refund. |
-| A refusal, for example `TransactionAmountExceeded`, `TransactionCountExceeded`, or `InvalidChargeStatus` | Error with the Amazon Pay reason. No local refund. |
-| No clear result | Error that says to try again in the same hour. No local refund. |
+| `Declined` | The refund becomes **failed**, with the reason code in the timeline. |
+| A refusal, for example `TransactionAmountExceeded`, `TransactionCountExceeded`, or `InvalidChargeStatus` | The refund becomes **failed**, with the Amazon Pay reason in the timeline. |
+| No clear result | The refund becomes **failed**. The timeline says to try again in the same hour. |
 
 **Limits.** Amazon Pay allows up to 10 refunds for each charge. The total of the refunds cannot be
 more than the captured amount. The store does not check these limits. It shows the reason from
 Amazon Pay.
 
 **Repeat refunds.** Each refund request has an idempotency key. The store builds it from the order,
-the number of earlier refunds on the order, the refund amount, and the current hour in UTC. These
+the number of earlier refunds on the order that are not failed, the refund amount, and the current hour in UTC. These
 rules follow:
 
 - A repeat of the same refund (same amount, same refund count) in the same UTC hour gets the first
@@ -246,7 +246,8 @@ rules follow:
 ## 6. Notifications (IPN)
 
 An IPN is optional, but it is recommended. Without it, the scheduled checks still complete refunds.
-An IPN only makes the refund check faster.
+An IPN makes the refund check faster, and it is the only way to record a refund that you make in
+Seller Central.
 
 1. In Seller Central, open **Settings → Integration Settings → Instant Notifications**.
 2. Set the **Merchant URL** to the webhook URL of the gateway. Open Amazon Pay in
@@ -277,7 +278,7 @@ The store handles a verified message by its type:
 
 | Notification | Store action |
 |---|---|
-| Refund | The store reads the refund from Amazon Pay, finds the order by its charge ID, and applies the refund state to the pending refund row. If Amazon Pay gives no clear result, the store answers with an error, and Amazon Pay sends the notification again. |
+| Refund | The store reads the refund from Amazon Pay, finds the order by its charge ID, and applies the refund state to the refund row. A completed refund that the store does not have, for example one made in Seller Central, is recorded as a new refund. If Amazon Pay gives no clear result, the store answers with an error, and Amazon Pay sends the notification again. |
 | Chargeback | A warning log entry. Check it in Seller Central. The order does not change. |
 | Charge, charge permission | No action. |
 | Subscription and unsubscribe confirmation | Logged. No action. The store does not visit the confirmation URL. |

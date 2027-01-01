@@ -9,6 +9,7 @@ use Kirki\Ecommerce\App\Constants\Order\RefundStatus;
 use Kirki\Ecommerce\App\Constants\Payment\PaymentActionType;
 use Kirki\Ecommerce\App\DTO\Payment\PaymentActionDTO;
 use Kirki\Ecommerce\App\DTO\Refund\UpdateRefundPayloadDTO;
+use Kirki\Ecommerce\App\Facades\Money;
 use Kirki\Ecommerce\App\Facades\Order as OrderManager;
 use Kirki\Ecommerce\App\Models\Order;
 use Kirki\Ecommerce\App\Models\Refund;
@@ -365,9 +366,15 @@ class Xendit extends PaymentProvider
         $reference = $this->field($data, 'reference_id');
 
         if (!$is_session_event) {
-            return preg_match(XenditConstant::REFUND_REFERENCE_PATTERN, $reference, $matches)
-                ? $this->confirm_refund((int) $matches[1], $this->field($data, 'refund_id'))
-                : true;
+            if (preg_match(XenditConstant::REFUND_REFERENCE_PATTERN, $reference, $matches)) {
+                return $this->confirm_refund((int) $matches[1], $this->field($data, 'refund_id'));
+            }
+
+            // A refund from the Xendit dashboard has no reference of this store.
+            $payment_id = $this->field($data, 'payment_id');
+            $order = $payment_id !== '' ? OrderManager::find_by_transaction_id($payment_id) : null;
+
+            return $order ? $this->confirm_refund((int) $order->id, $this->field($data, 'refund_id')) : true;
         }
 
         // Other integrations and older attempts carry no reference of a current attempt.
@@ -389,7 +396,7 @@ class Xendit extends PaymentProvider
     }
 
     /**
-     * Complete or cancel a pending refund from a refund webhook. The webhook only names the
+     * Complete, fail or record a refund from a refund webhook. The webhook only names the
      * refund. The status comes from the Xendit API.
      *
      * @param int    $order_id  The store order ID from the refund reference.
@@ -408,27 +415,58 @@ class Xendit extends PaymentProvider
             return true;
         }
 
-        foreach ($order->refunds()->get() as $refund) {
-            if ($refund->status !== RefundStatus::PENDING || !hash_equals((string) $refund->refund_id, $refund_id)) {
-                continue;
+        $refund = null;
+
+        foreach ($order->refunds()->get() as $stored_refund) {
+            if (hash_equals((string) $stored_refund->refund_id, $refund_id)) {
+                $refund = $stored_refund;
             }
+        }
 
-            try {
-                $xendit_refund = $this->get_client()->get_refund($refund_id);
-            } catch (XenditUnknownResultException $e) {
-                return false;
-            } catch (Exception $e) {
-                Log::warning(sprintf('Xendit refund %d of order %d cannot be read: %s', (int) $refund->id, $order_id, $e->getMessage()));
-
-                return true;
-            }
-
-            $this->apply_refund_status($order, $refund, $xendit_refund);
+        try {
+            $xendit_refund = $this->get_client()->get_refund($refund_id);
+        } catch (XenditUnknownResultException $e) {
+            return false;
+        } catch (Exception $e) {
+            Log::warning(sprintf('Xendit refund %s of order %d cannot be read: %s', $refund_id, $order_id, $e->getMessage()));
 
             return true;
         }
 
+        if ($refund) {
+            $this->apply_refund_status($order, $refund, $xendit_refund);
+        } else {
+            $this->record_unknown_refund($order, $refund_id, $xendit_refund);
+        }
+
         return true;
+    }
+
+    /**
+     * Record a completed refund that the store does not have, for example one made in the Xendit dashboard.
+     *
+     * @param Order                $order
+     * @param string               $refund_id     The Xendit refund ID.
+     * @param array<string, mixed> $xendit_refund The refund from the Xendit API.
+     * @return void
+     */
+    protected function record_unknown_refund(Order $order, string $refund_id, array $xendit_refund): void
+    {
+        if ($this->field($xendit_refund, 'status') !== XenditConstant::REFUND_STATUS_SUCCEEDED) {
+            return;
+        }
+
+        $amount = $this->field($xendit_refund, 'amount');
+        $currency = strtoupper($this->field($xendit_refund, 'currency'));
+        $is_order_payment = $this->field($xendit_refund, 'payment_id') === (string) $order->payment_transaction_id;
+
+        if (!$is_order_payment || !is_numeric($amount) || $currency !== strtoupper((string) $order->currency_code)) {
+            Log::warning(sprintf('Xendit refund %s does not match the payment of order %d. Check it in the Xendit dashboard.', $refund_id, $order->id));
+
+            return;
+        }
+
+        OrderManager::record_gateway_refund($order, $refund_id, Money::to_minor($amount, $currency));
     }
 
     /**
@@ -764,7 +802,7 @@ class Xendit extends PaymentProvider
      * @param Order  $order
      * @param Refund $refund
      * @return bool True when Xendit accepted the refund.
-     * @throws Exception If Xendit did not accept the refund. CreateRefundAction ignores the return value, so only an exception stops the local refund.
+     * @throws Exception If Xendit did not accept the refund. The refund then gets the status failed.
      */
     public function refund(Order $order, Refund $refund)
     {
@@ -846,7 +884,7 @@ class Xendit extends PaymentProvider
     }
 
     /**
-     * Get the number of the order's refunds other than this one.
+     * Get the number of the order's refunds other than this one. A failed refund is not counted.
      *
      * @param Order  $order
      * @param Refund $refund
@@ -857,7 +895,7 @@ class Xendit extends PaymentProvider
         $count = 0;
 
         foreach ($order->refunds()->get() as $earlier) {
-            if ((int) $earlier->id !== (int) $refund->id) {
+            if ((int) $earlier->id !== (int) $refund->id && $earlier->status !== RefundStatus::FAILED) {
                 $count++;
             }
         }
@@ -866,7 +904,7 @@ class Xendit extends PaymentProvider
     }
 
     /**
-     * Complete or cancel a pending refund from the status that Xendit reports.
+     * Complete or fail a refund from the status that Xendit reports.
      *
      * @param Order                $order
      * @param Refund               $refund
@@ -884,7 +922,7 @@ class Xendit extends PaymentProvider
         }
 
         if ($status === XenditConstant::REFUND_STATUS_FAILED) {
-            $this->update_refund_status($refund, RefundStatus::CANCELLED);
+            $this->update_refund_status($refund, RefundStatus::FAILED);
             Log::warning(sprintf('Xendit failed refund %d of order %d: %s. Check it in the Xendit dashboard.', (int) $refund->id, $order->id, $this->field($xendit_refund, 'failure_code')));
 
             return true;
@@ -902,6 +940,10 @@ class Xendit extends PaymentProvider
      */
     protected function update_refund_status(Refund $refund, string $status): void
     {
+        if ($refund->status === $status) {
+            return;
+        }
+
         OrderManager::update_refund(UpdateRefundPayloadDTO::from_array(array_merge($refund->to_array(), [
             'invoiced_amount' => $refund->invoiced_amount,
             'status' => $status,

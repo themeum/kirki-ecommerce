@@ -5,6 +5,7 @@ namespace Kirki\Ecommerce\Tests\Unit\Payment;
 use Exception;
 use Kirki\Ecommerce\App\Constants\Order\OrderStatus;
 use Kirki\Ecommerce\App\Constants\Order\PaymentStatus;
+use Kirki\Ecommerce\App\Constants\Order\RefundStatus;
 use Kirki\Ecommerce\App\Constants\Payment\PaymentActionType;
 use Kirki\Ecommerce\App\Managers\MoneyManager;
 use Kirki\Ecommerce\App\Managers\OrderManager;
@@ -665,12 +666,12 @@ class BkashTest extends TestCase
     /**
      * @dataProvider refund_amounts
      */
-    public function test_completed_refund_returns_true(int $minor, string $decimal): void
+    public function test_completed_refund_returns_completed(int $minor, string $decimal): void
     {
         $this->prepare_paid_order();
         $this->respond('/refund/payment/transaction', 200, ['refundTransactionStatus' => 'Completed', 'refundTrxId' => 'R1']);
 
-        $this->assertTrue($this->make_provider()->refund($this->order, $this->make_refund($minor)));
+        $this->assertSame(RefundStatus::COMPLETED, $this->make_provider()->refund($this->order, $this->make_refund($minor)));
 
         $this->assertSame([
             'paymentId' => 'TR001',
@@ -722,7 +723,7 @@ class BkashTest extends TestCase
         $this->make_provider()->refund($this->order, $this->make_refund(20000));
     }
 
-    public function test_unknown_refund_with_a_new_status_entry_returns_true(): void
+    public function test_unknown_refund_with_a_new_status_entry_returns_completed(): void
     {
         $this->prepare_paid_order();
         $this->respond('/refund/payment/transaction', 0, null);
@@ -730,14 +731,14 @@ class BkashTest extends TestCase
             ['refundTransactionStatus' => 'Completed', 'refundAmount' => '200'],
         ]]);
 
-        $this->assertTrue($this->make_provider()->refund($this->order, $this->make_refund(20000)));
+        $this->assertSame(RefundStatus::COMPLETED, $this->make_provider()->refund($this->order, $this->make_refund(20000)));
         $this->assertSame(['paymentId' => 'TR001', 'trxId' => 'TRX123'], end($this->http_calls)['data']);
     }
 
     public function test_unknown_refund_ignores_an_earlier_refund_of_the_same_amount(): void
     {
         $this->prepare_paid_order();
-        $this->recorded_refunds = [(object) ['id' => 1, 'invoiced_amount' => 10000]];
+        $this->recorded_refunds = [(object) ['id' => 1, 'invoiced_amount' => 10000, 'status' => RefundStatus::COMPLETED]];
         $this->respond('/refund/payment/transaction', 0, null);
         $this->respond('/refund/payment/status', 200, ['refundTransactions' => [
             ['refundTransactionStatus' => 'Completed', 'refundAmount' => '100.00'],
@@ -752,8 +753,8 @@ class BkashTest extends TestCase
     {
         $this->prepare_paid_order();
         $this->recorded_refunds = [
-            (object) ['id' => 1, 'invoiced_amount' => 10000],
-            (object) ['id' => 2, 'invoiced_amount' => 10000],
+            (object) ['id' => 1, 'invoiced_amount' => 10000, 'status' => RefundStatus::COMPLETED],
+            (object) ['id' => 2, 'invoiced_amount' => 10000, 'status' => RefundStatus::PENDING],
         ];
         $this->respond('/refund/payment/transaction', 0, null);
         $this->respond('/refund/payment/status', 200, ['refundTransactions' => [
@@ -761,7 +762,27 @@ class BkashTest extends TestCase
             ['refundTransactionStatus' => 'Completed', 'refundAmount' => '100.00'],
         ]]);
 
-        $this->assertTrue($this->make_provider()->refund($this->order, $this->make_refund(10000, 2)));
+        $this->assertSame(RefundStatus::COMPLETED, $this->make_provider()->refund($this->order, $this->make_refund(10000, 2)));
+    }
+
+    /**
+     * @dataProvider uncounted_refund_statuses
+     */
+    public function test_unknown_refund_does_not_count_a_failed_or_cancelled_refund(string $status): void
+    {
+        $this->prepare_paid_order();
+        $this->recorded_refunds = [(object) ['id' => 1, 'invoiced_amount' => 10000, 'status' => $status]];
+        $this->respond('/refund/payment/transaction', 0, null);
+        $this->respond('/refund/payment/status', 200, ['refundTransactions' => [
+            ['refundTransactionStatus' => 'Completed', 'refundAmount' => '100.00'],
+        ]]);
+
+        $this->assertSame(RefundStatus::COMPLETED, $this->make_provider()->refund($this->order, $this->make_refund(10000, 2)));
+    }
+
+    public function uncounted_refund_statuses(): array
+    {
+        return ['failed' => [RefundStatus::FAILED], 'cancelled' => [RefundStatus::CANCELLED]];
     }
 
     public function test_unknown_refund_and_unknown_status_tell_the_admin_to_check_the_panel(): void

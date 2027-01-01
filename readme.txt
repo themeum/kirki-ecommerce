@@ -306,7 +306,7 @@ This plugin connects to third-party payment gateway services depending on which 
 * When a customer pays with PayPal at checkout, the plugin creates a PayPal order. It sends the item names, a description of each item (price, quantity, subtotal, discount and tax), the order number and internal order ID, the order total, item total and shipping total, the currency, the store name (site title), and the return and cancel URLs for the checkout success and failure pages.
 * To get an access token for each request, the plugin sends the store owner's PayPal client ID and client secret.
 * When the customer approves the payment, the plugin asks PayPal to capture it.
-* When the store owner refunds a PayPal order, the plugin sends the refund amount, the currency, the refund reason, and the internal refund ID.
+* When the store owner refunds a PayPal order, the plugin sends the refund amount, the currency, the refund reason, and a request ID made from a hash of the order and refund data.
 * When PayPal sends a webhook to the store, the plugin sends the webhook event, its signature headers, and the store's webhook ID back to PayPal to verify it.
 
 - **PayPal:** [Terms](https://www.paypal.com/us/legalhub/paypal/useragreement-full) | [Privacy](https://www.paypal.com/us/legalhub/paypal/privacy-full)

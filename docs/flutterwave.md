@@ -95,8 +95,11 @@ from the transaction there, or mark the order paid by hand.
 
 Refund an order from the order page. Full and partial refunds work.
 
-- An accepted refund stays **pending** in the store. The refund webhook completes it, or cancels it
-  when Flutterwave reports that it failed. Flutterwave can take 3 to 15 working days.
+- An accepted refund stays **pending** in the store. The refund webhook completes it, or marks it
+  **failed** when Flutterwave reports that. Flutterwave can take 3 to 15 working days.
+- A refund that Flutterwave refuses becomes **failed**, and the order timeline shows the reason.
+- A refund webhook for a refund that the store does not have, for example one from the Flutterwave
+  dashboard, records a new completed refund.
 - If the refund webhook does not arrive, the refund stays pending. Check it in the Flutterwave
   dashboard.
 - **If you see "Flutterwave did not confirm the refund", check the dashboard before you try again.**
@@ -114,7 +117,7 @@ the secret hash in the `verif-hash` header.
 | Secret hash wrong or missing | Rejected (HTTP 400). Nothing changes. |
 | `charge.completed`, successful | Read the transaction from the API and confirm it. |
 | `charge.completed`, failed | No change, because the shopper can try again. |
-| Refund | Complete or cancel the pending refund. |
+| Refund | Complete the refund or mark it failed, or record a refund that the store does not have. |
 | Any other event | No action. |
 
 The store answers HTTP 400 when the Flutterwave API gives no clear result, so Flutterwave sends the

@@ -624,6 +624,19 @@ class PaytabsTest extends TestCase
         $this->assertSame('R7-1-500', $this->client_calls[1][1]['cart_id']);
     }
 
+    public function test_the_refund_reference_does_not_count_a_failed_refund(): void
+    {
+        $this->prepare_paid_order();
+        $failed = $this->make_refund(500, 1);
+        $failed->status = RefundStatus::FAILED;
+        $this->recorded_refunds = [$failed];
+        $this->respond('request', $this->refund_transaction('A'));
+
+        $this->make_provider()->refund($this->order, $this->make_refund(500, 2));
+
+        $this->assertSame('R7-0-500', $this->client_calls[0][1]['cart_id']);
+    }
+
     /**
      * @dataProvider final_refunds
      */
@@ -639,7 +652,56 @@ class PaytabsTest extends TestCase
 
     public function final_refunds(): array
     {
-        return ['authorised' => ['A', RefundStatus::COMPLETED], 'declined' => ['D', RefundStatus::CANCELLED]];
+        return ['authorised' => ['A', RefundStatus::COMPLETED], 'declined' => ['D', RefundStatus::FAILED]];
+    }
+
+    /**
+     * @dataProvider closed_refund_statuses
+     */
+    public function test_refund_that_succeeds_late_is_completed(string $status): void
+    {
+        $this->seed_pending_refund($status);
+        $this->respond('query_transaction', $this->refund_transaction('A'));
+
+        $this->assertTrue($this->notify_refund($this->make_provider()));
+        $this->assertSame(RefundStatus::COMPLETED, $this->refund_updates[0]->status);
+    }
+
+    public function closed_refund_statuses(): array
+    {
+        return ['cancelled' => [RefundStatus::CANCELLED], 'failed' => [RefundStatus::FAILED]];
+    }
+
+    public function test_an_accepted_refund_with_a_lost_answer_is_recorded(): void
+    {
+        $this->prepare_paid_order();
+        $this->respond('query_transaction', $this->refund_transaction('A'));
+
+        $this->assertTrue($this->notify_refund($this->make_provider()));
+        $this->assertSame([['record_gateway_refund', [$this->order, static::REFUND_TRAN_REF, 500]]], $this->order_calls);
+    }
+
+    /**
+     * @dataProvider dashboard_refunds
+     */
+    public function test_a_refund_made_in_the_dashboard_is_recorded(array $overrides, bool $is_recorded): void
+    {
+        $this->prepare_paid_order();
+        $refund = array_merge($this->refund_transaction('A'), ['cart_id' => 'dashboard-1', 'previous_tran_ref' => static::TRAN_REF], $overrides);
+        $this->respond('query_transaction', $refund);
+
+        $this->assertTrue($this->notify($this->make_provider(), ['tran_ref' => static::REFUND_TRAN_REF, 'cart_id' => 'dashboard-1', 'tran_type' => 'Refund']));
+        $this->assertSame($is_recorded ? [['record_gateway_refund', [$this->order, static::REFUND_TRAN_REF, 500]]] : [], $this->order_calls);
+    }
+
+    public function dashboard_refunds(): array
+    {
+        return [
+            'done' => [[], true],
+            'open' => [['payment_result' => ['response_status' => 'P']], false],
+            'other payment' => [['previous_tran_ref' => 'TST0000000000001'], false],
+            'other currency' => [['cart_currency' => 'USD'], false],
+        ];
     }
 
     public function test_an_open_refund_stays_pending(): void
@@ -649,6 +711,15 @@ class PaytabsTest extends TestCase
 
         $this->assertTrue($this->notify_refund($this->make_provider()));
         $this->assertSame([], $this->refund_updates);
+    }
+
+    public function test_completed_refund_that_fails_later_becomes_failed(): void
+    {
+        $this->seed_pending_refund(RefundStatus::COMPLETED);
+        $this->respond('query_transaction', $this->refund_transaction('D'));
+
+        $this->assertTrue($this->notify_refund($this->make_provider()));
+        $this->assertSame(RefundStatus::FAILED, $this->refund_updates[0]->status);
     }
 
     public function test_a_finished_refund_is_not_finished_again(): void
@@ -697,6 +768,10 @@ class PaytabsTest extends TestCase
     {
         if ($method === $this->fail_on) {
             throw new Exception('boom');
+        }
+
+        if ($method === 'find_by_transaction_id') {
+            return $arguments[0] === $this->order->payment_transaction_id ? $this->order : null;
         }
 
         $this->order_calls[] = [$method, $arguments];

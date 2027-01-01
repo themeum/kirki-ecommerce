@@ -30,4 +30,10 @@ class UpdateRefundPayloadDTO extends DTO
 
     /** @var int|null */
     public $updated_by;
+
+    /** @var string|null Why the refund failed or was cancelled, for the order timeline. */
+    public $message;
+
+    /** @var bool Whether a merchant asks for the change. False for a result of the gateway. */
+    public $is_merchant = false;
 }

@@ -99,7 +99,8 @@ write "no check job: <reason>" in `design.md`.
       `<Name>RefundCheckJob` only when the gateway has no refund webhook
 - [ ] Test: full, partial, rejected, unknown, missing transaction id,
       same reference on a repeat, refund webhook outcomes (completed, failed, still open,
-      unknown result answers 4xx, missing or settled row makes no call), two refunds of one payment
+      unknown result answers 4xx, a repeat changes nothing), a late success of a cancelled and a failed
+      row, a late failure of a completed row, a dashboard refund, the same reference after a failed refund, two refunds of one payment
 
 ## 8. Docs, API examples, standards
 

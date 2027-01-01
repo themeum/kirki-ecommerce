@@ -196,9 +196,7 @@ symbol, symbol position and separators:
 - **Returns.** A completed refund on a paid order. It is dated by the day the
   refund last changed (its update time), in the browser time zone. The sale keeps
   its original day.
-  Refunds are saved only in the order currency, so the amount in the base
-  currency is `refund × order base total ÷ order invoiced total`, rounded half
-  up. Pending and cancelled refunds are not counted.
+  The amount is the base currency amount that is saved with the refund. Pending, cancelled and failed refunds are not counted.
 - **Days.** Every date is converted from UTC to the time zone of the browser
   that opens the page before it is put on a day. The admin app sends this time
   zone in the `X-Kecom-Timezone` header on every API request (for example

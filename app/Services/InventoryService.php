@@ -9,6 +9,7 @@ use Kirki\Ecommerce\App\Constants\Order\RefundStatus;
 use Kirki\Ecommerce\App\Events\Inventory\VariantsLowStockEvent;
 use Kirki\Ecommerce\App\Events\Inventory\VariantsOutOfStockEvent;
 use Kirki\Ecommerce\App\Models\Order;
+use Kirki\Ecommerce\App\Models\OrderItem;
 use Kirki\Ecommerce\App\Models\Refund;
 use Kirki\Ecommerce\App\Models\Variant;
 use Kirki\Ecommerce\App\Supports\Facades\Settings;
@@ -352,14 +353,17 @@ class InventoryService
                 continue;
             }
 
+            // A late gateway result can complete a refund of units that a newer refund already restocked.
+            $quantity = min($entry->quantity, $entry->order_item->get_held_quantity());
+
             if ($has_reserved_stock) {
-                $this->release_reserved_stock($variant_id, $entry->quantity);
+                $this->release_reserved_stock($variant_id, $quantity);
             } else {
-                $this->increment_stock($variant_id, $entry->quantity);
+                $this->increment_stock($variant_id, $quantity);
             }
 
-            $entry->update(['restocked_quantity' => $entry->quantity]);
-            $restocked_quantity += $entry->quantity;
+            $entry->update(['restocked_quantity' => $quantity]);
+            $restocked_quantity += $quantity;
         }
 
         return $restocked_quantity;
@@ -395,13 +399,95 @@ class InventoryService
             }
 
             $held_quantity = $item->get_held_quantity();
-            $lost_quantity = min($held_quantity, (int) $item->refund_items
-                ->filter(fn($entry) => !$entry->should_restock && in_array($entry->refund_id, $completed_refund_ids))
-                ->sum(fn($entry) => $entry->quantity));
+            $lost_quantity = min($held_quantity, $this->get_lost_quantity($item, $completed_refund_ids));
 
             $this->confirm_reserved_stock($item->variant_id, $lost_quantity);
             $this->release_reserved_stock($item->variant_id, $held_quantity - $lost_quantity);
         }
+    }
+
+    /**
+     * Get how many units of an order item were refunded without restock.
+     *
+     * @since 1.1.1
+     *
+     * @param OrderItem $item       Order item.
+     * @param int[]     $refund_ids IDs of the refunds to count.
+     * @return int
+     */
+    protected function get_lost_quantity(OrderItem $item, array $refund_ids): int
+    {
+        return (int) $item->refund_items
+            ->filter(fn($entry) => !$entry->should_restock && in_array($entry->refund_id, $refund_ids))
+            ->sum(fn($entry) => $entry->quantity);
+    }
+
+    /**
+     * Take back the stock changes of a completed refund that the gateway did not pay after all.
+     *
+     * Restocked units leave the available stock again. When the order is open again, it also gets back the
+     * reservation that end_refunded_reservation() ended. The available quantity can go below zero, because the
+     * units can be sold in the meantime and the result of the gateway must still be saved.
+     *
+     * @since 1.1.1
+     *
+     * @param Order  $order       Order as it is after the refund lost its completed status.
+     * @param Refund $refund      Refund that is no longer completed.
+     * @param bool   $is_reopened Whether the order was fully refunded and now is not.
+     * @return int Number of units taken out of the available stock.
+     */
+    public function reverse_refund(Order $order, Refund $refund, bool $is_reopened)
+    {
+        $restocked = [];
+
+        foreach ($refund->items as $entry) {
+            if ($entry->restocked_quantity > 0) {
+                $restocked[$entry->order_item_id] = (int) $entry->restocked_quantity;
+                $entry->update(['restocked_quantity' => 0]);
+            }
+        }
+
+        // The order gave all its units back in another way, so this refund has nothing to take.
+        if (!$order->can_restock_refunds()) {
+            return 0;
+        }
+
+        $has_reserved_stock = $order->has_reserved_stock();
+        $is_shipped = $order->fulfillment_status === FulfillmentStatus::SHIPPED;
+        $completed_refund_ids = $order->refunds->filter(fn($other) => $other->status === RefundStatus::COMPLETED)->pluck('id')->all();
+        $completed_refund_ids[] = $refund->id;
+
+        return $this->collect_stock_alerts(function () use ($order, $restocked, $is_reopened, $has_reserved_stock, $is_shipped, $completed_refund_ids) {
+            $taken_quantity = 0;
+
+            foreach ($order->items as $item) {
+                $variant = $item->variant_id ? $this->variant_service->find_or_null($item->variant_id) : null;
+
+                if (empty($variant) || !$variant->track_inventory) {
+                    continue;
+                }
+
+                $available = $restocked[$item->id] ?? 0;
+                $committed = $has_reserved_stock ? $available : 0;
+
+                if ($is_reopened && $has_reserved_stock) {
+                    // This refund no longer counts as restocked, so its units are held again.
+                    $committed = $item->get_held_quantity();
+                    $available = $is_shipped ? $available : $committed - min($committed - $available, $this->get_lost_quantity($item, $completed_refund_ids));
+                }
+
+                $this->variant_service->decrement_available($variant->id, $available, false);
+                $this->record_stock_level_crossing($variant, $available);
+
+                if ($committed > 0) {
+                    $this->variant_service->increment($variant->id, 'committed_quantity', $committed);
+                }
+
+                $taken_quantity += $available;
+            }
+
+            return $taken_quantity;
+        });
     }
 
     /**

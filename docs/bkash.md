@@ -155,11 +155,13 @@ reason. If there is no reason, it sends `Refund by merchant`.
 
 | Result | What happens |
 |---|---|
-| bKash reports `Completed` | The store records the refund. |
-| bKash rejects the refund | The admin sees the bKash message, and the store keeps no refund record. |
-| No clear result, and Refund Status shows a new completed refund of this amount | The store records the refund. |
-| No clear result, and Refund Status shows no new refund | The admin sees an error and can try again. |
-| No clear result from both calls | The admin sees an error that says to check the bKash panel before a retry. |
+| bKash reports `Completed` | The refund is **completed**. |
+| bKash rejects the refund | The refund becomes **failed**, and the order timeline shows the bKash message. |
+| No clear result, and Refund Status shows a new completed refund of this amount | The refund is **completed**. |
+| No clear result, and Refund Status shows no new refund | The refund becomes **failed**. You can try again. |
+| No clear result from both calls | The refund becomes **failed**. The timeline says to check the bKash panel before a retry. |
+
+A refund that you make in the bKash panel does not show in the store. bKash sends no webhook for it.
 
 ---
 

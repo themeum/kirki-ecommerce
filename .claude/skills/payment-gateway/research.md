@@ -124,6 +124,8 @@ sandbox check tasks. Do not guess.
 
 - Refund API: full and partial? More than one partial? In which currency?
 - Synchronous or later? Is there a refund status API or a refund webhook?
+- Does a refund made in the gateway dashboard send the webhook? Which field names the original
+  payment, and which the amount and the currency?
 - Deduplication field for a repeated refund request.
 - Extra rules (IP allow-list, time limit after payment).
 
