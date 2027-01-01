@@ -14,6 +14,7 @@ defined('ABSPATH') || exit;
  *
  * - Inside a review item (ReviewCollection): is_verified, has_reply, is_mine, is_pending (the visitor's own review
  *   waits for approval).
+ * - On the product page or in a review item: reviews_enabled (the store allows product reviews).
  * - On the product page or in a review item: can_review, has_own_review, login_required, has_open_order (the
  *   visitor's eligibility for the page's product, ReviewResource::eligibility()).
  *

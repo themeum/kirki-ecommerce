@@ -675,7 +675,8 @@ section under its product row. The rating filter rows stay the library assets `f
   (`filter/sync.js`), so a pick in one replaces the pick in the other. All is the picked option while nothing is
   picked; it is never in the URL. Both are radios.
 - Visibility conditions (`core/VisibilityConditions.php`, source `kirki-ecommerce`): in a review item
-  `is_verified`, `has_reply`, `is_mine`, `is_pending`; on the product page and in a review item `can_review`,
+  `is_verified`, `has_reply`, `is_mine`, `is_pending`; on the product page and in a review item `reviews_enabled`,
+  `can_review`,
   `has_own_review`, `login_required`, `has_open_order`. All are true / false.
 - The visitor's own review comes first on page 1 of the list, at any status, as in the plugin's review section
   (`ReviewResource::own_item()`, added by `ReviewCollection::items()`). The list leaves it out, so "Show more
