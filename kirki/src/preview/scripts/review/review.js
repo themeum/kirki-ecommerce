@@ -22,10 +22,15 @@
  */
 import kirkiPreview from '../../kirki';
 import { FORM_EVENTS, GLOBAL_ASSET_EVENTS } from '../../customEvents';
-import { ASSET_ATTRIBUTE, closeGlobalAsset, openGlobalAsset } from '../globalAssets/globalAssets';
 import { apiRoute } from '../../../utils/apiRoute';
 import { fetchFreshPage, getCollections, getTargetCollections, reloadCollection } from '../filter/collections';
-import { closeGlobalAsset, getGlobalAsset, openMountedAsset } from '../globalAssets/globalAssets';
+import {
+	ASSET_ATTRIBUTE,
+	closeGlobalAsset,
+	getGlobalAsset,
+	openGlobalAsset,
+	openMountedAsset,
+} from '../globalAssets/globalAssets';
 import { DELETE_REVIEW_SELECTOR, INPUT_SELECTOR, REVIEWS_TYPE } from '../filter/constants';
 
 const { __ } = window.wp.i18n;
@@ -53,18 +58,7 @@ const INLINE_CANCEL_SELECTOR = `${INLINE_SELECTOR} [kirki-ecom-action="form-canc
 // Marks the review parts an inline edit form hides, so closing it shows only those again.
 const INLINE_HIDDEN_ATTRIBUTE = 'data-ecom-inline-hidden';
 const PAGE_PARAM = 'review_page'; // ReviewCollection::PAGE_PARAM
-const CONFIRM_TIMEOUT = 5000;
 const SUCCESS_CLOSE_DELAY = 2500;
-
-/** Shows one state of a stateful action (its data-action-state children). */
-const setState = (action, state) => {
-	action.dataset.ecomState = state;
-	action.querySelectorAll('[data-action-state]').forEach((item) => {
-		if (item.closest('[kirki-ecom-action]') !== action) return;
-		if (item.dataset.actionState === state) item.removeAttribute('data-element_hide');
-		else item.setAttribute('data-element_hide', 'true');
-	});
-};
 
 const goToForm = () => {
 	const form = document.querySelector(FORM_SELECTOR);
