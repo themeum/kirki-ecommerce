@@ -1,0 +1,87 @@
+info:
+  name: PayPal
+  type: http
+  seq: 15
+  tags:
+    - online-payments
+
+http:
+  method: POST
+  url: "{{baseUrl}}/online-payments/install"
+  body:
+    type: json
+    data: |-
+      {
+        "id": "paypal"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: 200 Response
+    description: PayPal was removed and is added again
+    request:
+      url: "{{baseUrl}}/online-payments/install"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "id": "paypal"
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "data": {
+              "id": "paypal",
+              "name": "PayPal",
+              "is_enabled": true,
+              "is_offline": false
+            },
+            "message": "Payment gateway installed"
+          }
+  - name: 409 Response
+    description: PayPal is already listed
+    request:
+      url: "{{baseUrl}}/online-payments/install"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "id": "paypal"
+          }
+    response:
+      status: 409
+      statusText: Conflict
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "errors": {},
+            "message": "Payment method already installed."
+          }
+
+docs: |-
+  ## Add PayPal again
+  PayPal is bundled with Kirki eCommerce. When the merchant removed it, this
+  request takes `paypal` out of the `removed_providers` payment setting. It does
+  not read the catalog and does not download anything. PayPal comes back with
+  the settings and enabled state it had before removal.

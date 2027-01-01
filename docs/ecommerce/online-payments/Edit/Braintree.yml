@@ -1,0 +1,29 @@
+info:
+  name: Braintree
+  type: http
+  seq: 14
+  tags:
+    - online-payments
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/online-payments/braintree"
+  body:
+    type: json
+    data: |-
+      {
+        "data": {
+          "public_key": "your-sandbox-public-key",
+          "private_key": "your-sandbox-private-key",
+          "google_merchant_id": "",
+          "sandbox": true
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

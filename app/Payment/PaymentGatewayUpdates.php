@@ -58,7 +58,7 @@ class PaymentGatewayUpdates
      *
      * @since 1.0.1
      *
-     * @return array<string, array<string, mixed>> Each state has gateway, plugin, installed_version, update_available and update_blocked_reason.
+     * @return array<string, array<string, mixed>> Each state has gateway, plugin, installed_version, update_available, update_blocked_reason and is_legacy.
      */
     public function states()
     {
@@ -83,27 +83,36 @@ class PaymentGatewayUpdates
     /**
      * Get the update state of one gateway.
      *
+     * When the gateway is still installed under its old `kirki-<x>` slug, the
+     * state points at that plugin, `is_legacy` is true, and the update is the
+     * move to the new slug, whatever the installed version is.
+     *
      * @since 1.0.1
      *
      * @param array<string, string>               $gateway Catalog entry.
      * @param array<string, array<string, mixed>> $plugins Installed plugins, as `get_plugins()` returns them.
-     * @return array<string, mixed>
+     * @return array<string, mixed> Keys: gateway, plugin, installed_version, update_available, update_blocked_reason, is_legacy.
      */
     public function state(array $gateway, array $plugins)
     {
-        $plugin = static::plugin_basename($gateway['slug']);
+        $old_slug = LegacyPaymentGateways::old_slug($gateway['slug']);
+        $old_plugin = $old_slug !== null ? static::plugin_basename($old_slug) : null;
+        $is_legacy = $old_plugin !== null && isset($plugins[$old_plugin]);
+        $plugin = $is_legacy ? $old_plugin : static::plugin_basename($gateway['slug']);
         $installed_version = isset($plugins[$plugin]['Version']) ? (string) $plugins[$plugin]['Version'] : null;
         $is_newer = $installed_version !== null
             && $gateway['version'] !== ''
             && version_compare($gateway['version'], $installed_version, '>');
-        $blocked_reason = $is_newer ? $this->blocked_reason($gateway) : null;
+        $has_update = $is_legacy || $is_newer;
+        $blocked_reason = $has_update ? $this->blocked_reason($gateway) : null;
 
         return [
             'gateway' => $gateway,
             'plugin' => $plugin,
             'installed_version' => $installed_version,
-            'update_available' => $is_newer && $blocked_reason === null,
+            'update_available' => $has_update && $blocked_reason === null,
             'update_blocked_reason' => $blocked_reason,
+            'is_legacy' => $is_legacy,
         ];
     }
 

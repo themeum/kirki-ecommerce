@@ -243,4 +243,24 @@ class CategoryApiTest extends RestTestCase
         $this->assertSame(0, $payload['data']['total']);
         $this->assertTrue($payload['data']['has_records']);
     }
+
+    /**
+     * An active category has its page address; an inactive one has none.
+     *
+     * @return void
+     * @since 1.2.0
+     */
+    public function test_category_has_its_page_address_only_when_active(): void
+    {
+        $this->set_permalink_structure('/%postname%/');
+        $active = $this->create_category(['name' => 'Open Page', 'slug' => 'open-page', 'is_active' => true]);
+        $inactive = $this->create_category(['name' => 'Closed Page', 'slug' => 'closed-page', 'is_active' => false]);
+
+        $this->assertSame(home_url('/categories/open-page'), $this->assert_api_success($this->request('GET', 'categories/' . $active['id']))['data']['url']);
+        $this->assertNull($this->assert_api_success($this->request('GET', 'categories/' . $inactive['id']))['data']['url']);
+
+        $rows = array_column($this->assert_api_success($this->request('GET', 'categories', ['search' => 'Page']))['data']['results'], 'url', 'slug');
+        $this->assertSame(home_url('/categories/open-page'), $rows['open-page']);
+        $this->assertNull($rows['closed-page']);
+    }
 }

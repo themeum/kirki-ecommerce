@@ -25,6 +25,7 @@ describe('OnlinePaymentSchema', () => {
       description: 'Stripe payment gateway',
       settings: { publishable_key: 'pk_test_x', secret_key: 'sk_test_x' },
       fields: [{ name: 'publishable_key', label: 'Publishable Key', type: 'text', required: true }],
+      has_webhook: true,
       webhook_url: 'http://droip.local/wp-json/droip/ecommerce/v1/payment/webhook/stripe',
       webhook_events: ['checkout.session.completed'],
     });

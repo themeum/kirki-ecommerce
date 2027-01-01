@@ -28,6 +28,15 @@ npm run make:package -- --version 1.0.1 --keep-source   # writes 1.0.1 into the 
 
 `--version` writes the version into the three places the plugin declares it: `Version:` in the `kirki-ecommerce.php` header, `define('KIRKI_ECOMMERCE_VERSION', '...')` in `kirki-ecommerce.php`, and `Stable tag:` in `readme.txt`. Without `--keep-source` you get a diff in those two files to commit. With `--keep-source` your source files do not change (the deploy workflow uses this). The version is `x.y.z` or `x.y.z-suffix` (for example `1.1.0-beta.1`), without a `v`. A wrong value, `--keep-source` without `--version`, or an unknown argument stops the command before it builds anything.
 
+### Production and dev packages
+
+| Command | Catalog URL in the zip | Zip |
+|---|---|---|
+| `npm run make:package` | `PAYMENT_BASE_URL` from `.env.production` (the production S3 bucket) | `build/kirki-ecommerce-<version>.zip` |
+| `npm run make:package -- --dev` | `PAYMENT_BASE_URL` from `.env` (normally the local Docker S3) | `build/kirki-ecommerce-<version>-dev.zip` |
+
+The build writes the URL as the default of `KIRKI_ECOMMERCE_PAYMENT_CATALOG_URL` in the packaged `kirki-ecommerce.php` only. The source file does not change. A definition in `wp-config.php` still wins. A value of `PAYMENT_BASE_URL` set in the shell wins over the file. The command stops before it builds when the file is missing or the value is not an `http`/`https` URL. Both packages run in production mode. `--dev` works together with `--version` and `--keep-source`. See `docs/payment-gateways.md` section 2 for the env files.
+
 The zip is written to `build/kirki-ecommerce-<version>.zip`. It is the WordPress.org package. It has no payment gateway add-ons. Gateways install from the remote catalog (see `docs/payment-gateways.md`).
 
 The build installs the PHP packages from the committed `composer.lock` and does not change it. If you changed `composer.json`, run `composer update` and commit `composer.lock` first: when the lock does not satisfy `composer.json`, the build stops. Afterwards your local `vendor/` has production dependencies only, with no dev tools (PHPUnit, PHPCS). Run `composer install` to get the dev tools back.
@@ -104,7 +113,7 @@ A repository admin adds two repository secrets: `SVN_USERNAME` and `SVN_PASSWORD
 
 ### What the workflow does
 
-1. It runs `bin/make-package.sh --version <tag without v> --keep-source` (sections 1 and 2). The package gets the tag version in all three places. The source files do not change, and the workflow commits nothing to the Git repository.
+1. It runs `bin/make-package.sh --version <tag without v> --keep-source` (sections 1 and 2). The package gets the tag version in all three places, and the catalog URL from the committed `.env.production`. The source files do not change, and the workflow commits nothing to the Git repository.
 2. It replaces SVN `trunk/` with `build/kirki-ecommerce/` (files that are not in the package are deleted from `trunk/`) and copies `trunk/` to `tags/<version>/`.
 3. It attaches `kirki-ecommerce.zip` (a zip of the deployed `trunk/`) to the GitHub Release for the tag. If no release exists, it creates one with generated notes. If you made the release by hand first, its title and notes stay as you wrote them.
 
@@ -120,4 +129,5 @@ Re-run the failed job in GitHub Actions. If SVN already has `tags/<version>/`, t
 - **No WordPress.org assets.** The repository has no `.wordpress-org/` directory, so the banners, icons and screenshots in SVN `assets/` do not change. Update them by hand.
 - **No changelog.** The workflow does not write the `== Changelog ==` section of `readme.txt`. Write it before you tag.
 - **The repository version can stay old.** The workflow writes the tag version into the package only. If you tag `v1.0.1` on a commit that still says `1.0.0`, WordPress.org gets `1.0.1`, but the repository keeps `1.0.0` until you commit the change (step 1 of "Make a release").
+- **A dev zip is for the Docker stack only.** `--dev` takes the URL from `.env`, which is normally `http://host.docker.internal:…`. That host resolves only inside this repository's Docker stack. On another test site, define `KIRKI_ECOMMERCE_PAYMENT_CATALOG_URL` in `wp-config.php`. Never upload a `-dev` zip to WordPress.org.
 - **No manual checks.** The pre-submit checklist (section 6) does not run. Do steps 2 to 5 on the release candidate before you push the tag.

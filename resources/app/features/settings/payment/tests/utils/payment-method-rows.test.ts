@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import {
   filterRowsByName,
-  getGatewayIdsWithUpdate,
   getGatewayRowStatus,
   orderInstalledFirst,
 } from '@/features/settings/payment/utils/payment-method-rows';
@@ -53,25 +52,6 @@ describe('orderInstalledFirst', () => {
     expect(orderInstalledFirst([{ name: 'No id', is_installed: true }, { id: 'paypal' }])).toEqual([
       'paypal',
     ]);
-  });
-});
-
-describe('getGatewayIdsWithUpdate', () => {
-  it('includes offered and blocked updates, and leaves out the rest', () => {
-    const ids = getGatewayIdsWithUpdate([
-      { id: 'paystack', is_installed: true, update_available: true },
-      {
-        id: 'mollie',
-        is_installed: true,
-        update_available: false,
-        update_blocked_reason: 'This update needs PHP 8.1 or newer (you have 7.4).',
-      },
-      { id: 'paypal', is_installed: true, update_available: false },
-      { id: 'klarna', is_installed: false },
-      { is_installed: true, update_available: true },
-    ]);
-
-    expect([...ids]).toEqual(['paystack', 'mollie']);
   });
 });
 

@@ -133,7 +133,7 @@ examples:
               },
               "payment_provider": "stripe",
               "payment_provider_name": "Stripe",
-              "payment_provider_icon": "{{baseUrl}}/payments/kirki-stripe/assets/logo.svg",
+              "payment_provider_icon": "{{baseUrl}}/payments/kirki-ecommerce-stripe/assets/logo.svg",
               "payment_provider_is_offline": false,
               "payment_status": "pending",
               "shipping_method": "fsdfdsfsdfsdf343432jh4",

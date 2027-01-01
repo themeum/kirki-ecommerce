@@ -13,6 +13,7 @@ namespace Kirki\Ecommerce\App\Hooks\Actions;
 
 defined('ABSPATH') || exit;
 
+use Kirki\Ecommerce\App\Supports\ListingSeo;
 use Kirki\Ecommerce\App\Supports\ProductJsonLd;
 use Kirki\Ecommerce\App\Supports\ProductSeo;
 use Kirki\Ecommerce\App\Constants\Hooks\WPHookNames;
@@ -20,7 +21,7 @@ use Kirki\Ecommerce\Framework\Wordpress\BaseHook;
 use Kirki\Ecommerce\Framework\Wordpress\Constants\HookTypes;
 
 /**
- * Prints SEO, Open Graph, Twitter Card and structured data tags for the single product page on wp_head.
+ * Prints SEO, Open Graph, Twitter Card and structured data tags for the single product page, and the search and social tags of listing pages, on wp_head.
  *
  * @since 1.0.0
  */
@@ -49,7 +50,8 @@ class AddWpHeadMeta extends BaseHook
     /**
      * Echo the description, canonical, Open Graph, Twitter Card and JSON-LD tags of the product being viewed.
      *
-     * Does nothing outside the single product route or when the SEO head output is switched off.
+     * A category, brand or collection page prints the same tags without prices and JSON-LD.
+     * Does nothing on other routes or when the SEO head output is switched off.
      *
      * @since 1.0.0
      *
@@ -58,7 +60,8 @@ class AddWpHeadMeta extends BaseHook
      */
     public function handle(...$args)
     {
-        $seo = ProductSeo::current();
+        $product_seo = ProductSeo::current();
+        $seo = $product_seo ?? ListingSeo::current();
 
         if ($seo === null) {
             return;
@@ -66,7 +69,10 @@ class AddWpHeadMeta extends BaseHook
 
         $this->print_search_tags($seo);
         $this->print_social_tags($seo);
-        $this->print_structured_data(ProductJsonLd::current($seo));
+
+        if ($product_seo !== null) {
+            $this->print_structured_data(ProductJsonLd::current($product_seo));
+        }
     }
 
     /**
@@ -98,7 +104,7 @@ class AddWpHeadMeta extends BaseHook
         $image = $seo['image'];
         $prices = array_column($seo['offers']['items'], 'base_price');
 
-        $this->meta('property', 'og:type', 'product');
+        $this->meta('property', 'og:type', $seo['og_type'] ?? 'product');
         $this->meta('property', 'og:url', $seo['url'], true);
         $this->meta('property', 'og:site_name', $seo['site_name']);
         $this->meta('property', 'og:locale', $seo['locale']);

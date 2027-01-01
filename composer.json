@@ -5,6 +5,7 @@
     "psr-4": {
       "Kirki\\Ecommerce\\Framework\\": "vendor/libraries/framework/src/",
       "Kirki\\Ecommerce\\App\\": "app/",
+      "Kirki\\EcommerceElements\\": "kirki/core/",
       "Kirki\\Ecommerce\\Database\\Migrations\\": "database/migrations/"
     },
     "files": [
@@ -36,7 +37,7 @@
   ],
   "require": {
     "brick/money": "^0.7.1",
-    "themeum/framework": "^3.0.0"
+    "themeum/framework": "^3.5.0"
   },
   "config": {
     "platform": {

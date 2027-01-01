@@ -50,6 +50,35 @@ class Url
     }
 
     /**
+     * Get the storefront URL of a category, brand or collection page.
+     *
+     * @since 1.2.0
+     *
+     * @param string $type One of the ListingTypes constants.
+     * @param string $slug Slug of the category, brand or collection.
+     * @return string
+     */
+    public static function get_listing_url(string $type, string $slug)
+    {
+        return Route::site_url("listing.{$type}", ['listing_slug' => $slug]);
+    }
+
+    /**
+     * Get the storefront URL of a product inside a category, brand or collection.
+     *
+     * @since 1.2.0
+     *
+     * @param string $type         One of the ListingTypes constants.
+     * @param string $listing_slug Slug of the category, brand or collection.
+     * @param string $product_slug Product slug.
+     * @return string
+     */
+    public static function get_listing_product_url(string $type, string $listing_slug, string $product_slug)
+    {
+        return Route::site_url("listing.{$type}.product", ['listing_slug' => $listing_slug, 'slug' => $product_slug]);
+    }
+
+    /**
      * Get the placeholder image URL used for products without an image.
      *
      * @since 1.0.0

@@ -42,7 +42,7 @@
     "transitions": {
       "mark-as-shipped": "shipped_unpaid",
       "mark-as-paid": "paid_processing",
-      "cancel-fulfillment": "unpaid_cancelled",
+      "cancel-fulfillment": "pending",
       "cancel-order": "unpaid_cancelled",
       "mark-as-hold": "on_hold_unpaid",
       "mark-as-delivered": "delivered_unpaid"
@@ -154,7 +154,7 @@
     ],
     "transitions": {
       "resume-fulfillment": "paid_processing",
-      "cancel-fulfillment": "paid_cancelled",
+      "cancel-fulfillment": "paid_unfulfilled",
       "cancel-order": "paid_cancelled",
       "mark-as-delivered": "completed",
       "mark-as-shipped": "paid_shipped"
@@ -239,7 +239,7 @@
       "mark-as-hold": "failed_on_hold",
       "mark-as-shipped": "failed_shipped",
       "mark-as-delivered": "failed_delivered",
-      "cancel-fulfillment": "failed_cancelled",
+      "cancel-fulfillment": "failed_unfulfilled",
       "mark-as-paid": "paid_processing",
       "cancel-order": "failed_cancelled"
     }

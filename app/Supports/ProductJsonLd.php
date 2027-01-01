@@ -67,11 +67,35 @@ class ProductJsonLd
             'gtin' => static::pick_gtin($items),
             'category' => static::category_path($product),
             'brand' => static::build_brand($product),
+            'aggregateRating' => static::build_rating($product),
             'offers' => static::build_offers($seo),
             'url' => $seo['url'] ?? '',
         ];
 
         return array_filter($data, [static::class, 'is_filled']);
+    }
+
+    /**
+     * Build the rating of the published reviews.
+     *
+     * @since 1.1.0
+     *
+     * @param array<string, mixed> $product The product resource array, whose count is 0 when reviews are off.
+     * @return array<string, mixed> Empty when the product has no published review.
+     */
+    protected static function build_rating(array $product)
+    {
+        if (empty($product['review_count'])) {
+            return [];
+        }
+
+        return [
+            '@type' => 'AggregateRating',
+            'ratingValue' => $product['rating_average'],
+            'reviewCount' => $product['review_count'],
+            'bestRating' => 5,
+            'worstRating' => 1,
+        ];
     }
 
     /**
@@ -154,7 +178,6 @@ class ProductJsonLd
     protected static function category_path(array $product)
     {
         $categories = $product['categories'] ?? [];
-        $categories = is_object($categories) && method_exists($categories, 'all') ? $categories->all() : (array) $categories;
         $by_id = [];
 
         foreach ($categories as $category) {
@@ -163,16 +186,7 @@ class ProductJsonLd
             }
         }
 
-        if ($by_id === []) {
-            return '';
-        }
-
-        usort($by_id, function ($first, $second) {
-            return (int) ($second['level'] ?? 0) <=> (int) ($first['level'] ?? 0);
-        });
-
-        $by_id = array_column($by_id, null, 'id');
-        $current = reset($by_id);
+        $current = Utils::get_deepest_category($by_id);
         $names = [];
 
         while ($current) {

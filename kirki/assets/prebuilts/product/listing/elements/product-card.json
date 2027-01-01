@@ -1,0 +1,39 @@
+{
+	"root": "k-c4jeixfg",
+	"blocks": {
+		"k-c4jeixfg": {
+			"visibility": true,
+			"collapse": false,
+			"name": "instance",
+			"title": "Instance",
+			"properties": {
+				"tag": "div",
+				"attributes": {},
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "product-grid-01",
+				"assetVariantId": "base"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-c4jeixfg",
+			"parentId": "body",
+			"styleIds": [
+				"k-ob5klc9h"
+			],
+			"children": [],
+			"customTitle": "Product card"
+		}
+	},
+	"styles": {
+		"k-ob5klc9h": {
+			"id": "k-ob5klc9h",
+			"type": "class",
+			"name": "k-kmpvacc7",
+			"variant": {
+				"md": "display:flex;width:stretch;height:max-content;"
+			}
+		}
+	},
+	"customFonts": {}
+}

@@ -385,6 +385,45 @@ class VariantService
     }
 
     /**
+     * Remove committed quantities from many variants in one statement.
+     *
+     * Works like confirm_committed() for each variant, or like release_committed()
+     * when restocking: at most the committed quantity is taken. Variants that do
+     * not track inventory, or no longer exist, are left alone. As in
+     * release_committed(), available_quantity must stay before committed_quantity.
+     *
+     * @since 1.0.4
+     *
+     * @param array<int, int> $quantities_by_variant_id Quantity to remove, keyed by variant ID.
+     * @param bool            $should_restock           Whether the removed quantity goes back to available.
+     * @return bool True when a variant was updated.
+     */
+    public function reduce_committed_quantities(array $quantities_by_variant_id, bool $should_restock)
+    {
+        if (empty($quantities_by_variant_id)) {
+            return false;
+        }
+
+        $quantity_cases = '';
+
+        foreach ($quantities_by_variant_id as $variant_id => $quantity) {
+            $quantity_cases .= ' WHEN ' . (int) $variant_id . ' THEN ' . (int) $quantity;
+        }
+
+        $query = Variant::query()
+            ->where_in('id', array_keys($quantities_by_variant_id))
+            ->where('track_inventory', true);
+        $removed_quantity_sql = 'LEAST(committed_quantity, CASE id' . $quantity_cases . ' END)';
+        $updates = ['committed_quantity' => $query->raw('committed_quantity - ' . $removed_quantity_sql)];
+
+        if ($should_restock) {
+            $updates = ['available_quantity' => $query->raw('available_quantity + ' . $removed_quantity_sql)] + $updates;
+        }
+
+        return (bool) $query->update($updates);
+    }
+
+    /**
      * Delete a variant by ID.
      *
      * @since 1.0.0

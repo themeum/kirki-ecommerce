@@ -30,6 +30,7 @@ use Kirki\Ecommerce\App\Mails\Customers\CustomerOrderShippedMail;
 use Kirki\Ecommerce\App\Mails\Customers\CustomerOrderTrackingAddedMail;
 use Kirki\Ecommerce\App\Mails\Customers\CustomerPaymentFailedMail;
 use Kirki\Ecommerce\App\Mails\Customers\CustomerResetPasswordMail;
+use Kirki\Ecommerce\App\Mails\Customers\CustomerReviewRequestMail;
 use Kirki\Ecommerce\App\Mails\Mailer;
 use Kirki\Ecommerce\App\Models\AttributeValue;
 use Kirki\Ecommerce\App\Models\Customer;
@@ -85,6 +86,7 @@ class EmailPreviewService
                 CustomerOrderNotification::ORDER_NOTE => CustomerOrderNoteMail::class,
                 CustomerOrderNotification::ORDER_SHIPPED => CustomerOrderShippedMail::class,
                 CustomerOrderNotification::TRACKING_ADDED => CustomerOrderTrackingAddedMail::class,
+                CustomerOrderNotification::REVIEW_REQUEST => CustomerReviewRequestMail::class,
             ],
             'user' => [
                 CustomerUserNotification::RESET_PASSWORD => CustomerResetPasswordMail::class,

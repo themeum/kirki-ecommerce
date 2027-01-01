@@ -24,7 +24,7 @@ use Kirki\Ecommerce\Payments\BkashUnknownResultException;
 use Kirki\Ecommerce\Tests\Unit\TestCase;
 
 foreach (['BkashConstant', 'BkashRejectedException', 'BkashUnknownResultException', 'BkashClient', 'BkashTransactionBuilder', 'BkashPaymentCheckJob', 'Bkash'] as $bkash_class) {
-    require_once dirname(__DIR__, 3) . '/payments/kirki-bkash/src/' . $bkash_class . '.php';
+    require_once dirname(__DIR__, 3) . '/payments/kirki-ecommerce-bkash/src/' . $bkash_class . '.php';
 }
 
 class BkashTest extends TestCase

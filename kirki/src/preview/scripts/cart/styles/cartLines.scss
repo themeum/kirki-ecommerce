@@ -1,0 +1,17 @@
+[data-ecom-state='cart-item'][data-ecom-state-value='out-of-stock'] {
+	pointer-events: none;
+	user-select: none;
+
+	[kirki-ecom-action='remove-from-cart'] {
+		pointer-events: auto;
+	}
+}
+
+[data-ecom-state='cart-item'][data-ecom-state-value='removing'] {
+	pointer-events: none;
+	user-select: none;
+
+	[data-ecom-line-action] {
+		pointer-events: auto;
+	}
+}

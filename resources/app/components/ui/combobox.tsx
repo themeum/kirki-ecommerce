@@ -57,6 +57,7 @@ type ComboboxProps = {
   listCss?: CSSObject;
   searchInputCss?: CSSObject;
   virtualized?: boolean;
+  onSearchChange?: (search: string) => void;
 };
 
 /**
@@ -84,10 +85,11 @@ const Combobox = ({
   listCss,
   searchInputCss,
   virtualized = false,
+  onSearchChange,
 }: ComboboxProps) => {
   const [open, setOpen] = useState(false);
   const listboxId = useId();
-  const [search, setSearch] = useState('');
+  const [search, setSearchValue] = useState('');
   const triggerRef = useRef<HTMLButtonElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   // A callback ref, not `useRef`: Radix mounts the popover's content in its
@@ -98,6 +100,11 @@ const Combobox = ({
   // re-renders us so the virtualizer picks it up.
   const [listElement, setListElement] = useState<HTMLDivElement | null>(null);
   const [triggerHeight, setTriggerHeight] = useState(0);
+
+  const setSearch = (next: string) => {
+    setSearchValue(next);
+    onSearchChange?.(next);
+  };
 
   const selectedValues = multiple
     ? Array.isArray(value)
@@ -312,7 +319,7 @@ const Combobox = ({
         cssOverride={styles.content}
         onOpenAutoFocus={handleOpenAutoFocus}
       >
-        <Command shouldFilter={!virtualized}>
+        <Command shouldFilter={!virtualized && !onSearchChange}>
           <CommandInput
             ref={searchInputRef}
             placeholder={searchPlaceholder}

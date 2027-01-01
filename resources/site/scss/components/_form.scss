@@ -73,13 +73,11 @@
     .kecom-input.kecom-input,
     .kecom-select.kecom-select,
     .kecom-textarea.kecom-textarea {
-      border-color: $border-critical;
-      box-shadow: 0 0 0 1px $border-critical;
+      border-color: $background-fill-critical;
 
       &:focus {
-        border-color: $border-critical;
-        box-shadow: 0px 0px 4px 0px #d40000ad;
-        box-shadow: 0px 0px 0px 1px #d40000;
+        border-color: $background-fill-critical !important;
+        box-shadow: 0px 0px 0px 3px $background-fill-critical-secondary !important;
       }
     }
   }
@@ -114,9 +112,8 @@
 
   &:focus {
     outline: none !important;
-    border: 1px solid $border-default !important;
-    box-shadow: 0px 1.5px 2px 0px $border-ring !important;
-    box-shadow: 0px 0px 0px 1.5px $border-ring !important;
+    border: 1px solid $background-fill-brand !important;
+    box-shadow: 0px 0px 0px 3px $background-fill-secondary-hover !important;
   }
 
   &:disabled {

@@ -356,6 +356,32 @@ Use categories, tags, brands and collections to help customers find products.
 
 Deleting a collection does not delete its products.
 
+### Show a category, brand or collection on your site
+
+Every active category, brand and collection has its own page, for example
+`/categories/t-shirts`, `/brands/nike` or `/collections/winter-sale`. A category
+page also shows the products of its sub-categories.
+
+- To see the page, open the row menu in the list and click **View page**.
+- To use the address somewhere else, click **Copy link**.
+
+To add the pages to your menu in a classic theme:
+
+1. Go to **Appearance → Menus**.
+2. Open **Product categories**, **Product brands** or **Product collections**.
+3. Select the items, click **Add to Menu** and save the menu.
+
+To add the pages to your menu in a block theme:
+
+1. Go to **Appearance → Editor** and select the **Navigation** block.
+2. Click **+**, then **Add block**, then **Browse all**.
+3. Select **Category Link**, **Brand Link** or **Collection Link** in the
+   **Kirki eCommerce** group.
+4. Select the category, brand or collection, and save.
+
+The menu link follows the item when you change its slug. If you turn the item
+off or delete it, visitors do not see the link.
+
 ---
 
 ## 8. Inventory
@@ -441,13 +467,17 @@ Other actions in the **Take an Action** card:
 |---|---|
 | **Mark as paid** | Use this when you receive a payment outside the store, for example cash or bank transfer. Choose the payment method, then click **Mark as paid**. |
 | **On hold** / **Resume fulfillment** | Pause an order, then continue it later. |
-| **Cancel fulfillment** | Stop fulfilling the order. |
+| **Cancel fulfillment** | Stop fulfilling the order. The order goes back to unfulfilled and stays open. The payment status does not change. |
 | **Cancel order** | Cancel the whole order. |
 | **Add tracking** | Add a tracking number (see below). |
 | **Resend order email** | Send the order confirmation email to the customer again. |
 | **Archive order** | Move a finished order out of your main list. |
 
 The list shows only the actions that are possible for the current status.
+
+When you **delete** an order that is not yet shipped, its items go back into stock
+and its coupon use is given back. Deleting a shipped, delivered, cancelled or
+returned order does not add stock.
 
 ### Add a tracking number
 
@@ -1082,6 +1112,7 @@ theme.
 |---|---|
 | **Shop** | Browse products. Search, filter by category and brand, and sort by price. |
 | **Product page** | See images, choose options (for example, size and color), see stock and add to cart. |
+| **Category, brand and collection pages** | Browse the products of one category, brand or collection. |
 | **Cart** | Change quantities, remove items and apply coupon codes. |
 | **Checkout** | Enter addresses, choose shipping and payment, and place the order. |
 | **Order success / failed** | See the result of the payment. |
@@ -1118,8 +1149,9 @@ Visitors who are not logged in go to the login page when they click the heart.
 A mini cart shows the cart in your site header or sidebar. Add it in one of two
 ways:
 
-- **Block editor:** add the **Mini Cart** block (Kirki eCommerce) to a page, a
-  template or your site header.
+- **Block editor:** click **+**, then **Browse all**, and select **Mini Cart** in
+  the **Kirki eCommerce** group. You can add it to a page, a template, your site
+  header or the menu (the **Navigation** block).
 - **Shortcode:** add this shortcode where you want the mini cart:
 
 ```

@@ -25,6 +25,10 @@ export function pagination(
           if (link) {
             e.preventDefault();
             const urlObj = new URL((link as HTMLAnchorElement).href);
+            // Links that come from the API repeat its own parameters.
+            ['format', 'listing', 'listing_slug'].forEach((name) =>
+              urlObj.searchParams.delete(name),
+            );
 
             // Update the browser URL with the current page path and the query parameters from the pagination link
             window.history.pushState({}, '', window.location.pathname + urlObj.search);

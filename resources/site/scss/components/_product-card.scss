@@ -34,6 +34,13 @@
     padding: $spacing-2 $spacing-4;
     border-radius: $radius-sm;
     z-index: 1;
+
+    &-out-of-stock {
+      top: 19px; // vertically centered with the wishlist button
+      background-color: $background-surface;
+      color: $text-subdued;
+      box-shadow: 0px 2px 8px 0px #0000000d;
+    }
   }
 
   &-wishlist {

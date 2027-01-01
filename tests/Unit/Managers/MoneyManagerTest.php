@@ -61,6 +61,26 @@ class MoneyManagerTest extends TestCase
         $this->assertSame('1.234,50$', $formatted);
     }
 
+    public function test_format_puts_minus_sign_before_the_symbol(): void
+    {
+        $manager = new MoneyManager();
+
+        $this->assertSame('-$1,234.50', $manager->format($manager->of('-1234.50', 'USD')));
+    }
+
+    public function test_format_keeps_minus_sign_in_front_when_symbol_is_after(): void
+    {
+        $this->bind_money_dependencies('USD', [
+            'decimal_separator' => '.',
+            'thousand_separator' => ',',
+            'currency_position' => 'after',
+        ]);
+
+        $manager = new MoneyManager();
+
+        $this->assertSame('-179.85$', $manager->format($manager->of('-179.85', 'USD')));
+    }
+
     /**
      * @dataProvider short_amounts
      */
@@ -86,7 +106,8 @@ class MoneyManagerTest extends TestCase
             'billions' => ['3000000000', '$3B'],
             'trillions' => ['1000000000000', '$1T'],
             'above the last unit' => ['1500000000000000', '$1,500T'],
-            'negative' => ['-20345', '$-20.3K'],
+            'negative' => ['-20345', '-$20.3K'],
+            'negative below 1,000' => ['-179.85', '-$179.85'],
         ];
     }
 

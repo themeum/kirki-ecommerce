@@ -1,0 +1,56 @@
+{
+	"blocks": {
+		"k-mr26846p": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-items",
+			"title": "Active filters",
+			"properties": {
+				"tag": "div",
+				"type": "filter-chips"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-mr26846p",
+			"parentId": "body",
+			"styleIds": [
+				"k-7q9m2i0h"
+			],
+			"customTitle": "Active filters",
+			"children": [
+				"k-z2uep1en"
+			]
+		},
+		"k-z2uep1en": {
+			"visibility": true,
+			"collapse": false,
+			"name": "instance",
+			"title": "instance",
+			"properties": {
+				"tag": "div",
+				"attributes": {},
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "filter-chip-item",
+				"assetVariantId": "base"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-z2uep1en",
+			"parentId": "k-mr26846p",
+			"styleIds": []
+		}
+	},
+	"styles": {
+		"k-7q9m2i0h": {
+			"id": "k-7q9m2i0h",
+			"name": "k 7q9m2i0h",
+			"type": "class",
+			"variant": {
+				"md": "display:flex;flex-wrap:wrap;column-gap:8px;row-gap:8px;width:100%;"
+			}
+		}
+	},
+	"root": "k-mr26846p",
+	"customFonts": {}
+}

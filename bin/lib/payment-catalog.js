@@ -3,12 +3,13 @@ const fs = require('fs');
 const path = require('path');
 
 const DEFAULT_BUCKET = 'kirki-payments';
-const DEFAULT_BASE_URL = `http://host.docker.internal:9000/${DEFAULT_BUCKET}`;
-const DEFAULT_ICON_BASE_URL = `http://localhost:9000/${DEFAULT_BUCKET}`;
 const SOURCE_EXCLUDES = ['vendor', 'node_modules', '.git', '.DS_Store'];
 const FULL_BUILD_HINT = 'Run the build with --full to rebuild all gateways.';
 
 const trimTrailingSlashes = (url) => url.replace(/\/+$/, '');
+
+// The local S3 (npm run s3:up). PHP in Docker reaches it at host.docker.internal, the host at localhost.
+const localS3Url = (host, port) => `http://${host}:${port || 9000}/${DEFAULT_BUCKET}`;
 
 const hasOrder = (meta) => Number.isFinite(meta.order);
 
@@ -32,7 +33,7 @@ const readHeaderField = (source, field) => {
   return match ? match[1].trim() : '';
 };
 
-const stripBrandPrefix = (name) => name.replace(/^kirki\s+/i, '');
+const stripBrandPrefix = (name) => name.replace(/^kirki(\s+ecommerce)?\s+/i, '');
 
 const readOrder = (header, slug) => {
   const value = readHeaderField(header, 'Order');
@@ -151,7 +152,7 @@ const planBuild = (gateways, liveCatalog, { baseUrl }) => {
     }
 
     if (live.download_url !== downloadUrl(baseUrl, gateway)) {
-      throw new Error(`[${gateway.slug}] the live download_url does not match BASE_URL. ${FULL_BUILD_HINT}`);
+      throw new Error(`[${gateway.slug}] the live download_url does not match PAYMENT_BASE_URL. ${FULL_BUILD_HINT}`);
     }
 
     if (live.source_sha256 !== gateway.source_sha256) {
@@ -199,14 +200,12 @@ const buildCatalog = (metas, { baseUrl, iconBaseUrl }) =>
   }));
 
 const readBaseUrls = (env = process.env) => ({
-  baseUrl: trimTrailingSlashes(env.BASE_URL || DEFAULT_BASE_URL),
-  iconBaseUrl: trimTrailingSlashes(env.ICON_BASE_URL || DEFAULT_ICON_BASE_URL),
+  baseUrl: trimTrailingSlashes(env.PAYMENT_BASE_URL || localS3Url('host.docker.internal', env.S3_PORT)),
+  iconBaseUrl: trimTrailingSlashes(env.PAYMENT_ICON_BASE_URL || localS3Url('localhost', env.S3_PORT)),
 });
 
 module.exports = {
   DEFAULT_BUCKET,
-  DEFAULT_BASE_URL,
-  DEFAULT_ICON_BASE_URL,
   FULL_BUILD_HINT,
   buildCatalog,
   downloadUrl,

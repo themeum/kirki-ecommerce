@@ -1,0 +1,340 @@
+/*
+ * Kirki eCommerce Braintree payment dialog.
+ *
+ * The panel has its own background and text colour, so it reads the same on light and dark site
+ * themes. The z-index stays below the Braintree pop-up frames (20001 and up), so the 3D Secure,
+ * Venmo and local payment frames always show above the dialog.
+ */
+
+.kecom-braintree-scroll-lock {
+    overflow: hidden !important;
+}
+
+.kecom-braintree[hidden],
+.kecom-braintree [hidden] {
+    display: none !important;
+}
+
+.kecom-braintree {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 20000;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.kecom-braintree *,
+.kecom-braintree *::before,
+.kecom-braintree *::after {
+    box-sizing: border-box;
+}
+
+.kecom-braintree__overlay {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 18, 22, 0.6);
+}
+
+.kecom-braintree__panel {
+    width: calc(100% - 32px);
+    max-width: 440px;
+    max-height: 90vh;
+    overflow: auto;
+    padding: 24px;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #1f2328;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+    text-align: left;
+}
+
+.kecom-braintree__panel:focus {
+    outline: none;
+}
+
+.kecom-braintree__sentinel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+}
+
+.kecom-braintree__title {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: inherit;
+}
+
+.kecom-braintree__total {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #d0d7de;
+}
+
+.kecom-braintree__status {
+    margin: 0 0 12px;
+    color: #57606a;
+}
+
+.kecom-braintree__status:empty {
+    margin: 0;
+}
+
+.kecom-braintree__alert {
+    margin: 0 0 16px;
+    padding: 12px;
+    border: 1px solid #f1aeb5;
+    border-radius: 8px;
+    background: #fdecee;
+    color: #8a1c1c;
+}
+
+.kecom-braintree__alert:empty {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+/* Kept in the layout while loading, so the payment iframes get their real width. */
+.kecom-braintree__methods--loading {
+    max-height: 0;
+    overflow: hidden;
+    visibility: hidden;
+}
+
+.kecom-braintree--busy .kecom-braintree__wallet {
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+.kecom-braintree__wallets {
+    display: grid;
+    gap: 12px;
+}
+
+.kecom-braintree__separator {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+    color: #57606a;
+    font-size: 14px;
+}
+
+.kecom-braintree__separator::before,
+.kecom-braintree__separator::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid #d0d7de;
+}
+
+.kecom-braintree__chooser {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.kecom-braintree__section-title {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 600;
+    color: inherit;
+}
+
+.kecom-braintree__fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.kecom-braintree__field {
+    grid-column: 1 / -1;
+    margin-bottom: 12px;
+}
+
+.kecom-braintree__fields .kecom-braintree__field {
+    margin-bottom: 0;
+}
+
+.kecom-braintree__field--expirationDate,
+.kecom-braintree__field--cvv,
+.kecom-braintree__field--first-name,
+.kecom-braintree__field--last-name {
+    grid-column: auto;
+}
+
+.kecom-braintree__label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    color: inherit;
+}
+
+.kecom-braintree__hosted-field,
+.kecom-braintree__input {
+    display: block;
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid #8c959f;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1f2328;
+    font: inherit;
+}
+
+.kecom-braintree__hosted-field.braintree-hosted-fields-focused,
+.kecom-braintree__input:focus {
+    border-color: #0b57d0;
+    outline: 2px solid #0b57d0;
+    outline-offset: 1px;
+}
+
+.kecom-braintree__hosted-field--invalid,
+.kecom-braintree__input[aria-invalid="true"] {
+    border-color: #b42318;
+}
+
+.kecom-braintree__hint,
+.kecom-braintree__mandate {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: #424a53;
+}
+
+.kecom-braintree__bank-list {
+    display: grid;
+    gap: 8px;
+}
+
+.kecom-braintree__pay,
+.kecom-braintree__cancel,
+.kecom-braintree__choice,
+.kecom-braintree__bank-button,
+.kecom-braintree__wallet-button,
+.kecom-braintree__apple-pay {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+}
+
+.kecom-braintree__pay {
+    background: #1f2328;
+    color: #ffffff;
+}
+
+.kecom-braintree__pay:hover {
+    background: #000000;
+}
+
+.kecom-braintree__cancel {
+    margin-top: 16px;
+    border-color: #d0d7de;
+    background: transparent;
+    color: #1f2328;
+    font-weight: 500;
+}
+
+.kecom-braintree__choice,
+.kecom-braintree__bank-button {
+    border-color: #8c959f;
+    background: #ffffff;
+    color: #1f2328;
+}
+
+.kecom-braintree__choice {
+    flex: 1;
+    width: auto;
+    padding: 8px 12px;
+    font-weight: 500;
+}
+
+.kecom-braintree__choice[aria-pressed="true"] {
+    border-color: #0b57d0;
+    background: #e8f0fe;
+    color: #0b3d91;
+    box-shadow: inset 0 0 0 1px #0b57d0;
+}
+
+.kecom-braintree__wallet-button--venmo {
+    background: #008cff;
+    color: #ffffff;
+}
+
+.kecom-braintree__apple-pay {
+    background: #000000;
+    color: #ffffff;
+}
+
+@supports (-webkit-appearance: -apple-pay-button) {
+    .kecom-braintree__apple-pay {
+        -webkit-appearance: -apple-pay-button;
+        -apple-pay-button-type: plain;
+        -apple-pay-button-style: black;
+        height: 44px;
+        padding: 0;
+        border: 0;
+    }
+
+    .kecom-braintree__apple-pay-text {
+        display: none;
+    }
+}
+
+.kecom-braintree button:focus-visible,
+.kecom-braintree select:focus-visible {
+    outline: 2px solid #0b57d0;
+    outline-offset: 2px;
+}
+
+.kecom-braintree button:disabled,
+.kecom-braintree input:disabled,
+.kecom-braintree select:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+@media (max-width: 480px) {
+    .kecom-braintree__overlay {
+        padding: 16px 0;
+    }
+
+    .kecom-braintree__panel {
+        padding: 20px 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kecom-braintree * {
+        transition: none !important;
+        animation: none !important;
+    }
+}

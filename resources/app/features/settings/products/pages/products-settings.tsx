@@ -6,6 +6,7 @@ import Flex from '@/components/ui/flex';
 import { Form } from '@/components/ui/form';
 import { useSettingsPageActions } from '@/features/settings/hooks/use-settings-page-actions';
 import SettingsPageHeader from '@/features/settings/pages/settings-page-header';
+import Review from '@/features/settings/products/pages/review';
 import { StandardUnit } from '@/features/settings/products/pages/standard-unit';
 import {
   type ProductsSettingsFormInput,
@@ -41,6 +42,9 @@ const ProductsSettings = () => {
           productSettingsData.shop_page === null || productSettingsData.shop_page === undefined
             ? null
             : String(productSettingsData.shop_page),
+        review_permission:
+          productSettingsData.review_permission === 'logged_in' ? 'logged_in' : 'verified_buyers',
+        is_review_before_publishing: productSettingsData.review_moderation !== 'auto',
       }),
     );
   }, [productSettingsData, form]);
@@ -77,8 +81,7 @@ const ProductsSettings = () => {
             title={__('Products', 'kirki-ecommerce')}
           />
           <StandardUnit />
-          {/* @todo: will implement later */}
-          {/* <Review /> */}
+          <Review />
         </Flex>
       </Form>
     </div>

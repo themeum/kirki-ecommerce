@@ -212,7 +212,7 @@ const styles = defineStyles({
   },
   row: {
     position: 'relative',
-    height: '34px',
+    minHeight: '34px',
     padding: `${theme.spacing[1]} ${theme.spacing[1]} ${theme.spacing[1]} ${theme.spacing[3]}`,
 
     '&:hover': {

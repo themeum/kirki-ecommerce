@@ -70,6 +70,8 @@ describe('ProductSettingsSchema', () => {
       display_layout: null,
       is_enabled_reviews: true,
       is_enabled_star_ratings: true,
+      review_permission: 'verified_buyers',
+      review_moderation: 'manual',
     });
     expect(result.success).toBe(true);
   });

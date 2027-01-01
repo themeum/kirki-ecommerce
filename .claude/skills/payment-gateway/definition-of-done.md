@@ -20,6 +20,11 @@ Test environment traps:
   needs `wp_normalize_path`); build the provider as in `AmazonpayTest::make_provider()`
   and test the real constructor in `tests/Integration/ConcurrencySafetyTest.php`.
   `Sanitizer::BOOL` needs `rest_sanitize_boolean`, which the Unit suite lacks.
+- Do not name a provider helper after a `PaymentProvider` method (`return_url($order)`,
+  `webhook_url()`, `format_amount()`). The Unit suite hides the clash, because
+  its provider is a test subclass. The real class fails with a fatal "Declaration
+  ... should be compatible" error only in the Integration suite
+  (`test_<slug>_provider_has_its_id`). Run that test before you finish.
 - The Integration suite needs `bash kirki-ecommerce-test install` once, and the
   `kirki_ecommerce_test` database, which the installer does not create:
   `docker compose exec -T mariadb mariadb -uroot -proot -e "CREATE DATABASE IF NOT EXISTS kirki_ecommerce_test; GRANT ALL PRIVILEGES ON kirki_ecommerce_test.* TO 'wordpress'@'%';"`.
@@ -28,16 +33,24 @@ Test environment traps:
 
 ## 1. Skeleton
 
-- [ ] `payments/kirki-<slug>/kirki-<slug>.php` with the full header
+- [ ] `payments/kirki-ecommerce-<slug>/kirki-ecommerce-<slug>.php` with the full header
       (`architecture.md` section 2), next free `Order`, and the registration function
 - [ ] `composer.json` with the PSR-4 map (`require` only for an official SDK)
-- [ ] `assets/logo.svg` from the user. If it is missing, leave this task open and say so
+- [ ] `assets/logo.svg` from the user. If it is missing, leave this task open and say so.
+      If the user asks you to find it: official sources only (brand page, the gateway's CDN, its
+      own WordPress.org plugin, its SDK repositories, its GitHub avatar). The admin shows it at
+      20×20, so prefer a square mark to a wide wordmark; crop margins at most, never redraw. Check it
+      has no script, event attribute or external reference, and render it at 20×20
 - [ ] `CHANGELOG.md` with `## 1.0.0` and `- First release.`
 - [ ] `src/<Name>Constant.php`: hosts, paths, statuses, field limits,
-      `TIMEOUT_SECONDS`, `DEFAULT_EXCEPTION_CODE = 0`, outcomes, check delays
+      `TIMEOUT_SECONDS`, `DEFAULT_EXCEPTION_CODE = 0`, outcomes, check delays (only with a check job)
 - [ ] `src/<Name>.php`: id, admin fields, `sanitize_settings`, `validate_settings`,
       `supported_currencies`, `get_client()` that checks credentials
 - [ ] Test: id, online, currencies, missing `sandbox` = sandbox host
+
+- [ ] For a GraphQL API: download the official schema and check every document
+      against it before the client tests
+- [ ] For gateway scripts: pin the version and keep it in the constants class
 
 ## 2. Client
 
@@ -52,6 +65,10 @@ Test environment traps:
 - [ ] Test: payload with and without shipping, JPY-style 0-decimal and
       3-decimal amounts (or the currency block), attempt id format, return
       URLs, missing credentials, disabled gateway, rejected create, logged error
+
+- [ ] For an add-on browser script (`assets/*.js`): `node --check`, ES2017 at most (`const`/`let`, arrow functions, no `var`), no
+      `innerHTML` with data, no `<form>` in the PHP markup (test it), one global
+      function, strings from the config
 
 ## 4. Confirmation and settlement
 
@@ -70,7 +87,10 @@ Test environment traps:
       failure on a paid order, unknown result goes to the success page,
       ignored webhook event returns true, bad signature
 
-## 6. Check job
+## 6. Check job (only when the gateway has no webhook for the state)
+
+Skip this group when a webhook covers payments (`lifecycle.md` section 7), and
+write "no check job: <reason>" in `design.md`.
 
 - [ ] `<Name>PaymentCheckJob` + `run_payment_check()`
 - [ ] Test: settled order makes no call, late success, older attempt, all
@@ -79,26 +99,29 @@ Test environment traps:
 ## 7. Refunds
 
 - [ ] `refund()` per `lifecycle.md` section 8 (or the "not supported" throw)
-- [ ] `<Name>RefundCheckJob` if refunds finish later
+- [ ] Refund that finishes later: the refund webhook completes it (`confirm_refund()`);
+      `<Name>RefundCheckJob` only when the gateway has no refund webhook
 - [ ] Test: full, partial, rejected, unknown, missing transaction id,
-      same reference on a repeat, check job outcomes
+      same reference on a repeat, refund webhook outcomes (completed, failed, still open,
+      unknown result answers 4xx, missing or settled row makes no call)
 
 ## 8. Docs, API examples, standards
 
 - [ ] `docs/<slug>.md` in the structure of `docs/sslcommerz.md`: table of
-      contents, 1. Quick start, 2. Settings (+ sandbox test data),
-      3. Requirements and limits, 4. Payment flow, 5. Refunds,
-      6. Troubleshooting, and last "Where this differs from the official
+      contents, 1. Quick start, 2. Settings (+ sandbox test data), 3. Requirements and limits, 4. Payment flow, 5. Refunds, 6. Troubleshooting, and last "Where this differs from the official
       <Name> plugin" (be honest about every gap)
 - [ ] Bruno files: `docs/ecommerce/online-payments/Install/<Name>.yml`,
       `Edit/<Name>.yml`, `Set Enabled/<Name>.yml`, copied from the bKash files,
       placeholder sandbox values only
 - [ ] `docs/payments.md` section 6 table: add a row if the gateway declares currencies
+- [ ] API monitor: add the gateway's changelog and API pages to
+      `.claude/skills/gateway-api-monitor/sources.json`, as in "Add or fix the pages of a
+      gateway" of that skill
 - [ ] phpcs: `phpcs-wporg.xml.dist` excludes `payments/*`, so run phpcs with a
       temporary copy of the config without that exclude, inside the php
       container and with the ABSPATH prepend, or phpcs exits silently with no
       output: `php -d auto_prepend_file=bootstrap/abspath.php vendor/bin/phpcs
-      --standard=<copy> --report=json payments/kirki-<slug>`. Check that the
+  --standard=<copy> --report=json payments/kirki-ecommerce-<slug>`. Check that the
       report lists every file. Fix all findings; an `ExceptionNotEscaped`
       finding takes a justified `phpcs:ignore`, not `esc_html__()`. Delete the copy
 - [ ] `openspec validate add-<slug>-payment-gateway --strict`
@@ -112,6 +135,39 @@ Test environment traps:
 - [ ] Every "docs silent" question from research: record the answer as a
       "Correction during implementation" note in `design.md`
 - [ ] Update this skill with anything new (SKILL.md "Keep this skill current")
+
+### Cheap way to run the sandbox checks (Docker stack of the worktree)
+
+Do not rediscover this each time.
+
+- Call the gateway API with `curl` first, with the same headers as the client.
+  Then call it through the add-on in the container. If only the container fails,
+  compare headers (the `User-Agent` first).
+- `wp` is not in the `php` container. Use the tools container, whose entrypoint
+  already runs `wp`: `docker compose --profile tools run --rm -T wpcli <wp args>`.
+  For PHP, pass the code as one argument: `... wpcli eval "$(cat file.php)"`.
+- Install the add-on without a copy by symlinking the mounted folder, then
+  activate it: `docker compose --profile tools run --rm -T --entrypoint sh wpcli -c
+'ln -sfn /var/www/html/wp-content/plugins/kirki-ecommerce/payments/kirki-<slug>
+/var/www/html/wp-content/plugins/kirki-<slug> && wp --allow-root plugin activate
+kirki-<slug>'`. Edits in `payments/` then show at once.
+- Save settings with `wp eval`: `$p = new Provider(); $p->save_settings([...]);
+$p->set_is_enabled(true);`. Call protected methods with `ReflectionMethod`.
+  This tests the client, a token and a charge with a sandbox test nonce, with no
+  browser and no product.
+- For an end-to-end run with the real client, write a temporary integration test
+  (extend `ConcurrencySafetyTest`: it has `create_order()`), read the credentials
+  from a temporary file next to it, and delete both when you finish. The test
+  calls `new <Name>()`, `save_settings()`, `set_is_enabled(true)`, `pay()`, drives
+  the simulator with PHP `curl`, and then calls `handle_return()` and `webhook()`
+  with `$_GET`/`$_POST` set. `git status` must show neither file.
+- Keep credentials in a file in the scratchpad, never in the repo, and delete the
+  file when you finish. Ask the user to rotate keys that they pasted in chat.
+- Unit tests: `bash kirki-ecommerce-test unit --filter <Name>`. On the host,
+  `vendor/bin/phpunit` prints nothing.
+- The store has no products or orders by default. A browser checkout needs a
+  product first, and the project forbids the browser unless the user allows it
+  (CLAUDE.md section 0). When allowed, run one flow and reuse it after each fix.
 
 ## Release (only when the user asks)
 

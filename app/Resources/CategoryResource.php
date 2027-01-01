@@ -4,6 +4,8 @@ namespace Kirki\Ecommerce\App\Resources;
 
 defined('ABSPATH') || exit;
 
+use Kirki\Ecommerce\App\Constants\ListingTypes;
+use Kirki\Ecommerce\App\Supports\Url;
 use Kirki\Ecommerce\Framework\Resource;
 use Kirki\Ecommerce\Framework\Supports\MediaAttachment;
 
@@ -28,6 +30,7 @@ class CategoryResource extends Resource
             'parent_id' => $this->parent_id,
             'name' => $this->name,
             'slug' => $this->slug,
+            'url' => $this->is_active ? Url::get_listing_url(ListingTypes::CATEGORIES, $this->slug) : null,
             'description' => $this->description,
             'image' => MediaAttachment::make($this->image),
             'count' => (int) $this->products_count,

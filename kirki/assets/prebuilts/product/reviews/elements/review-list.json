@@ -1,0 +1,1145 @@
+{
+	"root": "k-k10d8dk9",
+	"blocks": {
+		"k-g8jjqjeg": {
+			"visibility": true,
+			"collapse": false,
+			"name": "svg",
+			"title": "Vector",
+			"properties": {
+				"tag": "svg",
+				"name": "Vector",
+				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\">\n<path d=\"M8 0.835938C8.53132 0.835958 9.05443 0.969526 9.52051 1.22461C9.88756 1.42563 10.2094 1.69859 10.4697 2.02344C10.8858 1.97554 11.3084 2.00881 11.7129 2.12598C12.2257 2.27467 12.6937 2.55113 13.0713 2.92871C13.4486 3.30623 13.7244 3.77346 13.873 4.28613C13.9902 4.69049 14.0234 5.11328 13.9756 5.5293C14.3006 5.78971 14.5733 6.11128 14.7744 6.47852C15.0295 6.94456 15.164 7.46773 15.1641 7.99902C15.164 8.53045 15.0296 9.05437 14.7744 9.52051C14.5733 9.88772 14.3007 10.2094 13.9756 10.4697C14.023 10.8848 13.9898 11.3065 13.873 11.71C13.7247 12.2219 13.4497 12.6891 13.0732 13.0664C12.6967 13.4437 12.2305 13.7198 11.7188 13.8691C11.3151 13.9869 10.8932 14.0213 10.4775 13.9746C10.2171 14.3011 9.89534 14.5753 9.52734 14.7773C9.06053 15.0336 8.53643 15.1679 8.00391 15.168C7.47124 15.168 6.94644 15.0336 6.47949 14.7773C6.11157 14.5753 5.78869 14.302 5.52832 13.9756C5.11355 14.0228 4.69219 13.9888 4.28906 13.8721C3.77722 13.7238 3.31087 13.4486 2.93359 13.0723C2.55629 12.6957 2.2793 12.2294 2.12988 11.7178C2.01224 11.3146 1.97689 10.8927 2.02344 10.4775C1.6961 10.2174 1.42154 9.89457 1.21875 9.52637C0.961338 9.05871 0.826239 8.53284 0.826172 7.99902C0.826238 7.46519 0.961322 6.93934 1.21875 6.47168C1.42159 6.10335 1.69597 5.7807 2.02344 5.52051C1.97698 5.10564 2.01239 4.68415 2.12988 4.28125C2.27926 3.7695 2.55626 3.30335 2.93359 2.92676C3.31092 2.55026 3.77708 2.27527 4.28906 2.12695C4.69254 2.0101 5.11417 1.97506 5.5293 2.02246C5.78968 1.69756 6.11236 1.42564 6.47949 1.22461C6.94562 0.969457 7.4686 0.835959 8 0.835938ZM8 1.83594C7.6364 1.83596 7.2789 1.92794 6.95996 2.10254C6.64111 2.27714 6.3707 2.52873 6.1748 2.83496C6.06157 3.01185 5.8495 3.09941 5.64453 3.05371C5.28858 2.97391 4.91777 2.98545 4.56738 3.08691C4.21698 3.1884 3.89787 3.37708 3.63965 3.63477C3.38156 3.8924 3.19202 4.21145 3.08984 4.56152C2.98786 4.91144 2.97571 5.28187 3.05469 5.6377C3.10017 5.84336 3.012 6.05629 2.83398 6.16895C2.52545 6.36429 2.27089 6.63422 2.09473 6.9541C1.91864 7.27403 1.82624 7.63384 1.82617 7.99902C1.82624 8.36415 1.91869 8.72406 2.09473 9.04395C2.27092 9.36382 2.52542 9.63475 2.83398 9.83008C3.01193 9.94285 3.10035 10.1556 3.05469 10.3613C2.9758 10.7172 2.98778 11.0876 3.08984 11.4375C3.19208 11.7875 3.38154 12.1067 3.63965 12.3643C3.89783 12.6218 4.2171 12.8107 4.56738 12.9121C4.91769 13.0135 5.28867 13.0251 5.64453 12.9453L5.72168 12.9336C5.90149 12.9221 6.07688 13.0086 6.17578 13.1641C6.37144 13.4715 6.6415 13.725 6.96094 13.9004C7.28041 14.0757 7.63948 14.168 8.00391 14.168C8.36819 14.1679 8.72656 14.0757 9.0459 13.9004C9.36538 13.725 9.63637 13.4716 9.83203 13.1641L9.87793 13.1025C9.99694 12.9671 10.1824 12.9044 10.3623 12.9443C10.7183 13.0233 11.0885 13.0113 11.4385 12.9092C11.7885 12.807 12.1076 12.6184 12.3652 12.3604C12.6227 12.1023 12.8106 11.7827 12.9121 11.4326C13.0136 11.0823 13.025 10.7113 12.9453 10.3555C12.8994 10.1504 12.9871 9.93854 13.1641 9.8252C13.4704 9.62932 13.7228 9.35894 13.8975 9.04004C14.0721 8.72114 14.164 8.36259 14.1641 7.99902C14.164 7.63564 14.0719 7.27776 13.8975 6.95898C13.7228 6.64006 13.4704 6.36974 13.1641 6.17383C12.9871 6.06061 12.8996 5.84855 12.9453 5.64355C13.0254 5.28718 13.0147 4.9153 12.9131 4.56445C12.8114 4.21374 12.6224 3.89402 12.3643 3.63574C12.1059 3.37741 11.7854 3.18866 11.4346 3.08691C11.0837 2.98527 10.7128 2.97359 10.3564 3.05371C10.1513 3.09984 9.93861 3.01203 9.8252 2.83496C9.62943 2.52897 9.35957 2.2771 9.04102 2.10254C8.72204 1.92789 8.36366 1.83596 8 1.83594ZM9.64648 6.3125C9.84171 6.11727 10.1582 6.11734 10.3535 6.3125C10.5485 6.50778 10.5487 6.82436 10.3535 7.01953L7.6875 9.68652C7.49231 9.88156 7.17473 9.88148 6.97949 9.68652L5.64648 8.35254C5.45153 8.1573 5.45145 7.84069 5.64648 7.64551C5.84167 7.45046 6.15828 7.45055 6.35352 7.64551L7.33301 8.625L9.64648 6.3125Z\"/>\n</svg>"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-g8jjqjeg",
+			"parentId": "k-u1ec7i48",
+			"styleIds": [
+				"k-2bsv18jv"
+			],
+			"customTitle": "Icon"
+		},
+		"k-kijotkit": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": [
+					"Verified buyer"
+				]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-kijotkit",
+			"parentId": "k-u1ec7i48",
+			"styleIds": [
+				"k-8f4zk8rx"
+			],
+			"hide": true
+		},
+		"k-u1ec7i48": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Div",
+			"properties": {
+				"tag": "div",
+				"visibilityConditions": [
+					[
+						{
+							"field": {
+								"value": "is_verified",
+								"title": "Verified buyer",
+								"group": "kirki_ecommerce_review",
+								"groupTitle": "Review"
+							},
+							"operator": {
+								"value": "true",
+								"title": "✔ True"
+							},
+							"operand": {
+								"value": "",
+								"title": ""
+							},
+							"source": "kirki-ecommerce"
+						}
+					]
+				]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-u1ec7i48",
+			"parentId": "k-kq8psa03",
+			"styleIds": [
+				"k-ijhoougr"
+			],
+			"customTitle": "Verified badge",
+			"children": [
+				"k-g8jjqjeg",
+				"k-kijotkit"
+			]
+		},
+		"k-61bf4kk9": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": [
+					"Delete"
+				]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-61bf4kk9",
+			"parentId": "k-t9gahph4",
+			"styleIds": [
+				"k-xws62mjy"
+			]
+		},
+		"k-t9gahph4": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-action",
+			"title": "Ecommerce action",
+			"properties": {
+				"tag": "button",
+				"type": "delete-review",
+				"attributes": {
+					"type": "button"
+				}
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-t9gahph4",
+			"parentId": "k-3geeposa",
+			"styleIds": [
+				"k-aftduydm"
+			],
+			"customTitle": "Delete review",
+			"children": [
+				"k-61bf4kk9"
+			]
+		},
+		"k-ve320p6s": {
+			"visibility": true,
+			"collapse": false,
+			"name": "svg",
+			"title": "Svg",
+			"properties": {
+				"tag": "svg",
+				"name": "Icon",
+				"svgOuterHtml": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z\"/></svg>",
+				"attributes": {}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-ve320p6s",
+			"parentId": "k-1u981jp5",
+			"styleIds": [
+				"k-2klz7qg5"
+			],
+			"customTitle": "Icon"
+		},
+		"k-qyjuz7kr": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": [
+					"Change your review"
+				]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-qyjuz7kr",
+			"parentId": "k-1u981jp5",
+			"styleIds": [
+				"k-abtm0c50"
+			]
+		},
+		"k-1u981jp5": {
+			"visibility": true,
+			"collapse": false,
+			"name": "kirki-ecom-action",
+			"title": "Ecommerce action",
+			"properties": {
+				"tag": "button",
+				"type": "edit-review",
+				"attributes": {
+					"type": "button"
+				},
+				"settings": {
+					"popup": "review-form-popup"
+				}
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-1u981jp5",
+			"parentId": "k-3geeposa",
+			"styleIds": [
+				"k-ysualnb8"
+			],
+			"customTitle": "Change your review",
+			"children": [
+				"k-ve320p6s",
+				"k-qyjuz7kr"
+			]
+		},
+		"k-3geeposa": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Div",
+			"properties": {
+				"tag": "div",
+				"visibilityConditions": [
+					[
+						{
+							"field": {
+								"value": "is_mine",
+								"title": "Written by the visitor",
+								"group": "kirki_ecommerce_review",
+								"groupTitle": "Review"
+							},
+							"operator": {
+								"value": "true",
+								"title": "✔ True"
+							},
+							"operand": {
+								"value": "",
+								"title": ""
+							},
+							"source": "kirki-ecommerce"
+						}
+					]
+				]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-3geeposa",
+			"parentId": "k-oz70oasx",
+			"styleIds": [
+				"k-u7ofwj9t"
+			],
+			"customTitle": "Review actions",
+			"children": [
+				"k-1u981jp5",
+				"k-t9gahph4"
+			]
+		},
+		"k-e9okuuo9": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": [
+					"Sarah M."
+				],
+				"dynamicContent": {
+					"type": "kirki_ecommerce_review",
+					"value": "author_name"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-e9okuuo9",
+			"parentId": "k-kq8psa03",
+			"styleIds": [
+				"k-rvii2tf2"
+			],
+			"customTitle": "Author"
+		},
+		"k-kq8psa03": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Div",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-kq8psa03",
+			"parentId": "k-he85g0sz",
+			"styleIds": [
+				"k-ziarvklo"
+			],
+			"customTitle": "Author",
+			"children": [
+				"k-e9okuuo9",
+				"k-u1ec7i48"
+			]
+		},
+		"k-51d37ehj": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": [
+					"2 weeks ago"
+				],
+				"dynamicContent": {
+					"type": "kirki_ecommerce_review",
+					"value": "time_ago"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-51d37ehj",
+			"parentId": "k-he85g0sz",
+			"styleIds": [
+				"k-15ylijec"
+			],
+			"customTitle": "Date"
+		},
+		"k-he85g0sz": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Div",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-he85g0sz",
+			"parentId": "k-0qqozm8m",
+			"styleIds": [
+				"k-l56y66hk"
+			],
+			"customTitle": "Review header",
+			"children": [
+				"k-kq8psa03",
+				"k-51d37ehj"
+			]
+		},
+		"k-ij483kcc": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": [
+					"Store"
+				],
+				"dynamicContent": {
+					"type": "kirki_ecommerce_review",
+					"value": "reply_author"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-ij483kcc",
+			"parentId": "k-uav4jkq1",
+			"styleIds": [
+				"k-d3dilaie"
+			],
+			"customTitle": "Reply author"
+		},
+		"k-fq8rgpp0": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "p",
+				"contents": [
+					"Thank you for your review!"
+				],
+				"dynamicContent": {
+					"type": "kirki_ecommerce_review",
+					"value": "reply_content"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-fq8rgpp0",
+			"parentId": "k-uav4jkq1",
+			"styleIds": [
+				"k-g92dwhvj"
+			],
+			"customTitle": "Reply"
+		},
+		"k-uav4jkq1": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Div",
+			"properties": {
+				"tag": "div",
+				"visibilityConditions": [
+					[
+						{
+							"field": {
+								"value": "has_reply",
+								"title": "Has a store reply",
+								"group": "kirki_ecommerce_review",
+								"groupTitle": "Review"
+							},
+							"operator": {
+								"value": "true",
+								"title": "✔ True"
+							},
+							"operand": {
+								"value": "",
+								"title": ""
+							},
+							"source": "kirki-ecommerce"
+						}
+					]
+				]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-uav4jkq1",
+			"parentId": "k-v1g4jymk",
+			"styleIds": [
+				"k-oaew24c8"
+			],
+			"customTitle": "Store reply",
+			"children": [
+				"k-ij483kcc",
+				"k-fq8rgpp0"
+			]
+		},
+		"k-jiwkje77": {
+			"visibility": true,
+			"collapse": false,
+			"name": "instance",
+			"title": "Instance",
+			"properties": {
+				"tag": "div",
+				"attributes": {},
+				"library": "ecommerce",
+				"sourceId": "kirki-ecommerce",
+				"assetId": "rating-stars",
+				"assetVariantId": "base"
+			},
+			"className": "",
+			"source": "KirkiEcommerce",
+			"id": "k-jiwkje77",
+			"parentId": "k-9be119kf",
+			"styleIds": [
+				"k-scvtq728"
+			],
+			"children": [],
+			"customTitle": "Rating stars"
+		},
+		"k-grdi5y8q": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "h4",
+				"contents": [
+					"Great quality"
+				],
+				"dynamicContent": {
+					"type": "kirki_ecommerce_review",
+					"value": "title"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-grdi5y8q",
+			"parentId": "k-oz70oasx",
+			"styleIds": [
+				"k-5rdihtrz"
+			],
+			"customTitle": "Title"
+		},
+		"k-jegzueql": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "p",
+				"contents": [
+					"Comfortable, sturdy and easy to clean. I use it every day."
+				],
+				"dynamicContent": {
+					"type": "kirki_ecommerce_review",
+					"value": "content"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-jegzueql",
+			"parentId": "k-oz70oasx",
+			"styleIds": [
+				"k-a27qmws8"
+			],
+			"customTitle": "Review text"
+		},
+		"k-0qqozm8m": {
+			"visibility": true,
+			"collapse": false,
+			"name": "item",
+			"title": "Item",
+			"properties": {
+				"tag": "div",
+				"attributes": []
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-0qqozm8m",
+			"parentId": "k-kqmexgmw",
+			"styleIds": [
+				"k-3eqe2276"
+			],
+			"customTitle": "Item",
+			"children": [
+				"k-he85g0sz",
+				"k-9be119kf"
+			]
+		},
+		"k-kqmexgmw": {
+			"visibility": true,
+			"collapse": false,
+			"name": "items",
+			"title": "Items",
+			"properties": {
+				"attributes": []
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-kqmexgmw",
+			"parentId": "k-k10d8dk9",
+			"styleIds": [
+				"k-f395kgmr"
+			],
+			"customTitle": "Items",
+			"children": [
+				"k-0qqozm8m"
+			]
+		},
+		"k-c8fqmrw8": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": [
+					"No reviews yet"
+				]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-c8fqmrw8",
+			"parentId": "k-idurf2vy",
+			"styleIds": [
+				"k-15lguxfr"
+			]
+		},
+		"k-ip48lndi": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": [
+					"Be the first to review this product."
+				]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-ip48lndi",
+			"parentId": "k-idurf2vy",
+			"styleIds": [
+				"k-sw4gaxud"
+			]
+		},
+		"k-idurf2vy": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Div",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-idurf2vy",
+			"parentId": "k-gs92f6mv",
+			"styleIds": [
+				"k-ifqgyt4i"
+			],
+			"children": [
+				"k-c8fqmrw8",
+				"k-ip48lndi"
+			]
+		},
+		"k-gs92f6mv": {
+			"visibility": true,
+			"collapse": false,
+			"name": "empty",
+			"title": "Empty",
+			"properties": {
+				"attributes": []
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-gs92f6mv",
+			"parentId": "k-k10d8dk9",
+			"styleIds": [],
+			"children": [
+				"k-idurf2vy"
+			]
+		},
+		"k-530b776n": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Div",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-530b776n",
+			"parentId": "k-y6m1h8ta",
+			"styleIds": [
+				"k-kh7ot8oi"
+			]
+		},
+		"k-y6m1h8ta": {
+			"visibility": true,
+			"collapse": false,
+			"name": "loading",
+			"title": "Loading",
+			"properties": {
+				"tag": "div",
+				"attributes": []
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-y6m1h8ta",
+			"parentId": "k-k10d8dk9",
+			"styleIds": [],
+			"children": [
+				"k-530b776n"
+			]
+		},
+		"k-rj12fun6": {
+			"visibility": true,
+			"collapse": false,
+			"name": "text",
+			"title": "Text",
+			"properties": {
+				"tag": "span",
+				"contents": [
+					"Load more reviews"
+				]
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-rj12fun6",
+			"parentId": "k-8p6ylp37",
+			"styleIds": [
+				"k-wrv7dab7"
+			]
+		},
+		"k-8p6ylp37": {
+			"visibility": true,
+			"collapse": false,
+			"name": "common",
+			"title": "Load more",
+			"properties": {
+				"tag": "button",
+				"type": "load_more",
+				"attributes": {
+					"type": "button"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-8p6ylp37",
+			"parentId": "k-qxczpt1s",
+			"styleIds": [
+				"k-7gn9fuhs"
+			],
+			"customTitle": "Load more",
+			"children": [
+				"k-rj12fun6"
+			]
+		},
+		"k-qxczpt1s": {
+			"visibility": true,
+			"collapse": false,
+			"name": "pagination",
+			"title": "Pagination",
+			"properties": {
+				"tag": "div",
+				"componentType": "pagination",
+				"attributes": {
+					"data-kirki-pagination": "pagination"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-qxczpt1s",
+			"parentId": "k-k10d8dk9",
+			"styleIds": [
+				"k-c2jr1bkh"
+			],
+			"children": [
+				"k-8p6ylp37"
+			]
+		},
+		"k-k10d8dk9": {
+			"visibility": true,
+			"collapse": false,
+			"name": "collection",
+			"title": "Collection",
+			"properties": {
+				"tag": "div",
+				"visibilityConditions": [
+					[
+						{
+							"field": {
+								"value": "reviews_enabled",
+								"title": "Reviews enabled",
+								"group": "kirki_ecommerce_review_access",
+								"groupTitle": "Reviews"
+							},
+							"operator": {
+								"value": "true",
+								"title": "✔ True"
+							},
+							"operand": {
+								"value": "",
+								"title": ""
+							},
+							"source": "kirki-ecommerce"
+						}
+					]
+				],
+				"dynamicContent": {
+					"type": "kirki_ecommerce_reviews",
+					"collectionType": "kirki_ecommerce_reviews",
+					"items": 5,
+					"current_page": 1,
+					"pagination": true,
+					"pagination_type": "load_more",
+					"filters": [],
+					"sorting": [],
+					"offset": 0,
+					"inherit": true,
+					"uiState": "items"
+				}
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-k10d8dk9",
+			"parentId": "body",
+			"styleIds": [
+				"k-4fuffqg4"
+			],
+			"customTitle": "Review list",
+			"children": [
+				"k-kqmexgmw",
+				"k-y6m1h8ta",
+				"k-gs92f6mv",
+				"k-qxczpt1s"
+			]
+		},
+		"k-9be119kf": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Frame",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-9be119kf",
+			"parentId": "k-0qqozm8m",
+			"styleIds": [
+				"k-6dv5668e"
+			],
+			"children": [
+				"k-jiwkje77",
+				"k-v1g4jymk"
+			]
+		},
+		"k-v1g4jymk": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Frame",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-v1g4jymk",
+			"parentId": "k-9be119kf",
+			"styleIds": [
+				"k-psw9osrv"
+			],
+			"children": [
+				"k-oz70oasx",
+				"k-uav4jkq1"
+			]
+		},
+		"k-oz70oasx": {
+			"visibility": true,
+			"collapse": false,
+			"name": "div",
+			"title": "Frame",
+			"properties": {
+				"tag": "div"
+			},
+			"className": "",
+			"source": "kirki",
+			"id": "k-oz70oasx",
+			"parentId": "k-v1g4jymk",
+			"styleIds": [
+				"k-0cjafgs2"
+			],
+			"children": [
+				"k-grdi5y8q",
+				"k-jegzueql",
+				"k-3geeposa"
+			]
+		}
+	},
+	"styles": {
+		"k-2bsv18jv": {
+			"id": "k-2bsv18jv",
+			"type": "class",
+			"name": "k 2bsv18jv",
+			"variant": {
+				"md": "fill:#1C732A;min-width:0.0001px;min-height:8px;width:16px;height:16px;overflow:visible;flex-shrink:0;"
+			}
+		},
+		"k-8f4zk8rx": {
+			"id": "k-8f4zk8rx",
+			"type": "class",
+			"name": "k 8f4zk8rx",
+			"variant": {
+				"md": "font-family:Inter;letter-spacing:-1%;font-size:12px;line-height:18px;font-weight:500;color:inherit;"
+			}
+		},
+		"k-ijhoougr": {
+			"id": "k-ijhoougr",
+			"type": "class",
+			"name": "k ijhoougr",
+			"variant": {
+				"md": "display:flex;align-items:center;column-gap:4px;color:#16a34a;"
+			}
+		},
+		"k-xws62mjy": {
+			"id": "k-xws62mjy",
+			"type": "class",
+			"name": "k xws62mjy",
+			"variant": {
+				"md": "color:inherit;"
+			}
+		},
+		"k-aftduydm": {
+			"id": "k-aftduydm",
+			"type": "class",
+			"name": "k aftduydm",
+			"variant": {
+				"md": "font-family:Inter;letter-spacing:-1%;padding:0px;border:none;background-color:rgba(0, 0, 0, 0);font-size:12px;line-height:18px;color:#dc2626;cursor:pointer;",
+				"md_hover": "text-decoration:underline;"
+			}
+		},
+		"k-ysualnb8": {
+			"id": "k-ysualnb8",
+			"type": "class",
+			"name": "k ysualnb8",
+			"variant": {
+				"md": "font-family:Inter;letter-spacing:-1%;display:inline-flex;align-items:center;column-gap:6px;padding:0px;border:none;background-color:rgba(0, 0, 0, 0);font-size:13px;line-height:20px;color:#1877f9;cursor:pointer;",
+				"md_hover": "text-decoration:underline;"
+			}
+		},
+		"k-u7ofwj9t": {
+			"id": "k-u7ofwj9t",
+			"type": "class",
+			"name": "k u7ofwj9t",
+			"variant": {
+				"md": "display:flex;flex-wrap:wrap;align-items:center;column-gap:16px;row-gap:4px;flex-shrink:1;"
+			}
+		},
+		"k-rvii2tf2": {
+			"id": "k-rvii2tf2",
+			"type": "class",
+			"name": "k rvii2tf2",
+			"variant": {
+				"md": "font-family:Inter;letter-spacing:-1%;font-size:14px;line-height:20px;font-weight:600;color:#18181b;"
+			}
+		},
+		"k-ziarvklo": {
+			"id": "k-ziarvklo",
+			"type": "class",
+			"name": "k ziarvklo",
+			"variant": {
+				"md": "display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:6px;flex-shrink:1;"
+			}
+		},
+		"k-15ylijec": {
+			"id": "k-15ylijec",
+			"type": "class",
+			"name": "k 15ylijec",
+			"variant": {
+				"md": "font-family:Inter;letter-spacing:-1%;font-size:12px;line-height:18px;color:rgba(0, 0, 0, 0.56);flex-shrink:1;"
+			}
+		},
+		"k-l56y66hk": {
+			"id": "k-l56y66hk",
+			"type": "class",
+			"name": "k l56y66hk",
+			"variant": {
+				"md": "display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:flex-start;column-gap:2px;row-gap:2px;width:stretch;flex-direction:column;flex-shrink:1;min-width:0.0001px;max-width:40%;height:230px;"
+			}
+		},
+		"k-d3dilaie": {
+			"id": "k-d3dilaie",
+			"type": "class",
+			"name": "k d3dilaie",
+			"variant": {
+				"md": "font-family:Inter;letter-spacing:-1%;font-size:13px;line-height:20px;font-weight:600;color:rgba(0, 0, 0, 1.00);"
+			}
+		},
+		"k-g92dwhvj": {
+			"id": "k-g92dwhvj",
+			"type": "class",
+			"name": "k g92dwhvj",
+			"variant": {
+				"md": "font-family:Inter;letter-spacing:-1%;font-size:13px;line-height:20px;color:rgba(0, 0, 0, 0.72);margin:0px;"
+			}
+		},
+		"k-oaew24c8": {
+			"id": "k-oaew24c8",
+			"type": "class",
+			"name": "k oaew24c8",
+			"variant": {
+				"md": "display:flex;flex-direction:column;row-gap:4px;border-radius:12px;background-color:rgba(0, 0, 0, 0.04);flex-shrink:1;padding:12px 14px 12px 14px;"
+			}
+		},
+		"k-5rdihtrz": {
+			"id": "k-5rdihtrz",
+			"type": "class",
+			"name": "k 5rdihtrz",
+			"variant": {
+				"md": "font-family:Inter;letter-spacing:-2%;font-size:16px;line-height:22px;font-weight:600;color:rgba(0, 0, 0, 1.00);flex-shrink:1;margin:0px;"
+			}
+		},
+		"k-a27qmws8": {
+			"id": "k-a27qmws8",
+			"type": "class",
+			"name": "k a27qmws8",
+			"variant": {
+				"md": "font-family:Inter;letter-spacing:-1%;font-size:14px;line-height:22px;color:rgba(0, 0, 0, 1.00);flex-shrink:1;margin:0px;"
+			}
+		},
+		"k-3eqe2276": {
+			"id": "k-3eqe2276",
+			"type": "class",
+			"name": "k 3eqe2276",
+			"variant": {
+				"md": "display:flex;flex-direction:row;row-gap:10px;width:100%;padding:20px 0px 20px 0px;"
+			}
+		},
+		"k-f395kgmr": {
+			"id": "k-f395kgmr",
+			"type": "class",
+			"name": "k f395kgmr",
+			"variant": {
+				"md": "display:flex;flex-direction:column;width:100%;"
+			}
+		},
+		"k-ifqgyt4i": {
+			"id": "k-ifqgyt4i",
+			"type": "class",
+			"name": "k ifqgyt4i",
+			"variant": {
+				"md": "display:flex;flex-direction:column;row-gap:4px;padding:32px 0px;"
+			}
+		},
+		"k-kh7ot8oi": {
+			"id": "k-kh7ot8oi",
+			"type": "class",
+			"name": "k kh7ot8oi",
+			"variant": {
+				"md": "width:100%;height:96px;border-radius:8px;background-color:#f4f4f5;"
+			}
+		},
+		"k-7gn9fuhs": {
+			"id": "k-7gn9fuhs",
+			"type": "class",
+			"name": "k 7gn9fuhs",
+			"variant": {
+				"md": "font-family:Inter;letter-spacing:-1%;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;font-size:14px;line-height:22px;font-weight:500;cursor:pointer;background-color:#ffffff;color:rgba(0, 0, 0, 1.00);padding:8px 12px 8px 12px;border:1px solid rgba(0, 0, 0, 0.08);",
+				"md_hover": "background-color:#f4f4f5;"
+			}
+		},
+		"k-c2jr1bkh": {
+			"id": "k-c2jr1bkh",
+			"type": "class",
+			"name": "k c2jr1bkh",
+			"variant": {
+				"md": "display:flex;justify-content:center;width:100%;margin:32px 0px 0px 0px;"
+			}
+		},
+		"k-scvtq728": {
+			"id": "k-scvtq728",
+			"type": "class",
+			"name": "k-86xgb63b",
+			"variant": {
+				"md": "display:flex;width:max-content;height:max-content;flex-shrink:0;min-width:0.0001px;min-height:0.0001px;"
+			}
+		},
+		"k-2klz7qg5": {
+			"id": "k-2klz7qg5",
+			"type": "class",
+			"name": "k 2klz7qg5",
+			"variant": {
+				"md": "display:flex;width:14px;height:14px;"
+			}
+		},
+		"k-abtm0c50": {
+			"id": "k-abtm0c50",
+			"type": "class",
+			"name": "k abtm0c50",
+			"variant": {
+				"md": "color:inherit;"
+			}
+		},
+		"k-wrv7dab7": {
+			"id": "k-wrv7dab7",
+			"type": "class",
+			"name": "k wrv7dab7",
+			"variant": {
+				"md": "color:rgba(0, 0, 0, 1.00);font-family:Inter;font-weight:500;font-size:12px;line-height:18px;letter-spacing:0%;"
+			}
+		},
+		"k-sw4gaxud": {
+			"id": "k-sw4gaxud",
+			"type": "class",
+			"name": "k sw4gaxud",
+			"variant": {
+				"md": "font-family:Inter;letter-spacing:-1%;font-size:12px;line-height:18px;color:#71717a;"
+			}
+		},
+		"k-15lguxfr": {
+			"id": "k-15lguxfr",
+			"type": "class",
+			"name": "k 15lguxfr",
+			"variant": {
+				"md": "font-family:Inter;letter-spacing:-1%;font-size:15px;line-height:22px;font-weight:600;color:#18181b;"
+			}
+		},
+		"k-4fuffqg4": {
+			"id": "k-4fuffqg4",
+			"type": "class",
+			"name": "k 4fuffqg4",
+			"variant": {
+				"md": "display:flex;flex-direction:column;width:100%;"
+			}
+		},
+		"k-6dv5668e": {
+			"id": "k-6dv5668e",
+			"type": "class",
+			"name": "k 6dv5668e",
+			"variant": {
+				"md": "height:max-content;width:stretch;display:flex;flex-direction:column;row-gap:12px;column-gap:12px;flex-shrink:1;"
+			}
+		},
+		"k-psw9osrv": {
+			"id": "k-psw9osrv",
+			"type": "class",
+			"name": "k psw9osrv",
+			"variant": {
+				"md": "height:max-content;width:stretch;display:flex;flex-direction:column;row-gap:12px;column-gap:12px;flex-shrink:0;min-height:0.0001px;"
+			}
+		},
+		"k-0cjafgs2": {
+			"id": "k-0cjafgs2",
+			"type": "class",
+			"name": "k 0cjafgs2",
+			"variant": {
+				"md": "height:max-content;width:stretch;display:flex;flex-direction:column;row-gap:8px;column-gap:8px;flex-shrink:0;min-height:0.0001px;"
+			}
+		}
+	},
+	"customFonts": {
+		"Inter": {
+			"fontUrl": "https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap",
+			"family": "Inter",
+			"variants": [
+				"100",
+				"200",
+				"300",
+				"regular",
+				"500",
+				"600",
+				"700",
+				"800",
+				"900",
+				"100italic",
+				"200italic",
+				"300italic",
+				"italic",
+				"500italic",
+				"600italic",
+				"700italic",
+				"800italic",
+				"900italic"
+			],
+			"subsets": [
+				"cyrillic",
+				"cyrillic-ext",
+				"greek",
+				"greek-ext",
+				"latin",
+				"latin-ext",
+				"vietnamese"
+			],
+			"version": "v20",
+			"lastModified": "2025-09-10",
+			"files": {
+				"100": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyeMZhrib2Bg-4.ttf",
+				"200": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyfMZhrib2Bg-4.ttf",
+				"300": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuOKfMZhrib2Bg-4.ttf",
+				"500": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZhrib2Bg-4.ttf",
+				"600": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZhrib2Bg-4.ttf",
+				"700": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZhrib2Bg-4.ttf",
+				"800": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZhrib2Bg-4.ttf",
+				"900": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuBWYMZhrib2Bg-4.ttf",
+				"regular": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZhrib2Bg-4.ttf",
+				"100italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTc2dphjZ-Ek-7MeA.ttf",
+				"200italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTcWdthjZ-Ek-7MeA.ttf",
+				"300italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTch9thjZ-Ek-7MeA.ttf",
+				"italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTc2dthjZ-Ek-7MeA.ttf",
+				"500italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTc69thjZ-Ek-7MeA.ttf",
+				"600italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTcB9xhjZ-Ek-7MeA.ttf",
+				"700italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTcPtxhjZ-Ek-7MeA.ttf",
+				"800italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTcWdxhjZ-Ek-7MeA.ttf",
+				"900italic": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTccNxhjZ-Ek-7MeA.ttf"
+			},
+			"category": "sans-serif",
+			"kind": "webfonts#webfont",
+			"menu": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZlhjQ.ttf"
+		}
+	}
+}

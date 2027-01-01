@@ -25,6 +25,7 @@ use Kirki\Ecommerce\App\Supports\OrderNumberGenerator;
 use Kirki\Ecommerce\Framework\Database\Seeder;
 use Kirki\Ecommerce\Framework\Supports\Facades\Log;
 
+use function Kirki\Ecommerce\Framework\throw_if;
 use function Kirki\Ecommerce\Framework\uuid;
 
 /**
@@ -54,6 +55,11 @@ class OrderSeeder extends Seeder
      * Fixed random seed, so every run gives the same mix of orders.
      */
     const RANDOM_SEED = 20261018;
+
+    /**
+     * SKUs of the two items of the sample order: simple products with stock.
+     */
+    const SAMPLE_SKUS = ['SMP-FSH-CTB', 'SMP-FSH-WS'];
 
     /** @var array<int, array<string, mixed>> Sellable variants with their product data. */
     protected $catalog = [];
@@ -86,23 +92,18 @@ class OrderSeeder extends Seeder
      * @since 1.0.0
      *
      * @return void
+     * @throws \Exception When a variant of the sample order does not exist.
      */
     public function run(): void
     {
         $customer = SeedCatalog::get_customers()[9];
-        $products = SeedCatalog::get_products();
+        $variants = Variant::query()->where_in('sku', static::SAMPLE_SKUS)->with('product')->get()->key_by('sku')->all();
+        $missing = array_diff(static::SAMPLE_SKUS, array_keys($variants));
+
+        throw_if(!empty($missing), sprintf('OrderSeeder could not find the SKU %s', implode(', ', $missing)));
 
         $data = CreateOrderPayloadDTO::from_array([
-            'items' => [
-                [
-                    'variant_id' => 1,
-                    'quantity' => 1,
-                ],
-                [
-                    'variant_id' => 7,
-                    'quantity' => 1,
-                ],
-            ],
+            'items' => array_map(fn($sku) => ['variant_id' => $variants[$sku]->id, 'quantity' => 1], static::SAMPLE_SKUS),
             'currency_code' => 'USD',
             'payment_provider' => 'paypal',
             'coupon_codes' => ['WINTER20'],
@@ -134,7 +135,7 @@ class OrderSeeder extends Seeder
             'customer_email' => $customer['email'],
             'customer_phone' => $customer['phone'],
             'order_notes' => 'Please deliver between 10 AM and 6 PM. Order includes '
-                . $products[0]['title'] . ' and ' . $products[1]['title'] . '.',
+                . implode(' and ', array_map(fn($sku) => $variants[$sku]->product->title, static::SAMPLE_SKUS)) . '.',
             'customer_id' => 10,
             'is_manual' => 1,
         ]);
@@ -963,7 +964,7 @@ class OrderSeeder extends Seeder
      */
     protected function get_coupons()
     {
-        $weights = ['WINTER20' => 22, 'WELCOME10' => 25, 'DENIM15' => 12, 'KICKS50' => 6, 'WARMSHIP' => 15, 'VIP25' => 5, 'KIDS10' => 9];
+        $weights = ['WINTER20' => 22, 'WELCOME10' => 25, 'AUDIO15' => 12, 'HOME50' => 6, 'WARMSHIP' => 15, 'VIP25' => 5, 'KIDS10' => 9];
         $coupons = [];
 
         foreach (SeedCatalog::get_coupons() as $coupon) {
