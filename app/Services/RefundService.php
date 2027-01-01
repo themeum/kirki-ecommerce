@@ -92,7 +92,7 @@ class RefundService
     }
 
     /**
-     * Check whether a new refund can be made: the order is paid or refunded, and money is left.
+     * Check whether a new refund can be made: the order is paid, partially refunded or refunded, and money is left.
      *
      * @since 1.1.1
      *
@@ -116,7 +116,24 @@ class RefundService
      */
     public function has_refundable_status(Order $order): bool
     {
-        return in_array($order->payment_status, [PaymentStatus::PAID, PaymentStatus::REFUNDED], true);
+        return in_array($order->payment_status, [PaymentStatus::PAID, PaymentStatus::PARTIALLY_REFUNDED, PaymentStatus::REFUNDED], true);
+    }
+
+    /**
+     * Get the payment status that the completed refunds give to a paid order.
+     *
+     * @since 1.1.1
+     *
+     * @param Order $order Order.
+     * @return string PaymentStatus::PAID, PARTIALLY_REFUNDED or REFUNDED.
+     */
+    public function get_payment_status(Order $order): string
+    {
+        if ($this->is_fully_refunded($order)) {
+            return PaymentStatus::REFUNDED;
+        }
+
+        return $this->get_completed_total($order, static::BASE) > 0 ? PaymentStatus::PARTIALLY_REFUNDED : PaymentStatus::PAID;
     }
 
     /**

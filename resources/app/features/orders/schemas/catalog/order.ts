@@ -29,6 +29,18 @@ export const OrderStatusSchema = z.enum([
   'failed_shipped',
   'failed_delivered',
   'failed_on_hold',
+  'partially_refunded_unfulfilled',
+  'partially_refunded_processing',
+  'partially_refunded_on_hold',
+  'partially_refunded_shipped',
+  'partially_refunded_delivered',
+  'partially_refunded_cancelled',
+  'refunded_unfulfilled',
+  'refunded_processing',
+  'refunded_on_hold',
+  'refunded_shipped',
+  'refunded_delivered',
+  'refunded_cancelled',
   'refund_requested',
   'refund_in_progress',
   'refunded',
@@ -39,7 +51,14 @@ export const OrderStatusSchema = z.enum([
 
 export type OrderStatus = z.infer<typeof OrderStatusSchema>;
 
-export const PaymentStatusSchema = z.enum(['paid', 'unpaid', 'failed', 'refunding', 'refunded']);
+export const PaymentStatusSchema = z.enum([
+  'paid',
+  'unpaid',
+  'failed',
+  'refunding',
+  'partially_refunded',
+  'refunded',
+]);
 
 export type PaymentStatus = z.infer<typeof PaymentStatusSchema>;
 

@@ -4,6 +4,7 @@ namespace Kirki\Ecommerce\Tests\Integration;
 
 use Kirki\Ecommerce\App\Constants\Coupon\DiscountType;
 use Kirki\Ecommerce\App\Constants\Order\OrderStatus;
+use Kirki\Ecommerce\App\Constants\Order\PaymentStatus;
 use Kirki\Ecommerce\App\Models\Coupon;
 use Kirki\Ecommerce\App\Models\Customer;
 use Kirki\Ecommerce\App\Models\Order;
@@ -47,7 +48,8 @@ class OrderBuyerCountsTest extends RestTestCase
     {
         $email = 'buyer@example.com';
         $this->create_order(['customer_email' => $email, 'order_status' => OrderStatus::FAILED_CANCELLED]);
-        $this->create_order(['customer_email' => $email, 'order_status' => OrderStatus::REFUNDED]);
+        $this->create_order(['customer_email' => $email, 'order_status' => OrderStatus::REFUNDED, 'payment_status' => PaymentStatus::REFUNDED]);
+        $this->create_order(['customer_email' => $email, 'order_status' => OrderStatus::REFUNDED_SHIPPED, 'payment_status' => PaymentStatus::REFUNDED]);
         $edited = $this->create_order(['customer_email' => $email]);
 
         $service = $this->service();

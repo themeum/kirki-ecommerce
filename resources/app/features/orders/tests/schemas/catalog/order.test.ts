@@ -48,6 +48,18 @@ describe('OrderStatusSchema', () => {
       'failed_shipped',
       'failed_delivered',
       'failed_on_hold',
+      'partially_refunded_unfulfilled',
+      'partially_refunded_processing',
+      'partially_refunded_on_hold',
+      'partially_refunded_shipped',
+      'partially_refunded_delivered',
+      'partially_refunded_cancelled',
+      'refunded_unfulfilled',
+      'refunded_processing',
+      'refunded_on_hold',
+      'refunded_shipped',
+      'refunded_delivered',
+      'refunded_cancelled',
       'refund_requested',
       'refund_in_progress',
       'refunded',
@@ -56,7 +68,7 @@ describe('OrderStatusSchema', () => {
       'refunded_partially',
     ];
 
-    expect(statuses).toHaveLength(24);
+    expect(statuses).toHaveLength(36);
     statuses.forEach((status) => {
       expect(OrderStatusSchema.safeParse(status).success).toBe(true);
     });
@@ -69,9 +81,11 @@ describe('OrderStatusSchema', () => {
 
 describe('PaymentStatusSchema', () => {
   it('accepts every status defined by PaymentStatus.php', () => {
-    ['paid', 'unpaid', 'failed', 'refunding', 'refunded'].forEach((status) => {
-      expect(PaymentStatusSchema.safeParse(status).success).toBe(true);
-    });
+    ['paid', 'unpaid', 'failed', 'refunding', 'partially_refunded', 'refunded'].forEach(
+      (status) => {
+        expect(PaymentStatusSchema.safeParse(status).success).toBe(true);
+      },
+    );
   });
 
   it('rejects "pending", the payment_status column default that PaymentStatus.php never defines', () => {

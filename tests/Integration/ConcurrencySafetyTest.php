@@ -1811,6 +1811,7 @@ class ConcurrencySafetyTest extends RestTestCase
         $order = $this->create_order();
         $this->make_refundable($order['id']);
         Order::where('id', $order['id'])->update(['payment_provider' => 'paypal', 'payment_transaction_id' => 'CAPTURE-1']);
+        $order_status = Order::find($order['id'])->order_status;
         $http_failure = fn() => new \WP_Error('http_request_failed', 'Gateway unreachable');
         add_filter('pre_http_request', $http_failure);
 
@@ -1827,7 +1828,7 @@ class ConcurrencySafetyTest extends RestTestCase
 
         $this->assert_api_success($response);
         $this->assertSame([RefundStatus::FAILED], Refund::where('order_id', $order['id'])->get()->map(fn($refund) => $refund->status)->all());
-        $this->assertNotSame(OrderStatus::REFUND_REQUESTED, Order::find($order['id'])->order_status);
+        $this->assertSame($order_status, Order::find($order['id'])->order_status);
     }
 
     /**

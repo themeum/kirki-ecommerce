@@ -41,6 +41,7 @@ class OrderListResource extends Resource
             'status' => $this->order_status,
             'fulfillment_status' => $this->fulfillment_status,
             'is_refund_initiated' => $this->is_refund_initiated,
+            'refund_state' => $this->get_refund_state(),
             'is_editable' => $this->is_editable(),
             'payment_status' => $this->payment_status,
             'payment_provider' => $this->payment_provider,

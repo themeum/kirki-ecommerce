@@ -570,7 +570,7 @@ class PayPal extends PaymentProvider
 
         $order = OrderManager::find_by_transaction_id($order_id);
 
-        if ($order && $order->payment_status === PaymentStatus::PAID) {
+        if ($order && in_array($order->payment_status, PaymentStatus::get_paid_statuses(), true)) {
             return;
         }
 
@@ -609,7 +609,7 @@ class PayPal extends PaymentProvider
 
         OrderManager::set_transaction_id($order->id, $resource['id']);
 
-        if ($order->payment_status !== PaymentStatus::PAID) {
+        if (!in_array($order->payment_status, PaymentStatus::get_paid_statuses(), true)) {
             if (!$this->capture_matches_order($order, $resource)) {
                 $this->hold_order_for_unmatched_capture($order, $resource);
 

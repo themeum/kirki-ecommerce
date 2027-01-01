@@ -7,7 +7,6 @@ defined('ABSPATH') || exit;
 use Kirki\Ecommerce\App\Constants\Order\FulfillmentStatus;
 use Kirki\Ecommerce\App\Constants\Order\OrderAttention;
 use Kirki\Ecommerce\App\Constants\Order\OrderListStatus;
-use Kirki\Ecommerce\App\Constants\Order\OrderStatus;
 use Kirki\Ecommerce\App\Constants\Order\OrderTaxType;
 use Kirki\Ecommerce\App\Constants\Order\PaymentStatus;
 use Kirki\Ecommerce\App\Constants\Order\RefundStatus;
@@ -15,6 +14,7 @@ use Kirki\Ecommerce\App\Facades\Money;
 use Kirki\Ecommerce\App\Concerns\HasDateRangeFilter;
 use Kirki\Ecommerce\Framework\Database\Query\Model;
 use Kirki\Ecommerce\Framework\Database\Query\QueryBuilder;
+use Kirki\Ecommerce\Framework\Supports\Facades\DB;
 use Kirki\Ecommerce\Framework\Supports\Facades\Date;
 
 /**
@@ -204,6 +204,30 @@ class Order extends Model
     }
 
     /**
+     * Get what the merchant must know about the refunds of this order.
+     *
+     * @since 1.1.1
+     *
+     * @return string|null RefundStatus::PENDING when a refund is pending, RefundStatus::FAILED when the newest refund failed, or null.
+     */
+    public function get_refund_state()
+    {
+        $statuses = [];
+
+        foreach ($this->refunds as $refund) {
+            $statuses[$refund->id] = $refund->status;
+        }
+
+        if (in_array(RefundStatus::PENDING, $statuses, true)) {
+            return RefundStatus::PENDING;
+        }
+
+        ksort($statuses);
+
+        return end($statuses) === RefundStatus::FAILED ? RefundStatus::FAILED : null;
+    }
+
+    /**
      * Define the line items of this order.
      *
      * @since 1.0.0
@@ -341,7 +365,7 @@ class Order extends Model
 
         $payment_states = [
             OrderListStatus::PAYMENT_FAILED => PaymentStatus::FAILED,
-            OrderListStatus::REFUND_IN_PROGRESS => PaymentStatus::REFUNDING,
+            OrderListStatus::PARTIALLY_REFUNDED => PaymentStatus::PARTIALLY_REFUNDED,
             OrderListStatus::REFUNDED => PaymentStatus::REFUNDED,
         ];
 
@@ -353,8 +377,14 @@ class Order extends Model
             return $query->where_has('refunds', fn($refunds) => $refunds->where('status', RefundStatus::PENDING));
         }
 
-        if ($status === OrderListStatus::REFUND_DECLINED) {
-            return $query->where('order_status', OrderStatus::REFUND_DECLINED);
+        if ($status === OrderListStatus::REFUND_FAILED) {
+            $orders = DB::get_table_prefix() . $this->get_table();
+            $refunds = DB::get_table_prefix() . (new Refund())->get_table();
+
+            // Same rule as get_refund_state(): the newest refund failed, and no refund is pending.
+            return $query
+                ->where_raw("(SELECT status FROM {$refunds} WHERE order_id = {$orders}.id ORDER BY id DESC LIMIT 1) = %s", [RefundStatus::FAILED])
+                ->where_raw("NOT EXISTS (SELECT 1 FROM {$refunds} WHERE order_id = {$orders}.id AND status = %s)", [RefundStatus::PENDING]);
         }
 
         return $query;
@@ -379,8 +409,8 @@ class Order extends Model
     /**
      * Narrow the query to the orders of a "Needs your attention" check.
      *
-     * To ship: not archived, unfulfilled or processing, and paid or unpaid with
-     * an offline method. To collect: not archived, and either unpaid with an
+     * To ship: not archived, unfulfilled or processing, and paid, partially refunded, or unpaid
+     * with an offline method. To collect: not archived, and either unpaid with an
      * offline method and not cancelled, or failed and created in the last 7 days.
      *
      * @since 1.0.2
@@ -395,7 +425,7 @@ class Order extends Model
             return $query->where_null('archived_at')
                 ->where_in('fulfillment_status', [FulfillmentStatus::UNFULFILLED, FulfillmentStatus::PROCESSING])
                 ->where(function (QueryBuilder $query) {
-                    $query->where('payment_status', PaymentStatus::PAID)
+                    $query->where_in('payment_status', [PaymentStatus::PAID, PaymentStatus::PARTIALLY_REFUNDED])
                         ->or_where(function (QueryBuilder $query) {
                             $query->where('payment_status', PaymentStatus::UNPAID)->where_raw(static::PAID_OFFLINE_SQL);
                         });
@@ -453,7 +483,8 @@ class Order extends Model
     {
         $is_migrated = ($this->payment_metadata['source'] ?? null) === 'woocommerce'
             || ($this->shipping_metadata['source'] ?? null) === 'woocommerce';
-        $is_completed = $this->fulfillment_status === FulfillmentStatus::DELIVERED && $this->payment_status === PaymentStatus::PAID;
+        $is_completed = $this->fulfillment_status === FulfillmentStatus::DELIVERED
+            && in_array($this->payment_status, [PaymentStatus::PAID, PaymentStatus::PARTIALLY_REFUNDED], true);
 
         return !$is_migrated
             && !$is_completed

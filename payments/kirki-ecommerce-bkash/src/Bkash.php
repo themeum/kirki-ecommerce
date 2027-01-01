@@ -330,7 +330,7 @@ class Bkash extends PaymentProvider
      */
     protected function confirm_payment(Order $order, string $payment_id, string $status, array $payment): string
     {
-        if ($order->payment_status === PaymentStatus::PAID) {
+        if (in_array($order->payment_status, PaymentStatus::get_paid_statuses(), true)) {
             return Url::get_checkout_success_url($order->uuid);
         }
 
@@ -518,7 +518,7 @@ class Bkash extends PaymentProvider
      */
     protected function is_settled(Order $order): bool
     {
-        return in_array($order->payment_status, [PaymentStatus::PAID, PaymentStatus::REFUNDING, PaymentStatus::REFUNDED], true);
+        return in_array($order->payment_status, PaymentStatus::get_paid_statuses(), true);
     }
 
     /**

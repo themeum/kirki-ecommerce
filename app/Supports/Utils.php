@@ -405,6 +405,7 @@ class Utils
             case PaymentStatus::PAID:
                 return 'kecom-badge-success-light';
             case PaymentStatus::UNPAID:
+            case PaymentStatus::PARTIALLY_REFUNDED:
                 return 'kecom-badge-warning-light';
             case PaymentStatus::FAILED:
                 return 'kecom-badge-error-light';

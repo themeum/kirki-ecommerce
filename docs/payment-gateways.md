@@ -474,6 +474,13 @@ For refunds, the provider class has these methods (core 1.1.1, see
 In the webhook, finish a refund with `Order::update_refund()`. Record a refund from the gateway
 dashboard with `Order::record_gateway_refund()`.
 
+**Is the order already paid?** Do not compare `payment_status` only with `paid`. A refunded order was
+paid too. Use `PaymentStatus::get_paid_statuses()` (`paid`, `partially_refunded`, `refunding`,
+`refunded`), and set `Requires Kirki eCommerce: 1.1.1` in the plugin header, because an older core
+does not have this method and the add-on would stop with a fatal error. The core
+ignores `mark_payment_as_paid()`, `mark_payment_as_unpaid()` and `mark_payment_as_failed()` for an
+order with refunded money: they return `false`.
+
 The gateway appears in the dialog when the store cache refreshes (up to 15
 minutes, plus the `max-age=60` of the catalog object).
 

@@ -7,6 +7,7 @@ defined('ABSPATH') || exit;
 use Exception;
 use Kirki\Ecommerce\App\Constants\Order\OrderAction;
 use Kirki\Ecommerce\App\Constants\Order\OrderStatus;
+use Kirki\Ecommerce\App\Constants\Order\PaymentStatus;
 use Kirki\Ecommerce\App\DTO\Order\PerformOrderActionDTO;
 use Kirki\Ecommerce\App\Facades\Order as OrderManager;
 use Kirki\Ecommerce\App\Models\Order;
@@ -226,11 +227,13 @@ class PerformOrderAction
      */
     protected function guard(Order $order, string $action)
     {
-        // A refunded order has no entry in the matrix, so it allows no action.
         $state = OrderStatus::get_transition_matrix()[$order->order_status] ?? null;
-        $allowed_actions = empty($state)
-            ? []
-            : array_merge($state['fulfillment_actions'], $state['payment_actions'], $state['order_actions'], [OrderAction::ADD_TRACKING, OrderAction::REMOVE_TRACKING]);
+        $allowed_actions = empty($state) ? [] : array_merge($state['fulfillment_actions'], $state['payment_actions'], $state['order_actions']);
+
+        // Adding tracking also ships the order, and a refunded order must not ship.
+        if (!empty($state) && $state['payment_status'] !== PaymentStatus::REFUNDED) {
+            array_push($allowed_actions, OrderAction::ADD_TRACKING, OrderAction::REMOVE_TRACKING);
+        }
 
         throw_if(!in_array($action, $allowed_actions, true), __('This action is not available for the order\'s current status.', 'kirki-ecommerce'), ValidationException::class, Response::UNPROCESSABLE_ENTITY);
     }

@@ -37,9 +37,7 @@ const orderStatusOptions: SuggestionOption[] = [
   { value: 'payment-failed', title: __('Payment failed', 'kirki-ecommerce') },
   { value: 'order-cancelled', title: __('Order cancelled', 'kirki-ecommerce') },
   { value: 'refund-requested', title: __('Refund requested', 'kirki-ecommerce') },
-  { value: 'refund-in-progress', title: __('Refund in progress', 'kirki-ecommerce') },
   { value: 'refunded', title: __('Refunded', 'kirki-ecommerce') },
-  { value: 'refund-declined', title: __('Refund declined', 'kirki-ecommerce') },
   { value: 'order-returned', title: __('Order returned', 'kirki-ecommerce') },
 ];
 

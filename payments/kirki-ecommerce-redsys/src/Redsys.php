@@ -116,7 +116,7 @@ class Redsys extends PaymentProvider
             throw_anyway(__('Redsys Error: Order Not Found.', 'kirki-ecommerce-redsys'));
         }
 
-        if ($order->payment_status === PaymentStatus::PAID) {
+        if (in_array($order->payment_status, PaymentStatus::get_paid_statuses(), true)) {
             return true;
         }
 

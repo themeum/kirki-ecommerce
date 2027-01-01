@@ -355,7 +355,7 @@ class WooCommerceOrdersGroupTest extends RestTestCase
             'wc-on-hold' => ['on_hold_unpaid', 'unpaid', 'on-hold'],
             'wc-completed' => ['completed', 'paid', 'delivered'],
             'wc-cancelled' => ['unpaid_cancelled', 'unpaid', 'cancelled'],
-            'wc-refunded' => ['refunded', 'refunded', 'cancelled'],
+            'wc-refunded' => ['refunded_cancelled', 'refunded', 'cancelled'],
             'wc-failed' => ['failed_unfulfilled', 'failed', 'unfulfilled'],
         ];
         $ids = [];

@@ -11,6 +11,7 @@
 
 defined('ABSPATH') || exit;
 
+use Kirki\Ecommerce\App\Constants\Order\PaymentStatus;
 use Kirki\Ecommerce\App\Payment\Facades\Payment;
 use Kirki\Ecommerce\App\Supports\Template;
 use Kirki\Ecommerce\App\Supports\Url;
@@ -67,8 +68,8 @@ $total_money_object = $pricing['invoiced_total_money_object'];
                     </div>
                     <div class="kecom-order-success-row">
                         <div class="kecom-order-success-row-key"><?php esc_html_e('Payment Status', 'kirki-ecommerce'); ?></div>
-                        <span class="kecom-badge kecom-badge-<?php echo esc_attr($order['payment_status'] === 'paid' ? 'success-light' : 'warning'); ?>">
-                            <?php echo esc_html(ucfirst($order['payment_status'])); ?>
+                        <span class="kecom-badge kecom-badge-<?php echo esc_attr(in_array($order['payment_status'], PaymentStatus::get_paid_statuses(), true) ? 'success-light' : 'warning'); ?>">
+                            <?php echo esc_html(PaymentStatus::get_formatted($order['payment_status'])); ?>
                         </span>
                     </div>
                 </div>

@@ -3,13 +3,14 @@
 /**
  * Plugin Name:       Kirki eCommerce Redsys
  * Description:       Redsys payment gateway for Kirki eCommerce.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Author:            Themeum
  * Author URI:        https://www.themeum.com
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       kirki-ecommerce-redsys
  * Requires Plugins:  kirki-ecommerce
+ * Requires Kirki eCommerce: 1.1.1
  */
 
 use Kirki\Ecommerce\App\Constants\Hooks\CustomHookNames;

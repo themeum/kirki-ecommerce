@@ -224,7 +224,7 @@ class Eway extends PaymentProvider
             throw new Exception(__('Order Not Found.', 'kirki-ecommerce-eway'));
         }
 
-        if ($order->payment_status !== PaymentStatus::PAID) {
+        if (!in_array($order->payment_status, PaymentStatus::get_paid_statuses(), true)) {
             $this->settle_order($order, $transaction, $response);
         }
 

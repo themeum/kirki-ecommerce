@@ -487,9 +487,7 @@ class OrderResource extends Resource
      */
     public function resolve_payment_next_step()
     {
-        $settled_statuses = [PaymentStatus::PAID, PaymentStatus::REFUNDING, PaymentStatus::REFUNDED];
-
-        if (in_array($this->payment_status, $settled_statuses, true)) {
+        if (in_array($this->payment_status, PaymentStatus::get_paid_statuses(), true)) {
             return null;
         }
 

@@ -770,6 +770,7 @@ class XenditTest extends TestCase
     {
         return [
             'paid' => [PaymentStatus::PAID],
+            'partially refunded' => [PaymentStatus::PARTIALLY_REFUNDED],
             'refunding' => [PaymentStatus::REFUNDING],
             'refunded' => [PaymentStatus::REFUNDED],
         ];

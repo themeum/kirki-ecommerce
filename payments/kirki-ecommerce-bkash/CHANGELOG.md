@@ -6,6 +6,7 @@
 - Fixed: A refund that bKash completed stayed pending.
 - Fixed: A failed refund no longer affects the check of the next refund with the same amount.
 - Requires Kirki eCommerce 1.1.1.
+- A late payment message no longer changes an order that is partially or fully refunded.
 
 ## 1.0.2
 

@@ -180,7 +180,7 @@ class Twocheckout extends PaymentProvider
                 throw new Exception(esc_html__('Webhook error: Order Not Found.', 'kirki-ecommerce-twocheckout'));
             }
 
-            if ($order->payment_status === PaymentStatus::PAID) {
+            if (in_array($order->payment_status, PaymentStatus::get_paid_statuses(), true)) {
                 $this->send_read_receipt($read_receipt);
 
                 return true;

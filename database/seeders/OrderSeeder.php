@@ -494,11 +494,10 @@ class OrderSeeder extends Seeder
             ])['value'];
         } else {
             $fulfillment = $this->pick_weighted([
-                ['value' => FulfillmentStatus::DELIVERED, 'weight' => 88],
+                ['value' => FulfillmentStatus::DELIVERED, 'weight' => 91],
                 ['value' => FulfillmentStatus::SHIPPED, 'weight' => 3],
                 ['value' => FulfillmentStatus::ON_HOLD, 'weight' => 1],
                 ['value' => FulfillmentStatus::CANCELLED, 'weight' => 5],
-                ['value' => FulfillmentStatus::RETURNED, 'weight' => 3],
             ])['value'];
         }
 
@@ -507,7 +506,7 @@ class OrderSeeder extends Seeder
         }
 
         if ($provider['id'] === 'cod') {
-            $is_delivered = in_array($fulfillment, [FulfillmentStatus::DELIVERED, FulfillmentStatus::RETURNED], true);
+            $is_delivered = $fulfillment === FulfillmentStatus::DELIVERED;
             $paid_at = min($now - MINUTE_IN_SECONDS, $time + mt_rand(2, 5) * DAY_IN_SECONDS + mt_rand(0, 8 * HOUR_IN_SECONDS));
 
             return $is_delivered ? [PaymentStatus::PAID, $fulfillment, $paid_at] : [PaymentStatus::UNPAID, $fulfillment, null];
@@ -539,7 +538,6 @@ class OrderSeeder extends Seeder
                 FulfillmentStatus::SHIPPED => OrderStatus::PAID_SHIPPED,
                 FulfillmentStatus::DELIVERED => OrderStatus::COMPLETED,
                 FulfillmentStatus::ON_HOLD => OrderStatus::ON_HOLD_PAID,
-                FulfillmentStatus::RETURNED => OrderStatus::REFUNDED,
             ],
             PaymentStatus::UNPAID => [
                 FulfillmentStatus::UNFULFILLED => OrderStatus::PENDING,
@@ -571,11 +569,11 @@ class OrderSeeder extends Seeder
         $shipped_at = min($now, $time + mt_rand(1, 2) * DAY_IN_SECONDS);
         $delivered_at = min($now, $shipped_at + mt_rand(1, 4) * DAY_IN_SECONDS);
 
-        if (in_array($fulfillment_status, [FulfillmentStatus::SHIPPED, FulfillmentStatus::DELIVERED, FulfillmentStatus::RETURNED], true)) {
+        if (in_array($fulfillment_status, [FulfillmentStatus::SHIPPED, FulfillmentStatus::DELIVERED], true)) {
             $order['shipped_at'] = gmdate('Y-m-d H:i:s', $shipped_at);
         }
 
-        if (in_array($fulfillment_status, [FulfillmentStatus::DELIVERED, FulfillmentStatus::RETURNED], true)) {
+        if ($fulfillment_status === FulfillmentStatus::DELIVERED) {
             $order['delivered_at'] = gmdate('Y-m-d H:i:s', $delivered_at);
         }
 
@@ -654,8 +652,7 @@ class OrderSeeder extends Seeder
     }
 
     /**
-     * Add a refund to some paid orders: a full refund to every returned order, a partial refund to a
-     * few delivered orders, and a pending refund to a few more.
+     * Add a refund to some delivered, paid orders: a full, a partial or a pending refund.
      *
      * @since 1.0.0
      *
@@ -671,28 +668,22 @@ class OrderSeeder extends Seeder
             return;
         }
 
-        $is_returned = $order['fulfillment_status'] === FulfillmentStatus::RETURNED;
         $roll = $this->chance();
 
-        if (!$is_returned && ($order['fulfillment_status'] !== FulfillmentStatus::DELIVERED || $roll >= 0.06)) {
+        if ($order['fulfillment_status'] !== FulfillmentStatus::DELIVERED || $roll >= 0.09) {
             return;
         }
 
         $refunded_at = min($now - MINUTE_IN_SECONDS, $paid_at + mt_rand(4, 25) * DAY_IN_SECONDS);
-        $is_pending = !$is_returned && $roll < 0.01;
-        $is_full = $is_returned || $roll < 0.02;
+        $is_pending = $roll < 0.01;
+        $is_full = !$is_pending && $roll < 0.05;
         $share = $is_full ? 1 : mt_rand(15, 60) / 100;
 
         $order['is_refund_initiated'] = 1;
 
-        if ($is_pending) {
-            $order['payment_status'] = PaymentStatus::REFUNDING;
-            $order['order_status'] = OrderStatus::REFUND_IN_PROGRESS;
-        } elseif ($is_full) {
-            $order['payment_status'] = PaymentStatus::REFUNDED;
-            $order['order_status'] = OrderStatus::REFUNDED;
-        } else {
-            $order['order_status'] = OrderStatus::REFUNDED_PARTIALLY;
+        if (!$is_pending) {
+            $order['payment_status'] = $is_full ? PaymentStatus::REFUNDED : PaymentStatus::PARTIALLY_REFUNDED;
+            $order['order_status'] = $is_full ? OrderStatus::REFUNDED_DELIVERED : OrderStatus::PARTIALLY_REFUNDED_DELIVERED;
         }
 
         $this->rows['refunds'][] = [
@@ -700,7 +691,7 @@ class OrderSeeder extends Seeder
             'status' => $is_pending ? RefundStatus::PENDING : RefundStatus::COMPLETED,
             'invoiced_amount' => (int) round($order['invoiced_total'] * $share),
             'base_amount' => (int) round($order['base_total'] * $share),
-            'reason' => $is_returned ? 'Customer returned the items.' : 'Item arrived damaged.',
+            'reason' => 'Item arrived damaged.',
             'refund_type' => $is_full ? 'full' : 'partial',
             'refund_id' => 're_seed_' . $order['id'],
             'created_at' => gmdate('Y-m-d H:i:s', $refunded_at),

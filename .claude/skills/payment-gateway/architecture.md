@@ -86,7 +86,7 @@ Order fields you read: `id`, `uuid`, `order_number`, `currency_code`,
 `country`). `refunds()` gives the refund rows.
 
 Statuses: `PaymentStatus` (`paid`, `unpaid`, `failed`, `pending`, `cancelled`,
-`refunding`, `refunded`), `OrderStatus` (for example `pending`, `on_hold_unpaid`,
+`partially_refunded`, `refunding`, `refunded`), `OrderStatus` (for example `pending`, `on_hold_unpaid`,
 `failed_on_hold`, `unpaid_cancelled`, `failed_cancelled`), `RefundStatus`
 (`pending`, `completed`, `cancelled`, and `failed` from core 1.1.1).
 

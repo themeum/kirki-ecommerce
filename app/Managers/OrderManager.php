@@ -306,7 +306,7 @@ class OrderManager
         if ($is_delivered) {
             $this->order_service->partial_update_order($id, ['delivered_at' => Date::now()]);
 
-            if ($order->payment_status === PaymentStatus::PAID) {
+            if (in_array($order->payment_status, [PaymentStatus::PAID, PaymentStatus::PARTIALLY_REFUNDED], true)) {
                 $this->inventory_service->confirm_all_reserved_stock($order);
             }
 
@@ -400,6 +400,7 @@ class OrderManager
      * order is already delivered, and logs the activity. When the provider differs
      * from the one in the order's snapshot, the payment metadata is replaced with
      * the new provider's snapshot, which drops the old provider's gateway data.
+     * Does nothing when the order is partially or fully refunded.
      *
      * @since 1.0.0
      *
@@ -410,6 +411,11 @@ class OrderManager
     public function mark_payment_as_paid(int $id, ?string $payment_provider = null)
     {
         $order = $this->order_service->find_order_or_fail($id);
+
+        if ($this->has_refunded_payment($order)) {
+            return false;
+        }
+
         $is_paid = $this->order_service->apply_order_action($id, $order->order_status, OrderAction::MARK_AS_PAID);
 
         if ($is_paid) {
@@ -438,7 +444,7 @@ class OrderManager
     }
 
     /**
-     * Mark an order's payment as unpaid.
+     * Mark an order's payment as unpaid, unless it is partially or fully refunded.
      *
      * @since 1.0.0
      *
@@ -448,6 +454,11 @@ class OrderManager
     public function mark_payment_as_unpaid(int $id)
     {
         $order = $this->order_service->find_order_or_fail($id);
+
+        if ($this->has_refunded_payment($order)) {
+            return false;
+        }
+
         $order_status = OrderStatus::find_by_pair($order->fulfillment_status, PaymentStatus::UNPAID);
 
         return $this->order_service->partial_update_order($id, [
@@ -461,7 +472,8 @@ class OrderManager
      *
      * The payment-failed event is dispatched only when the payment was not
      * already failed, so a gateway repeating its failure notification does
-     * not notify anyone twice.
+     * not notify anyone twice. Does nothing when the order is partially or
+     * fully refunded.
      *
      * @since 1.0.0
      *
@@ -471,6 +483,11 @@ class OrderManager
     public function mark_payment_as_failed(int $id)
     {
         $order = $this->order_service->find_order_or_fail($id);
+
+        if ($this->has_refunded_payment($order)) {
+            return false;
+        }
+
         $was_failed = $order->payment_status === PaymentStatus::FAILED;
         $order_status = OrderStatus::find_by_pair($order->fulfillment_status, PaymentStatus::FAILED);
 
@@ -489,6 +506,21 @@ class OrderManager
         }
 
         return $is_updated;
+    }
+
+    /**
+     * Tell whether money of an order was paid back.
+     *
+     * A late or repeated gateway message must not change the payment status of such an order.
+     *
+     * @since 1.1.1
+     *
+     * @param Order $order Order.
+     * @return bool
+     */
+    protected function has_refunded_payment(Order $order)
+    {
+        return in_array($order->payment_status, [PaymentStatus::PARTIALLY_REFUNDED, PaymentStatus::REFUNDED], true);
     }
 
     /**

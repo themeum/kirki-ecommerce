@@ -272,14 +272,15 @@ offer three near-identical "shipped" options and let a merchant build
 guaranteed-empty combinations against the separate Payment Status control.
 Instead `Order::scope_apply_status_filter()` resolves each merchant-facing option
 to whichever column defines it — fulfilment for shipped/delivered/on-hold/
-cancelled/returned/placed/processing, payment for failed/refunded/refunding, and
+cancelled/returned/placed/processing, payment for failed/partially refunded/refunded, and
 the refund states as described below. The mapping lives on the model
 so the labels and the conditions cannot drift apart across the API boundary.
 
 **The refund options.** `refund requested` lists the orders with a pending refund,
 because a refund request does not change `order_status`
-(see [Order Refunds](refunds.md)). `refund declined` is resolved against `order_status`, and nothing sets that
-status today. An empty result there is not a broken filter.
+(see [Order Refunds](refunds.md)). `refund failed` lists the orders whose newest refund failed and that have
+no pending refund. The list does not offer `refund failed` and
+`partially refunded` yet.
 
 **Customers filter on the default *shipping* address**, while the table's
 Location column is rendered from the *billing* address. A customer whose two

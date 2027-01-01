@@ -126,7 +126,10 @@ On any exception: `Log::error()` the reason (known gap 1), then
    with `find_order_or_fail()`, decide, `DB::commit()`; `DB::rollback()` and
    rethrow on error (`Sslcommerz::apply_settlement()`).
 5. Under the lock, in this order:
-   - already `paid`/`refunding`/`refunded` -> `OUTCOME_ALREADY_PAID`. If it is
+   - already `paid`/`partially_refunded`/`refunding`/`refunded`
+     (`PaymentStatus::get_paid_statuses()`, core 1.1.1) -> `OUTCOME_ALREADY_PAID`.
+     The core also ignores a paid, unpaid or failed mark on an order with
+     refunded money, so a lost dispute does not change it. If it is
      a different payment, log `critical` "check for a double payment";
    - order is `unpaid_cancelled` or `failed_cancelled` -> log `critical`
      "refund it in the <Name> dashboard" -> `OUTCOME_CANCELLED`;

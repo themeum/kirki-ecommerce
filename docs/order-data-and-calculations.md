@@ -353,8 +353,8 @@ Money columns come in pairs (`base_` and `invoiced_`) with the same meaning, so 
 | `order_number`, `invoice_number` | Numbers shown to people. Made from the number settings. |
 | `customer_id` | The customer. Empty for a guest. If the customer is deleted this becomes empty. The contact fields below stay. |
 | `is_manual` | `1` when an admin created the order. |
-| `order_status` | One combined status (for example `paid_processing`, `completed`, `unpaid_cancelled`, `refund_requested`). It is the pair of payment status and fulfillment status, with refund and failed variants. |
-| `payment_status` | `pending`, `unpaid`, `paid`, `failed`, `refunding`, `refunded`. |
+| `order_status` | One combined status (for example `paid_processing`, `completed`, `unpaid_cancelled`, `partially_refunded_shipped`, `refunded_unfulfilled`). It is the pair of payment status and fulfillment status. Deprecated since 1.1.1: `refunded` (now `refunded_*`). Older orders and older WooCommerce imports can still have it. |
+| `payment_status` | `pending`, `unpaid`, `paid`, `failed`, `partially_refunded`, `refunded`. `refunding` is deprecated and never set. |
 | `fulfillment_status` | `unfulfilled`, `processing`, `shipped`, `delivered`, `on-hold`, `cancelled` and return/refund variants. |
 | `is_refund_initiated` | Not used any more, and not updated since 1.1.1. The API field and `$order->is_refund_initiated` are calculated from the refunds: true when the order has a pending or completed refund. |
 
@@ -623,11 +623,11 @@ Cancelling does **not** change any money on the order. It:
 
 ### Refunds
 
-- A refund can be made when `payment_status` is **paid** or **refunded** and money is left. The fulfillment status does not matter.
+- A refund can be made when `payment_status` is **paid**, **partially refunded** or **refunded** and money is left. The fulfillment status does not matter.
 - **Refundable amount** = `order total − refunds already pending or completed`. Shipping is included.
 - A refund is a custom amount, or a selection of items and/or the shipping. An item refund can put its units back to stock.
 - A refund is **pending** until the gateway or the merchant completes it. Until then the order and its stock do not change. A cancelled or failed refund changes nothing.
-- When all items are refunded, `order_status` and `payment_status` become `refunded`. The fulfillment status does not change, and the order is not cancelled. Refunded shipping does not count for this.
+- A completed refund makes `payment_status` `partially_refunded`, or `refunded` when all items are refunded. `order_status` becomes the pair, for example `refunded_shipped`. The fulfillment status does not change, and the order is not cancelled. Refunded shipping does not count for this.
 - The order totals never change.
 
 [Order Refunds](refunds.md) has the full rules.

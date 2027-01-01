@@ -447,7 +447,7 @@ class Stripe extends PaymentProvider
             return;
         }
 
-        if ($order->payment_status === PaymentStatus::PAID) {
+        if (in_array($order->payment_status, PaymentStatus::get_paid_statuses(), true)) {
             return;
         }
 
@@ -486,7 +486,7 @@ class Stripe extends PaymentProvider
             return;
         }
 
-        if ($order->payment_status === PaymentStatus::PAID) {
+        if (in_array($order->payment_status, PaymentStatus::get_paid_statuses(), true)) {
             return;
         }
 
@@ -565,7 +565,7 @@ class Stripe extends PaymentProvider
             return;
         }
 
-        if ($dispute->status === 'won' && $order->payment_status === PaymentStatus::PAID) {
+        if ($dispute->status === 'won' && in_array($order->payment_status, [PaymentStatus::PAID, PaymentStatus::PARTIALLY_REFUNDED], true)) {
             // @todo: need to check it later
             OrderManager::mark_as_processing($order->id);
         }

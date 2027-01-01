@@ -587,12 +587,14 @@ class PayPalWebhookTest extends TestCase
 
     public function test_it_skips_the_capture_when_the_order_is_already_paid(): void
     {
-        $this->send_signature_headers();
-        $this->order->payment_status = PaymentStatus::PAID;
+        foreach ([PaymentStatus::PAID, PaymentStatus::PARTIALLY_REFUNDED, PaymentStatus::REFUNDED] as $status) {
+            $this->send_signature_headers();
+            $this->order->payment_status = $status;
 
-        $this->assertTrue($this->make_provider($this->approved_payload())->webhook());
+            $this->assertTrue($this->make_provider($this->approved_payload())->webhook());
 
-        $this->assertSame([], $this->capture_calls());
+            $this->assertSame([], $this->capture_calls());
+        }
     }
 
     public function test_it_rejects_and_logs_an_approval_event_when_the_capture_fails_for_another_reason(): void

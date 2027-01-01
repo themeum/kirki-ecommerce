@@ -219,8 +219,8 @@ for the migration:
   the store currency keeps its amounts as numbers, with a note.
 - **Order status.** WooCommerce has seven statuses and Kirki has three status fields.
   Processing becomes paid and unfulfilled, completed becomes completed and delivered,
-  on hold and cancelled depend on whether the order was paid, and refunded and failed
-  keep their meaning.
+  on hold and cancelled depend on whether the order was paid, and failed
+  keeps its meaning. Refunded becomes refunded and cancelled (`refunded_cancelled`).
 - **Payment methods.** The WooCommerce gateway id is saved on the order as the payment
   provider, with its title. Gateways that Kirki does not have are shown as saved.
 - **Customers.** Only registered customers (WordPress users with the customer role)

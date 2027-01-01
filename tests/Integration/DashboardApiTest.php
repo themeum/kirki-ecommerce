@@ -56,7 +56,7 @@ class DashboardApiTest extends RestTestCase
     }
 
     /**
-     * Unpaid, failed and cancelled orders are not counted; paid, refunding and refunded orders are.
+     * Unpaid, failed and cancelled orders are not counted; paid, partially refunded and refunded orders are.
      *
      * @return void
      * @since 1.0.0
@@ -67,7 +67,7 @@ class DashboardApiTest extends RestTestCase
             $this->create_order(['payment_status' => $status, 'base_total' => 5000], [['quantity' => 4]]);
         }
 
-        foreach ([PaymentStatus::PAID, PaymentStatus::REFUNDING, PaymentStatus::REFUNDED] as $status) {
+        foreach ([PaymentStatus::PAID, PaymentStatus::PARTIALLY_REFUNDED, PaymentStatus::REFUNDED] as $status) {
             $this->create_order(['payment_status' => $status, 'base_total' => 1000], [['quantity' => 1]]);
         }
 

@@ -145,7 +145,7 @@ class Paystack extends PaymentProvider
             throw new Exception(esc_html__('PayStack Error: Order Not Found.', 'kirki-ecommerce-paystack'));
         }
 
-        if ($order->payment_status === PaymentStatus::PAID) {
+        if (in_array($order->payment_status, PaymentStatus::get_paid_statuses(), true)) {
             return false;
         }
 

@@ -270,7 +270,7 @@ orders yet", centered in the card. **View all orders** opens the orders list.
 
 The Analytics **Sales by product** data for the period
 (`GET /analytics/metrics/sales_by_product`): up to 5 products from paid orders
-(payment status paid, refunding or refunded) paid in the period, in the base
+(payment status paid, partially refunded, refunding or refunded) paid in the period, in the base
 currency. Variants are merged into their product. Rows are sorted by **net
 sales** (item totals after discounts, without tax), then by units sold. Each row
 shows a 42 × 42 px image, then the name with a stock line below it. At the right,
@@ -297,7 +297,7 @@ marks it offline (`payment_metadata.payment_provider.is_offline`).
 
 | Check | Counts | Line under the label | Opens |
 |---|---|---|---|
-| Orders to ship | Orders whose fulfillment status is `unfulfilled` or `processing`, and whose payment status is `paid`, or `unpaid` with an offline method | "N waiting over 2 days": orders paid, or created when not paid, more than 2 days ago | Orders with the **To ship** filter |
+| Orders to ship | Orders whose fulfillment status is `unfulfilled` or `processing`, and whose payment status is `paid` or `partially_refunded`, or `unpaid` with an offline method | "N waiting over 2 days": orders paid, or created when not paid, more than 2 days ago | Orders with the **To ship** filter |
 | Payments to collect | Orders whose payment status is `unpaid` with an offline method and whose fulfillment status is not `cancelled`, plus orders whose payment status is `failed` that were created in the last 7 days | The sum of their base-currency totals | Orders with the **To collect** filter |
 | Out of stock | Variants in the Inventory list's **Out of stock** filter: tracked with 0 or less available, or not tracked and marked out of stock | — | Inventory with the **Out of stock** filter |
 
@@ -487,7 +487,7 @@ response. They are in the admin app (`resources/app/features/home/lib/steps.ts`)
 ```
 
 In this response, `metrics` counts orders whose payment status is paid,
-refunding or refunded, for all time. Net sales is the order total minus tax,
+partially refunded, refunding or refunded, for all time. Net sales is the order total minus tax,
 shipping without its tax and completed refunds. Top products are sorted by units
 sold, then by revenue (`base_total`). These rules are kept for clients of the
 endpoint; Home itself now shows Analytics numbers.

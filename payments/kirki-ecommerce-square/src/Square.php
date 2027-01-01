@@ -171,7 +171,7 @@ class Square extends PaymentProvider
             throw new Exception(__('Square Error: Order Not Found.', 'kirki-ecommerce-square'));
         }
 
-        if ($order->payment_status === PaymentStatus::PAID) {
+        if (in_array($order->payment_status, PaymentStatus::get_paid_statuses(), true)) {
             return false;
         }
 

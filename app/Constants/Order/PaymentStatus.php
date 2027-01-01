@@ -22,9 +22,11 @@ final class PaymentStatus
     const PENDING = 'pending';
     const CANCELLED = 'cancelled';
 
-    // @todo: need to implement refund logics later, now just defined
-    const REFUNDING = 'refunding';
+    const PARTIALLY_REFUNDED = 'partially_refunded';
     const REFUNDED = 'refunded';
+
+    /** @deprecated 1.1.1 Never set. Read the pending refunds of the order. Gateway add-ons released before 1.1.1 still use it. */
+    const REFUNDING = 'refunding';
 
     /**
      * Get all payment statuses.
@@ -43,8 +45,21 @@ final class PaymentStatus
             self::PENDING            => __('Pending', 'kirki-ecommerce'),
             self::CANCELLED          => __('Cancelled', 'kirki-ecommerce'),
             self::REFUNDING          => __('Refunding', 'kirki-ecommerce'),
+            self::PARTIALLY_REFUNDED => __('Partially refunded', 'kirki-ecommerce'),
             self::REFUNDED           => __('Refunded', 'kirki-ecommerce'),
         ];
+    }
+
+    /**
+     * Get the statuses of an order whose payment was received, also when it was refunded later.
+     *
+     * @since 1.1.1
+     *
+     * @return string[]
+     */
+    public static function get_paid_statuses()
+    {
+        return [self::PAID, self::PARTIALLY_REFUNDED, self::REFUNDING, self::REFUNDED];
     }
 
     /**

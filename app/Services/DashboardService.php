@@ -140,7 +140,7 @@ class DashboardService
      */
     public static function get_counted_payment_statuses()
     {
-        return [PaymentStatus::PAID, PaymentStatus::REFUNDING, PaymentStatus::REFUNDED];
+        return PaymentStatus::get_paid_statuses();
     }
 
     /**

@@ -155,7 +155,7 @@ class Quickpay extends PaymentProvider
                 throw new Exception(__('Webhook error: Order Not Found.', 'kirki-ecommerce-quickpay'));
             }
 
-            if ($order->payment_status === PaymentStatus::PAID) {
+            if (in_array($order->payment_status, PaymentStatus::get_paid_statuses(), true)) {
                 return false;
             }
 

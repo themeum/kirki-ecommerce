@@ -7,7 +7,10 @@ defined('ABSPATH') || exit;
 use Kirki\Ecommerce\App\Concerns\HasSortableColumns;
 use Kirki\Ecommerce\App\Models\Address;
 use Kirki\Ecommerce\App\Constants\Order\PaymentStatus;
+use Kirki\Ecommerce\App\Constants\Order\RefundStatus;
 use Kirki\Ecommerce\App\Models\Customer;
+use Kirki\Ecommerce\App\Models\Order;
+use Kirki\Ecommerce\App\Models\Refund;
 use Kirki\Ecommerce\App\Supports\ListPaginator;
 use Kirki\Ecommerce\App\Constants\Pagination;
 use Kirki\Ecommerce\Framework\Database\Query\Paginator;
@@ -49,7 +52,7 @@ class CustomerService
             'email' => 'email',
             'phone' => 'phone',
             'orders_count' => 'orders_count',
-            'base_amount_spent' => 'orders_sum_base_total',
+            'base_amount_spent' => 'base_amount_spent',
             'last_order_date' => 'orders_max_created_at',
             'location' => function () {
                 return Address::where_raw('customer_id = cid')
@@ -398,7 +401,7 @@ class CustomerService
             ->filter_with_datetime_range($filters->from_date, $filters->to_date)
             ->with_max('orders', 'created_at')
             ->with_count('orders')
-            ->with_sum(['orders' => fn($query) => $query->where('payment_status', PaymentStatus::PAID)], 'base_total')
+            ->select_subquery($this->amount_spent_query(), 'base_amount_spent')
             ->with('billing_address')
             ->when($filters->search, function (QueryBuilder $query, $search) {
                 return $query->where_any(['first_name', 'last_name', 'email', 'phone'], 'like', '%' . $search . '%');
@@ -407,6 +410,30 @@ class CustomerService
         $this->apply_location_filter($query, $filters);
 
         return $this->apply_sorting($query, $filters);
+    }
+
+    /**
+     * Build the subquery that sums what a customer paid and did not get back, in the base currency.
+     *
+     * A refunded order without a completed refund record (an import) counts as zero.
+     *
+     * @since 1.1.1
+     *
+     * @return QueryBuilder
+     */
+    protected function amount_spent_query()
+    {
+        $customers = DB::get_table_prefix() . (new Customer())->get_table();
+        $orders = DB::get_table_prefix() . (new Order())->get_table();
+        $refunds = DB::get_table_prefix() . (new Refund())->get_table();
+
+        return Order::query()
+            ->select_raw(
+                "SUM(base_total - COALESCE((SELECT SUM(base_amount) FROM {$refunds} WHERE order_id = {$orders}.id AND status = %s), IF(payment_status = %s, base_total, 0)))",
+                [RefundStatus::COMPLETED, PaymentStatus::REFUNDED]
+            )
+            ->where_raw("customer_id = {$customers}.id")
+            ->where_in('payment_status', PaymentStatus::get_paid_statuses());
     }
 
     /**

@@ -67,6 +67,15 @@ class OrderAttentionFilterTest extends RestTestCase
         return $ids;
     }
 
+    /** Scenario "Partially refunded order": it is in To ship, and a refunded order is not. */
+    public function test_partially_refunded_order_is_to_ship(): void
+    {
+        $order = $this->attention_order(PaymentStatus::PARTIALLY_REFUNDED, FulfillmentStatus::UNFULFILLED, false);
+        $this->attention_order(PaymentStatus::REFUNDED, FulfillmentStatus::UNFULFILLED, false);
+
+        $this->assertSame([(int) $order->id], $this->listed('to_ship'));
+    }
+
     /**
      * Scenario "Unpaid bank transfer order": it is in To ship and in To collect.
      *

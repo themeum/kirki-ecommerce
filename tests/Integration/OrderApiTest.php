@@ -3845,7 +3845,7 @@ class OrderApiTest extends RestTestCase
     public function test_list_orders_status_option_resolves_against_payment(): void
     {
         $failed = $this->create_order_in_state(FulfillmentStatus::UNFULFILLED, PaymentStatus::FAILED);
-        $refunding = $this->create_order_in_state(FulfillmentStatus::DELIVERED, PaymentStatus::REFUNDING);
+        $partially_refunded = $this->create_order_in_state(FulfillmentStatus::DELIVERED, PaymentStatus::PARTIALLY_REFUNDED);
         $refunded = $this->create_order_in_state(FulfillmentStatus::DELIVERED, PaymentStatus::REFUNDED);
         $paid = $this->create_order_in_state(FulfillmentStatus::UNFULFILLED, PaymentStatus::PAID);
 
@@ -3853,33 +3853,21 @@ class OrderApiTest extends RestTestCase
         $this->assertContains($failed, $failed_ids);
         $this->assertNotContains($paid, $failed_ids);
 
-        $refunding_ids = $this->listed_order_ids(['status' => OrderListStatus::REFUND_IN_PROGRESS]);
-        $this->assertContains($refunding, $refunding_ids);
-        $this->assertNotContains($refunded, $refunding_ids);
+        $partially_refunded_ids = $this->listed_order_ids(['status' => OrderListStatus::PARTIALLY_REFUNDED]);
+        $this->assertContains($partially_refunded, $partially_refunded_ids);
+        $this->assertNotContains($refunded, $partially_refunded_ids);
 
         $refunded_ids = $this->listed_order_ids(['status' => OrderListStatus::REFUNDED]);
         $this->assertContains($refunded, $refunded_ids);
-        $this->assertNotContains($refunding, $refunded_ids);
+        $this->assertNotContains($partially_refunded, $refunded_ids);
     }
 
-    /**
-     * A lifecycle-only status option resolves against the order status.
-     *
-     * @return void
-     * @since 1.0.0
-     */
-    public function test_list_orders_status_option_resolves_against_order_status(): void
+    /** The filter values of the removed refund states are refused. */
+    public function test_list_orders_refuses_removed_status_options(): void
     {
-        $paid = $this->create_order_in_state(FulfillmentStatus::DELIVERED, PaymentStatus::PAID);
-        $declined = $this->create_order_in_state(
-            FulfillmentStatus::DELIVERED,
-            PaymentStatus::PAID,
-            OrderStatus::REFUND_DECLINED
-        );
-
-        $declined_ids = $this->listed_order_ids(['status' => OrderListStatus::REFUND_DECLINED]);
-        $this->assertContains($declined, $declined_ids);
-        $this->assertNotContains($paid, $declined_ids);
+        foreach (['refund-in-progress', 'refund-declined'] as $status) {
+            $this->assert_api_error($this->request('GET', 'orders', ['status' => $status]), 422);
+        }
     }
 
     /**

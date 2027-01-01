@@ -683,7 +683,7 @@ class RefundApiTest extends RestTestCase
         $refund = $this->create_refund($this->item_refund(2, true));
 
         $this->assertSame(RefundStatus::COMPLETED, $refund->status);
-        $this->assert_statuses(OrderStatus::REFUNDED, PaymentStatus::REFUNDED, FulfillmentStatus::UNFULFILLED);
+        $this->assert_statuses(OrderStatus::REFUNDED_UNFULFILLED, PaymentStatus::REFUNDED, FulfillmentStatus::UNFULFILLED);
         $this->assert_stock(100, 0);
     }
 
@@ -792,7 +792,7 @@ class RefundApiTest extends RestTestCase
         $refund = $this->create_refund($kind === 'custom' ? ['base_amount' => 100] : $this->item_refund(2, $kind === 'restock'));
         $gateway->send_webhook($this->order_id, $refund->id);
         $completed = $this->stock();
-        $this->assert_statuses(OrderStatus::REFUNDED, PaymentStatus::REFUNDED, $fulfillment_status);
+        $this->assert_statuses(OrderStatus::find_by_pair($fulfillment_status, PaymentStatus::REFUNDED), PaymentStatus::REFUNDED, $fulfillment_status);
 
         $gateway->send_webhook($this->order_id, $refund->id, $result);
         $gateway->send_webhook($this->order_id, $refund->id, $result);
@@ -805,7 +805,7 @@ class RefundApiTest extends RestTestCase
 
         // The gateway pays it after all.
         $gateway->send_webhook($this->order_id, $refund->id);
-        $this->assert_statuses(OrderStatus::REFUNDED, PaymentStatus::REFUNDED, $fulfillment_status);
+        $this->assert_statuses(OrderStatus::find_by_pair($fulfillment_status, PaymentStatus::REFUNDED), PaymentStatus::REFUNDED, $fulfillment_status);
         $this->assert_stock(...$completed);
     }
 
@@ -835,7 +835,7 @@ class RefundApiTest extends RestTestCase
         $gateway->send_webhook($this->order_id, $first->id, RefundStatus::FAILED);
 
         $this->assertSame([RefundStatus::FAILED, RefundStatus::COMPLETED], $this->refund_statuses());
-        $this->assert_statuses(OrderStatus::PAID_UNFULFILLED, PaymentStatus::PAID, FulfillmentStatus::UNFULFILLED);
+        $this->assert_statuses(OrderStatus::PARTIALLY_REFUNDED_UNFULFILLED, PaymentStatus::PARTIALLY_REFUNDED, FulfillmentStatus::UNFULFILLED);
         $this->assertTrue($this->order()->is_refund_initiated);
         $this->assert_stock(99, 1);
         $this->assertSame('Refund of $50.00 failed. 1 item taken out of stock again.', OrderActivity::describe($this->last_activity()));
@@ -898,7 +898,7 @@ class RefundApiTest extends RestTestCase
 
         $refunds = Refund::where('order_id', $this->order_id)->order_by('id')->get();
         $this->assertSame([[1079, 1000], [9921, 9197]], $refunds->map(fn($refund) => $this->amounts($refund))->all());
-        $this->assert_statuses(OrderStatus::REFUNDED, PaymentStatus::REFUNDED, FulfillmentStatus::UNFULFILLED);
+        $this->assert_statuses(OrderStatus::REFUNDED_UNFULFILLED, PaymentStatus::REFUNDED, FulfillmentStatus::UNFULFILLED);
         $this->assert_stock(100, 0);
     }
 
@@ -936,7 +936,7 @@ class RefundApiTest extends RestTestCase
         $this->assertSame(get_current_user_id(), (int) $this->last_activity()->created_by);
         $this->assertSame('Partial refund of $50.00 issued. 1 item restocked.', OrderActivity::describe($this->last_activity()));
         $this->assert_stock(99, 1);
-        $this->assert_statuses(OrderStatus::PAID_UNFULFILLED, PaymentStatus::PAID, FulfillmentStatus::UNFULFILLED);
+        $this->assert_statuses(OrderStatus::PARTIALLY_REFUNDED_UNFULFILLED, PaymentStatus::PARTIALLY_REFUNDED, FulfillmentStatus::UNFULFILLED);
     }
 
     public function test_a_merchant_cannot_change_a_cancelled_or_failed_refund(): void
@@ -961,7 +961,7 @@ class RefundApiTest extends RestTestCase
 
         $data = $this->complete($this->create_refund($this->item_refund(2)));
 
-        $this->assert_statuses(OrderStatus::REFUNDED, PaymentStatus::REFUNDED, $fulfillment_status);
+        $this->assert_statuses(OrderStatus::find_by_pair($fulfillment_status, PaymentStatus::REFUNDED), PaymentStatus::REFUNDED, $fulfillment_status);
         $this->assertNull($this->order()->cancelled_at);
         $this->assertSame('full', $data['refund_summary']['refund_status']);
         $this->assertContains(OrderActivityType::REFUNDED, $this->refund_activities());
@@ -976,10 +976,10 @@ class RefundApiTest extends RestTestCase
     {
         $this->complete($this->create_refund(['base_amount' => 90]));
         $this->complete($this->create_refund(['include_shipping' => true]));
-        $this->assert_statuses(OrderStatus::PAID_UNFULFILLED, PaymentStatus::PAID, FulfillmentStatus::UNFULFILLED);
+        $this->assert_statuses(OrderStatus::PARTIALLY_REFUNDED_UNFULFILLED, PaymentStatus::PARTIALLY_REFUNDED, FulfillmentStatus::UNFULFILLED);
 
         $this->complete($this->create_refund($this->item_refund(2)));
-        $this->assert_statuses(OrderStatus::REFUNDED, PaymentStatus::REFUNDED, FulfillmentStatus::UNFULFILLED);
+        $this->assert_statuses(OrderStatus::REFUNDED_UNFULFILLED, PaymentStatus::REFUNDED, FulfillmentStatus::UNFULFILLED);
         $this->assert_api_error($this->post_refund(['base_amount' => 1]), 422);
     }
 
@@ -989,7 +989,7 @@ class RefundApiTest extends RestTestCase
         $data = $this->complete($this->create_refund(['include_shipping' => true]));
 
         $this->assertEquals(0, $data['refund_summary']['invoiced_net_payment_money_object']['raw']);
-        $this->assert_statuses(OrderStatus::REFUNDED, PaymentStatus::REFUNDED, FulfillmentStatus::UNFULFILLED);
+        $this->assert_statuses(OrderStatus::REFUNDED_UNFULFILLED, PaymentStatus::REFUNDED, FulfillmentStatus::UNFULFILLED);
         $this->assert_stock(100, 0);
     }
 
@@ -1014,16 +1014,101 @@ class RefundApiTest extends RestTestCase
         $this->create_refund(['base_amount' => 10]);
 
         $this->assert_api_success($this->request('PATCH', "orders/{$this->order_id}/action", ['action' => 'mark-as-shipped']));
-        $this->assert_statuses(OrderStatus::PAID_SHIPPED, PaymentStatus::PAID, FulfillmentStatus::SHIPPED);
+        $this->assert_statuses(OrderStatus::PARTIALLY_REFUNDED_SHIPPED, PaymentStatus::PARTIALLY_REFUNDED, FulfillmentStatus::SHIPPED);
     }
 
-    public function test_a_refunded_order_takes_no_action(): void
+    public function test_a_refunded_order_can_only_be_archived(): void
     {
         $this->complete($this->create_refund($this->item_refund(2)));
 
-        foreach (['mark-as-shipped', 'cancel-order', 'mark-as-delivered'] as $action) {
-            $this->assert_api_error($this->request('PATCH', "orders/{$this->order_id}/action", ['action' => $action]), 422);
+        foreach (['mark-as-shipped', 'cancel-order', 'mark-as-delivered', 'add-tracking', 'remove-tracking'] as $action) {
+            $this->assert_api_error($this->request('PATCH', "orders/{$this->order_id}/action", ['action' => $action, 'carrier' => 'DHL', 'tracking_number' => '1']), 422);
         }
+
+        $this->assertNull($this->order()->shipped_at);
+        $this->assert_api_success($this->request('PATCH', "orders/{$this->order_id}/action", ['action' => 'archive-order']));
+        $this->assertNotEmpty($this->order()->archived_at);
+    }
+
+    /**
+     * @dataProvider fulfillment_statuses
+     */
+    public function test_a_partial_refund_keeps_the_fulfillment_status_and_can_be_taken_back(string $fulfillment_status): void
+    {
+        $paid = OrderStatus::find_by_pair($fulfillment_status, PaymentStatus::PAID);
+        $this->set_order(['fulfillment_status' => $fulfillment_status, 'order_status' => $paid]);
+        $gateway = $this->use_gateway();
+        $refund = $this->create_refund(['base_amount' => 10]);
+        $this->assert_statuses($paid, PaymentStatus::PAID, $fulfillment_status);
+
+        $gateway->send_webhook($this->order_id, $refund->id);
+        $this->assert_statuses(OrderStatus::find_by_pair($fulfillment_status, PaymentStatus::PARTIALLY_REFUNDED), PaymentStatus::PARTIALLY_REFUNDED, $fulfillment_status);
+
+        $gateway->send_webhook($this->order_id, $refund->id, RefundStatus::FAILED);
+        $this->assert_statuses($paid, PaymentStatus::PAID, $fulfillment_status);
+    }
+
+    public function test_a_partial_refund_does_not_pay_an_order_that_became_unpaid(): void
+    {
+        $refund = $this->create_refund(['base_amount' => 10]);
+        $this->set_order(['payment_status' => PaymentStatus::UNPAID, 'order_status' => OrderStatus::PENDING]);
+        $this->complete($refund);
+
+        $this->assert_statuses(OrderStatus::PENDING, PaymentStatus::UNPAID, FulfillmentStatus::UNFULFILLED);
+    }
+
+    public function test_an_order_with_the_old_refunded_status_is_paid_again_when_its_refund_fails(): void
+    {
+        $gateway = $this->use_gateway();
+        $refund = $this->create_refund($this->item_refund(2, true));
+        $gateway->send_webhook($this->order_id, $refund->id);
+        $this->set_order(['order_status' => OrderStatus::REFUNDED]);
+
+        $data = $this->assert_api_success($this->request('GET', "orders/{$this->order_id}"))['data'];
+        $this->assertSame(OrderStatus::REFUNDED, $data['status']);
+        $this->assert_api_error($this->request('PATCH', "orders/{$this->order_id}/action", ['action' => 'archive-order']), 422);
+
+        $gateway->send_webhook($this->order_id, $refund->id, RefundStatus::FAILED);
+        $this->assert_statuses(OrderStatus::PAID_UNFULFILLED, PaymentStatus::PAID, FulfillmentStatus::UNFULFILLED);
+        $this->assert_stock(98, 2);
+    }
+
+    public function test_a_partially_refunded_order_is_delivered_and_cancelled_like_a_paid_order(): void
+    {
+        $this->complete($this->create_refund(['base_amount' => 10]));
+        $this->assert_api_success($this->request('PATCH', "orders/{$this->order_id}/action", ['action' => 'mark-as-delivered']));
+        $this->assert_statuses(OrderStatus::PARTIALLY_REFUNDED_DELIVERED, PaymentStatus::PARTIALLY_REFUNDED, FulfillmentStatus::DELIVERED);
+        $this->assert_stock(98, 0);
+
+        $this->order_id = $this->create_order();
+        $this->complete($this->create_refund(['base_amount' => 10]));
+        $this->assert_api_success($this->request('PATCH', "orders/{$this->order_id}/action", ['action' => 'cancel-order']));
+        $this->assert_statuses(OrderStatus::PARTIALLY_REFUNDED_CANCELLED, PaymentStatus::PARTIALLY_REFUNDED, FulfillmentStatus::CANCELLED);
+        $this->assert_stock(98, 0);
+    }
+
+    /**
+     * @dataProvider refunded_amounts
+     */
+    public function test_late_payment_messages_do_not_change_a_refunded_order(int $amount): void
+    {
+        $this->set_order(['paid_at' => '2026-01-01 10:00:00']);
+        $this->complete($this->create_refund(['base_amount' => $amount]));
+        $before = Order::find($this->order_id);
+        $activities = $before->activities()->count();
+
+        $this->assertFalse(OrderManager::mark_payment_as_paid($this->order_id));
+        $this->assertFalse(OrderManager::mark_payment_as_unpaid($this->order_id));
+        $this->assertFalse(OrderManager::mark_payment_as_failed($this->order_id));
+
+        $after = Order::find($this->order_id);
+        $this->assertSame([$before->order_status, $before->payment_status, (string) $before->paid_at], [$after->order_status, $after->payment_status, (string) $after->paid_at]);
+        $this->assertSame($activities, $after->activities()->count());
+    }
+
+    public function refunded_amounts(): array
+    {
+        return ['partial' => [10], 'full' => [100]];
     }
 
     public function test_an_imported_order_with_a_partial_refund_takes_actions(): void
@@ -1179,7 +1264,7 @@ class RefundApiTest extends RestTestCase
 
         $this->assert_stock(100, 0);
         $this->assertSame(0, RefundItem::where('refund_id', $refund->id)->first()->restocked_quantity);
-        $this->assert_statuses(OrderStatus::REFUNDED, PaymentStatus::REFUNDED, FulfillmentStatus::CANCELLED);
+        $this->assert_statuses(OrderStatus::REFUNDED_CANCELLED, PaymentStatus::REFUNDED, FulfillmentStatus::CANCELLED);
     }
 
     public function test_untracked_and_deleted_variants_are_not_restocked(): void
@@ -1316,6 +1401,110 @@ class RefundApiTest extends RestTestCase
 
         $this->complete($refund);
         $this->assertFalse($listed());
+    }
+
+    public function test_a_partially_refunded_order_counts_as_paid_for_the_customer(): void
+    {
+        $customer = Customer::create(['first_name' => 'John', 'email' => 'spent@example.com']);
+        $this->set_order(['customer_id' => $customer->id]);
+        $spent = fn() => array_column($this->assert_api_success($this->request('GET', 'customers', ['limit' => 50]))['data']['results'], 'base_amount_spent', 'id')[$customer->id];
+        $this->assertEquals(110, $spent());
+
+        $refund = $this->create_refund(['base_amount' => 10]);
+        $this->assertEquals(110, $spent());
+
+        $this->complete($refund);
+        $this->assertEquals(100, $spent());
+        $this->assertNull((new CustomerOrderResource($this->order()))->resolve_payment_next_step());
+    }
+
+    public function test_the_customer_amount_spent_leaves_out_completed_refunds(): void
+    {
+        $customer = Customer::create(['first_name' => 'Jane', 'email' => 'net-spent@example.com']);
+        $other = Customer::create(['first_name' => 'Joe', 'email' => 'other-spent@example.com']);
+        $add_order = function (Customer $buyer, string $payment_status, int $base_total, array $refunds = []) {
+            $order = Order::create(['customer_id' => $buyer->id, 'currency_code' => 'USD', 'base_currency_code' => 'USD', 'payment_status' => $payment_status, 'base_total' => $base_total]);
+
+            foreach ($refunds as [$status, $amount]) {
+                Refund::create(['order_id' => $order->id, 'status' => $status, 'base_amount' => $amount, 'invoiced_amount' => $amount]);
+            }
+        };
+
+        // 100 - 20 - 10 = 70. Pending, failed and cancelled refunds do not count.
+        $add_order($customer, PaymentStatus::PARTIALLY_REFUNDED, 10000, [
+            [RefundStatus::COMPLETED, 2000],
+            [RefundStatus::COMPLETED, 1000],
+            [RefundStatus::PENDING, 500],
+            [RefundStatus::FAILED, 500],
+            [RefundStatus::CANCELLED, 500],
+        ]);
+        // All items are refunded, and the shipping of 10 is kept.
+        $add_order($customer, PaymentStatus::REFUNDED, 6000, [[RefundStatus::COMPLETED, 5000]]);
+        // Imported without a refund record.
+        $add_order($customer, PaymentStatus::REFUNDED, 4000);
+        $add_order($customer, PaymentStatus::UNPAID, 3000);
+        $add_order($other, PaymentStatus::PAID, 7500);
+
+        $spent = function (string $direction) use ($customer, $other) {
+            $results = $this->assert_api_success($this->request('GET', 'customers', ['limit' => 50, 'sort_by' => 'base_amount_spent', 'sort_order' => $direction]))['data']['results'];
+
+            return array_intersect_key(array_column($results, 'base_amount_spent', 'id'), [$customer->id => true, $other->id => true]);
+        };
+
+        $this->assertEquals([$customer->id => 80, $other->id => 75], $spent('desc'));
+        $this->assertSame([$customer->id, $other->id], array_keys($spent('desc')));
+        $this->assertSame([$other->id, $customer->id], array_keys($spent('asc')));
+    }
+
+    public function test_the_refund_state_and_its_filters(): void
+    {
+        $listed = fn(array $query) => array_column($this->assert_api_success($this->request('GET', 'orders', $query))['data']['results'], 'refund_state', 'id');
+        $assert_state = function (?string $state) use ($listed) {
+            $this->assertSame($state, $listed([])[$this->order_id]);
+            $this->assertSame($state, $this->assert_api_success($this->request('GET', "orders/{$this->order_id}"))['data']['refund_state']);
+            $this->assertSame($state === RefundStatus::FAILED, array_key_exists($this->order_id, $listed(['status' => OrderListStatus::REFUND_FAILED])));
+        };
+        $assert_state(null);
+
+        $failed = $this->create_refund(['base_amount' => 10]);
+        $assert_state(RefundStatus::PENDING);
+        $failed->update(['status' => RefundStatus::FAILED]);
+        $assert_state(RefundStatus::FAILED);
+
+        $second = $this->create_refund(['base_amount' => 10]);
+        $assert_state(RefundStatus::PENDING);
+        $this->complete($second);
+        $assert_state(null);
+
+        $this->assertArrayHasKey($this->order_id, $listed(['status' => OrderListStatus::PARTIALLY_REFUNDED]));
+        $this->assertArrayHasKey($this->order_id, $listed(['payment_status' => PaymentStatus::PARTIALLY_REFUNDED]));
+        $this->assertArrayNotHasKey($this->order_id, $listed(['status' => OrderListStatus::REFUNDED]));
+
+        $this->complete($this->create_refund(['base_amount' => 90]));
+        $this->assertArrayHasKey($this->order_id, $listed(['status' => OrderListStatus::REFUNDED]));
+        $this->assertArrayNotHasKey($this->order_id, $listed(['status' => OrderListStatus::PARTIALLY_REFUNDED]));
+    }
+
+    public function test_the_order_list_runs_the_same_number_of_queries_for_more_orders(): void
+    {
+        $count = function (): int {
+            global $wpdb;
+            $before = $wpdb->num_queries;
+            $this->assert_api_success($this->request('GET', 'orders'));
+
+            return $wpdb->num_queries - $before;
+        };
+        $this->create_refund(['base_amount' => 10]);
+        $count();
+        $single = $count();
+
+        for ($i = 0; $i < 4; $i++) {
+            $this->order_id = $this->create_order();
+            $this->create_refund(['base_amount' => 10]);
+        }
+
+        $count();
+        $this->assertSame($single, $count());
     }
 
     // Gateway add-ons.

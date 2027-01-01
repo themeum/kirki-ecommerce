@@ -162,7 +162,7 @@ class Razorpay extends PaymentProvider
         $order = OrderManager::find_by_uuid($order_uuid);
         throw_if(!$order, __('Razorpay Error: Order Not Found.', 'kirki-ecommerce-razorpay'));
 
-        if ($order->payment_status === PaymentStatus::PAID) {
+        if (in_array($order->payment_status, PaymentStatus::get_paid_statuses(), true)) {
             return true;
         }
 

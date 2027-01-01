@@ -72,6 +72,7 @@ class OrderResource extends Resource
             'status' => $this->order_status,
             'fulfillment_status' => $this->fulfillment_status,
             'is_refund_initiated' => $this->is_refund_initiated,
+            'refund_state' => $this->get_refund_state(),
             'is_editable' => $this->is_editable(),
             'is_manual' => $this->is_manual,
             'currency_code' => $this->currency_code,

@@ -306,5 +306,158 @@
       "mark-as-paid": "paid_processing",
       "cancel-order": "failed_cancelled"
     }
+  },
+  "partially_refunded_unfulfilled": {
+    "fulfillment_status": "unfulfilled",
+    "payment_status": "partially_refunded",
+    "fulfillment_actions": [
+      "mark-as-processing",
+      "mark-as-shipped",
+      "mark-as-hold",
+      "mark-as-delivered"
+    ],
+    "payment_actions": [],
+    "order_actions": [
+      "cancel-order"
+    ],
+    "transitions": {
+      "mark-as-processing": "partially_refunded_processing",
+      "cancel-order": "partially_refunded_cancelled",
+      "mark-as-shipped": "partially_refunded_shipped",
+      "mark-as-hold": "partially_refunded_on_hold",
+      "mark-as-delivered": "partially_refunded_delivered"
+    }
+  },
+  "partially_refunded_processing": {
+    "fulfillment_status": "processing",
+    "payment_status": "partially_refunded",
+    "fulfillment_actions": [
+      "cancel-fulfillment",
+      "mark-as-shipped",
+      "mark-as-hold",
+      "mark-as-delivered"
+    ],
+    "payment_actions": [],
+    "order_actions": [
+      "cancel-order"
+    ],
+    "transitions": {
+      "mark-as-shipped": "partially_refunded_shipped",
+      "cancel-order": "partially_refunded_cancelled",
+      "mark-as-hold": "partially_refunded_on_hold",
+      "mark-as-delivered": "partially_refunded_delivered",
+      "cancel-fulfillment": "partially_refunded_unfulfilled"
+    }
+  },
+  "partially_refunded_on_hold": {
+    "fulfillment_status": "on-hold",
+    "payment_status": "partially_refunded",
+    "fulfillment_actions": [
+      "resume-fulfillment",
+      "cancel-fulfillment",
+      "mark-as-shipped",
+      "mark-as-delivered"
+    ],
+    "payment_actions": [],
+    "order_actions": [
+      "cancel-order"
+    ],
+    "transitions": {
+      "resume-fulfillment": "partially_refunded_processing",
+      "cancel-fulfillment": "partially_refunded_unfulfilled",
+      "cancel-order": "partially_refunded_cancelled",
+      "mark-as-delivered": "partially_refunded_delivered",
+      "mark-as-shipped": "partially_refunded_shipped"
+    }
+  },
+  "partially_refunded_shipped": {
+    "fulfillment_status": "shipped",
+    "payment_status": "partially_refunded",
+    "fulfillment_actions": [
+      "mark-as-delivered"
+    ],
+    "payment_actions": [],
+    "order_actions": [],
+    "transitions": {
+      "mark-as-delivered": "partially_refunded_delivered"
+    }
+  },
+  "partially_refunded_delivered": {
+    "fulfillment_status": "delivered",
+    "payment_status": "partially_refunded",
+    "fulfillment_actions": [],
+    "payment_actions": [],
+    "order_actions": [
+      "archive-order"
+    ],
+    "transitions": {}
+  },
+  "partially_refunded_cancelled": {
+    "fulfillment_status": "cancelled",
+    "payment_status": "partially_refunded",
+    "fulfillment_actions": [],
+    "payment_actions": [],
+    "order_actions": [],
+    "transitions": {}
+  },
+  "refunded_unfulfilled": {
+    "fulfillment_status": "unfulfilled",
+    "payment_status": "refunded",
+    "fulfillment_actions": [],
+    "payment_actions": [],
+    "order_actions": [
+      "archive-order"
+    ],
+    "transitions": {}
+  },
+  "refunded_processing": {
+    "fulfillment_status": "processing",
+    "payment_status": "refunded",
+    "fulfillment_actions": [],
+    "payment_actions": [],
+    "order_actions": [
+      "archive-order"
+    ],
+    "transitions": {}
+  },
+  "refunded_on_hold": {
+    "fulfillment_status": "on-hold",
+    "payment_status": "refunded",
+    "fulfillment_actions": [],
+    "payment_actions": [],
+    "order_actions": [
+      "archive-order"
+    ],
+    "transitions": {}
+  },
+  "refunded_shipped": {
+    "fulfillment_status": "shipped",
+    "payment_status": "refunded",
+    "fulfillment_actions": [],
+    "payment_actions": [],
+    "order_actions": [
+      "archive-order"
+    ],
+    "transitions": {}
+  },
+  "refunded_delivered": {
+    "fulfillment_status": "delivered",
+    "payment_status": "refunded",
+    "fulfillment_actions": [],
+    "payment_actions": [],
+    "order_actions": [
+      "archive-order"
+    ],
+    "transitions": {}
+  },
+  "refunded_cancelled": {
+    "fulfillment_status": "cancelled",
+    "payment_status": "refunded",
+    "fulfillment_actions": [],
+    "payment_actions": [],
+    "order_actions": [
+      "archive-order"
+    ],
+    "transitions": {}
   }
 }

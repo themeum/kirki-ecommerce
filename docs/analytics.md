@@ -187,7 +187,7 @@ symbol, symbol position and separators:
 ## 3. What is counted
 
 - **Paid orders (sales orders).** An order whose payment status is paid,
-  refunding or refunded. A sale is dated by the day the order was paid. If an
+  partially refunded, refunding or refunded. A sale is dated by the day the order was paid. If an
   order has no paid date, the day it was created is used. A cash on delivery
   order created on Oct 1 and paid on Oct 5 is a sale on Oct 5.
 - **Placed orders.** Every order whose payment status is not failed. Unpaid and

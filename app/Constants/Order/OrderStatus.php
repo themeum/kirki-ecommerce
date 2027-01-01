@@ -39,21 +39,29 @@ final class OrderStatus
     const FAILED_SHIPPED = 'failed_shipped';
     const FAILED_DELIVERED = 'failed_delivered';
     const FAILED_ON_HOLD = 'failed_on_hold';
-    const REFUND_REQUESTED = 'refund_requested';
-    const REFUND_IN_PROGRESS = 'refund_in_progress';
+    const PARTIALLY_REFUNDED_UNFULFILLED = 'partially_refunded_unfulfilled';
+    const PARTIALLY_REFUNDED_PROCESSING = 'partially_refunded_processing';
+    const PARTIALLY_REFUNDED_ON_HOLD = 'partially_refunded_on_hold';
+    const PARTIALLY_REFUNDED_SHIPPED = 'partially_refunded_shipped';
+    const PARTIALLY_REFUNDED_DELIVERED = 'partially_refunded_delivered';
+    const PARTIALLY_REFUNDED_CANCELLED = 'partially_refunded_cancelled';
+    const REFUNDED_UNFULFILLED = 'refunded_unfulfilled';
+    const REFUNDED_PROCESSING = 'refunded_processing';
+    const REFUNDED_ON_HOLD = 'refunded_on_hold';
+    const REFUNDED_SHIPPED = 'refunded_shipped';
+    const REFUNDED_DELIVERED = 'refunded_delivered';
+    const REFUNDED_CANCELLED = 'refunded_cancelled';
+
+    /** @deprecated 1.1.1 Use the REFUNDED_* status of the fulfillment status. Orders from earlier versions still have it. */
     const REFUNDED = 'refunded';
-    const REFUND_DECLINED = 'refund_declined';
-    const RETURNED_PENDING_REFUND = 'returned_pending_refund';
-    const REFUNDED_PARTIALLY = 'refunded_partially';
 
     /**
      * Get the order lifecycle state machine, shared with the frontend.
      *
      * Loaded from the order-state-matrix.json resource, keyed by order status.
      *
-     * The refund statuses (REFUND_REQUESTED, REFUND_IN_PROGRESS, REFUNDED, REFUND_DECLINED,
-     * RETURNED_PENDING_REFUND, REFUNDED_PARTIALLY) are not part of this matrix, so an order
-     * in one of them allows no order action (see PerformOrderAction::guard()).
+     * The deprecated status REFUNDED is not part of this matrix, so an order with it allows no
+     * order action (see PerformOrderAction::guard()).
      *
      * @since 1.0.0
      *
@@ -131,12 +139,19 @@ final class OrderStatus
             self::FAILED_SHIPPED        => __('Failed (Shipped)', 'kirki-ecommerce'),
             self::FAILED_DELIVERED      => __('Failed (Delivered)', 'kirki-ecommerce'),
             self::FAILED_ON_HOLD        => __('On Hold (Failed)', 'kirki-ecommerce'),
-            self::REFUND_REQUESTED      => __('Refund Requested', 'kirki-ecommerce'),
-            self::REFUND_IN_PROGRESS    => __('Refund in Progress', 'kirki-ecommerce'),
+            self::PARTIALLY_REFUNDED_UNFULFILLED => __('Partially Refunded (Unfulfilled)', 'kirki-ecommerce'),
+            self::PARTIALLY_REFUNDED_PROCESSING => __('Partially Refunded (Processing)', 'kirki-ecommerce'),
+            self::PARTIALLY_REFUNDED_ON_HOLD => __('Partially Refunded (On Hold)', 'kirki-ecommerce'),
+            self::PARTIALLY_REFUNDED_SHIPPED => __('Partially Refunded (Shipped)', 'kirki-ecommerce'),
+            self::PARTIALLY_REFUNDED_DELIVERED => __('Partially Refunded (Delivered)', 'kirki-ecommerce'),
+            self::PARTIALLY_REFUNDED_CANCELLED => __('Partially Refunded (Cancelled)', 'kirki-ecommerce'),
+            self::REFUNDED_UNFULFILLED => __('Refunded (Unfulfilled)', 'kirki-ecommerce'),
+            self::REFUNDED_PROCESSING => __('Refunded (Processing)', 'kirki-ecommerce'),
+            self::REFUNDED_ON_HOLD => __('Refunded (On Hold)', 'kirki-ecommerce'),
+            self::REFUNDED_SHIPPED => __('Refunded (Shipped)', 'kirki-ecommerce'),
+            self::REFUNDED_DELIVERED => __('Refunded (Delivered)', 'kirki-ecommerce'),
+            self::REFUNDED_CANCELLED => __('Refunded (Cancelled)', 'kirki-ecommerce'),
             self::REFUNDED              => __('Refunded', 'kirki-ecommerce'),
-            self::REFUND_DECLINED       => __('Refund Declined', 'kirki-ecommerce'),
-            self::RETURNED_PENDING_REFUND => __('Returned (Pending Refund)', 'kirki-ecommerce'),
-            self::REFUNDED_PARTIALLY    => __('Refunded (Partially)', 'kirki-ecommerce'),
         ];
     }
 

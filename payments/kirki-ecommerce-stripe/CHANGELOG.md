@@ -10,6 +10,7 @@
 - Fixed: A failed or cancelled refund stayed pending.
 - Fixed: A completed refund that Stripe later reports as failed now becomes failed. The order status and the stock change back.
 - Requires Kirki eCommerce 1.1.1.
+- A late payment message no longer changes an order that is partially or fully refunded.
 
 ## 1.0.1
 

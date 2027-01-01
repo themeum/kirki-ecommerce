@@ -394,7 +394,7 @@ class OrderMapper
             case WooCommerceOrderStatus::CANCELLED:
                 return $this->status_set($paid ? OrderStatus::PAID_CANCELLED : OrderStatus::UNPAID_CANCELLED, $paid ? PaymentStatus::PAID : PaymentStatus::UNPAID, FulfillmentStatus::CANCELLED);
             case WooCommerceOrderStatus::REFUNDED:
-                return $this->status_set(OrderStatus::REFUNDED, PaymentStatus::REFUNDED, FulfillmentStatus::CANCELLED);
+                return $this->status_set(OrderStatus::REFUNDED_CANCELLED, PaymentStatus::REFUNDED, FulfillmentStatus::CANCELLED);
             case WooCommerceOrderStatus::FAILED:
                 return $this->status_set(OrderStatus::FAILED_UNFULFILLED, PaymentStatus::FAILED, FulfillmentStatus::UNFULFILLED);
             case WooCommerceOrderStatus::PENDING:

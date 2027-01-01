@@ -486,7 +486,7 @@ class OrderService
     /**
      * Mark an order's refund as completed.
      *
-     * Sets the order status and the payment status to refunded, but only when it has a pending or completed refund.
+     * Sets the payment status to refunded, and the order status that goes with it, but only when it has a pending or completed refund.
      * The fulfillment status stays, because a refund neither cancels the order nor returns the goods.
      *
      * @since 1.0.0
@@ -502,9 +502,24 @@ class OrderService
             return false;
         }
 
+        return $this->update_payment_status($order, PaymentStatus::REFUNDED);
+    }
+
+    /**
+     * Set the payment status of an order, and the order status of its fulfillment and payment status.
+     *
+     * @since 1.1.1
+     *
+     * @param Order  $order          Order.
+     * @param string $payment_status PaymentStatus value.
+     * @return bool True when the order was updated.
+     * @throws \Exception When no order status matches the two statuses.
+     */
+    public function update_payment_status(Order $order, string $payment_status)
+    {
         return (bool) $order->update([
-            'payment_status' => PaymentStatus::REFUNDED,
-            'order_status' => OrderStatus::REFUNDED,
+            'payment_status' => $payment_status,
+            'order_status' => OrderStatus::find_by_pair($order->fulfillment_status, $payment_status),
         ]);
     }
 
@@ -657,7 +672,8 @@ class OrderService
                     $query->or_where('customer_email', $email);
                 }
             })
-            ->where_not_in('order_status', [OrderStatus::FAILED_CANCELLED, OrderStatus::REFUNDED])
+            ->where('order_status', '!=', OrderStatus::FAILED_CANCELLED)
+            ->where('payment_status', '!=', PaymentStatus::REFUNDED)
             ->when(!empty($exclude_order_id), fn(QueryBuilder $query) => $query->where('id', '!=', $exclude_order_id))
             ->count();
     }

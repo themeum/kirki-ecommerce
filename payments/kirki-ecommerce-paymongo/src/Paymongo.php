@@ -181,7 +181,7 @@ class Paymongo extends PaymentProvider
             $order = OrderManager::find_by_uuid($order_uuid);
             throw_if(!$order, __('Webhook error: Order Not Found.', 'kirki-ecommerce-paymongo'));
 
-            if (PaymentStatus::PAID === $order->payment_status) {
+            if (in_array($order->payment_status, PaymentStatus::get_paid_statuses(), true)) {
                 return true;
             }
 

@@ -47,14 +47,15 @@ shipping. All routes need an admin user.
    { "action": "complete" }
    ```
 
-   A gateway with a refund webhook or a refund check completes the refund itself.
+   A gateway with a refund webhook or a refund check completes the refund itself. The order
+   is now `partially_refunded`.
 
 ---
 
 ## 2. What can be refunded
 
-An order can be refunded when its `payment_status` is `paid` or `refunded`, and money is
-left. The fulfillment status does not matter: an unfulfilled, shipped, delivered or
+An order can be refunded when its `payment_status` is `paid`, `partially_refunded` or `refunded`,
+and money is left. The fulfillment status does not matter: an unfulfilled, shipped, delivered or
 cancelled order can be refunded.
 
 One request makes one kind of refund:
@@ -125,7 +126,7 @@ request ──> pending ──> completed ──> failed or cancelled (late gate
 |---|---|---|
 | Request | Merchant | The refund is recorded, and a job sends it to the gateway if the gateway supports refunds. The order does not change. |
 | Update | Gateway | The gateway reference changes. |
-| Complete | Merchant or gateway | Stock changes (section 5). After a full refund, the order becomes refunded. |
+| Complete | Merchant or gateway | Stock changes (section 5). The order becomes partially refunded, or refunded after a full refund. |
 | Fail | Gateway | The refund stays in the list as failed, and the timeline shows the reason. The amount and the units are refundable again. |
 | Cancel | Merchant or gateway | The refund stays in the list as cancelled. The amount and the units are refundable again. |
 
@@ -142,16 +143,42 @@ user. Customers do not see refund entries.
   refund becomes completed, with its stock change. A merchant cannot change a cancelled or failed
   refund.
 - **A gateway can take back a completed refund.** If the gateway reports that a completed refund
-  failed or was cancelled, the store follows it. The amount and the units are refundable again. A
-  refunded order goes back to `paid`, with the order status it had before. Section 5 tells what
-  happens to the stock.
+  failed or was cancelled, the store follows it. The amount and the units are refundable again. The
+  order goes back to `partially_refunded` when another refund is completed, and to `paid` when none
+  is. Section 5 tells what happens to the stock.
 - **The gateway call runs in the background.** It runs one time only, because a second call could
   pay twice. If you cancel the refund before the job runs, the gateway never gets it.
-- **Order status.** A partial refund changes no status, and you can still ship or deliver the
-  order. A full refund sets `order_status` and `payment_status` to `refunded`. The
-  fulfillment status stays as it was. The order is **not** cancelled, its coupon use is not
-  given back, and it takes no more order actions.
-- **"Refund requested" in the order list** shows the orders with a pending refund.
+- **Order status.** A completed refund sets `payment_status` and `order_status`. The fulfillment
+  status stays as it was, and it is a part of the order status:
+
+  | Completed refunds | `payment_status` | `order_status` | Order actions |
+  |---|---|---|---|
+  | None | `paid` | For example `paid_shipped` | All |
+  | A part of the items, or only shipping | `partially_refunded` | `partially_refunded_shipped` | The same as for a paid order |
+  | All items | `refunded` | `refunded_shipped` | Archive only |
+
+  The last part is `unfulfilled`, `processing`, `on_hold`, `shipped`, `delivered` or `cancelled`.
+  A refund does **not** cancel the order and does not give back its coupon use.
+- **A partially refunded order counts as paid** in the reports and in "Orders to ship".
+- **The amount spent of a customer leaves out completed refunds.** An order of 100.00 with a
+  completed refund of 20.00 counts as 80.00. Pending, failed and cancelled refunds do not count.
+  An imported refunded order without a refund record counts as 0.00.
+- **Late payment messages do not change a refunded order.** When money was refunded, a gateway
+  message that the payment is paid, unpaid or failed is ignored. This also applies to a lost
+  dispute in Stripe: the order stays partially refunded.
+- **Orders with the status `refunded`.** Before 1.1.1 a full refund and a WooCommerce import set this
+  order status. Such an order still shows as refunded and takes no order actions.
+
+**In the order list API,** `refund_state` tells about a pending or failed refund (section 6), and these
+filters find the orders. The order list screen does not offer `refund-failed` and
+`partially-refunded` yet.
+
+| Filter | Value of `status` | Orders |
+|---|---|---|
+| Refund requested | `refund-requested` | A refund is pending |
+| Refund failed | `refund-failed` | The newest refund failed, and none is pending |
+| Partially refunded | `partially-refunded` | The payment status is `partially_refunded` |
+| Refunded | `refunded` | The payment status is `refunded` |
 
 ---
 
@@ -241,6 +268,7 @@ The write routes return the order. Each entry of `refunds` has `items`, and the 
 | `refunds[].status` | `pending`, `completed`, `cancelled` or `failed` |
 | `refunds[].reason_type` | One of the values in section 2, or `null` |
 | `refunds[].items[]` | `type` (`order_item`, `shipping`, `custom`), `order_item_id`, `quantity`, `invoiced_amount_money_object`, `should_restock`, `restocked_quantity`. Empty for an imported refund |
+| `refund_state` | `pending` when a refund is pending, `failed` when the newest refund failed and none is pending, or `null`. The order list has it too |
 | `refund_summary.refund_status` | `none`, `partial` or `full`. Counts completed refunds only |
 | `refund_summary.invoiced_refunded_money_object` | Completed refunds |
 | `refund_summary.invoiced_pending_money_object` | Pending refunds |
@@ -325,6 +353,8 @@ webhook secret in the Stripe settings and save.
   pending until the gateway or the merchant completes it.
 - **Shipping is not needed for a full refund.** WooCommerce sets an order to refunded when
   nothing is left to refund. Here it happens when all items are refunded.
+- **A partial refund has its own status.** WooCommerce keeps the order status. Here the payment
+  status becomes partially refunded.
 - **Restock happens later.** WooCommerce restocks when you make the refund. Here it happens on
   completion, and one choice covers all selected items.
 - **No free amounts for one line.** You select units, and the store calculates the amount. For

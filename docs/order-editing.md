@@ -79,7 +79,7 @@ An order can be edited only when **all** of these are true:
 
 So these orders cannot be edited:
 - paid orders
-- orders that are refunding or refunded
+- orders that are refunding, partially refunded or refunded
 - cancelled orders
 - orders that are shipped, delivered or returned (also unpaid ones, for
   example cash on delivery)

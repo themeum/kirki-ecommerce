@@ -508,8 +508,8 @@ shipped yet**.
 ## 10. Customers
 
 Go to **eCommerce → Customers**. This page lists your customers with their
-number of orders, amount spent and last order date. Use the filter to find
-customers by country or city.
+number of orders, amount spent and last order date. The amount spent leaves out
+completed refunds. Use the filter to find customers by country or city.
 
 Customers are added automatically when they register or place an order. A
 customer's earlier guest orders are joined to their account.

@@ -8,6 +8,7 @@
 - Fixed: A refund can be tried again after a failed refund, and is not paid twice.
 - Fixed: A completed refund that Mercado Pago later reports as failed now becomes failed. The order status and the stock change back.
 - Requires Kirki eCommerce 1.1.1.
+- A late payment message no longer changes an order that is partially or fully refunded.
 
 ## 1.0.0
 

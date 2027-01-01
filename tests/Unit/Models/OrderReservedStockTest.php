@@ -33,6 +33,8 @@ class OrderReservedStockTest extends TestCase
             'shipped and paid' => [$state(FulfillmentStatus::SHIPPED, PaymentStatus::PAID), true],
             'delivered and unpaid' => [$state(FulfillmentStatus::DELIVERED, PaymentStatus::UNPAID), true],
             'delivered and paid' => [$state(FulfillmentStatus::DELIVERED, PaymentStatus::PAID), false],
+            'shipped and partially refunded' => [$state(FulfillmentStatus::SHIPPED, PaymentStatus::PARTIALLY_REFUNDED), true],
+            'delivered and partially refunded' => [$state(FulfillmentStatus::DELIVERED, PaymentStatus::PARTIALLY_REFUNDED), false],
             'cancelled' => [$state(FulfillmentStatus::CANCELLED, PaymentStatus::PAID), false],
             'returned' => [$state(FulfillmentStatus::RETURNED, PaymentStatus::PAID), false],
             'unfulfilled and refunded' => [$state(FulfillmentStatus::UNFULFILLED, PaymentStatus::REFUNDED), false],

@@ -985,7 +985,7 @@ class Afterpay extends PaymentProvider
      */
     protected function is_settled(Order $order): bool
     {
-        return in_array($order->payment_status, [PaymentStatus::PAID, PaymentStatus::REFUNDING, PaymentStatus::REFUNDED], true);
+        return in_array($order->payment_status, PaymentStatus::get_paid_statuses(), true);
     }
 
     /**

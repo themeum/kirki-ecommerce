@@ -9,3 +9,4 @@
 
 ## 1.0.0
 - First release.
+- A late payment message no longer changes an order that is partially or fully refunded.

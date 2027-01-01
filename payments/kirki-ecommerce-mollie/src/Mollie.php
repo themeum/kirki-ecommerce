@@ -173,7 +173,7 @@ class Mollie extends PaymentProvider
             }
 
             $order = OrderManager::find($order_id);
-            if ($order->payment_status === PaymentStatus::PAID) {
+            if (in_array($order->payment_status, PaymentStatus::get_paid_statuses(), true)) {
                 return false;
             }
 

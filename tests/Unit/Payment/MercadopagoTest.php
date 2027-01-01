@@ -587,6 +587,7 @@ class MercadopagoTest extends TestCase
     public function settled_statuses(): array
     {
         return [
+            'partially refunded' => [PaymentStatus::PARTIALLY_REFUNDED],
             'refunding' => [PaymentStatus::REFUNDING],
             'refunded' => [PaymentStatus::REFUNDED],
         ];

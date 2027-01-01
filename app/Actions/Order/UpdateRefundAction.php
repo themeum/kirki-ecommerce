@@ -4,7 +4,6 @@ namespace Kirki\Ecommerce\App\Actions\Order;
 
 defined('ABSPATH') || exit;
 
-use Kirki\Ecommerce\App\Constants\Order\OrderStatus;
 use Kirki\Ecommerce\App\Constants\Order\PaymentStatus;
 use Kirki\Ecommerce\App\Constants\Order\RefundStatus;
 use Kirki\Ecommerce\App\DTO\Refund\UpdateRefundPayloadDTO;
@@ -191,7 +190,7 @@ class UpdateRefundAction
     }
 
     /**
-     * Restock the units of a refund that was just completed, and mark the order when it is fully refunded.
+     * Restock the units of a refund that was just completed, and mark the order as partially or fully refunded.
      *
      * @since 1.1.1
      *
@@ -207,6 +206,10 @@ class UpdateRefundAction
         $order = $this->order_service->find_order_or_fail($order->id);
 
         if (!$this->refund_service->is_fully_refunded($order)) {
+            if ($order->payment_status === PaymentStatus::PAID) {
+                $this->order_service->update_payment_status($order, PaymentStatus::PARTIALLY_REFUNDED);
+            }
+
             OrderActivity::partially_refunded($order, $refund, $restocked_quantity);
             return;
         }
@@ -229,14 +232,12 @@ class UpdateRefundAction
      */
     protected function unsettle(Order $order, Refund $refund): string
     {
-        $is_reopened = $order->payment_status === PaymentStatus::REFUNDED
-            && !$this->refund_service->is_fully_refunded($this->order_service->find_order_or_fail($order->id));
+        $current_order = $this->order_service->find_order_or_fail($order->id);
+        $payment_status = $this->refund_service->get_payment_status($current_order);
+        $is_reopened = $order->payment_status === PaymentStatus::REFUNDED && $payment_status !== PaymentStatus::REFUNDED;
 
-        if ($is_reopened) {
-            $this->order_service->partial_update_order($order->id, [
-                'payment_status' => PaymentStatus::PAID,
-                'order_status' => OrderStatus::find_by_pair($order->fulfillment_status, PaymentStatus::PAID),
-            ]);
+        if ($is_reopened || $order->payment_status === PaymentStatus::PARTIALLY_REFUNDED) {
+            $this->order_service->update_payment_status($current_order, $payment_status);
         }
 
         $quantity = $this->inventory_service->reverse_refund($this->order_service->find_order_or_fail($order->id), $refund, $is_reopened);

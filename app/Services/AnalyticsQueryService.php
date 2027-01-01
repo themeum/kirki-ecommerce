@@ -788,7 +788,7 @@ class AnalyticsQueryService
     }
 
     /**
-     * Get the SQL that limits orders to sales orders (paid, refunding or refunded).
+     * Get the SQL that limits orders to sales orders (paid, partially refunded, refunding or refunded).
      *
      * @since 1.0.0
      *
@@ -798,7 +798,7 @@ class AnalyticsQueryService
      */
     protected function sales_status_sql(string $alias)
     {
-        return sprintf("%s.payment_status IN ('%s', '%s', '%s')", $alias, PaymentStatus::PAID, PaymentStatus::REFUNDING, PaymentStatus::REFUNDED);
+        return sprintf("%s.payment_status IN ('%s')", $alias, implode("', '", PaymentStatus::get_paid_statuses()));
     }
 
     /**

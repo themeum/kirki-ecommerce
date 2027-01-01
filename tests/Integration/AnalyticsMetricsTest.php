@@ -1478,6 +1478,7 @@ class AnalyticsMetricsTest extends RestTestCase
     {
         return [
             'paid' => [PaymentStatus::PAID, true, true],
+            'partially refunded' => [PaymentStatus::PARTIALLY_REFUNDED, true, true],
             'refunding' => [PaymentStatus::REFUNDING, true, true],
             'refunded' => [PaymentStatus::REFUNDED, true, true],
             'unpaid' => [PaymentStatus::UNPAID, false, true],

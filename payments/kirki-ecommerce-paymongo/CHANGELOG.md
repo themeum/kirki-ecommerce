@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3
+
+- A late payment message no longer changes an order that is partially or fully refunded.
+- Requires Kirki eCommerce 1.1.1.
+
 ## 1.0.2
 
 - Renamed the plugin slug to kirki-ecommerce-paymongo. Kirki eCommerce moves an installed kirki-paymongo plugin to the new slug.
