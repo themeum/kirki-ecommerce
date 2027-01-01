@@ -709,6 +709,27 @@
 			"title": "Collection",
 			"properties": {
 				"tag": "div",
+				"visibilityConditions": [
+					[
+						{
+							"field": {
+								"value": "reviews_enabled",
+								"title": "Reviews enabled",
+								"group": "kirki_ecommerce_review_access",
+								"groupTitle": "Reviews"
+							},
+							"operator": {
+								"value": "true",
+								"title": "✔ True"
+							},
+							"operand": {
+								"value": "",
+								"title": ""
+							},
+							"source": "kirki-ecommerce"
+						}
+					]
+				],
 				"dynamicContent": {
 					"type": "kirki_ecommerce_reviews",
 					"collectionType": "kirki_ecommerce_reviews",

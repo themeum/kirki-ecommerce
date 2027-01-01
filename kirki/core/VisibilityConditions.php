@@ -14,6 +14,7 @@ defined('ABSPATH') || exit;
  *
  * - Inside a review item (ReviewCollection): is_verified, has_reply, is_mine, is_pending (the visitor's own review
  *   waits for approval).
+ * - On the product page or in a review item: reviews_enabled (the store allows product reviews).
  * - On the product page or in a review item: can_review, has_own_review, login_required, has_open_order (the
  *   visitor's eligibility for the page's product, ReviewResource::eligibility()).
  *
@@ -25,7 +26,7 @@ class VisibilityConditions
 
     protected const REVIEW_FIELDS = ['is_verified', 'has_reply', 'is_mine', 'is_pending'];
 
-    protected const ACCESS_FIELDS = ['can_review', 'has_own_review', 'login_required', 'has_open_order'];
+    protected const ACCESS_FIELDS = ['reviews_enabled', 'can_review', 'has_own_review', 'login_required', 'has_open_order'];
 
     /**
      * @param array $conditions      Field groups: group => ['title' => string, 'fields' => array[]].
@@ -44,6 +45,7 @@ class VisibilityConditions
             'has_reply'             => __('Has a store reply', 'kirki-ecommerce'),
             'is_mine'               => __('Written by the visitor', 'kirki-ecommerce'),
             'is_pending'            => __('Waiting for approval', 'kirki-ecommerce'),
+            'reviews_enabled'       => __('Reviews enabled', 'kirki-ecommerce'),
             'can_review'            => __('Visitor can write a review', 'kirki-ecommerce'),
             'has_own_review'        => __('Visitor has a review', 'kirki-ecommerce'),
             'login_required'        => __('Visitor must log in to review', 'kirki-ecommerce'),
@@ -95,6 +97,10 @@ class VisibilityConditions
         }
         if (!in_array($field, static::ACCESS_FIELDS, true)) {
             return null;
+        }
+
+        if ('reviews_enabled' === $field) {
+            return ReviewResource::is_available();
         }
 
         $eligibility = ReviewResource::eligibility((int) ($options['kirki_ecommerce_product']['id'] ?? 0));

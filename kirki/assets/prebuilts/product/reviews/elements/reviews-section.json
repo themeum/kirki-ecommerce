@@ -1284,7 +1284,28 @@
 			"name": "div",
 			"title": "Div",
 			"properties": {
-				"tag": "section"
+				"tag": "section",
+				"visibilityConditions": [
+					[
+						{
+							"field": {
+								"value": "reviews_enabled",
+								"title": "Reviews enabled",
+								"group": "kirki_ecommerce_review_access",
+								"groupTitle": "Reviews"
+							},
+							"operator": {
+								"value": "true",
+								"title": "✔ True"
+							},
+							"operand": {
+								"value": "",
+								"title": ""
+							},
+							"source": "kirki-ecommerce"
+						}
+					]
+				]
 			},
 			"className": "",
 			"source": "kirki",
