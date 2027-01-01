@@ -34,7 +34,18 @@ sandbox check tasks. Do not guess.
   `/billplz_payment_faker/faker/<id>/success`). Script it with `curl` and a
   cookie jar, so you can test return, failure and retry for real.
 - Can you read the docs at all? Some docs sites answer HTTP 403 to every
-  automated fetch (`developer.revolut.com`). Then look for the gateway's official
+  automated fetch (`developer.revolut.com`, `developers.splitit.com`). **Do not go around the block**
+  with a VPN, a proxy or a spoofed browser: it is the vendor's access control. Use these sources, in
+  this order, and write the source of every fact in `design.md`: the vendor's official SDK repository
+  on GitHub (generated SDKs list every model, enum and path); the vendor's own WordPress.org plugin
+  (`downloads.wordpress.org/plugin/<slug>.latest-stable.zip`: its bundled SDK shows the newest API
+  version, and its code shows how the vendor itself handles returns and webhooks); public Wayback
+  Machine copies (`web.archive.org/web/<timestamp>id_/<url>` gives the raw page; read `llms.txt`
+  for the page list; the archive can be offline); and, last, the official OpenAPI files. Do not trust
+  OpenAPI files from API directories such as `apis.io`: the Splitit ones disagreed with the real SDK.
+  A vendor can have two API versions at once (Splitit v3 and v4), and the docs archive may hold only
+  the old one. Say which version each fact is from.
+- Official OpenAPI files, when the docs site blocks you: look for the gateway's official
   OpenAPI files (Revolut: `github.com/revolut-engineering/revolut-openapi`, read
   with a small JSON script), and read the gateway's own WordPress.org plugin for
   details such as the webhook signature. Mark the source of each fact, and make

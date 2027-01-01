@@ -1,0 +1,29 @@
+info:
+  name: Splitit
+  type: http
+  seq: 27
+  tags:
+    - online-payments
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/online-payments/splitit"
+  body:
+    type: json
+    data: |-
+      {
+        "data": {
+          "client_id": "your-sandbox-api-client-id",
+          "client_secret": "your-sandbox-api-client-secret",
+          "api_key": "your-sandbox-terminal-api-key",
+          "sandbox": true
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
