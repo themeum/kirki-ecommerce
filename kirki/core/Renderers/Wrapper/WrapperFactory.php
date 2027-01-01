@@ -36,7 +36,7 @@ class WrapperFactory
         'mini-wishlist'            => MiniWishlistWrapper::class,
         'login-prompt-overlay'     => LoginPromptOverlayWrapper::class,
         'delete-review'            => EcomWrapper::class,
-        'review-form-popup'        => EcomWrapper::class,
+        'review-form-popup'        => ReviewFormPopupWrapper::class,
         'rating'                   => RatingWrapper::class,
         'rating-count'             => RatingCountWrapper::class,
         'filter-category'          => FilterWrapper::class,

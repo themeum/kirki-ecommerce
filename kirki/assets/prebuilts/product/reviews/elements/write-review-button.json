@@ -138,7 +138,8 @@
 					"type": "button"
 				},
 				"settings": {
-					"state": "write"
+					"state": "write",
+					"popup": "review-form-popup"
 				}
 			},
 			"className": "",

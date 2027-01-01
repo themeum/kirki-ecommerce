@@ -2,8 +2,11 @@
  * Sends every kirki-ecom-form (core/Renderers/Form/) as JSON to its data-endpoint, with the REST nonce.
  * The browser checks the rules the server put on the inputs first; a 422 answer puts the server's
  * messages (errors keyed by field) in the field-error metas. With data-body ({key, item, root}, see
- * EcomForm::body()) the fields are sent inside a list, {key: [{...fields, ...item}], ...root fields}. data-form-state items show the state:
- * default, submitting, success or fail. A field with a design per state (data-field-state blocks) shows its error
+ * EcomForm::body()) the fields are sent inside a list, {key: [{...fields, ...item}], ...root fields}. data-form-state items (FormInstance)
+ * show the state: default, submitting, success or fail. They are inside the form: in the form asset default holds the
+ * buttons; in the review-form asset (the form of review-form-popup and of its inline variant) default holds the fields,
+ * and submitting a disabled copy of them, filled with the typed values (fillSubmittingForm). An element of the form
+ * outside the states with data-form-show ("default submitting") shows only in those states. A field with a design per state (data-field-state blocks) shows its error
  * blocks while it is invalid (setFieldState). After a success the form dispatches FORM_EVENTS.SUBMITTED.
  */
 import { FORM_EVENTS } from '../../customEvents';
@@ -14,20 +17,39 @@ const { __, sprintf } = window.wp.i18n;
 
 const FORM_SELECTOR = 'form[kirki-ecom-form]';
 
+/** The global asset (popup) a form is in, or null. */
+const getAsset = (element) => element?.closest?.(`[${ASSET_ATTRIBUTE}]`) || null;
+
+/** A form button's form: the states, with their buttons, are inside it. */
+const getForm = (button) => button.closest(FORM_SELECTOR);
+
+/** Shows one state of the form (its data-form-state items). */
 const setState = (form, state) => {
-	form.querySelectorAll('[data-form-state]').forEach((item) => {
-		if (item.dataset.formState === state) {
-			item.removeAttribute('data-element_hide');
-		} else {
-			item.setAttribute('data-element_hide', 'true');
-		}
-	});
+	const items = [...form.querySelectorAll('[data-form-state]')];
+	if (items.some((item) => item.dataset.formState === state)) {
+		items.forEach((item) => {
+			if (item.dataset.formState === state) {
+				item.removeAttribute('data-element_hide');
+			} else {
+				item.setAttribute('data-element_hide', 'true');
+			}
+		});
+		// An element outside the states shows only in the states its data-form-show lists, e.g. "default submitting".
+		form.querySelectorAll('[data-form-show]').forEach((element) => {
+			if (element.dataset.formShow.split(/\s+/).includes(state)) {
+				element.removeAttribute('data-element_hide');
+			} else {
+				element.setAttribute('data-element_hide', 'true');
+			}
+		});
+	}
 	form.setAttribute('aria-busy', state === 'submitting' ? 'true' : 'false');
 	form.querySelectorAll('button[type="submit"]').forEach((button) => {
 		button.disabled = state === 'submitting';
 	});
 };
 
+/** The form's message metas, in its success and fail states. */
 const setMessage = (form, text) => {
 	form.querySelectorAll('[kirki-ecom-meta="form-message"]').forEach((meta) => {
 		meta.textContent = text;
@@ -127,9 +149,11 @@ const checkField = (form, input) => {
 	return '';
 };
 
-/** The inputs of the fields as they show: those in a hidden state block (setFieldState) are left out. */
+/** The inputs of the fields as they show: those in a hidden field state (setFieldState) or form state are left out. */
 const visibleInputs = (form) =>
-	[...form.querySelectorAll('[kirki-ecom-input][data-field]')].filter((input) => !input.closest('[data-field-state][data-element_hide]'));
+	[...form.querySelectorAll('[kirki-ecom-input][data-field]')].filter(
+		(input) => !input.closest('[data-field-state][data-element_hide], [data-form-state][data-element_hide]'),
+	);
 
 const checkForm = (form) => {
 	let first = null;
@@ -162,6 +186,31 @@ const getBody = (form) => {
 	return wrapped;
 };
 
+/** Shows a field's length ("42 / 1500"). */
+const setCount = (form, field, value) => {
+	form.querySelectorAll(`[kirki-ecom-meta="field-count"][data-field="${field}"]`).forEach((meta) => {
+		meta.textContent = meta.dataset.max ? `${value.length} / ${meta.dataset.max}` : String(value.length);
+	});
+};
+
+/** The submitting state holds a copy of the fields: puts the typed values in it and disables all of it. */
+const fillSubmittingForm = (form) => {
+	const copy = form.querySelector('[data-form-state="submitting"]');
+	if (!copy) return;
+	copy.querySelectorAll('[kirki-ecom-input][data-field]').forEach((input) => {
+		const field = input.dataset.field;
+		const value = getControl(form, field)?.value || '';
+		if (input.getAttribute('kirki-ecom-input') === 'rating') setRating(input, Number(value) || 0, false, false);
+		else input.value = value;
+		setCount(copy, field, value);
+	});
+	copy.querySelectorAll('input, textarea, button').forEach((control) => {
+		control.disabled = true;
+	});
+	// The stars are not form controls, so disabled does not stop them.
+	copy.inert = true;
+};
+
 const handleSubmit = async (event) => {
 	const form = event.target.closest(FORM_SELECTOR);
 	if (!form) return;
@@ -176,6 +225,7 @@ const handleSubmit = async (event) => {
 	const headers = { 'Content-Type': 'application/json', Accept: 'application/json' };
 	if (nonce) headers['X-WP-Nonce'] = nonce;
 
+	fillSubmittingForm(form);
 	setState(form, 'submitting');
 	try {
 		const response = await fetch(form.dataset.endpoint, {
@@ -201,7 +251,7 @@ const handleSubmit = async (event) => {
 			new CustomEvent(FORM_EVENTS.SUBMITTED, {
 				bubbles: true,
 				detail: { type: form.getAttribute('kirki-ecom-form'), data: answer.data },
-			})
+			}),
 		);
 	} catch (error) {
 		setMessage(form, __('Something went wrong. Please try again.', 'kirki-ecommerce'));
@@ -215,10 +265,7 @@ const handleInput = (event) => {
 	const form = input?.closest(FORM_SELECTOR);
 	if (!form) return;
 	const field = input.dataset.field;
-	const value = getControl(form, field)?.value || '';
-	form.querySelectorAll(`[kirki-ecom-meta="field-count"][data-field="${field}"]`).forEach((meta) => {
-		meta.textContent = meta.dataset.max ? `${value.length} / ${meta.dataset.max}` : String(value.length);
-	});
+	setCount(form, field, getControl(form, field)?.value || '');
 	if (input.getAttribute('aria-invalid') === 'true' && !checkField(form, input)) {
 		setError(form, field, '');
 	}
@@ -226,24 +273,27 @@ const handleInput = (event) => {
 
 /** form-retry: leaves the fail state and keeps the typed values. */
 const handleRetry = (event) => {
-	const form = event.target.closest?.('[kirki-ecom-action="form-retry"]')?.closest(FORM_SELECTOR);
+	const button = event.target.closest?.('[kirki-ecom-action="form-retry"]');
+	const form = button && getForm(button);
 	if (!form) return;
 	setMessage(form, '');
 	setState(form, 'default');
 };
 
-/** form-cancel: resets the form and closes the global asset (popup) it is in. */
+/** form-cancel (Cancel, and Done of the success state): resets the form and closes the global asset (popup) it is in. */
 const handleClick = (event) => {
 	handleRetry(event);
 	const button = event.target.closest?.('[kirki-ecom-action="form-cancel"]');
-	const form = button?.closest(FORM_SELECTOR);
+	const form = button && getForm(button);
 	if (!form) return;
 	form.reset();
 	clearErrors(form);
 	setMessage(form, '');
 	setState(form, 'default');
-	form.querySelectorAll('[kirki-ecom-input]').forEach((input) => input.dispatchEvent(new Event('input', { bubbles: true })));
-	const asset = form.closest(`[${ASSET_ATTRIBUTE}]`);
+	form
+		.querySelectorAll('[kirki-ecom-input]')
+		.forEach((input) => input.dispatchEvent(new Event('input', { bubbles: true })));
+	const asset = getAsset(form);
 	if (asset) closeGlobalAsset(asset.getAttribute(ASSET_ATTRIBUTE));
 };
 

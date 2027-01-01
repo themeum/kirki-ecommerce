@@ -20,11 +20,12 @@ defined('ABSPATH') || exit;
  *   │  ├─ kirki-ecom-input  type: textarea          properties.field = 'content' (EcomInput)
  *   │  ├─ kirki-ecom-meta   type: field-error       properties.field = 'content'
  *   │  └─ kirki-ecom-meta   type: field-count       properties.field = 'content'
- *   ├─ kirki-ecom-action    type: form-submit
  *   └─ instance             assetId: form    states: default | submitting | success | fail (FormInstance)
+ *                           the default state holds the form-cancel and form-submit buttons
  *
  * The children get the form context as the `ecom_form` render option, see context(). A subclass
- * lists its fields (fields()) and its endpoint (endpoint(), method()), and may fill values (values()).
+ * lists its fields (fields()) and its endpoint (endpoint(), method()), and may fill values (values())
+ * and the words of its buttons (labels(), shown by the form-button-label meta).
  */
 class EcomForm
 {
@@ -79,6 +80,7 @@ class EcomForm
      *     @type string $endpoint Full REST URL (Helpers\UrlHelper::api()), e.g. '.../kirki/ecommerce/v1/account/reviews'.
      *     @type string $method   'POST', 'PUT', ...
      *     @type array  $body     How the script wraps the fields, see body(); [] sends them flat.
+     *     @type array  $labels   Button words, see labels().
      * }
      */
     public function context(array $options): array
@@ -90,6 +92,7 @@ class EcomForm
             'endpoint' => $this->endpoint($options),
             'method'   => $this->method($options),
             'body'     => $this->body($options),
+            'labels'   => $this->labels($options),
         ];
     }
 
@@ -142,6 +145,18 @@ class EcomForm
      *               every field flat.
      */
     protected function body(array $options): array
+    {
+        return [];
+    }
+
+    /**
+     * The words of the form's buttons, shown by the form-button-label metas (FormButtonLabelMeta).
+     *
+     * @param array $options Render options.
+     * @return array<string, string> label key => translated text, e.g. ['submit' => 'Submit review']. A key
+     *                               that is not listed keeps the meta's designed text.
+     */
+    protected function labels(array $options): array
     {
         return [];
     }

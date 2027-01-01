@@ -119,6 +119,9 @@ const getTitle = (element) => {
 		case 'quantity-info':
 			elementName = 'Quantity information';
 			break;
+		case 'form-button-label':
+			elementName = 'Button label';
+			break;
 
 		default:
 			break;

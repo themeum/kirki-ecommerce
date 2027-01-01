@@ -16,6 +16,7 @@ import CheckoutSettings from './CheckoutSettings';
 import FilterApplySettings from './FilterApplySettings';
 import FilterDrawerSettings from './FilterDrawerSettings';
 import ProductSearchSettings from './ProductSearchSettings';
+import { EditReviewSettings, SubmitReviewSettings } from './ReviewPopupSettings';
 
 const { kirki } = window;
 const { Wrapper } = kirki.molecules;
@@ -33,7 +34,8 @@ const ACTION_SETTINGS = {
 	filter: { Component: FilterSettings },
 	'quick-view': { Component: QuickViewSettings },
 	checkout: { Component: CheckoutSettings },
-	'submit-review': { Component: ActionStateSettings },
+	'submit-review': { Component: SubmitReviewSettings },
+	'edit-review': { Component: EditReviewSettings },
 	'delete-review': { Component: DeleteReviewSettings },
 	'product-view-toggle': { Component: ProductViewSettings },
 	'filter-apply': { Component: FilterApplySettings },

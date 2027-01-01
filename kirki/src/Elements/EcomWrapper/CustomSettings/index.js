@@ -33,6 +33,7 @@ const WRAPPER_SETTINGS = {
 	'quick-view-popup': { Component: QuickViewOverlaySettings },
 	'quick-view-bottom-drawer': { Component: QuickViewOverlaySettings },
 	'quick-view-card-overlay': { Component: QuickViewOverlaySettings },
+	'review-form-popup': { Component: QuickViewOverlaySettings },
 	rating: { Component: RatingSettings },
 	'wishlist-success-toast': { Component: BannerToastSettings },
 	'wishlist-success-banner': { Component: BannerToastSettings },

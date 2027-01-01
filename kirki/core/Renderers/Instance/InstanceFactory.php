@@ -14,21 +14,22 @@ class InstanceFactory
 
     /** Asset IDs => renderer. Other assets render with EcomInstance. */
     protected const INSTANCES = [
-        'add-to-cart'      => AddToCartInstance::class,
-        'add-to-wishlist'  => AddToWishlistInstance::class,
-        'cart-item'        => CartItemInstance::class,
-        'cart-wrapper'     => CartWrapperInstance::class,
-        'form'             => FormInstance::class,
-        'free-shipping'    => FreeShippingInstance::class,
-        'product-price'    => ProductPriceInstance::class,
-        'product-ribon'    => ProductRibbonInstance::class,
-        'quantity-stepper' => QuantityStepperInstance::class,
-        'rating'           => RatingInstance::class,
-        'rating-stars'     => RatingInstance::class,
-        'variant-color'    => VariantInstance::class,
-        'variant-list'     => VariantInstance::class,
-        'view-cart'        => ViewCartInstance::class,
-        'wishlist-item'    => WishlistItemInstance::class,
+        'add-to-cart'       => AddToCartInstance::class,
+        'add-to-wishlist'   => AddToWishlistInstance::class,
+        'cart-item'         => CartItemInstance::class,
+        'cart-wrapper'      => CartWrapperInstance::class,
+        'form'              => FormInstance::class,
+        'free-shipping'     => FreeShippingInstance::class,
+        'product-price'     => ProductPriceInstance::class,
+        'product-ribon'     => ProductRibbonInstance::class,
+        'quantity-stepper'  => QuantityStepperInstance::class,
+        'rating'            => RatingInstance::class,
+        'rating-stars'      => RatingInstance::class,
+        'review-form'       => FormInstance::class,
+        'variant-color'     => VariantInstance::class,
+        'variant-list'      => VariantInstance::class,
+        'view-cart'         => ViewCartInstance::class,
+        'wishlist-item'     => WishlistItemInstance::class,
     ];
 
     /** Whether the element is an instance of an ecommerce library asset. */

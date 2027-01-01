@@ -92,6 +92,8 @@ $asset: '[kirki-ecom-global-asset]';
 [kirki-ecom-global-asset='delete-review'][data-open][data-closing],
 [kirki-ecom-global-asset='quick-view-popup'][data-enter],
 [kirki-ecom-global-asset='quick-view-popup'][data-open][data-closing],
+[kirki-ecom-global-asset='review-form-popup'][data-enter],
+[kirki-ecom-global-asset='review-form-popup'][data-open][data-closing],
 [kirki-ecom-global-asset='login-prompt-overlay'][data-enter],
 [kirki-ecom-global-asset='login-prompt-overlay'][data-open][data-closing] {
 	animation-duration: 0.2s;
@@ -404,12 +406,14 @@ $asset: '[kirki-ecom-global-asset]';
 // fixed backdrops stay viewport-sized.
 [kirki-ecom-global-asset='delete-review'][data-enter][data-animation='zoom'],
 [kirki-ecom-global-asset='quick-view-popup'][data-enter][data-animation='zoom'],
+[kirki-ecom-global-asset='review-form-popup'][data-enter][data-animation='zoom'],
 [kirki-ecom-global-asset='login-prompt-overlay'][data-enter][data-animation='zoom'] {
 	animation-name: kirki-ecom-fade;
 }
 
 [kirki-ecom-global-asset='delete-review'][data-open][data-closing][data-animation='zoom'],
 [kirki-ecom-global-asset='quick-view-popup'][data-open][data-closing][data-animation='zoom'],
+[kirki-ecom-global-asset='review-form-popup'][data-open][data-closing][data-animation='zoom'],
 [kirki-ecom-global-asset='login-prompt-overlay'][data-open][data-closing][data-animation='zoom'] {
 	animation-name: kirki-ecom-fade-out;
 }
@@ -420,6 +424,9 @@ $asset: '[kirki-ecom-global-asset]';
 [kirki-ecom-global-asset='quick-view-popup'][data-enter][data-animation='zoom']
 	[kirki-ecom-wrapper='quick-view-popup']
 	> div:not([kirki-ecom-meta='overlay']),
+[kirki-ecom-global-asset='review-form-popup'][data-enter][data-animation='zoom']
+	[kirki-ecom-wrapper='review-form-popup']
+	> form,
 [kirki-ecom-global-asset='login-prompt-overlay'][data-enter][data-animation='zoom']
 	[kirki-ecom-wrapper='login-prompt-overlay'] {
 	animation: kirki-ecom-zoom-in 0.2s ease;
@@ -431,6 +438,9 @@ $asset: '[kirki-ecom-global-asset]';
 [kirki-ecom-global-asset='quick-view-popup'][data-open][data-closing][data-animation='zoom']
 	[kirki-ecom-wrapper='quick-view-popup']
 	> div:not([kirki-ecom-meta='overlay']),
+[kirki-ecom-global-asset='review-form-popup'][data-open][data-closing][data-animation='zoom']
+	[kirki-ecom-wrapper='review-form-popup']
+	> form,
 [kirki-ecom-global-asset='login-prompt-overlay'][data-open][data-closing][data-animation='zoom']
 	[kirki-ecom-wrapper='login-prompt-overlay'] {
 	animation: kirki-ecom-zoom-out 0.2s ease forwards;

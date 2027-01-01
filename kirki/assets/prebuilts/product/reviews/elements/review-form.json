@@ -246,113 +246,6 @@
 				"k-84lekpvp"
 			]
 		},
-		"k-3yfwea0t": {
-			"visibility": true,
-			"collapse": false,
-			"name": "text",
-			"title": "Text",
-			"properties": {
-				"tag": "span",
-				"contents": [
-					"Cancel"
-				]
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-3yfwea0t",
-			"parentId": "k-2kffhexx",
-			"styleIds": [
-				"k-4qcveqyq"
-			]
-		},
-		"k-2kffhexx": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-action",
-			"title": "Ecommerce action",
-			"properties": {
-				"tag": "button",
-				"type": "form-cancel",
-				"attributes": {
-					"type": "button"
-				}
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-2kffhexx",
-			"parentId": "k-c83eta2a",
-			"styleIds": [
-				"k-rih4fpnu"
-			],
-			"customTitle": "Cancel",
-			"children": [
-				"k-3yfwea0t"
-			]
-		},
-		"k-hpi6zyt2": {
-			"visibility": true,
-			"collapse": false,
-			"name": "text",
-			"title": "Text",
-			"properties": {
-				"tag": "span",
-				"contents": [
-					"Submit review"
-				]
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-hpi6zyt2",
-			"parentId": "k-5udj5czm",
-			"styleIds": [
-				"k-1hkcz1vs"
-			]
-		},
-		"k-5udj5czm": {
-			"visibility": true,
-			"collapse": false,
-			"name": "kirki-ecom-action",
-			"title": "Ecommerce action",
-			"properties": {
-				"tag": "button",
-				"type": "form-submit",
-				"attributes": {
-					"type": "submit"
-				}
-			},
-			"className": "",
-			"source": "KirkiEcommerce",
-			"id": "k-5udj5czm",
-			"parentId": "k-c83eta2a",
-			"styleIds": [
-				"k-ucc0vovb"
-			],
-			"customTitle": "Submit",
-			"children": [
-				"k-hpi6zyt2"
-			]
-		},
-		"k-c83eta2a": {
-			"visibility": true,
-			"collapse": false,
-			"name": "div",
-			"title": "Div",
-			"properties": {
-				"tag": "div"
-			},
-			"className": "",
-			"source": "kirki",
-			"id": "k-c83eta2a",
-			"parentId": "k-dz5yor6q",
-			"styleIds": [
-				"k-mswzpxwf"
-			],
-			"customTitle": "Buttons",
-			"children": [
-				"k-2kffhexx",
-				"k-5udj5czm"
-			]
-		},
 		"k-j847h4xw": {
 			"visibility": true,
 			"collapse": false,
@@ -653,7 +546,6 @@
 				"k-7o68nt63",
 				"k-jfrzt4i9",
 				"k-gesq0olr",
-				"k-c83eta2a",
 				"k-csoifcdh"
 			]
 		},
@@ -1163,40 +1055,6 @@
 				"md": "display:flex;flex-direction:column;row-gap:6px;width:100%;"
 			}
 		},
-		"k-4qcveqyq": {
-			"id": "k-4qcveqyq",
-			"type": "class",
-			"name": "k 4qcveqyq",
-			"variant": {
-				"md": "color:inherit;"
-			}
-		},
-		"k-rih4fpnu": {
-			"id": "k-rih4fpnu",
-			"type": "class",
-			"name": "k rih4fpnu",
-			"variant": {
-				"md": "font-family:Inter;letter-spacing:-1%;display:inline-flex;align-items:center;justify-content:center;padding:9px 18px;border-radius:8px;border:1px solid #18181b;font-size:14px;line-height:22px;font-weight:500;cursor:pointer;background-color:#ffffff;color:#18181b;",
-				"md_hover": "background-color:#f4f4f5;"
-			}
-		},
-		"k-ucc0vovb": {
-			"id": "k-ucc0vovb",
-			"type": "class",
-			"name": "k ucc0vovb",
-			"variant": {
-				"md": "font-family:Inter;letter-spacing:-1%;display:inline-flex;align-items:center;justify-content:center;padding:9px 18px;border-radius:8px;border:1px solid #18181b;font-size:14px;line-height:22px;font-weight:500;cursor:pointer;background-color:#18181b;color:#ffffff;",
-				"md_hover": "background-color:#3f3f46;"
-			}
-		},
-		"k-mswzpxwf": {
-			"id": "k-mswzpxwf",
-			"type": "class",
-			"name": "k mswzpxwf",
-			"variant": {
-				"md": "display:flex;flex-wrap:wrap;column-gap:12px;row-gap:12px;"
-			}
-		},
 		"k-8yesszp2": {
 			"id": "k-8yesszp2",
 			"type": "class",
@@ -1323,14 +1181,6 @@
 			"name": "k oyyypnfp",
 			"variant": {
 				"md": "font-family:Inter;letter-spacing:-1%;width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid #d4d4d8;border-radius:8px;background-color:#ffffff;font-size:14px;line-height:22px;color:#18181b;outline:none;"
-			}
-		},
-		"k-1hkcz1vs": {
-			"id": "k-1hkcz1vs",
-			"type": "class",
-			"name": "k 1hkcz1vs",
-			"variant": {
-				"md": "color:inherit;"
 			}
 		},
 		"k-02fpjfci": {

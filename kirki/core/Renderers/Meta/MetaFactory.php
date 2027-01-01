@@ -76,6 +76,7 @@ class MetaFactory
         'field-count'     => FieldMeta::class,
         'rating-label'    => FieldMeta::class,
         'form-message'    => FieldMeta::class,
+        'form-button-label' => FormButtonLabelMeta::class,
         'review-notice'   => ReviewNoticeMeta::class,
         'review-order'    => ReviewOrderMeta::class,
     ];

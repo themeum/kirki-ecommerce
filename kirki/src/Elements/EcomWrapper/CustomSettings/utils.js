@@ -69,6 +69,7 @@ const OVERLAY_OPACITY = {
 	'floating-cart': 0.4,
 	'filter-drawer': 0.4,
 	'quick-view-popup': 0.5,
+	'review-form-popup': 0.5,
 	'quick-view-bottom-drawer': 0.4,
 	'login-prompt-overlay': 0.5,
 };
@@ -144,7 +145,11 @@ export const toggleOverlay = (wrapperId, enabled, { type, customAttributes } = {
 	if (manageContentPosition && enabled && !overlayId) {
 		const contentId = (wrapper.children || []).find((id) => {
 			const child = kirki.getCanvasElement(id);
-			return child?.name === 'div' || (child?.name === 'kirki-ecom-item' && child.properties?.type === 'product');
+			return (
+				child?.name === 'div' ||
+				child?.name === 'kirki-ecom-form' ||
+				(child?.name === 'kirki-ecom-item' && child.properties?.type === 'product')
+			);
 		});
 		if (!contentId) {
 			return;

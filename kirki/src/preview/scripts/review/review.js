@@ -1,24 +1,37 @@
 /**
  * Reviews on a product page (core/Renderers/Actions/SubmitReviewAction.php, DeleteReviewAction.php):
  *
- * - [kirki-ecom-action="submit-review"]: data-ecom-state write scrolls to the review form on the page
- *   and focuses its first field; login goes to the login page; blocked does nothing.
- * - [kirki-ecom-action="edit-review"] ("Change your review", in a review item): scrolls to the review form.
+ * - [kirki-ecom-action="submit-review"]: data-ecom-state write opens the button's data-ecom-popup global asset
+ *   (review-form-popup) for its data-product-id; login goes to the login page; blocked does nothing.
+ * - [kirki-ecom-action="edit-review"] ("Change your review", in a review item): its inline edit form, rendered
+ *   hidden after it (data-ecom-inline-form, the popup asset's inline variant, EditReviewAction), holds the visitor's
+ *   review. A click hides the review and shows that form in the review item; Cancel and Done hide the form and show
+ *   the review again. A button without one scrolls to a review form on the page and focuses its first field.
  * - Delete opens the review popup. Only its confirmation sends the delete request.
  * - Show more reviews (the review collection's load_more button): loads the next page of the product page
  *   (PAGE_PARAM, ReviewCollection::items()) and appends its reviews. Kirki's own pagination would call its
  *   collection API, which refuses a product page's empty context.
  * - A pick in the rating filter (review_rating, the breakdown rows) scrolls to the review list it filters.
+ * - A review saved in a popup keeps the success state for SUCCESS_CLOSE_DELAY ms, then the popup closes and the
+ *   reviews reload (also when the shopper closes it first). The next open loads the form again, with the new values.
+ *   An inline edit form does the same: the reload replaces the review item, with the updated review and a new form.
  * - After a review form is sent (FORM_EVENTS.SUBMITTED, type review) or a review is deleted, the review
  *   collections reload, and the summary, the write button and the review filters are replaced with the
  *   page's fresh HTML. The form gets the fresh endpoint, method and body shape, so a new review turns the
  *   form into an edit form (and a deleted one back into a new review form).
  */
-import { apiRoute } from '../../../utils/apiRoute';
-import { FORM_EVENTS } from '../../customEvents';
 import kirkiPreview from '../../kirki';
+import { FORM_EVENTS, GLOBAL_ASSET_EVENTS } from '../../customEvents';
+import { apiRoute } from '../../../utils/apiRoute';
 import { fetchFreshPage, getCollections, getTargetCollections, reloadCollection } from '../filter/collections';
-import { closeGlobalAsset, getGlobalAsset, openMountedAsset } from '../globalAssets/globalAssets';
+import {
+	ASSET_ATTRIBUTE,
+	closeGlobalAsset,
+	getGlobalAsset,
+	openGlobalAsset,
+	openMountedAsset,
+} from '../globalAssets/globalAssets';
+import { openAssets } from '../globalAssets/openAssets';
 import { DELETE_REVIEW_SELECTOR, INPUT_SELECTOR, REVIEWS_TYPE } from '../filter/constants';
 
 const { __ } = window.wp.i18n;
@@ -38,13 +51,73 @@ const REFRESH_SELECTOR = [
 const RATING_FILTER_SELECTOR = '[kirki-ecom-wrapper="filter-rating"][data-filter-key="review_rating"]';
 const LOAD_MORE_SELECTOR = '[data-kirki-pagination] [data-kirki-type="load_more"]';
 const WRAPPER_SELECTOR = '[kirki-collection="wrapper"]';
+const ITEM_SELECTOR = `${WRAPPER_SELECTOR} > *`;
+
+const INLINE_FORM_ATTRIBUTE = 'data-ecom-inline-form';
+const INLINE_SELECTOR = `[${INLINE_FORM_ATTRIBUTE}]`;
+const INLINE_CANCEL_SELECTOR = `${INLINE_SELECTOR} [kirki-ecom-action="form-cancel"]`;
+// Marks the review parts an inline edit form hides, so closing it shows only those again.
+const INLINE_HIDDEN_ATTRIBUTE = 'data-ecom-inline-hidden';
 const PAGE_PARAM = 'review_page'; // ReviewCollection::PAGE_PARAM
+const SUCCESS_CLOSE_DELAY = 2500;
 
 const goToForm = () => {
 	const form = document.querySelector(FORM_SELECTOR);
 	if (!form) return;
 	form.scrollIntoView({ behavior: 'smooth', block: 'start' });
 	form.querySelector(FIELD_SELECTOR)?.focus({ preventScroll: true });
+};
+
+/** Opens the button's review form popup, or goes to a review form on the page when it has none. */
+const openForm = (button) => {
+	const { ecomPopup: assetId, productId } = button.dataset;
+	if (!assetId) {
+		goToForm();
+		return;
+	}
+	openGlobalAsset(assetId, { productId, trigger: button });
+};
+
+const inlineForms = new WeakMap();
+
+const getInlineForm = (button) => {
+	if (!inlineForms.has(button)) {
+		const next = button.nextElementSibling;
+		inlineForms.set(button, next?.matches(INLINE_SELECTOR) ? next : null);
+	}
+	return inlineForms.get(button);
+};
+
+/** Hides the visitor's review and shows the button's inline edit form in the review item. */
+const openInline = (button, container) => {
+	const item = button.closest(ITEM_SELECTOR);
+	if (item) {
+		item.appendChild(container);
+		[...item.children].forEach((child) => {
+			if (child === container || child.hasAttribute('data-element_hide')) return;
+			child.setAttribute('data-element_hide', 'true');
+			child.setAttribute(INLINE_HIDDEN_ATTRIBUTE, '');
+		});
+	}
+	container.hidden = false;
+	container.querySelector(FIELD_SELECTOR)?.focus();
+};
+
+/** Hides an inline edit form and shows the review again. */
+const closeInline = (container) => {
+	container.hidden = true;
+	container.parentElement?.querySelectorAll(`:scope > [${INLINE_HIDDEN_ATTRIBUTE}]`).forEach((child) => {
+		child.removeAttribute('data-element_hide');
+		child.removeAttribute(INLINE_HIDDEN_ATTRIBUTE);
+	});
+};
+
+let inlineTimer = null;
+
+const reloadAfterInlineSave = () => {
+	clearTimeout(inlineTimer);
+	inlineTimer = null;
+	refreshReviews().catch((error) => console.error(error));
 };
 
 const reviewCollections = () => {
@@ -214,7 +287,7 @@ const handleClick = (event) => {
 		const { ecomState } = submit.dataset;
 		if (ecomState === 'write') {
 			event.preventDefault();
-			goToForm();
+			openForm(submit);
 		} else if (ecomState === 'login' && window.wp_kirki_ecommerce?.loginUrl) {
 			event.preventDefault();
 			window.location.href = window.wp_kirki_ecommerce.loginUrl;
@@ -222,9 +295,19 @@ const handleClick = (event) => {
 		return;
 	}
 
-	if (target?.closest(EDIT_SELECTOR)) {
+	const cancel = target?.closest(INLINE_CANCEL_SELECTOR);
+	if (cancel) {
+		closeInline(cancel.closest(INLINE_SELECTOR));
+		if (inlineTimer) reloadAfterInlineSave();
+		return;
+	}
+
+	const edit = target?.closest(EDIT_SELECTOR);
+	if (edit) {
 		event.preventDefault();
-		goToForm();
+		const inline = getInlineForm(edit);
+		if (inline) openInline(edit, inline);
+		else openForm(edit);
 		return;
 	}
 
@@ -236,7 +319,31 @@ const handleClick = (event) => {
 
 document.addEventListener('click', handleClick, true);
 document.addEventListener('change', goToFilteredReviews);
+// The popup a review was just saved in, and the timer that closes it.
+let savedPopup = null;
+let closeTimer = null;
+
 document.addEventListener(FORM_EVENTS.SUBMITTED, (event) => {
 	if (event.detail?.type !== 'review') return;
+	if (event.target instanceof Element && event.target.closest(INLINE_SELECTOR)) {
+		clearTimeout(inlineTimer);
+		inlineTimer = setTimeout(reloadAfterInlineSave, SUCCESS_CLOSE_DELAY);
+		return;
+	}
+	const popup = event.target instanceof Element ? event.target.closest(`[${ASSET_ATTRIBUTE}]`) : null;
+	if (!popup || !openAssets.has(popup.getAttribute(ASSET_ATTRIBUTE))) {
+		refreshReviews().catch((error) => console.error(error));
+		return;
+	}
+	savedPopup = popup.getAttribute(ASSET_ATTRIBUTE);
+	clearTimeout(closeTimer);
+	closeTimer = setTimeout(() => closeGlobalAsset(savedPopup), SUCCESS_CLOSE_DELAY);
+});
+
+// The reviews reload once the popup is closed: by the timer, or by the shopper first.
+document.addEventListener(GLOBAL_ASSET_EVENTS.CLOSE, (event) => {
+	if (!savedPopup || event.detail?.assetId !== savedPopup) return;
+	savedPopup = null;
+	clearTimeout(closeTimer);
 	refreshReviews().catch((error) => console.error(error));
 });

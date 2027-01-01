@@ -31,6 +31,7 @@ class GlobalAssetRegistry
         'quick-view-popup',
         'quick-view-bottom-drawer',
         'quick-view-card-overlay',
+        'review-form-popup',
         'delete-review',
     ];
 

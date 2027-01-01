@@ -4,7 +4,13 @@ import PositionSettings from './PositionSettings';
 const { kirki } = window;
 const { Flex, Label, Wrapper, ToggleButton } = kirki.molecules;
 
-const QuickViewOverlaySettings = ({ settings = {}, onChange, position, onPositionChange, onOverlayChange }) => {
+const QuickViewOverlaySettings = ({
+	settings = {},
+	onChange,
+	position,
+	onPositionChange,
+	onOverlayChange,
+}) => {
 	const { closeOnOutsideClick = false, overlayCloseBtn = false, overlayBackground = false } = settings;
 	return (
 		<Wrapper>
