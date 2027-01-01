@@ -115,16 +115,16 @@ The menu item stays connected to the category, brand or collection:
 
    | Block | Links to |
    |---|---|
-   | **Product Category Link** | A category page |
-   | **Product Brand Link** | A brand page |
-   | **Product Collection Link** | A collection page |
+   | **Category Link** | A category page |
+   | **Brand Link** | A brand page |
+   | **Collection Link** | A collection page |
 
 4. Select the category, brand or collection. Fill **Label** only if you want a text
    other than the current name. To open these fields again, click the link.
 5. Save.
 
-The **Category Link** block of WordPress is a different block. It links to a
-category of blog posts.
+WordPress has its own **Category Link** block, which links to a category of blog
+posts. For a product category, use the block in the **Kirki eCommerce** group.
 
 You can add the blocks to a submenu too. They are only available inside a Navigation
 block. The site always uses the current address and name. When nothing is selected,

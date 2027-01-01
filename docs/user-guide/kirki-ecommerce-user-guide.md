@@ -375,8 +375,8 @@ To add the pages to your menu in a block theme:
 
 1. Go to **Appearance → Editor** and select the **Navigation** block.
 2. Click **+**, then **Add block**, then **Browse all**.
-3. Select **Product Category Link**, **Product Brand Link** or **Product Collection
-   Link** in the **Kirki eCommerce** group.
+3. Select **Category Link**, **Brand Link** or **Collection Link** in the
+   **Kirki eCommerce** group.
 4. Select the category, brand or collection, and save.
 
 The menu link follows the item when you change its slug. If you turn the item

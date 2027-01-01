@@ -8,16 +8,16 @@ use WP_Block_Editor_Context;
 use WP_Block_Type_Registry;
 
 /**
- * The Product Category, Brand and Collection Link blocks print a link inside the Navigation block.
+ * The Category, Brand and Collection Link blocks print a link inside the Navigation block.
  */
 class ListingLinkBlocksTest extends RestTestCase
 {
     use VisitsListingPages;
 
     protected const TITLES = [
-        'product-category-link' => 'Product Category Link',
-        'product-brand-link' => 'Product Brand Link',
-        'product-collection-link' => 'Product Collection Link',
+        'product-category-link' => 'Category Link',
+        'product-brand-link' => 'Brand Link',
+        'product-collection-link' => 'Collection Link',
     ];
 
     protected function setUp(): void
