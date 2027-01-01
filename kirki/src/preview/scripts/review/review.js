@@ -31,6 +31,7 @@ import {
 	openGlobalAsset,
 	openMountedAsset,
 } from '../globalAssets/globalAssets';
+import { openAssets } from '../globalAssets/openAssets';
 import { DELETE_REVIEW_SELECTOR, INPUT_SELECTOR, REVIEWS_TYPE } from '../filter/constants';
 
 const { __ } = window.wp.i18n;
@@ -330,7 +331,7 @@ document.addEventListener(FORM_EVENTS.SUBMITTED, (event) => {
 		return;
 	}
 	const popup = event.target instanceof Element ? event.target.closest(`[${ASSET_ATTRIBUTE}]`) : null;
-	if (!popup) {
+	if (!popup || !openAssets.has(popup.getAttribute(ASSET_ATTRIBUTE))) {
 		refreshReviews().catch((error) => console.error(error));
 		return;
 	}
