@@ -371,4 +371,24 @@ class BrandApiTest extends RestTestCase
         $this->assertSame(0, $payload['data']['total']);
         $this->assertTrue($payload['data']['has_records']);
     }
+
+    /**
+     * An active brand has its page address; an inactive one has none.
+     *
+     * @return void
+     * @since 1.2.0
+     */
+    public function test_brand_has_its_page_address_only_when_active(): void
+    {
+        $this->set_permalink_structure('/%postname%/');
+        $active = $this->create_brand(['name' => 'Open Page', 'slug' => 'open-page', 'is_active' => true]);
+        $inactive = $this->create_brand(['name' => 'Closed Page', 'slug' => 'closed-page', 'is_active' => false]);
+
+        $this->assertSame(home_url('/brands/open-page'), $this->assert_api_success($this->request('GET', 'brands/' . $active['id']))['data']['url']);
+        $this->assertNull($this->assert_api_success($this->request('GET', 'brands/' . $inactive['id']))['data']['url']);
+
+        $rows = array_column($this->assert_api_success($this->request('GET', 'brands', ['search' => 'Page']))['data']['results'], 'url', 'slug');
+        $this->assertSame(home_url('/brands/open-page'), $rows['open-page']);
+        $this->assertNull($rows['closed-page']);
+    }
 }

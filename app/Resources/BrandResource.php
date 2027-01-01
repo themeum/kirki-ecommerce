@@ -4,6 +4,8 @@ namespace Kirki\Ecommerce\App\Resources;
 
 defined('ABSPATH') || exit;
 
+use Kirki\Ecommerce\App\Constants\ListingTypes;
+use Kirki\Ecommerce\App\Supports\Url;
 use Kirki\Ecommerce\Framework\Resource;
 use Kirki\Ecommerce\Framework\Supports\MediaAttachment;
 
@@ -27,6 +29,7 @@ class BrandResource extends Resource
             'id' => $this->id,
             'name' => $this->name,
             'slug' => $this->slug,
+            'url' => $this->is_active ? Url::get_listing_url(ListingTypes::BRANDS, $this->slug) : null,
             'description' => $this->description,
             'logo' => MediaAttachment::make($this->logo),
             'count' => (int) $this->products_count,

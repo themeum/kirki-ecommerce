@@ -4,6 +4,8 @@ namespace Kirki\Ecommerce\App\Resources\Collection;
 
 defined('ABSPATH') || exit;
 
+use Kirki\Ecommerce\App\Constants\ListingTypes;
+use Kirki\Ecommerce\App\Supports\Url;
 use Kirki\Ecommerce\Framework\Resource;
 use Kirki\Ecommerce\Framework\Supports\MediaAttachment;
 
@@ -27,6 +29,7 @@ class CollectionListResource extends Resource
             'id' => $this->id,
             'title' => $this->title,
             'slug' => $this->slug,
+            'url' => $this->is_active ? Url::get_listing_url(ListingTypes::COLLECTIONS, $this->slug) : null,
             'description' => $this->description,
             'banner' => MediaAttachment::make($this->banner),
             'count' => (int) $this->products_count,

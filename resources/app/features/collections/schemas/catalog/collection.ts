@@ -7,6 +7,7 @@ export const CollectionSchema = z.object({
   id: z.number(),
   title: z.string(),
   slug: z.string(),
+  url: z.string().nullish(),
   description: z.string().nullish(),
   banner: MediaRefSchema.nullish(),
   count: z.number().optional(),

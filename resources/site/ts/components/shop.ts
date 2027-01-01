@@ -1,6 +1,10 @@
 import { fetchItems } from '../utils/items';
 
-export function shop() {
+/**
+ * @param listing Listing type of a category, brand or collection page; empty on the Shop page.
+ * @param listingSlug Slug of that category, brand or collection.
+ */
+export function shop(listing = '', listingSlug = '') {
   const { __ } = window.wp.i18n;
 
   return {
@@ -12,7 +16,9 @@ export function shop() {
     itemsGrid: 'kecom-products-grid',
     paginationContainer: 'kecom-pagination-container',
     headerClass: 'kecom-breadcrumb-list',
-    apiUrl: '/shop/products',
+    apiUrl: listing
+      ? `/shop/products?${new URLSearchParams({ listing, listing_slug: listingSlug }).toString()}`
+      : '/shop/products',
 
     init() {
       // Read initial sort_by and search from URL params

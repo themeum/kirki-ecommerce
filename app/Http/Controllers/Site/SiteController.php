@@ -14,6 +14,7 @@ namespace Kirki\Ecommerce\App\Http\Controllers\Site;
 defined('ABSPATH') || exit;
 
 use Kirki\Ecommerce\App\Constants\ConsentLocations;
+use Kirki\Ecommerce\App\Constants\ListingTypes;
 use Kirki\Ecommerce\App\Constants\Order\PaymentStatus;
 use Kirki\Ecommerce\App\Constants\Product\ProductStatus;
 use Kirki\Ecommerce\App\Http\Requests\Site\ShopPageFilterRequest;
@@ -34,6 +35,7 @@ use Kirki\Ecommerce\Framework\Collections\Collection;
 use Kirki\Ecommerce\Framework\Database\Query\Paginator;
 use Kirki\Ecommerce\App\Services\CartService;
 use Kirki\Ecommerce\App\Services\LegalConsentService;
+use Kirki\Ecommerce\App\Services\ListingService;
 use Kirki\Ecommerce\App\Services\OrderActivityService;
 use Kirki\Ecommerce\App\Services\OrderService;
 use Kirki\Ecommerce\App\Services\ReviewService;
@@ -41,6 +43,9 @@ use Kirki\Ecommerce\App\Supports\Template;
 use Kirki\Ecommerce\App\Supports\Url;
 use Kirki\Ecommerce\App\Supports\Utils;
 use Kirki\Ecommerce\Framework\Http\Request;
+use Kirki\Ecommerce\Framework\Http\Superglobals;
+use Kirki\Ecommerce\Framework\Route;
+use Kirki\Ecommerce\Framework\View\View;
 
 use function Kirki\Ecommerce\App\customer;
 use function Kirki\Ecommerce\Framework\app;
@@ -48,7 +53,7 @@ use function Kirki\Ecommerce\Framework\user;
 use function Kirki\Ecommerce\Framework\view;
 
 /**
- * Serves the storefront pages: shop, single product, cart, checkout, account, and order tracking.
+ * Serves the storefront pages: shop, category, brand and collection pages, single product, cart, checkout, account, and order tracking.
  *
  * @since 1.0.0
  */
@@ -88,13 +93,9 @@ class SiteController
         $sanitized_input = $request->sanitized();
         $shop_page_data = $this->product_service->shop_page_data($sanitized_input);
 
-        $raw_paginator = $shop_page_data['products'];
-        $resource_items = new Collection(ShopProductResource::collection($raw_paginator->items()->all()));
-        $products      = new Paginator(
-            $resource_items,
-            $raw_paginator->total(),
-            $raw_paginator->get_per_page(),
-            $raw_paginator->get_current_page()
+        $products = $this->paginate_cards(
+            $shop_page_data['products'],
+            ShopProductResource::collection($shop_page_data['products']->items()->all())
         );
 
         $data = [
@@ -105,6 +106,91 @@ class SiteController
         ];
 
         return view('site.shop', $data)->layout(false);
+    }
+
+    /**
+     * Render the page of a category, brand or collection with its filtered, paginated products.
+     *
+     * @since 1.2.0
+     *
+     * @param ShopPageFilterRequest $request         Validated shop filter request.
+     * @param ListingService        $listing_service Listing service.
+     * @return View|string Listing view, or the not-found view.
+     */
+    public function listing_page(ShopPageFilterRequest $request, ListingService $listing_service)
+    {
+        $type = $request->string('listing_type', '');
+        $override = Template::override("listing.{$type}", $request);
+
+        if ($override) {
+            return $override;
+        }
+
+        $item = $listing_service->find_active($type, $request->string('listing_slug', ''));
+
+        if ($item === null) {
+            return view('site.shop.not-found')->layout(false);
+        }
+
+        $filters = $request->sanitized();
+        $listing_filter = $listing_service->get_product_filter($type, $item);
+        $paginator = $this->product_service->shop_page_data(array_merge($filters, $listing_filter))['products'];
+        $cards = ShopProductResource::collection($paginator->items()->all());
+        $is_category = $type === ListingTypes::CATEGORIES;
+        $is_empty = $paginator->total() === 0;
+
+        // A search that finds nothing does not make the listing empty.
+        if ($is_empty && !empty($filters['search'])) {
+            $is_empty = $this->product_service->shop_page_data($listing_filter)['products']->total() === 0;
+        }
+
+        return view('site.shop.listing', [
+            'listing' => $listing_service->to_array($type, $item),
+            'is_empty' => $is_empty,
+            'filters' => $filters,
+            'products' => $this->paginate_cards($paginator, $listing_service->add_listing_to_cards($cards, $type, $item->slug)),
+            'parents' => $is_category ? $listing_service->get_parent_links($item) : [],
+            'children' => $is_category ? $listing_service->get_child_links($item) : [],
+        ])->layout(false);
+    }
+
+    /**
+     * Render the single product page at an address inside a category, brand or collection.
+     *
+     * Redirects to the permanent product address and exits when the product is not in that listing.
+     *
+     * @since 1.2.0
+     *
+     * @param Request        $request         Current request.
+     * @param ListingService $listing_service Listing service.
+     * @return View|string Single product view, or the not-found view.
+     */
+    public function listing_product_page(Request $request, ListingService $listing_service)
+    {
+        $type = $request->string('listing_type', '');
+        $slug = $request->string('slug', '');
+        $item = $listing_service->find_active($type, $request->string('listing_slug', ''));
+        $product = Product::with(['categories', 'collections'])
+            ->where('slug', $slug)
+            ->where('status', ProductStatus::PUBLISHED)
+            ->first();
+
+        if (!$product) {
+            return view('site.shop.not-found')->layout(false);
+        }
+
+        if ($item === null || !$listing_service->has_product($type, $item, $product)) {
+            $query = http_build_query(Superglobals::query());
+
+            Url::redirect(Url::get_product_url($slug) . ($query !== '' ? '?' . $query : ''), [], 301);
+        }
+
+        // From here this is the product page: SEO, inline scripts, the admin bar and overrides check this name.
+        Route::set_current_route('shop.single', ['slug' => $slug]);
+
+        $view = $this->shop_single_page($request);
+
+        return $view instanceof View ? $view->with(['listing' => $listing_service->to_array($type, $item)]) : $view;
     }
 
     /**
@@ -316,4 +402,22 @@ class SiteController
         return view('site.order-tracking', ['order' => $order_resource, 'activities' => $activities_resource])->layout(false);
     }
 
+    /**
+     * Build a paginator of product cards from a paginator of products.
+     *
+     * @since 1.2.0
+     *
+     * @param Paginator                        $paginator Paginator of products.
+     * @param array<int, array<string, mixed>> $cards     ShopProductResource arrays of the same page.
+     * @return Paginator
+     */
+    protected function paginate_cards(Paginator $paginator, array $cards)
+    {
+        return new Paginator(
+            new Collection($cards),
+            $paginator->total(),
+            $paginator->get_per_page(),
+            $paginator->get_current_page()
+        );
+    }
 }

@@ -13,9 +13,11 @@
 
 defined('ABSPATH') || exit;
 
+use Kirki\Ecommerce\App\Constants\ListingTypes;
 use Kirki\Ecommerce\App\Http\Controllers\Site\SiteController;
 use Kirki\Ecommerce\App\Http\Middlewares\PrivacyHeadersMiddleware;
 use Kirki\Ecommerce\App\Http\Middlewares\SiteAuthMiddleware;
+use Kirki\Ecommerce\App\Services\ListingService;
 use Kirki\Ecommerce\App\Supports\Utils;
 use Kirki\Ecommerce\Framework\Route;
 
@@ -37,6 +39,23 @@ Route::site(function () {
 
     Route::get("{$shop_page_slug}/{slug}", [SiteController::class, 'shop_single_page'])
         ->name('shop.single');
+
+    // After the shop routes: a Shop page whose slug is one of these prefixes keeps its product addresses.
+    foreach (ListingTypes::get_constant_values() as $listing_type) {
+        Route::get("{$listing_type}/{listing_slug}", [SiteController::class, 'listing_page'])
+            ->with(['listing_type' => $listing_type])
+            ->when(function (array $params, $wp) use ($listing_type) {
+                return app(ListingService::class)->accepts_listing($listing_type, $params['listing_slug'], $wp);
+            })
+            ->name("listing.{$listing_type}");
+
+        Route::get("{$listing_type}/{listing_slug}/products/{slug}", [SiteController::class, 'listing_product_page'])
+            ->with(['listing_type' => $listing_type])
+            ->when(function (array $params, $wp) {
+                return app(ListingService::class)->accepts_product($params['slug'], $wp);
+            })
+            ->name("listing.{$listing_type}.product");
+    }
 
     Route::get("/kirki-ecommerce-order/{uuid}", [SiteController::class, 'order_tracking_page'])
         ->middleware(PrivacyHeadersMiddleware::class)

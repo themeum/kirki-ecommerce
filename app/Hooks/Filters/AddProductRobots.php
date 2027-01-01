@@ -14,12 +14,13 @@ namespace Kirki\Ecommerce\App\Hooks\Filters;
 defined('ABSPATH') || exit;
 
 use Kirki\Ecommerce\App\Constants\Hooks\WPHookNames;
+use Kirki\Ecommerce\App\Supports\ListingSeo;
 use Kirki\Ecommerce\App\Supports\ProductSeo;
 use Kirki\Ecommerce\Framework\Wordpress\BaseHook;
 use Kirki\Ecommerce\Framework\Wordpress\Constants\HookTypes;
 
 /**
- * Adds `noindex` to the robots directive of unpublished and preview product pages.
+ * Adds `noindex` to the robots directive of unpublished and preview product pages, and of empty listing pages.
  *
  * @since 1.0.0
  */
@@ -46,7 +47,7 @@ class AddProductRobots extends BaseHook
     }
 
     /**
-     * Add `noindex` when the product page is not indexable.
+     * Add `noindex` when the product page or listing page is not indexable.
      *
      * @since 1.0.0
      *
@@ -56,7 +57,7 @@ class AddProductRobots extends BaseHook
     public function handle(...$args)
     {
         $robots = $args[0];
-        $seo = ProductSeo::current();
+        $seo = ProductSeo::current() ?? ListingSeo::current();
 
         if ($seo !== null && !$seo['indexable']) {
             $robots['noindex'] = true;
