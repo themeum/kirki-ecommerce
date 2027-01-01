@@ -63,9 +63,9 @@ class FilterWrapper extends EcomWrapper
         $tags->set_attribute('data-overflow', $filter['overflow']);
         $tags->set_attribute('data-accordion', $filter['accordion'] ? 'true' : 'false');
         $tags->set_attribute('data-limit', (string) $filter['per_page']);
-        // Single choice, on unless turned off: the options stay checkboxes, the script unticks the others
+        // Single choice, off by default: the options stay checkboxes, the script unticks the others
         // (events/handleChange.js). Radios ($filter['single']) and the price range do not need it.
-        if (!$filter['single'] && 'filter-price' !== $type && ($settings['single'] ?? true)) {
+        if (!$filter['single'] && 'filter-price' !== $type && !empty($settings['single'])) {
             $tags->set_attribute('data-single', 'true');
         }
         if ($filter['parent_id']) {

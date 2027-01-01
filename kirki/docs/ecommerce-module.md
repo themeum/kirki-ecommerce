@@ -458,7 +458,7 @@ Rendering (all through the existing factories):
   (`CollectionRegistry::sort_options()`), else the product sorts. `SortLabelMeta` reads the same list.
 - Single choice: the options of the wrapper types in `FilterItems::SINGLE_CHOICE_TYPES` (`sort`, `filter-rating`) are
   radios (`FilterItems::context()` `single`, `FilterAction`), so one value is picked at a time.
-- "Single choice" setting (`collectionFilter.single`, on unless saved as `false`; category, brand, color and list
+- "Single choice" setting (`collectionFilter.single`, off by default; category, brand, color and list
   filters): the options stay checkboxes, so a second click clears the pick. `FilterWrapper` adds
   `data-single="true"` and `events/handleChange.js` unticks the other options.
 - Parent item: on the product page `FilterWrapper` puts the product's id in the context (`parent_id`) and in

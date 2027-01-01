@@ -14,7 +14,7 @@ const { __ } = window.wp.i18n;
  *   Every filter has the same structure (wrapper > items > item asset instance), so the
  *   wrapper type, its items type and the instance's item asset change together.
  * - Overflow, Limit: how many options show and how more load (not for price, which has one).
- * - Single choice (on by default): picking an option replaces the picked one. Ratings and reviews always do.
+ * - Single choice (off by default): picking an option replaces the picked one. Ratings and reviews always do.
  * - Accordion: shows the toggle of options with sub options (categories only).
  */
 
@@ -252,7 +252,7 @@ const FilterSettings = () => {
 					<Label name={__('Single choice', 'kirki-ecommerce')} />
 					<ToggleButton
 						key={`${elementId}-single`}
-						defaultChecked={settings.single !== false}
+						defaultChecked={Boolean(settings.single)}
 						onToggleChange={(value) => update({ single: Boolean(value?.checked ?? value) })}
 					/>
 				</Flex>
