@@ -271,7 +271,7 @@ class TemplateInclude
     }
 
     /** The storefront URL of an item's page: the plugin's (Url method of ITEM_PAGES) or, for now, this module's. */
-    protected static function item_url(string $type, string $slug): string
+    public static function item_url(string $type, string $slug): string
     {
         $method = static::ITEM_PAGES[$type]['url'] ?? '';
         if ($method) {

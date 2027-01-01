@@ -5,6 +5,7 @@
 namespace Kirki\EcommerceElements\Resource;
 
 use Kirki\Ecommerce\App\Models\Category as CategoryModel;
+use Kirki\EcommerceElements\TemplateInclude;
 
 defined('ABSPATH') || exit;
 
@@ -16,6 +17,7 @@ defined('ABSPATH') || exit;
  *     parent_id: int,                 // 0 for a top-level category
  *     title: string,                  // e.g. 'Totes'
  *     slug: string,                   // e.g. 'totes'
+ *     url: string,                    // page URL
  *     description: string,            // plain text
  *     image: string,                  // image URL; '' when none
  *     count: int,                     // the category's own products, not its subcategories'
@@ -162,6 +164,7 @@ class CategoryResource
             'parent_id'   => (int) $category['parent_id'],
             'title'       => wp_strip_all_tags((string) $category['name']),
             'slug'        => (string) $category['slug'],
+            'url'         => TemplateInclude::item_url('kirki_ecommerce_categories', (string) $category['slug']),
             'description' => wp_strip_all_tags((string) $category['description']),
             'image'       => $image_id ? (string) wp_get_attachment_image_url($image_id, 'large') : '',
             'count'       => (int) $category['products_count'],

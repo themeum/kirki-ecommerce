@@ -44,6 +44,7 @@ class CategoryCollection extends CollectionSource
         return [
             ['id' => 'title', 'title' => __('Name', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'slug', 'title' => __('Slug', 'kirki-ecommerce'), 'type' => 'text'],
+            ['id' => 'url', 'title' => __('Category link', 'kirki-ecommerce'), 'type' => 'url', 'filter_type' => 'text'],
             ['id' => 'description', 'title' => __('Description', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'image', 'title' => __('Image', 'kirki-ecommerce'), 'type' => 'image'],
             ['id' => 'count', 'title' => __('Product count', 'kirki-ecommerce'), 'type' => 'number'],

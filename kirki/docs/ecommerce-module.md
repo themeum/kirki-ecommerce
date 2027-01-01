@@ -183,6 +183,11 @@ does not resolve attachment ids: it would print `src="http://96"`. The plugin st
 and store collection `banner` as attachment ids, so `to_array()` of their resource class converts them with
 `wp_get_attachment_image_url($id, 'large')`. Product and wishlist images are already URLs.
 
+The product, wishlist, category, brand and store collection sources have a `url` field ("Product link", "Category link",
+...), the item's page. It is the only field a link element can bind: Kirki lists only link types (`url`, `email`, ...) for
+links. Products use the plugin's `Url::get_product_url()`, the others `TemplateInclude::item_url()`. A category, brand or
+collection link gives a 404 until a template of that type is published. Reviews have no page, so they have no link field.
+
 ## Library provider and preset catalog
 
 `core/LibraryProvider.php` registers source `kirki-ecommerce` for library `ecommerce`; `LibraryAssetController` serves
