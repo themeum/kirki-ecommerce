@@ -3098,7 +3098,7 @@
 			"type": "class",
 			"name": "k uhyrvj8i",
 			"variant": {
-				"md": "display:flex;flex-direction:row;row-gap:10px;width:100%;border-bottom:1px solid #e4e4e7;padding:20px 0px 20px 0px;border-width:0px 0px 1px 0px;border-style:solid;border-color:rgba(0,0,0, 0.08);"
+				"md": "display:flex;flex-direction:row;row-gap:10px;width:100%;padding:20px 0px 20px 0px;"
 			}
 		},
 		"k-aslxfnnw": {
