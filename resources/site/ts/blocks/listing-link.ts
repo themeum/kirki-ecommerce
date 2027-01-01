@@ -72,7 +72,7 @@ function LinkEdit({
   const { __ } = i18n;
   const { id, label } = attributes;
 
-  const [options, setOptions] = useState(null as Option[] | null);
+  const [options, setOptions] = useState<Option[] | null>(null);
   const [error, setError] = useState('');
   const [isOpen, setIsOpen] = useState(isSelected && !id);
 
@@ -80,8 +80,8 @@ function LinkEdit({
     let isCurrent = true;
 
     // shortcut: loads all items of the type, search on the server when stores have thousands.
-    apiFetch({ path: `/kirki/ecommerce/v1/${listing}?limit=-1` })
-      .then((response: { data: { results: Item[] } }) => {
+    apiFetch<{ data: { results: Item[] } }>({ path: `/kirki/ecommerce/v1/${listing}?limit=-1` })
+      .then((response) => {
         if (isCurrent) {
           setOptions(toOptions(response.data.results));
         }

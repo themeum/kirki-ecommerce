@@ -68,6 +68,36 @@ export type KirkiEcommerceConfig = {
   is_tax_inclusive_price?: boolean;
 };
 
+// The parts of the block editor packages that ts/blocks uses. Add more here when a block needs them.
+export type EditorNode = { type: unknown; props: unknown } | string | boolean | null | undefined;
+
+export type EditorComponent<P> = (props: P) => EditorNode;
+
+type EditorControlProps = {
+  label: string;
+  __nextHasNoMarginBottom?: boolean;
+  __next40pxDefaultSize?: boolean;
+};
+
+type EditorComponents = {
+  ComboboxControl: EditorComponent<
+    EditorControlProps & {
+      value: number | null;
+      options: { value: number; label: string }[];
+      onChange: (value: number | null) => void;
+    }
+  >;
+  Disabled: EditorComponent<Record<string, unknown>>;
+  Notice: EditorComponent<{
+    status: 'error' | 'info' | 'success' | 'warning';
+    isDismissible?: boolean;
+  }>;
+  Popover: EditorComponent<{ placement?: string; shift?: boolean; onClose?: () => void }>;
+  TextControl: EditorComponent<
+    EditorControlProps & { help?: string; value: string; onChange: (value: string) => void }
+  >;
+};
+
 // Extend window for WordPress-injected config
 declare global {
   interface Window {
@@ -80,13 +110,41 @@ declare global {
         sprintf: (format: string, ...args: any[]) => string;
       };
       // Only in the block editor.
-      apiFetch: any;
-      blockEditor: any;
-      blocks: any;
-      components: any;
-      element: any;
-      hooks: any;
-      serverSideRender: any;
+      apiFetch: <T>(options: { path: string }) => Promise<T>;
+      blockEditor: {
+        useBlockProps: (props?: Record<string, unknown>) => Record<string, unknown>;
+      };
+      blocks: {
+        registerBlockType: <P>(
+          name: string,
+          settings: { icon: EditorNode; edit: EditorComponent<P>; save: () => EditorNode },
+        ) => void;
+      };
+      components: EditorComponents;
+      element: {
+        createElement: {
+          (
+            type: string,
+            props?: Record<string, unknown> | null,
+            ...children: EditorNode[]
+          ): EditorNode;
+          <P>(
+            type: EditorComponent<P>,
+            props: NoInfer<P> | null,
+            ...children: EditorNode[]
+          ): EditorNode;
+        };
+        useEffect: (effect: () => void | (() => void), dependencies: unknown[]) => void;
+        useState: <T>(initial: T) => [T, (value: T) => void];
+      };
+      hooks: {
+        addFilter: <T, A extends unknown[]>(
+          hookName: string,
+          namespace: string,
+          callback: (value: T, ...args: A) => T,
+        ) => void;
+      };
+      serverSideRender: EditorComponent<{ block: string; attributes: Record<string, unknown> }>;
     };
     Alpine: any;
     /** Cart API for themes. See docs/storefront-extension-points.md. */
