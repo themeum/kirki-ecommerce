@@ -855,7 +855,7 @@
 			"type": "class",
 			"name": "k bf090q3z",
 			"variant": {
-				"md": "display:block;flex:0 0 54%;width:100%;min-width:0.0001px;height:max-content;flex-shrink:0;min-height:0.0001px;max-width:420px;",
+				"md": "display:block;width:100%;min-width:0.0001px;height:max-content;flex-shrink:0;min-height:0.0001px;max-width:420px;",
 				"tablet": "flex:none;width:100%;",
 				"mobile": "width:100%;flex-shrink:1;",
 				"mobileLandscape": "flex-shrink:1;"

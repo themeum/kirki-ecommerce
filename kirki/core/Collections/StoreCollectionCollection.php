@@ -66,8 +66,13 @@ class StoreCollectionCollection extends CollectionSource
         );
     }
 
-    public function find_item($id)
+    /**
+     * @param int|string $id     e.g. 12, or 'man' with $column 'slug' (page URL).
+     * @param string     $column 'id' when not given.
+     * @return array|null
+     */
+    public function find_item($id, $column = 'id')
     {
-        return StoreCollectionResource::find((int) $id);
+        return StoreCollectionResource::find('id' === $column ? (int) $id : (string) $id, $column);
     }
 }

@@ -79,6 +79,7 @@ const EcomWrapper = ({ elementId, className, elementRef, renderChildren, otherPr
 	}
 	// Stars turned off: the stars sit in an instance's server-rendered preview, so CSS hides them
 	const hideStars = type === 'rating' && element?.properties?.settings?.stars === false;
+	const hideClose = type === 'delete-review' && element.properties?.settings?.closeButton === false;
 	if (hideStars) {
 		attributes['data-ecom-stars'] = 'false';
 	}
@@ -93,6 +94,7 @@ const EcomWrapper = ({ elementId, className, elementRef, renderChildren, otherPr
 			)}
 			{hideStars && <style>{`[data-ecom-stars='false'] [kirki-ecom-items='rating-star-group']{display:none}`}</style>}
 			{hideCloseButton && <style>{`[data-kirki="${elementId}"] [data-ecom-close]{display:none}`}</style>}
+			{hideClose && <style>{`[data-kirki="${CSS.escape(elementId)}"] [data-ecom-close]{display:none}`}</style>}
 			{renderChildren?.(childSettings)}
 		</Tag>
 	);
@@ -153,6 +155,10 @@ const getTitle = (element) => {
 
 		case 'login-prompt-overlay':
 			elementName = 'Login prompt';
+			break;
+
+		case 'delete-review':
+			elementName = 'Review delete popup';
 			break;
 
 		case 'review-form-popup':

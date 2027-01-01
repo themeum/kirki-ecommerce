@@ -13,7 +13,9 @@ defined('ABSPATH') || exit;
 
 /**
  * States from the visitor's eligibility for the page's product (ReviewResource::eligibility()):
- * write (can review), login (must log in), blocked (other reasons; the review-notice meta shows why).
+ * write (can review), login (must log in), blocked (other reasons; the review-notice meta shows why). With an
+ * order that is not delivered yet the button is hidden: a separate notice element explains (condition
+ * has_open_order, review-order meta).
  * Reviews off, no product, or the visitor already has a review: the button is hidden, not left out
  * (the review has its own "Change your review" button, EditReviewAction). scripts/review/ handles a click: write opens
  * the global asset of settings.popup (review-form-popup, data-ecom-popup with data-product-id; OpensGlobalAssets), or
@@ -65,7 +67,7 @@ class SubmitReviewAction extends StatefulAction
             case 'product_unavailable':
                 return '';
             default:
-                return 'blocked';
+                return $eligibility['open_order'] ? '' : 'blocked';
         }
     }
 

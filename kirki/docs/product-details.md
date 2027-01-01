@@ -41,7 +41,7 @@ The eight Instances are `product-gallery`, `product-ribon`, `product-price`, `va
 
 **The prebuilt does not contain a product ID or a product record.** Its sample title, description, rating, and image URLs are fallbacks for design and contexts without a product. The frontend behavior described below requires the containing render to supply `$options['kirki_ecommerce_product']`. A page or collection that supplies this option gets real product data; merely dropping the prebuilt does not itself perform a product lookup. Do not confuse this prebuilt with an accepted library asset: the prebuilt inserts a block tree into a page, while each Instance in that tree refers to a separate accepted asset.
 
-`core/Collections/ProductCollection.php` is the ecommerce collection source. `item_type()` returns `kirki_ecommerce_product`; `items()` obtains published products through `ProductService::paginate_with_variants()`, and `find_item()` obtains one published product. `find_item()` and `items()` get them from `core/Resource/ProductResource.php`, whose `to_array()` flattens the service result into the array used by the renderers: `id`, `title`, `description`, `ribbon`, `ribbon_color`, formatted `display_price` and `display_sale_price`, `media`, `attributes`, `variants`, `selected_variant_id`, and `selected_variant_status`. It selects the default variant, or the first variant when none is marked default. `selector_attributes()` adds each attribute's `type` and `selected_value_id` from that variant. This product array is the shared data contract for the rest of this document.
+`core/Collections/ProductCollection.php` is the ecommerce collection source. `item_type()` returns `kirki_ecommerce_product`; `items()` obtains published products through `ProductService::paginate_with_variants()`, and `find_item()` obtains one published product. `find_item()` and `items()` get them from `core/Resource/ProductResource.php`, whose `to_array()` flattens the service result into the array used by the renderers: `id`, `title`, `description`, `short_description`, `ribbon`, `ribbon_color`, formatted `display_price` and `display_sale_price`, `media`, `attributes`, `variants`, `selected_variant_id`, and `selected_variant_status`. It selects the default variant, or the first variant when none is marked default. `selector_attributes()` adds each attribute's `type` and `selected_value_id` from that variant. This product array is the shared data contract for the rest of this document.
 
 For orientation, an abbreviated render-options bag might be:
 
@@ -262,6 +262,8 @@ ordinary div: Ratings & reviews (tag section)
 │  ├─ ordinary text: "Ratings & reviews" (h2)
 │  └─ submit-review action: action-state write / login / blocked (blocked holds a review-notice meta);
 │     settings.popup review-form-popup
+├─ ordinary div: Open order notice (condition has_open_order): icon, text, review-order-link action (tag a)
+│  with a review-order meta
 ├─ ordinary div: Rating summary
 │  ├─ ordinary div: Score: rating-average meta, rating meta (5 SVG stars), rating-count meta
 │  └─ filter-rating wrapper (key review_rating) → filter-rating items → filter-rating-item instance
@@ -269,9 +271,10 @@ ordinary div: Ratings & reviews (tag section)
 │  ├─ filter-list wrapper (key review_filter: All, Verified, 5 stars, Critical) → filter-list-item instance
 │  └─ sort wrapper (key review_sort) → sort-item instance
 ├─ collection kirki_ecommerce_reviews (inherit, 5 per page, load more)
-│  └─ item: author, verified badge (condition is_verified), date, rating meta, title, text,
+│  └─ item: author, verified badge (condition is_verified), pending badge (condition is_pending), date,
+│     rating meta, title, text,
 │     row with edit-review (settings.popup review-form-popup; its inline variant shows in place of the review)
-│     and delete-review actions (condition is_mine),
+│     and delete-review (opens the delete-review popup) actions (condition is_mine),
 │     store reply (condition has_reply); Kirki text bound to the review fields
 └─ (no review form: write opens the review-form-popup global asset; edit shows its inline variant in the item)
 ```
@@ -281,15 +284,15 @@ The three filter wrappers link the collection by `collectionFilter.collectionId`
 
 ## Code navigation and extension rules
 
-| If you need to change…                                  | Start at…                                                                                           | Why                                                                                                                           |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Which blocks/Instances Product Details inserts          | `assets/prebuilts/product/listing/elements/product-details.json`                                    | It is the saved page block tree, including Instance references.                                                               |
-| An asset's editable design or state samples             | `assets/presets/templates/<asset>/base.json`                                                        | Accepted templates provide the HTML structure and style classes. Sync and apply provider updates to existing accepted assets. |
-| Which product fields and selected IDs renderers receive | `core/Resource/ProductResource.php::to_array()`                                                  | It constructs the shared `kirki_ecommerce_product` array.                                                                     |
+| If you need to change…                                  | Start at…                                                                                     | Why                                                                                                                           |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Which blocks/Instances Product Details inserts          | `assets/prebuilts/product/listing/elements/product-details.json`                              | It is the saved page block tree, including Instance references.                                                               |
+| An asset's editable design or state samples             | `assets/presets/templates/<asset>/base.json`                                                  | Accepted templates provide the HTML structure and style classes. Sync and apply provider updates to existing accepted assets. |
+| Which product fields and selected IDs renderers receive | `core/Resource/ProductResource.php::to_array()`                                               | It constructs the shared `kirki_ecommerce_product` array.                                                                     |
 | PHP dispatch by element kind/type                       | `core/ElementGenerator.php`, then `Renderers/{Item,Items,Meta,Actions,Instance}/*Factory.php` | Factories select the actual renderer.                                                                                         |
-| Repeated gallery thumbnails or variant values           | `Renderers/Item/ProductImageItem.php` or `VariantValueItem.php`                                     | The first sample performs repetition; sample siblings supply state designs or are omitted.                                    |
-| Text replacement                                        | `Renderers/Meta/Base/EcomMeta.php` and the specific meta class                                      | `value($options)` determines whether placeholder `contents` are replaced.                                                     |
-| Page-canvas appearance of editable nodes                | `src/Elements/EcomItem`, `EcomItems`, `EcomMeta`, `EcomAction`                                      | React renders page/Library Edit blocks; Instance previews use the accepted-template preview endpoint.                         |
-| Public click behavior                                   | `src/preview/scripts/ProductDetails/`                                                               | Browser scripts update DOM state and dispatch/listen for `VARIANT_CHANGE`.                                                    |
+| Repeated gallery thumbnails or variant values           | `Renderers/Item/ProductImageItem.php` or `VariantValueItem.php`                               | The first sample performs repetition; sample siblings supply state designs or are omitted.                                    |
+| Text replacement                                        | `Renderers/Meta/Base/EcomMeta.php` and the specific meta class                                | `value($options)` determines whether placeholder `contents` are replaced.                                                     |
+| Page-canvas appearance of editable nodes                | `src/Elements/EcomItem`, `EcomItems`, `EcomMeta`, `EcomAction`                                | React renders page/Library Edit blocks; Instance previews use the accepted-template preview endpoint.                         |
+| Public click behavior                                   | `src/preview/scripts/ProductDetails/`                                                         | Browser scripts update DOM state and dispatch/listen for `VARIANT_CHANGE`.                                                    |
 
 Keep public data filling in renderers driven by `$options`, rather than rewriting specific block IDs from this prebuilt. Keep preset design in accepted templates and static page copy in the prebuilt. This lets a developer change the layout without breaking the product-data path and lets the same assets work in other pages.

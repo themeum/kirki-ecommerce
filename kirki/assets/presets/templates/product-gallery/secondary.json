@@ -393,9 +393,10 @@
 			"type": "class",
 			"name": "k-o3fzd4us",
 			"variant": {
-				"md": "width:100%;aspect-ratio:1/1;height:auto;flex:0 0 auto;overflow:hidden;flex-grow:0;flex-shrink:0;flex-basis:auto;border-radius:8px;background-color:#e5e3df;box-sizing:border-box;cursor:pointer;border-width:2px;border-style:solid;border-color:transparent;",
+				"md": "width:100%;aspect-ratio:1/1;height:auto;flex:0 0 auto;overflow:hidden;flex-grow:0;flex-shrink:0;flex-basis:auto;border-radius:8px;background-color:#e5e3df;box-sizing:border-box;cursor:pointer;border-width:2px;border-style:solid;border-color:transparent;color:#1680ff;",
 				"md_hover": "border-color:#b9b9b9;",
-				"mobile": "flex:0 0 auto;width:124px;min-width:0;"
+				"mobile": "flex:0 0 auto;width:124px;min-width:0;",
+				"md_is-----[aria-pressed=true]": "box-shadow:0px 0px 0px 2px currentColor !important;"
 			}
 		},
 		"k-t7vgrlic": {

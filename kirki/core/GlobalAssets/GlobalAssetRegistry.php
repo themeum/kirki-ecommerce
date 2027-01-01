@@ -32,6 +32,7 @@ class GlobalAssetRegistry
         'quick-view-bottom-drawer',
         'quick-view-card-overlay',
         'review-form-popup',
+        'delete-review',
     ];
 
     /** @var string[] Asset ids used on this page, in order of first use. */

@@ -542,7 +542,7 @@
 			"type": "class",
 			"name": "k v67nlsrv",
 			"variant": {
-				"md": "height:100%;width:100%;background-color:#ffffff;position:relative;flex-shrink:0;min-height:0.0001px;inset:0% auto auto 0%;"
+				"md": "height:100%;width:100%;position:relative;flex-shrink:0;min-height:0.0001px;inset:0% auto auto 0%;"
 			}
 		},
 		"k-498a5735ef": {

@@ -29,7 +29,8 @@ script for one, and how to add a new one.
 6. **The server renders the live version** with the visitor's cart, wishlist and the product, so every
    meta shows real data (titles, prices, counts, images, links).
 7. **The asset closes** after its dismiss time, on a click outside (if its settings say so), on any
-   `[data-ecom-close]` element inside it, or on Escape. Focus goes back to the button.
+   `[data-ecom-close]` or `[data-ecom-cancel]` element inside it, or on Escape. Focus goes back to the button.
+   While the container has `aria-busy="true"`, the shared handlers ignore those buttons, outside clicks and Escape.
 
 In one line: the button says what to open, the footer already holds it, the click shows it, and the server
 fills it.
@@ -57,11 +58,12 @@ fills it.
 From `globalAssets.js`:
 
 ```js
-import { openGlobalAsset, closeGlobalAsset, getGlobalAsset } from '../globalAssets/globalAssets';
+import { openGlobalAsset, openMountedAsset, closeGlobalAsset, getGlobalAsset } from '../globalAssets/globalAssets';
 
 openGlobalAsset(assetId, { productId, variantId, trigger }); // show, load live content, start dismiss timer
 closeGlobalAsset(assetId);
 getGlobalAsset(assetId); // the hidden container element, or null
+openMountedAsset(assetId, container, trigger, onClose); // show existing content without fetching it
 ```
 
 - `productId`: the product the action was about (toasts, banners, quick view show it).
@@ -69,7 +71,11 @@ getGlobalAsset(assetId); // the hidden container element, or null
   cart opens in its `added` state).
 - `trigger`: the clicked button, it gets the focus back on close.
 
-Opening an asset that is already open reloads it. Assets that are not on the page are ignored.
+The review delete popup uses `openMountedAsset()` for its existing confirmation dialog. Its `onClose` callback
+removes the confirm listener and clears the error. During deletion the popup and trigger are busy.
+On success the popup closes immediately and the trigger stays busy until the reviews finish refreshing.
+
+Calling `openGlobalAsset()` again reloads the asset. Assets that are not on the page are ignored.
 
 ## The API
 

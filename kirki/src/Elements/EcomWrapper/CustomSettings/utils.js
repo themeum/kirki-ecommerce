@@ -1,6 +1,25 @@
 import React from 'react';
 const { __ } = window.wp.i18n;
 
+/**
+ * @param {object} wrapper
+ * @param {Function} matches
+ * @returns {object|null} The first matching descendant of the wrapper.
+ */
+export const findDescendant = (wrapper, matches) => {
+	const { kirki } = window;
+	const queue = [...(wrapper?.children || [])];
+
+	while (queue.length) {
+		const element = kirki.getCanvasElement(queue.shift());
+		if (!element) continue;
+		if (matches(element)) return element;
+		queue.push(...(element.children || []));
+	}
+
+	return null;
+};
+
 export const ANIMATION_OPTIONS = [
 	{ value: 'slide-left-in-out', title: __('Slide left (In-out)', 'kirki-ecommerce') },
 	{ value: 'slide-right-in-out', title: __('Slide right (In-out)', 'kirki-ecommerce') },
@@ -81,6 +100,23 @@ const setContentPosition = (contentId, position, viewport) => {
 	return true;
 };
 
+/** Add or remove a settings-owned meta without changing the current selection. */
+const toggleMeta = (enabled, elementId, getElement) => {
+	const { kirki } = window;
+	if (enabled && !elementId) {
+		const { properties, ...element } = getElement();
+		if (!element.parentId) return;
+		kirki.addElement({
+			...element,
+			name: 'kirki-ecom-meta',
+			properties: { tag: 'div', manualDelete: false, ...properties },
+			changeSelectedElement: false,
+		});
+	} else if (!enabled && elementId) {
+		kirki.deleteElement({ elementId, forceDelete: true, changeElementSelector: false });
+	}
+};
+
 const findOverlayMeta = (wrapper) =>
 	(wrapper.children || []).find((id) => {
 		const child = window.kirki.getCanvasElement(id);
@@ -102,8 +138,9 @@ export const toggleOverlay = (wrapperId, enabled, { type, customAttributes } = {
 		return;
 	}
 	const overlayId = findOverlayMeta(wrapper);
-	// The filter drawer positions its content inside the overlay frame.
-	const manageContentPosition = type !== 'filter-drawer';
+	// The review popup's card already sits above the overlay, like the filter drawer's panel.
+	const isReviewPopup = wrapper.properties?.type === 'delete-review';
+	const manageContentPosition = type !== 'filter-drawer' && !isReviewPopup;
 
 	if (manageContentPosition && enabled && !overlayId) {
 		const contentId = (wrapper.children || []).find((id) => {
@@ -148,17 +185,13 @@ export const toggleOverlay = (wrapperId, enabled, { type, customAttributes } = {
 		}
 	}
 
-	if (enabled && !overlayId) {
-		kirki.addElement({
-			name: 'kirki-ecom-meta',
-			title: __('Overlay', 'kirki-ecommerce'),
-			parentId: wrapperId,
-			index: 0,
-			properties: { tag: 'div', type: 'overlay', contents: [''], manualDelete: false, ...(customAttributes && { customAttributes }) },
-			changeSelectedElement: false,
-			styleVariant: { md: getOverlayStyle(type ?? wrapper.properties?.type) },
-		});
-	} else if (!enabled && overlayId) {
-		kirki.deleteElement({ elementId: overlayId, forceDelete: true, changeElementSelector: false });
-	}
+	toggleMeta(enabled, overlayId, () => ({
+		title: __('Overlay', 'kirki-ecommerce'),
+		parentId: wrapperId,
+		index: 0,
+		properties: { type: 'overlay', contents: [''], ...(customAttributes && { customAttributes }) },
+		styleVariant: {
+			md: getOverlayStyle(type ?? wrapper.properties?.type) + (isReviewPopup ? 'backdrop-filter:blur(2px);' : ''),
+		},
+	}));
 };

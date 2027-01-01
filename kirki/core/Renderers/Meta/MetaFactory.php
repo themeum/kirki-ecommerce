@@ -71,12 +71,14 @@ class MetaFactory
         'price-max'       => PriceRangeMeta::class,
         'price-max-amount' => PriceRangeMeta::class,
         'overlay'         => OverlayMeta::class,
+        'popup-error'     => FieldMeta::class,
         'field-error'     => FieldMeta::class,
         'field-count'     => FieldMeta::class,
         'rating-label'    => FieldMeta::class,
         'form-message'    => FieldMeta::class,
         'form-button-label' => FormButtonLabelMeta::class,
         'review-notice'   => ReviewNoticeMeta::class,
+        'review-order'    => ReviewOrderMeta::class,
     ];
 
     public static function make(array $element): EcomMeta

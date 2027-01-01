@@ -387,9 +387,10 @@
 			"name": "k-0kmn7vjo",
 			"type": "class",
 			"variant": {
-				"md": "width:100%;aspect-ratio:1/1;height:auto;flex:0 0 auto;overflow:hidden;flex-grow:0;flex-shrink:0;flex-basis:auto;border-radius:8px;background-color:#e5e3df;box-sizing:border-box;cursor:pointer;border-width:2px;border-style:solid;border-color:transparent;",
+				"md": "width:100%;aspect-ratio:1/1;height:auto;flex:0 0 auto;overflow:hidden;flex-grow:0;flex-shrink:0;flex-basis:auto;border-radius:8px;background-color:#e5e3df;box-sizing:border-box;cursor:pointer;color:rgba(22, 128, 255, 1.00);border-width:2px;border-style:solid;border-color:transparent;",
 				"mobile": "flex:0 0 auto;width:124px;min-width:0;",
-				"md_hover": "border-color:#b9b9b9;"
+				"md_hover": "border-color:#b9b9b9;",
+				"md_is-----[aria-pressed=true]": "box-shadow:0px 0px 0px 2px currentColor !important;"
 			}
 		},
 		"k-cc1nk1vq": {

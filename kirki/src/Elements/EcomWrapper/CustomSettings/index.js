@@ -11,6 +11,7 @@ import MiniCartSettings from './MiniCartSettings';
 import QuickViewOverlaySettings from './QuickViewOverlaySettings';
 import RatingSettings from './RatingSettings';
 import RelatedProductsSettings from './RelatedProductsSettings';
+import ReviewPopupSettings from './ReviewPopupSettings';
 import SubmitReviewFormSettings from './SubmitReviewFormSettings';
 import { toggleOverlay } from './utils';
 
@@ -39,6 +40,7 @@ const WRAPPER_SETTINGS = {
 	'wishlist-fail-toast': { Component: BannerToastSettings },
 	'wishlist-fail-banner': { Component: BannerToastSettings },
 	'customer-contact-info': { Component: CustomerContactSettings },
+	'delete-review': { Component: ReviewPopupSettings },
 	'submit-review-form': { Component: SubmitReviewFormSettings },
 	'filter-selected-group': { Component: FilterSelectedGroupSettings },
 	'currency-dropdown': { Component: DropdownSettings },

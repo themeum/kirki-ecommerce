@@ -50,6 +50,7 @@ class ProductCollection extends CollectionSource
             ['id' => 'ribbon', 'title' => __('Ribbon', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'ribbon_color', 'title' => __('Ribbon color', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'description', 'title' => __('Description', 'kirki-ecommerce'), 'type' => 'text'],
+            ['id' => 'short_description', 'title' => __('Short description', 'kirki-ecommerce'), 'type' => 'text'],
             ['id' => 'category_title', 'title' => __('Category', 'kirki-ecommerce'), 'type' => 'text', 'filter_type' => 'list'],
             ['id' => 'review_count', 'title' => __('Review count', 'kirki-ecommerce'), 'type' => 'number'],
             ['id' => 'rating_average', 'title' => __('Average rating', 'kirki-ecommerce'), 'type' => 'text', 'filter_type' => 'number'],
@@ -230,6 +231,30 @@ class ProductCollection extends CollectionSource
                 // Nested (Inherit) in a store collection's item: only that collection's products.
                 if (StoreCollectionCollection::ITEM_TYPE === $query->parent_type && $query->parent_id) {
                     $filters['collection_id'] = (int) $query->parent_id;
+                }
+
+                // Nested (Inherit) in a category page: only that category's own products.
+                if (CategoryCollection::ITEM_TYPE === $query->parent_type && $query->parent_id) {
+                    $categories = [(int) $query->parent_id];
+                    if (isset($filters['category_ids'])) {
+                        $categories = array_values(array_intersect($filters['category_ids'], $categories));
+                    }
+                    if (!$categories) {
+                        return [[], 0];
+                    }
+                    $filters['category_ids'] = $categories;
+                }
+
+                // Nested (Inherit) in a brand page: only that brand's products.
+                if (BrandCollection::ITEM_TYPE === $query->parent_type && $query->parent_id) {
+                    $brands = [(int) $query->parent_id];
+                    if (isset($filters['brand_ids'])) {
+                        $brands = array_values(array_intersect($filters['brand_ids'], $brands));
+                    }
+                    if (!$brands) {
+                        return [[], 0];
+                    }
+                    $filters['brand_ids'] = $brands;
                 }
 
                 // Storefront collection items receive the formatted prices from these product rows.

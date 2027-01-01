@@ -18,6 +18,34 @@ window.kirki.RegisterElement(EcomInput);
 
 // Storefront and Cart are utility pages. Product details is a template (TemplateInclude.php picks it by
 // its condition), so it gets the template's item selector (the product to preview) and SEO settings.
+// Category, Brand and Collection pages: templates with a single condition on the item's collection (TemplateInclude.php).
+// The SEO title and description come from the item. The starter template (assets/pages/products/<folder>/standard) shows the
+// item's name and description above a Products collection with relation Inherit.
+const itemPage = (type, title, folder, collectionType, itemType, seoTitle, seoDescription) => ({
+	type,
+	title,
+	kirkiType: 'template',
+	conditions: [{ type: collectionType, where: 'single', visibility: 'show' }],
+	seoSettings: {
+		seoSettings: {
+			seoTitleTag: { value: [{ type: itemType, value: seoTitle }] },
+			seoMetaDesc: { value: [{ type: itemType, value: seoDescription }] },
+		},
+	},
+	hasTemplate: true,
+	templates: [
+		{
+			id: 'page1',
+			label: 'page',
+			title: 'Standard',
+			pageTitle: title,
+			url: PREBUILT_TEMPLATE_PAGES_URL + '/products/' + folder + '/standard/package.zip',
+			previewImage: PREBUILT_TEMPLATE_PAGES_URL + '/products/' + folder + '/standard/thumbnail.webp',
+			keywords: ['page'],
+		},
+	],
+});
+
 window.kirki.addNewCustomPageType({
 	type: 'kirki-ecommerce',
 	title: 'Ecommerce',
@@ -119,6 +147,9 @@ window.kirki.addNewCustomPageType({
 				},
 			],
 		},
+		itemPage('kirki_ecommerce_category', 'Category', 'category', 'kirki_ecommerce_categories', 'kirki_ecommerce_category', 'title', 'description'),
+		itemPage('kirki_ecommerce_brand', 'Brand', 'brand', 'kirki_ecommerce_brands', 'kirki_ecommerce_brand', 'title', 'description'),
+		itemPage('kirki_ecommerce_store_collection', 'Collection', 'collection', 'kirki_ecommerce_store_collections', 'kirki_ecommerce_store_collection', 'seo_title', 'seo_description'),
 		{
 			type: 'kirki_ecommerce_cart',
 			title: 'Cart',
