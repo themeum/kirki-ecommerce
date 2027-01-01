@@ -25,6 +25,7 @@ class ClearpayConstant
     const PAYMENTS_PATH = '/v2/payments/';
     const PAYMENT_BY_TOKEN_PREFIX = 'token:';
     const REFUND_PATH = '/refund';
+    const SUCCESSFUL_REFUNDS_QUERY = '?successfulRefundsOnly=true';
 
     /**
      * Clearpay operates only in the United Kingdom, so GBP is the only currency.

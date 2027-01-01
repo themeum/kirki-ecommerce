@@ -266,7 +266,7 @@ class Afterpay extends PaymentProvider
             throw_anyway(sprintf(__('Afterpay Refund Error: %s', 'kirki-ecommerce-afterpay'), $e->getMessage()), Exception::class, AfterpayConstant::DEFAULT_EXCEPTION_CODE, $e);
         } catch (AfterpayUnknownResultException $e) {
             Log::warning(sprintf('Afterpay refund for order %d has no clear result. Checking the payment.', $order->id));
-            $response = $this->find_refund($afterpay_order_id, $request_id);
+            $response = $this->find_refund($request_id, $this->stored_token($order));
         }
 
         $afterpay_refund_id = is_array($response) && is_string($response['refundId'] ?? null) ? $response['refundId'] : '';
@@ -1106,8 +1106,13 @@ class Afterpay extends PaymentProvider
             return false;
         }
 
+        $token = $this->stored_token($order);
+
         try {
-            $payment = $this->get_client()->get_payment((string) $order->payment_transaction_id);
+            // An imported order has no token, so its refunds can only be read unfiltered.
+            $payment = $token === ''
+                ? $this->get_client()->get_payment((string) $order->payment_transaction_id)
+                : $this->get_client()->get_payment_by_token($token, true);
         } catch (Exception $e) {
             Log::warning(sprintf('Afterpay refund check for refund %d has no result: %s', $refund_id, $e->getMessage()));
 
@@ -1131,14 +1136,18 @@ class Afterpay extends PaymentProvider
     /**
      * Find a refund on the payment by its request ID, after a refund with no clear result.
      *
-     * @param string $afterpay_order_id The Afterpay order ID.
      * @param string $request_id        The refund request ID.
+     * @param string $token             The checkout token. With no token, no refund is accepted.
      * @return array<string, mixed>|null
      */
-    protected function find_refund(string $afterpay_order_id, string $request_id): ?array
+    protected function find_refund(string $request_id, string $token = ''): ?array
     {
+        if ($token === '') {
+            return null;
+        }
+
         try {
-            $payment = $this->get_client()->get_payment($afterpay_order_id);
+            $payment = $this->get_client()->get_payment_by_token($token, true);
         } catch (Exception $e) {
             return null;
         }

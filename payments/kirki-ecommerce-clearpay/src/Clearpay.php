@@ -258,7 +258,7 @@ class Clearpay extends PaymentProvider
             throw_anyway(sprintf(__('Clearpay Refund Error: %s', 'kirki-ecommerce-clearpay'), $e->getMessage()), Exception::class, ClearpayConstant::DEFAULT_EXCEPTION_CODE, $e);
         } catch (ClearpayUnknownResultException $e) {
             Log::warning(sprintf('Clearpay refund for order %d has no clear result. Checking the payment.', $order->id));
-            $response = $this->find_refund($clearpay_order_id, $request_id);
+            $response = $this->find_refund($clearpay_order_id, $request_id, $this->stored_token($order));
         }
 
         $clearpay_refund_id = is_array($response) && is_string($response['refundId'] ?? null) ? $response['refundId'] : '';
@@ -1036,8 +1036,13 @@ class Clearpay extends PaymentProvider
             return false;
         }
 
+        $token = $this->stored_token($order);
+
         try {
-            $payment = $this->get_client()->get_payment((string) $order->payment_transaction_id);
+            // An imported order has no token, so its refunds can only be read unfiltered.
+            $payment = $token === ''
+                ? $this->get_client()->get_payment((string) $order->payment_transaction_id)
+                : $this->get_client()->get_payment_by_token($token, true);
         } catch (Exception $e) {
             Log::warning(sprintf('Clearpay refund check for refund %d has no result: %s', $refund_id, $e->getMessage()));
 
@@ -1061,14 +1066,19 @@ class Clearpay extends PaymentProvider
     /**
      * Find a refund on the payment by its request ID, after a refund with no clear result.
      *
-     * @param string $clearpay_order_id The Clearpay order ID.
+     * @param string $clearpay_order_id The Clearpay order ID. Not used, kept for the signature.
      * @param string $request_id        The refund request ID.
+     * @param string $token             The checkout token. With no token, no refund is accepted.
      * @return array<string, mixed>|null
      */
-    protected function find_refund(string $clearpay_order_id, string $request_id): ?array
+    protected function find_refund(string $clearpay_order_id, string $request_id, string $token = ''): ?array
     {
+        if ($token === '') {
+            return null;
+        }
+
         try {
-            $payment = $this->get_client()->get_payment($clearpay_order_id);
+            $payment = $this->get_client()->get_payment_by_token($token, true);
         } catch (Exception $e) {
             return null;
         }

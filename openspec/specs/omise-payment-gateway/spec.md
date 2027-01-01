@@ -13,7 +13,8 @@ order.
 The system SHALL provide an online payment provider with the id `omise`. Its key settings SHALL be the
 Public Key, the Secret Key, and an optional Webhook Secret. It SHALL also have the Sandbox Mode and
 payment method settings. The system SHALL store the Secret Key with every character unchanged.
-The system SHALL reject a Public Key or a Secret Key of the wrong type. The system SHALL read the supported currencies from the Omise account, and SHALL
+The system SHALL reject a Public Key or a Secret Key of the wrong type, and SHALL NOT read the test or
+live mode from a key. The system SHALL read the supported currencies from the Omise account, and SHALL
 allow every currency when the account cannot be read.
 
 #### Scenario: Provider is registered
@@ -31,7 +32,7 @@ allow every currency when the account cannot be read.
 #### Scenario: Test and live keys are mixed
 
 - **WHEN** the merchant saves a test Public Key with a live Secret Key and Sandbox Mode on
-- **THEN** the save fails because the Secret Key does not start with `skey_test_`
+- **THEN** the save fails because Omise reports a live account, not because of the key text
 
 #### Scenario: Account currencies
 
@@ -269,30 +270,40 @@ Omise message.
 - **WHEN** the order has no stored transaction ID
 - **THEN** core does not call `refund()`
 
-### Requirement: Sandbox Mode matches the Omise keys
+### Requirement: Sandbox Mode matches the Omise account
 
-The system SHALL provide a Sandbox Mode setting that is off by default. It SHALL read the test or live
-mode from the prefix of each key: a test key starts with `pkey_test_` or `skey_test_`. It SHALL NOT
-call Omise for this check. With Sandbox Mode on, the system SHALL start a payment only when both keys
-are test keys. With Sandbox Mode off, the system SHALL NOT start a payment when a key is a test key.
-A payment that already started SHALL still be confirmed and refunded.
+The system SHALL provide a Sandbox Mode setting that is off by default. It SHALL decide whether the
+account is in test or live mode from the answer of Omise, and SHALL NOT decide it from the text of a
+key. With Sandbox Mode on, the system SHALL start a payment only when Omise reports that the account
+is not live. With Sandbox Mode off, the system SHALL NOT start a payment when Omise reports a test
+account. A payment that already started SHALL still be confirmed and refunded.
 
-#### Scenario: Sandbox Mode with test keys
+#### Scenario: Sandbox Mode with a test account
 
-- **WHEN** Sandbox Mode is on and both keys are test keys
+- **WHEN** Sandbox Mode is on and Omise reports a test account
 - **THEN** the payment starts
 
-#### Scenario: Sandbox Mode with a live key
+#### Scenario: Sandbox Mode with a live account
 
-- **WHEN** Sandbox Mode is on and one or both keys are not test keys
+- **WHEN** Sandbox Mode is on and Omise reports a live account
 - **THEN** the save fails with a validation message
 - **AND** no payment starts
 
-#### Scenario: Live mode with a test key
+#### Scenario: Live mode with a test account
 
-- **WHEN** Sandbox Mode is off and one or both keys are test keys
+- **WHEN** Sandbox Mode is off and Omise reports a test account
 - **THEN** the save fails with a validation message
 - **AND** no payment starts
+
+#### Scenario: Omise cannot be reached in Sandbox Mode
+
+- **WHEN** Sandbox Mode is on and the account cannot be read
+- **THEN** no payment starts
+
+#### Scenario: Omise cannot be reached in live mode
+
+- **WHEN** Sandbox Mode is off and the account cannot be read
+- **THEN** the payment starts
 
 ### Requirement: Merchant chooses the other payment methods
 
@@ -302,18 +313,18 @@ Boost, DuitNow Online Banking/Wallets, DuitNow QR, Malaysia FPX, Maybank QR, Kru
 Bank, KBank, Krungthai, and SCB mobile banking, Installments, Konbini, Pay-easy, Online Banking
 (Japan), PromptPay, PayNow, Atome, Atome QR, PayPay, ShopeePay (app), WeChat Pay, OCBC Digital, and
 TrueMoney QR. The options SHALL be in groups. A method is on when it is in the list. A store
-that has never saved the list SHALL start with PromptPay and TrueMoney (app). A saved empty list SHALL
-stay empty. The system SHALL ignore a value that is not a known method. The Omise
-payment form SHALL offer the card and the turned-on methods that the form supports, and no other.
+that has never saved the list SHALL start with an empty list. The system SHALL ignore a value that is
+not a known method. The Omise payment form SHALL offer the card and the turned-on methods that the
+form supports, and no other.
 
 #### Scenario: New installation
 
 - **WHEN** the merchant opens the Omise settings for the first time
-- **THEN** PromptPay and TrueMoney (app) are added, and no other method
+- **THEN** no method is added
 
-#### Scenario: Merchant removes the default methods
+#### Scenario: Merchant removes every method
 
-- **WHEN** the merchant removes both default methods and saves
+- **WHEN** the merchant removes all added methods and saves
 - **THEN** the list stays empty
 
 #### Scenario: No method is turned on
